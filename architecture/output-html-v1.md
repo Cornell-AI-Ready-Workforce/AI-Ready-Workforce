@@ -1,6 +1,6 @@
 # Output HTML v1
 
-Status: canonical (owner lock L519: H3, H7, H9–H15, H19, H24–H30, H34) | Last verified: 2026-11-24 (no partner name in the alias sentence; L702: the contract names `edit` only for a part change; L701: server repair of a list in a list item; L697: email_headers and the action-contract email sentence removed; L690 item 1: server repair of Assistant writes; L690: output contract by profile, inline and data-id contract line, one further violation per rule before repeats; email page and body rules in the profile layer; L605: document profile base layer; L589: email stylesheet precedence; L603: document meta marker, stylesheet-free templates, bundle CSS refusal; frozen deck layout)
+Status: canonical (owner lock L519: H3, H7, H9–H15, H19, H24–H30, H34) | Last verified: 2026-11-28 (selector kind: only a top-level `:is()` or `:where()` group gives a kind, a group inside a bracket gives none; no partner name in the alias sentence; L702: the contract names `edit` only for a part change; L701: server repair of a list in a list item; L697: email_headers and the action-contract email sentence removed; L690 item 1: server repair of Assistant writes; L690: output contract by profile, inline and data-id contract line, one further violation per rule before repeats; email page and body rules in the profile layer; L605: document profile base layer; L589: email stylesheet precedence; L603: document meta marker, stylesheet-free templates, bundle CSS refusal; frozen deck layout)
 
 `output_html_v1` is the one contract for output files: documents, emails and
 decks. The candidate types on the rendered page. The AI Assistant edits the
@@ -229,8 +229,10 @@ A declaration applies to subject kinds: the element kind of a `style`
 attribute's element, or the kind of each selector's last compound. The kinds
 are text elements, cells, list items, inline marks, containers, table parts,
 `hr`, the root, head elements, `::before` and `::after`, `::marker`, `svg`,
-SVG shapes, and `any` (a class or `*` selector). Each declaration passes two
-checks in order:
+SVG shapes, and `any` (a class or `*` selector). A compound with no type
+selector takes the kind that its top-level `:is()` and `:where()` branches
+agree on. A group inside `:not()`, `:has()`, `:nth-child(… of …)` or an
+attribute bracket gives no kind. Each declaration passes two checks in order:
 
 1. Refusal checks name a specific rule (table below).
 2. A closed allowlist (H26) admits the declaration only when every subject

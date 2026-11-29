@@ -203,11 +203,12 @@ MAX_SELECTOR_NESTING = 8
 
 def _branches_kind(compound: list[Token], depth: int) -> str | None:
     """The kind every positive :is()/:where() branch proves, or None when the branches
-    are mixed or unknown. :not() proves nothing."""
+    are mixed or unknown. Only a group at the compound's top level counts: one inside
+    :not(), :has(), :nth-child(... of ...) or an attribute bracket proves nothing."""
     kinds = set()
-    index = 0
+    index = outer = 0
     while index < len(compound) - 2:
-        if (_is(compound[index], ':') and compound[index + 1].kind == 'ident'
+        if (outer == 0 and _is(compound[index], ':') and compound[index + 1].kind == 'ident'
                 and compound[index + 1].value.lower() in ('is', 'where') and _is(compound[index + 2], '(')):
             level, end = 0, index + 2
             for end in range(index + 2, len(compound)):
@@ -216,6 +217,8 @@ def _branches_kind(compound: list[Token], depth: int) -> str | None:
                     break
             kinds |= {_subject_kind(branch, depth + 1) for branch in _selectors(compound[index + 3:end])}
             index = end
+        else:
+            outer += _is(compound[index], '([') - _is(compound[index], ')]')
         index += 1
     element_kinds = kinds - {'any', 'pseudo', 'marker', 'other'}
     return element_kinds.pop() if len(kinds) == 1 and element_kinds else None

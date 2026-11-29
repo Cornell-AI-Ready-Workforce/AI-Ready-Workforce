@@ -169,12 +169,18 @@ function selectorList(prelude: Token[]): Token[][] {
 }
 
 // The kind every positive :is()/:where() branch proves, or null when the
-// branches are mixed or unknown. :not() proves nothing.
+// branches are mixed or unknown. Only a group at the compound's top level
+// counts: one inside :not(), :has(), :nth-child(... of ...) or an attribute
+// bracket proves nothing.
 function branchesKind(compound: Token[], depth: number): string | null {
   const kinds = new Set<string>()
+  let outer = 0
   for (let index = 0; index < compound.length - 2; index += 1) {
     const name = compound[index + 1]
-    if (!is(compound[index], ":") || name.kind !== "ident" || !["is", "where"].includes(name.value.toLowerCase()) || !is(compound[index + 2], "(")) continue
+    if (outer !== 0 || !is(compound[index], ":") || name.kind !== "ident" || !["is", "where"].includes(name.value.toLowerCase()) || !is(compound[index + 2], "(")) {
+      outer += depthChange(compound[index])
+      continue
+    }
     let level = 0
     let end = index + 2
     for (; end < compound.length; end += 1) {

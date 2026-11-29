@@ -2162,6 +2162,49 @@
     "extracted_text": null
   },
   {
+    "name": "selector-is-inside-not-overlay",
+    "note": "An :is() or :where() group inside :not() proves no element kind, at any depth.",
+    "input_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>[data-id]:not(:is(rect)){transform:rotate(1deg)}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
+    "verdict": "refused",
+    "refusal_code": "css_overlay",
+    "canonical_html": null,
+    "extracted_text": null
+  },
+  {
+    "name": "selector-is-inside-not-hidden-text",
+    "input_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>:not(:is(rect)){opacity:.5}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
+    "verdict": "refused",
+    "refusal_code": "css_hidden_text",
+    "canonical_html": null,
+    "extracted_text": null
+  },
+  {
+    "name": "selector-is-inside-not-reorder",
+    "input_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>:not(:is(div)){display:flex}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
+    "verdict": "refused",
+    "refusal_code": "css_reorder",
+    "canonical_html": null,
+    "extracted_text": null
+  },
+  {
+    "name": "selector-is-inside-has-overlay",
+    "note": "A group inside :has() is not a condition on the subject, so it proves no kind.",
+    "input_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>:has(:is(rect)){transform:rotate(1deg)}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
+    "verdict": "refused",
+    "refusal_code": "css_overlay",
+    "canonical_html": null,
+    "extracted_text": null
+  },
+  {
+    "name": "selector-is-on-subject-beside-not",
+    "note": "A top-level :is() group still proves its kind when a :not() sits beside it.",
+    "input_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>:is(rect):not(.x){transform:rotate(1deg)}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
+    "verdict": "accepted",
+    "refusal_code": null,
+    "canonical_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>:is(rect):not(.x){transform:rotate(1deg)}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
+    "extracted_text": "Plain paragraph."
+  },
+  {
     "name": "css-overlay-where-mixed-vertical-align",
     "input_html": "<!DOCTYPE html>\n<html lang=\"en\" data-doc-version=\"1\" data-profile=\"document\"><head><meta charset=\"utf-8\"><title>Output</title><style>:where(td, span){vertical-align:top}</style></head><body><main data-doc><p data-id=\"p1\">Plain paragraph.</p></main></body></html>",
     "verdict": "refused",
