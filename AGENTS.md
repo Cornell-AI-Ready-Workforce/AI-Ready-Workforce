@@ -138,6 +138,9 @@ every edit or commit.
     with an empty cache runs the suite. Later runs select new tests, previous
     failures, and tests whose files or recorded dependencies changed. No Git
     history is required.
+  - If a test reads a changed file directly from disk (for example, a JSON
+    fixture read with `readFileSync`), run that test by path. Both flags can
+    miss these inputs.
 - Add `./node_modules/.bin/tsc --noEmit` for typed
   surfaces and `npm run react-doctor -- --scope changed` for React changes;
   score-service availability is separate from local diagnostics.
