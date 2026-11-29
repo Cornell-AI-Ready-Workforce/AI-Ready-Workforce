@@ -28,38 +28,44 @@
 @property --pill-h { syntax: "*"; inherits: false; }
 @property --pill-out { syntax: "*"; inherits: false; }
 
-/* `&&` doubles the class: Tailwind sorts multi-property custom utilities
- * before single-property ones, so without it Button's rounded-*, px-* and
- * gap-* would win over the pill's own values. */
+/* The formula needs lh and cap (Chrome 118, Safari 17.2, Firefox 120), pi in
+ * calc() (Chrome 120) and :has() (Firefox 121); the supported-browser floor is
+ * lower. Without them every rule here is skipped, and the pill keeps the plain
+ * padding, gap and rounded-full classes that each call site carries.
+ * `&&` doubles the class: Tailwind sorts multi-property custom utilities
+ * before single-property ones, so without it Button's and the call site's
+ * rounded-*, p*-* and gap-* would win over the pill's own values. */
 @utility pill {
-  && {
-    /* The visible radius is the real one-line half-height, never 9999px. A
-     * wrapped pill keeps it, so it becomes a rounded rectangle instead of a
-     * taller stadium. */
-    --pill-r: var(--pill-h, calc(var(--pill-py, 4px) + 0.5lh));
-    /* Padding is set inside the 1px border; a 0px --pill-out moves it out. */
-    --pill-shift: calc(var(--pill-out, 1px) - 1px);
-    /* A text end moves in by the corner area the round end removes, averaged
-     * over the height: r · (1 − π/4) · r / h, and r = h here. */
-    --pill-edge: calc(var(--pill-r) * (1 - pi / 4));
-    /* Optical gap: the text box carries (1lh − 1cap) / 2 of empty space above
-     * the capitals, so the gap matches px less that space, never under py. */
-    --pill-gap: max(var(--pill-py, 4px), var(--pill-px, 12px) - (1lh - 1cap) / 2);
-    border-radius: calc(var(--pill-r) + var(--pill-out, 1px));
-    padding-block: calc(var(--pill-py, 4px) + var(--pill-shift));
-    padding-inline: calc(var(--pill-px, 12px) + var(--pill-edge) + var(--pill-shift));
-    gap: var(--pill-gap);
-  }
-  /* An edge icon is concentric: py from the visible edge on every side. */
-  &&:has(> [data-icon="inline-start"]) {
-    padding-inline-start: calc(var(--pill-py, 4px) + var(--pill-shift));
-  }
-  /* A nested pill at the end is concentric too. Its own 1px border sits
-   * outside its visible fill, so the padding beside it and the gap give that
-   * 1px back. */
-  &&:has(> .pill:last-child) {
-    padding-block: calc(var(--pill-py, 4px) + var(--pill-shift) - 1px);
-    padding-inline-end: calc(var(--pill-py, 4px) + var(--pill-shift) - 1px);
-    gap: calc(var(--pill-gap) - 1px);
+  @supports (width: 1cap) and (width: 1lh) and (width: calc(pi * 1px)) and selector(:has(*)) {
+    && {
+      /* The visible radius is the real one-line half-height, never 9999px. A
+       * wrapped pill keeps it, so it becomes a rounded rectangle instead of a
+       * taller stadium. */
+      --pill-r: var(--pill-h, calc(var(--pill-py, 4px) + 0.5lh));
+      /* Padding is set inside the 1px border; a 0px --pill-out moves it out. */
+      --pill-shift: calc(var(--pill-out, 1px) - 1px);
+      /* A text end moves in by the corner area the round end removes, averaged
+       * over the height: r · (1 − π/4) · r / h, and r = h here. */
+      --pill-edge: calc(var(--pill-r) * (1 - pi / 4));
+      /* Optical gap: the text box carries (1lh − 1cap) / 2 of empty space above
+       * the capitals, so the gap matches px less that space, never under py. */
+      --pill-gap: max(var(--pill-py, 4px), var(--pill-px, 12px) - (1lh - 1cap) / 2);
+      border-radius: calc(var(--pill-r) + var(--pill-out, 1px));
+      padding-block: calc(var(--pill-py, 4px) + var(--pill-shift));
+      padding-inline: calc(var(--pill-px, 12px) + var(--pill-edge) + var(--pill-shift));
+      gap: var(--pill-gap);
+    }
+    /* A start icon is concentric: py from the visible edge on every side. */
+    &&:has(> [data-icon="inline-start"]) {
+      padding-inline-start: calc(var(--pill-py, 4px) + var(--pill-shift));
+    }
+    /* A nested pill at the end is concentric too. Its own 1px border sits
+     * outside its visible fill, so the padding beside it and the gap give that
+     * 1px back. */
+    &&:has(> .pill:last-child) {
+      padding-block: calc(var(--pill-py, 4px) + var(--pill-shift) - 1px);
+      padding-inline-end: calc(var(--pill-py, 4px) + var(--pill-shift) - 1px);
+      gap: calc(var(--pill-gap) - 1px);
+    }
   }
 }

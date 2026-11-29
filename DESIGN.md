@@ -258,15 +258,15 @@ indicator, the tab label crossfade and the panel open and close at once
 | Info | Actions inside information banners. |
 | Warning | The confirming action of the terminal candidate Submit dialog. |
 
-A pill is a fully rounded control that holds text, such as a chip, a section
-link, the timer or the updated-file notice. Every pill takes the shared `pill`
-utility in [corners.css](apps/app/app/corners.css), on a `Button` through
-`className`. Set only its inputs, measured from the visible edge of the shape
-(the inner edge of a visible border, or the fill edge): `--pill-py`,
-`--pill-px`, `--pill-h` and `--pill-out`. Do not hand-pad a pill: give it no
-`px-*`, `py-*`, `gap-*` or `rounded-full`. The utility applies these rules:
+A pill control is a fully rounded button, link, chip or status pill that holds
+text, such as a suggestion chip, a report section link, the timer or the
+updated-file notice. Every pill control, whatever its element, takes the shared
+`pill` utility in [corners.css](apps/app/app/corners.css); a `Button` takes it
+through `className`. Set its inputs, measured from the visible edge of the
+shape (the inner edge of a visible border, or the fill edge): `--pill-py`,
+`--pill-px`, `--pill-h` and `--pill-out`. The utility applies these rules:
 
-- An edge icon is concentric: its space to the edge is `--pill-py` on every
+- A start icon is concentric: its space to the edge is `--pill-py` on every
   side. A nested pill at the end has the same space on its top, bottom and end.
 - A text end moves in by the corner area that the round end removes, so the
   text looks `--pill-px` from the edge.
@@ -275,7 +275,14 @@ utility in [corners.css](apps/app/app/corners.css), on a `Button` through
 - The gap between an icon and text is `--pill-px` less the empty space above
   the capitals, and never less than `--pill-py`.
 
-Icon-only circles do not take the utility.
+The rules need `lh`, `cap`, `pi` in `calc()` and `:has()`, which some supported
+browsers do not have. There the utility does nothing, so each pill control also
+keeps plain `rounded-full`, padding and gap classes for the look it had before
+the utility. Do not hand-pad a pill control beyond that fallback: change its
+spacing through the inputs.
+
+Icon-only circles do not take the utility. Pill labels, such as the title-row
+Output and Source labels, do not take it yet.
 
 Badges use the shared semantic tones: success, accent, ruby, warn, navy, and
 rare magenta for anchor cases. Use no more than three badges per row; additional

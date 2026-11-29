@@ -6,6 +6,7 @@ import { ArrowUpIcon } from "lucide-react"
 
 import { Prose } from "@/components/ui/prose"
 import { Button } from "@/components/ui/button"
+import { FeedbackChatChipRow } from "@/components/candidate/feedback-chat-chips"
 import { Textarea } from "@/components/ui/textarea"
 import { useElapsedSeconds } from "@/hooks/use-elapsed-seconds"
 import { useNarrowPage } from "@/hooks/use-narrow-page"
@@ -312,23 +313,7 @@ function ChatChips({
 }) {
   if (pendingText !== null || unsent.length > 0 || messages.some((message) => message.role === "candidate")) return null
   const chips = feedbackChatChips(lowestScoringLabel(source.dimensions), source.oneTask)
-  return (
-    <div className="flex flex-wrap gap-1.5 border-t border-border-default px-4 py-2.5">
-      {chips.map((chip) => (
-        <Button
-          key={chip}
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={disabled}
-          onClick={() => onSend(chip)}
-          className="pill h-auto whitespace-normal border-[var(--color-accent)] bg-[var(--color-surface-card)] text-left text-[13px]"
-        >
-          {chip}
-        </Button>
-      ))}
-    </div>
-  )
+  return <FeedbackChatChipRow chips={chips} disabled={disabled} onSend={onSend} />
 }
 
 export interface FeedbackChatSource {

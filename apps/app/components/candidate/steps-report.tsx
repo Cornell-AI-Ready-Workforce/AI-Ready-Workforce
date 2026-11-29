@@ -37,8 +37,10 @@ const labelClass = "text-[11px] font-medium uppercase tracking-[0.12em] text-[va
 const lineClass = "text-[14px] leading-[1.5] text-[var(--color-label)]"
 const detailClass = "text-[14px] leading-[1.5] text-[var(--color-body)]"
 const chipClass = "h-auto border-[var(--color-border-default)] py-1 tabular-nums"
+// A pill on the default inputs (DESIGN.md §4); rounded-full, px-3 and py-1 are
+// the fallback where the browser has no lh, cap or :has().
 const navLinkClass =
-  "pill border border-[var(--color-border-default)] bg-[var(--color-surface-card)] text-[11px] text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+  "pill rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-1 text-[11px] text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
 
 type CardsState = "ready" | "failed"
 

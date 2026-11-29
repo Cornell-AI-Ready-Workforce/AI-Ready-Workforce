@@ -7,6 +7,7 @@ import { compile } from "tailwindcss"
 import { afterEach, expect, it } from "vitest"
 
 import { TopBar } from "@/components/candidate/cowork/top-bar"
+import { FeedbackChatChipRow } from "@/components/candidate/feedback-chat-chips"
 import { Button } from "@/components/ui/button"
 
 import { appPath } from "../../test-paths"
@@ -16,7 +17,7 @@ afterEach(cleanup)
 // jsdom does no layout, so these tests check the cascade: which compiled rules
 // select a rendered pill and which of them wins. The measured gaps come from a
 // browser render (DESIGN.md §4).
-async function rulesFor(el: Element) {
+async function cssFor(el: Element) {
   const classes = [el, ...el.querySelectorAll("[class]")].flatMap((node) => [...node.classList])
   const requireCss = createRequire(import.meta.url).resolve
   const { build } = await compile('@import "tailwindcss";\n@import "./corners.css";', {
@@ -26,8 +27,12 @@ async function rulesFor(el: Element) {
       return { path, base: dirname(path), content: readFileSync(path, "utf8") }
     },
   })
-  // Innermost blocks only: [selector, declarations], in source order.
-  return [...build(classes).matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+  return build(classes)
+}
+
+// Innermost blocks only: [selector, declarations], in source order.
+function rulesIn(css: string) {
+  return [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
     .map(([, selector, body]) => [selector.trim(), body] as const)
     .filter(([selector]) => !selector.startsWith("@") && !selector.includes("::"))
 }
@@ -38,7 +43,11 @@ function specificity(selector: string) {
   return (bare.match(/\.|\[\]|:(?!is\(|where\()/g) ?? []).length
 }
 
-function winner(el: Element, rules: Awaited<ReturnType<typeof rulesFor>>, property: string) {
+async function rulesFor(el: Element) {
+  return rulesIn(await cssFor(el))
+}
+
+function winner(el: Element, rules: ReturnType<typeof rulesIn>, property: string) {
   const hits = rules.filter(([selector, body]) => new RegExp(`(^|[;\\s])${property}:`).test(body) && el.matches(selector))
   return hits.reduce((best, hit) => (specificity(hit[0]) >= specificity(best[0]) ? hit : best))
 }
@@ -75,4 +84,22 @@ it("gives the timer's clock the concentric edge-icon padding and its digits the 
   ])
   expect(winner(timer, rules, "padding-inline")[1]).toContain("var(--pill-edge)")
   expect(rules.some(([selector]) => selector.includes(":has( > .pill:last-child)") && timer.matches(selector))).toBe(false)
+})
+
+it("applies the formula only where lh, cap, pi and :has() exist, so a real chip falls back to its plain classes", async () => {
+  render(<FeedbackChatChipRow chips={["Ask about this"]} disabled={false} onSend={() => {}} />)
+  const chip = screen.getByRole("button", { name: "Ask about this" })
+  const css = await cssFor(chip)
+  const guard = "@supports (width: 1cap) and (width: 1lh) and (width: calc(pi * 1px)) and selector(:has(*)) {"
+  const start = css.indexOf(guard)
+  expect(start).toBeGreaterThan(-1)
+  let end = start + guard.length
+  for (let depth = 1; depth > 0 && end < css.length; end++) depth += css[end] === "{" ? 1 : css[end] === "}" ? -1 : 0
+  const outside = css.slice(0, start) + css.slice(end)
+
+  expect(outside).not.toContain(".pill.pill")
+  const fallback = rulesIn(outside)
+  expect(winner(chip, fallback, "border-radius")[0]).toBe(".rounded-full")
+  expect(winner(chip, fallback, "padding-inline")[0]).toBe(".px-3")
+  expect(winner(chip, fallback, "padding-block")[0]).toBe(".py-1")
 })

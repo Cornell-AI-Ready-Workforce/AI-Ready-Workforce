@@ -71,12 +71,13 @@ const SessionTimer = memo(function SessionTimer({
   // focus only from code: the time notice's Close moves focus here (L614).
   // Pill inputs (DESIGN.md §4): the fill runs under the border, so the visible
   // edge is the outer edge, and the timer carries the digits' font so the gap
-  // measures their line and capitals.
+  // measures their line and capitals. gap-1.5, px-2.5 and rounded-full are the
+  // fallback where the browser has no lh, cap or :has().
   return (
     <span
       ref={ref}
       tabIndex={-1}
-      className={`pill inline-flex h-8 items-center border font-mono text-[14px] font-medium leading-none text-[var(--color-body)] shadow-[var(--shadow-soft)] [--pill-out:0px] [--pill-px:11px] [--pill-py:calc(16px-0.5lh)] ${timerStateClasses}`}
+      className={`pill inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[14px] font-medium leading-none text-[var(--color-body)] shadow-[var(--shadow-soft)] [--pill-out:0px] [--pill-px:11px] [--pill-py:calc(16px-0.5lh)] ${timerStateClasses}`}
     >
       <Clock aria-hidden="true" data-icon="inline-start" className={`size-[14px] shrink-0 ${timerIconClasses}`} />
       <span
