@@ -1,6 +1,6 @@
 # Steps feedback chat
 
-Status: canonical | Last verified: 2026-11-24 (the Study 1 research snapshot is named only as kept outside this repository; L704: the workspace assistant defaults to gemini-4-hydrogen; L574, L576: feedback chat on a single sitting, its first prompt and close; L547: any number and kind of deliverables per task, any role ids with one primary, per-task labels checked at publication for every steps_v1 family with deliverable roles, and list tokens; L537, L538: deck-smoke checked and scored on its scoring unit; L539: moves scorer code removed, readers and writers; stored moves_v1 reads return 409; steps_v1 feedback chat; two platform starter texts, L346)
+Status: canonical | Last verified: 2026-11-29 (L730: the feedback chat defaults to gemini-4-hydrogen and codesign to gemini-4-neon; earlier 2026-11-24: the Study 1 research snapshot is named only as kept outside this repository; L704: the workspace assistant defaults to gemini-4-hydrogen; L574, L576: feedback chat on a single sitting, its first prompt and close; L547: any number and kind of deliverables per task, any role ids with one primary, per-task labels checked at publication for every steps_v1 family with deliverable roles, and list tokens; L537, L538: deck-smoke checked and scored on its scoring unit; L539: moves scorer code removed, readers and writers; stored moves_v1 reads return 409; steps_v1 feedback chat; two platform starter texts, L346)
 
 L539 removed all `moves_v1` scorer code, readers and writers included. Stored
 `moves_v1` score rows, reports and moves content (`moves_content_v1` to
@@ -72,8 +72,8 @@ Tip check:
 
 Models:
 
-- The feedback chat uses `AIW_MODEL_FEEDBACK_CHAT`, default `gemini/gemini-4-argon`, through gateway alias `nto.gemini-4-argon` (L275). Replies, repairs, and tip checks share this chat provider. Replies and reply repairs use medium effort.
-- Codesign and the workspace assistant keep their separate settings. Codesign defaults to `gemini/gemini-3.8-flash`; the workspace assistant defaults to `gemini/gemini-4-hydrogen`, through gateway alias `nto.gemini-4-hydrogen` (L704).
+- The feedback chat uses `AIW_MODEL_FEEDBACK_CHAT`, default `gemini/gemini-4-hydrogen`, through gateway alias `nto.gemini-4-hydrogen` (L730). Replies, repairs, and tip checks share this chat provider. Replies and reply repairs use medium effort.
+- Codesign and the workspace assistant keep their separate settings. Codesign defaults to `gemini/gemini-4-neon`, through gateway alias `nto.gemini-4-neon` (L730); the workspace assistant defaults to `gemini/gemini-4-hydrogen`, through gateway alias `nto.gemini-4-hydrogen` (L704).
 
 Feedback chat (`feedback_assistant_chat`, medium effort):
 

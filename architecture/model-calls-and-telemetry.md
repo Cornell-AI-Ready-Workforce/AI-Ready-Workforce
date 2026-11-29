@@ -1,6 +1,6 @@
 # Model calls and telemetry
 
-Status: canonical | Last verified: 2026-11-23 (L714: host-network load driver and per-participant pools; L708: assistant Stop signal through Valkey; score replay on general worker slots; pending-age scan apart from claim discovery; earlier 2026-11-20: L704, L705: Gemini 4 Hydrogen list-price estimates; earlier 2026-11-15: load-test score replay: model-boundary steps call delays, phase report, structural floors, compare; call metrics: first_chunk_ms, first_output_ms, cached_tokens, reasoning_tokens and stage on llm_call_records, scorer provider.call span; item 34: Assistant prompt_pack_version pinned to prompt hash; L607: bounded assistant-turn POST wait and load settlement; owned async streams; resilient Stop polling and cleanup; parse-failure cause fields; direct chat keepalive; proxy and Responses bridge limits; L606: candidate chat output budget)
+Status: canonical | Last verified: 2026-11-29 (L730: Gemini 4 Neon list-price estimates; Hydrogen prices both steps phases; earlier 2026-11-23: L714: host-network load driver and per-participant pools; L708: assistant Stop signal through Valkey; score replay on general worker slots; pending-age scan apart from claim discovery; earlier 2026-11-20: L704, L705: Gemini 4 Hydrogen list-price estimates; earlier 2026-11-15: load-test score replay: model-boundary steps call delays, phase report, structural floors, compare; call metrics: first_chunk_ms, first_output_ms, cached_tokens, reasoning_tokens and stage on llm_call_records, scorer provider.call span; item 34: Assistant prompt_pack_version pinned to prompt hash; L607: bounded assistant-turn POST wait and load settlement; owned async streams; resilient Stop polling and cleanup; parse-failure cause fields; direct chat keepalive; proxy and Responses bridge limits; L606: candidate chat output budget)
 
 ## Model calls
 
@@ -19,7 +19,7 @@ Proxy mounts retain their SDK defaults; these keepalive options apply only to di
 A model that LiteLLM bridges to `/v1/responses` (today `gpt-5.3-codex`) uses LiteLLM's own HTTP handler and gets no keepalive.
 No default production route uses an HTTP proxy or the Responses bridge.
 
-Argon list-price estimates retain L280's fixed standard rates, regardless of date or context size. Gemini 4 Hydrogen estimates use Google's standard rates (L704), which price the steps judge since L705.
+Argon list-price estimates retain L280's fixed standard rates, regardless of date or context size. Gemini 4 Hydrogen estimates use Google's standard rates (L704), which price both steps phases since L730. Gemini 4 Neon estimates use Google's fixed standard rates (L730).
 The repository override takes precedence over the bundled catalog's temporary promotional rates.
 [Google's pricing table](https://ai.google.dev/gemini-api/docs/pricing) distinguishes those rates.
 

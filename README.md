@@ -265,13 +265,12 @@ The API reads the gateway's `/v1/models` list. The gateway must serve these rout
 | Use | Route |
 | --- | --- |
 | Assistant | `gemini/gemini-4-hydrogen` |
-| Evaluator and feedback chat | `gemini/gemini-4-argon` |
-| Assessment generation | `gemini/gemini-3.8-flash` |
+| Evaluator and feedback chat | `gemini/gemini-4-hydrogen` |
+| Assessment generation | `gemini/gemini-4-neon` |
 | Dictation | `gemini/gemini-3.5-transcribe` |
-| Steps scoring judge | `nto.gemini-4-hydrogen` |
-| Steps scoring cards | `nto.gemini-4-argon` |
+| Steps scoring judge and cards | `nto.gemini-4-hydrogen` |
 
-[model_catalog.py](apps/api/app/providers/model_catalog.py) lists the other names the API accepts for the first four routes. The two steps scoring routes must match exactly. `AIW_MODEL_ASSISTANT`, `AIW_MODEL_EVALUATOR`, `AIW_MODEL_FEEDBACK_CHAT`, and `AIW_MODEL_CODESIGN` select another model from `SUPPORTED_MODEL_IDS` in the same file.
+[model_catalog.py](apps/api/app/providers/model_catalog.py) lists the other names the API accepts for the first four routes. The steps scoring route must match exactly. `AIW_MODEL_ASSISTANT`, `AIW_MODEL_EVALUATOR`, `AIW_MODEL_FEEDBACK_CHAT`, and `AIW_MODEL_CODESIGN` select another model from `SUPPORTED_MODEL_IDS` in the same file.
 
 [API configuration](apps/api/.env.example) · [Frontend configuration](apps/app/.env.example) · [AWS deployment](deploy/aws/README.md)
 

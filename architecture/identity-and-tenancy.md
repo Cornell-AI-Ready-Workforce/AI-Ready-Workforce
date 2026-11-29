@@ -1,6 +1,6 @@
 # Identity and tenant isolation
 
-Status: canonical | Last verified: 2026-11-21 (L708: assistant Stop signal through Valkey; L704, L705: Gemini 4 Hydrogen list prices; earlier 2026-11-12: SSO refuses a globally disabled user; SSO audit rows hold the user id, not the email; W3: typed tenant ai_policy; W3 A-I5: the tenant settings save writes only its columns under the config row lock; staff setup-token lookup before tenant scope; W8: SSO state consumed by one conditional update; SSO auto-provision refuses a disabled member and serializes on the organization row; organization-routed platform tryout; rubric writes require the owning tenant)
+Status: canonical | Last verified: 2026-11-29 (L730: Gemini 4 Neon list prices; Hydrogen prices both steps phases; earlier 2026-11-21: L708: assistant Stop signal through Valkey; L704, L705: Gemini 4 Hydrogen list prices; earlier 2026-11-12: SSO refuses a globally disabled user; SSO audit rows hold the user id, not the email; W3: typed tenant ai_policy; W3 A-I5: the tenant settings save writes only its columns under the config row lock; staff setup-token lookup before tenant scope; W8: SSO state consumed by one conditional update; SSO auto-provision refuses a disabled member and serializes on the organization row; organization-routed platform tryout; rubric writes require the owning tenant)
 
 ## Identity and authorization
 
@@ -157,11 +157,11 @@ unpriced calls and missing attribution are reported separately from dollars:
 
 When a served model has no LiteLLM price, pricing resolves only an explicit
 catalog alias to its canonical ID. Unrecognized names stay unpriced.
-Argon uses fixed Google standard paid-tier list prices: $4.00 input, $20.00 output, and $0.20 cached input per million tokens (L280). Gemini 4 Hydrogen uses Google standard list prices: $1.50 input, $7.50 output, and $0.075 cached input per million tokens (L704); since L705 it prices every steps judge call.
+Argon uses fixed Google standard paid-tier list prices: $4.00 input, $20.00 output, and $0.20 cached input per million tokens (L280). Gemini 4 Hydrogen uses Google standard list prices: $1.50 input, $7.50 output, and $0.075 cached input per million tokens (L704); since L730 it prices every steps judge and card call. Gemini 4 Neon uses fixed Google standard list prices: $3.00 input, $15.00 output, and $0.15 cached input per million tokens (L730).
 Output includes thinking tokens. These rates have no date or prompt-size tiers.
 The repository supplies these rates to LiteLLM after alias resolution.
 A provider-reported cost takes precedence over the local estimate unless it is exactly 0, which counts as no report (L281).
-Sources: [Google pricing](https://ai.google.dev/gemini-api/docs/pricing), read 15 October 2026 (Argon); [Google AI Studio pricing](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen), read 19 November 2026 (Gemini 4 Hydrogen).
+Sources: [Google pricing](https://ai.google.dev/gemini-api/docs/pricing), read 15 October 2026 (Argon); [Google AI Studio pricing](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen), read 19 November 2026 (Gemini 4 Hydrogen); [Google pricing](https://ai.google.dev/gemini-api/docs/pricing), read 28 November 2026 (Gemini 4 Neon).
 Completed provider responses are recorded before parsing, including responses
 whose parser raises.
 
