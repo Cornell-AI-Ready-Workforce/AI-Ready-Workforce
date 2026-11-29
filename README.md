@@ -9,6 +9,8 @@ Assess how people work with AI through realistic tasks, recorded work, and evide
 
 [Features](#features) · [How an assessment runs](#how-an-assessment-runs) · [Architecture](#architecture) · [Quick start](#quick-start) · [Development](#development) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+![Candidate workspace with the task brief, the AI Assistant conversation, the sources, and the decision memo](.github/assets/workspace.png)
+
 ## Features
 
 ### Candidate workspace
@@ -35,6 +37,8 @@ Assess how people work with AI through realistic tasks, recorded work, and evide
 - Each dimension gets a level out of 5. The overall level is the mean of the four levels, with halves rounded up.
 - A card writer adds one feedback card per dimension. Task 2 of a two-task assessment can add an Adaptive Flexibility card that compares the two tasks.
 - A run can add a feedback chat, in which a Feedback assistant explains the card steps the person saw.
+
+<img src=".github/assets/feedback.png" alt="Feedback report with the overall level and the Delegation and Description cards" width="640">
 
 ### Review and reports
 
