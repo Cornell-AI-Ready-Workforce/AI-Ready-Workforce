@@ -129,10 +129,16 @@ every edit or commit.
   each xdist worker creates and migrates its own database, so `-n auto` makes
   focused runs slower. Do not use `--lf` instead of naming the affected tests;
   shared cache state can select an unexpectedly broad set.
-- Frontend (from `apps/app`): run
-  `npm run test -- path/to/test-file` for a known regression file, or
-  `npm exec vitest related -- path/to/source-file --run` when a source change
-  has multiple consumers. Add `./node_modules/.bin/tsc --noEmit` for typed
+- Run frontend checks from `apps/app`. Choose the Vitest command by scope.
+  - For a known regression, run `npm run test -- path/to/test-file`. For one
+    source file with multiple consumers, run `npm exec vitest related -- path/to/source-file --run`.
+  - To test changes since a Git ref, run `npm run test -- --changed origin/main`
+    (replace `origin/main` with the ref you need).
+  - Between edits, run `npm run test -- --since-last-run`. The first run
+    with an empty cache runs the suite. Later runs select new tests, previous
+    failures, and tests whose files or recorded dependencies changed. No Git
+    history is required.
+- Add `./node_modules/.bin/tsc --noEmit` for typed
   surfaces and `npm run react-doctor -- --scope changed` for React changes;
   score-service availability is separate from local diagnostics.
 - Run the relevant contract scripts for API/schema/registry changes. Run a
