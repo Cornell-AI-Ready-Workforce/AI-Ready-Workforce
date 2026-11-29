@@ -298,6 +298,23 @@ def test_default_model_for_agent_prefers_per_agent_env_override(monkeypatch, age
         model_catalog.get_settings.cache_clear()
 
 
+def test_agent_environment_overrides_are_independent(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("AIW_MODEL_CODESIGN", "chatgpt/gpt-5.2")
+    monkeypatch.setenv("AIW_MODEL_FEEDBACK_CHAT", "gpt-5.3-codex")
+    monkeypatch.delenv("AIW_MODEL_ASSISTANT", raising=False)
+    monkeypatch.delenv("AIW_MODEL_EVALUATOR", raising=False)
+    monkeypatch.setattr(model_catalog, "get_settings", Settings)
+
+    assert model_catalog.default_models_by_agent() == {
+        "codesign": "chatgpt/gpt-5.2",
+        "assistant": GEMINI_4_HYDROGEN,
+        "evaluator": GEMINI_4_HYDROGEN,
+        "feedback_chat": "gpt-5.3-codex",
+    }
+
+
 def test_resolve_required_model_rejects_retired_gemini_flash_lite_preview():
     assert (
         resolve_required_model(

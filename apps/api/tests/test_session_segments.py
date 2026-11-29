@@ -473,31 +473,6 @@ def test_zero_segment_export_keeps_annotation_version(client, admin_headers, mon
     assert rows[session_ids[1]]['annotation_result'] is None
 
 
-def test_stale_segment_job_reenqueues_current_version_once(client,monkeypatch):
-    from app.services import session_segments
-    session = _session()
-    with monkeypatch.context() as patch:
-        patch.setattr(session_segments,'segment_classification_version',lambda:'old-version')
-        old_id = session_segments.enqueue_session_segments(session.id,tenant_id='tenant_a')
-    with SessionLocal() as db:
-        old_job = db.get(JobRunModel,str(old_id))
-    def forbidden():
-        pytest.fail('stale job called provider')
-    first = session_segments.classify_session_segments(old_job,provider_factory=forbidden)
-    second = session_segments.classify_session_segments(old_job,provider_factory=forbidden)
-    assert first == second and first['annotated'] is False
-    with SessionLocal() as db:
-        rows = db.scalars(select(JobRunModel).where(JobRunModel.job_type==session_segments.JOB_TYPE,
-            JobRunModel.target_id==str(session.id))).all()
-        assert len(rows)==2
-        current = next(row for row in rows if row.id!=str(old_id))
-        assert current.request_payload['classifier_version']==session_segments.segment_classification_version()
-        assert current.status=='pending'
-    result = session_segments.classify_session_segments(current,provider_factory=lambda:SmokeProvider(agent_type='evaluator'))
-    assert result['annotated']
-    assert session_segments.classify_session_segments(current,provider_factory=forbidden)==result
-
-
 def test_segment_document_revisions_project_decks(client):
     from pathlib import Path
     from app.services.candidate_workspace import workspace_service

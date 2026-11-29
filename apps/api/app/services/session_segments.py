@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import hashlib
-from itertools import groupby, zip_longest
+from itertools import zip_longest
 import json
 from typing import Callable
-import unicodedata
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import ValidationError
@@ -22,6 +21,7 @@ from app.providers.llm_call_context import LLMCallContext
 from app.providers.model_catalog import default_model_for_agent
 from app.schemas.segment_annotations import SegmentAnnotations
 from app.services.job_defaults import JOB_MAX_ATTEMPTS
+from app.services.session_segment_spans import span_bounds
 from app.repositories.runtime import session_repository
 from app.providers.contracts import SEGMENT_REASONING_EFFORT
 
@@ -107,51 +107,6 @@ def document_revisions(stream, messages):
             if row['revision_id'] in visible and row['content'] is not None]
 
 
-def _slipped(char: str) -> bool:
-    return char == "�" or (unicodedata.category(char) in {"Cc", "Cn", "Co", "Cs", "Mn"} and char not in "\t\n\r")
-
-
-def _slip_matches(text: str, runs: list[tuple[bool, str]]) -> set[tuple[int, int]]:
-    """Distinct (start, end) matches of the runs, stopping after two. Each start carries its set of end positions."""
-    wide = [not char.isascii() for char in text] + [False]
-    matches, budget = set(), 20 * len(text) + 1000
-    for start in range(len(text)):
-        ends = {start}
-        for slip, chars in runs:
-            budget -= len(ends)
-            if budget < 0:
-                raise ValueError("ambiguous_match")  # Highly repeated text fails closed; the repair call can still return an exact span.
-            ends = ({end + 1 for end in ends if wide[end]} | {end + 2 for end in ends if wide[end] and wide[end + 1]} if slip
-                    else {end + len(chars) for end in ends if text.startswith(chars, end)})
-            if not ends:
-                break
-        matches.update((start, end) for end in ends)
-        if len(matches) > 1:
-            break
-    return matches
-
-
-def _span_bounds(text: str, span: str, cursor: int) -> tuple[int, int]:
-    candidates = dict.fromkeys((span, unicodedata.normalize("NFC", span)))
-    for candidate in candidates:
-        start = text.find(candidate, cursor)
-        if start >= 0:
-            return start, start + len(candidate)
-    # The model can emit a control or combining code point for a non-ASCII letter.
-    # Each slip run matches one or two non-ASCII message characters; the span must have exactly one
-    # (start, end) match in the message, at or after the cursor.
-    runs = [(slip, "".join(chars)) for slip, chars in groupby(unicodedata.normalize("NFC", span), key=_slipped)]
-    if any(slip for slip, _ in runs) and any(not slip and chars.strip() for slip, chars in runs):
-        matches = _slip_matches(text, runs)
-        if len(matches) > 1:
-            raise ValueError("ambiguous_match")
-        if len(matches) == 1:
-            if min(matches)[0] >= cursor:
-                return min(matches)
-            raise ValueError("before_previous_end")
-    raise ValueError("before_previous_end" if any(candidate in text for candidate in candidates) else "not_in_message")
-
-
 class SegmentValidationError(ValueError):
     def __init__(self, check: str, segment_index: int | None = None, *, rule: str | None = None,
                  validation_error: ValidationError | None = None):
@@ -193,7 +148,7 @@ def parse_segments(output: str, messages: list[dict]) -> list[dict]:
         for segment in annotation.segments:
             index = len(rows)
             try:
-                start, end = _span_bounds(message["text"], segment.span_text, cursor)
+                start, end = span_bounds(message["text"], segment.span_text, cursor)
             except ValueError as exc:
                 raise SegmentValidationError("segment_span_invalid_or_overlapping", index, rule=str(exc)) from None
             if segment.depends_on is not None and not 0 <= segment.depends_on < index:
@@ -254,9 +209,6 @@ def _classify_session_segments(job: JobRunModel, *, provider_factory: Callable[[
             return persisted_job.result_payload
         if not job.request_payload.get('classifier_version'):
             return {'annotated': False, 'reason': 'prior_version_job'}
-        if job.request_payload['classifier_version'] != segment_classification_version():
-            replacement = enqueue_session_segments(session_id, tenant_id=job.tenant_id)
-            return {'annotated': False, 'reason': 'classifier_version_changed', 'job_id': str(replacement)}
         if db.scalar(select(SessionSegmentModel.session_id).where(
             SessionSegmentModel.tenant_id == job.tenant_id, SessionSegmentModel.session_id == str(session_id),
         ).limit(1)) is not None:

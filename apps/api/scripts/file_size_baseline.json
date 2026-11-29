@@ -92,7 +92,7 @@
  "apps/api/tests/test_scoring_observable_evidence.py": 21740,
  "apps/api/tests/test_self_reflection.py": 26744,
  "apps/api/tests/test_session_executor.py": 24561,
- "apps/api/tests/test_session_segments.py": 27245,
+ "apps/api/tests/test_session_segments.py": 25823,
  "apps/api/tests/test_session_timebox.py": 47463,
  "apps/api/tests/test_source_packs_generation_gate.py": 25039,
  "apps/api/tests/test_staff_read_queries.py": 43719,
