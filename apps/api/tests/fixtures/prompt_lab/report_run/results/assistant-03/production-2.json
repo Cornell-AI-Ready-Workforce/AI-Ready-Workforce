@@ -1,0 +1,17 @@
+{
+  "case_id": "assistant-03",
+  "agent": "assistant",
+  "origin": "hand_written",
+  "arm": "production",
+  "repeat": 2,
+  "arm_sha": "1111111111111111111111111111111111111111",
+  "harness_sha": "3333333333333333333333333333333333333333",
+  "pack_sha256": {},
+  "status": "unavailable",
+  "failure_code": "input_checksum_mismatch",
+  "output": {},
+  "display": [],
+  "checks": [],
+  "calls": [],
+  "wall_ms": 3
+}

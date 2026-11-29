@@ -1,0 +1,245 @@
+{
+  "metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "document",
+        "content_markdown": "# SwiftSeal Recovery Working Session Plan\n\n## Objective\n\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\n\n- Review the latest performance evidence.\n- Decide which recovery option to pursue.\n- Record owners, deadlines, and unresolved questions.\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "schema_version": "document_v1",
+          "presentation_type": "document",
+          "presentation": {},
+          "blocks": [
+            {
+              "block_id": "m-633b6d6d250e-b-0001",
+              "text": "SwiftSeal Recovery Working Session Plan",
+              "marks": [],
+              "block_type": "heading",
+              "attributes": {
+                "level": 1
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0002",
+              "text": "Objective",
+              "marks": [],
+              "block_type": "heading",
+              "attributes": {
+                "level": 2
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0003",
+              "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+              "marks": [],
+              "block_type": "paragraph",
+              "attributes": {}
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0004",
+              "text": "Review the latest performance evidence.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0005",
+              "text": "Decide which recovery option to pursue.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0006",
+              "text": "Record owners, deadlines, and unresolved questions.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "unicode",
+              "block_type": "paragraph",
+              "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+              "attributes": {},
+              "marks": [
+                {
+                  "type": "bold",
+                  "start_utf16": 0,
+                  "end_utf16": 1
+                }
+              ]
+            },
+            {
+              "block_id": "empty",
+              "block_type": "paragraph",
+              "text": "",
+              "attributes": {},
+              "marks": []
+            }
+          ]
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/document.md",
+          "artifact_type": "document",
+          "source": "candidate_workspace",
+          "content_mode": "document_v1",
+          "presentation_type": "document",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/document.md"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "no_metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "document",
+        "content_markdown": "# SwiftSeal Recovery Working Session Plan\n\n## Objective\n\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\n\n- Review the latest performance evidence.\n- Decide which recovery option to pursue.\n- Record owners, deadlines, and unresolved questions.\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "schema_version": "document_v1",
+          "presentation_type": "document",
+          "presentation": {},
+          "blocks": [
+            {
+              "block_id": "m-633b6d6d250e-b-0001",
+              "text": "SwiftSeal Recovery Working Session Plan",
+              "marks": [],
+              "block_type": "heading",
+              "attributes": {
+                "level": 1
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0002",
+              "text": "Objective",
+              "marks": [],
+              "block_type": "heading",
+              "attributes": {
+                "level": 2
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0003",
+              "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+              "marks": [],
+              "block_type": "paragraph",
+              "attributes": {}
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0004",
+              "text": "Review the latest performance evidence.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0005",
+              "text": "Decide which recovery option to pursue.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0006",
+              "text": "Record owners, deadlines, and unresolved questions.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "unicode",
+              "block_type": "paragraph",
+              "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+              "attributes": {},
+              "marks": [
+                {
+                  "type": "bold",
+                  "start_utf16": 0,
+                  "end_utf16": 1
+                }
+              ]
+            },
+            {
+              "block_id": "empty",
+              "block_type": "paragraph",
+              "text": "",
+              "attributes": {},
+              "marks": []
+            }
+          ]
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "artifact_type": "document",
+          "title": "outputs/document.md"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "purged": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "document",
+        "content_markdown": "",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/document.md",
+          "artifact_type": "document",
+          "source": "candidate_workspace",
+          "content_mode": "document_v1",
+          "presentation_type": "document",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/document.md"
+        },
+        "raw_content_retained": false,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  }
+}

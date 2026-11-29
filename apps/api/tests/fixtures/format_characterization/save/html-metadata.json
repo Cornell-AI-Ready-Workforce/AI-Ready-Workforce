@@ -1,0 +1,16 @@
+{
+  "value": {
+    "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n\nSaved 中 😀 é مرحبا",
+    "content_hash": "a3ecfa2fb47e6a5d58a46e7cd5b09d5f5a832daffaf75d7e399fee4d70ecd6b8",
+    "metadata": {
+      "path": "outputs/html.html",
+      "artifact_type": "html",
+      "source": "seed"
+    },
+    "format": "html",
+    "bytes_hex": "3c21646f63747970652068746d6c3e3c68746d6c3e3c626f64793e3c68313ee4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173683c2f68313e3c703e412026616d703b20423c62723ee4b8ad3c2f703e3c2f626f64793e3c2f68746d6c3e0a0a536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7",
+    "added_lines": 2,
+    "removed_lines": 0,
+    "byte_delta": 30
+  }
+}

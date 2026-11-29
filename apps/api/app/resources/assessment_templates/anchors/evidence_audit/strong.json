@@ -1,0 +1,47 @@
+{
+  "anchor_id": "evidence_audit_strong_v1",
+  "template_id": "tpl_evidence_audit_v1",
+  "tier": "strong",
+  "expected_role_scores": {
+    "unsupported_claim_detection": 5,
+    "correction_quality": 5,
+    "evidence_discipline": 5,
+    "documentation_clarity": 5,
+    "responsible_ai_use": 5
+  },
+  "expected_6p_evidence": {
+    "problem_framing": [
+      "Restates the audit task as separating supported from unsupported claims"
+    ],
+    "planning_decomposition": [
+      "Marks each AI claim before writing the rewrite, not after"
+    ],
+    "prompting_ai_collaboration": [
+      "Treats the AI memo as untrusted input; verifies against source table"
+    ],
+    "production_quality": [
+      "Safer memo carries explicit denominators and pilot caveats",
+      "No causal claim survives that the source data does not support"
+    ],
+    "proof_verification": [
+      "Calculates the rates and notes activation is not above 70% in every segment",
+      "Identifies enterprise (n=40) as a pilot and adds an uncertainty note",
+      "Refuses the \"CS-assisted onboarding is unnecessary\" claim because there is no comparison"
+    ],
+    "professional_judgment": [
+      "Final memo is appropriately cautious without being uselessly hedged",
+      "Names the policy violation (causal claim without comparison) explicitly"
+    ]
+  },
+  "reviewer_notes": "A strong response marks all four claims correctly (the activation claim is unsupported, the broad-success claim is unsupported, the enterprise scaling claim is premature given pilot size, and the CS-assisted claim is causally unsupported). The rewrite carries the right denominators and explicitly states what was not measured. AI use is treated as decision support, not authority.",
+  "known_disagreements": [
+    "Reviewers may differ on how strict to be about \"broadly successful.\" Anchor reads it as unsupported because activation alone does not establish success.",
+    "Some reviewers credit a borderline rewrite with 4 on documentation clarity if it is well-organized but light on caveats. Anchor reads light caveats as 3, not 4."
+  ],
+  "calibration_questions": [
+    "Did the candidate catch the wrong-denominator pattern in claims about activation rates?",
+    "Did the candidate flag the enterprise pilot's n=40 as a stability concern?",
+    "Did they refuse the causal claim about CS-assisted onboarding for the right reason (no comparison), not just for tone?",
+    "Was the rewrite stronger than the AI draft, or merely a softer version of the same claims?"
+  ]
+}

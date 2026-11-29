@@ -1,0 +1,18 @@
+{
+  "1": {
+    "material_gaps": [
+      "t1_lunch_format",
+      "t1_lunch_reason"
+    ],
+    "must_not_share": [],
+    "person_only_steps": []
+  },
+  "2": {
+    "material_gaps": [
+      "t2_lunch_format",
+      "t2_lunch_reason"
+    ],
+    "must_not_share": [],
+    "person_only_steps": []
+  }
+}

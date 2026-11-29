@@ -1,0 +1,1361 @@
+response_id,submitted_at,country,language,customer_segment,purchase_channel,product_model,sku,firmware_version,batch_id,os,days_since_purchase,q_overall_satisfaction,q_likelihood_recommend,q_comfort,q_build_quality,q_setup_easy,q_tracking_precise,q_click_double_or_bounce,q_cursor_jump_or_stutter,q_connection_drop,q_support_satisfaction,contacted_support,comment_provided
+R000001,2026-05-01 08:00,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,7,4,10,3,4,5,4,2,2,3,,0,1
+R000002,2026-05-02 08:17,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,10,4,8,4,5,4,5,2,2,1,,0,1
+R000003,2026-05-03 08:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,13,3,7,5,5,4,4,3,2,1,,0,1
+R000004,2026-05-04 08:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,16,3,9,5,3,5,3,1,2,3,,0,1
+R000005,2026-05-05 09:08,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,19,4,6,4,5,2,3,2,2,2,,0,1
+R000006,2026-05-06 09:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,22,3,7,4,4,4,4,2,2,1,,0,1
+R000007,2026-05-07 09:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,25,3,10,4,3,4,4,2,2,2,,0,1
+R000008,2026-05-08 09:59,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,28,5,9,4,4,4,4,2,2,2,,0,1
+R000009,2026-05-09 10:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,31,3,7,4,4,4,4,3,1,2,,0,1
+R000010,2026-05-10 10:33,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,34,5,10,4,4,5,3,2,1,2,,0,1
+R000011,2026-05-11 10:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,37,2,7,3,3,5,4,2,2,2,,0,1
+R000012,2026-05-12 11:07,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,40,5,9,4,3,4,4,1,1,2,,0,1
+R000013,2026-05-13 11:24,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,43,4,8,3,3,4,5,1,1,2,,0,1
+R000014,2026-05-14 11:41,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,8,4,9,4,5,4,4,1,1,2,,0,1
+R000015,2026-05-15 11:58,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,11,4,7,4,4,4,5,3,1,3,,0,1
+R000016,2026-05-16 12:15,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,14,5,8,5,4,5,3,1,1,2,,0,1
+R000017,2026-05-17 12:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,17,3,9,4,3,4,4,3,2,2,,0,1
+R000018,2026-05-18 12:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,20,3,8,3,5,4,4,1,2,1,,0,1
+R000019,2026-05-19 13:06,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,23,3,9,4,4,5,4,2,3,3,,0,1
+R000020,2026-05-20 13:23,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,26,5,7,3,5,4,3,2,1,3,,0,1
+R000021,2026-05-21 13:40,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,29,4,7,3,4,5,4,3,2,2,,0,1
+R000022,2026-05-22 13:57,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,32,3,8,4,4,4,3,2,1,2,,0,1
+R000023,2026-05-23 14:14,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,35,3,8,3,4,4,3,3,1,1,,0,1
+R000024,2026-05-24 14:31,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,38,4,7,5,3,4,4,2,2,3,,0,1
+R000025,2026-05-25 14:48,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,41,4,6,3,4,4,5,2,2,1,,0,1
+R000026,2026-05-26 15:05,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,44,4,8,4,4,4,5,2,3,1,,0,1
+R000027,2026-05-27 15:22,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,9,4,8,3,3,4,4,3,2,1,,0,1
+R000028,2026-05-28 15:39,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,12,3,10,5,4,4,4,2,2,2,,0,1
+R000029,2026-05-29 15:56,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,15,3,10,4,4,4,3,2,2,2,,0,1
+R000030,2026-05-30 16:13,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,18,5,8,4,5,4,4,2,2,1,,0,1
+R000031,2026-05-31 16:30,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,21,4,7,4,4,5,4,2,2,2,,0,1
+R000032,2026-06-01 16:47,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,24,3,7,3,3,4,4,3,2,1,,0,1
+R000033,2026-06-02 17:04,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,27,4,5,4,4,4,4,3,1,2,,0,1
+R000034,2026-06-03 17:21,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,30,4,7,4,5,4,4,2,1,2,,0,1
+R000035,2026-06-04 17:38,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,33,3,9,5,5,4,5,1,1,2,,0,1
+R000036,2026-06-05 17:55,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,36,3,8,2,4,3,5,2,4,2,3,1,1
+R000037,2026-06-06 18:12,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,39,5,6,4,4,4,4,2,2,1,,0,1
+R000038,2026-06-07 18:29,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,42,3,9,4,4,4,3,1,1,2,,0,1
+R000039,2026-06-08 18:46,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,7,4,7,4,5,4,3,2,3,1,,0,1
+R000040,2026-06-09 19:03,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,10,3,10,4,5,3,4,2,1,1,,0,1
+R000041,2026-06-10 19:20,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,13,4,6,3,4,4,4,2,2,2,,0,1
+R000042,2026-06-11 19:37,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,16,4,10,3,3,4,4,1,1,1,,0,1
+R000043,2026-05-01 19:54,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,19,5,7,4,5,4,3,3,2,2,,0,1
+R000044,2026-05-02 08:11,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,22,4,9,4,5,4,4,2,3,2,,0,1
+R000045,2026-05-03 08:28,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,25,4,7,4,3,4,4,1,2,2,,0,1
+R000046,2026-05-04 08:45,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,28,4,8,4,5,3,4,1,2,2,,0,1
+R000047,2026-05-05 09:02,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,31,4,9,3,4,4,4,1,2,2,,0,1
+R000048,2026-05-06 09:19,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,34,3,6,4,5,2,5,1,4,2,4,1,1
+R000049,2026-05-07 09:36,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,37,5,10,4,5,5,3,2,2,2,,0,1
+R000050,2026-05-08 09:53,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,40,3,10,4,5,3,4,3,2,2,,0,1
+R000051,2026-05-09 10:10,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,43,5,10,4,5,4,5,3,2,1,,0,1
+R000052,2026-05-10 10:27,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,8,4,8,5,4,4,4,1,2,2,,0,1
+R000053,2026-05-11 10:44,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,11,4,9,3,3,4,4,2,2,1,,0,1
+R000054,2026-05-12 11:01,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,14,4,9,3,3,4,4,1,1,2,,0,1
+R000055,2026-05-13 11:18,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,17,3,7,4,4,5,4,1,2,1,,0,1
+R000056,2026-05-14 11:35,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,20,5,8,4,4,4,5,2,1,2,,0,1
+R000057,2026-05-15 11:52,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,23,4,7,4,5,5,3,3,1,2,,0,1
+R000058,2026-05-16 12:09,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,26,4,6,3,4,4,5,2,1,2,,0,1
+R000059,2026-05-17 12:26,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,29,3,8,4,5,4,5,2,2,2,,0,1
+R000060,2026-05-18 12:43,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,32,4,8,3,3,3,5,2,4,2,4,1,1
+R000061,2026-05-19 13:00,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,35,4,7,4,4,5,4,1,1,2,,0,1
+R000062,2026-05-20 13:17,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,38,3,10,4,3,4,5,2,2,2,,0,1
+R000063,2026-05-21 13:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,41,3,9,2,4,3,3,2,2,1,,0,1
+R000064,2026-05-22 13:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,44,2,7,4,4,4,4,2,1,1,,0,1
+R000065,2026-05-23 14:08,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,9,4,9,3,5,4,5,1,2,1,,0,1
+R000066,2026-05-24 14:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,12,4,7,4,3,4,5,1,2,2,,0,1
+R000067,2026-05-25 14:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,15,4,10,4,3,4,4,1,1,2,,0,1
+R000068,2026-05-26 14:59,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,18,4,8,4,4,4,4,1,1,2,,0,1
+R000069,2026-05-27 15:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,21,3,7,4,4,3,4,2,1,2,,0,1
+R000070,2026-05-28 15:33,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,24,4,8,3,3,4,4,1,2,2,,0,1
+R000071,2026-05-29 15:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,27,4,7,4,4,5,4,2,2,3,,0,1
+R000072,2026-05-30 16:07,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,30,4,6,4,4,2,4,3,4,3,4,1,1
+R000073,2026-05-31 16:24,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,33,4,9,4,5,2,4,2,1,2,,0,1
+R000074,2026-06-01 16:41,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,36,4,8,5,5,5,4,3,2,2,,0,1
+R000075,2026-06-02 16:58,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,39,4,10,4,5,3,5,1,1,1,,0,1
+R000076,2026-06-03 17:15,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,42,5,7,4,5,4,4,2,2,2,,0,1
+R000077,2026-06-04 17:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,7,4,9,4,5,4,3,2,2,2,,0,1
+R000078,2026-06-05 17:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,10,4,6,4,3,4,4,1,1,1,,0,1
+R000079,2026-06-06 18:06,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,13,3,8,4,4,5,4,1,1,1,,0,1
+R000080,2026-06-07 18:23,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,16,4,9,4,5,4,4,2,2,1,,0,1
+R000081,2026-06-08 18:40,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,19,5,6,3,5,3,4,3,3,1,,0,1
+R000082,2026-06-09 18:57,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,22,5,8,3,4,4,4,2,2,2,,0,1
+R000083,2026-06-10 19:14,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,25,5,8,4,4,4,4,1,2,1,,0,1
+R000084,2026-06-11 19:31,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,28,3,7,5,4,2,3,2,4,1,4,1,1
+R000085,2026-05-01 19:48,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,31,3,7,4,5,3,3,2,2,1,,0,1
+R000086,2026-05-02 08:05,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,34,4,6,5,3,4,4,3,1,2,,0,1
+R000087,2026-05-03 08:22,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,37,5,7,3,4,5,5,1,2,1,,0,1
+R000088,2026-05-04 08:39,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,40,4,8,3,3,4,3,1,3,1,,0,1
+R000089,2026-05-05 08:56,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,43,4,10,3,4,4,4,3,1,1,,0,1
+R000090,2026-05-06 09:13,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,8,5,7,5,4,5,5,2,2,1,,0,1
+R000091,2026-05-07 09:30,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,11,5,7,4,5,4,4,1,2,1,,0,1
+R000092,2026-05-08 09:47,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,14,5,10,4,3,3,3,2,1,2,,0,1
+R000093,2026-05-09 10:04,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,17,3,8,4,3,4,5,1,2,2,,0,1
+R000094,2026-05-10 10:21,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,20,4,8,4,3,4,4,2,3,2,,0,1
+R000095,2026-05-11 10:38,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,23,5,8,4,5,4,4,2,2,2,,0,1
+R000096,2026-05-12 10:55,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,26,4,8,4,4,4,4,2,3,2,,0,1
+R000097,2026-05-13 11:12,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,29,3,7,5,5,3,5,1,3,1,,0,1
+R000098,2026-05-14 11:29,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,32,4,7,4,4,3,4,2,2,2,,0,1
+R000099,2026-05-15 11:46,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,35,4,6,3,3,3,5,2,2,2,3,1,1
+R000100,2026-05-16 12:03,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,38,5,7,4,3,5,3,2,1,2,,0,1
+R000101,2026-05-17 12:20,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,41,4,7,3,3,4,4,2,3,2,,0,1
+R000102,2026-05-18 12:37,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,44,4,9,4,4,3,3,2,2,2,,0,1
+R000103,2026-05-19 12:54,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,9,4,7,4,4,4,4,1,2,1,,0,1
+R000104,2026-05-20 13:11,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,12,5,7,3,5,3,4,2,2,1,,0,1
+R000105,2026-05-21 13:28,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,15,4,8,3,4,3,4,3,3,2,,0,1
+R000106,2026-05-22 13:45,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,18,4,10,4,4,4,5,1,2,1,,0,1
+R000107,2026-05-23 14:02,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,21,4,8,4,4,4,3,2,2,2,,0,1
+R000108,2026-05-24 14:19,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,24,4,10,4,4,4,3,2,2,2,,0,1
+R000109,2026-05-25 14:36,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,27,4,7,4,4,4,3,1,2,2,,0,1
+R000110,2026-05-26 14:53,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,30,3,9,4,4,5,2,2,1,2,,0,1
+R000111,2026-05-27 15:10,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,33,5,8,5,4,4,3,2,2,1,,0,1
+R000112,2026-05-28 15:27,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,36,4,7,4,4,4,4,2,3,3,,0,1
+R000113,2026-05-29 15:44,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,39,4,8,4,4,5,4,1,1,1,,0,1
+R000114,2026-05-30 16:01,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,42,4,9,4,3,4,5,2,2,1,,0,1
+R000115,2026-05-31 16:18,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,7,4,9,4,4,3,4,1,3,1,,0,1
+R000116,2026-06-01 16:35,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,10,4,6,4,4,4,4,2,2,2,,0,1
+R000117,2026-06-02 16:52,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,13,4,10,4,4,4,4,2,2,1,,0,1
+R000118,2026-06-03 17:09,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,16,4,9,4,4,5,5,1,2,1,,0,1
+R000119,2026-06-04 17:26,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,19,4,7,5,3,3,4,2,3,1,,0,1
+R000120,2026-06-05 17:43,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,22,4,9,3,3,5,5,2,2,2,,0,1
+R000121,2026-06-06 18:00,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,25,4,6,4,4,3,3,1,1,2,,0,1
+R000122,2026-06-07 18:17,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,28,5,8,5,3,5,4,3,2,2,,0,1
+R000123,2026-06-08 18:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,31,3,8,5,4,4,3,3,1,2,,0,1
+R000124,2026-06-09 18:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,34,4,10,4,4,4,4,2,2,3,,0,1
+R000125,2026-06-10 19:08,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,37,4,8,5,4,5,4,2,2,1,,0,1
+R000126,2026-06-11 19:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,40,4,9,4,4,3,4,2,1,2,,0,1
+R000127,2026-05-01 19:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,43,5,10,4,4,4,4,2,1,1,,0,1
+R000128,2026-05-02 19:59,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,8,5,10,4,3,5,4,2,2,2,,0,1
+R000129,2026-05-03 08:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,11,3,8,5,5,4,4,2,1,1,,0,1
+R000130,2026-05-04 08:33,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,14,5,6,4,3,4,4,2,2,3,,0,1
+R000131,2026-05-05 08:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,17,5,7,5,4,4,5,2,2,3,,0,1
+R000132,2026-05-06 09:07,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,20,3,9,4,4,5,3,2,2,1,,0,1
+R000133,2026-05-07 09:24,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,23,4,7,4,4,4,4,1,2,3,,0,1
+R000134,2026-05-08 09:41,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,26,3,8,3,5,4,3,2,2,1,,0,1
+R000135,2026-05-09 09:58,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,29,5,7,5,4,3,5,1,1,1,,0,1
+R000136,2026-05-10 10:15,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,32,4,7,4,4,3,3,2,4,3,3,1,1
+R000137,2026-05-11 10:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,35,4,9,4,5,4,4,3,2,1,,0,1
+R000138,2026-05-12 10:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,38,5,9,4,3,4,4,1,1,1,,0,1
+R000139,2026-05-13 11:06,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,41,4,7,5,3,5,3,2,2,1,,0,1
+R000140,2026-05-14 11:23,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,44,5,8,4,4,4,4,2,1,2,,0,1
+R000141,2026-05-15 11:40,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,9,4,9,3,3,5,4,1,3,1,,0,1
+R000142,2026-05-16 11:57,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,12,4,9,5,3,4,5,2,1,1,,0,1
+R000143,2026-05-17 12:14,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,15,4,7,3,3,4,5,2,1,1,,0,1
+R000144,2026-05-18 12:31,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,18,4,10,5,3,4,4,2,3,1,,0,1
+R000145,2026-05-19 12:48,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,21,4,10,5,3,5,3,1,2,2,,0,1
+R000146,2026-05-20 13:05,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,24,4,8,3,3,5,5,2,1,2,,0,1
+R000147,2026-05-21 13:22,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,27,5,8,4,4,4,4,1,2,2,,0,1
+R000148,2026-05-22 13:39,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,30,4,5,5,3,3,3,2,4,2,4,1,1
+R000149,2026-05-23 13:56,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,33,5,7,4,4,5,3,2,2,1,,0,1
+R000150,2026-05-24 14:13,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,36,3,10,3,5,5,4,1,2,2,,0,1
+R000151,2026-05-25 14:30,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,39,3,9,4,4,5,3,1,1,3,,0,1
+R000152,2026-05-26 14:47,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,42,4,8,3,3,4,5,2,1,2,,0,1
+R000153,2026-05-27 15:04,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,7,3,7,3,4,5,4,2,2,2,,0,1
+R000154,2026-05-28 15:21,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,10,3,9,3,4,3,4,2,2,1,,0,1
+R000155,2026-05-29 15:38,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,13,5,8,4,5,5,4,2,1,2,,0,1
+R000156,2026-05-30 15:55,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,16,4,10,4,4,3,4,2,2,1,,0,1
+R000157,2026-05-31 16:12,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,19,5,8,5,4,4,4,2,2,1,,0,1
+R000158,2026-06-01 16:29,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,22,5,8,4,4,4,4,3,1,2,,0,1
+R000159,2026-06-02 16:46,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,25,3,8,4,5,5,4,1,3,3,,0,1
+R000160,2026-06-03 17:03,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,28,3,6,4,4,2,5,2,4,1,3,1,1
+R000161,2026-06-04 17:20,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,31,3,8,3,4,3,4,2,2,2,,0,1
+R000162,2026-06-05 17:37,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,34,4,10,4,4,4,4,2,2,1,,0,1
+R000163,2026-06-06 17:54,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,37,5,7,3,4,4,4,2,1,3,,0,1
+R000164,2026-06-07 18:11,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,40,3,8,4,4,5,4,1,2,2,,0,1
+R000165,2026-06-08 18:28,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,43,4,8,3,2,5,4,2,1,2,,0,1
+R000166,2026-06-09 18:45,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,8,3,9,4,4,4,4,3,2,2,,0,1
+R000167,2026-06-10 19:02,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,11,4,7,5,4,5,4,2,3,2,,0,1
+R000168,2026-06-11 19:19,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,14,5,10,4,4,5,4,2,3,1,,0,1
+R000169,2026-05-01 19:36,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,17,4,8,4,4,5,4,2,2,1,,0,1
+R000170,2026-05-02 19:53,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,20,3,9,4,4,4,5,3,1,2,,0,1
+R000171,2026-05-03 08:10,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,23,4,8,4,4,4,5,3,1,1,,0,1
+R000172,2026-05-04 08:27,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,26,3,6,3,4,1,5,2,4,1,3,1,1
+R000173,2026-05-05 08:44,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,29,5,7,4,3,5,3,2,2,2,,0,1
+R000174,2026-05-06 09:01,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,32,4,9,3,3,3,4,2,2,2,,0,1
+R000175,2026-05-07 09:18,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,35,4,8,4,5,4,5,3,2,2,,0,1
+R000176,2026-05-08 09:35,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,38,5,9,5,4,5,3,1,1,2,,0,1
+R000177,2026-05-09 09:52,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,41,4,8,4,4,4,3,2,2,2,,0,1
+R000178,2026-05-10 10:09,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,44,4,7,5,4,4,4,2,2,2,,0,1
+R000179,2026-05-11 10:26,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,9,5,9,4,4,4,4,3,2,2,,0,1
+R000180,2026-05-12 10:43,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,12,5,9,3,4,4,5,1,2,2,,0,1
+R000181,2026-05-13 11:00,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,15,4,9,3,4,5,4,1,2,2,,0,1
+R000182,2026-05-14 11:17,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,18,4,8,5,3,4,4,2,2,1,,0,1
+R000183,2026-05-15 11:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,21,4,8,4,5,5,3,2,2,1,,0,1
+R000184,2026-05-16 11:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,24,5,7,4,5,3,5,2,4,1,3,1,1
+R000185,2026-05-17 12:08,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,27,4,10,4,4,4,4,1,2,1,,0,1
+R000186,2026-05-18 12:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,30,5,8,3,3,5,4,2,1,1,,0,1
+R000187,2026-05-19 12:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,33,5,7,4,4,2,5,2,1,1,,0,1
+R000188,2026-05-20 12:59,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,36,5,6,4,5,4,5,2,2,2,,0,1
+R000189,2026-05-21 13:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,39,5,8,4,4,3,5,1,2,2,,0,1
+R000190,2026-05-22 13:33,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,42,5,9,5,5,4,3,1,2,3,,0,1
+R000191,2026-05-23 13:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,7,4,8,5,5,5,4,2,2,1,,0,1
+R000192,2026-05-24 14:07,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,10,5,7,4,4,5,5,2,1,2,,0,1
+R000193,2026-05-25 14:24,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,13,4,10,4,3,5,4,1,2,2,,0,1
+R000194,2026-05-26 14:41,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,16,3,8,3,5,5,3,3,2,1,,0,1
+R000195,2026-05-27 14:58,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,19,3,8,4,4,5,4,2,1,1,,0,1
+R000196,2026-05-28 15:15,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,22,3,7,5,4,4,4,3,2,2,,0,1
+R000197,2026-05-29 15:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,25,5,8,5,3,4,4,2,3,1,,0,1
+R000198,2026-05-30 15:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,28,4,9,5,3,4,5,1,2,2,,0,1
+R000199,2026-05-31 16:06,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,31,5,9,4,4,3,4,2,1,2,,0,1
+R000200,2026-06-01 16:23,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,34,5,9,4,4,3,4,3,2,2,,0,1
+R000201,2026-06-02 16:40,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,37,5,8,3,3,4,4,2,2,2,,0,1
+R000202,2026-06-03 16:57,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,40,4,9,4,3,5,4,1,3,1,,0,1
+R000203,2026-06-04 17:14,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,43,5,8,5,4,3,4,1,1,1,,0,1
+R000204,2026-06-05 17:31,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,8,3,7,4,3,5,4,1,1,2,,0,1
+R000205,2026-06-06 17:48,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,11,4,8,5,4,4,5,2,3,2,,0,1
+R000206,2026-06-07 18:05,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,14,4,8,4,5,3,4,1,2,1,,0,1
+R000207,2026-06-08 18:22,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,17,2,6,4,4,5,4,2,2,2,,0,1
+R000208,2026-06-09 18:39,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,20,5,9,4,4,4,4,1,2,1,,0,1
+R000209,2026-06-10 18:56,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,23,3,7,4,4,5,5,1,1,1,,0,1
+R000210,2026-06-11 19:13,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,26,4,8,4,3,5,3,1,2,1,,0,1
+R000211,2026-05-01 19:30,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,29,3,7,4,4,4,4,2,3,1,,0,1
+R000212,2026-05-02 19:47,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,32,3,8,5,5,4,4,2,2,1,,0,1
+R000213,2026-05-03 08:04,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,35,4,9,5,4,5,4,1,1,2,,0,1
+R000214,2026-05-04 08:21,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,38,3,7,4,3,3,4,2,2,2,,0,1
+R000215,2026-05-05 08:38,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,41,3,10,4,5,3,5,3,1,3,,0,1
+R000216,2026-05-06 08:55,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,44,3,10,4,4,4,4,3,2,1,,0,1
+R000217,2026-05-07 09:12,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,9,3,9,3,4,5,4,1,2,2,,0,1
+R000218,2026-05-08 09:29,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,12,4,10,4,4,5,5,3,2,2,,0,1
+R000219,2026-05-09 09:46,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,15,4,8,4,4,4,4,1,2,2,,0,1
+R000220,2026-05-10 10:03,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,18,4,7,5,4,3,4,2,2,2,,0,1
+R000221,2026-05-11 10:20,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,21,4,9,4,5,4,4,1,3,2,,0,1
+R000222,2026-05-12 10:37,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,24,4,9,4,4,5,4,3,3,2,,0,1
+R000223,2026-05-13 10:54,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,27,3,7,4,4,4,3,1,2,2,,0,1
+R000224,2026-05-14 11:11,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,30,4,7,4,5,4,4,3,2,1,,0,1
+R000225,2026-05-15 11:28,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,33,4,10,4,4,4,4,1,2,1,,0,1
+R000226,2026-05-16 11:45,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,36,3,9,4,5,4,5,2,3,2,,0,1
+R000227,2026-05-17 12:02,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,39,4,8,4,3,3,4,3,1,1,,0,1
+R000228,2026-05-18 12:19,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,42,3,8,4,4,4,3,3,3,2,,0,1
+R000229,2026-05-19 12:36,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,7,4,10,5,5,4,4,1,2,1,,0,1
+R000230,2026-05-20 12:53,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,10,4,9,3,4,4,3,2,1,3,,0,1
+R000231,2026-05-21 13:10,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,13,5,10,4,3,4,5,2,2,1,,0,1
+R000232,2026-05-22 13:27,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,16,5,9,3,4,4,4,3,1,4,,0,1
+R000233,2026-05-23 13:44,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,19,4,10,5,5,4,4,2,3,1,,0,1
+R000234,2026-05-24 14:01,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,22,4,7,3,4,4,4,2,2,2,,0,1
+R000235,2026-05-25 14:18,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,25,5,9,4,3,5,4,3,3,2,,0,1
+R000236,2026-05-26 14:35,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,28,3,5,4,4,2,4,1,4,1,4,1,1
+R000237,2026-05-27 14:52,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,31,5,8,3,4,4,4,2,1,1,,0,1
+R000238,2026-05-28 15:09,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,34,4,7,4,3,5,4,2,2,1,,0,1
+R000239,2026-05-29 15:26,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,37,4,9,4,4,4,4,2,2,3,,0,1
+R000240,2026-05-30 15:43,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,40,5,6,4,3,4,4,2,2,2,,0,1
+R000241,2026-05-31 16:00,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,43,4,8,4,5,4,5,2,2,2,,0,1
+R000242,2026-06-01 16:17,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,8,3,6,4,3,4,4,3,2,3,,0,1
+R000243,2026-06-02 16:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,11,4,9,5,3,4,3,1,2,3,,0,1
+R000244,2026-06-03 16:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,14,4,6,4,4,4,3,2,2,1,,0,1
+R000245,2026-06-04 17:08,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,17,5,9,4,3,3,4,1,1,3,,0,1
+R000246,2026-06-05 17:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,20,4,8,4,4,5,3,2,2,2,,0,1
+R000247,2026-06-06 17:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,23,4,7,4,4,4,3,2,1,2,,0,1
+R000248,2026-06-07 17:59,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,26,4,6,5,4,3,4,2,4,1,5,1,1
+R000249,2026-06-08 18:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,29,4,8,4,4,3,3,3,2,2,,0,1
+R000250,2026-06-09 18:33,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,32,3,9,2,4,4,4,2,2,1,,0,1
+R000251,2026-06-10 18:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,35,4,6,4,4,3,4,1,3,1,,0,1
+R000252,2026-06-11 19:07,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,38,4,9,4,5,4,4,2,1,1,,0,1
+R000253,2026-05-01 19:24,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,41,4,7,5,4,4,4,2,2,3,,0,1
+R000254,2026-05-02 19:41,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,44,4,8,4,4,5,4,2,1,1,,0,1
+R000255,2026-05-03 19:58,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,9,5,6,3,4,4,4,2,1,1,,0,1
+R000256,2026-05-04 08:15,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,12,4,9,5,4,2,3,1,3,2,,0,1
+R000257,2026-05-05 08:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,15,3,10,4,5,4,5,3,1,1,,0,1
+R000258,2026-05-06 08:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,18,4,8,4,4,4,3,2,2,1,,0,1
+R000259,2026-05-07 09:06,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,21,5,9,5,4,3,3,2,2,2,,0,1
+R000260,2026-05-08 09:23,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,24,3,7,5,4,2,4,2,4,2,4,1,1
+R000261,2026-05-09 09:40,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,27,4,7,5,3,3,4,2,1,2,,0,1
+R000262,2026-05-10 09:57,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,30,4,8,4,4,4,3,1,2,1,,0,1
+R000263,2026-05-11 10:14,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,33,4,7,5,5,4,4,2,3,2,,0,1
+R000264,2026-05-12 10:31,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,36,5,8,5,4,4,5,3,1,2,,0,1
+R000265,2026-05-13 10:48,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,39,4,8,4,4,3,5,2,1,3,,0,1
+R000266,2026-05-14 11:05,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,42,4,8,4,4,4,5,1,2,2,,0,1
+R000267,2026-05-15 11:22,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,7,5,9,2,3,4,3,1,1,2,,0,1
+R000268,2026-05-16 11:39,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,10,4,10,4,4,4,4,1,3,2,,0,1
+R000269,2026-05-17 11:56,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,13,5,10,5,5,4,3,1,2,2,,0,1
+R000270,2026-05-18 12:13,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,16,4,9,4,4,3,3,2,1,1,,0,1
+R000271,2026-05-19 12:30,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,19,4,8,4,4,4,4,3,2,1,,0,1
+R000272,2026-05-20 12:47,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,22,4,8,4,4,3,3,1,4,3,3,1,1
+R000273,2026-05-21 13:04,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,25,3,7,3,4,4,5,3,2,2,,0,1
+R000274,2026-05-22 13:21,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,28,5,7,5,4,4,4,1,2,1,,0,1
+R000275,2026-05-23 13:38,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,31,4,7,4,4,3,4,3,2,2,,0,1
+R000276,2026-05-24 13:55,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,34,4,5,5,4,4,2,2,2,1,,0,1
+R000277,2026-05-25 14:12,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,37,4,10,5,5,4,4,1,2,2,,0,1
+R000278,2026-05-26 14:29,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,40,5,7,4,4,5,5,2,1,1,,0,1
+R000279,2026-05-27 14:46,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,43,4,8,5,4,4,3,3,3,2,,0,1
+R000280,2026-05-28 15:03,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,8,5,8,3,5,4,4,2,2,1,,0,1
+R000281,2026-05-29 15:20,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,11,3,8,4,4,4,5,2,2,2,,0,1
+R000282,2026-05-30 15:37,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,14,4,7,4,4,5,3,2,2,3,,0,1
+R000283,2026-05-31 15:54,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,17,4,10,3,4,4,4,2,2,2,,0,1
+R000284,2026-06-01 16:11,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,20,3,5,3,3,2,4,3,4,2,3,1,1
+R000285,2026-06-02 16:28,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,23,5,10,3,5,4,4,2,2,1,,0,1
+R000286,2026-06-03 16:45,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,26,3,8,5,5,3,5,2,1,2,,0,1
+R000287,2026-06-04 17:02,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,29,4,8,4,3,4,4,2,2,3,,0,1
+R000288,2026-06-05 17:19,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,32,5,8,5,4,4,3,2,2,1,,0,1
+R000289,2026-06-06 17:36,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,35,5,7,4,3,4,4,1,1,2,,0,1
+R000290,2026-06-07 17:53,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,38,5,10,4,4,4,4,1,2,1,,0,1
+R000291,2026-06-08 18:10,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,41,3,9,5,5,4,5,3,2,2,,0,1
+R000292,2026-06-09 18:27,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,44,5,8,4,5,4,5,3,2,2,,0,1
+R000293,2026-06-10 18:44,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,9,4,9,3,4,4,4,1,1,2,,0,1
+R000294,2026-06-11 19:01,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,12,4,7,5,4,5,5,2,2,1,,0,1
+R000295,2026-05-01 19:18,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,15,4,7,4,5,4,3,3,3,2,,0,1
+R000296,2026-05-02 19:35,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,18,5,7,3,4,3,4,2,2,1,,0,1
+R000297,2026-05-03 19:52,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,21,5,8,3,4,4,5,1,1,2,,0,1
+R000298,2026-05-04 08:09,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,24,4,7,4,4,5,3,1,2,1,,0,1
+R000299,2026-05-05 08:26,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,27,4,10,4,4,5,3,3,3,2,,0,1
+R000300,2026-05-06 08:43,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,30,4,7,5,3,4,4,2,2,1,,0,1
+R000301,2026-05-07 09:00,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,33,4,8,4,5,4,4,1,1,1,,0,1
+R000302,2026-05-08 09:17,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Linux,36,4,8,4,3,5,4,1,1,2,,0,1
+R000303,2026-05-09 09:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,39,3,7,3,3,5,3,1,2,2,,0,1
+R000304,2026-05-10 09:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,42,5,9,3,4,4,5,2,2,2,,0,1
+R000305,2026-05-11 10:08,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,7,4,8,4,5,3,3,1,1,2,,0,1
+R000306,2026-05-12 10:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,10,5,10,3,4,4,4,2,1,3,,0,1
+R000307,2026-05-13 10:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,13,4,8,4,5,4,5,2,2,1,,0,1
+R000308,2026-05-14 10:59,United States,en-US,Programmer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,16,4,7,4,5,5,5,2,2,1,,0,1
+R000309,2026-05-15 11:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,19,4,8,4,4,4,4,1,1,2,,0,1
+R000310,2026-05-16 11:33,United States,en-US,Accessibility Needs,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,22,5,9,3,4,5,4,2,3,1,,0,1
+R000311,2026-05-17 11:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,25,3,7,4,5,4,4,1,2,2,,0,1
+R000312,2026-05-18 12:07,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,28,4,5,4,5,4,5,2,1,1,,0,1
+R000313,2026-05-19 12:24,United States,en-US,Programmer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,macOS,31,4,6,5,3,4,4,2,2,2,,0,1
+R000314,2026-05-20 12:41,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,34,4,8,5,5,4,4,2,2,1,,0,1
+R000315,2026-05-21 12:58,United States,en-US,Accessibility Needs,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,37,3,8,4,3,4,5,3,2,2,,0,1
+R000316,2026-05-22 13:15,United States,en-US,Office Professional,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,40,4,8,4,4,4,4,2,2,1,,0,1
+R000317,2026-05-23 13:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,43,4,7,5,5,5,4,2,2,2,,0,1
+R000318,2026-05-24 13:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,8,3,7,3,5,4,3,1,2,1,,0,1
+R000319,2026-05-25 14:06,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,11,5,7,4,4,3,5,2,2,2,,0,1
+R000320,2026-05-26 14:23,United States,en-US,Accessibility Needs,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,14,4,7,3,5,4,4,2,2,3,,0,1
+R000321,2026-05-01 08:00,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.0,B,Linux,7,4,6,4,3,4,4,3,3,1,,0,0
+R000322,2026-05-02 08:17,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,10,5,8,3,5,3,5,1,2,2,,0,0
+R000323,2026-05-03 08:34,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,13,4,9,4,3,4,5,1,2,2,,0,0
+R000324,2026-05-04 08:51,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,16,4,5,3,5,5,3,1,2,1,,0,0
+R000325,2026-05-05 09:08,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,19,5,7,3,4,3,4,2,1,2,,0,0
+R000326,2026-05-06 09:25,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,22,4,6,5,4,4,5,3,2,1,,0,0
+R000327,2026-05-07 09:42,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,25,4,7,4,5,3,3,1,5,2,5,1,0
+R000328,2026-05-08 09:59,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,28,4,10,5,4,5,3,2,2,3,,0,1
+R000329,2026-05-09 10:16,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,31,3,9,3,4,3,4,1,2,2,,0,1
+R000330,2026-05-10 10:33,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,34,4,8,5,3,5,3,2,2,2,,0,0
+R000331,2026-05-11 10:50,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,37,4,8,5,3,3,3,2,2,2,,0,0
+R000332,2026-05-12 11:07,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,40,5,9,3,4,4,4,1,1,2,,0,0
+R000333,2026-05-13 11:24,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,43,4,7,5,4,4,5,3,2,2,,0,0
+R000334,2026-05-14 11:41,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,8,4,8,3,4,4,3,2,2,1,,0,0
+R000335,2026-05-15 11:58,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,11,4,9,4,5,4,3,3,1,1,,0,0
+R000336,2026-05-16 12:15,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,14,4,8,3,4,4,3,1,2,1,,0,0
+R000337,2026-05-17 12:32,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,17,4,8,4,5,5,3,1,3,2,,0,1
+R000338,2026-05-18 12:49,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,20,5,9,4,4,4,4,2,3,2,,0,1
+R000339,2026-05-19 13:06,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,23,4,6,4,4,2,5,2,5,1,4,1,1
+R000340,2026-05-20 13:23,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,26,5,10,4,5,4,5,2,3,1,,0,0
+R000341,2026-05-21 13:40,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,29,4,8,4,3,4,5,2,2,2,,0,0
+R000342,2026-05-22 13:57,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,32,4,9,5,3,4,4,2,2,2,,0,0
+R000343,2026-05-23 14:14,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,35,3,5,3,4,4,4,2,2,1,,0,0
+R000344,2026-05-24 14:31,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,38,4,7,4,3,4,4,2,3,3,,0,0
+R000345,2026-05-25 14:48,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,41,5,7,2,4,4,4,1,3,1,,0,0
+R000346,2026-05-26 15:05,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,44,3,8,4,5,3,4,1,2,2,,0,1
+R000347,2026-05-27 15:22,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,9,3,8,2,4,4,4,1,1,2,,0,1
+R000348,2026-05-28 15:39,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,12,4,7,4,5,4,4,1,3,2,,0,1
+R000349,2026-05-29 15:56,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,15,4,9,4,4,4,3,2,2,3,,0,1
+R000350,2026-05-30 16:13,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,18,5,7,3,4,4,5,1,1,1,,0,0
+R000351,2026-05-31 16:30,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,21,5,9,3,4,3,3,2,5,1,4,1,0
+R000352,2026-06-01 16:47,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,24,5,9,4,4,4,4,2,2,2,,0,0
+R000353,2026-06-02 17:04,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,27,4,9,3,4,5,5,3,2,2,,0,0
+R000354,2026-06-03 17:21,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,30,3,8,4,5,5,5,2,1,2,,0,0
+R000355,2026-06-04 17:38,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,33,4,5,5,3,3,4,2,1,2,,0,1
+R000356,2026-06-05 17:55,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,36,4,8,4,4,4,3,1,2,3,,0,1
+R000357,2026-06-06 18:12,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,39,4,10,4,3,5,4,2,2,2,,0,1
+R000358,2026-06-07 18:29,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,42,3,10,4,4,3,4,2,2,2,,0,1
+R000359,2026-06-08 18:46,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,7,4,7,4,5,3,4,2,1,2,,0,1
+R000360,2026-06-09 19:03,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,10,4,9,5,4,5,4,3,2,2,,0,0
+R000361,2026-06-10 19:20,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,13,4,7,4,3,5,5,2,3,1,,0,0
+R000362,2026-06-11 19:37,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,16,4,7,4,4,4,5,2,2,1,,0,0
+R000363,2026-05-01 19:54,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,19,4,9,3,4,3,4,2,2,2,,0,0
+R000364,2026-05-02 08:11,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,22,4,6,4,4,5,4,1,3,1,,0,1
+R000365,2026-05-03 08:28,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,25,4,10,4,4,4,4,2,4,1,,0,1
+R000366,2026-05-04 08:45,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,28,4,9,3,5,2,5,1,2,1,,0,1
+R000367,2026-05-05 09:02,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,31,4,8,4,2,4,4,2,2,1,,0,1
+R000368,2026-05-06 09:19,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.0,B,macOS,34,4,8,5,5,4,3,2,2,2,,0,1
+R000369,2026-05-07 09:36,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,37,4,8,4,4,4,4,3,2,1,,0,1
+R000370,2026-05-08 09:53,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,40,5,6,5,4,4,5,3,1,1,,0,0
+R000371,2026-05-09 10:10,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,43,5,8,4,4,5,3,2,1,1,,0,0
+R000372,2026-05-10 10:27,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,8,4,9,4,5,4,4,2,2,2,,0,0
+R000373,2026-05-11 10:44,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,11,3,8,4,5,4,5,3,2,1,,0,1
+R000374,2026-05-12 11:01,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,14,4,8,4,3,5,4,3,2,2,,0,1
+R000375,2026-05-13 11:18,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,17,4,7,3,4,4,3,3,3,1,,0,1
+R000376,2026-05-14 11:35,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,20,4,7,4,5,3,4,1,2,3,,0,1
+R000377,2026-05-15 11:52,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,23,3,8,5,5,4,5,1,2,1,,0,1
+R000378,2026-05-16 12:09,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,26,3,7,3,5,5,3,2,2,1,,0,1
+R000379,2026-05-17 12:26,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,29,4,7,3,4,4,4,2,2,1,,0,1
+R000380,2026-05-18 12:43,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,32,4,10,3,4,3,3,2,1,1,,0,0
+R000381,2026-05-19 13:00,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,35,4,8,4,4,5,4,1,2,1,,0,0
+R000382,2026-05-20 13:17,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,38,4,9,3,5,4,5,1,1,1,,0,1
+R000383,2026-05-21 13:34,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,41,4,9,4,4,4,5,1,1,2,,0,1
+R000384,2026-05-22 13:51,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,44,4,9,5,4,4,4,2,1,2,,0,1
+R000385,2026-05-23 14:08,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,9,4,10,4,4,5,5,1,2,2,,0,1
+R000386,2026-05-24 14:25,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,12,4,7,4,3,5,3,1,2,1,,0,1
+R000387,2026-05-25 14:42,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,15,4,7,3,4,3,4,2,3,2,,0,1
+R000388,2026-05-26 14:59,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,18,3,9,4,3,5,5,2,2,1,,0,1
+R000389,2026-05-27 15:16,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,21,5,9,5,4,4,4,2,1,2,3,1,1
+R000390,2026-05-28 15:33,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,24,3,10,5,5,4,3,3,2,2,,0,0
+R000391,2026-05-29 15:50,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,27,3,7,4,3,4,3,1,1,2,,0,1
+R000392,2026-05-30 16:07,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,30,4,10,4,5,4,5,1,3,3,,0,1
+R000393,2026-05-31 16:24,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,33,5,9,4,5,4,4,2,2,2,,0,1
+R000394,2026-06-01 16:41,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,36,4,9,4,4,4,4,1,2,1,,0,1
+R000395,2026-06-02 16:58,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,39,4,9,4,5,5,4,2,2,1,,0,1
+R000396,2026-06-03 17:15,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,42,3,7,3,4,4,4,2,3,1,,0,1
+R000397,2026-06-04 17:32,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,7,4,9,5,3,3,5,2,2,3,,0,1
+R000398,2026-06-05 17:49,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,10,4,10,5,4,2,4,2,2,2,4,1,1
+R000399,2026-06-06 18:06,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,13,4,8,4,5,4,5,1,3,1,4,1,1
+R000400,2026-06-07 18:23,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,16,4,9,4,4,4,5,1,1,1,,0,0
+R000401,2026-06-08 18:40,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,19,4,10,3,5,5,4,2,1,2,,0,0
+R000402,2026-06-09 18:57,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,22,4,7,5,5,3,4,1,1,3,,0,0
+R000403,2026-06-10 19:14,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,25,5,6,4,5,5,4,3,2,3,,0,0
+R000404,2026-06-11 19:31,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,28,4,7,4,5,4,5,2,2,4,,0,0
+R000405,2026-05-01 19:48,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,31,5,9,4,4,5,5,1,2,1,,0,0
+R000406,2026-05-02 08:05,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,34,4,10,4,5,4,3,1,2,2,,0,0
+R000407,2026-05-03 08:22,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,37,4,7,3,4,5,4,2,2,2,,0,0
+R000408,2026-05-04 08:39,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,40,5,8,4,4,3,4,2,2,2,,0,0
+R000409,2026-05-05 08:56,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,43,2,10,4,5,5,3,2,2,1,,0,1
+R000410,2026-05-06 09:13,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,8,4,8,4,5,5,4,2,1,1,,0,0
+R000411,2026-05-07 09:30,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,11,5,9,3,4,4,5,1,1,1,,0,0
+R000412,2026-05-08 09:47,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,14,3,8,4,4,3,4,3,2,2,,0,0
+R000413,2026-05-09 10:04,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,17,4,9,4,4,4,4,2,2,2,,0,0
+R000414,2026-05-10 10:21,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,20,5,7,5,4,4,3,1,2,2,,0,0
+R000415,2026-05-11 10:38,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.0,C,Windows,23,4,8,3,5,2,4,2,5,1,5,1,0
+R000416,2026-05-12 10:55,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,26,5,8,4,3,4,4,3,3,2,,0,0
+R000417,2026-05-13 11:12,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,29,4,8,5,4,5,3,1,3,1,,0,0
+R000418,2026-05-14 11:29,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,32,4,7,5,4,5,4,2,2,2,,0,1
+R000419,2026-05-15 11:46,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,35,4,8,3,4,5,3,1,2,1,,0,1
+R000420,2026-05-16 12:03,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,38,4,8,3,4,4,4,2,1,2,,0,0
+R000421,2026-05-17 12:20,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,41,4,7,3,4,5,4,2,2,2,,0,0
+R000422,2026-05-18 12:37,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,44,4,9,3,4,3,3,1,3,3,,0,0
+R000423,2026-05-19 12:54,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,9,4,9,4,3,5,5,2,1,2,,0,0
+R000424,2026-05-20 13:11,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,12,4,7,5,5,5,4,2,1,1,,0,0
+R000425,2026-05-21 13:28,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,15,4,9,4,5,4,4,2,1,1,,0,0
+R000426,2026-05-22 13:45,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,18,4,9,5,3,4,5,2,2,2,,0,0
+R000427,2026-05-23 14:02,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,21,3,6,3,4,3,4,1,5,3,3,1,1
+R000428,2026-05-24 14:19,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,24,4,7,5,3,4,4,1,2,1,,0,1
+R000429,2026-05-25 14:36,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,27,4,10,4,4,4,3,2,1,1,,0,1
+R000430,2026-05-26 14:53,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,30,4,9,5,4,5,4,2,2,2,,0,0
+R000431,2026-05-27 15:10,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,33,4,7,3,5,5,4,2,2,2,,0,0
+R000432,2026-05-28 15:27,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,36,5,9,5,4,4,4,2,2,1,,0,0
+R000433,2026-05-29 15:44,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,39,3,7,4,4,4,3,1,2,2,,0,0
+R000434,2026-05-30 16:01,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,42,5,8,4,5,4,4,3,2,2,,0,0
+R000435,2026-05-31 16:18,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,7,4,8,4,4,4,5,1,3,2,,0,0
+R000436,2026-06-01 16:35,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,10,4,9,3,4,5,3,2,1,1,,0,1
+R000437,2026-06-02 16:52,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,13,4,8,4,3,3,5,2,2,1,,0,1
+R000438,2026-06-03 17:09,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,16,4,10,3,4,4,4,2,1,1,,0,1
+R000439,2026-06-04 17:26,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,19,4,8,4,5,2,4,3,5,3,3,1,1
+R000440,2026-06-05 17:43,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,22,4,6,3,5,4,4,2,2,1,,0,0
+R000441,2026-06-06 18:00,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,25,3,8,4,4,4,5,2,1,2,,0,0
+R000442,2026-06-07 18:17,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,28,3,8,5,5,5,3,2,1,3,,0,0
+R000443,2026-06-08 18:34,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,31,4,9,4,4,3,3,3,2,2,,0,0
+R000444,2026-06-09 18:51,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,34,4,8,4,3,5,4,2,2,2,,0,0
+R000445,2026-06-10 19:08,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,37,4,7,4,4,3,5,2,3,2,,0,1
+R000446,2026-06-11 19:25,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,40,5,9,4,4,4,4,2,1,1,,0,1
+R000447,2026-05-01 19:42,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,43,5,8,4,4,5,3,1,2,2,,0,1
+R000448,2026-05-02 19:59,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,8,4,8,4,5,4,4,2,2,2,,0,1
+R000449,2026-05-03 08:16,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,11,4,8,3,4,5,4,3,1,2,,0,1
+R000450,2026-05-04 08:33,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,14,4,8,4,5,4,5,3,2,1,,0,0
+R000451,2026-05-05 08:50,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,17,4,7,5,4,4,4,2,5,2,3,1,0
+R000452,2026-05-06 09:07,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,20,4,10,4,5,4,5,2,2,2,,0,0
+R000453,2026-05-07 09:24,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,23,5,8,4,4,3,4,1,1,1,,0,0
+R000454,2026-05-08 09:41,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,26,3,9,5,4,5,4,2,2,2,,0,1
+R000455,2026-05-09 09:58,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,29,4,7,4,5,3,5,1,2,1,,0,1
+R000456,2026-05-10 10:15,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,32,3,9,4,4,4,5,2,2,3,,0,1
+R000457,2026-05-11 10:32,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,35,4,6,5,3,5,4,1,2,2,,0,1
+R000458,2026-05-12 10:49,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,38,4,8,4,5,4,5,1,2,2,,0,1
+R000459,2026-05-13 11:06,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,41,4,8,4,4,3,4,1,1,2,,0,1
+R000460,2026-05-14 11:23,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,44,4,9,4,4,3,4,1,2,2,,0,0
+R000461,2026-05-15 11:40,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,9,3,7,3,5,4,4,2,1,2,,0,0
+R000462,2026-05-16 11:57,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.0,B,ChromeOS,12,4,6,5,4,4,4,1,1,2,,0,0
+R000463,2026-05-17 12:14,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,15,4,6,3,4,3,4,2,2,1,,0,1
+R000464,2026-05-18 12:31,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,18,4,9,3,3,3,4,2,1,2,,0,1
+R000465,2026-05-19 12:48,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,21,4,9,3,4,4,3,1,2,2,,0,1
+R000466,2026-05-20 13:05,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,24,4,8,3,5,5,4,1,2,1,,0,1
+R000467,2026-05-21 13:22,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,27,4,10,4,3,5,5,2,2,2,,0,1
+R000468,2026-05-22 13:39,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,30,3,8,4,3,4,4,2,1,3,,0,1
+R000469,2026-05-23 13:56,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,33,4,8,3,4,4,3,3,2,2,,0,1
+R000470,2026-05-24 14:13,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,36,5,8,4,4,5,4,2,2,1,,0,0
+R000471,2026-05-25 14:30,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,39,3,8,3,3,3,4,1,3,2,,0,0
+R000472,2026-05-26 14:47,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,42,5,7,5,4,4,3,1,2,1,,0,1
+R000473,2026-05-27 15:04,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,7,4,7,3,3,4,4,2,1,2,,0,1
+R000474,2026-05-28 15:21,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,10,4,9,4,4,5,4,2,2,2,,0,1
+R000475,2026-05-29 15:38,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,13,4,8,5,4,4,4,2,1,4,,0,1
+R000476,2026-05-30 15:55,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,16,5,8,4,4,4,4,2,1,2,,0,1
+R000477,2026-05-31 16:12,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,19,3,8,5,3,4,4,2,2,2,,0,1
+R000478,2026-06-01 16:29,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,22,5,10,4,4,4,3,2,2,3,,0,1
+R000479,2026-06-02 16:46,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,25,4,8,3,4,4,5,2,1,2,,0,1
+R000480,2026-06-03 17:03,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,28,4,7,4,4,4,3,1,1,2,,0,0
+R000481,2026-06-04 17:20,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,31,5,8,4,4,4,4,2,2,2,,0,1
+R000482,2026-06-05 17:37,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,34,3,9,4,4,4,5,3,3,2,,0,1
+R000483,2026-06-06 17:54,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,37,3,8,3,3,5,4,2,3,2,,0,1
+R000484,2026-06-07 18:11,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,40,4,9,5,4,4,5,1,2,2,,0,1
+R000485,2026-06-08 18:28,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,43,4,7,4,3,4,4,2,3,1,,0,1
+R000486,2026-06-09 18:45,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,8,4,6,4,4,4,5,1,1,2,,0,1
+R000487,2026-06-10 19:02,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,11,5,8,3,4,4,3,3,3,2,,0,1
+R000488,2026-06-11 19:19,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,14,4,7,4,5,5,5,3,1,2,,0,1
+R000489,2026-05-01 19:36,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,17,4,8,3,4,5,5,1,2,1,,0,1
+R000490,2026-05-02 19:53,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,20,5,7,3,4,4,3,1,1,2,,0,1
+R000491,2026-05-03 08:10,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,23,5,8,4,5,5,4,2,3,2,,0,1
+R000492,2026-05-04 08:27,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,26,5,7,3,5,4,4,1,2,2,,0,1
+R000493,2026-05-05 08:44,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,29,4,6,4,4,3,4,2,3,2,,0,1
+R000494,2026-05-06 09:01,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,32,4,8,4,4,3,5,2,2,2,,0,1
+R000495,2026-05-07 09:18,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,35,5,8,4,4,4,5,1,1,2,,0,1
+R000496,2026-05-08 09:35,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,38,4,10,4,4,3,5,3,2,2,,0,1
+R000497,2026-05-09 09:52,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,41,3,7,4,5,4,5,2,2,2,,0,1
+R000498,2026-05-10 10:09,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,44,5,7,5,5,4,4,1,2,1,,0,1
+R000499,2026-05-11 10:26,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,9,4,9,3,5,4,3,3,2,2,,0,1
+R000500,2026-05-12 10:43,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,12,5,9,5,4,3,5,2,3,1,,0,0
+R000501,2026-05-13 11:00,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,15,4,8,5,5,5,4,2,1,2,,0,0
+R000502,2026-05-14 11:17,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,18,4,9,4,4,5,4,1,2,2,,0,0
+R000503,2026-05-15 11:34,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,21,4,9,4,5,4,5,2,2,1,,0,0
+R000504,2026-05-16 11:51,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,24,5,9,5,4,3,4,1,2,3,,0,0
+R000505,2026-05-17 12:08,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,27,5,9,5,5,5,4,3,3,2,,0,0
+R000506,2026-05-18 12:25,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,30,5,8,3,4,4,5,2,1,2,,0,0
+R000507,2026-05-19 12:42,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,33,3,9,3,5,5,4,1,2,3,,0,0
+R000508,2026-05-20 12:59,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,36,5,7,4,4,4,4,1,3,1,,0,1
+R000509,2026-05-21 13:16,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.0,A,Linux,39,3,6,3,4,4,5,1,3,2,,0,1
+R000510,2026-05-22 13:33,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,42,4,9,3,5,4,4,2,3,2,,0,0
+R000511,2026-05-23 13:50,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,7,4,9,4,4,5,5,2,1,2,,0,0
+R000512,2026-05-24 14:07,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,10,5,8,4,4,5,4,3,1,2,,0,0
+R000513,2026-05-25 14:24,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,13,4,6,5,5,4,4,2,1,1,,0,0
+R000514,2026-05-26 14:41,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,16,5,8,4,2,5,4,2,2,2,,0,0
+R000515,2026-05-27 14:58,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,19,4,9,3,3,3,4,2,5,2,4,1,0
+R000516,2026-05-28 15:15,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,22,3,9,4,5,3,4,1,1,2,,0,0
+R000517,2026-05-29 15:32,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,25,4,8,4,3,4,5,2,3,3,,0,1
+R000518,2026-05-30 15:49,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,28,4,9,4,4,4,5,3,1,2,,0,1
+R000519,2026-05-31 16:06,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,31,4,6,3,3,4,5,2,2,2,,0,1
+R000520,2026-06-01 16:23,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,34,5,10,4,4,4,5,3,2,1,,0,0
+R000521,2026-06-02 16:40,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,37,4,8,2,5,4,3,1,3,1,,0,0
+R000522,2026-06-03 16:57,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,40,5,7,4,4,4,4,3,2,2,,0,0
+R000523,2026-06-04 17:14,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,43,3,10,5,4,4,4,2,3,3,,0,0
+R000524,2026-06-05 17:31,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,8,5,8,4,4,3,4,1,1,1,,0,0
+R000525,2026-06-06 17:48,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,11,4,8,4,4,4,5,2,3,2,,0,0
+R000526,2026-06-07 18:05,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,14,5,8,3,4,4,5,1,2,1,,0,1
+R000527,2026-06-08 18:22,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,17,3,7,3,5,2,3,2,5,2,3,1,1
+R000528,2026-06-09 18:39,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,20,4,8,3,3,4,4,1,2,2,,0,1
+R000529,2026-06-10 18:56,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,23,5,9,4,3,4,4,1,1,2,,0,1
+R000530,2026-06-11 19:13,United Kingdom,en-GB,Accessibility Needs,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,26,4,8,3,3,5,4,2,1,1,,0,0
+R000531,2026-05-01 19:30,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,29,3,6,4,4,4,3,2,3,2,,0,0
+R000532,2026-05-02 19:47,United Kingdom,en-GB,Gamer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,32,5,9,4,4,3,4,2,2,2,,0,0
+R000533,2026-05-03 08:04,United Kingdom,en-GB,Programmer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,35,5,7,4,4,3,4,2,1,2,,0,0
+R000534,2026-05-04 08:21,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,ChromeOS,38,4,9,3,5,4,4,2,2,2,,0,0
+R000535,2026-05-05 08:38,United Kingdom,en-GB,Accessibility Needs,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,41,4,9,4,3,4,4,2,2,3,,0,1
+R000536,2026-05-06 08:55,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,44,4,8,5,5,2,3,2,2,1,,0,1
+R000537,2026-05-07 09:12,United Kingdom,en-GB,Gamer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,9,3,9,4,4,3,5,1,1,1,,0,1
+R000538,2026-05-08 09:29,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,12,5,9,4,4,4,4,2,3,2,,0,1
+R000539,2026-05-09 09:46,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,15,3,7,4,4,2,3,1,5,1,4,1,1
+R000540,2026-05-10 10:03,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,macOS,18,4,9,4,5,4,5,1,1,2,,0,0
+R000541,2026-05-01 08:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.0,B,ChromeOS,7,3,8,3,3,3,5,2,3,2,,0,0
+R000542,2026-05-02 08:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,10,3,6,4,3,3,5,2,3,2,,0,0
+R000543,2026-05-03 08:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,13,4,9,4,3,4,5,2,2,1,,0,0
+R000544,2026-05-04 08:51,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,16,4,10,4,4,2,5,1,2,2,,0,0
+R000545,2026-05-05 09:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,19,4,8,4,3,4,3,3,3,3,,0,0
+R000546,2026-05-06 09:25,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,22,4,7,4,4,4,4,1,2,1,,0,0
+R000547,2026-05-07 09:42,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,25,4,8,3,4,4,4,2,2,1,,0,0
+R000548,2026-05-08 09:59,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,28,5,7,4,5,3,4,2,2,1,,0,0
+R000549,2026-05-09 10:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,31,4,9,4,4,4,5,3,2,1,,0,0
+R000550,2026-05-10 10:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,34,4,9,3,5,5,5,1,2,2,,0,0
+R000551,2026-05-11 10:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,37,5,8,5,4,5,3,1,2,2,,0,0
+R000552,2026-05-12 11:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,40,4,8,4,3,4,3,3,2,1,,0,0
+R000553,2026-05-13 11:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,43,5,8,3,4,4,3,3,2,1,,0,0
+R000554,2026-05-14 11:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,8,5,9,4,4,3,4,2,2,2,,0,0
+R000555,2026-05-15 11:58,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,11,5,8,4,4,5,4,2,2,3,,0,0
+R000556,2026-05-16 12:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,14,3,7,4,4,4,4,1,1,1,,0,0
+R000557,2026-05-17 12:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,17,5,9,4,4,4,4,2,2,2,,0,0
+R000558,2026-05-18 12:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,20,5,8,5,4,4,4,2,2,1,,0,0
+R000559,2026-05-19 13:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,23,4,6,5,4,4,4,1,2,2,,0,0
+R000560,2026-05-20 13:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,26,4,8,5,4,5,4,3,2,2,,0,0
+R000561,2026-05-21 13:40,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,29,3,6,4,4,5,3,1,2,2,,0,0
+R000562,2026-05-22 13:57,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,32,4,8,3,5,3,3,1,1,3,,0,0
+R000563,2026-05-23 14:14,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,35,4,8,5,3,4,3,1,2,3,,0,0
+R000564,2026-05-24 14:31,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,38,3,9,4,4,5,5,2,2,1,,0,0
+R000565,2026-05-25 14:48,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,41,4,8,4,4,5,3,1,3,1,,0,0
+R000566,2026-05-26 15:05,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,44,4,9,4,4,4,4,2,3,1,,0,0
+R000567,2026-05-27 15:22,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,9,4,9,4,4,4,3,2,3,2,,0,0
+R000568,2026-05-28 15:39,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,12,4,8,4,4,4,5,1,3,2,,0,0
+R000569,2026-05-29 15:56,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,15,4,8,5,3,4,4,2,2,1,,0,0
+R000570,2026-05-30 16:13,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,18,4,8,4,4,5,4,1,1,2,,0,0
+R000571,2026-05-31 16:30,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,21,4,8,4,4,4,3,1,3,1,,0,0
+R000572,2026-06-01 16:47,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,24,4,8,4,4,4,4,2,2,2,,0,0
+R000573,2026-06-02 17:04,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,27,4,8,3,4,3,4,2,2,1,,0,0
+R000574,2026-06-03 17:21,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,30,4,8,3,4,3,4,3,2,2,,0,0
+R000575,2026-06-04 17:38,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,33,3,10,4,4,4,5,3,2,2,,0,0
+R000576,2026-06-05 17:55,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,36,4,9,2,5,4,5,2,2,1,,0,0
+R000577,2026-06-06 18:12,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,39,3,7,3,3,3,4,3,2,1,,0,0
+R000578,2026-06-07 18:29,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,42,4,8,5,4,5,4,3,1,1,,0,0
+R000579,2026-06-08 18:46,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,7,4,7,4,4,5,4,2,2,1,,0,0
+R000580,2026-06-09 19:03,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,10,4,7,4,4,5,4,2,1,2,,0,0
+R000581,2026-06-10 19:20,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,13,5,8,5,4,3,4,2,3,3,,0,0
+R000582,2026-06-11 19:37,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,16,4,8,4,3,3,3,2,4,1,4,1,0
+R000583,2026-05-01 19:54,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,19,4,8,4,4,4,4,2,1,2,,0,0
+R000584,2026-05-02 08:11,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,22,4,8,5,5,4,5,2,1,1,,0,0
+R000585,2026-05-03 08:28,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,25,4,7,4,4,5,5,2,2,3,,0,0
+R000586,2026-05-04 08:45,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,28,5,8,3,4,4,4,2,2,2,,0,0
+R000587,2026-05-05 09:02,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,31,5,9,4,3,5,4,3,2,2,,0,0
+R000588,2026-05-06 09:19,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.0,B,Linux,34,4,8,4,4,3,3,3,2,1,,0,0
+R000589,2026-05-07 09:36,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,37,5,8,4,3,4,4,1,3,2,3,1,0
+R000590,2026-05-08 09:53,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,40,4,7,4,5,4,4,2,2,1,,0,0
+R000591,2026-05-09 10:10,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,43,4,8,3,4,4,4,1,2,1,,0,0
+R000592,2026-05-10 10:27,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,8,4,10,4,4,4,4,1,3,3,,0,0
+R000593,2026-05-11 10:44,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,11,3,10,4,3,4,4,2,3,1,,0,0
+R000594,2026-05-12 11:01,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,14,5,6,4,4,2,4,1,4,1,3,1,0
+R000595,2026-05-13 11:18,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,17,4,8,4,4,4,5,1,3,3,,0,0
+R000596,2026-05-14 11:35,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,20,4,8,4,3,5,4,2,2,2,,0,0
+R000597,2026-05-15 11:52,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,23,4,8,4,4,4,5,2,3,2,,0,0
+R000598,2026-05-16 12:09,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,26,4,9,5,3,4,4,2,1,2,4,1,0
+R000599,2026-05-17 12:26,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,29,4,9,4,4,4,4,2,1,1,4,1,0
+R000600,2026-05-18 12:43,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,32,5,8,4,3,4,4,2,2,3,,0,0
+R000601,2026-05-19 13:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,35,5,8,4,4,4,4,2,2,2,,0,0
+R000602,2026-05-20 13:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,38,3,8,5,4,5,4,1,2,2,,0,0
+R000603,2026-05-21 13:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,41,4,8,5,5,5,3,2,3,2,,0,0
+R000604,2026-05-22 13:51,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,44,5,8,4,5,3,4,2,2,2,,0,0
+R000605,2026-05-23 14:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,9,4,8,3,5,5,3,2,2,2,,0,0
+R000606,2026-05-24 14:25,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,12,5,7,5,5,4,3,1,4,2,3,1,0
+R000607,2026-05-25 14:42,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,15,5,8,3,4,4,4,2,3,2,,0,0
+R000608,2026-05-26 14:59,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,18,4,7,4,5,4,5,2,1,2,,0,0
+R000609,2026-05-27 15:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,21,3,8,4,4,5,4,1,2,1,,0,0
+R000610,2026-05-28 15:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,24,4,9,5,4,5,4,1,2,2,,0,0
+R000611,2026-05-29 15:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,27,4,9,4,4,5,4,2,1,2,,0,0
+R000612,2026-05-30 16:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,30,5,6,4,5,5,4,3,2,1,,0,0
+R000613,2026-05-31 16:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,33,3,8,5,4,4,4,2,1,2,,0,0
+R000614,2026-06-01 16:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,36,4,10,4,4,4,5,1,1,1,,0,0
+R000615,2026-06-02 16:58,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,39,4,7,4,4,5,4,1,2,1,,0,0
+R000616,2026-06-03 17:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,42,4,7,4,4,4,5,2,2,2,,0,0
+R000617,2026-06-04 17:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,7,4,7,4,4,4,4,2,2,3,,0,0
+R000618,2026-06-05 17:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,10,3,4,4,4,3,5,1,4,2,3,1,0
+R000619,2026-06-06 18:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,13,5,6,4,4,5,4,2,3,1,,0,0
+R000620,2026-06-07 18:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,16,4,9,5,5,4,3,3,2,2,,0,0
+R000621,2026-06-08 18:40,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,19,5,6,4,4,5,3,2,2,2,,0,0
+R000622,2026-06-09 18:57,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,22,5,8,4,5,4,5,2,2,1,,0,0
+R000623,2026-06-10 19:14,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,25,5,10,2,5,3,4,2,3,1,,0,0
+R000624,2026-06-11 19:31,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,28,4,8,4,5,5,4,2,2,1,,0,0
+R000625,2026-05-01 19:48,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,31,5,6,5,4,4,5,2,2,1,,0,0
+R000626,2026-05-02 08:05,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,34,4,8,5,3,4,3,1,2,1,,0,0
+R000627,2026-05-03 08:22,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,37,4,8,5,4,4,4,2,2,2,,0,0
+R000628,2026-05-04 08:39,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,40,4,8,4,5,4,3,1,2,2,,0,0
+R000629,2026-05-05 08:56,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,43,5,8,3,4,4,4,1,2,2,,0,0
+R000630,2026-05-06 09:13,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,8,4,9,4,5,4,4,2,4,2,3,1,0
+R000631,2026-05-07 09:30,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,11,4,8,5,3,5,5,2,4,1,,0,0
+R000632,2026-05-08 09:47,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,14,4,8,4,5,4,4,1,2,2,,0,0
+R000633,2026-05-09 10:04,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,17,5,7,5,5,4,4,3,2,2,,0,0
+R000634,2026-05-10 10:21,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,20,5,10,3,4,4,5,1,2,2,,0,0
+R000635,2026-05-11 10:38,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.0,A,macOS,23,2,10,2,5,4,5,2,2,1,,0,0
+R000636,2026-05-12 10:55,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,26,5,10,4,5,5,5,2,1,2,,0,0
+R000637,2026-05-13 11:12,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,29,5,10,4,2,5,4,2,3,1,,0,0
+R000638,2026-05-14 11:29,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,32,4,8,4,5,5,5,2,2,3,,0,0
+R000639,2026-05-15 11:46,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,35,4,9,4,4,4,4,3,3,2,3,1,0
+R000640,2026-05-16 12:03,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,38,5,10,3,4,4,4,2,2,3,,0,0
+R000641,2026-05-17 12:20,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,41,4,7,3,3,4,4,2,2,1,,0,0
+R000642,2026-05-18 12:37,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,44,3,8,4,5,5,5,1,2,2,,0,0
+R000643,2026-05-19 12:54,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,9,4,8,3,4,4,5,2,2,2,,0,0
+R000644,2026-05-20 13:11,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,12,5,7,4,5,3,4,1,3,1,,0,0
+R000645,2026-05-21 13:28,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,15,4,8,3,5,3,4,3,2,3,,0,0
+R000646,2026-05-22 13:45,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,18,3,8,4,3,5,4,2,2,2,,0,0
+R000647,2026-05-23 14:02,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,21,4,8,5,4,5,4,2,3,2,,0,0
+R000648,2026-05-24 14:19,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,24,5,8,5,5,5,4,2,1,1,,0,0
+R000649,2026-05-25 14:36,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,27,4,9,5,3,5,4,2,1,2,,0,0
+R000650,2026-05-26 14:53,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,30,4,9,3,3,5,3,2,2,2,,0,0
+R000651,2026-05-27 15:10,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,33,2,8,2,4,4,3,2,2,2,,0,0
+R000652,2026-05-28 15:27,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,36,4,10,4,4,5,3,2,3,2,,0,0
+R000653,2026-05-29 15:44,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,39,4,8,4,4,4,4,2,2,2,,0,0
+R000654,2026-05-30 16:01,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,42,3,10,4,4,4,4,1,1,2,,0,0
+R000655,2026-05-31 16:18,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,7,5,8,3,4,5,3,1,2,1,,0,0
+R000656,2026-06-01 16:35,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,10,5,5,4,4,3,4,2,1,2,,0,0
+R000657,2026-06-02 16:52,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,13,3,8,5,4,4,4,2,2,3,,0,0
+R000658,2026-06-03 17:09,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,16,4,6,3,4,4,4,1,3,1,,0,0
+R000659,2026-06-04 17:26,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,19,4,9,4,4,4,3,1,2,1,,0,0
+R000660,2026-06-05 17:43,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,22,5,7,5,3,3,4,1,1,1,,0,0
+R000661,2026-06-06 18:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,25,3,8,5,5,4,5,2,2,2,,0,0
+R000662,2026-06-07 18:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,28,4,8,4,3,3,4,1,1,1,,0,0
+R000663,2026-06-08 18:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,31,3,8,3,4,4,5,2,2,1,,0,0
+R000664,2026-06-09 18:51,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,34,4,6,4,4,4,4,2,2,1,,0,0
+R000665,2026-06-10 19:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,37,3,9,4,5,5,3,2,3,4,,0,0
+R000666,2026-06-11 19:25,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,40,4,10,4,5,4,4,1,2,1,,0,0
+R000667,2026-05-01 19:42,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,43,5,9,5,5,4,4,2,2,3,,0,0
+R000668,2026-05-02 19:59,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,8,5,9,4,4,4,4,1,1,2,,0,0
+R000669,2026-05-03 08:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,11,5,9,4,4,4,4,2,3,2,,0,0
+R000670,2026-05-04 08:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,14,5,7,3,4,5,5,2,2,2,,0,0
+R000671,2026-05-05 08:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,17,3,7,3,4,3,4,1,2,2,,0,0
+R000672,2026-05-06 09:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,20,3,8,4,3,5,4,2,2,1,,0,0
+R000673,2026-05-07 09:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,23,5,9,4,4,4,5,2,3,2,,0,0
+R000674,2026-05-08 09:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,26,3,8,5,4,4,5,1,3,2,,0,0
+R000675,2026-05-09 09:58,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,29,4,9,5,4,4,3,2,2,1,,0,0
+R000676,2026-05-10 10:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,32,5,7,4,4,5,4,1,2,2,,0,0
+R000677,2026-05-11 10:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,35,4,8,4,3,4,5,1,2,2,,0,0
+R000678,2026-05-12 10:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,38,5,10,5,4,3,4,2,2,2,,0,0
+R000679,2026-05-13 11:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,41,5,7,5,3,4,4,1,3,1,,0,0
+R000680,2026-05-14 11:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,44,4,9,4,4,4,4,2,2,2,,0,0
+R000681,2026-05-15 11:40,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,9,4,7,3,4,5,5,2,4,1,,0,0
+R000682,2026-05-16 11:57,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.0,B,Windows,12,4,7,4,5,3,4,2,4,1,3,1,0
+R000683,2026-05-17 12:14,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,15,5,9,4,4,3,4,2,2,1,,0,0
+R000684,2026-05-18 12:31,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,18,4,7,3,5,4,5,2,2,1,,0,0
+R000685,2026-05-19 12:48,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,21,5,10,4,4,3,5,2,2,1,,0,0
+R000686,2026-05-20 13:05,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,24,5,7,3,3,4,3,2,2,1,,0,0
+R000687,2026-05-21 13:22,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,27,5,7,4,3,5,3,3,1,3,,0,0
+R000688,2026-05-22 13:39,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,30,4,7,4,4,3,4,3,3,3,,0,0
+R000689,2026-05-23 13:56,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,33,4,8,5,4,4,4,2,2,2,,0,0
+R000690,2026-05-24 14:13,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,36,5,7,4,4,4,4,2,2,1,,0,0
+R000691,2026-05-25 14:30,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,39,5,6,4,4,4,3,3,3,3,,0,0
+R000692,2026-05-26 14:47,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,42,3,9,4,5,4,4,1,3,2,,0,0
+R000693,2026-05-27 15:04,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,7,5,9,4,5,4,4,1,2,3,,0,0
+R000694,2026-05-28 15:21,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,10,4,10,4,5,3,4,2,4,1,4,1,0
+R000695,2026-05-29 15:38,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,13,5,8,4,4,2,4,2,1,3,,0,0
+R000696,2026-05-30 15:55,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,16,4,9,5,4,3,5,2,2,1,,0,0
+R000697,2026-05-31 16:12,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,19,5,9,5,5,5,4,2,2,2,,0,0
+R000698,2026-06-01 16:29,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,22,4,7,4,4,4,4,1,2,2,,0,0
+R000699,2026-06-02 16:46,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,25,4,7,4,4,4,3,1,3,1,,0,0
+R000700,2026-06-03 17:03,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,28,5,7,3,3,3,4,2,3,1,,0,0
+R000701,2026-06-04 17:20,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,31,4,8,3,4,4,4,3,1,1,,0,0
+R000702,2026-06-05 17:37,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,34,5,7,4,4,3,4,2,2,1,,0,0
+R000703,2026-06-06 17:54,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,37,4,9,4,3,3,5,2,2,1,,0,0
+R000704,2026-06-07 18:11,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,40,3,7,4,3,3,2,1,1,1,,0,0
+R000705,2026-06-08 18:28,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,43,4,9,4,4,5,4,2,1,2,,0,0
+R000706,2026-06-09 18:45,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,8,3,5,4,4,2,4,2,4,2,3,1,0
+R000707,2026-06-10 19:02,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,11,3,7,5,4,4,4,2,2,1,,0,0
+R000708,2026-06-11 19:19,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,14,4,9,3,4,3,4,2,3,2,,0,0
+R000709,2026-05-01 19:36,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,17,5,9,4,5,3,5,2,2,2,,0,0
+R000710,2026-05-02 19:53,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,20,4,9,4,4,4,5,1,2,2,,0,0
+R000711,2026-05-03 08:10,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,23,4,10,4,5,5,5,3,1,1,,0,0
+R000712,2026-05-04 08:27,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,26,4,8,4,3,4,3,2,1,2,,0,0
+R000713,2026-05-05 08:44,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,29,5,7,4,5,3,4,2,2,2,,0,0
+R000714,2026-05-06 09:01,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,32,3,9,4,4,4,3,2,2,3,,0,0
+R000715,2026-05-07 09:18,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,35,5,7,3,4,5,5,2,1,1,,0,0
+R000716,2026-05-08 09:35,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,38,3,9,3,4,4,4,2,2,1,,0,0
+R000717,2026-05-09 09:52,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,41,4,8,3,4,4,5,2,2,2,,0,0
+R000718,2026-05-10 10:09,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,44,2,9,4,4,3,5,1,4,1,5,1,0
+R000719,2026-05-11 10:26,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,9,5,8,3,3,4,4,2,2,1,,0,0
+R000720,2026-05-12 10:43,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,12,4,8,3,5,5,4,3,3,2,,0,0
+R000721,2026-05-13 11:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,15,5,9,4,5,5,4,2,3,2,,0,0
+R000722,2026-05-14 11:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,18,4,6,4,5,5,4,1,2,3,,0,0
+R000723,2026-05-15 11:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,21,3,8,4,4,4,3,2,1,2,,0,0
+R000724,2026-05-16 11:51,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,24,4,8,2,5,3,4,2,2,2,,0,0
+R000725,2026-05-17 12:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,27,5,10,4,4,4,4,1,3,2,,0,0
+R000726,2026-05-18 12:25,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,30,4,9,5,5,4,4,2,2,2,,0,0
+R000727,2026-05-19 12:42,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,33,5,9,4,4,5,4,2,2,1,,0,0
+R000728,2026-05-20 12:59,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,36,4,7,4,3,5,5,1,3,2,,0,0
+R000729,2026-05-21 13:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.0,B,ChromeOS,39,4,7,3,3,5,4,2,1,1,,0,0
+R000730,2026-05-22 13:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,42,3,8,5,4,2,4,1,4,2,3,1,0
+R000731,2026-05-23 13:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,7,4,8,4,5,4,4,2,2,1,,0,0
+R000732,2026-05-24 14:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,10,4,5,4,4,5,4,2,2,1,,0,0
+R000733,2026-05-25 14:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,13,4,6,4,5,5,4,1,1,2,,0,0
+R000734,2026-05-26 14:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,16,4,9,5,4,4,4,3,2,1,,0,0
+R000735,2026-05-27 14:58,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,19,4,6,4,5,4,4,1,3,2,,0,0
+R000736,2026-05-28 15:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,22,3,7,4,5,4,5,2,2,2,,0,0
+R000737,2026-05-29 15:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,25,3,7,4,4,4,4,2,2,1,,0,0
+R000738,2026-05-30 15:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,28,4,8,4,4,5,3,3,3,1,,0,0
+R000739,2026-05-31 16:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,31,3,9,4,3,4,5,2,1,1,,0,0
+R000740,2026-06-01 16:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,34,3,7,5,4,4,4,2,3,2,,0,0
+R000741,2026-06-02 16:40,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,37,4,7,4,5,3,3,1,2,2,,0,0
+R000742,2026-06-03 16:57,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,40,3,9,4,5,4,4,1,1,1,,0,0
+R000743,2026-06-04 17:14,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,43,4,9,5,3,5,4,2,1,1,,0,0
+R000744,2026-06-05 17:31,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,8,5,6,4,4,3,4,2,1,2,,0,0
+R000745,2026-06-06 17:48,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,11,4,5,4,3,4,4,2,1,1,,0,0
+R000746,2026-06-07 18:05,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,14,4,10,5,5,4,4,1,3,2,,0,0
+R000747,2026-06-08 18:22,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,17,4,8,4,3,4,4,1,2,2,,0,0
+R000748,2026-06-09 18:39,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,20,5,7,5,4,4,4,2,1,2,,0,0
+R000749,2026-06-10 18:56,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,23,4,9,5,5,4,4,2,2,1,,0,0
+R000750,2026-06-11 19:13,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,26,4,7,4,5,4,4,2,3,1,,0,0
+R000751,2026-05-01 19:30,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,29,5,10,4,4,4,4,1,2,2,,0,0
+R000752,2026-05-02 19:47,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,32,5,9,5,3,3,5,1,3,3,,0,0
+R000753,2026-05-03 08:04,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,35,4,7,5,4,5,5,1,2,3,,0,0
+R000754,2026-05-04 08:21,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,38,3,7,3,4,3,4,3,3,1,,0,0
+R000755,2026-05-05 08:38,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,41,4,10,3,3,4,4,2,1,1,,0,0
+R000756,2026-05-06 08:55,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,44,4,8,5,4,4,5,2,1,1,,0,0
+R000757,2026-05-07 09:12,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,9,4,9,4,3,4,4,2,2,2,,0,0
+R000758,2026-05-08 09:29,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,12,4,8,4,4,4,5,1,2,3,,0,0
+R000759,2026-05-09 09:46,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,15,5,6,4,3,4,3,2,2,1,,0,0
+R000760,2026-05-10 10:03,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,18,4,8,4,4,4,4,3,2,1,,0,0
+R000761,2026-05-11 10:20,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,21,5,8,4,5,4,5,2,2,2,,0,0
+R000762,2026-05-12 10:37,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,24,4,8,4,5,5,4,2,1,2,,0,0
+R000763,2026-05-13 10:54,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,27,5,7,3,4,4,4,2,1,2,,0,0
+R000764,2026-05-14 11:11,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,30,4,9,3,4,4,4,1,2,2,,0,0
+R000765,2026-05-15 11:28,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,33,4,10,4,5,5,4,1,3,2,,0,0
+R000766,2026-05-16 11:45,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,36,4,7,4,3,4,4,2,2,3,,0,0
+R000767,2026-05-17 12:02,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,39,4,8,5,4,4,4,2,1,2,,0,0
+R000768,2026-05-18 12:19,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,42,4,8,4,3,4,5,2,2,2,,0,0
+R000769,2026-05-19 12:36,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,7,5,8,3,4,4,5,2,3,2,,0,0
+R000770,2026-05-20 12:53,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,10,4,10,5,4,3,3,1,1,2,,0,0
+R000771,2026-05-21 13:10,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,13,3,8,3,3,3,3,2,2,3,,0,0
+R000772,2026-05-22 13:27,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,16,5,8,4,3,4,4,3,2,1,,0,0
+R000773,2026-05-23 13:44,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,19,4,7,4,4,4,3,2,1,1,,0,0
+R000774,2026-05-24 14:01,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,22,4,9,3,5,4,3,1,2,3,,0,0
+R000775,2026-05-25 14:18,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,25,5,7,4,4,4,4,2,1,2,,0,0
+R000776,2026-05-26 14:35,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.0,C,Linux,28,5,8,4,3,4,4,2,2,2,,0,0
+R000777,2026-05-27 14:52,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,31,5,7,4,4,4,4,2,2,1,,0,0
+R000778,2026-05-28 15:09,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,34,5,9,4,4,4,4,1,2,1,,0,0
+R000779,2026-05-29 15:26,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,37,3,8,5,5,4,4,2,2,2,,0,0
+R000780,2026-05-30 15:43,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,40,4,8,4,3,2,3,1,2,2,,0,0
+R000781,2026-05-31 16:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,43,4,7,4,4,4,4,2,2,2,,0,0
+R000782,2026-06-01 16:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,8,4,7,4,4,2,5,2,4,2,4,1,0
+R000783,2026-06-02 16:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,11,4,7,5,4,5,3,1,1,2,,0,0
+R000784,2026-06-03 16:51,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,14,4,7,4,4,4,3,2,2,3,,0,0
+R000785,2026-06-04 17:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,17,4,8,4,4,4,4,2,2,1,,0,0
+R000786,2026-06-05 17:25,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,20,4,8,4,4,5,3,1,3,2,,0,0
+R000787,2026-06-06 17:42,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,23,4,8,4,3,4,4,1,1,1,,0,0
+R000788,2026-06-07 17:59,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,26,5,10,4,4,4,4,2,1,2,,0,0
+R000789,2026-06-08 18:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,29,4,10,3,3,5,4,2,1,1,,0,0
+R000790,2026-06-09 18:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,32,4,8,5,4,5,4,2,2,1,,0,0
+R000791,2026-06-10 18:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,35,5,10,4,4,4,4,2,2,2,,0,0
+R000792,2026-06-11 19:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,38,3,8,3,4,4,4,2,1,1,,0,0
+R000793,2026-05-01 19:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,41,3,7,4,3,4,4,1,2,2,,0,0
+R000794,2026-05-02 19:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,44,3,6,4,4,4,3,1,4,1,3,1,0
+R000795,2026-05-03 19:58,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,macOS,9,4,9,4,4,3,5,2,1,1,,0,0
+R000796,2026-05-04 08:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,12,4,8,3,3,3,5,3,1,2,,0,0
+R000797,2026-05-05 08:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,15,4,6,4,3,4,4,1,2,1,,0,0
+R000798,2026-05-06 08:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,18,4,10,3,5,4,4,2,2,2,,0,0
+R000799,2026-05-07 09:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,21,4,10,4,3,4,5,2,2,1,,0,0
+R000800,2026-05-08 09:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,24,5,8,3,4,4,3,2,1,2,,0,0
+R000801,2026-05-01 08:00,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.2,B,macOS,7,4,7,4,4,5,3,2,1,2,,0,1
+R000802,2026-05-02 08:17,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,10,4,7,4,4,4,5,1,1,2,,0,1
+R000803,2026-05-03 08:34,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,13,4,6,4,3,4,1,4,1,1,3,1,1
+R000804,2026-05-04 08:51,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,16,5,8,4,4,5,4,2,1,2,,0,1
+R000805,2026-05-05 09:08,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,19,5,9,5,4,5,3,1,2,2,,0,1
+R000806,2026-05-06 09:25,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,22,3,6,5,3,5,3,4,3,2,3,1,1
+R000807,2026-05-07 09:42,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,25,4,9,5,3,4,4,2,2,2,,0,1
+R000808,2026-05-08 09:59,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,28,5,10,4,4,5,4,2,2,2,,0,1
+R000809,2026-05-09 10:16,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,31,2,6,4,4,3,3,4,2,2,2,1,1
+R000810,2026-05-10 10:33,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,34,5,9,5,4,3,3,2,1,1,,0,1
+R000811,2026-05-11 10:50,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,37,1,5,3,2,5,3,4,2,1,3,1,1
+R000812,2026-05-12 11:07,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,40,5,9,3,3,4,5,3,2,1,,0,1
+R000813,2026-05-13 11:24,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,43,4,8,4,4,4,4,2,1,1,,0,1
+R000814,2026-05-14 11:41,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,8,3,9,4,3,5,5,2,2,1,,0,1
+R000815,2026-05-15 11:58,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,11,4,9,5,4,4,5,2,1,1,,0,1
+R000816,2026-05-16 12:15,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,14,4,8,4,4,4,4,3,2,2,,0,1
+R000817,2026-05-17 12:32,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,17,5,10,3,4,5,4,1,2,2,,0,1
+R000818,2026-05-18 12:49,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,20,4,9,5,3,4,4,2,2,1,,0,1
+R000819,2026-05-19 13:06,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,23,4,8,4,4,4,5,2,1,1,,0,1
+R000820,2026-05-20 13:23,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,26,4,8,4,4,4,4,1,3,2,,0,1
+R000821,2026-05-21 13:40,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,29,4,8,3,5,4,5,3,2,2,,0,1
+R000822,2026-05-22 13:57,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,32,4,8,4,4,3,4,2,2,2,,0,1
+R000823,2026-05-23 14:14,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,35,5,8,3,4,4,4,2,1,2,,0,1
+R000824,2026-05-24 14:31,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,38,4,8,4,4,3,4,2,2,2,,0,1
+R000825,2026-05-25 14:48,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,41,3,7,4,4,4,4,2,3,2,,0,1
+R000826,2026-05-26 15:05,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,44,3,7,3,5,3,4,1,2,2,,0,1
+R000827,2026-05-27 15:22,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,9,5,7,5,4,4,4,1,2,2,,0,1
+R000828,2026-05-28 15:39,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,12,4,9,3,4,5,4,3,2,2,,0,1
+R000829,2026-05-29 15:56,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,15,5,7,3,4,4,5,2,2,2,,0,1
+R000830,2026-05-30 16:13,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,18,4,8,3,5,3,4,1,1,1,,0,1
+R000831,2026-05-31 16:30,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,21,4,6,4,5,3,4,2,2,2,,0,1
+R000832,2026-06-01 16:47,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,24,3,8,5,4,3,5,2,2,1,,0,1
+R000833,2026-06-02 17:04,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,27,2,9,5,3,4,5,2,2,2,,0,1
+R000834,2026-06-03 17:21,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,30,4,7,5,5,5,4,2,2,2,,0,1
+R000835,2026-06-04 17:38,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,33,5,9,4,5,4,4,2,2,2,,0,1
+R000836,2026-06-05 17:55,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,36,4,10,4,5,4,4,1,2,2,,0,1
+R000837,2026-06-06 18:12,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,39,4,7,4,4,4,4,3,2,1,,0,1
+R000838,2026-06-07 18:29,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,42,4,9,3,4,2,5,3,2,2,,0,1
+R000839,2026-06-08 18:46,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,7,4,10,3,5,4,5,1,3,1,,0,0
+R000840,2026-06-09 19:03,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,10,4,7,4,5,5,4,2,1,2,,0,1
+R000841,2026-06-10 19:20,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,13,3,7,5,4,3,3,3,2,1,,0,1
+R000842,2026-06-11 19:37,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,16,4,8,4,4,4,4,2,1,2,,0,1
+R000843,2026-05-01 19:54,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,19,4,8,4,5,3,5,1,3,3,,0,1
+R000844,2026-05-02 08:11,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,22,5,8,5,4,3,3,2,2,2,,0,1
+R000845,2026-05-03 08:28,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,25,4,9,4,4,3,4,3,2,2,,0,1
+R000846,2026-05-04 08:45,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,28,4,8,3,4,3,4,3,2,2,,0,1
+R000847,2026-05-05 09:02,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,31,4,8,3,5,4,4,2,1,1,,0,1
+R000848,2026-05-06 09:19,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,34,3,8,4,3,4,4,2,1,2,,0,0
+R000849,2026-05-07 09:36,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,37,4,8,4,3,3,4,3,1,1,,0,0
+R000850,2026-05-08 09:53,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,40,3,8,4,4,4,3,2,2,2,,0,1
+R000851,2026-05-09 10:10,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,43,4,9,4,4,4,4,2,3,1,,0,1
+R000852,2026-05-10 10:27,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,8,5,8,5,3,4,4,2,3,2,,0,1
+R000853,2026-05-11 10:44,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,11,5,6,4,5,3,4,3,1,1,,0,1
+R000854,2026-05-12 11:01,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,14,4,10,4,4,4,4,2,1,2,,0,1
+R000855,2026-05-13 11:18,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,17,5,7,4,3,4,4,2,2,1,,0,1
+R000856,2026-05-14 11:35,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,20,4,8,4,3,5,4,3,2,2,,0,1
+R000857,2026-05-15 11:52,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,23,4,10,4,5,5,3,1,1,1,,0,0
+R000858,2026-05-16 12:09,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,26,5,9,3,5,5,3,3,3,2,,0,0
+R000859,2026-05-17 12:26,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,29,3,9,4,5,4,4,2,2,2,5,1,0
+R000860,2026-05-18 12:43,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,32,4,7,4,4,4,3,2,2,2,,0,1
+R000861,2026-05-19 13:00,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,35,5,8,4,3,4,3,1,2,2,,0,1
+R000862,2026-05-20 13:17,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,38,4,6,4,4,5,3,1,1,2,,0,1
+R000863,2026-05-21 13:34,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,41,4,7,4,4,3,5,1,2,2,,0,1
+R000864,2026-05-22 13:51,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,44,4,8,4,4,5,3,3,2,2,,0,1
+R000865,2026-05-23 14:08,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,9,3,10,3,4,3,3,3,1,2,,0,1
+R000866,2026-05-24 14:25,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,12,5,10,4,5,3,3,2,2,1,,0,0
+R000867,2026-05-25 14:42,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,15,3,9,5,5,4,4,1,1,2,,0,0
+R000868,2026-05-26 14:59,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,18,3,8,4,4,4,4,3,2,2,3,1,0
+R000869,2026-05-27 15:16,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,21,4,8,4,4,3,3,2,3,1,5,1,0
+R000870,2026-05-28 15:33,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,24,4,9,3,4,4,4,1,2,1,,0,1
+R000871,2026-05-29 15:50,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,27,3,6,4,4,4,4,3,2,1,,0,1
+R000872,2026-05-30 16:07,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.2,B,Windows,30,5,9,5,3,4,4,2,1,2,,0,1
+R000873,2026-05-31 16:24,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,33,5,10,4,4,5,3,1,3,3,,0,1
+R000874,2026-06-01 16:41,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,36,4,8,3,4,4,5,2,1,2,,0,1
+R000875,2026-06-02 16:58,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,39,5,9,4,5,4,4,2,2,2,,0,0
+R000876,2026-06-03 17:15,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,42,4,5,4,5,5,4,2,2,2,,0,0
+R000877,2026-06-04 17:32,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,7,3,8,4,3,3,3,2,2,2,4,1,0
+R000878,2026-06-05 17:49,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,10,3,8,4,3,3,4,2,2,2,4,1,0
+R000879,2026-06-06 18:06,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,13,3,8,4,4,5,4,2,1,1,3,1,0
+R000880,2026-06-07 18:23,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,16,3,8,4,4,3,3,2,1,2,,0,1
+R000881,2026-06-08 18:40,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,19,5,8,5,4,3,3,2,2,2,,0,1
+R000882,2026-06-09 18:57,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,22,3,7,4,5,5,4,2,2,2,,0,1
+R000883,2026-06-10 19:14,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,25,4,8,3,4,3,5,2,3,2,,0,1
+R000884,2026-06-11 19:31,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,28,5,10,4,4,4,4,2,1,2,,0,0
+R000885,2026-05-01 19:48,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,31,5,9,3,3,4,4,2,2,1,,0,0
+R000886,2026-05-02 08:05,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,34,4,8,4,4,4,4,1,1,1,2,1,0
+R000887,2026-05-03 08:22,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,37,3,8,5,5,4,5,2,2,1,3,1,0
+R000888,2026-05-04 08:39,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,40,4,7,5,4,5,5,2,2,1,5,1,0
+R000889,2026-05-05 08:56,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,43,4,7,3,5,3,5,3,1,1,4,1,0
+R000890,2026-05-06 09:13,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,8,5,8,3,4,3,4,2,1,1,4,1,1
+R000891,2026-05-07 09:30,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,11,4,9,4,4,5,5,1,2,2,,0,1
+R000892,2026-05-08 09:47,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,14,4,9,3,3,5,4,2,2,2,,0,1
+R000893,2026-05-09 10:04,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,17,4,6,3,5,4,5,2,2,1,,0,0
+R000894,2026-05-10 10:21,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,20,4,7,5,4,4,5,1,3,1,,0,0
+R000895,2026-05-11 10:38,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,23,3,4,3,3,4,2,4,3,1,3,1,0
+R000896,2026-05-12 10:55,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,26,4,9,4,4,3,4,1,2,1,4,1,0
+R000897,2026-05-13 11:12,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,29,5,7,3,3,4,5,2,1,1,4,1,0
+R000898,2026-05-14 11:29,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,32,3,5,4,2,5,3,4,2,2,3,1,0
+R000899,2026-05-15 11:46,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,35,4,9,5,4,4,4,2,2,2,3,1,0
+R000900,2026-05-16 12:03,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,38,3,6,4,4,5,4,1,2,3,,0,1
+R000901,2026-05-17 12:20,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,41,5,8,4,4,3,5,3,2,1,,0,1
+R000902,2026-05-18 12:37,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,44,4,7,5,4,4,4,3,2,1,,0,1
+R000903,2026-05-19 12:54,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,9,3,6,4,4,4,2,5,2,3,3,1,1
+R000904,2026-05-20 13:11,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,12,5,9,5,5,4,4,2,2,3,,0,1
+R000905,2026-05-21 13:28,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,15,4,9,5,4,4,4,2,3,1,,0,1
+R000906,2026-05-22 13:45,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,18,3,5,5,2,4,2,5,2,1,3,1,1
+R000907,2026-05-23 14:02,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,21,4,9,4,4,4,3,1,1,1,,0,1
+R000908,2026-05-24 14:19,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,24,4,10,4,3,4,5,2,2,2,,0,1
+R000909,2026-05-25 14:36,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,27,2,7,5,3,5,2,5,2,2,2,1,1
+R000910,2026-05-26 14:53,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,30,4,8,5,4,4,4,2,2,2,,0,1
+R000911,2026-05-27 15:10,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,33,4,7,4,3,3,3,4,2,1,3,1,1
+R000912,2026-05-28 15:27,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,36,3,7,4,4,3,4,2,2,2,,0,1
+R000913,2026-05-29 15:44,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,39,5,9,4,5,5,4,1,1,2,,0,1
+R000914,2026-05-30 16:01,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,42,4,8,4,4,4,4,2,1,3,,0,1
+R000915,2026-05-31 16:18,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,7,5,10,5,4,4,3,2,3,2,,0,1
+R000916,2026-06-01 16:35,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,10,5,10,5,3,4,4,2,2,3,,0,1
+R000917,2026-06-02 16:52,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,13,5,8,5,3,3,4,2,2,1,,0,1
+R000918,2026-06-03 17:09,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,16,4,10,4,4,3,3,3,3,2,,0,1
+R000919,2026-06-04 17:26,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,19,4,10,5,4,4,4,3,2,1,,0,1
+R000920,2026-06-05 17:43,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,22,5,8,4,4,4,5,1,2,2,,0,1
+R000921,2026-06-06 18:00,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,25,3,8,5,4,4,3,1,2,1,,0,1
+R000922,2026-06-07 18:17,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,28,4,10,4,5,4,3,1,2,2,,0,1
+R000923,2026-06-08 18:34,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,31,4,9,5,5,2,4,2,2,2,,0,1
+R000924,2026-06-09 18:51,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,34,4,7,5,3,2,3,2,2,2,,0,1
+R000925,2026-06-10 19:08,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,37,4,9,4,5,3,5,3,3,1,,0,1
+R000926,2026-06-11 19:25,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,40,5,8,4,3,4,4,3,2,1,,0,1
+R000927,2026-05-01 19:42,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,43,4,9,4,4,5,4,2,2,2,,0,1
+R000928,2026-05-02 19:59,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,8,4,10,3,4,5,3,2,2,1,,0,1
+R000929,2026-05-03 08:16,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,11,5,9,5,5,3,4,2,2,2,,0,0
+R000930,2026-05-04 08:33,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,14,4,10,4,3,4,5,1,2,2,,0,1
+R000931,2026-05-05 08:50,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,17,4,9,4,4,4,5,1,2,2,,0,1
+R000932,2026-05-06 09:07,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,20,4,9,4,3,4,5,3,3,1,,0,1
+R000933,2026-05-07 09:24,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,23,4,8,3,4,4,4,2,1,2,,0,1
+R000934,2026-05-08 09:41,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,26,5,10,5,4,4,4,2,2,1,,0,1
+R000935,2026-05-09 09:58,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,29,4,9,4,3,3,5,2,2,2,,0,1
+R000936,2026-05-10 10:15,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,32,5,10,4,4,3,4,2,1,1,,0,1
+R000937,2026-05-11 10:32,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,35,4,9,3,2,5,4,1,2,3,,0,1
+R000938,2026-05-12 10:49,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,38,4,7,4,4,4,3,2,1,1,,0,0
+R000939,2026-05-13 11:06,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,41,4,8,5,4,4,5,3,1,2,,0,0
+R000940,2026-05-14 11:23,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,44,4,8,3,4,4,4,2,1,2,,0,1
+R000941,2026-05-15 11:40,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,9,4,9,3,5,4,4,1,1,1,,0,1
+R000942,2026-05-16 11:57,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,12,3,7,5,4,4,4,2,2,1,,0,1
+R000943,2026-05-17 12:14,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.2,A,ChromeOS,15,5,10,5,4,5,5,2,1,2,,0,1
+R000944,2026-05-18 12:31,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,18,5,8,4,5,5,5,2,1,2,,0,1
+R000945,2026-05-19 12:48,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,21,4,7,4,4,4,4,2,2,3,,0,1
+R000946,2026-05-20 13:05,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,24,4,10,4,4,4,4,2,1,1,,0,1
+R000947,2026-05-21 13:22,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,27,3,8,5,5,4,3,1,2,2,,0,0
+R000948,2026-05-22 13:39,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,30,3,10,5,5,4,3,2,2,1,,0,0
+R000949,2026-05-23 13:56,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,33,4,9,4,4,5,4,2,2,2,,0,0
+R000950,2026-05-24 14:13,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,36,4,8,5,3,3,4,1,2,2,,0,1
+R000951,2026-05-25 14:30,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,39,5,9,4,3,4,4,3,2,3,,0,1
+R000952,2026-05-26 14:47,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,42,5,10,5,3,5,4,1,3,1,,0,1
+R000953,2026-05-27 15:04,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,7,3,8,5,4,5,5,2,2,2,,0,1
+R000954,2026-05-28 15:21,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,10,5,8,4,3,3,4,2,2,2,,0,1
+R000955,2026-05-29 15:38,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,13,4,9,5,4,5,5,2,2,2,,0,1
+R000956,2026-05-30 15:55,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,16,4,9,3,3,5,3,1,1,2,,0,0
+R000957,2026-05-31 16:12,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,19,5,9,4,4,5,5,2,1,1,,0,0
+R000958,2026-06-01 16:29,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,22,5,9,4,5,4,5,1,2,1,,0,0
+R000959,2026-06-02 16:46,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,25,4,8,4,3,5,5,1,1,1,,0,0
+R000960,2026-06-03 17:03,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,28,5,9,5,4,4,4,2,2,1,,0,1
+R000961,2026-06-04 17:20,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,31,4,8,3,4,4,5,2,2,1,,0,1
+R000962,2026-06-05 17:37,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,34,5,9,4,5,4,5,1,3,1,,0,1
+R000963,2026-06-06 17:54,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,37,5,8,5,4,4,4,2,3,2,,0,1
+R000964,2026-06-07 18:11,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,40,4,7,4,4,4,4,1,2,2,,0,1
+R000965,2026-06-08 18:28,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,43,4,8,4,5,3,4,1,2,2,,0,0
+R000966,2026-06-09 18:45,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,8,5,8,5,4,4,4,1,2,2,,0,0
+R000967,2026-06-10 19:02,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,11,5,10,5,4,4,3,2,1,1,,0,0
+R000968,2026-06-11 19:19,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,14,5,10,4,4,4,4,2,2,3,,0,0
+R000969,2026-05-01 19:36,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,17,5,8,4,5,4,5,2,2,3,,0,0
+R000970,2026-05-02 19:53,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,20,4,8,4,4,4,5,2,1,3,,0,1
+R000971,2026-05-03 08:10,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,23,5,10,4,4,5,4,1,2,1,,0,1
+R000972,2026-05-04 08:27,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,26,5,10,4,4,4,5,3,1,2,,0,1
+R000973,2026-05-05 08:44,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,29,4,10,5,4,4,4,2,2,1,,0,1
+R000974,2026-05-06 09:01,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,32,5,7,4,3,5,3,2,1,3,,0,0
+R000975,2026-05-07 09:18,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,35,5,8,3,3,4,5,3,1,3,,0,0
+R000976,2026-05-08 09:35,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,38,3,7,4,4,3,4,2,2,3,,0,0
+R000977,2026-05-09 09:52,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,41,5,6,4,3,5,4,2,1,2,,0,0
+R000978,2026-05-10 10:09,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,44,4,8,4,4,5,4,1,2,2,,0,0
+R000979,2026-05-11 10:26,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,9,5,9,4,5,4,4,1,2,1,,0,0
+R000980,2026-05-12 10:43,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,12,5,10,4,3,4,4,2,1,1,,0,1
+R000981,2026-05-13 11:00,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,15,5,10,5,4,4,4,2,2,1,,0,1
+R000982,2026-05-14 11:17,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,18,5,10,5,4,4,4,2,1,2,,0,1
+R000983,2026-05-15 11:34,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,21,4,10,3,5,4,4,2,1,2,,0,0
+R000984,2026-05-16 11:51,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Windows,24,5,8,4,3,3,3,2,1,2,,0,0
+R000985,2026-05-17 12:08,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,27,4,10,4,4,4,4,2,1,1,,0,0
+R000986,2026-05-18 12:25,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,30,4,8,4,4,4,3,1,3,2,,0,0
+R000987,2026-05-19 12:42,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,33,5,10,5,4,3,4,1,1,2,,0,0
+R000988,2026-05-20 12:59,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,36,5,9,4,4,4,5,3,2,2,,0,0
+R000989,2026-05-21 13:16,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,39,5,10,4,3,4,5,1,2,1,,0,0
+R000990,2026-05-22 13:33,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,42,4,10,3,4,5,4,1,1,2,,0,1
+R000991,2026-05-23 13:50,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,7,4,7,4,4,3,5,2,1,2,,0,1
+R000992,2026-05-24 14:07,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,10,4,9,5,3,3,4,2,2,2,,0,0
+R000993,2026-05-25 14:24,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,13,5,10,3,5,4,5,2,3,2,,0,0
+R000994,2026-05-26 14:41,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,16,5,9,4,4,4,4,1,3,2,,0,0
+R000995,2026-05-27 14:58,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,19,2,3,5,3,3,2,4,2,2,4,1,0
+R000996,2026-05-28 15:15,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,22,4,8,5,5,4,3,3,1,2,,0,0
+R000997,2026-05-29 15:32,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,25,5,10,5,5,4,3,3,2,3,,0,0
+R000998,2026-05-30 15:49,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,28,3,5,4,4,4,2,4,1,1,3,1,0
+R000999,2026-05-31 16:06,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,31,4,9,4,4,5,4,1,1,2,,0,0
+R001000,2026-06-01 16:23,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,34,4,9,5,5,5,4,2,1,2,,0,1
+R001001,2026-06-02 16:40,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,macOS,37,3,8,3,3,3,5,2,2,1,,0,1
+R001002,2026-06-03 16:57,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,40,5,8,4,4,3,4,1,2,1,,0,1
+R001003,2026-06-04 17:14,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,43,3,5,4,2,3,2,4,1,1,4,1,1
+R001004,2026-06-05 17:31,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,8,4,8,4,3,4,4,2,2,3,,0,1
+R001005,2026-06-06 17:48,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,11,4,10,3,4,4,2,2,1,3,,0,1
+R001006,2026-06-07 18:05,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,Linux,14,4,5,4,3,4,3,4,3,1,3,1,1
+R001007,2026-06-08 18:22,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,17,5,10,5,4,4,4,2,3,2,,0,1
+R001008,2026-06-09 18:39,Japan,ja-JP,Programmer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,20,4,7,4,4,4,3,1,3,1,,0,1
+R001009,2026-06-10 18:56,Japan,ja-JP,Student,Direct,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,23,3,7,4,2,5,3,4,3,1,4,1,1
+R001010,2026-06-11 19:13,Japan,ja-JP,Accessibility Needs,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Linux,26,5,9,4,5,3,5,2,2,1,,0,1
+R001011,2026-05-01 19:30,Japan,ja-JP,Office Professional,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,ChromeOS,29,2,5,3,3,3,3,5,3,1,2,1,1
+R001012,2026-05-02 19:47,Japan,ja-JP,Gamer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,32,5,9,3,3,3,4,1,2,2,,0,1
+R001013,2026-05-03 08:04,Japan,ja-JP,Programmer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,35,4,9,4,4,5,4,2,3,2,,0,1
+R001014,2026-05-04 08:21,Japan,ja-JP,Student,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.2,C,Linux,38,3,9,4,4,4,4,1,3,2,,0,1
+R001015,2026-05-05 08:38,Japan,ja-JP,Accessibility Needs,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,ChromeOS,41,5,9,3,4,3,4,1,1,1,,0,1
+R001016,2026-05-06 08:55,Japan,ja-JP,Office Professional,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,44,5,9,5,3,5,3,2,1,1,,0,1
+R001017,2026-05-07 09:12,Japan,ja-JP,Gamer,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,C,macOS,9,4,10,4,4,4,3,1,3,2,,0,1
+R001018,2026-05-08 09:29,Japan,ja-JP,Programmer,Direct,GlidePro,GLD-JP-BLK,FW-2.4,B,Linux,12,5,9,4,5,4,4,1,1,2,,0,1
+R001019,2026-05-09 09:46,Japan,ja-JP,Student,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,A,ChromeOS,15,5,7,4,3,4,4,2,1,2,,0,1
+R001020,2026-05-10 10:03,Japan,ja-JP,Accessibility Needs,Retail Partner,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,18,3,9,4,4,4,4,2,1,2,,0,1
+R001021,2026-05-01 08:00,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,7,3,8,3,3,4,4,3,1,1,,0,0
+R001022,2026-05-02 08:17,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,10,4,7,4,4,5,3,2,2,2,,0,0
+R001023,2026-05-03 08:34,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,13,5,9,5,5,5,4,1,2,2,,0,0
+R001024,2026-05-04 08:51,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,16,4,6,5,4,5,3,2,2,1,,0,0
+R001025,2026-05-05 09:08,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,19,4,10,4,5,4,4,2,3,1,,0,0
+R001026,2026-05-06 09:25,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,22,4,7,4,4,4,4,1,2,2,,0,0
+R001027,2026-05-07 09:42,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,25,3,9,5,2,3,4,3,1,3,,0,0
+R001028,2026-05-08 09:59,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,28,2,9,3,4,4,3,2,1,2,,0,0
+R001029,2026-05-09 10:16,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,31,4,7,4,4,4,5,2,2,3,,0,0
+R001030,2026-05-10 10:33,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,34,4,9,5,4,5,4,2,1,2,,0,0
+R001031,2026-05-11 10:50,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,37,4,8,4,3,3,4,3,1,2,,0,0
+R001032,2026-05-12 11:07,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,40,5,8,4,4,3,3,1,1,1,,0,0
+R001033,2026-05-13 11:24,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,43,4,8,4,4,4,4,2,2,3,,0,0
+R001034,2026-05-14 11:41,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,8,5,8,4,4,4,4,2,3,2,,0,0
+R001035,2026-05-15 11:58,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,11,4,8,5,4,4,4,1,1,1,,0,0
+R001036,2026-05-16 12:15,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,14,4,9,4,4,4,4,2,2,2,,0,0
+R001037,2026-05-17 12:32,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,17,4,8,4,5,3,5,1,1,1,,0,0
+R001038,2026-05-18 12:49,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,20,5,8,5,4,4,4,1,1,1,,0,0
+R001039,2026-05-19 13:06,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,23,3,8,5,3,4,4,1,3,3,,0,0
+R001040,2026-05-20 13:23,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,26,4,9,4,4,4,5,2,1,1,,0,0
+R001041,2026-05-21 13:40,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,29,3,10,4,5,3,4,2,2,1,,0,0
+R001042,2026-05-22 13:57,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,32,4,8,4,4,4,3,2,1,2,,0,0
+R001043,2026-05-23 14:14,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,35,5,8,5,4,4,4,2,1,2,,0,0
+R001044,2026-05-24 14:31,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,38,4,8,3,4,4,5,2,2,2,,0,0
+R001045,2026-05-25 14:48,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,41,3,9,4,5,4,4,2,3,2,,0,0
+R001046,2026-05-26 15:05,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,44,4,9,5,4,4,4,1,2,2,,0,0
+R001047,2026-05-27 15:22,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,9,3,9,5,4,3,4,2,1,1,,0,0
+R001048,2026-05-28 15:39,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,12,4,7,4,4,4,3,2,1,2,,0,0
+R001049,2026-05-29 15:56,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,15,3,6,3,4,3,4,2,2,2,,0,0
+R001050,2026-05-30 16:13,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,18,4,9,3,4,4,3,2,1,1,,0,0
+R001051,2026-05-31 16:30,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,21,3,9,5,4,3,3,3,2,1,,0,0
+R001052,2026-06-01 16:47,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,24,4,8,4,3,3,4,2,2,1,,0,0
+R001053,2026-06-02 17:04,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,27,3,9,4,4,5,3,2,2,1,,0,0
+R001054,2026-06-03 17:21,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,30,5,6,4,4,4,4,2,3,1,,0,0
+R001055,2026-06-04 17:38,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,33,5,8,5,4,4,5,2,2,2,,0,0
+R001056,2026-06-05 17:55,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,36,3,8,4,4,5,4,2,2,4,4,1,0
+R001057,2026-06-06 18:12,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,39,4,6,4,5,5,5,3,2,1,,0,0
+R001058,2026-06-07 18:29,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,42,4,9,3,2,4,4,3,2,1,,0,0
+R001059,2026-06-08 18:46,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,7,5,10,3,3,2,4,1,1,2,,0,0
+R001060,2026-06-09 19:03,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,10,4,8,4,4,4,4,2,2,2,,0,0
+R001061,2026-06-10 19:20,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,13,4,8,5,4,4,3,3,2,2,,0,0
+R001062,2026-06-11 19:37,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,16,3,8,3,5,5,4,3,2,4,3,1,0
+R001063,2026-05-01 19:54,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,19,3,7,5,4,4,3,2,2,2,,0,0
+R001064,2026-05-02 08:11,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,22,5,8,4,4,4,4,2,2,2,,0,0
+R001065,2026-05-03 08:28,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,25,4,8,3,4,5,5,1,2,1,,0,0
+R001066,2026-05-04 08:45,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,28,5,9,3,4,3,4,2,2,1,,0,0
+R001067,2026-05-05 09:02,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,31,5,6,5,3,4,4,1,2,1,,0,0
+R001068,2026-05-06 09:19,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,34,3,6,3,5,4,4,1,2,4,3,1,0
+R001069,2026-05-07 09:36,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,37,3,9,4,2,4,5,2,2,1,,0,0
+R001070,2026-05-08 09:53,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,40,4,7,4,4,4,4,3,2,2,,0,0
+R001071,2026-05-09 10:10,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,43,3,8,3,4,3,3,2,1,3,,0,0
+R001072,2026-05-10 10:27,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,8,3,8,4,4,3,3,1,2,2,,0,0
+R001073,2026-05-11 10:44,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,11,3,8,5,4,3,4,1,3,2,,0,0
+R001074,2026-05-12 11:01,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,14,3,4,4,4,4,4,1,2,4,2,1,0
+R001075,2026-05-13 11:18,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,17,4,9,4,4,4,4,2,2,2,,0,0
+R001076,2026-05-14 11:35,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,20,3,10,4,4,4,3,3,1,1,,0,0
+R001077,2026-05-15 11:52,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,23,4,10,3,4,4,4,1,1,2,,0,0
+R001078,2026-05-16 12:09,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,26,4,8,3,4,5,4,1,2,2,,0,0
+R001079,2026-05-17 12:26,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,29,5,6,5,5,3,5,2,2,1,,0,0
+R001080,2026-05-18 12:43,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,32,3,5,5,4,3,4,1,2,4,3,1,0
+R001081,2026-05-19 13:00,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,35,5,9,5,5,3,4,1,2,3,,0,0
+R001082,2026-05-20 13:17,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,38,5,7,4,5,4,4,2,1,3,,0,0
+R001083,2026-05-21 13:34,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,41,3,9,5,4,4,4,2,2,3,,0,0
+R001084,2026-05-22 13:51,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,44,4,9,4,4,4,4,2,2,2,,0,0
+R001085,2026-05-23 14:08,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,9,5,5,4,4,3,5,2,2,1,,0,0
+R001086,2026-05-24 14:25,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,12,4,5,4,4,4,4,2,2,4,2,1,0
+R001087,2026-05-25 14:42,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,15,4,8,4,4,4,5,2,2,1,,0,0
+R001088,2026-05-26 14:59,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,18,2,8,4,3,3,3,1,1,1,,0,0
+R001089,2026-05-27 15:16,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,21,5,8,4,3,4,4,1,2,1,,0,0
+R001090,2026-05-28 15:33,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,24,3,9,4,4,2,4,1,1,2,,0,0
+R001091,2026-05-29 15:50,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,27,4,7,5,4,4,5,1,2,2,,0,0
+R001092,2026-05-30 16:07,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,30,4,6,3,4,3,4,1,1,4,3,1,0
+R001093,2026-05-31 16:24,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,33,3,9,4,3,4,5,1,1,3,,0,0
+R001094,2026-06-01 16:41,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,36,4,8,4,3,3,4,3,3,1,,0,0
+R001095,2026-06-02 16:58,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,39,3,9,5,3,5,4,1,2,2,,0,0
+R001096,2026-06-03 17:15,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,42,4,6,4,4,4,4,2,2,3,,0,0
+R001097,2026-06-04 17:32,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,7,3,9,3,5,3,5,2,1,1,,0,0
+R001098,2026-06-05 17:49,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,10,2,7,4,4,4,4,2,2,4,2,1,0
+R001099,2026-06-06 18:06,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,13,3,6,3,5,3,4,1,2,2,5,1,0
+R001100,2026-06-07 18:23,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,16,4,7,3,4,5,3,2,3,2,,0,0
+R001101,2026-06-08 18:40,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,19,3,9,5,3,5,5,1,1,1,,0,0
+R001102,2026-06-09 18:57,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,22,5,8,3,4,4,4,2,1,3,,0,0
+R001103,2026-06-10 19:14,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,25,3,9,4,4,3,4,2,2,2,,0,0
+R001104,2026-06-11 19:31,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,28,3,8,3,5,3,4,2,2,4,2,1,0
+R001105,2026-05-01 19:48,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,31,4,7,4,4,5,5,2,2,2,,0,0
+R001106,2026-05-02 08:05,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,34,4,8,4,5,5,4,1,2,2,,0,0
+R001107,2026-05-03 08:22,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,37,3,8,3,4,3,3,1,3,2,,0,0
+R001108,2026-05-04 08:39,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,40,4,9,3,4,5,3,2,2,2,,0,0
+R001109,2026-05-05 08:56,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,43,3,10,5,4,5,3,2,2,2,,0,0
+R001110,2026-05-06 09:13,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,8,3,6,4,4,4,4,1,2,4,3,1,0
+R001111,2026-05-07 09:30,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,11,4,10,5,4,5,5,3,2,2,,0,0
+R001112,2026-05-08 09:47,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,14,5,7,4,3,4,4,2,1,2,,0,0
+R001113,2026-05-09 10:04,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,17,4,8,3,3,4,3,2,2,2,,0,0
+R001114,2026-05-10 10:21,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,20,5,8,4,4,4,4,2,2,1,,0,0
+R001115,2026-05-11 10:38,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,23,4,10,4,5,5,4,2,3,2,,0,0
+R001116,2026-05-12 10:55,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,26,4,6,4,4,5,5,2,2,4,4,1,0
+R001117,2026-05-13 11:12,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,29,3,7,4,5,5,3,2,3,1,,0,0
+R001118,2026-05-14 11:29,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,32,4,7,3,4,5,4,3,2,2,,0,0
+R001119,2026-05-15 11:46,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,35,4,8,3,3,4,4,2,1,2,,0,0
+R001120,2026-05-16 12:03,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,38,5,8,4,3,4,4,2,2,1,,0,0
+R001121,2026-05-17 12:20,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,41,5,7,4,4,4,4,1,2,3,,0,0
+R001122,2026-05-18 12:37,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,44,3,9,3,4,3,4,2,3,4,3,1,0
+R001123,2026-05-19 12:54,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,9,5,8,4,4,4,5,3,2,1,,0,0
+R001124,2026-05-20 13:11,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,12,4,9,3,4,4,5,1,2,1,,0,0
+R001125,2026-05-21 13:28,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,15,4,8,5,4,4,3,2,2,1,,0,0
+R001126,2026-05-22 13:45,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,18,4,7,4,4,3,5,2,2,2,,0,0
+R001127,2026-05-23 14:02,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,21,4,7,4,5,4,4,2,3,2,,0,0
+R001128,2026-05-24 14:19,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,24,4,6,4,5,3,3,2,2,4,3,1,0
+R001129,2026-05-25 14:36,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,27,4,8,4,4,4,2,2,2,1,,0,0
+R001130,2026-05-26 14:53,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,30,3,8,4,3,4,4,2,2,2,,0,0
+R001131,2026-05-27 15:10,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,33,5,8,4,4,5,4,3,3,2,,0,0
+R001132,2026-05-28 15:27,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,36,5,9,5,4,4,4,2,2,2,,0,0
+R001133,2026-05-29 15:44,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,39,5,7,2,5,5,5,2,1,2,,0,0
+R001134,2026-05-30 16:01,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,42,4,9,4,3,4,3,2,3,2,,0,0
+R001135,2026-05-31 16:18,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,7,5,8,4,5,4,5,3,1,2,,0,0
+R001136,2026-06-01 16:35,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,10,5,5,3,5,3,4,1,2,2,,0,0
+R001137,2026-06-02 16:52,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,13,5,8,5,4,4,4,3,2,1,,0,0
+R001138,2026-06-03 17:09,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,16,4,6,5,3,3,5,1,1,2,,0,0
+R001139,2026-06-04 17:26,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,19,5,9,3,4,3,4,2,1,3,,0,0
+R001140,2026-06-05 17:43,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,22,4,8,5,4,3,5,2,2,2,,0,0
+R001141,2026-06-06 18:00,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,25,4,7,5,4,4,4,2,2,1,,0,0
+R001142,2026-06-07 18:17,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,28,5,7,4,4,4,4,3,1,1,,0,0
+R001143,2026-06-08 18:34,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,31,5,8,3,4,4,3,2,2,2,,0,0
+R001144,2026-06-09 18:51,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,34,5,10,4,4,4,5,1,1,3,,0,0
+R001145,2026-06-10 19:08,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,37,4,10,3,4,4,4,3,3,1,,0,0
+R001146,2026-06-11 19:25,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,40,4,7,4,4,5,4,1,1,3,,0,0
+R001147,2026-05-01 19:42,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,43,5,8,3,4,4,3,1,2,2,,0,0
+R001148,2026-05-02 19:59,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,8,5,8,4,5,3,4,2,2,2,,0,0
+R001149,2026-05-03 08:16,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,11,4,7,5,3,3,4,3,2,2,,0,0
+R001150,2026-05-04 08:33,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,14,4,7,5,3,3,3,2,1,2,,0,0
+R001151,2026-05-05 08:50,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,17,4,10,5,3,4,4,3,1,1,,0,0
+R001152,2026-05-06 09:07,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,20,5,7,5,3,4,5,3,2,2,,0,0
+R001153,2026-05-07 09:24,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,23,5,8,4,4,3,4,3,2,2,,0,0
+R001154,2026-05-08 09:41,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,26,3,6,5,4,4,5,3,2,2,,0,0
+R001155,2026-05-09 09:58,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,29,5,8,3,4,4,4,1,1,1,,0,0
+R001156,2026-05-10 10:15,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,32,4,9,4,4,4,4,2,3,1,,0,0
+R001157,2026-05-11 10:32,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,35,4,8,3,4,4,4,2,3,2,,0,0
+R001158,2026-05-12 10:49,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,38,4,8,4,4,3,5,1,2,2,,0,0
+R001159,2026-05-13 11:06,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,41,4,6,5,5,3,3,2,2,2,,0,0
+R001160,2026-05-14 11:23,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,44,4,9,5,4,3,4,1,2,1,,0,0
+R001161,2026-05-15 11:40,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,9,5,8,4,4,4,4,1,2,2,,0,0
+R001162,2026-05-16 11:57,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,12,3,10,3,5,4,5,2,2,2,,0,0
+R001163,2026-05-17 12:14,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,15,3,7,5,5,4,4,2,3,2,,0,0
+R001164,2026-05-18 12:31,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,18,3,9,4,4,5,4,1,1,1,,0,0
+R001165,2026-05-19 12:48,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,21,5,8,4,4,5,3,2,1,1,,0,0
+R001166,2026-05-20 13:05,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,24,4,10,4,5,5,5,2,2,1,,0,0
+R001167,2026-05-21 13:22,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,27,4,8,3,5,4,4,2,1,2,,0,0
+R001168,2026-05-22 13:39,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,30,5,8,4,4,4,4,3,1,1,,0,0
+R001169,2026-05-23 13:56,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,33,3,8,4,4,4,4,2,2,1,,0,0
+R001170,2026-05-24 14:13,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,36,5,8,5,4,3,4,2,1,2,,0,0
+R001171,2026-05-25 14:30,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,39,5,8,4,5,4,4,3,2,2,,0,0
+R001172,2026-05-26 14:47,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,42,5,7,4,3,4,4,2,1,2,,0,0
+R001173,2026-05-27 15:04,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,7,5,7,4,4,4,4,2,2,2,,0,0
+R001174,2026-05-28 15:21,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,10,5,9,4,5,4,4,2,2,1,,0,0
+R001175,2026-05-29 15:38,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,13,4,5,5,3,4,3,2,1,1,,0,0
+R001176,2026-05-30 15:55,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,16,3,8,4,4,4,5,2,1,2,,0,0
+R001177,2026-05-31 16:12,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,19,4,6,3,3,4,3,3,2,2,,0,0
+R001178,2026-06-01 16:29,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,22,3,9,5,4,4,5,2,2,2,,0,0
+R001179,2026-06-02 16:46,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,25,5,7,4,4,3,4,2,2,2,,0,0
+R001180,2026-06-03 17:03,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,28,5,7,4,3,5,5,2,2,3,,0,0
+R001181,2026-06-04 17:20,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,31,3,8,4,4,4,3,2,2,2,,0,0
+R001182,2026-06-05 17:37,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,34,5,9,4,4,5,4,3,2,2,,0,0
+R001183,2026-06-06 17:54,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,37,5,8,4,4,5,3,2,1,2,,0,0
+R001184,2026-06-07 18:11,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,40,3,7,4,4,4,5,2,1,2,,0,0
+R001185,2026-06-08 18:28,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,43,3,10,4,4,4,4,2,3,1,,0,0
+R001186,2026-06-09 18:45,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,8,4,8,5,4,4,4,2,2,1,,0,0
+R001187,2026-06-10 19:02,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,11,5,8,4,4,4,4,2,2,2,,0,0
+R001188,2026-06-11 19:19,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,14,4,9,5,4,4,3,2,2,2,,0,0
+R001189,2026-05-01 19:36,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,17,4,9,4,4,4,4,2,1,3,,0,0
+R001190,2026-05-02 19:53,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,20,3,10,5,4,4,4,1,1,2,,0,0
+R001191,2026-05-03 08:10,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,23,5,8,4,5,4,5,2,2,1,,0,0
+R001192,2026-05-04 08:27,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,26,4,6,4,4,3,4,1,3,1,,0,0
+R001193,2026-05-05 08:44,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,29,5,9,5,4,3,4,2,1,1,,0,0
+R001194,2026-05-06 09:01,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,32,2,6,3,3,4,5,1,2,2,,0,0
+R001195,2026-05-07 09:18,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,35,4,7,5,3,3,4,2,2,3,,0,0
+R001196,2026-05-08 09:35,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,38,3,7,5,4,4,3,2,2,2,,0,0
+R001197,2026-05-09 09:52,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,41,4,8,3,4,4,3,1,2,1,,0,0
+R001198,2026-05-10 10:09,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,44,4,9,4,5,4,4,3,2,2,,0,0
+R001199,2026-05-11 10:26,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,9,5,9,4,5,4,5,3,2,1,,0,0
+R001200,2026-05-12 10:43,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,12,5,6,3,3,5,4,2,1,1,,0,0
+R001201,2026-05-13 11:00,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,15,4,8,4,3,4,3,2,3,1,,0,0
+R001202,2026-05-14 11:17,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,18,4,8,5,4,4,3,2,2,2,,0,0
+R001203,2026-05-15 11:34,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,21,4,8,4,5,3,4,2,2,2,,0,0
+R001204,2026-05-16 11:51,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,24,4,7,4,4,2,4,1,3,2,,0,0
+R001205,2026-05-17 12:08,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,27,4,6,3,3,4,3,2,2,2,,0,0
+R001206,2026-05-18 12:25,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,30,4,8,4,4,5,5,1,3,2,,0,0
+R001207,2026-05-19 12:42,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,33,4,6,5,4,4,4,1,2,1,,0,0
+R001208,2026-05-20 12:59,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,36,3,10,4,4,4,4,1,2,1,,0,0
+R001209,2026-05-21 13:16,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,39,3,7,4,4,4,5,2,1,5,2,1,0
+R001210,2026-05-22 13:33,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,42,3,7,4,4,3,5,3,2,2,,0,0
+R001211,2026-05-23 13:50,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,7,3,7,4,5,5,3,1,2,2,,0,0
+R001212,2026-05-24 14:07,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,10,3,10,5,3,3,3,1,2,3,,0,0
+R001213,2026-05-25 14:24,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,13,4,6,4,3,4,5,1,1,1,,0,0
+R001214,2026-05-26 14:41,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,16,5,8,5,4,4,4,2,2,2,,0,0
+R001215,2026-05-27 14:58,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,19,3,5,4,4,5,3,1,2,5,4,1,0
+R001216,2026-05-28 15:15,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,22,4,8,3,4,4,5,2,2,2,,0,0
+R001217,2026-05-29 15:32,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,25,3,8,4,4,5,4,1,3,2,,0,0
+R001218,2026-05-30 15:49,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,28,4,9,3,4,3,5,2,3,2,,0,0
+R001219,2026-05-31 16:06,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,31,5,7,4,2,3,4,2,1,1,,0,0
+R001220,2026-06-01 16:23,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,34,3,6,4,5,4,4,1,2,2,,0,0
+R001221,2026-06-02 16:40,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Linux,37,3,5,4,4,4,4,2,2,5,3,1,0
+R001222,2026-06-03 16:57,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,40,4,7,4,4,3,5,1,3,1,,0,0
+R001223,2026-06-04 17:14,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,43,4,8,3,4,5,4,1,2,1,,0,0
+R001224,2026-06-05 17:31,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,8,4,9,3,4,4,4,2,2,3,,0,0
+R001225,2026-06-06 17:48,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,11,4,8,4,4,4,4,2,2,3,,0,0
+R001226,2026-06-07 18:05,Mexico,es-MX,Office Professional,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,14,3,8,4,4,4,5,2,3,1,,0,0
+R001227,2026-06-08 18:22,Mexico,es-MX,Gamer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,17,3,8,3,5,3,5,1,2,5,3,1,0
+R001228,2026-06-09 18:39,Mexico,es-MX,Programmer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,20,4,7,3,4,5,5,3,1,1,,0,0
+R001229,2026-06-10 18:56,Mexico,es-MX,Student,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,23,3,7,4,5,3,4,3,1,2,,0,0
+R001230,2026-06-11 19:13,Mexico,es-MX,Accessibility Needs,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,ChromeOS,26,4,9,3,4,5,5,2,2,1,,0,0
+R001231,2026-05-01 19:30,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,29,5,9,4,3,5,4,1,2,2,,0,0
+R001232,2026-05-02 19:47,Mexico,es-MX,Gamer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,32,5,8,5,4,5,4,2,2,1,,0,0
+R001233,2026-05-03 08:04,Mexico,es-MX,Programmer,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Linux,35,2,7,3,4,4,3,2,1,5,3,1,0
+R001234,2026-05-04 08:21,Mexico,es-MX,Student,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,ChromeOS,38,3,8,4,4,5,4,2,3,2,,0,0
+R001235,2026-05-05 08:38,Mexico,es-MX,Accessibility Needs,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,Windows,41,4,9,4,5,4,5,3,1,2,,0,0
+R001236,2026-05-06 08:55,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,macOS,44,5,8,2,4,3,5,1,1,2,,0,0
+R001237,2026-05-07 09:12,Mexico,es-MX,Gamer,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,Linux,9,3,6,3,4,3,4,1,3,4,,0,0
+R001238,2026-05-08 09:29,Mexico,es-MX,Programmer,Marketplace,GlidePro,GLD-MX-BLK,FW-2.0,B,ChromeOS,12,3,8,4,3,4,3,2,2,2,,0,0
+R001239,2026-05-09 09:46,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,15,4,6,4,4,3,4,1,2,5,4,1,0
+R001240,2026-05-10 10:03,Mexico,es-MX,Accessibility Needs,Direct,GlidePro,GLD-MX-BLK,FW-2.0,B,macOS,18,2,8,3,4,4,4,1,3,1,,0,0
+R000635,2026-05-11 10:38,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.0,A,macOS,23,2,10,2,5,4,5,2,2,1,,0,0
+R000651,2026-05-27 15:10,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,33,2,8,2,4,4,3,2,2,2,,0,0
+R000718,2026-05-10 10:09,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,44,2,9,4,4,3,5,1,4,1,5,1,0
+R000541,2026-05-01 08:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.0,B,ChromeOS,7,3,8,3,3,3,5,2,3,2,,0,0
+R000542,2026-05-02 08:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,10,3,6,4,3,3,5,2,3,2,,0,0
+R000556,2026-05-16 12:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,14,3,7,4,4,4,4,1,1,1,,0,0
+R000561,2026-05-21 13:40,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,29,3,6,4,4,5,3,1,2,2,,0,0
+R000564,2026-05-24 14:31,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,38,3,9,4,4,5,5,2,2,1,,0,0
+R000575,2026-06-04 17:38,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,33,3,10,4,4,4,5,3,2,2,,0,0
+R000577,2026-06-06 18:12,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,39,3,7,3,3,3,4,3,2,1,,0,0
+R000593,2026-05-11 10:44,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,11,3,10,4,3,4,4,2,3,1,,0,0
+R000602,2026-05-20 13:17,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,38,3,8,5,4,5,4,1,2,2,,0,0
+R000609,2026-05-27 15:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,21,3,8,4,4,5,4,1,2,1,,0,0
+R000613,2026-05-31 16:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,ChromeOS,33,3,8,5,4,4,4,2,1,2,,0,0
+R000618,2026-06-05 17:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,10,3,4,4,4,3,5,1,4,2,3,1,0
+R000642,2026-05-18 12:37,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,44,3,8,4,5,5,5,1,2,2,,0,0
+R000646,2026-05-22 13:45,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,18,3,8,4,3,5,4,2,2,2,,0,0
+R000654,2026-05-30 16:01,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,42,3,10,4,4,4,4,1,1,2,,0,0
+R000657,2026-06-02 16:52,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,13,3,8,5,4,4,4,2,2,3,,0,0
+R000661,2026-06-06 18:00,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,25,3,8,5,5,4,5,2,2,2,,0,0
+R000663,2026-06-08 18:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,31,3,8,3,4,4,5,2,2,1,,0,0
+R000665,2026-06-10 19:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,37,3,9,4,5,5,3,2,3,4,,0,0
+R000671,2026-05-05 08:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,17,3,7,3,4,3,4,1,2,2,,0,0
+R000672,2026-05-06 09:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,20,3,8,4,3,5,4,2,2,1,,0,0
+R000674,2026-05-08 09:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,26,3,8,5,4,4,5,1,3,2,,0,0
+R000692,2026-05-26 14:47,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,42,3,9,4,5,4,4,1,3,2,,0,0
+R000704,2026-06-07 18:11,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,40,3,7,4,3,3,2,1,1,1,,0,0
+R000706,2026-06-09 18:45,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,8,3,5,4,4,2,4,2,4,2,3,1,0
+R000707,2026-06-10 19:02,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,11,3,7,5,4,4,4,2,2,1,,0,0
+R000714,2026-05-06 09:01,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,32,3,9,4,4,4,3,2,2,3,,0,0
+R000716,2026-05-08 09:35,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,38,3,9,3,4,4,4,2,2,1,,0,0
+R000723,2026-05-15 11:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,21,3,8,4,4,4,3,2,1,2,,0,0
+R000730,2026-05-22 13:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Windows,42,3,8,5,4,2,4,1,4,2,3,1,0
+R000736,2026-05-28 15:15,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,22,3,7,4,5,4,5,2,2,2,,0,0
+R000737,2026-05-29 15:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,25,3,7,4,4,4,4,2,2,1,,0,0
+R000739,2026-05-31 16:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,31,3,9,4,3,4,5,2,1,1,,0,0
+R000740,2026-06-01 16:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,34,3,7,5,4,4,4,2,3,2,,0,0
+R000742,2026-06-03 16:57,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,40,3,9,4,5,4,4,1,1,1,,0,0
+R000754,2026-05-04 08:21,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,38,3,7,3,4,3,4,3,3,1,,0,0
+R000771,2026-05-21 13:10,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,13,3,8,3,3,3,3,2,2,3,,0,0
+R000779,2026-05-29 15:26,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,37,3,8,5,5,4,4,2,2,2,,0,0
+R000792,2026-06-11 19:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,38,3,8,3,4,4,4,2,1,1,,0,0
+R000793,2026-05-01 19:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,41,3,7,4,3,4,4,1,2,2,,0,0
+R000794,2026-05-02 19:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,44,3,6,4,4,4,3,1,4,1,3,1,0
+R000543,2026-05-03 08:34,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,13,4,9,4,3,4,5,2,2,1,,0,0
+R000544,2026-05-04 08:51,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,16,4,10,4,4,2,5,1,2,2,,0,0
+R000545,2026-05-05 09:08,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,19,4,8,4,3,4,3,3,3,3,,0,0
+R000546,2026-05-06 09:25,Germany,de-DE,Office Professional,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,22,4,7,4,4,4,4,1,2,1,,0,0
+R000547,2026-05-07 09:42,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,25,4,8,3,4,4,4,2,2,1,,0,0
+R000549,2026-05-09 10:16,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,31,4,9,4,4,4,5,3,2,1,,0,0
+R000550,2026-05-10 10:33,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,34,4,9,3,5,5,5,1,2,2,,0,0
+R000552,2026-05-12 11:07,Germany,de-DE,Gamer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,40,4,8,4,3,4,3,3,2,1,,0,0
+R000548,2026-05-08 09:59,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,28,5,7,4,5,3,4,2,2,1,,0,0
+R000551,2026-05-11 10:50,Germany,de-DE,Office Professional,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,37,5,8,5,4,5,3,1,2,2,,0,0
+R000553,2026-05-13 11:24,Germany,de-DE,Programmer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,ChromeOS,43,5,8,3,4,4,3,3,2,1,,0,0
+R000554,2026-05-14 11:41,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,8,5,9,4,4,3,4,2,2,2,,0,0
+R000555,2026-05-15 11:58,Germany,de-DE,Accessibility Needs,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,11,5,8,4,4,5,4,2,2,3,,0,0
+R000557,2026-05-17 12:32,Germany,de-DE,Gamer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,17,5,9,4,4,4,4,2,2,2,,0,0
+R000558,2026-05-18 12:49,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,20,5,8,5,4,4,4,2,2,1,,0,0
+R000559,2026-05-19 13:06,Germany,de-DE,Student,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,macOS,23,4,6,5,4,4,4,1,2,2,,0,0
+R000560,2026-05-20 13:23,Germany,de-DE,Accessibility Needs,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,26,4,8,5,4,5,4,3,2,2,,0,0
+R000562,2026-05-22 13:57,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,32,4,8,3,5,3,3,1,1,3,,0,0
+R000563,2026-05-23 14:14,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,macOS,35,4,8,5,3,4,3,1,2,3,,0,0
+R000565,2026-05-25 14:48,Germany,de-DE,Accessibility Needs,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,ChromeOS,41,4,8,4,4,5,3,1,3,1,,0,0
+R000409,2026-05-05 08:56,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,43,2,10,4,5,5,3,2,2,1,,0,1
+R000329,2026-05-09 10:16,United Kingdom,en-GB,Student,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,C,Linux,31,3,9,3,4,3,4,1,2,2,,0,1
+R000343,2026-05-23 14:14,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,35,3,5,3,4,4,4,2,2,1,,0,0
+R000346,2026-05-26 15:05,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,44,3,8,4,5,3,4,1,2,2,,0,1
+R000347,2026-05-27 15:22,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Windows,9,3,8,2,4,4,4,1,1,2,,0,1
+R000354,2026-06-03 17:21,United Kingdom,en-GB,Student,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,30,3,8,4,5,5,5,2,1,2,,0,0
+R000358,2026-06-07 18:29,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,42,3,10,4,4,3,4,2,2,2,,0,1
+R000373,2026-05-11 10:44,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,B,Linux,11,3,8,4,5,4,5,3,2,1,,0,1
+R000377,2026-05-15 11:52,United Kingdom,en-GB,Gamer,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,23,3,8,5,5,4,5,1,2,1,,0,1
+R000378,2026-05-16 12:09,United Kingdom,en-GB,Programmer,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,B,ChromeOS,26,3,7,3,5,5,3,2,2,1,,0,1
+R000388,2026-05-26 14:59,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,18,3,9,4,3,5,5,2,2,1,,0,1
+R000390,2026-05-28 15:33,United Kingdom,en-GB,Accessibility Needs,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,A,ChromeOS,24,3,10,5,5,4,3,3,2,2,,0,0
+R000391,2026-05-29 15:50,United Kingdom,en-GB,Office Professional,Direct,GlidePro,GLD-UK-BLK,FW-2.2,C,Windows,27,3,7,4,3,4,3,1,1,2,,0,1
+R000396,2026-06-03 17:15,United Kingdom,en-GB,Office Professional,Retail Partner,GlidePro,GLD-UK-BLK,FW-2.2,C,macOS,42,3,7,3,4,4,4,2,3,1,,0,1
+R000011,2026-05-11 10:50,United States,en-US,Office Professional,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,A,ChromeOS,37,2,7,3,3,5,4,2,2,2,,0,1
+R000064,2026-05-22 13:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,44,2,7,4,4,4,4,2,1,1,,0,1
+R000207,2026-06-08 18:22,United States,en-US,Gamer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,17,2,6,4,4,5,4,2,2,2,,0,1
+R000003,2026-05-03 08:34,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,ChromeOS,13,3,7,5,5,4,4,3,2,1,,0,1
+R000004,2026-05-04 08:51,United States,en-US,Student,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,16,3,9,5,3,5,3,1,2,3,,0,1
+R000006,2026-05-06 09:25,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,Linux,22,3,7,4,4,4,4,2,2,1,,0,1
+R000007,2026-05-07 09:42,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,ChromeOS,25,3,10,4,3,4,4,2,2,2,,0,1
+R000009,2026-05-09 10:16,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,31,3,7,4,4,4,4,3,1,2,,0,1
+R000017,2026-05-17 12:32,United States,en-US,Gamer,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,macOS,17,3,9,4,3,4,4,3,2,2,,0,1
+R000018,2026-05-18 12:49,United States,en-US,Programmer,Direct,GlidePro,GLD-US-BLK,FW-2.0,B,Linux,20,3,8,3,5,4,4,1,2,1,,0,1
+R001241,2026-05-02 04:07,,,,,,,,,,,,,,,,,,,,,,
+R001242,2026-05-06 04:19,,,,,,,,,,,,,,,,,,,,,,
+R001243,2026-05-11 04:31,,,,,,,,,,,,,,,,,,,,,,
+R001244,2026-05-17 04:43,,,,,,,,,,,,,,,,,,,,,,
+R001245,2026-05-23 04:55,,,,,,,,,,,,,,,,,,,,,,
+R001246,2026-05-29 05:07,,,,,,,,,,,,,,,,,,,,,,
+R001247,2026-05-03 06:05,United States,en-US,Office Professional,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,9,,,,,,,,,,,0,0
+R001248,2026-05-08 06:17,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,macOS,12,,,,,,,,,,,0,0
+R001249,2026-05-13 06:29,United States,en-US,Student,Retail Partner,GlidePro,GLD-US-BLK,FW-2.0,C,Windows,15,,,,,,,,,,,0,0
+R001250,2026-05-04 06:41,United Kingdom,en-GB,Programmer,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,Linux,11,,,,,,,,,,,0,0
+R001251,2026-05-09 06:53,United Kingdom,en-GB,Office Professional,Marketplace,GlidePro,GLD-UK-BLK,FW-2.2,B,Windows,14,,,,,,,,,,,0,0
+R001252,2026-05-05 07:05,Germany,de-DE,Programmer,Direct,GlidePro,GLD-DE-BLK,FW-2.2,A,Windows,10,,,,,,,,,,,0,0
+R001253,2026-05-10 07:17,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,C,Linux,13,,,,,,,,,,,0,0
+R001254,2026-05-15 07:29,Germany,de-DE,Student,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.0,B,Windows,16,,,,,,,,,,,0,0
+R001255,2026-05-06 07:41,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,macOS,8,,,,,,,,,,,0,0
+R001256,2026-05-11 07:53,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,17,,,,,,,,,,,0,0
+R001257,2026-05-07 08:05,Mexico,es-MX,Student,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,A,Windows,12,,,,,,,,,,,0,0
+R001258,2026-05-12 08:17,Mexico,es-MX,Office Professional,Direct,GlidePro,GLD-MX-BLK,FW-2.0,C,macOS,18,,,,,,,,,,,0,0
+R001259,2026-05-14 02:11,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,7,5,5,5,5,5,5,5,5,5,,0,1
+R001260,2026-05-16 02:23,Germany,de-DE,Student,Direct,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,9,5,5,5,5,5,5,5,5,5,,0,1
+R001261,2026-05-18 02:35,Germany,de-DE,Office Professional,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,B,Linux,11,5,5,5,5,5,5,5,5,5,,0,1
+R001262,2026-05-20 02:47,Germany,de-DE,Programmer,Retail Partner,GlidePro,GLD-DE-BLK,FW-2.2,B,Windows,13,5,5,5,5,5,5,5,5,5,,0,1
+R001263,2026-05-15 02:59,United States,en-US,Gamer,Marketplace,GlidePro,GLD-US-BLK,FW-2.0,B,Windows,8,5,5,5,5,5,5,5,5,5,,0,1
+R001264,2026-05-17 03:11,United Kingdom,en-GB,Student,Direct,GlidePro,GLD-UK-BLK,FW-2.2,A,macOS,10,5,5,5,5,5,5,5,5,5,,0,0
+R001265,2026-05-19 03:23,Japan,ja-JP,Gamer,Marketplace,GlidePro,GLD-JP-BLK,FW-2.4,B,Windows,12,5,5,5,5,5,5,5,5,5,,0,0
+R001266,2026-05-21 03:35,Mexico,es-MX,Office Professional,Retail Partner,GlidePro,GLD-MX-BLK,FW-2.0,C,Windows,14,5,5,5,5,5,5,5,5,5,,0,0
+R001267,2026-05-22 03:47,United States,en-US,Student,Direct,GlidePro,GLD-US-BLK,FW-2.0,A,Windows,9,1,1,1,1,1,1,1,1,1,,0,1
+R001268,2026-05-24 03:59,Germany,de-DE,Gamer,Marketplace,GlidePro,GLD-DE-BLK,FW-2.2,A,Linux,11,1,1,1,1,1,1,1,1,1,,0,1
+R001269,2026-05-26 04:11,Japan,ja-JP,Office Professional,Direct,GlidePro,GLD-JP-BLK,FW-2.4,A,Windows,13,1,1,1,1,1,1,1,1,1,,0,0
+R001270,2026-05-01 00:01,United States,en-US,TEST,Direct,TEST UNIT,GLD-TEST,FW-2.0,A,Windows,0,3,0,1,5,2,4,2,3,1,,0,1
+R001271,2026-05-01 00:02,Germany,de-DE,TEST,Direct,TEST UNIT,GLD-TEST,FW-2.2,C,Windows,0,3,0,1,5,2,4,2,3,1,,0,1
+R001272,2026-05-01 00:03,Japan,ja-JP,TEST,Direct,TEST UNIT,GLD-TEST,FW-2.0,B,macOS,0,3,0,1,5,2,4,2,3,1,,0,1

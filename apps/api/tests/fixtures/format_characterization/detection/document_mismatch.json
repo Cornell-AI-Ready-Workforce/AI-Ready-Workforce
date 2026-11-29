@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "SourcePackWorkspaceSeedError",
+    "message": "source_pack_material_document_invalid:material:presentation_mismatch"
+  }
+}

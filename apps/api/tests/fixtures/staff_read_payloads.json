@@ -1,0 +1,1098 @@
+{
+  "anchor": {
+    "band": {
+      "hi": 3.9,
+      "lo": 3.0
+    },
+    "canonical_text": "Produces a useful deliverable.",
+    "citations": [
+      {
+        "flag": null,
+        "note": "Scored Description at 3.0.",
+        "reviewer_initials": "S",
+        "score": 3.0,
+        "submission_id": "SESSION-1",
+        "ts": "just now"
+      },
+      {
+        "flag": null,
+        "note": "Scored Description at 3.0.",
+        "reviewer_initials": "S",
+        "score": 3.0,
+        "submission_id": "SESSION-0",
+        "ts": "just now"
+      }
+    ],
+    "cohort_usage": [
+      {
+        "citations": 2,
+        "cohort_id": "default"
+      }
+    ],
+    "header": {
+      "anchor_id": "description",
+      "label": "Description",
+      "meta_line": "Description \u00b7 score band 3.0-3.9 \u00b7 cited 2x across 1 cohorts",
+      "status": "active",
+      "version_label": "v1 \u00b7 since Oct 18"
+    },
+    "health": [
+      {
+        "good": true,
+        "label": "In-band rate",
+        "value": "100%"
+      },
+      {
+        "good": false,
+        "label": "Misuse rate",
+        "value": "0%"
+      },
+      {
+        "good": false,
+        "label": "Drift (90d)",
+        "value": "+0.00"
+      }
+    ],
+    "histogram": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "histogram_summary": "n = 2 \u00b7 in band 100% \u00b7 misuse 0%",
+    "lineage": [
+      {
+        "date": "Oct 18",
+        "delta": "derived from rubric dimension and reviewer citations",
+        "label": "v1",
+        "latest": true
+      }
+    ],
+    "usage_hint": "Use when a reviewer scores description. Scores in 3.0-3.9 are treated as in band."
+  },
+  "appeals": {
+    "items": [
+      {
+        "candidate_id": "SESSION-1",
+        "created_at": "TIME+1.000000s",
+        "id": "UUID-7",
+        "organization_id": "tenant_a",
+        "reason": "fixture",
+        "resolution_note": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "session_id": "SESSION-1",
+        "status": "submitted",
+        "updated_at": "TIME+0.000000s"
+      },
+      {
+        "candidate_id": "SESSION-0",
+        "created_at": "TIME+0.000000s",
+        "id": "UUID-8",
+        "organization_id": "tenant_a",
+        "reason": "fixture",
+        "resolution_note": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "session_id": "SESSION-0",
+        "status": "submitted",
+        "updated_at": "TIME+0.000000s"
+      }
+    ]
+  },
+  "audit": {
+    "items": [
+      {
+        "action": "fixture",
+        "actor_role": "admin",
+        "created_at": "TIME+0.000000s",
+        "entry_hash": "HASH",
+        "id": "UUID-9",
+        "metadata": {},
+        "organization_id": "tenant_a",
+        "prev_hash": "GENESIS",
+        "resource_id": "RUN",
+        "resource_type": "assessment_run"
+      },
+      {
+        "action": "fixture",
+        "actor_role": "admin",
+        "created_at": "TIME+0.000002s",
+        "entry_hash": "HASH",
+        "id": "UUID-10",
+        "metadata": {},
+        "organization_id": "tenant_a",
+        "prev_hash": "HASH",
+        "resource_id": "RUN",
+        "resource_type": "assessment_run"
+      }
+    ]
+  },
+  "calibration": {
+    "collection_actions": [
+      {
+        "assignment_hint": "Score the new assessment sessions before assigning human raters.",
+        "count": 6,
+        "kind": "collect_scored_assessment_sessions",
+        "label": "Create and score 6 more assessment sessions; each will need 2 human ratings.",
+        "participant_id": null,
+        "required_reviewer_count": null,
+        "reviewer_count": null,
+        "reviewer_ids": [],
+        "route": "/assessments",
+        "run_id": null,
+        "session_id": null
+      },
+      {
+        "assignment_hint": "Assign a reviewer who has not rated this session; already rated by staff.",
+        "count": 1,
+        "kind": "add_human_ratings",
+        "label": "Add 1 more blind human rating for assessment session SESSION-0.",
+        "participant_id": "PARTICIPANT-0",
+        "required_reviewer_count": 2,
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "staff"
+        ],
+        "route": "/review-queue/SESSION-0?mode=blind",
+        "run_id": "RUN",
+        "session_id": "SESSION-0"
+      },
+      {
+        "assignment_hint": "Assign a reviewer who has not rated this session; already rated by staff.",
+        "count": 1,
+        "kind": "add_human_ratings",
+        "label": "Add 1 more blind human rating for assessment session SESSION-1.",
+        "participant_id": "PARTICIPANT-1",
+        "required_reviewer_count": 2,
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "staff"
+        ],
+        "route": "/review-queue/SESSION-1?mode=blind",
+        "run_id": "RUN",
+        "session_id": "SESSION-1"
+      }
+    ],
+    "ignored_rating_artifact_count": 0,
+    "incomplete_sessions": [
+      {
+        "adjudication_complete": false,
+        "adjudication_id": null,
+        "agreement_observed": false,
+        "anchor_qualification_complete": false,
+        "blindness_complete": false,
+        "human_vs_model_agreement": null,
+        "hvm_compared_dimensions": 0,
+        "hvm_excluded_dimensions": 0,
+        "inter_rater_agreement": null,
+        "participant_id": "PARTICIPANT-0",
+        "pooled_median": 3.0,
+        "rater_scores": [
+          {
+            "composite_score": 3.0,
+            "reviewer_id": "staff"
+          }
+        ],
+        "ready": false,
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "staff"
+        ],
+        "run_id": "RUN",
+        "score_status": null,
+        "session_id": "SESSION-0"
+      },
+      {
+        "adjudication_complete": false,
+        "adjudication_id": null,
+        "agreement_observed": false,
+        "anchor_qualification_complete": false,
+        "blindness_complete": false,
+        "human_vs_model_agreement": null,
+        "hvm_compared_dimensions": 0,
+        "hvm_excluded_dimensions": 0,
+        "inter_rater_agreement": null,
+        "participant_id": "PARTICIPANT-1",
+        "pooled_median": 3.0,
+        "rater_scores": [
+          {
+            "composite_score": 3.0,
+            "reviewer_id": "staff"
+          }
+        ],
+        "ready": false,
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "staff"
+        ],
+        "run_id": "RUN",
+        "score_status": null,
+        "session_id": "SESSION-1"
+      }
+    ],
+    "min_raters_per_session": 2,
+    "min_sessions": 8,
+    "next_action": "collect_more_assessment_sessions",
+    "ok": false,
+    "organization_id": "tenant_a",
+    "ready_session_ids": [],
+    "reason": "insufficient_scored_assessment_sessions",
+    "remaining_rater_assignments": 14,
+    "remaining_scored_assessment_sessions": 6,
+    "remaining_sessions_with_required_raters": 8,
+    "scored_assessment_session_count": 2,
+    "session_statuses": [
+      {
+        "adjudication_complete": false,
+        "adjudication_id": null,
+        "agreement_observed": false,
+        "anchor_qualification_complete": false,
+        "blindness_complete": false,
+        "human_vs_model_agreement": null,
+        "hvm_compared_dimensions": 0,
+        "hvm_excluded_dimensions": 0,
+        "inter_rater_agreement": null,
+        "participant_id": "PARTICIPANT-0",
+        "pooled_median": 3.0,
+        "rater_scores": [
+          {
+            "composite_score": 3.0,
+            "reviewer_id": "staff"
+          }
+        ],
+        "ready": false,
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "staff"
+        ],
+        "run_id": "RUN",
+        "score_status": null,
+        "session_id": "SESSION-0"
+      },
+      {
+        "adjudication_complete": false,
+        "adjudication_id": null,
+        "agreement_observed": false,
+        "anchor_qualification_complete": false,
+        "blindness_complete": false,
+        "human_vs_model_agreement": null,
+        "hvm_compared_dimensions": 0,
+        "hvm_excluded_dimensions": 0,
+        "inter_rater_agreement": null,
+        "participant_id": "PARTICIPANT-1",
+        "pooled_median": 3.0,
+        "rater_scores": [
+          {
+            "composite_score": 3.0,
+            "reviewer_id": "staff"
+          }
+        ],
+        "ready": false,
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "staff"
+        ],
+        "run_id": "RUN",
+        "score_status": null,
+        "session_id": "SESSION-1"
+      }
+    ],
+    "sessions_with_required_raters": 0,
+    "task_family_id": null,
+    "unique_reviewer_count": 1
+  },
+  "calibration_snapshot": {
+    "anchors": [],
+    "case_id": null,
+    "cohort_id": "default",
+    "cohort_label": "Default calibration cohort",
+    "dimensions": [
+      {
+        "dim": "Description",
+        "n": 2
+      }
+    ],
+    "live_cell": {
+      "col": 0,
+      "row": 0
+    },
+    "matrix": [
+      [
+        3.0,
+        3.0
+      ]
+    ],
+    "n_complete_pairs": 0,
+    "n_raters": 1,
+    "n_sessions": 2,
+    "reviewers": [
+      {
+        "dot": "#0a2540",
+        "id": "staff",
+        "initials": "S",
+        "name": "staff",
+        "role": "Reviewer"
+      }
+    ],
+    "submissions": [
+      {
+        "anchor": false,
+        "id": "SESSION-0",
+        "median": 3.0
+      },
+      {
+        "anchor": false,
+        "id": "SESSION-1",
+        "median": 3.0
+      }
+    ]
+  },
+  "candidates": {
+    "items": [
+      {
+        "candidate_email": null,
+        "candidate_id": "candidate_1",
+        "candidate_label": "Identity unavailable",
+        "id": "candidate_1",
+        "last_activity": "TIME+2.000000s",
+        "recent_assessment_run_id": null,
+        "recent_assessment_run_title": null,
+        "recent_case_id": "CASE",
+        "recent_case_title": "Test assessment",
+        "recent_session_id": "TEMPLATE-SESSION",
+        "review_status": "awaiting_review",
+        "session_count": 1
+      },
+      {
+        "candidate_email": "PARTICIPANT-1@example.test",
+        "candidate_id": "SESSION-1",
+        "candidate_label": "PARTICIPANT-1",
+        "id": "PARTICIPANT-1@example.test",
+        "last_activity": "TIME+1.000000s",
+        "recent_assessment_run_id": "RUN",
+        "recent_assessment_run_title": "scale",
+        "recent_case_id": "CASE",
+        "recent_case_title": "Test assessment",
+        "recent_session_id": "SESSION-1",
+        "review_status": "awaiting_review",
+        "session_count": 1
+      },
+      {
+        "candidate_email": "PARTICIPANT-0@example.test",
+        "candidate_id": "SESSION-0",
+        "candidate_label": "PARTICIPANT-0",
+        "id": "PARTICIPANT-0@example.test",
+        "last_activity": "TIME+0.000000s",
+        "recent_assessment_run_id": "RUN",
+        "recent_assessment_run_title": "scale",
+        "recent_case_id": "CASE",
+        "recent_case_title": "Test assessment",
+        "recent_session_id": "SESSION-0",
+        "review_status": "awaiting_review",
+        "session_count": 1
+      }
+    ],
+    "total": 3,
+    "truncated": false
+  },
+  "case_detail": {
+    "candidate_count": 3,
+    "case": {
+      "allowed_tools": [],
+      "artifacts": [],
+      "assessment_format": "analysis_simulation",
+      "blueprint_summary": {
+        "dataset_names": [],
+        "deliverable_types": [],
+        "part_titles": [],
+        "rubric_dimension_keys": [],
+        "workspace_modes": []
+      },
+      "blueprint_validation": {
+        "errors": [],
+        "status": "draft",
+        "validated_at": null,
+        "warnings": []
+      },
+      "context_pack_id": null,
+      "created_at": "TIME+2.000000s",
+      "datasets": [],
+      "id": "CASE",
+      "metrics": [],
+      "organization_id": "tenant_a",
+      "parts": [],
+      "scenario": "Complete the test assessment.",
+      "simulator_block_ids": [
+        "analysis_core"
+      ],
+      "simulator_template_id": null,
+      "simulator_tool_ids": [
+        "copilot"
+      ],
+      "source_pack_id": null,
+      "status": "published",
+      "title": "Test assessment",
+      "updated_at": "TIME+2.000000s",
+      "version": "v1"
+    },
+    "category": "Analysis Simulation",
+    "deliverables": [],
+    "difficulty": null,
+    "duration_minutes": 45,
+    "median_score_out_of_5": 4,
+    "retired_score_excluded_count": 0,
+    "rubric_dimensions": [
+      {
+        "description": "Produces a useful deliverable.",
+        "key": "description",
+        "label": "Description",
+        "weight": "100%"
+      }
+    ],
+    "source_pack": null,
+    "task_families": [
+      {
+        "activated_at": "TIME+2.000000s",
+        "case_id": "CASE",
+        "data_pack_contract_version": "1.0",
+        "flow_config": {
+          "allow_single_attempt": true,
+          "attempt_mode": "single_attempt",
+          "attempts": [
+            {
+              "assessment_template_id": null,
+              "key": "attempt_1",
+              "pack_variant": "baseline",
+              "rubric_behavior": "baseline",
+              "rubric_id": "UUID-3",
+              "source_pack_id": "UUID-4",
+              "task_variant_id": "UUID-2"
+            }
+          ],
+          "scoring_binding": {
+            "binding_sha256": "aa619117abd8b23878de32601abea37b4d4b1e3c56f7320030ae9463f57422c2",
+            "facts_sha256": "88e0e064308ceb10677a6deec05a8d47706124e22eb5abd98370dd73efd48ce7",
+            "id": "study1"
+          },
+          "scoring_protocol": "steps_v1"
+        },
+        "generation_diagnostics": {},
+        "governance_policy": {},
+        "id": "FAMILY",
+        "rubric": null,
+        "rubric_id": "UUID-3",
+        "status": "published",
+        "template_lifecycle_status": "draft",
+        "validity_review": null,
+        "variants": [
+          {
+            "artifact_refs": [],
+            "deliverables": [],
+            "difficulty_level": null,
+            "estimated_minutes": null,
+            "id": "UUID-2",
+            "prompt": "Complete the assessment task.",
+            "round_hint": null,
+            "skill": null
+          }
+        ],
+        "version": 1
+      }
+    ]
+  },
+  "cases": {
+    "items": [
+      {
+        "blueprint_validation_status": "draft",
+        "candidate_count": 3,
+        "category": "Analysis Simulation",
+        "difficulty": null,
+        "duration_minutes": 45,
+        "id": "CASE",
+        "median_score_out_of_5": 4,
+        "published_task_family_count": 1,
+        "retired_score_excluded_count": 0,
+        "status": "published",
+        "task_family_count": 1,
+        "title": "Test assessment",
+        "updated_at": "TIME+2.000000s",
+        "version": "v1"
+      }
+    ]
+  },
+  "cohorts": {
+    "cohorts": [
+      {
+        "candidates": 2,
+        "destination_path": "/assessments?run=RUN",
+        "flag": null,
+        "id": "RUN",
+        "owner_initials": "TA",
+        "role_label": "scale",
+        "scored": 2,
+        "stage": "calibrating"
+      }
+    ],
+    "last_refresh_label": "Last refresh: 00:00 \u00b7 API live",
+    "stats": [
+      {
+        "delta": null,
+        "delta_tone": null,
+        "label": "In flight",
+        "sub": "0 scoring \u00b7 0 closed",
+        "value": "1"
+      },
+      {
+        "delta": null,
+        "delta_tone": null,
+        "label": "Scored submissions",
+        "sub": "reports available",
+        "value": "2"
+      },
+      {
+        "delta": null,
+        "delta_tone": null,
+        "label": "Pending review",
+        "sub": "open reviewer queue",
+        "value": "0"
+      }
+    ],
+    "workspace_initial": "T",
+    "workspace_label": "Tenant A"
+  },
+  "dashboard": {
+    "active_cases": 1,
+    "awaiting_review": 0,
+    "in_flight_jobs": 0,
+    "recent_sessions": [
+      {
+        "candidate_id": "candidate_1",
+        "candidate_label": "Identity unavailable",
+        "created_at": "TIME+2.000000s",
+        "id": "TEMPLATE-SESSION",
+        "last_scored_at": null,
+        "review_status": "awaiting_review",
+        "score_status": null,
+        "status": "submitted"
+      },
+      {
+        "candidate_id": "SESSION-1",
+        "candidate_label": "PARTICIPANT-1",
+        "created_at": "TIME+1.000000s",
+        "id": "SESSION-1",
+        "last_scored_at": "TIME+0.000000s",
+        "review_status": "awaiting_review",
+        "score_status": null,
+        "status": "submitted"
+      },
+      {
+        "candidate_id": "SESSION-0",
+        "candidate_label": "PARTICIPANT-0",
+        "created_at": "TIME+0.000000s",
+        "id": "SESSION-0",
+        "last_scored_at": "TIME+0.000000s",
+        "review_status": "awaiting_review",
+        "score_status": null,
+        "status": "submitted"
+      }
+    ],
+    "scored_session_count": 2
+  },
+  "fairness": [
+    [
+      {
+        "needs_human_review": false,
+        "overall_score": 0.7,
+        "session_id": "SESSION-1"
+      },
+      {
+        "needs_human_review": false,
+        "overall_score": 0.7,
+        "session_id": "SESSION-0"
+      }
+    ],
+    0
+  ],
+  "fairness_list": [
+    {
+      "created_at": "TIME+1.000000s",
+      "created_by": null,
+      "evidence_refs": {
+        "analyzed_session_ids": []
+      },
+      "id": "UUID-5",
+      "organization_id": "tenant_a",
+      "request_id": null,
+      "scope": "tenant_all",
+      "score_status": null,
+      "status": "completed",
+      "submitted_job_id": null,
+      "summary": {},
+      "target_session_id": null
+    },
+    {
+      "created_at": "TIME+0.000000s",
+      "created_by": null,
+      "evidence_refs": {},
+      "id": "UUID-6",
+      "organization_id": "tenant_a",
+      "request_id": null,
+      "scope": "tenant_all",
+      "score_status": "scoring_protocol_retired",
+      "status": "completed",
+      "submitted_job_id": null,
+      "summary": null,
+      "target_session_id": null
+    }
+  ],
+  "queue": {
+    "items": [
+      {
+        "candidate_email": "PARTICIPANT-1@example.test",
+        "candidate_id": "SESSION-1",
+        "candidate_label": "PARTICIPANT-1",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "created_at": "TIME+1.000000s",
+        "current_user_has_reviewed": false,
+        "flag_count": 0,
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "required_reviewer_count": 2,
+        "resolution": null,
+        "reviewer_count": 1,
+        "reviewer_note": null,
+        "score_out_of_5": 4,
+        "score_status": null,
+        "session_id": "SESSION-1",
+        "status": "calibration_followup",
+        "updated_at": "TIME+1.000000s"
+      },
+      {
+        "candidate_email": "PARTICIPANT-0@example.test",
+        "candidate_id": "SESSION-0",
+        "candidate_label": "PARTICIPANT-0",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "created_at": "TIME+0.000000s",
+        "current_user_has_reviewed": false,
+        "flag_count": 0,
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "required_reviewer_count": 2,
+        "resolution": null,
+        "reviewer_count": 1,
+        "reviewer_note": null,
+        "score_out_of_5": 4,
+        "score_status": null,
+        "session_id": "SESSION-0",
+        "status": "calibration_followup",
+        "updated_at": "TIME+0.000000s"
+      }
+    ]
+  },
+  "reports": {
+    "histogram": [
+      {
+        "count": 0,
+        "score_out_of_5": 0
+      },
+      {
+        "count": 0,
+        "score_out_of_5": 1
+      },
+      {
+        "count": 0,
+        "score_out_of_5": 2
+      },
+      {
+        "count": 0,
+        "score_out_of_5": 3
+      },
+      {
+        "count": 2,
+        "score_out_of_5": 4
+      },
+      {
+        "count": 0,
+        "score_out_of_5": 5
+      }
+    ],
+    "items": [
+      {
+        "candidate_email": "PARTICIPANT-1@example.test",
+        "candidate_id": "SESSION-1",
+        "candidate_label": "PARTICIPANT-1",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "date": "TIME+0.000000s",
+        "review_status": "awaiting_review",
+        "score_out_of_5": 4,
+        "score_status": null,
+        "session_id": "SESSION-1"
+      },
+      {
+        "candidate_email": "PARTICIPANT-0@example.test",
+        "candidate_id": "SESSION-0",
+        "candidate_label": "PARTICIPANT-0",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "date": "TIME+0.000000s",
+        "review_status": "awaiting_review",
+        "score_out_of_5": 4,
+        "score_status": null,
+        "session_id": "SESSION-0"
+      }
+    ],
+    "stats": {
+      "awaiting_review": 2,
+      "in_review": 0,
+      "median_score_out_of_5": 4,
+      "p25_score_out_of_5": 4,
+      "p75_score_out_of_5": 4,
+      "retired_score_excluded_count": 0,
+      "review_complete": 0,
+      "total": 2
+    },
+    "total": 2,
+    "total_runs_scanned": 1,
+    "truncated": false
+  },
+  "reviewer": {
+    "activity": [
+      {
+        "meta": "3.0 \u00b7 Test assessment",
+        "obj": "PARTICIPANT-1",
+        "tone": "neutral",
+        "ts": "just now",
+        "verb": "scored"
+      },
+      {
+        "meta": "3.0 \u00b7 Test assessment",
+        "obj": "PARTICIPANT-0",
+        "tone": "neutral",
+        "ts": "just now",
+        "verb": "scored"
+      }
+    ],
+    "cohorts": [
+      {
+        "count_label": "2 / 2",
+        "id": "default"
+      }
+    ],
+    "dim_bias": [
+      {
+        "delta": "+0.00",
+        "delta_numeric": 0.0,
+        "label": "Description",
+        "n": 2,
+        "note": "Within tolerance"
+      }
+    ],
+    "header": {
+      "badge_id": "r-staff",
+      "email_local": "staff",
+      "initials": "S",
+      "level": "L1",
+      "level_label": "L1 reviewer \u00b7 2 reviewed",
+      "meta_line": "1 active cohorts \u00b7 last scored just now",
+      "name": "Staff",
+      "reviewer_id": "staff",
+      "status": "onboarding"
+    },
+    "kpis": [
+      {
+        "label": "Submissions",
+        "sub": "reviewed in current tenant",
+        "tone": "neutral",
+        "value": "2"
+      },
+      {
+        "label": "Median score",
+        "sub": "of 5",
+        "tone": "neutral",
+        "value": "3"
+      },
+      {
+        "label": "Disputes raised",
+        "sub": "anchor disputes unavailable",
+        "tone": "neutral",
+        "value": "0"
+      },
+      {
+        "label": "Disputes upheld",
+        "sub": "not yet tracked",
+        "tone": "neutral",
+        "value": "0 / 0"
+      }
+    ],
+    "queue": {
+      "done_count": 2,
+      "done_of": 2,
+      "eta_label": "n/a",
+      "pending": 0
+    },
+    "top_anchors": [],
+    "retired_score_excluded_count": 0
+  },
+  "run": {
+    "participants": [
+      {
+        "attempt_group_id": null,
+        "attempt_index": null,
+        "attempt_role": "single",
+        "created_at": "TIME+0.000000s",
+        "debrief_viewed_at": null,
+        "email_deliveries": [],
+        "event_coverage": 0.0,
+        "failed_score_job_id": "UUID-0",
+        "feedback_condition": null,
+        "id": "PARTICIPANT-0",
+        "internal_report_path": "/reports/SESSION-0",
+        "is_preview": false,
+        "last_error_code": "fixture",
+        "last_error_detail": "Scoring failed. Contact support with request ID: job-UUID-0.",
+        "launch_error_code": null,
+        "launch_error_detail": null,
+        "launch_expires_at": null,
+        "launch_metadata": {},
+        "launch_status": "launched",
+        "launched_at": null,
+        "missing_event_groups": [
+          "preflight_acknowledged",
+          "session_started",
+          "data_check",
+          "dashboard_action",
+          "copilot_invoked",
+          "assistant_interaction",
+          "session_submitted"
+        ],
+        "needs_human_review": false,
+        "organization_id": "tenant_a",
+        "overall_score": 0.7,
+        "participant_email": "PARTICIPANT-0@example.test",
+        "participant_label": "PARTICIPANT-0",
+        "preflight_acknowledged_at": null,
+        "private_debrief_path": "/session/SESSION-0/feedback",
+        "revoke_reason": null,
+        "revoked_at": null,
+        "run_id": "RUN",
+        "score_job_id": "UUID-0",
+        "score_status": null,
+        "scored_at": "TIME+0.000000s",
+        "session_id": "SESSION-0",
+        "source_pack_variant": null,
+        "source_session_id": null,
+        "start_url": null,
+        "status": "scored",
+        "submitted_at": null,
+        "task_family_id": "FAMILY",
+        "updated_at": "TIME+0.000000s"
+      },
+      {
+        "attempt_group_id": null,
+        "attempt_index": null,
+        "attempt_role": "single",
+        "created_at": "TIME+1.000000s",
+        "debrief_viewed_at": null,
+        "email_deliveries": [],
+        "event_coverage": 0.0,
+        "failed_score_job_id": "UUID-1",
+        "feedback_condition": null,
+        "id": "PARTICIPANT-1",
+        "internal_report_path": "/reports/SESSION-1",
+        "is_preview": false,
+        "last_error_code": "fixture",
+        "last_error_detail": "Scoring failed. Contact support with request ID: job-UUID-1.",
+        "launch_error_code": null,
+        "launch_error_detail": null,
+        "launch_expires_at": null,
+        "launch_metadata": {},
+        "launch_status": "launched",
+        "launched_at": null,
+        "missing_event_groups": [
+          "preflight_acknowledged",
+          "session_started",
+          "data_check",
+          "dashboard_action",
+          "copilot_invoked",
+          "assistant_interaction",
+          "session_submitted"
+        ],
+        "needs_human_review": false,
+        "organization_id": "tenant_a",
+        "overall_score": 0.7,
+        "participant_email": "PARTICIPANT-1@example.test",
+        "participant_label": "PARTICIPANT-1",
+        "preflight_acknowledged_at": null,
+        "private_debrief_path": "/session/SESSION-1/feedback",
+        "revoke_reason": null,
+        "revoked_at": null,
+        "run_id": "RUN",
+        "score_job_id": "UUID-1",
+        "score_status": null,
+        "scored_at": "TIME+0.000000s",
+        "session_id": "SESSION-1",
+        "source_pack_variant": null,
+        "source_session_id": null,
+        "start_url": null,
+        "status": "scored",
+        "submitted_at": null,
+        "task_family_id": "FAMILY",
+        "updated_at": "TIME+0.000000s"
+      }
+    ],
+    "run": {
+      "attempt_keys": [
+        "attempt_1"
+      ],
+      "created_at": "TIME+0.000000s",
+      "created_by": null,
+      "id": "RUN",
+      "organization_id": "tenant_a",
+      "panel_study": false,
+      "policy": {
+        "condition_assignment": "randomized",
+        "feedback_condition": "ai_feedback",
+        "improvement_bonus": true,
+        "oral_defense_required": false,
+        "pilot_findings": null
+      },
+      "status": "active",
+      "task_family_id": "FAMILY",
+      "title": "scale",
+      "updated_at": "TIME+0.000000s"
+    },
+    "summary": {
+      "attempt_count": 2,
+      "average_event_coverage": 0.0,
+      "errored_count": 2,
+      "expected_event_groups": [
+        "preflight_acknowledged",
+        "session_started",
+        "data_check",
+        "dashboard_action",
+        "copilot_invoked",
+        "assistant_interaction",
+        "session_submitted"
+      ],
+      "launch_blocked_count": 0,
+      "launch_expired_count": 0,
+      "launch_ready_count": 0,
+      "launched_count": 2,
+      "participant_count": 2,
+      "preflight_acknowledged_count": 0,
+      "scored_count": 2,
+      "submitted_count": 2
+    }
+  },
+  "submission_snapshot": {
+    "ai_score": 3.5,
+    "anchors": [],
+    "blindness_receipt": null,
+    "cohort_median": 3.0,
+    "item": {
+      "candidate_email": "PARTICIPANT-0@example.test",
+      "candidate_id": "SESSION-0",
+      "candidate_label": "PARTICIPANT-0",
+      "case_id": "CASE",
+      "case_title": "Test assessment",
+      "category": "Calibration",
+      "created_at": "TIME+0.000000s",
+      "current_user_has_reviewed": true,
+      "flag_count": 0,
+      "reason": "Additional human rater requested for assessment calibration coverage.",
+      "required_reviewer_count": 2,
+      "resolution": null,
+      "reviewer_count": 1,
+      "reviewer_note": null,
+      "score_out_of_5": 4,
+      "score_status": null,
+      "session_id": "SESSION-0",
+      "status": "calibration_followup",
+      "updated_at": "TIME+0.000000s"
+    },
+    "memo": {
+      "case_id": "CASE",
+      "case_label": "Test assessment",
+      "citation_count": null,
+      "sections": [
+        {
+          "heading": "Submission",
+          "spans": [
+            "No submitted response was retained."
+          ]
+        }
+      ],
+      "word_count": 5
+    },
+    "next_session_id": null,
+    "prev_session_id": "SESSION-1",
+    "queue_position": 2,
+    "queue_total": 2,
+    "rater_scores": [],
+    "review_mode": "assisted_review",
+    "rubric": [
+      {
+        "name": "Description",
+        "score": 3.0,
+        "score_bands": {
+          "1": "weak",
+          "3": "adequate",
+          "5": "strong"
+        },
+        "weight": 100.0
+      }
+    ],
+    "telemetry": [
+      {
+        "label": "Events captured",
+        "series": [
+          0.0
+        ],
+        "tone": "navy",
+        "value": "0"
+      },
+      {
+        "label": "AI Assistant queries",
+        "series": [
+          0.0,
+          0.0
+        ],
+        "tone": "purple",
+        "value": "0"
+      },
+      {
+        "label": "Verification steps",
+        "series": [
+          0.0,
+          0.0
+        ],
+        "tone": "navy",
+        "value": "0"
+      },
+      {
+        "label": "Policy flags",
+        "series": [
+          0.0,
+          0.0
+        ],
+        "tone": "warn",
+        "value": "0"
+      }
+    ]
+  }
+}

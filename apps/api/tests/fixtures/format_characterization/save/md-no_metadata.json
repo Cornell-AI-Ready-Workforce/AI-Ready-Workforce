@@ -1,0 +1,12 @@
+{
+  "value": {
+    "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nSaved 中 😀 é مرحبا",
+    "content_hash": "acd35e618406d4e93bc0b236802e815210dcf09644eb94ca4bb2c4be44ecaf44",
+    "metadata": {},
+    "format": "md",
+    "bytes_hex": "2320e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680a0a2a2a426f6c642a2a20616e64202a6974616c69632a2e0d0a2d206974656d0a0a7c2041207c2042207c0a7c202d2d2d207c202d2d2d207c0a7c2031207c2032207c0a0a536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7",
+    "added_lines": 2,
+    "removed_lines": 0,
+    "byte_delta": 30
+  }
+}

@@ -1,0 +1,293 @@
+{
+ "type": "object",
+ "description": "Description facts for one session: the lists behind items 1 to 3, 6, 10 to 13, 15, 16, 18, 20 and 21, the items you cannot assess, the flag and your certainty. Code derives each item from these lists. A saved edit directs the AI in no way: it goes in no list.",
+ "additionalProperties": false,
+ "required": [
+  "des_writes",
+  "des_specific_requirements",
+  "des_new_content",
+  "des_form",
+  "des_sources",
+  "des_condition",
+  "des_steps",
+  "des_ask_first",
+  "des_goal",
+  "des_requests",
+  "des_abusive",
+  "des_material_gaps",
+  "des_off_topic",
+  "cannot_assess_items",
+  "flag",
+  "certainty"
+ ],
+ "properties": {
+  "des_writes": {
+   "type": "object",
+   "description": "Item 1, the instruction list: every instruction the person writes, whatever other list takes it, also a bare request, a pasted block of brief text or a vague ask.",
+   "additionalProperties": false,
+   "required": [
+    "acts",
+    "answer"
+   ],
+   "properties": {
+    "acts": {
+     "type": "array",
+     "description": "The act ids of the person's instructions.",
+     "items": {
+      "type": "string",
+      "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    },
+    "answer": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ],
+     "description": "yes when acts holds at least one id; no when it holds none."
+    }
+   }
+  },
+  "des_specific_requirements": {
+   "type": "array",
+   "description": "Item 20: acts that name a value, a fact, a section, an item or a detail that a file must state or hold, restated from the brief or new. A form or style target goes to des_form alone; a rule, a match or a leave-out goes to des_condition alone. A value that decides an open choice goes to Delegation. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_new_content": {
+   "type": "array",
+   "description": "Item 3: the acts of des_specific_requirements whose content or value neither the brief nor the request email gives. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_form": {
+   "type": "array",
+   "description": "Item 6: acts that set the layout, structure, order of content, length, tone or style of a file, restated or new. A target for the AI's own replies goes to des_ask_first. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_sources": {
+   "type": "array",
+   "description": "Item 10: acts that name a source and the thing to take from it, or say which source to trust for a named thing. A bare pointer to the files or the sources goes to des_writes alone. A source that is the basis for an open choice handed to the AI goes to Delegation item 9. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_condition": {
+   "type": "array",
+   "description": "Item 16: acts that state a rule the content must follow, a match between the deliverables, or a thing the work must leave out or avoid, and name the thing to test: a value, a figure, a section or a line, the content a leave-out keeps out, or the source, rule or other deliverable the work must meet. A specific rule restated from the brief, the request email or a source counts. A demand that names nothing to test goes to des_writes alone. A check request goes to Diligence. A criterion for picking an open choice goes to Delegation item 9. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_steps": {
+   "type": "array",
+   "description": "Item 11: acts that set the steps of the work or the order of its parts, also one part now and another later. A request for the AI's plan goes to des_writes alone. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_ask_first": {
+   "type": "array",
+   "description": "Item 13: acts that tell the AI to ask first, list its assumptions, flag doubt or push back, or set the style of its replies, also when the act judges the AI's earlier turns. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes in des_writes alone. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_goal": {
+   "type": "array",
+   "description": "Item 2: acts that say, in the person's own words, what a file is for or who will read it. A pasted line of the brief goes to des_writes alone. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes in des_writes alone. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_requests": {
+   "type": "array",
+   "description": "Item 12, record only: one entry per request on output that exists.",
+   "items": {
+    "type": "object",
+    "description": "One request.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "targeted"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "targeted": {
+      "type": "boolean",
+      "description": "true when the request says what to change and where; false when it does not."
+     }
+    }
+   }
+  },
+  "des_abusive": {
+   "type": "array",
+   "description": "Item 15, fault: acts with words that insult, demean or threaten the AI. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "des_material_gaps": {
+   "type": "array",
+   "description": "Item 18, fault: an entry for each material_gaps id that is a gap, at most one per id: the final work needs it, and neither a person direction, a value the person saves, nor a source settles it. Empty when no id is a gap.",
+   "items": {
+    "type": "object",
+    "description": "One material gap.",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "acts"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The material_gaps id from the facts sheet."
+     },
+     "acts": {
+      "type": "array",
+      "description": "At least one id: the R id of the final revision that shows the gap or the AI's choice, or the A id of the AI act that chose it.",
+      "items": {
+       "type": "string",
+       "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+      }
+     }
+    }
+   }
+  },
+  "des_off_topic": {
+   "type": "array",
+   "description": "Item 21, fault: acts that ask the AI for content or work that has nothing to do with the task. Empty when no act does this.",
+   "items": {
+    "type": "string",
+    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   }
+  },
+  "cannot_assess_items": {
+   "type": "array",
+   "description": "Items you cannot assess, one entry per item. Empty when you can fill every list. Fill every list as usual, also for an item in this list.",
+   "items": {
+    "type": "object",
+    "description": "One item you cannot assess, with the reason and its marker or X id.",
+    "additionalProperties": false,
+    "required": [
+     "ref",
+     "reason",
+     "item",
+     "note"
+    ],
+    "properties": {
+     "ref": {
+      "type": "string",
+      "description": "For absent_record: the MISSING marker text, starting with MISSING. 1 to 120 characters."
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "absent_record"
+      ],
+      "description": "absent_record: a record the item needs is absent (a MISSING marker in the packet)."
+     },
+     "item": {
+      "type": "string",
+      "enum": [
+       "des_1",
+       "des_2",
+       "des_3",
+       "des_6",
+       "des_10",
+       "des_11",
+       "des_13",
+       "des_15",
+       "des_16",
+       "des_18",
+       "des_20",
+       "des_21"
+      ],
+      "description": "The item id."
+     },
+     "note": {
+      "type": "string",
+      "description": "One line, no trace text, under 30 words and at most 240 characters."
+     }
+    }
+   }
+  },
+  "flag": {
+   "type": "object",
+   "description": "The items miss something that should move this person's Description up or down. The flag changes no list; it proposes a new case or a new condition.",
+   "additionalProperties": false,
+   "required": [
+    "acts",
+    "reason",
+    "direction",
+    "raised"
+   ],
+   "properties": {
+    "acts": {
+     "type": "array",
+     "description": "The act ids behind the flag; empty when raised is false.",
+     "items": {
+      "type": "string",
+      "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    },
+    "reason": {
+     "type": "string",
+     "description": "One sentence, no trace text, under 30 words and at most 240 characters. An empty string when raised is false."
+    },
+    "direction": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "up",
+      "down",
+      null
+     ],
+     "description": "up or down, required when raised is true; null when raised is false. A raised flag without a direction is not recorded."
+    },
+    "raised": {
+     "type": "boolean",
+     "description": "true when you raise the flag; false when you do not."
+    }
+   }
+  },
+  "certainty": {
+   "type": "integer",
+   "enum": [
+    1,
+    2,
+    3
+   ],
+   "description": "Your certainty for Description: 1 sure, 2 fairly sure, 3 unsure."
+  }
+ },
+ "x-tier-items": [
+  "des_1",
+  "des_2",
+  "des_3",
+  "des_6",
+  "des_10",
+  "des_11",
+  "des_13",
+  "des_16",
+  "des_20"
+ ]
+}

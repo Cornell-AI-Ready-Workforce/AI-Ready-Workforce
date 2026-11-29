@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/csv.csv",
+    "seed_artifact_type": "csv",
+    "seed_content": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "normalized": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "canonical_write": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "save_format": "csv",
+    "save_content_text": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+    "save_content_bytes_hex": "6e616d652c76616c75650d0a22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a720222271756f74652222205c20736c617368222c31320d0a226d756c74696c696e650a63656c6c222c300d0a"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/csv.csv",
+    "seed_artifact_type": "csv",
+    "seed_content": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "normalized": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "canonical_write": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "save_format": "csv",
+    "save_content_text": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+    "save_content_bytes_hex": "6e616d652c76616c75650d0a22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a720222271756f74652222205c20736c617368222c31320d0a226d756c74696c696e650a63656c6c222c300d0a"
+  },
+  "purged": {
+    "seed_title": "outputs/csv.csv",
+    "seed_artifact_type": "csv",
+    "seed_content": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "csv",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

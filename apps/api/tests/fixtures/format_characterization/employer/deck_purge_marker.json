@@ -1,0 +1,27 @@
+{
+  "value": [
+    {
+      "id": "20000000-0000-0000-0000-000000000002",
+      "session_id": "10000000-0000-0000-0000-000000000001",
+      "part_id": null,
+      "deliverable_type": "deck",
+      "content_markdown": "",
+      "content_html": null,
+      "deck_unrenderable": false,
+      "content_json": {},
+      "embedded_artifacts": [],
+      "artifact_manifest": {
+        "path": "outputs/deck.html",
+        "artifact_type": "html",
+        "source": "candidate_workspace",
+        "content_mode": "deck_html_v1",
+        "artifact_id": "20000000-0000-0000-0000-000000000002",
+        "title": "outputs/deck.html"
+      },
+      "raw_content_retained": false,
+      "status": "submitted",
+      "created_at": "2026-10-01T12:00:00Z",
+      "updated_at": "2026-10-01T12:00:00Z"
+    }
+  ]
+}

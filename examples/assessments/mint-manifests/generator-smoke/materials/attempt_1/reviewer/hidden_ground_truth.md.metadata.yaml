@@ -1,0 +1,6 @@
+id: hidden_ground_truth
+path: reviewer/hidden_ground_truth.md
+candidate_visible: false
+visibility: staff_only
+artifact_type: md
+deliverable: null

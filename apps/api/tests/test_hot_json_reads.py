@@ -1,0 +1,92 @@
+"""Offline execution of projected staff reads and their integrity failures."""
+from datetime import datetime, timezone
+from uuid import UUID, uuid4
+
+import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
+
+from app.models.assessments import AssessmentParticipantModel
+from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
+from app.models.sessions import SessionModel
+from app.models.score_promotions import ScorePromotionModel
+from app.repositories.serving_report_reads import current_serving_reports
+from app.repositories.sql_store import ScoreServingIntegrityError
+from app.repositories.sql_store_domains.maps import SQLRowMap
+from app.services import employer_read_models
+from helpers import steps_score
+
+
+@pytest.fixture
+def projected_store():
+    engine = create_engine('sqlite+pysqlite:///:memory:')
+    for model in (SessionModel, ScoreRunModel, ScoreResultModel, ReportModel, AssessmentParticipantModel, ScorePromotionModel):
+        model.__table__.create(engine)
+    factory = sessionmaker(engine)
+    identities = []
+    for tenant in ('tenant_a', 'tenant_b'):
+        sid, run_id, result_id, case_id = (str(uuid4()) for _ in range(4))
+        identities.append((sid, result_id, case_id))
+        now = datetime.now(timezone.utc)
+        score = steps_score(UUID(sid)).model_copy(update={'id': UUID(result_id), 'score_run_id': UUID(run_id)})
+        values = SQLRowMap(session_factory=factory, model_cls=ScoreResultModel)._values_for_write(
+            result_id, {**score.model_dump(mode='json'), 'tenant_id': tenant})
+        with factory.begin() as db:
+            db.add(SessionModel(id=sid, tenant_id=tenant, task_family_id=str(uuid4()), candidate_id='candidate',
+                                status='scored', policy={}, created_at=now, updated_at=now,
+                                instrument_case_id=case_id, instrument_case_title='Frozen title',
+                                instrument_assessment_format='case_study',
+                                instrument_snapshot={'large': 'a\x00' * 55000}))
+            db.add(ScoreRunModel(id=run_id, tenant_id=tenant, session_id=sid, scorer_version='test',
+                                rubric_record_id='rubric', rubric_version='v1', status='completed', is_current=True))
+            db.add(ScoreResultModel(**values))
+            db.add(ReportModel(session_id=sid, tenant_id=tenant,
+                               payload={'score_result': {'id': result_id}, 'large': 'a\x00' * 55000}))
+    yield factory, identities
+    engine.dispose()
+
+
+def test_staff_reads_use_columns_and_keep_tenant_scope(projected_store, monkeypatch):
+    factory, identities = projected_store
+    own, foreign = identities
+    summaries = current_serving_reports(factory, [own[0], foreign[0]], tenant_id='tenant_a')
+    assert set(summaries) == {own[0]}
+    assert summaries[own[0]]['score_result']['scoring_protocol'] == 'steps_v1'
+    assert summaries[own[0]]['score_result']['overall_score'] == .7
+    assert summaries[own[0]]['score_result']['needs_human_review'] is False
+    assert summaries[own[0]]['score_result']['trigger_codes'] == []
+    monkeypatch.setattr(employer_read_models, 'get_session_for_tenant', lambda tenant: factory())
+    sessions = employer_read_models._reportable_sessions('tenant_a')
+    assert [str(row.id) for row in sessions] == [own[0]]
+    assert employer_read_models._case_for_session(sessions[0]).title == 'Frozen title'
+    assert len(employer_read_models._reportable_sessions('tenant_a', limit=10)) == 1
+    facts = employer_read_models._report_facts('tenant_a')
+    with factory() as db:
+        row = db.execute(select(facts)).one()
+    assert row.session_id == own[0]
+    assert row.case_id == own[2]
+    assert row.embedded_id == row.serving_id == own[1]
+    assert row.score == .7
+
+
+@pytest.mark.parametrize('corruption,error', [
+    ('missing_report', 'has a completed current result but no report'),
+    ('wrong_id', 'report tracks result'),
+    ('no_current', 'has score results but no completed current run'),
+    ('missing_result', 'has a report but no backing score result'),
+])
+def test_projected_serving_reads_preserve_integrity_failures(projected_store, corruption, error):
+    factory, identities = projected_store
+    sid = identities[0][0]
+    with factory.begin() as db:
+        if corruption == 'missing_report':
+            db.delete(db.get(ReportModel, sid))
+        elif corruption == 'wrong_id':
+            db.get(ReportModel, sid).payload = {'score_result': {'id': str(uuid4())}}
+        elif corruption == 'no_current':
+            run = db.scalar(select(ScoreRunModel).where(ScoreRunModel.session_id == sid))
+            run.is_current = False
+        else:
+            db.delete(db.get(ScoreResultModel, identities[0][1]))
+    with pytest.raises(ScoreServingIntegrityError, match=error):
+        current_serving_reports(factory, [sid], tenant_id='tenant_a')

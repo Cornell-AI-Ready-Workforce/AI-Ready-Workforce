@@ -1,0 +1,128 @@
+# AIW synthetic staging Terraform
+
+This is the single opinionated root for the non-HA, synthetic-only AWS staging
+environment. It creates the VPC, managed data plane, ECS cluster, image
+repositories, ALB, DNS records, IAM roles, secret containers, and cost
+monitoring, including exact app/API aliases and the wildcard tenant alias under
+the app hostname. When `app_domain_name` starts with `app.`, a second wildcard
+alias covers the parent domain (for example, `*.ai-ready-workforce.ai.cornell.edu`).
+Exact named DNS records retain precedence. The ACM certificate must cover both
+wildcard hostname forms used by the deployment. The frontend derives the same
+parent from `AIW_APP_BASE_DOMAIN`; no second domain setting is needed.
+It also owns the durable async plumbing: two encrypted schedule
+DLQs, their customer-managed KMS key, the Scheduler execution role, job/DLQ
+alarms, and conditional schedule definitions. Backend and variable files containing real
+account values stay untracked; copy the checked-in examples locally.
+
+Both the S3 backend and the AWS provider assume the bootstrap-created
+deployment role. The backend assumption controls state access; the provider
+assumption separately ensures every resource API call uses the restricted,
+account-bound role rather than the operator's base credentials.
+
+No command in this directory creates resources unless an operator explicitly
+runs `terraform apply`. Gate A validation uses only `terraform init
+-backend=false`, `terraform fmt -check`, and `terraform validate`.
+
+## Scheduled operations
+
+The foundation apply creates the KMS key, DLQs, execution role, and alarms but
+does not create either schedule. Keep `scheduled_operations_enabled = false`
+and both task-definition variables null for this staging profile: Gate F runs
+the audit verifier manually, while external analytics delivery is disabled.
+Null, family-only, cross-account, cross-region, or wrong-family task-definition
+values fail closed if the coupled schedule feature is used in a future profile. The JSON files under
+`eventbridge-scheduler/`, `sqs/`, `cloudwatch/`, and `iam/` remain the rendered
+runtime contracts; Terraform is the owner of the durable resources.
+
+## ALB ingress modes
+
+`alb_ingress_cidrs` accepts only IPv4 `/24` or narrower networks. When it is
+omitted, the HTTP provider reads `https://checkip.amazonaws.com/` at plan time
+and admits only that operator IPv4 address as a `/32`. Set an explicit CIDR for
+deterministic plans or VPN use; a corporate or VPN range broader than `/24`
+requires a separately reviewed security-policy change.
+
+Set `public_alb_ingress_enabled = true` and leave `alb_ingress_cidrs` null to
+admit public IPv4 traffic to the HTTP redirect and HTTPS listener. Protected
+application routes remain credential-gated and operator token minting remains
+Redis rate-limited. This public mode does not make ECS, PostgreSQL, or Valkey
+public and does not establish a provider-webhook contract. Gate H inherits the
+selected mode and makes no ingress change.
+
+## Protection and audit logs
+
+- WAF protects the public ALB with three AWS managed rule groups. Five common
+  body rules count matches while workspace payloads are reviewed.
+- WAF BLOCK and COUNT logs use the shared CloudWatch Logs KMS key and expire
+  after 30 days. No alarm reports blocked requests: internet scanners alone
+  exceed any useful count threshold.
+- ECR enhanced scanning scans `aiw-*` repositories on push. Both release gates
+  require zero HIGH and CRITICAL findings.
+- GuardDuty enables foundational sources and RDS login monitoring. Findings
+  with severity 4 or higher go through EventBridge to the encrypted alerts topic.
+- Root-account MFA was confirmed enabled on 2026-09-21. Human roles
+  authenticate through the Cornell SSO identity provider, so no separate MFA
+  condition is placed on the deployment or operator role trust.
+
+## Not adopted
+
+- Performance Insights CMK: forces RDS replacement.
+- IAM database authentication.
+- X-Ray tracing.
+- Enhanced RDS Insights and enhanced Container Insights.
+- Private app-to-API path: later.
+- Organization CloudTrail and Security Hub: later.
+- VPC flow logs: the staging VPC already has an account-level flow log to the
+  CloudWatch Logs group `cu-cis-aireadywf-flowlogs` (created 2026-07-29, not
+  managed by this root).
+
+## Staging cost cap
+
+The `$225` monthly AWS Budget and Cost Anomaly Detection alerts are warnings,
+not an automatic shutdown. After the first authorized apply, confirm the email
+subscription before treating Budget, Cost Anomaly Detection, or CloudWatch
+alarm delivery as live. The real cost cap is:
+
+```bash
+CONFIRM_STAGING_DESTROY=aiw-staging \
+AWS_STAGING_ACCOUNT_ID=123456789012 \
+AWS_STAGING_DEPLOYMENT_ROLE_ARN=arn:aws:iam::123456789012:role/aiw-staging-terraform-deployer \
+make staging-destroy
+```
+
+Base credentials need only permission to assume the deployment role. The
+guarded target verifies the assumed-role account, deletes the two synthetic
+EventBridge schedules so they cannot relaunch work, scales app/API/worker
+services to zero, waits for draining services to become inactive, and stops
+remaining standalone tasks. It requires three empty ECS task inventories over
+a 45-second increasing-delay window before proceeding, which bounds scheduler
+and ECS eventual-consistency risk and fails closed if work does not stay
+quiescent. It then proposes a targeted Terraform destroy of the ALB, database,
+cache, NAT route, NAT gateway, and EIP. Terraform still asks for interactive
+approval. The explicit EIP target prevents the classic orphaned-EIP teardown
+leak.
+
+## Secrets boundary
+
+Terraform creates value-less Secrets Manager containers for runtime and
+first-boot inputs. Populate them through an approved secret-writing workflow,
+not in `.tfvars`. The single documented staging exception is the Valkey AUTH
+token: Terraform needs it to configure ElastiCache and assemble the `rediss://`
+URL, so the token is present in KMS-encrypted Terraform state.
+
+SES uses the ECS task role rather than a provider secret. Both Terraform roots
+receive the exact verified SES identity ARN; the task boundary and runtime role
+grant only `ses:SendEmail` on that identity.
+
+## Promotion checklist
+
+This root is not approved for real participants. Before promotion:
+
+- rotate the Valkey AUTH token outside this staging-state exception;
+- enable RDS Multi-AZ;
+- add a Valkey replica, automatic failover, and Multi-AZ redundancy;
+- add NAT/AZ redundancy and remove the synthetic-only Single-AZ assumptions;
+- replace staging teardown defaults with production retention and deletion
+  protection;
+- complete the separate security, load, recovery, email, privacy, and
+  participant-readiness gates.

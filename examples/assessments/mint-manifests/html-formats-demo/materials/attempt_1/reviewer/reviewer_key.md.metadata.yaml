@@ -1,0 +1,29 @@
+# COPY? New reviewer key; the approved mock-up has no reviewer text. The figures come from the dashboard.
+id: reviewer_key
+path: reviewer/facilitator_key.md
+candidate_visible: false
+visibility: staff_only
+artifact_type: md
+deliverable: null
+key_version: 1.1.0
+price_catalog:
+  version: 1.1.0
+  services: {}
+  groups: {}
+  required_services: []
+  budget: '0'
+  tolerance: '1'
+rulings: {}
+items:
+  - id: west_revenue
+    decides: West Q3 revenue
+    accepted_alternatives: []
+    conditions:
+      - condition_id: west_final_figure
+        requirement: West Q3 revenue is $1.42M, 11.3% under its $1.60M plan, from the final dashboard, not the $1.25M flash figure.
+        allowed_documents: [plan, email]
+        source_ids: [q3_dashboard]
+        applies_when: always
+        accepted_alternatives: []
+        check_owner: model
+        calculation_id: null

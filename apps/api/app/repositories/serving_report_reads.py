@@ -1,0 +1,71 @@
+"""Serving report identity checks and score summaries without report payloads."""
+from sqlalchemy import Select, and_, case, select
+from sqlalchemy.orm import aliased
+
+from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
+from app.models.sessions import SessionModel
+from app.models.score_promotions import ScorePromotionModel
+from app.schemas.score_protocols import is_retired_protocol
+
+
+def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> dict[str, dict]:
+    # Import at call time because SQLStore owns the existing public error class.
+    from app.repositories.sql_store import ScoreServingIntegrityError
+
+    keys = session_ids if isinstance(session_ids, Select) else {str(key) for key in session_ids}
+    if not isinstance(keys, Select) and not keys:
+        return {}
+    serving_result = select(ScoreResultModel.id).join(ScoreRunModel, and_(
+        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
+        ScoreRunModel.id == ScoreResultModel.score_run_id,
+    )).where(
+        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
+        ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
+    ).order_by(ScoreResultModel.id).limit(1).correlate(SessionModel).scalar_subquery()
+    any_result = select(ScoreResultModel.id).where(
+        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
+    ).correlate(SessionModel).exists()
+    prior_result = aliased(ScoreResultModel)
+    query = select(
+        SessionModel.id, ReportModel.session_id.label("report_session_id"), ReportModel.score_result_id,
+        ScoreResultModel.id.label("result_id"), ScoreResultModel.scoring_protocol, ScoreResultModel.overall_score,
+        case((ScorePromotionModel.session_id.is_not(None), prior_result.scored_at),
+             else_=ScoreResultModel.scored_at).label("scored_at"),
+        ScorePromotionModel.session_id.label("promotion_id"), prior_result.id.label("prior_result_id"),
+        ScoreResultModel.needs_human_review, ScoreResultModel.trigger_codes,
+        any_result.label("any_result"),
+    ).outerjoin(ReportModel, and_(
+        ReportModel.tenant_id == tenant_id, ReportModel.session_id == SessionModel.id,
+    )).outerjoin(ScoreResultModel, and_(
+        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.id == serving_result,
+    )).outerjoin(ScorePromotionModel, and_(
+        ScorePromotionModel.tenant_id == tenant_id, ScorePromotionModel.session_id == SessionModel.id,
+        ScorePromotionModel.promoted_run_id == ScoreResultModel.score_run_id,
+    )).outerjoin(prior_result, and_(
+        prior_result.tenant_id == tenant_id, prior_result.score_run_id == ScorePromotionModel.prior_run_id,
+    )).where(SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys))
+    summaries = {}
+    with session_factory() as db:
+        for row in db.execute(query):
+            if row.promotion_id is not None and row.prior_result_id is None:
+                raise ScoreServingIntegrityError("score_switch_prior_result_missing")
+            if row.result_id is not None:
+                if row.report_session_id is None:
+                    raise ScoreServingIntegrityError(f"session {row.id} has a completed current result but no report")
+                if row.score_result_id != row.result_id:
+                    raise ScoreServingIntegrityError(
+                        f"session {row.id} report tracks result {row.score_result_id!r}, but the "
+                        f"serving result is {row.result_id!r}"
+                    )
+                retired = is_retired_protocol(row.scoring_protocol)
+                summaries[row.id] = {"score_result": {
+                    "id": row.result_id, "scoring_protocol": row.scoring_protocol, "scored_at": row.scored_at,
+                    "overall_score": None if retired else row.overall_score,
+                    "needs_human_review": None if retired else row.needs_human_review,
+                    "trigger_codes": None if retired else row.trigger_codes,
+                }}
+            elif row.any_result:
+                raise ScoreServingIntegrityError(f"session {row.id} has score results but no completed current run")
+            elif row.report_session_id is not None:
+                raise ScoreServingIntegrityError(f"session {row.id} has a report but no backing score result")
+    return summaries

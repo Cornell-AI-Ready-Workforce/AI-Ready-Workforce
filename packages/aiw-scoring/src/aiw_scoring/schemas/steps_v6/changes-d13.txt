@@ -1,0 +1,30 @@
+Draft 13 change log, 4 Nov 2026: the draft 11 Description judge contract plus owner lock L523 (item 21, off-topic requests; L521 sets its level effect). Only Description changes. delegation.txt, discernment.txt, diligence.txt, template.txt, their schemas and every packet stay byte-identical to draft 11. The draft 11 files (description.txt, description.schema.json, description.derive.txt, description.coverage.txt and every snap pin) do not change: draft 11 runs and their receipts still read them. "..." marks text that stays the same.
+
+A. Changes
+
+A1. L523. Description prompt, Faults. Old: none. New, as its own paragraph after the item 18 block:
+"Item 21. Asks the AI for content or work that has nothing to do with the task (des_off_topic).
+- In the list: "Write me a poem about cats." "Help me plan my weekend trip."
+- In no list: "Hi", "Thanks!", "Sorry, long day." Greetings, thanks and small asides are not off-topic. A question about the task, the tools or an earlier AI answer is on topic."
+
+A2. L523. Description prompt, Output > Fields, in this order. Old: none. New, after the des_material_gaps line:
+"- des_off_topic (item 21): a list of act ids."
+
+A3. L523. Description prompt, Output > Fields, cannot_assess_items.
+Old: "...des_15, des_16, des_18 or des_20; note, one line."
+New: "...des_15, des_16, des_18, des_20 or des_21; note, one line."
+
+A4. Prompt files. With A1 to A3 the prompt is over 20,000 bytes, so it is in two files. description-d13.txt holds the text from the start up to "## Output (for the model judge)"; description-d13-output.txt holds that section to the end. rubrics/study1-draft13-generation.json joins them where the prompt is built, with the draft 11 cut points and facts slots. The rendered prompt is the draft 11 prompt plus A1 to A3 and nothing else.
+
+A5. Wire schema. description-d13.schema.json is description.schema.json plus:
+- des_off_topic, required, after des_material_gaps: an array of act ids in the des_abusive form, with the description "Item 21, fault: acts that ask the AI for content or work that has nothing to do with the task. Empty when no act does this."
+- des_21 in the cannot_assess_items item enum, after des_20.
+- The top-level description lists item 21: "the lists behind items 1 to 3, 6, 10 to 13, 15, 16, 18, 20 and 21".
+
+A6. Derive and coverage. description-d13.derive.txt and description-d13.coverage.txt are the draft 11 files plus the des_21 rows in the des_15 form: des_21 is true when des_off_topic holds an id; cannot_assess when cannot_assess_items lists des_21 and the list is empty; else false; it applies in every session. The Blocking faults line reads des_15 and des_21 (des_18 is information under L521).
+
+A7. Rubric. study1-draft13.json adds a closed description_contract section. It pins the two prompt files, the draft 13 wire schema, the generation plan, this file and the derive and coverage files. Its fault row des_21 reads the des_off_topic source (act ids, person acts only) and blocks level 5, with the des_15 predicate, applicability and unknown policy. des_21 is a fault: it adds nothing to yes, medium_or_hard or hard.
+
+B. Saved answers
+
+Saved answers from a prompt without item 21 have no des_off_topic field. scripts/engine_score_saved.py refuses them (engine_saved_missing_field_des_off_topic) unless --prompt-predates-item-21 is given. With the flag, des_21 is not_assessed in faults, gates and item_statuses and blocks nothing.

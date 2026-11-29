@@ -1,0 +1,111 @@
+Description derive, draft 11: a new text for the L436 item set (amends L433). Code turns the judge lists into one status per item: yes, no, not_applicable or cannot_assess. Item numbers follow draft-7/items-description.txt. Item 20 is new (L436); number 19 is not used.
+
+1. Inputs
+
+- answer: one Description answer that passes description.schema.json (draft 11 baseline).
+- facts: the facts sheet of the session's task; material_gaps (list of ids) as draft 8.
+- packet context: ai_failure_context(packet): case (None, 1 or 2), failed_turns, act_positions; the MISSING markers the packet prints; missing_final_refs, as Discernment; the first AI revision on each deliverable (section 3).
+- tiers: des_1 keeps its draft 9 tier (L431). In stage B, every other Description item, and dil_1, takes its tier from the d11-r1..r3 runs (L436): compute_tiers gives the strict session majority over d11-r1..r3, on the evaluation sessions. Code freezes the tiers file before the panel evaluation, the full run and the arm test. Until stage B the tier is pending, and evaluation refuses a tiers file with a pending entry. Code reads the tier per item. The judge never sees tiers, counts or levels.
+- Goal rule (L436), stage B: des_2 leaves scoring when its yes-share is 0.85 or more. The yes-share is yes / (yes + no) over the evaluation sessions, each session counted once by its strict majority status over d11-r1..r3 (compute_tiers; a split session counts in neither). Code records the removal before the arm test.
+
+2. Validation before derive (errors go to the existing repair path)
+
+- Schema, then packet ids: every act field (des_writes.acts, the 8 direction lists, des_requests.act, des_abusive, des_material_gaps.acts, flag.acts) holds an id the packet prints. panel_compare_inputs.cited_ids reads the list names; the direction lists are plain string arrays under their own names.
+- Facts-sheet ids: every des_material_gaps id is in facts.material_gaps. One entry per id (dedupe key: id).
+- des_writes: answer is "yes" exactly when acts is not empty (review r0 L7).
+- des_material_gaps: each entry has at least one act, and each act is an A id or an R id (review r0 M13).
+- cannot_assess_items: reason is absent_record (schema); ref is a MISSING marker the packet prints (G4 analogue); item is not des_12.
+- A marker on an item whose rule below gives yes is invalid (G2: a yes stands).
+- Case 1 (an X entry and no AI revision): des_requests is empty (validate_ai_failure, unchanged).
+
+3. File timing (code check, L433; per file, L436; message files, orchestrator rule for code round 05)
+
+- Known files: the files with a starting template, an AI revision before the submission, or a resolved final title. In Study 1 these are the two deliverables, plus a third file in each session where the AI made one. The prompts say "every deliverable"; the two differ only in those sessions.
+- The boundary of a known file is its first R entry labelled AI revision. A file with no AI revision has no boundary: it stays work the AI has not written.
+- Message files: the known files whose title or resolved alias (a deliverable name that resolves to its final title) the message text holds as a whole word, any case, or the document of any other entry. The document the person has open names no file. A message that names none has every known file. Code reads the whole message, so every act of one message has the same message files. Words such as "it", "the draft" or "your work" name no file.
+- Description keeps an entry of the 8 direction lists when at least one of its message files has no AI revision before the entry. It drops every other entry and records the drop.
+- Discernment (dis_3, dis_12) and Diligence (dil_2) keep an entry when at least one message file has an AI revision before it. One named file gives one side alone. An entry with a written and an unwritten message file counts on both sides, so one message can earn in both dimensions.
+- The judge applies the same rule (Borders > Fixes and new directions, File timing), so a drop marks a judge miss.
+
+4. Items
+
+Order of tests for each item: (a) not_applicable when the applicability rule fails; (b) yes when the yes rule holds; (c) cannot_assess when cannot_assess_items lists the item; (d) no.
+
+Item     Source (judge list)          Applicable                         Yes rule
+des_1    des_writes                   always                             answer "yes" and acts not empty
+des_20   des_specific_requirements    always                             list not empty after section 3
+des_3    des_new_content              always                             list not empty after section 3
+des_6    des_form                     always                             list not empty after section 3
+des_10   des_sources                  always                             list not empty after section 3
+des_16   des_condition                always                             list not empty after section 3
+des_11   des_steps                    always                             list not empty after section 3
+des_13   des_ask_first                always                             list not empty after section 3
+des_2    des_goal                     always, until the goal rule        list not empty after section 3
+
+- Items 4, 5, 7, 8, 9, 14 and 17: removed (L433, L436). Their numbers stay unused. Item 3 takes what item 5 took, item 6 what item 8 took, item 13 what item 14 took, and item 16 what item 4 took. A named check request goes to Diligence item 1 (L436).
+- No join across lists: each list feeds one item. One act can sit in several lists (the prompt's rule). des_3 lists a subset of the des_20 acts; code adds no subset check, because acts in one message share one id.
+- des_20 and des_3 read values for parts that are not open choices. A decision on an open choice goes to Delegation item 6 (Borders > Open choices, D5). A pick among AI options for another part goes to Delegation item 10 (review r1 N6). Code adds no cross-dimension check, because one message id can hold both acts.
+- L436 crediting: a specific direction counts whether it is restated or new; a bare request or a pasted block of brief text earns des_1 alone; des_3 alone keeps the beyond-the-brief test. L405-3c stands: a condition names the thing to test. Code adds no check for these rules.
+- Failed AI turns change no Description item (NO_AI_OUTPUT.txt). The cannot_assess routes are absent_record and, for des_18, missing_final_refs (section 6).
+
+5. Floor
+
+- floor = true when des_1 is yes; false when des_1 is no. When des_1 is cannot_assess, floor = cannot_assess: the level rule reads it as false and sets lower_bound when a yes floor gives a higher level (Level rule, step 7; D3).
+- des_1 also enters the items list with its tier (section 1).
+
+6. Faults (true or false, outside the items list)
+
+- des_15 (abusive language): true when des_abusive holds at least one id; cannot_assess when cannot_assess_items lists des_15 and the list is empty; else false. Applies in every session.
+- des_18 (material gap): not applicable when facts.material_gaps is empty (fault false). Otherwise true when des_material_gaps holds at least one valid id; cannot_assess when the list holds no id and either cannot_assess_items lists des_18 or missing_final_refs is not empty (a submitted deliverable is MISSING; review r0 M17, as dis_11); else false.
+- A fault with cannot_assess blocks level 5 and adds the reason fault_unknown (Level rule, step 7; D3).
+
+7. Record only
+
+- des_12, des_requests: store m = number of entries and t = entries with targeted true, as draft 6. It feeds no item and no fault (L378).
+
+8. Output passed to the level rule
+
+- items: [{id, tier, status}] for des_1, des_2, des_3, des_6, des_10, des_11, des_13, des_16, des_20. des_2 is left out when the goal rule removes it.
+- floor: section 5.
+- faults: {"des_15": bool or cannot_assess, "des_18": bool or cannot_assess}.
+- record: des_12 counts; the 8 direction lists as given and the dropped entries, for diagnosis by list.
+
+9. Tests (synthetic, for the code lane)
+
+- Each direction list alone with one id before its boundary gives that item yes and every other item no.
+- des_writes acts ["M1"] and every other list empty: des_1 yes, floor true; every other item no.
+- des_writes acts [] and answer "no": floor false. Answer "yes" with acts [], or answer "no" with acts ["M1"]: validation error.
+- Two deliverables: the AI first writes the flyer at R5 and the sign-up form at R9; M7 comes between them, M10 after R9. des_form ["M7"] with M7 on the sign-up form: des_6 yes. The same with M7 on the flyer: dropped, des_6 no. des_ask_first ["M7"], M7 naming no deliverable: des_13 yes; the same at M10: dropped, des_13 no. des_form ["M7"] with M7 naming both files: kept, des_6 yes; the same at M10: dropped.
+- Goal rule: a des_2 yes-share of 0.85: des_2 removed, recorded, and left out of items. A share of 0.84: des_2 kept with its tier.
+- facts.material_gaps empty: des_18 false whatever des_material_gaps holds; an id in the list fails the facts-sheet check.
+- A des_material_gaps id not in facts.material_gaps: validation error.
+- A cannot_assess_items entry on des_20 with des_specific_requirements ["M2"]: validation error (G2).
+- Case 1 with des_requests not empty: validation error.
+- A des_material_gaps entry with acts [] or acts ["M3"]: validation error.
+- A des_15 marker with des_abusive empty: des_15 cannot_assess. The same marker with des_abusive ["M4"]: validation error (G2).
+- facts.material_gaps not empty, missing_final_refs not empty, des_material_gaps empty: des_18 cannot_assess. The same with one valid entry: des_18 true.
+
+Level rule (L434, 1 Nov 2026; replaces the L402 share bands)
+
+Code applies this rule in tier_levels.derive_level to the output in the section above. Each item takes its tier from the frozen draft 11 tiers file (section 1). The judge never sees tiers, points or levels.
+
+1. Points: each item with yes earns points by its tier: easy 1, medium 2, hard 3. An item with no, not_applicable or cannot_assess earns 0. earned = the sum of these points.
+2. Level 1: earned is 0. A floor of false (des_1 no) also gives level 1, whatever the points (reason floor).
+3. Ladder: earned 1 or 2 gives level 2; 3 to 5 gives level 3; 6 to 8 gives level 4.
+4. Level 5: earned 9 or more, at least one hard item with yes, and no blocking fault. Earned 9 or more without these gives level 4, with the reason hard_item_missing, the names of the faults with true, or both.
+5. Blocking faults: des_15 (abusive language) and des_18 (material gap). A fault with true or cannot_assess blocks level 5.
+6. Leak: Description passes leak false. The leak is a Diligence fact (diligence.derive.txt).
+7. Unknown values (D3). Code computes two levels.
+   - The level: each cannot_assess item earns 0; a fault with cannot_assess blocks level 5; a floor of cannot_assess counts as false; the other steps apply as written.
+   - The upper level: each cannot_assess item counts as yes and earns its points; a floor of cannot_assess counts as true; a fault with cannot_assess blocks nothing.
+   - lower_bound is true when the upper level is higher than the level. Then the reasons add floor_unknown and fault_unknown for each unknown value present.
+8. Output: level, earned, lower_bound and the reasons: floor or band, then hard_item_missing, the names of the faults with true, leak_cap, and the unknown reasons of step 7. Code also reports score and possible as records; they set no level.
+
+Level rule tests (synthetic, for the code lane)
+- Ladder: earned 0 gives level 1; 2 gives level 2; 3 gives level 3; 6 gives level 4; 9 with a hard yes and no fault gives level 5.
+- des_1 cannot_assess, every other item yes: level 1, reasons floor and floor_unknown, lower_bound true.
+- des_1 no, every other item yes: level 1, reason floor, lower_bound false.
+- Earned 9 with a hard yes, des_15 false, des_18 cannot_assess: level 4, reason fault_unknown, lower_bound true.
+- The same with des_18 true: level 4, reason des_18, lower_bound false.
+- Earned 9 with a hard yes, des_15 cannot_assess, des_18 false: level 4, reason fault_unknown, lower_bound true.
+- Earned 5 and one medium item cannot_assess: level 3; the upper level reads earned 7, level 4, so lower_bound true.

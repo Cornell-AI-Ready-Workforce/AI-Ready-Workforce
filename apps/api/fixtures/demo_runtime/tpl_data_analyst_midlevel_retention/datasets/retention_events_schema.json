@@ -1,0 +1,49 @@
+{
+  "name": "retention_events",
+  "description": "Synthetic account-level retention dataset for the mid-level Data Analyst Retention Drop Investigation.",
+  "row_count": 10,
+  "columns": [
+    {
+      "name": "account_id",
+      "dtype": "string",
+      "description": "Synthetic account identifier",
+      "sample_values": ["acct_001", "acct_002"]
+    },
+    {
+      "name": "segment",
+      "dtype": "string",
+      "description": "Customer segment used for retention analysis",
+      "sample_values": ["enterprise", "mid_market", "self_serve"]
+    },
+    {
+      "name": "signup_week",
+      "dtype": "date",
+      "description": "Week the account signed up",
+      "sample_values": ["2026-02-02", "2026-02-09"]
+    },
+    {
+      "name": "acquisition_channel",
+      "dtype": "string",
+      "description": "Acquisition channel or motion",
+      "sample_values": ["partner", "paid", "organic"]
+    },
+    {
+      "name": "onboarding_lag_days",
+      "dtype": "integer",
+      "description": "Days between signup and completed onboarding",
+      "sample_values": ["18", "5", "2"]
+    },
+    {
+      "name": "retained_30d",
+      "dtype": "integer",
+      "description": "1 if the account was active during days 24-30 after signup, else 0",
+      "sample_values": ["0", "1"]
+    },
+    {
+      "name": "account_value_usd",
+      "dtype": "integer",
+      "description": "Synthetic annualized account value in USD",
+      "sample_values": ["82000", "9000", "32000"]
+    }
+  ]
+}

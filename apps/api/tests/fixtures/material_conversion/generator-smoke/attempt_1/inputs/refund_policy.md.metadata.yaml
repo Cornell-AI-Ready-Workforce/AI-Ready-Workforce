@@ -1,0 +1,7 @@
+id: refund_policy
+path: inputs/refund_policy.md
+candidate_visible: true
+artifact_type: html
+deliverable: null
+content_mode: source_html_v1
+source_checked_sha256: be63d8838581f97a7d8d7943c438356356f359b91a8ebf0247211a6a9bd6fc17

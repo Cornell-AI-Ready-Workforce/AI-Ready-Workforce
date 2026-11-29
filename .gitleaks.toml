@@ -1,0 +1,41 @@
+# Gitleaks config for the api-ci secret-scan job (gitleaks discovers this file
+# at the repo root automatically).
+#
+# Only the exact dummy values below are excepted from generic-api-key.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known dummy values in tests, API examples and deployment templates"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^AIW_SES_REGION=us-east-1$''',
+  '''^(0123456789abcdef){4}$''',
+  '''^replace-with-64-char-hex-secret$''',
+  '''^eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0\.\.\.$''',
+  '''^pending-result-1$''',
+  '''^evidence-loops-generate-1$''',
+  '''^h34-api-default$''',
+  '''^g1-published-family-run$''',
+  '''^g1-unpublished-family-run$''',
+  '''^ws10-c2-stale-placeholder-approval$''',
+  '''^ws10-c2-initial-generation$''',
+  '''^ws10-c2-regeneration$''',
+  '''^ws10-c2-published-before-regeneration$''',
+  '''^ws10-c2-reject-published-regeneration$''',
+  '''^whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zaWduaW5nLXNlY3JldA==$''',
+  '''^sg-0abc123def4567890$''',
+  '''^aiw_lt_abc123def456$''',
+  '''^k3F9qTzW7mYp2RbN8xVc4L$''',
+  '''^conversation-1$''',
+]
+
+# Operator API keys (apps/api/app/core/operator_api_keys.py). This rule applies
+# to every path, tests included: tests build keys at runtime, never as literals.
+[[rules]]
+id = "aiw-operator-api-key"
+description = "AI-Ready Workforce operator API key"
+regex = '''aiw_opk_[A-Za-z0-9_-]{43}'''
+keywords = ["aiw_opk_"]

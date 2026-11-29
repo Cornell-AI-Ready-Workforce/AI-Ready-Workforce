@@ -1,0 +1,26 @@
+{
+  "value": [
+    {
+      "id": "20000000-0000-0000-0000-000000000002",
+      "session_id": "10000000-0000-0000-0000-000000000001",
+      "part_id": null,
+      "deliverable_type": "slides_file",
+      "content_markdown": "[binary file: 59 bytes]",
+      "content_html": null,
+      "deck_unrenderable": false,
+      "content_json": {},
+      "embedded_artifacts": [],
+      "artifact_manifest": {
+        "path": "outputs/base64.pdf",
+        "artifact_type": "ppt",
+        "source": "candidate_workspace",
+        "artifact_id": "20000000-0000-0000-0000-000000000002",
+        "title": "Deck.pptx"
+      },
+      "raw_content_retained": true,
+      "status": "submitted",
+      "created_at": "2026-10-01T12:00:00Z",
+      "updated_at": "2026-10-01T12:00:00Z"
+    }
+  ]
+}

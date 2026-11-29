@@ -1,0 +1,170 @@
+# Phase 3 — single-tenant dedicated deployment recipe.
+#
+# Stand up a complete AI-Ready Workforce stack for ONE customer. Identical
+# codebase to the shared platform; the difference is operational:
+# this stack runs in the customer's region/VPC, has its own Postgres,
+# and serves exactly one tenant id (set via
+# AIW_DEDICATED_TENANT_ID in .env).
+#
+# First-boot flow:
+#   1. cp .env.example .env   # fill in customer-specific values
+#   2. docker compose up -d postgres
+#   3. docker compose run --rm migrations
+#   4. docker compose run --rm bootstrap
+#   5. docker compose up -d api app worker
+#
+# Build and tag images before first boot, or let Compose build them from
+# the repo root contexts below:
+#   docker compose build api app
+#
+# Verify with:
+#   curl http://localhost:8000/v1/meta/tier-status
+# It should report deploy_tier=dedicated and the configured tenant id.
+
+x-api-image: &api-image
+  image: ${AIW_API_IMAGE:?Set AIW_API_IMAGE in .env}
+  build:
+    context: ../..
+    dockerfile: apps/api/Dockerfile
+
+x-app-image: &app-image
+  image: ${AIW_APP_IMAGE:?Set AIW_APP_IMAGE in .env}
+  build:
+    context: ../..
+    dockerfile: apps/app/Dockerfile
+
+services:
+  postgres:
+    image: postgres:18.6-trixie@sha256:06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrations:
+    <<: *api-image
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIW_DATABASE_URL: ${AIW_DATABASE_OWNER_URL}
+    command: ["bash", "-lc", "python apps/api/scripts/provision_postgres_diagnostics.py && cd apps/api && alembic -c alembic.ini upgrade head"]
+
+  bootstrap:
+    <<: *api-image
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      AIW_DATABASE_URL: ${AIW_DATABASE_URL}
+      AIW_DEPLOY_TIER: dedicated
+      AIW_DEDICATED_TENANT_ID: ${AIW_DEDICATED_TENANT_ID}
+      AIW_DEDICATED_TENANT_SLUG: ${AIW_DEDICATED_TENANT_SLUG}
+      AIW_DEDICATED_TENANT_DISPLAY_NAME: ${AIW_DEDICATED_TENANT_DISPLAY_NAME}
+    command:
+      - "python"
+      - "apps/api/scripts/bootstrap_dedicated_tenant.py"
+
+  api:
+    <<: *api-image
+    restart: unless-stopped
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      AIW_DATABASE_URL: ${AIW_DATABASE_URL}
+      AIW_DATABASE_OWNER_URL: ${AIW_DATABASE_OWNER_URL}
+      AIW_RUNTIME_ENV: production
+      AIW_DEPLOY_TIER: dedicated
+      AIW_DEDICATED_TENANT_ID: ${AIW_DEDICATED_TENANT_ID}
+      AIW_DEDICATED_TENANT_SLUG: ${AIW_DEDICATED_TENANT_SLUG}
+      AIW_DEDICATED_TENANT_DISPLAY_NAME: ${AIW_DEDICATED_TENANT_DISPLAY_NAME}
+      AIW_DEV_PORTAL_ENABLED: "false"
+      AIW_BOOTSTRAP_AUTH_ENABLED: "false"
+      AIW_SESSION_EXECUTOR_BACKEND: "disabled"
+      AIW_MANAGED_SECRETS_ENABLED: ${AIW_MANAGED_SECRETS_ENABLED}
+      AIW_MANAGED_SECRETS_REQUIRED: ${AIW_MANAGED_SECRETS_REQUIRED}
+      AIW_MANAGED_SECRETS_REGION: ${AIW_MANAGED_SECRETS_REGION}
+      AIW_JWT_SIGNING_KEYS_SECRET_ID: ${AIW_JWT_SIGNING_KEYS_SECRET_ID}
+      AIW_OBJECT_STORAGE_BACKEND: ${AIW_OBJECT_STORAGE_BACKEND}
+      AIW_OBJECT_STORAGE_BUCKET: ${AIW_OBJECT_STORAGE_BUCKET}
+      AIW_OBJECT_STORAGE_REGION: ${AIW_OBJECT_STORAGE_REGION}
+      AIW_LITELLM_BASE_URL: ${AIW_LITELLM_BASE_URL}
+      AIW_LITELLM_API_KEY: ${AIW_LITELLM_API_KEY}
+      AIW_ASSESSMENT_TOKEN_SECRET: ${AIW_ASSESSMENT_TOKEN_SECRET}
+      AIW_EMAIL_PROVIDER: ${AIW_EMAIL_PROVIDER}
+      AIW_RESEND_API_KEY: ${AIW_RESEND_API_KEY}
+      AIW_EMAIL_FROM: ${AIW_EMAIL_FROM}
+      AIW_RESEND_WEBHOOK_SECRET: ${AIW_RESEND_WEBHOOK_SECRET}
+      AIW_SES_REGION: ${AIW_SES_REGION}
+      AIW_APP_BASE_URL: ${AIW_APP_BASE_URL}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    command:
+      - "bash"
+      - "-lc"
+      - "python apps/api/scripts/validate_runtime_env.py && python -m uvicorn app.main:app --app-dir apps/api --host 0.0.0.0 --port 8000 --timeout-keep-alive 310"
+
+  worker:
+    <<: *api-image
+    restart: unless-stopped
+    stop_grace_period: 2m
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      AIW_DATABASE_URL: ${AIW_DATABASE_URL}
+      AIW_DATABASE_OWNER_URL: ${AIW_DATABASE_OWNER_URL}
+      AIW_RUNTIME_ENV: production
+      AIW_DEPLOY_TIER: dedicated
+      AIW_DEDICATED_TENANT_ID: ${AIW_DEDICATED_TENANT_ID}
+      AIW_DEDICATED_TENANT_SLUG: ${AIW_DEDICATED_TENANT_SLUG}
+      AIW_DEDICATED_TENANT_DISPLAY_NAME: ${AIW_DEDICATED_TENANT_DISPLAY_NAME}
+      AIW_DEV_PORTAL_ENABLED: "false"
+      AIW_BOOTSTRAP_AUTH_ENABLED: "false"
+      AIW_SESSION_EXECUTOR_BACKEND: "disabled"
+      AIW_MANAGED_SECRETS_ENABLED: ${AIW_MANAGED_SECRETS_ENABLED}
+      AIW_MANAGED_SECRETS_REQUIRED: ${AIW_MANAGED_SECRETS_REQUIRED}
+      AIW_MANAGED_SECRETS_REGION: ${AIW_MANAGED_SECRETS_REGION}
+      AIW_JWT_SIGNING_KEYS_SECRET_ID: ${AIW_JWT_SIGNING_KEYS_SECRET_ID}
+      AIW_OBJECT_STORAGE_BACKEND: ${AIW_OBJECT_STORAGE_BACKEND}
+      AIW_OBJECT_STORAGE_BUCKET: ${AIW_OBJECT_STORAGE_BUCKET}
+      AIW_OBJECT_STORAGE_REGION: ${AIW_OBJECT_STORAGE_REGION}
+      AIW_LITELLM_BASE_URL: ${AIW_LITELLM_BASE_URL}
+      AIW_LITELLM_API_KEY: ${AIW_LITELLM_API_KEY}
+      AIW_ASSESSMENT_TOKEN_SECRET: ${AIW_ASSESSMENT_TOKEN_SECRET}
+      AIW_EMAIL_PROVIDER: ${AIW_EMAIL_PROVIDER}
+      AIW_RESEND_API_KEY: ${AIW_RESEND_API_KEY}
+      AIW_EMAIL_FROM: ${AIW_EMAIL_FROM}
+      AIW_SES_REGION: ${AIW_SES_REGION}
+      AIW_APP_BASE_URL: ${AIW_APP_BASE_URL}
+    command:
+      - "bash"
+      - "-lc"
+      - "python apps/api/scripts/validate_runtime_env.py && exec python -m app.workers.main"
+
+  app:
+    <<: *app-image
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      AIW_API_BASE_URL: ${AIW_API_BASE_URL_INTERNAL:-http://api:8000}
+      AIW_APP_BASE_DOMAIN: ${AIW_APP_BASE_DOMAIN}
+      AIW_SESSION_BINDING_SECRET: ${AIW_SESSION_BINDING_SECRET}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    command:
+      - "server.js"
+
+volumes:
+  postgres-data:

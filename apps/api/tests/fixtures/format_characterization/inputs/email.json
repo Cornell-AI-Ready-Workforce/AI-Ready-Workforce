@@ -1,0 +1,141 @@
+{
+  "artifact_type": "email",
+  "title": "outputs/email.md",
+  "metadata": {
+    "path": "outputs/email.md",
+    "artifact_type": "email",
+    "source": "seed",
+    "content_mode": "document_v1",
+    "presentation_type": "email"
+  },
+  "content": {
+    "schema_version": "document_v1",
+    "presentation_type": "email",
+    "presentation": {},
+    "blocks": [
+      {
+        "block_id": "m-625f21e58668-b-0001",
+        "text": "Jordan Lee <jordan.lee@example.com>",
+        "marks": [],
+        "block_type": "email_header",
+        "attributes": {
+          "field": "from"
+        }
+      },
+      {
+        "block_id": "m-625f21e58668-b-0002",
+        "text": "Dana Whitfield <dana.whitfield@example.com>",
+        "marks": [],
+        "block_type": "email_header",
+        "attributes": {
+          "field": "to"
+        }
+      },
+      {
+        "block_id": "m-625f21e58668-b-0003",
+        "text": "Elise Marchand <elise.marchand@example.com>",
+        "marks": [],
+        "block_type": "email_header",
+        "attributes": {
+          "field": "cc"
+        }
+      },
+      {
+        "block_id": "m-625f21e58668-b-0004",
+        "text": "",
+        "marks": [],
+        "block_type": "email_header",
+        "attributes": {
+          "field": "bcc"
+        }
+      },
+      {
+        "block_id": "m-625f21e58668-b-0005",
+        "text": "SwiftSeal recovery working session",
+        "marks": [],
+        "block_type": "email_header",
+        "attributes": {
+          "field": "subject"
+        }
+      },
+      {
+        "block_id": "m-625f21e58668-b-0006",
+        "text": "Draft",
+        "marks": [],
+        "block_type": "email_header",
+        "attributes": {
+          "field": "date"
+        }
+      },
+      {
+        "block_id": "unicode",
+        "block_type": "paragraph",
+        "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "attributes": {},
+        "marks": [
+          {
+            "type": "bold",
+            "start_utf16": 0,
+            "end_utf16": 1
+          }
+        ]
+      },
+      {
+        "block_id": "empty",
+        "block_type": "paragraph",
+        "text": "",
+        "attributes": {},
+        "marks": []
+      }
+    ]
+  },
+  "source_content": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"email\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-625f21e58668-b-0001\",\n      \"text\": \"Jordan Lee <jordan.lee@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"from\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0002\",\n      \"text\": \"Dana Whitfield <dana.whitfield@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"to\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0003\",\n      \"text\": \"Elise Marchand <elise.marchand@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"cc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0004\",\n      \"text\": \"\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"bcc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0005\",\n      \"text\": \"SwiftSeal recovery working session\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"subject\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0006\",\n      \"text\": \"Draft\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"date\"\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}",
+  "authored_content": "Hi Dana,\n\nI reviewed the working-session requirements and drafted a practical plan for the SwiftSeal team.\n\n## Recommendation & Date\n\nI recommend holding the session on Thursday, September 17, from 10:45 a.m. to 3:30 p.m. at the Portland office.\n\n## Logistics\n\nThe plan keeps the group focused while leaving enough time for decisions and documented follow-up.\n\n- Reserve a step-free room with hybrid meeting support.\n- Confirm dietary needs before placing the catering order.\n- Send the agenda and pre-read two business days in advance.\n\n| Catering line | Cost |\n| --- | ---: |\n| Morning coffee and tea | $96 |\n| Sandwich and salad lunch | $384 |\n| Afternoon snacks | $72 |\n\n---\n\nPlease let me know if you would like any changes before I send the invitations.\n\nBest,\nJordan\n",
+  "save_requests": {
+    "metadata": {
+      "document_transaction": {
+        "schema_version": "document_transaction_v1",
+        "operations": [
+          {
+            "op": "replace_text",
+            "block_id": "unicode",
+            "start_utf16": 0,
+            "end_utf16": 38,
+            "expected_text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+            "text": "Saved 中 😀 é مرحبا"
+          }
+        ]
+      }
+    },
+    "no_metadata": {
+      "document_transaction": {
+        "schema_version": "document_transaction_v1",
+        "operations": [
+          {
+            "op": "replace_text",
+            "block_id": "unicode",
+            "start_utf16": 0,
+            "end_utf16": 38,
+            "expected_text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+            "text": "Saved 中 😀 é مرحبا"
+          }
+        ]
+      }
+    },
+    "purged": {
+      "document_transaction": {
+        "schema_version": "document_transaction_v1",
+        "operations": [
+          {
+            "op": "replace_text",
+            "block_id": "unicode",
+            "start_utf16": 0,
+            "end_utf16": 38,
+            "expected_text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+            "text": "Saved 中 😀 é مرحبا"
+          }
+        ]
+      }
+    }
+  }
+}

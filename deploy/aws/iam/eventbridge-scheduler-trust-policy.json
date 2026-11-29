@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowEventBridgeSchedulerAssumeRole",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "scheduler.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "${AIW_AWS_ACCOUNT_ID}"
+        },
+        "ArnEquals": {
+          "aws:SourceArn": "arn:aws:scheduler:${AIW_AWS_REGION}:${AIW_AWS_ACCOUNT_ID}:schedule-group/default"
+        }
+      }
+    }
+  ]
+}

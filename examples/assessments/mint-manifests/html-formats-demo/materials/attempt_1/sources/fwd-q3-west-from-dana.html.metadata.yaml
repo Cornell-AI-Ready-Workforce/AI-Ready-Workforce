@@ -1,0 +1,9 @@
+id: vp_email
+path: fwd-q3-west-from-dana.html
+candidate_visible: true
+artifact_type: html
+content_mode: source_html_v1
+deliverable: null
+primary_source: true
+primary_source_label: email from the VP
+source_checked_sha256: 4897b7c536164db87f7dd79ad29fdb37c3cd3b16b880d674d397bf62978f0fc6

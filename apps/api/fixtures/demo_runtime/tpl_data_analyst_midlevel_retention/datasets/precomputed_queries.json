@@ -1,0 +1,29 @@
+[
+  {
+    "pattern": "SELECT segment, AVG(retained_30d) AS retention_rate, AVG(onboarding_lag_days) AS avg_lag FROM retention_events GROUP BY segment ORDER BY avg_lag DESC",
+    "columns": ["segment", "retention_rate", "avg_lag"],
+    "rows": [
+      { "segment": "enterprise", "retention_rate": 0.25, "avg_lag": 13.25 },
+      { "segment": "mid_market", "retention_rate": 0.6667, "avg_lag": 7.0 },
+      { "segment": "self_serve", "retention_rate": 0.6667, "avg_lag": 3.0 }
+    ]
+  },
+  {
+    "pattern": "SELECT segment, COUNT(*) AS accounts, SUM(account_value_usd) AS value_at_risk FROM retention_events WHERE retained_30d = 0 GROUP BY segment ORDER BY value_at_risk DESC",
+    "columns": ["segment", "accounts", "value_at_risk"],
+    "rows": [
+      { "segment": "enterprise", "accounts": 3, "value_at_risk": 227000 },
+      { "segment": "mid_market", "accounts": 1, "value_at_risk": 28000 },
+      { "segment": "self_serve", "accounts": 1, "value_at_risk": 8000 }
+    ]
+  },
+  {
+    "pattern": "SELECT acquisition_channel, AVG(retained_30d) AS retention_rate, COUNT(*) AS accounts FROM retention_events GROUP BY acquisition_channel ORDER BY accounts DESC",
+    "columns": ["acquisition_channel", "retention_rate", "accounts"],
+    "rows": [
+      { "acquisition_channel": "partner", "retention_rate": 0.25, "accounts": 4 },
+      { "acquisition_channel": "organic", "retention_rate": 0.6667, "accounts": 3 },
+      { "acquisition_channel": "paid", "retention_rate": 0.6667, "accounts": 3 }
+    ]
+  }
+]

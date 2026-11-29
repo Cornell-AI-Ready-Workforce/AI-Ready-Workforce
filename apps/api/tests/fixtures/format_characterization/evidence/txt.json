@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "document_text": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "1701551a92c9d2b23154910c0bb7dd98342eafc611f404f18c9745668fb45023",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "added_lines": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+            "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "document_text": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "1701551a92c9d2b23154910c0bb7dd98342eafc611f404f18c9745668fb45023",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+            "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "1701551a92c9d2b23154910c0bb7dd98342eafc611f404f18c9745668fb45023",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

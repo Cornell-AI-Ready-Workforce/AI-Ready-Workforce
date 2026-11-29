@@ -1,0 +1,23 @@
+{
+  "artifact_type": "json",
+  "title": "outputs/json.json",
+  "metadata": {
+    "path": "outputs/json.json",
+    "artifact_type": "json",
+    "source": "seed"
+  },
+  "content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n",
+  "source_content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n",
+  "authored_content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n",
+  "save_requests": {
+    "metadata": {
+      "content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

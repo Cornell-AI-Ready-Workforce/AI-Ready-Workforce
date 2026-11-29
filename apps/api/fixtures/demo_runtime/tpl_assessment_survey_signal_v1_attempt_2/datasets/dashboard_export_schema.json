@@ -1,0 +1,51 @@
+{
+  "name": "dashboard_export",
+  "description": "Vendor v1 dashboard export. Values are unverified and may overstate the issue.",
+  "row_count": 5,
+  "columns": [
+    {
+      "name": "dashboard_metric",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Overall satisfaction",
+        "Germany satisfaction"
+      ]
+    },
+    {
+      "name": "dashboard_value",
+      "dtype": "string",
+      "description": "Value shown in the vendor dashboard (unverified).",
+      "sample_values": [
+        "3.58",
+        "3.21"
+      ]
+    },
+    {
+      "name": "dashboard_filter",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "All markets",
+        "Germany"
+      ]
+    },
+    {
+      "name": "source_date",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "2026-05-10"
+      ]
+    },
+    {
+      "name": "note",
+      "dtype": "string",
+      "description": "Vendor provenance note for the metric.",
+      "sample_values": [
+        "Vendor export v1",
+        "Keyword count"
+      ]
+    }
+  ]
+}

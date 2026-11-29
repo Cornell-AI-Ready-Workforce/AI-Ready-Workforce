@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/csv_summary.csv\n\nSource profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            131
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            131
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/csv_summary.csv\n\nSource profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              131
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              131
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/csv_summary.csv\n\nSource profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            131
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            131
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/csv_summary.csv\n\nSource profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              131
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              131
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/csv_summary.csv\n\nnull",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            67
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            67
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/csv_summary.csv\n\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              63
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              63
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

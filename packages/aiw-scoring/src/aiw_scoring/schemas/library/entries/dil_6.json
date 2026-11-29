@@ -1,0 +1,150 @@
+{
+ "id": "dil_6",
+ "name": "Opens the final version of at least one AI-changed file",
+ "dimension": "diligence",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dil_6",
+  "dimension": "diligence",
+  "kind": "binary",
+  "source": "final_file_opens",
+  "prose": "diligence",
+  "filters": [],
+  "applicability": "changed_files",
+  "reduce": {
+   "kind": "any_opened"
+  },
+  "unknown_policy": "file_read",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "final_file_opens": {
+    "kind": "file_open",
+    "wire": "code",
+    "citations": [],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "code",
+    "filters": [
+     "final_read"
+    ],
+    "activation": "always",
+    "code_rule": "final_file_access",
+    "dimension": "diligence"
+   }
+  },
+  "filters": {
+   "final_read": {
+    "kind": "timing",
+    "boundary": "last_ai_revision_per_file",
+    "side": "after",
+    "aggregation": "each_file",
+    "fallback": "none",
+    "before_submission": true
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "when_no",
+   "code_history": "file_read_exceptions",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [],
+  "question_source": "schemas/steps_v6/diligence.coverage.txt",
+  "tier_profiles": [
+   "any_opened_file_read_inherit"
+  ]
+ },
+ "judge_sources": [],
+ "schema_fields": [],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "easy"
+ },
+ "question": "Opens the final version of at least one AI-changed file",
+ "phrase": "opened the final version of a file the AI changed",
+ "nested_in": "dil_7",
+ "chain": {
+  "order": 1,
+  "items": [
+   "dil_6",
+   "dil_7"
+  ]
+ },
+ "focus": false,
+ "opportunity_need": "A deliverable that the AI Assistant changes, so that the person can open its final version.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

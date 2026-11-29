@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "seed_title": "outputs/json_object.json",
+    "seed_artifact_type": "json",
+    "seed_content": {
+      "value": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}"
+    },
+    "normalized": {
+      "value": {
+        "z": [
+          1,
+          false,
+          null,
+          "中 文 😀 é مرحبا \"quote\" \\ slash"
+        ],
+        "a": {
+          "number": 12,
+          "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      }
+    },
+    "canonical_write": {
+      "value": {
+        "z": [
+          1,
+          false,
+          null,
+          "中 文 😀 é مرحبا \"quote\" \\ slash"
+        ],
+        "a": {
+          "number": 12,
+          "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      }
+    },
+    "save_format": "json",
+    "save_content_text": "{\"a\": {\"number\": 12, \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}, \"z\": [1, false, null, \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"]}",
+    "save_content_bytes_hex": "7b2261223a7b226e756d626572223a31322c2274657874223a22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368227d2c227a223a5b312c66616c73652c6e756c6c2c22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368225d7d"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/json_object.json",
+    "seed_artifact_type": "json",
+    "seed_content": {
+      "value": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}"
+    },
+    "normalized": {
+      "value": {
+        "z": [
+          1,
+          false,
+          null,
+          "中 文 😀 é مرحبا \"quote\" \\ slash"
+        ],
+        "a": {
+          "number": 12,
+          "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      }
+    },
+    "canonical_write": {
+      "value": {
+        "z": [
+          1,
+          false,
+          null,
+          "中 文 😀 é مرحبا \"quote\" \\ slash"
+        ],
+        "a": {
+          "number": 12,
+          "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      }
+    },
+    "save_format": "json",
+    "save_content_text": "{\"a\": {\"number\": 12, \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}, \"z\": [1, false, null, \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"]}",
+    "save_content_bytes_hex": "7b2261223a7b226e756d626572223a31322c2274657874223a22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368227d2c227a223a5b312c66616c73652c6e756c6c2c22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368225d7d"
+  },
+  "purged": {
+    "seed_title": "outputs/json_object.json",
+    "seed_artifact_type": "json",
+    "seed_content": {
+      "value": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "json",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "name": "survey_responses_values",
+  "description": "Raw coded survey export (one row per submission; the raw export contains duplicate rows).",
+  "row_count": 1360,
+  "columns": [
+    {
+      "name": "response_id",
+      "dtype": "string",
+      "description": "Survey response identifier. The raw export contains duplicate rows.",
+      "sample_values": [
+        "R000001",
+        "R000002"
+      ]
+    },
+    {
+      "name": "submitted_at",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "2026-05-01 08:00",
+        "2026-05-02 08:17"
+      ]
+    },
+    {
+      "name": "country",
+      "dtype": "string",
+      "description": "Launch market (labels may be inconsistent across files).",
+      "sample_values": [
+        "United States",
+        "United Kingdom"
+      ]
+    },
+    {
+      "name": "language",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "en-US",
+        "en-GB"
+      ]
+    },
+    {
+      "name": "customer_segment",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Office Professional",
+        "Gamer"
+      ]
+    },
+    {
+      "name": "purchase_channel",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Marketplace",
+        "Retail Partner"
+      ]
+    },
+    {
+      "name": "product_model",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "GlidePro",
+        "TEST UNIT"
+      ]
+    },
+    {
+      "name": "sku",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "GLD-US-BLK",
+        "GLD-UK-BLK"
+      ]
+    },
+    {
+      "name": "firmware_version",
+      "dtype": "string",
+      "description": "Shipped firmware version (e.g., FW-2.4, FW-2.0).",
+      "sample_values": [
+        "FW-2.0",
+        "FW-2.2"
+      ]
+    },
+    {
+      "name": "batch_id",
+      "dtype": "string",
+      "description": "Production batch (labels may be inconsistent across files).",
+      "sample_values": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "name": "os",
+      "dtype": "string",
+      "description": "Operating system reported by the respondent.",
+      "sample_values": [
+        "macOS",
+        "Linux"
+      ]
+    },
+    {
+      "name": "days_since_purchase",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "7",
+        "10"
+      ]
+    },
+    {
+      "name": "q_overall_satisfaction",
+      "dtype": "integer",
+      "description": "Q1 overall satisfaction: 1=very dissatisfied .. 5=very satisfied (higher is better).",
+      "sample_values": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "name": "q_likelihood_recommend",
+      "dtype": "integer",
+      "description": "Q2 recommend: 0=not at all likely .. 10=extremely likely (higher is better).",
+      "sample_values": [
+        "10",
+        "8"
+      ]
+    },
+    {
+      "name": "q_comfort",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "name": "q_build_quality",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "name": "q_setup_easy",
+      "dtype": "integer",
+      "description": "Q5 easy setup: 1=strongly disagree .. 5=strongly agree (higher is better).",
+      "sample_values": [
+        "5",
+        "4"
+      ]
+    },
+    {
+      "name": "q_tracking_precise",
+      "dtype": "integer",
+      "description": "Q6 cursor tracks precisely and consistently: 1=strongly disagree .. 5=strongly agree (higher is better).",
+      "sample_values": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "name": "q_click_double_or_bounce",
+      "dtype": "integer",
+      "description": "Q7 issue-frequency item: higher values indicate MORE problems, not better experience.",
+      "sample_values": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "q_cursor_jump_or_stutter",
+      "dtype": "integer",
+      "description": "Q8 issue-frequency item: higher values indicate MORE problems, not better experience.",
+      "sample_values": [
+        "2",
+        "1"
+      ]
+    },
+    {
+      "name": "q_connection_drop",
+      "dtype": "integer",
+      "description": "Q9 issue-frequency item: higher values indicate MORE problems, not better experience.",
+      "sample_values": [
+        "3",
+        "1"
+      ]
+    },
+    {
+      "name": "q_support_satisfaction",
+      "dtype": "integer",
+      "description": "Q10 support satisfaction: 1=very dissatisfied .. 5=very satisfied (higher is better).",
+      "sample_values": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "name": "contacted_support",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "comment_provided",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "1",
+        "0"
+      ]
+    }
+  ]
+}

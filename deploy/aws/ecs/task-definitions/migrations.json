@@ -1,0 +1,72 @@
+{
+  "family": "aiw-dedicated-migrations",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "${AIW_ECS_FIRST_BOOT_EXECUTION_ROLE_ARN}",
+  "taskRoleArn": "${AIW_ECS_FIRST_BOOT_TASK_ROLE_ARN}",
+  "tags": [
+    {"key": "project", "value": "aiw"},
+    {"key": "environment", "value": "staging"}
+  ],
+  "volumes": [
+    {
+      "name": "tmp"
+    }
+  ],
+  "containerDefinitions": [
+    {
+      "name": "migrations",
+      "image": "${AIW_API_IMAGE}",
+      "essential": true,
+      "user": "1001",
+      "readonlyRootFilesystem": true,
+      "mountPoints": [
+        {
+          "sourceVolume": "tmp",
+          "containerPath": "/tmp",
+          "readOnly": false
+        }
+      ],
+      "linuxParameters": {
+        "capabilities": {
+          "drop": ["ALL"]
+        }
+      },
+      "command": [
+        "bash",
+        "-lc",
+        "python apps/api/scripts/assert_fresh_database.py && python apps/api/scripts/provision_postgres_diagnostics.py && cd apps/api && alembic -c alembic.ini upgrade head"
+      ],
+      "environment": [
+        {
+          "name": "AIW_DATABASE_URL",
+          "value": "${AIW_DATABASE_OWNER_URL}"
+        },
+        {
+          "name": "AIW_DATABASE_OWNER_URL",
+          "value": "${AIW_DATABASE_OWNER_URL}"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "AIW_DATABASE_OWNER_PASSWORD",
+          "valueFrom": "${AIW_DATABASE_MASTER_SECRET_ARN}:password::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "${AIW_OPERATIONS_AWSLOGS_GROUP}",
+          "awslogs-region": "${AIW_AWS_REGION}",
+          "awslogs-stream-prefix": "migrations"
+        }
+      }
+    }
+  ]
+}

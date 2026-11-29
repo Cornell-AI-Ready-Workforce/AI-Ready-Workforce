@@ -1,0 +1,243 @@
+{
+  "metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "email",
+        "content_markdown": "From: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "schema_version": "document_v1",
+          "presentation_type": "email",
+          "presentation": {},
+          "blocks": [
+            {
+              "block_id": "m-625f21e58668-b-0001",
+              "text": "Jordan Lee <jordan.lee@example.com>",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "from"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0002",
+              "text": "Dana Whitfield <dana.whitfield@example.com>",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "to"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0003",
+              "text": "Elise Marchand <elise.marchand@example.com>",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "cc"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0004",
+              "text": "",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "bcc"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0005",
+              "text": "SwiftSeal recovery working session",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "subject"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0006",
+              "text": "Draft",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "date"
+              }
+            },
+            {
+              "block_id": "unicode",
+              "block_type": "paragraph",
+              "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+              "attributes": {},
+              "marks": [
+                {
+                  "type": "bold",
+                  "start_utf16": 0,
+                  "end_utf16": 1
+                }
+              ]
+            },
+            {
+              "block_id": "empty",
+              "block_type": "paragraph",
+              "text": "",
+              "attributes": {},
+              "marks": []
+            }
+          ]
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/email.md",
+          "artifact_type": "email",
+          "source": "candidate_workspace",
+          "content_mode": "document_v1",
+          "presentation_type": "email",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/email.md"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "no_metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "email",
+        "content_markdown": "From: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "schema_version": "document_v1",
+          "presentation_type": "email",
+          "presentation": {},
+          "blocks": [
+            {
+              "block_id": "m-625f21e58668-b-0001",
+              "text": "Jordan Lee <jordan.lee@example.com>",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "from"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0002",
+              "text": "Dana Whitfield <dana.whitfield@example.com>",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "to"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0003",
+              "text": "Elise Marchand <elise.marchand@example.com>",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "cc"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0004",
+              "text": "",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "bcc"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0005",
+              "text": "SwiftSeal recovery working session",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "subject"
+              }
+            },
+            {
+              "block_id": "m-625f21e58668-b-0006",
+              "text": "Draft",
+              "marks": [],
+              "block_type": "email_header",
+              "attributes": {
+                "field": "date"
+              }
+            },
+            {
+              "block_id": "unicode",
+              "block_type": "paragraph",
+              "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+              "attributes": {},
+              "marks": [
+                {
+                  "type": "bold",
+                  "start_utf16": 0,
+                  "end_utf16": 1
+                }
+              ]
+            },
+            {
+              "block_id": "empty",
+              "block_type": "paragraph",
+              "text": "",
+              "attributes": {},
+              "marks": []
+            }
+          ]
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "artifact_type": "email",
+          "title": "outputs/email.md"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "purged": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "email",
+        "content_markdown": "",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/email.md",
+          "artifact_type": "email",
+          "source": "candidate_workspace",
+          "content_mode": "document_v1",
+          "presentation_type": "email",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/email.md"
+        },
+        "raw_content_retained": false,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  }
+}

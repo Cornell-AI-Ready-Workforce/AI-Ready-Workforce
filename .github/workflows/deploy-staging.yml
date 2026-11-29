@@ -1,0 +1,1063 @@
+# ARM cutover preconditions:
+# - Run arm-canary successfully before dispatching this workflow.
+# - The first ARM release must set force_full_deploy and contain no other risky change.
+# - Verify both private subnet AvailabilityZoneId values are not use1-az3; Fargate
+#   ARM is unavailable there.
+name: deploy-staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: A full 40-character commit sha on main, or a signed annotated release tag vMAJOR.MINOR.PATCH
+        required: true
+        type: string
+      confirmation:
+        description: Type deploy-staging to confirm
+        required: true
+        type: string
+      schema_ack:
+        description: >-
+          Only when schema files changed since the deployed commit: the filename
+          of the one-shot under deploy/aws/one-shots/ already applied to the
+          staging database. Leave empty otherwise.
+        required: false
+        type: string
+        default: ""
+      force_full_deploy:
+        description: Deploy API/worker and app even when their inputs are unchanged
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  REQUESTED_TAG: ${{ inputs.revision }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      release_sha: ${{ steps.release_tag.outputs.sha }}
+    steps:
+      - name: Resolve release revision
+        id: release_tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$REQUESTED_TAG" == v* ]]; then
+            if [[ ! "$REQUESTED_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "revision tag must match vMAJOR.MINOR.PATCH; use the version prepared by release-please" >&2
+              exit 1
+            fi
+            if ! tag_ref="$(
+              gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${REQUESTED_TAG}"
+            )"; then
+              echo "cannot read release tag $REQUESTED_TAG; push the signed tag and check repository read access before retrying" >&2
+              exit 1
+            fi
+            if ! tag_object_sha="$(
+              jq -er '.object | select(.type == "tag") | .sha' <<<"$tag_ref"
+            )"; then
+              echo "revision tag must be an annotated tag; create a signed annotated tag with git tag -s" >&2
+              exit 1
+            fi
+            if ! tag_object="$(
+              gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tag_object_sha}"
+            )"; then
+              echo "cannot read annotated tag object; check repository read access and retry" >&2
+              exit 1
+            fi
+            if ! jq -e --arg tag "$REQUESTED_TAG" '.tag == $tag' <<<"$tag_object" >/dev/null; then
+              tag_name="$(jq -r '.tag' <<<"$tag_object")"
+              echo "tag name $tag_name does not match $REQUESTED_TAG; sign the tag with the requested name" >&2
+              exit 1
+            fi
+            if ! jq -e '.verification.verified == true' <<<"$tag_object" >/dev/null; then
+              echo "tag signature is not verified by GitHub; sign the tag with a key GitHub can verify" >&2
+              exit 1
+            fi
+            if ! jq -e '.verification.reason == "valid"' <<<"$tag_object" >/dev/null; then
+              reason="$(jq -r '.verification.reason' <<<"$tag_object")"
+              echo "tag signature reason is $reason; correct the signing setup and sign the tag again" >&2
+              exit 1
+            fi
+            if ! jq -e '.object.type == "commit"' <<<"$tag_object" >/dev/null; then
+              target_type="$(jq -r '.object.type' <<<"$tag_object")"
+              echo "tag target type is $target_type; sign the tag with a direct commit target" >&2
+              exit 1
+            fi
+            release_sha="$(jq -er '.object.sha' <<<"$tag_object")"
+          else
+            if [[ ! "$REQUESTED_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "revision must be a lowercase full 40-character commit SHA or a signed annotated vMAJOR.MINOR.PATCH tag; use a full SHA on main or the version prepared by release-please" >&2
+              exit 1
+            fi
+            release_sha="$REQUESTED_TAG"
+          fi
+          echo "sha=$release_sha" >>"$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ steps.release_tag.outputs.sha }}
+          persist-credentials: false
+      - name: Verify requested revision
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          REQUESTED_SHA: ${{ steps.release_tag.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$CONFIRMATION" != "deploy-staging" ]]; then
+            echo "confirmation must exactly equal deploy-staging; dispatch again with that confirmation" >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "deploy-staging must be dispatched from refs/heads/main; select main and reuse the same revision" >&2
+            exit 1
+          fi
+          if [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "revision must resolve to a lowercase full 40-character commit SHA; use a full SHA on main or sign an annotated tag targeting a commit" >&2
+            exit 1
+          fi
+
+          if ! current_main="$(
+            gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha'
+          )" || ! main_status="$(
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${current_main}...${REQUESTED_SHA}" --jq '.status'
+          )"; then
+            echo "cannot verify release ancestry on main; check GitHub API access and retry" >&2
+            exit 1
+          fi
+          if [[ "$main_status" != identical && "$main_status" != behind ]]; then
+            echo "release commit is not on main; merge the release commit into main before retrying" >&2
+            exit 1
+          fi
+
+          if [[ "$REQUESTED_TAG" == v* ]]; then
+            if ! manifest_version="$(
+              git show "$REQUESTED_SHA:.release-please-manifest.json" |
+                jq -er '.["."] | select(type == "string")'
+            )"; then
+              echo "release manifest is missing or invalid at $REQUESTED_SHA; merge the release-please PR and tag its commit" >&2
+              exit 1
+            fi
+            if [[ "$REQUESTED_TAG" != "v$manifest_version" ]]; then
+              echo "release tag $REQUESTED_TAG does not match manifest version $manifest_version at $REQUESTED_SHA; sign the version prepared by release-please at that commit" >&2
+              exit 1
+            fi
+          fi
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-24.04-arm
+    environment: staging
+    timeout-minutes: 90
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      RELEASE_SHA: ${{ needs.validate.outputs.release_sha }}
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+      AWS_REGION: us-east-1
+      SES_IDENTITY_ARN: arn:aws:ses:us-east-1:${{ secrets.AWS_ACCOUNT_ID }}:identity/${{ vars.AIW_SES_IDENTITY_DOMAIN }}
+      BUILD_ID: git-${{ needs.validate.outputs.release_sha }}
+      API_LOCAL_IMAGE: aiw-api:${{ needs.validate.outputs.release_sha }}-preauth
+      APP_LOCAL_IMAGE: aiw-app:${{ needs.validate.outputs.release_sha }}-preauth
+    steps:
+      - name: Require an allowed release signer
+        env:
+          RELEASE_TAGGER_ALLOWLIST: ${{ secrets.RELEASE_TAGGER_ALLOWLIST }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${RELEASE_TAGGER_ALLOWLIST//[[:space:]]/}" ]]; then
+            echo "Set the staging secret RELEASE_TAGGER_ALLOWLIST" >&2
+            exit 1
+          fi
+
+          if [[ "$REQUESTED_TAG" != v* ]]; then
+            exit 0
+          fi
+          if ! tag_object_sha="$(
+            gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${REQUESTED_TAG}" 2>/dev/null |
+              jq -er '.object | select(.type == "tag") | .sha' 2>/dev/null
+          )" || ! tag_object="$(
+            gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tag_object_sha}" 2>/dev/null
+          )"; then
+            echo "Cannot re-read the annotated release tag" >&2
+            exit 1
+          fi
+
+          if ! jq -e --arg tag "$REQUESTED_TAG" --arg sha "$RELEASE_SHA" '
+            .tag == $tag and .object.type == "commit" and .object.sha == $sha
+            and .verification.verified == true and .verification.reason == "valid"
+          ' <<<"$tag_object" >/dev/null 2>&1; then
+            echo "Release tag no longer matches the verified release" >&2
+            exit 1
+          fi
+          if ! jq -e --arg allowlist "$RELEASE_TAGGER_ALLOWLIST" '
+            .tagger.email | select(type == "string" and length > 0) as $email
+            | $allowlist | split(",") | index($email) != null
+          ' <<<"$tag_object" >/dev/null 2>&1; then
+            echo "RELEASE_TAGGER_ALLOWLIST does not authorize the signer" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ needs.validate.outputs.release_sha }}
+          persist-credentials: false
+      - name: Require staging settings
+        env:
+          AIW_SES_IDENTITY_DOMAIN: ${{ vars.AIW_SES_IDENTITY_DOMAIN }}
+          AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN: ${{ vars.AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN }}
+          AIW_OPEN_ENTRY_ORG_SLUG: ${{ vars.AIW_OPEN_ENTRY_ORG_SLUG }}
+          AIW_LEGACY_DOCUMENT_ACCENT: ${{ vars.AIW_LEGACY_DOCUMENT_ACCENT }}
+          AIW_STUDY_ENTRY_RUN_ID: ${{ secrets.AIW_STUDY_ENTRY_RUN_ID }}
+          AIW_STUDY_ENTRY_TENANT_ID: ${{ secrets.AIW_STUDY_ENTRY_TENANT_ID }}
+          AIW_STUDY_COMPLETION_REDIRECT_URL: ${{ secrets.AIW_STUDY_COMPLETION_REDIRECT_URL }}
+          AIW_STUDY_COMPLETION_CODE: ${{ secrets.AIW_STUDY_COMPLETION_CODE }}
+        run: bash deploy/aws/require_workflow_staging_settings.sh
+      - name: Set up pinned Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Expose GitHub runtime for build cache
+        uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+      - name: Build API and app images before AWS authentication
+        run: bash deploy/aws/build_workflow_release_images.sh
+      - name: Reconfirm release is on main before AWS authentication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Repeat the ancestry check because main can change during image builds.
+          if ! current_main="$(
+            gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha'
+          )" || ! main_status="$(
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${current_main}...${RELEASE_SHA}" --jq '.status'
+          )"; then
+            echo "cannot verify release ancestry on main; check GitHub API access and retry" >&2
+            exit 1
+          fi
+          if [[ "$main_status" != identical && "$main_status" != behind ]]; then
+            echo "release commit is not on main; merge the release commit into main before retrying" >&2
+            exit 1
+          fi
+      # The required-checks gate sits AFTER the image builds so a dispatch right
+      # after pushing overlaps api-ci/secret-scan with the builds instead of
+      # serializing them, and BEFORE AWS authentication so nothing touches the
+      # account until the selected gate commit is proven green. It polls because the
+      # push-triggered runs may still be in flight when the builds finish.
+      - name: Require green main push checks before AWS authentication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          ci_gate_started_at="$(date +%s)"
+          gate_json="$(python apps/api/scripts/release_gate_sha.py --release-sha "$RELEASE_SHA")"
+          gate_sha="$(jq -er '.gate_sha' <<<"$gate_json")"
+          echo "gate sha $gate_sha ($(jq -r '.reason' <<<"$gate_json"))"
+          deadline=$((SECONDS + 1500))
+          report_ci_recovery() {
+            if [[ "$(jq 'length' <<<"$sha_runs")" -eq 0 ]]; then
+              echo "no main push run exists for this commit" >&2
+            else
+              jq -r '.[] | "run \(.id): \(if .conclusion == null then .status else .conclusion end)"' <<<"$sha_runs" >&2
+              if jq -e 'any(.[]; .status == "completed" and .conclusion != null and .conclusion != "success")' <<<"$sha_runs" >/dev/null; then
+                echo "rerun the unsuccessful push run with gh run rerun <id> (the rerun keeps the commit)" >&2
+              fi
+              echo "wait for success, then dispatch deploy-staging from main again with revision=$REQUESTED_TAG and confirmation=deploy-staging" >&2
+            fi
+            echo "or release a commit whose api-ci and secret-scan push runs succeeded" >&2
+          }
+          for workflow in api-ci.yml secret-scan.yml; do
+            while :; do
+              runs_json="$(
+                gh api --method GET \
+                  "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs" \
+                  -f branch=main \
+                  -f event=push \
+                  -f head_sha="$gate_sha" \
+                  -f per_page=100
+              )"
+              sha_runs="$(
+                jq -er --arg sha "$gate_sha" '
+                  [
+                    .workflow_runs[]
+                    | select(
+                        .head_sha == $sha
+                        and .head_branch == "main"
+                        and .event == "push"
+                      )
+                  ]
+                ' <<<"$runs_json"
+              )"
+              successful_runs="$(
+                jq -er '
+                  [
+                    .[]
+                    | select(.status == "completed" and .conclusion == "success")
+                  ]
+                  | length
+                ' <<<"$sha_runs"
+              )"
+              if [[ "$successful_runs" -ge 1 ]]; then
+                break
+              fi
+              total_runs="$(jq -er 'length' <<<"$sha_runs")"
+              pending_runs="$(
+                jq -er '[.[] | select(.status != "completed")] | length' <<<"$sha_runs"
+              )"
+              if [[ "$total_runs" -ge 1 && "$pending_runs" -eq 0 ]]; then
+                echo "$workflow completed without success for $gate_sha" >&2
+                report_ci_recovery
+                exit 1
+              fi
+              if (( SECONDS >= deadline )); then
+                echo "$workflow has no successful main push run for $gate_sha within the deadline" >&2
+                report_ci_recovery
+                exit 1
+              fi
+              echo "$workflow not green yet for $gate_sha (runs: $total_runs, pending: $pending_runs); retrying in 20s"
+              sleep 20
+            done
+          done
+          echo "CI_GATE_DURATION_SECONDS=$(($(date +%s) - ci_gate_started_at))" \
+            >>"$GITHUB_ENV"
+      - name: Configure staging AWS credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          aws-region: us-east-1
+          role-session-name: aiw-staging-${{ github.run_id }}-${{ github.run_attempt }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/aiw-staging-github-release
+          allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
+          mask-aws-account-id: "true"
+      - name: Verify AWS account and log in to ECR
+        run: |
+          bash deploy/aws/verify_account_and_login.sh
+      - name: Capture deployed service revisions
+        run: |
+          bash deploy/aws/capture_deployed_service_revisions.sh
+      - name: Plan release components
+        id: release_plan
+        env:
+          FORCE_FULL: ${{ inputs.force_full_deploy }}
+        run: |
+          set -euo pipefail
+          plan_file="$RUNNER_TEMP/release-component-plan.json"
+          planner_args=(
+            --api-task-definition "$RUNNER_TEMP/prior-api-task-definition.json"
+            --worker-task-definition "$RUNNER_TEMP/prior-worker-task-definition.json"
+            --app-task-definition "$RUNNER_TEMP/prior-app-task-definition.json"
+            --release-sha "$RELEASE_SHA"
+          )
+          if [[ "$FORCE_FULL" == "true" ]]; then
+            planner_args+=(--force-full)
+          fi
+          python apps/api/scripts/plan_aws_release_components.py \
+            "${planner_args[@]}" >"$plan_file"
+          jq -e '
+            (keys | sort) == (
+              [
+                "deploy_api_worker",
+                "deploy_app",
+                "deployed_api_sha",
+                "deployed_app_sha",
+                "roll_app_after_api",
+                "reasons"
+              ] | sort
+            )
+            and (.deploy_api_worker | type) == "boolean"
+            and (.deploy_app | type) == "boolean"
+            and (.roll_app_after_api | type) == "boolean"
+            and (.deployed_api_sha | test("^[0-9a-f]{40}$"))
+            and (.deployed_app_sha | test("^[0-9a-f]{40}$"))
+            and (.reasons | type) == "array"
+            and all(.reasons[]; type == "string" and length > 0)
+          ' "$plan_file" >/dev/null
+
+          deploy_api_worker="$(jq -r '.deploy_api_worker' "$plan_file")"
+          deploy_app="$(jq -r '.deploy_app' "$plan_file")"
+          roll_app_after_api="$(jq -r '.roll_app_after_api' "$plan_file")"
+          deployed_api_sha="$(jq -r '.deployed_api_sha' "$plan_file")"
+          deployed_app_sha="$(jq -r '.deployed_app_sha' "$plan_file")"
+          {
+            echo "deploy_api_worker=$deploy_api_worker"
+            echo "deploy_app=$deploy_app"
+            echo "roll_app_after_api=$roll_app_after_api"
+            echo "deployed_api_sha=$deployed_api_sha"
+            echo "deployed_app_sha=$deployed_app_sha"
+          } >>"$GITHUB_OUTPUT"
+          {
+            echo "## Release component plan"
+            echo
+            echo "| Component | Deployed SHA | Deploy |"
+            echo "| --- | --- | --- |"
+            echo "| API/worker | $deployed_api_sha | $deploy_api_worker |"
+            echo "| App | $deployed_app_sha | $deploy_app |"
+            echo
+            echo "### Decision reasons"
+            jq -r '.reasons[] | "- " + .' "$plan_file"
+          } >>"$GITHUB_STEP_SUMMARY"
+      - name: Reject schema changes from deployed API commit
+        env:
+          SCHEMA_ACK: ${{ inputs.schema_ack }}
+          DEPLOYED_API_SHA: ${{ steps.release_plan.outputs.deployed_api_sha }}
+        run: source deploy/aws/check_workflow_schema_ack.sh
+      - name: Publish or verify immutable images
+        env:
+          DEPLOY_API_WORKER: ${{ steps.release_plan.outputs.deploy_api_worker }}
+          DEPLOY_APP: ${{ steps.release_plan.outputs.deploy_app }}
+        run: |
+          set -euo pipefail
+          echo "PUSH_SCAN_STARTED_AT=$(date +%s)" >>"$GITHUB_ENV"
+
+          publish_or_verify() {
+            local local_image="$1"
+            local repository="$2"
+            local remote_image="${repository}:${RELEASE_SHA}"
+            local repository_name="${repository##*/}"
+            local describe_error="$RUNNER_TEMP/${repository_name}-describe-image.err"
+            local describe_status
+            local local_build_id
+            local remote_build_id
+            local remote_revision
+
+            if [[ "$(
+              docker image inspect \
+                --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' \
+                "$local_image"
+            )" != "$RELEASE_SHA" ]]; then
+              echo "$local_image is missing the exact revision label" >&2
+              exit 1
+            fi
+            local_build_id="$(
+              docker image inspect \
+                --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' \
+                "$local_image"
+            )"
+            if [[ "$local_build_id" != "$BUILD_ID" ]]; then
+              echo "$local_image is missing the exact build identity label" >&2
+              exit 1
+            fi
+
+            set +e
+            aws ecr describe-images \
+              --region "$AWS_REGION" \
+              --repository-name "$repository_name" \
+              --image-ids imageTag="$RELEASE_SHA" \
+              --output json >/dev/null 2>"$describe_error"
+            describe_status=$?
+            set -e
+
+            if [[ "$describe_status" -ne 0 ]]; then
+              if ! grep -q "ImageNotFoundException" "$describe_error"; then
+                echo "unable to determine whether immutable tag exists" >&2
+                exit "$describe_status"
+              fi
+              docker tag "$local_image" "$remote_image"
+              docker push "$remote_image"
+            fi
+
+            docker pull --platform linux/arm64 "$remote_image"
+            remote_revision="$(
+              docker image inspect \
+                --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' \
+                "$remote_image"
+            )"
+            remote_build_id="$(
+              docker image inspect \
+                --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' \
+                "$remote_image"
+            )"
+            if [[ "$remote_revision" != "$RELEASE_SHA" ]]; then
+              echo "existing immutable tag has mismatched revision provenance" >&2
+              exit 1
+            fi
+            if [[ "$remote_build_id" != "$BUILD_ID" ]]; then
+              echo "existing immutable tag has mismatched build provenance" >&2
+              exit 1
+            fi
+          }
+
+          registry="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          api_pid=""
+          app_pid=""
+          api_log="$RUNNER_TEMP/api-image-publish.log"
+          app_log="$RUNNER_TEMP/app-image-publish.log"
+          if [[ "$DEPLOY_API_WORKER" == "true" ]]; then
+            (publish_or_verify "$API_LOCAL_IMAGE" "$registry/aiw-api") \
+              >"$api_log" 2>&1 &
+            api_pid=$!
+          fi
+          if [[ "$DEPLOY_APP" == "true" ]]; then
+            (publish_or_verify "$APP_LOCAL_IMAGE" "$registry/aiw-app") \
+              >"$app_log" 2>&1 &
+            app_pid=$!
+          fi
+
+          source deploy/aws/report_workflow_registry_step.sh publish
+      - name: Require clean ECR scans for OCI arm64 images
+        env:
+          DEPLOY_API_WORKER: ${{ steps.release_plan.outputs.deploy_api_worker }}
+          DEPLOY_APP: ${{ steps.release_plan.outputs.deploy_app }}
+        run: |
+          set -euo pipefail
+
+          source deploy/aws/require_settled_scan.sh
+
+          require_clean_scan() {
+            local repository_name="$1"
+            local manifest_response
+            local manifest_media_type
+            local image_manifest
+            local image_digest
+            local scan_digest
+
+            manifest_response="$(
+              aws ecr batch-get-image \
+                --region "$AWS_REGION" \
+                --repository-name "$repository_name" \
+                --image-ids imageTag="$RELEASE_SHA" \
+                --accepted-media-types \
+                  application/vnd.oci.image.index.v1+json \
+                  application/vnd.docker.distribution.manifest.list.v2+json \
+                  application/vnd.oci.image.manifest.v1+json \
+                  application/vnd.docker.distribution.manifest.v2+json \
+                --output json
+            )"
+            jq -e '
+              (.failures | length) == 0 and (.images | length) == 1
+            ' <<<"$manifest_response" >/dev/null
+            manifest_media_type="$(
+              jq -er '.images[0].imageManifestMediaType' <<<"$manifest_response"
+            )"
+            image_manifest="$(
+              jq -er '.images[0].imageManifest' <<<"$manifest_response"
+            )"
+            image_digest="$(
+              jq -er '.images[0].imageId.imageDigest' <<<"$manifest_response"
+            )"
+
+            case "$manifest_media_type" in
+              application/vnd.oci.image.index.v1+json|application/vnd.docker.distribution.manifest.list.v2+json)
+                scan_digest="$(
+                  jq -er '
+                    [
+                      .manifests[]
+                      | select(
+                          (
+                            .mediaType == "application/vnd.oci.image.manifest.v1+json"
+                            or .mediaType == "application/vnd.docker.distribution.manifest.v2+json"
+                          )
+                          and .platform.os == "linux"
+                          and .platform.architecture == "arm64"
+                        )
+                    ]
+                    | if length == 1 then
+                        .[0].digest
+                      else
+                        error("expected exactly one linux/arm64 child image")
+                      end
+                  ' <<<"$image_manifest"
+                )"
+                ;;
+              application/vnd.oci.image.manifest.v1+json|application/vnd.docker.distribution.manifest.v2+json)
+                scan_digest="$image_digest"
+                ;;
+              *)
+                echo "release tag resolved to an unsupported manifest type" >&2
+                exit 1
+                ;;
+            esac
+
+            require_settled_scan "$AWS_REGION" "$AWS_ACCOUNT_ID" "$repository_name" "$scan_digest" "$RUNNER_TEMP"
+          }
+
+          api_pid=""
+          app_pid=""
+          api_log="$RUNNER_TEMP/aiw-api-scan.log"
+          app_log="$RUNNER_TEMP/aiw-app-scan.log"
+          if [[ "$DEPLOY_API_WORKER" == "true" ]]; then
+            (require_clean_scan aiw-api) >"$api_log" 2>&1 &
+            api_pid=$!
+          fi
+          if [[ "$DEPLOY_APP" == "true" ]]; then
+            (require_clean_scan aiw-app) >"$app_log" 2>&1 &
+            app_pid=$!
+          fi
+
+          source deploy/aws/report_workflow_registry_step.sh scan
+          echo "PUSH_SCAN_DURATION_SECONDS=$(($(date +%s) - PUSH_SCAN_STARTED_AT))" \
+            >>"$GITHUB_ENV"
+      - name: Derive and render selected service task definitions
+        env:
+          AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN: ${{ vars.AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN }}
+          AIW_OPEN_ENTRY_ORG_SLUG: ${{ vars.AIW_OPEN_ENTRY_ORG_SLUG }}
+          AIW_STUDY_ENTRY_RUN_ID: ${{ secrets.AIW_STUDY_ENTRY_RUN_ID }}
+          AIW_STUDY_ENTRY_TENANT_ID: ${{ secrets.AIW_STUDY_ENTRY_TENANT_ID }}
+          AIW_STUDY_COMPLETION_REDIRECT_URL: ${{ secrets.AIW_STUDY_COMPLETION_REDIRECT_URL }}
+          AIW_STUDY_COMPLETION_CODE: ${{ secrets.AIW_STUDY_COMPLETION_CODE }}
+          AIW_LEGACY_DOCUMENT_ACCENT: ${{ vars.AIW_LEGACY_DOCUMENT_ACCENT }}
+          AIW_WAIT_FILM_ALIASES: ${{ vars.AIW_WAIT_FILM_ALIASES }}
+          DEPLOY_API_WORKER: ${{ steps.release_plan.outputs.deploy_api_worker }}
+          DEPLOY_APP: ${{ steps.release_plan.outputs.deploy_app }}
+        run: |
+          set -euo pipefail
+          registry="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          component_args=()
+          expected_count=0
+          if [[ "$DEPLOY_API_WORKER" == "true" ]]; then
+            component_args+=(--service-component api)
+            component_args+=(--service-component worker)
+            expected_count=$((expected_count + 2))
+          fi
+          if [[ "$DEPLOY_APP" == "true" ]]; then
+            component_args+=(--service-component app)
+            expected_count=$((expected_count + 1))
+          fi
+          if [[ "$expected_count" -eq 0 ]]; then
+            echo "no task definitions selected for rendering"
+            exit 0
+          fi
+
+          RELEASE_TAG="$(
+            git tag --points-at "$RELEASE_SHA" | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || [[ $? == 1 ]]; } |
+              while IFS= read -r tag; do
+                tag_type="$(git cat-file -t "refs/tags/$tag")" || exit 1
+                if [[ "$tag_type" == tag ]]; then
+                  printf '%s\n' "$tag"
+                fi
+              done
+          )"
+          if [[ "$REQUESTED_TAG" == v* && "$RELEASE_TAG" != "$REQUESTED_TAG" ]]; then
+            echo "annotated release tag at the release SHA does not match revision; check for moved or duplicate version tags before retrying" >&2
+            exit 1
+          fi
+          python apps/api/scripts/derive_aws_service_release_env.py \
+            --api-task-definition "$RUNNER_TEMP/prior-api-task-definition.json" \
+            --worker-task-definition "$RUNNER_TEMP/prior-worker-task-definition.json" \
+            --app-task-definition "$RUNNER_TEMP/prior-app-task-definition.json" \
+            --aws-account-id "$AWS_ACCOUNT_ID" \
+            --aws-region "$AWS_REGION" \
+            --ses-identity-arn "$SES_IDENTITY_ARN" \
+            --api-image "$registry/aiw-api:${RELEASE_SHA}" \
+            --app-image "$registry/aiw-app:${RELEASE_SHA}" \
+            --git-sha "$RELEASE_SHA" \
+            --build-id "$BUILD_ID" \
+            --release-tag "$RELEASE_TAG" \
+            --output "$RUNNER_TEMP/aws-service-release.env"
+          python apps/api/scripts/render_aws_deploy_templates.py \
+            --env-file "$RUNNER_TEMP/aws-service-release.env" \
+            --output-dir "$RUNNER_TEMP/rendered" \
+            --service-task-definitions-only \
+            "${component_args[@]}"
+
+          bash deploy/aws/check_rendered_service_tasks.sh "$expected_count"
+      - name: Register deploy and verify selected service revisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_API_WORKER: ${{ steps.release_plan.outputs.deploy_api_worker }}
+          DEPLOY_APP: ${{ steps.release_plan.outputs.deploy_app }}
+          ROLL_APP_AFTER_API: ${{ steps.release_plan.outputs.roll_app_after_api }}
+        run: |
+          set -Eeuo pipefail
+          source deploy/aws/wait_for_rollout.sh
+          cluster=aiw-staging
+          prior_revisions="$RUNNER_TEMP/prior-task-definitions.tsv"
+          new_revisions="$RUNNER_TEMP/new-task-definitions.tsv"
+          mutation_ledger="$RUNNER_TEMP/mutated-services.tsv"
+          : >"$new_revisions"
+          : >"$mutation_ledger"
+          backend_wave_duration="skipped"
+          app_wave_duration="skipped"
+
+          register_task_definition() {
+            local component="$1"
+            local family="$2"
+            local input="$RUNNER_TEMP/rendered/ecs/task-definitions/${component}.json"
+            local response
+            local task_definition_arn
+
+            response="$(
+              aws ecs register-task-definition \
+                --region "$AWS_REGION" \
+                --cli-input-json "file://$input" \
+                --output json
+            )"
+            task_definition_arn="$(
+              jq -er --arg family "$family" '
+                .taskDefinition
+                | select(.family == $family)
+                | .taskDefinitionArn
+              ' <<<"$response"
+            )"
+            if [[ ! "$task_definition_arn" =~ ^arn:aws:ecs:${AWS_REGION}:${AWS_ACCOUNT_ID}:task-definition/${family}:[1-9][0-9]*$ ]]; then
+              echo "registered task definition returned an unexpected ARN" >&2
+              exit 1
+            fi
+            printf '%s\t%s\n' "$family" "$task_definition_arn" \
+              >>"$new_revisions"
+          }
+
+          register_started_at="$(date +%s)"
+          expected_registration_count=0
+          if [[ "$DEPLOY_API_WORKER" == "true" ]]; then
+            register_task_definition api aiw-dedicated-api
+            register_task_definition worker aiw-dedicated-worker
+            expected_registration_count=$((expected_registration_count + 2))
+          fi
+          if [[ "$DEPLOY_APP" == "true" ]]; then
+            register_task_definition app aiw-dedicated-app
+            expected_registration_count=$((expected_registration_count + 1))
+          fi
+          test "$(wc -l <"$new_revisions" | tr -d ' ')" \
+            -eq "$expected_registration_count"
+          register_duration=$(($(date +%s) - register_started_at))
+
+          revision_for() {
+            local service="$1"
+            local revisions_file="$2"
+            local revision
+
+            revision="$(
+              awk -F '\t' -v service="$service" \
+                '$1 == service { print $2 }' "$revisions_file"
+            )"
+            if [[ -z "$revision" ]]; then
+              echo "missing task-definition revision for $service" >&2
+              return 1
+            fi
+            printf '%s\n' "$revision"
+          }
+
+          current_service_revision() {
+            local service="$1"
+            local service_file="$RUNNER_TEMP/current-${service}-service.json"
+            local read_failures=0
+
+            while true; do
+              if aws ecs describe-services \
+                --region "$AWS_REGION" \
+                --cluster "$cluster" \
+                --services "$service" \
+                --output json >"$service_file" \
+                && jq -er --arg service "$service" '
+                  if (
+                    (.failures | length) == 0
+                    and (.services | length) == 1
+                    and .services[0].serviceName == $service
+                  ) then
+                    .services[0].taskDefinition
+                  else
+                    error("service revision lookup did not return one exact service")
+                  end
+                ' "$service_file"; then
+                return 0
+              fi
+              read_failures=$((read_failures + 1))
+              if (( read_failures > 3 )); then
+                echo "failed to read $service revision after 4 consecutive attempts" >&2
+                return 1
+              fi
+              sleep 5
+            done
+          }
+
+          assert_captured_revisions_still_current() {
+            local service
+            local prior_revision
+            local current_revision
+
+            while IFS=$'\t' read -r service prior_revision; do
+              current_revision="$(current_service_revision "$service")"
+              if [[ "$current_revision" != "$prior_revision" ]]; then
+                echo "$service changed after release capture; refusing to overwrite it" >&2
+                return 1
+              fi
+            done <"$prior_revisions"
+          }
+
+          update_service() {
+            local service="$1"
+            local expected
+            local prior_revision
+            expected="$(revision_for "$service" "$new_revisions")"
+            prior_revision="$(revision_for "$service" "$prior_revisions")"
+            printf '%s\t%s\n' "$service" "$prior_revision" >>"$mutation_ledger"
+            aws ecs update-service \
+              --region "$AWS_REGION" \
+              --cluster "$cluster" \
+              --service "$service" \
+              --task-definition "$expected" \
+              --output json >/dev/null
+          }
+
+          wait_for_rollback_services() {
+            wait_for_rollout "$AWS_REGION" "$cluster" "$prior_revisions" "$@" 2>&1 |
+              sed -u "s/$AWS_ACCOUNT_ID/[redacted]/g"
+          }
+
+          poll_for_services() {
+            wait_for_rollout "$AWS_REGION" "$cluster" "$new_revisions" "$@" 2>&1 |
+              sed -u "s/$AWS_ACCOUNT_ID/[redacted]/g"
+          }
+
+          verify_service() (
+            set -euo pipefail
+            local service="$1"
+            local expected="$2"
+            local service_file="$RUNNER_TEMP/verify-${service}-service.json"
+            local tasks_file="$RUNNER_TEMP/verify-${service}-tasks.json"
+            local task_arns_file="$RUNNER_TEMP/verify-${service}-task-arns.json"
+            local desired_count
+
+            aws ecs describe-services \
+              --region "$AWS_REGION" \
+              --cluster "$cluster" \
+              --services "$service" \
+              --output json >"$service_file" || return 1
+            jq -e --arg expected "$expected" '
+              (.failures | length) == 0
+              and (.services | length) == 1
+              and .services[0].taskDefinition == $expected
+              and .services[0].desiredCount > 0
+              and .services[0].runningCount == .services[0].desiredCount
+              and .services[0].pendingCount == 0
+              and (
+                [.services[0].deployments[] | select(.status == "PRIMARY")]
+                | length == 1
+                and .[0].taskDefinition == $expected
+                and .[0].failedTasks == 0
+                and .[0].rolloutState == "COMPLETED"
+              )
+            ' "$service_file" >/dev/null || return 1
+            desired_count="$(jq -er '.services[0].desiredCount' "$service_file")" \
+              || return 1
+
+            aws ecs list-tasks \
+              --region "$AWS_REGION" \
+              --cluster "$cluster" \
+              --service-name "$service" \
+              --desired-status RUNNING \
+              --output json >"$task_arns_file" || return 1
+            jq -e --argjson expected "$desired_count" '
+              (.taskArns | length) == $expected
+            ' "$task_arns_file" >/dev/null || return 1
+            mapfile -t task_arns < <(jq -r '.taskArns[]' "$task_arns_file")
+            aws ecs describe-tasks \
+              --region "$AWS_REGION" \
+              --cluster "$cluster" \
+              --tasks "${task_arns[@]}" \
+              --output json >"$tasks_file" || return 1
+            jq -e \
+              --arg expected "$expected" \
+              --arg service "$service" \
+              --argjson desired "$desired_count" '
+                (.failures | length) == 0
+                and (.tasks | length) == $desired
+                and all(
+                  .tasks[];
+                  .lastStatus == "RUNNING"
+                  and .desiredStatus == "RUNNING"
+                  and .healthStatus == "HEALTHY"
+                  and .taskDefinitionArn == $expected
+                  and .group == ("service:" + $service)
+                )
+              ' "$tasks_file" >/dev/null
+          )
+
+          verify_service_with_retry() {
+            local service="$1"
+            local expected="$2"
+            local attempt
+            for ((attempt = 1; attempt <= 12; attempt++)); do
+              if verify_service "$service" "$expected"; then
+                return 0
+              fi
+              if (( attempt < 12 )); then
+                echo "$service final health verification is not ready; retrying" >&2
+                sleep 5
+              fi
+            done
+            echo "$service did not satisfy final health verification after 12 attempts" >&2
+            return 1
+          }
+
+          rollback_required=false
+          release_complete=false
+          rollback_action_for() {
+            local current_revision="$1"
+            local prior_revision="$2"
+            local new_revision="$3"
+
+            if [[ "$current_revision" == "$new_revision" ]]; then
+              printf 'restore\n'
+            elif [[ "$current_revision" == "$prior_revision" ]]; then
+              printf 'verify\n'
+            else
+              printf 'manual\n'
+            fi
+          }
+          rollback_on_exit() {
+            local original_status=$?
+            trap - EXIT
+            if [[ "$rollback_required" == "true" && "$release_complete" != "true" ]]; then
+              local rollback_failed=0
+              local rollback_action
+              local service
+              local prior_revision
+              local new_revision
+              local current_revision
+              local -a rollback_services=()
+              set +e
+              while IFS=$'\t' read -r service prior_revision; do
+                if ! new_revision="$(revision_for "$service" "$new_revisions")"; then
+                  echo "manual recovery required: missing workflow revision for $service" >&2
+                  rollback_failed=1
+                  continue
+                fi
+                if ! current_revision="$(current_service_revision "$service")"; then
+                  echo "manual recovery required: cannot read current revision for $service" >&2
+                  rollback_failed=1
+                  continue
+                fi
+                rollback_action="$(
+                  rollback_action_for "$current_revision" "$prior_revision" "$new_revision"
+                )"
+                case "$rollback_action" in
+                  restore)
+                    if aws ecs update-service \
+                      --region "$AWS_REGION" \
+                      --cluster "$cluster" \
+                      --service "$service" \
+                      --task-definition "$prior_revision" \
+                      --output json >/dev/null; then
+                      rollback_services+=("$service")
+                    else
+                      rollback_failed=1
+                    fi
+                    ;;
+                  verify)
+                    rollback_services+=("$service")
+                    ;;
+                  manual)
+                    echo "manual recovery required: $service moved to ${current_revision##*/}; refusing to overwrite it" >&2
+                    rollback_failed=1
+                    ;;
+                esac
+              done <"$mutation_ledger"
+              if (( ${#rollback_services[@]} > 0 )); then
+                wait_for_rollback_services "${rollback_services[@]}" \
+                  || rollback_failed=1
+              fi
+              for service in "${rollback_services[@]}"; do
+                if ! prior_revision="$(revision_for "$service" "$prior_revisions")"; then
+                  rollback_failed=1
+                  continue
+                fi
+                verify_service_with_retry "$service" "$prior_revision" \
+                  || rollback_failed=1
+              done
+              if [[ "$rollback_failed" -ne 0 ]]; then
+                echo "automatic rollback did not fully restore healthy prior revisions" >&2
+              else
+                echo "automatic rollback restored all prior service revisions" >&2
+              fi
+            fi
+            exit "$original_status"
+          }
+          trap rollback_on_exit EXIT
+
+          append_timing_summary() {
+            {
+              echo "## Release phase timings"
+              echo
+              echo "| Phase | Duration |"
+              echo "| --- | --- |"
+              echo "| Build | ${BUILD_DURATION_SECONDS:-unavailable}s |"
+              echo "| CI-gate wait | ${CI_GATE_DURATION_SECONDS:-unavailable}s |"
+              echo "| Push and scan | ${PUSH_SCAN_DURATION_SECONDS:-unavailable}s |"
+              echo "| Register | ${register_duration}s |"
+              echo "| API/worker rollout | $backend_wave_duration |"
+              echo "| App rollout | $app_wave_duration |"
+            } >>"$GITHUB_STEP_SUMMARY"
+          }
+
+          assert_captured_revisions_still_current
+          # Repeat the ancestry check because main can change before service mutation.
+          if ! current_main="$(
+            gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha'
+          )" || ! main_status="$(
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${current_main}...${RELEASE_SHA}" --jq '.status'
+          )"; then
+            echo "cannot verify release ancestry on main; check GitHub API access and retry" >&2
+            exit 1
+          fi
+          if [[ "$main_status" != identical && "$main_status" != behind ]]; then
+            echo "release commit is not on main; merge the release commit into main before retrying" >&2
+            exit 1
+          fi
+
+          if [[ "$DEPLOY_API_WORKER" != "true" && "$DEPLOY_APP" != "true" ]]; then
+            verify_service_with_retry aiw-dedicated-api "$(revision_for aiw-dedicated-api "$prior_revisions")"
+            verify_service_with_retry aiw-dedicated-worker "$(revision_for aiw-dedicated-worker "$prior_revisions")"
+            verify_service_with_retry aiw-dedicated-app "$(revision_for aiw-dedicated-app "$prior_revisions")"
+            echo "release is an explicit no-op; all current services are healthy"
+            release_complete=true
+            append_timing_summary
+            exit 0
+          fi
+
+          rollback_required=true
+          first_wave=()
+          if [[ "$DEPLOY_API_WORKER" == "true" ]]; then
+            api_revision="$(revision_for aiw-dedicated-api "$new_revisions")"
+            worker_revision="$(revision_for aiw-dedicated-worker "$new_revisions")"
+            backend_wave_started_at="$(date +%s)"
+            update_service aiw-dedicated-api
+            update_service aiw-dedicated-worker
+            first_wave+=(aiw-dedicated-api aiw-dedicated-worker)
+          fi
+          if [[ "$DEPLOY_APP" == "true" && "$ROLL_APP_AFTER_API" == "false" ]]; then
+            app_revision="$(revision_for aiw-dedicated-app "$new_revisions")"
+            app_wave_started_at="$(date +%s)"
+            update_service aiw-dedicated-app
+            first_wave+=(aiw-dedicated-app)
+          fi
+          if (( ${#first_wave[@]} > 0 )); then
+            poll_for_services "${first_wave[@]}"
+          fi
+          if [[ "$DEPLOY_API_WORKER" == "true" ]]; then
+            verify_service_with_retry aiw-dedicated-api "$api_revision"
+            verify_service_with_retry aiw-dedicated-worker "$worker_revision"
+            backend_wave_duration="$(($(date +%s) - backend_wave_started_at))s"
+          fi
+
+          if [[ "$DEPLOY_APP" == "true" ]]; then
+            if [[ "$ROLL_APP_AFTER_API" == "true" ]]; then
+              app_revision="$(revision_for aiw-dedicated-app "$new_revisions")"
+              app_wave_started_at="$(date +%s)"
+              update_service aiw-dedicated-app
+              poll_for_services aiw-dedicated-app
+            fi
+            verify_service_with_retry aiw-dedicated-app "$app_revision"
+            app_wave_duration="$(($(date +%s) - app_wave_started_at))s"
+          fi
+
+          release_complete=true
+          append_timing_summary

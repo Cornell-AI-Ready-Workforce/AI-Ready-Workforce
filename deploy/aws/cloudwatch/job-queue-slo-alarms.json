@@ -1,0 +1,44 @@
+{
+  "alarms": [
+    {
+      "AlarmName": "aiw-job-queue-failed-permanent",
+      "AlarmDescription": "Postgres job-queue jobs have failed permanently and not recovered (dead-lettered work).",
+      "Namespace": "AIW/JobQueue",
+      "MetricName": "FailedPermanentUnrecoveredRecent",
+      "Dimensions": [
+        {
+          "Name": "TenantId",
+          "Value": "${AIW_DEDICATED_TENANT_ID}"
+        }
+      ],
+      "Statistic": "Maximum",
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "DatapointsToAlarm": 1,
+      "Threshold": 0,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "notBreaching",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"]
+    },
+    {
+      "AlarmName": "aiw-job-queue-stale-leases",
+      "AlarmDescription": "Postgres job-queue leases are stale: jobs whose worker vanished are not being reclaimed.",
+      "Namespace": "AIW/JobQueue",
+      "MetricName": "StaleLeases",
+      "Dimensions": [
+        {
+          "Name": "TenantId",
+          "Value": "${AIW_DEDICATED_TENANT_ID}"
+        }
+      ],
+      "Statistic": "Maximum",
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "DatapointsToAlarm": 1,
+      "Threshold": 0,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "notBreaching",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"]
+    }
+  ]
+}

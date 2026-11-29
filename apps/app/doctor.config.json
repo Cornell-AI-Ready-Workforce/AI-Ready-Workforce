@@ -1,0 +1,44 @@
+{
+  // Mirrors the non-default ignorePatterns in oxlint.config.mts: transient Next
+  // build outputs. Keeps react-doctor scoped to the linted application code.
+  "ignore": {
+    "files": [
+      "next-prod-demo/**",
+      ".next-verify/**",
+      ".next-qa/**",
+      ".next-live-*/**"
+    ],
+    "overrides": [
+      {
+        // These files are the intentional shadcn/Base UI primitive inventory
+        // enforced by __tests__/components/ui/design-contract.test.tsx. They
+        // are reference primitives until a product surface imports them.
+        "files": [
+          "components/ui/field.tsx",
+          "components/ui/item.tsx",
+          "components/ui/popover.tsx",
+          "components/ui/toggle-group.tsx",
+          "design/primitives.tsx"
+        ],
+        "rules": ["deslop/unused-file"]
+      },
+      {
+        // These exports are the canonical typed design-system reference used
+        // by contract tests and CSS token parity checks, not dead app APIs.
+        "files": ["design/primitives.tsx", "design/tokens.ts"],
+        "rules": ["deslop/unused-export"]
+      }
+    ]
+  },
+  "surfaces": {
+    "score": {
+      // Keep broad refactor heuristics visible in local CLI output, but do not
+      // let them dominate the numeric score for this pre-release app. These are
+      // architecture-pass items, not immediate correctness/accessibility defects.
+      "excludeRules": [
+        "react-doctor/no-giant-component",
+        "react-doctor/prefer-useReducer"
+      ]
+    }
+  }
+}

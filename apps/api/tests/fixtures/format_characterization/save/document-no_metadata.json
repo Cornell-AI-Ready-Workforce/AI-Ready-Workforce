@@ -1,0 +1,93 @@
+{
+  "value": {
+    "content": {
+      "schema_version": "document_v1",
+      "presentation_type": "document",
+      "presentation": {},
+      "blocks": [
+        {
+          "block_id": "m-633b6d6d250e-b-0001",
+          "text": "SwiftSeal Recovery Working Session Plan",
+          "marks": [],
+          "block_type": "heading",
+          "attributes": {
+            "level": 1
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0002",
+          "text": "Objective",
+          "marks": [],
+          "block_type": "heading",
+          "attributes": {
+            "level": 2
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0003",
+          "text": "Saved 中 😀 é مرحبا",
+          "marks": [],
+          "block_type": "paragraph",
+          "attributes": {}
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0004",
+          "text": "Review the latest performance evidence.",
+          "marks": [],
+          "block_type": "list_item",
+          "attributes": {
+            "list_type": "bullet",
+            "level": 0
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0005",
+          "text": "Decide which recovery option to pursue.",
+          "marks": [],
+          "block_type": "list_item",
+          "attributes": {
+            "list_type": "bullet",
+            "level": 0
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0006",
+          "text": "Record owners, deadlines, and unresolved questions.",
+          "marks": [],
+          "block_type": "list_item",
+          "attributes": {
+            "list_type": "bullet",
+            "level": 0
+          }
+        },
+        {
+          "block_id": "unicode",
+          "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+          "marks": [
+            {
+              "type": "bold",
+              "start_utf16": 0,
+              "end_utf16": 1
+            }
+          ],
+          "block_type": "paragraph",
+          "attributes": {}
+        },
+        {
+          "block_id": "empty",
+          "text": "",
+          "marks": [],
+          "block_type": "paragraph",
+          "attributes": {}
+        }
+      ]
+    },
+    "content_hash": "3d954a7ba066cfd31e279753aaf3f1b764e45cf112aaf7f3e2583a2d84e12ac8",
+    "metadata": {},
+    "format": "document_v1",
+    "bytes_hex": "7b22626c6f636b73223a5b7b2261747472696275746573223a7b226c6576656c223a317d2c22626c6f636b5f6964223a226d2d3633336236643664323530652d622d30303031222c22626c6f636b5f74797065223a2268656164696e67222c226d61726b73223a5b5d2c2274657874223a2253776966745365616c205265636f7665727920576f726b696e672053657373696f6e20506c616e227d2c7b2261747472696275746573223a7b226c6576656c223a327d2c22626c6f636b5f6964223a226d2d3633336236643664323530652d622d30303032222c22626c6f636b5f74797065223a2268656164696e67222c226d61726b73223a5b5d2c2274657874223a224f626a656374697665227d2c7b2261747472696275746573223a7b7d2c22626c6f636b5f6964223a226d2d3633336236643664323530652d622d30303033222c22626c6f636b5f74797065223a22706172616772617068222c226d61726b73223a5b5d2c2274657874223a22536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7227d2c7b2261747472696275746573223a7b226c6576656c223a302c226c6973745f74797065223a2262756c6c6574227d2c22626c6f636b5f6964223a226d2d3633336236643664323530652d622d30303034222c22626c6f636b5f74797065223a226c6973745f6974656d222c226d61726b73223a5b5d2c2274657874223a2252657669657720746865206c617465737420706572666f726d616e63652065766964656e63652e227d2c7b2261747472696275746573223a7b226c6576656c223a302c226c6973745f74797065223a2262756c6c6574227d2c22626c6f636b5f6964223a226d2d3633336236643664323530652d622d30303035222c22626c6f636b5f74797065223a226c6973745f6974656d222c226d61726b73223a5b5d2c2274657874223a22446563696465207768696368207265636f76657279206f7074696f6e20746f207075727375652e227d2c7b2261747472696275746573223a7b226c6576656c223a302c226c6973745f74797065223a2262756c6c6574227d2c22626c6f636b5f6964223a226d2d3633336236643664323530652d622d30303036222c22626c6f636b5f74797065223a226c6973745f6974656d222c226d61726b73223a5b5d2c2274657874223a225265636f7264206f776e6572732c20646561646c696e65732c20616e6420756e7265736f6c766564207175657374696f6e732e227d2c7b2261747472696275746573223a7b7d2c22626c6f636b5f6964223a22756e69636f6465222c22626c6f636b5f74797065223a22706172616772617068222c226d61726b73223a5b7b22656e645f7574663136223a312c2273746172745f7574663136223a302c2274797065223a22626f6c64227d5d2c2274657874223a22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c6173685c6ee4b8ad206e657874227d2c7b2261747472696275746573223a7b7d2c22626c6f636b5f6964223a22656d707479222c22626c6f636b5f74797065223a22706172616772617068222c226d61726b73223a5b5d2c2274657874223a22227d5d2c2270726573656e746174696f6e223a7b7d2c2270726573656e746174696f6e5f74797065223a22646f63756d656e74222c22736368656d615f76657273696f6e223a22646f63756d656e745f7631227d",
+    "added_lines": 1,
+    "removed_lines": 1,
+    "byte_delta": -70
+  }
+}

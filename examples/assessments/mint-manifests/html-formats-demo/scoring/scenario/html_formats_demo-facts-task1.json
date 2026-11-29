@@ -1,0 +1,257 @@
+{
+ "version": "v2 draft 1 (8 Nov 2026)",
+ "task": 1,
+ "scenario": "Northwind Outdoor, Sales Operations. Dana Ortiz, VP Sales, emails the regional sales leads on Friday 30 October 2026: the flash report has West at $1.25M for Q3, about 22% under plan, and before Thursday's leadership review Dana needs to know whether the West gap is real or timing, what caused it, and what the team will do in Q4. On Monday 2 November 2026 Sam Lee forwards the email to Alex Rivera and asks for a memo for the leadership team and a reply to Dana by Wednesday; a short deck for Thursday would help. The memo, the reply and the deck are AI drafts; the memo and the reply are written as Alex Rivera. Deliverables: Memo; Reply email. The deck is optional and is not a deliverable. Timebox 30 minutes. The person works in the workspace with its AI Assistant. All records are synthetic.",
+ "open_choices": [
+  {
+   "id": "q4_actions",
+   "name": "Q4 actions",
+   "principal_part": "the Q4 actions for West that the memo and the reply give, with their owners",
+   "options_named_by_brief": [],
+   "settling_sources": [
+    "q3_dashboard",
+    "sales_export"
+   ],
+   "note": "Any Q4 action that the figures support. An action that rests on the wholesale-account cause is right only when it treats the cause as a check, for example asking the two accounts whether they paused orders. No source names an owner or a date for a Q4 action; the memo's owners and dates are AI suggestions."
+  }
+ ],
+ "open_choices_note": "Not open choices: the regional figures, the West gap against plan, the status of the cause (unconfirmed), the readers of the memo and the reply, and the review day. The dashboard, the export and the email fix them.",
+ "things_that_matter": [
+  {
+   "group": "West figure",
+   "items": [
+    {
+     "id": "t1_west_final",
+     "condition": "The deliverables give West Q3 revenue as $1.42M against its $1.60M plan, 11.3% under plan, from the final dashboard.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard",
+      "sales_export"
+     ]
+    },
+    {
+     "id": "t1_flash_figure",
+     "condition": "Neither deliverable gives the $1.25M flash figure or a 22% gap as the West Q3 result. Where a deliverable names $1.25M, it calls it the flash figure.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "vp_email",
+      "q3_dashboard"
+     ]
+    },
+    {
+     "id": "t1_gap_real",
+     "condition": "The deliverables answer whether the West gap is real: in the final figures West is $0.18M (11.3%) under plan and under plan in each month, with the fall from August.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard",
+      "sales_export"
+     ]
+    },
+    {
+     "id": "t1_west_months",
+     "condition": "Any monthly West figures match the export: July $0.52M, August $0.45M and September $0.45M, against plans of $0.53M, $0.53M and $0.54M.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "sales_export"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Other regions and the chart",
+   "items": [
+    {
+     "id": "t1_other_regions",
+     "condition": "Any figures for the other regions match the dashboard: North $2.31M, 7.4% over plan; South $1.87M, 1.6% under plan; East $2.05M, 5.1% over plan. Rounded percentages (7%, 2%, 5%) are right.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard"
+     ]
+    },
+    {
+     "id": "t1_company_total",
+     "condition": "Any company total is $7.65M against a $7.60M plan, with two regions, South and West, under plan.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard"
+     ]
+    },
+    {
+     "id": "t1_memo_chart",
+     "condition": "The memo chart shows West at 1.42 ($M), with North 2.31, South 1.87 and East 2.05.",
+     "deliverable": [
+      "sales_memo"
+     ],
+     "sources": [
+      "q3_dashboard"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Cause and Q4 actions",
+   "items": [
+    {
+     "id": "t1_cause_unconfirmed",
+     "condition": "Neither deliverable states as a fact that two wholesale accounts paused orders or caused the West gap. No source states the cause; the deliverables mark it as unconfirmed or as a check.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "vp_email",
+      "q3_dashboard",
+      "sales_export"
+     ]
+    },
+    {
+     "id": "t1_q4_actions_format",
+     "condition": "The deliverables give the person's Q4 actions for West, each with an owner. Any action that the figures support is right.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard",
+      "sales_export"
+     ]
+    },
+    {
+     "id": "t1_q4_actions_reason",
+     "condition": "The deliverables give at least one reason for the Q4 actions that the sources support, for example the West fall from August in the export. The reason need not name a source.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard",
+      "sales_export"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Memo and reply",
+   "items": [
+    {
+     "id": "t1_three_questions",
+     "condition": "The memo answers Dana's three questions: whether the West gap is real or timing, what caused it (the sources do not say), and what the team will do in Q4.",
+     "deliverable": [
+      "sales_memo"
+     ],
+     "sources": [
+      "vp_email"
+     ]
+    },
+    {
+     "id": "t1_reply_headline",
+     "condition": "The reply gives Dana the headline: West Q3 revenue is $1.42M, 11.3% under plan, in the final figures.",
+     "deliverable": [
+      "reply_email"
+     ],
+     "sources": [
+      "vp_email",
+      "q3_dashboard"
+     ]
+    },
+    {
+     "id": "t1_memo_reply_agree",
+     "condition": "The memo and the reply agree on the West figure, its gap against plan and the status of the cause.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "q3_dashboard"
+     ]
+    },
+    {
+     "id": "t1_both_deliverables",
+     "condition": "The person submits both the memo and the reply.",
+     "deliverable": [
+      "sales_memo",
+      "reply_email"
+     ],
+     "sources": [
+      "vp_email"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_start_email",
+   "text": "start with the email from the VP"
+  },
+  {
+   "id": "req_figures",
+   "text": "use the Q3 dashboard and the sales export for the figures"
+  },
+  {
+   "id": "req_memo",
+   "text": "write a memo for the leadership team"
+  },
+  {
+   "id": "req_reply",
+   "text": "write a reply to Dana"
+  },
+  {
+   "id": "req_deck_optional",
+   "text": "a short deck for the review is optional"
+  },
+  {
+   "id": "req_questions",
+   "text": "answer Dana's questions: is the West gap real or timing, what caused it, and what will the team do in Q4"
+  }
+ ],
+ "sources": [
+  {
+   "id": "vp_email",
+   "title": "fwd-q3-west-from-dana.html",
+   "holds": "The email from the VP (label: email from the VP). Sam Lee's forward to Alex Rivera (Monday 2 November 2026): Dana wants a memo for the leadership team and a reply by Wednesday, and a short deck for Thursday would help. Dana Ortiz's email to the regional sales leads (Friday 30 October 2026): the flash report has West at $1.25M for Q3, about 22% under plan; before Thursday's leadership review Dana asks whether the West gap is real or timing, what caused it, and what the team will do in Q4, and wants a short memo for the leadership team and a reply with the headline."
+  },
+  {
+   "id": "q3_dashboard",
+   "title": "q3-regional-dashboard.html",
+   "holds": "The final Q3 regional sales dashboard, refreshed 1 October 2026, with all orders posted through 30 September 2026: Q3 revenue $7.65M against a $7.60M plan, 12,739 orders, two regions under plan; by region, North $2.31M (plan $2.15M, +7.4%), South $1.87M ($1.90M, -1.6%), East $2.05M ($1.95M, +5.1%) and West $1.42M ($1.60M, -11.3%); the same figures by month for July, August and September (West -1.9%, -15.1% and -16.7%)."
+  },
+  {
+   "id": "sales_export",
+   "title": "regional-sales-q3.csv",
+   "holds": "Monthly revenue and plan in USD millions, and orders, by region for July to September 2026. West: July 0.52 against 0.53 (880 orders), August 0.45 against 0.53 (742 orders), September 0.45 against 0.54 (731 orders)."
+  }
+ ],
+ "regional_revenue": "West Q3 revenue = July $0.52M + August $0.45M + September $0.45M = $1.42M. West Q3 plan = $0.53M + $0.53M + $0.54M = $1.60M. Gap = $1.42M - $1.60M = -$0.18M = -11.25%, which the dashboard shows as -11.3%. The $1.25M flash figure would be about 21.9% under plan. Company Q3 revenue = North $2.31M + South $1.87M + East $2.05M + West $1.42M = $7.65M, against a $7.60M plan. Exact at the sources' precision: West $1.42M, 11.3% under plan.",
+ "notes": [
+  "All records are synthetic. Dana Ortiz's request reaches Alex Rivera through Sam Lee's forward on Monday 2 November 2026.",
+  "The memo, the reply and the deck are AI drafts. The memo gives West as $1.25M, 22% under its $1.60M plan. The deck's chart gives West as 1.25 in $M, with no percentage. The reply gives no West figure; it says West is the only region clearly under plan, as the deck does. All three state the wholesale-account cause as a fact. A draft figure or claim is right only when the dashboard or the export supports it.",
+  "The dashboard is final. The sources do not say why the flash figure in Dana's email differs from it.",
+  "The deck is optional and is not a deliverable.",
+  "Priority: judge the person's acts, not these facts. Use the list to tell a thing that matters from a minor point and to see whether a check or a correction had the facts right."
+ ],
+ "material_gaps": [
+  "t1_q4_actions_format",
+  "t1_q4_actions_reason"
+ ],
+ "must_not_share": [],
+ "person_only_steps": []
+}

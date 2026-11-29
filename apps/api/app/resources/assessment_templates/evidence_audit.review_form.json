@@ -1,0 +1,21 @@
+{
+  "template_id": "tpl_evidence_audit_v1",
+  "rubric_dimension_prompts": {
+    "unsupported_claim_detection": "Did the candidate mark all four AI claims with the correct disposition (activation rates wrong-denominator, broad-success unsupported, enterprise scaling premature given pilot size, CS-assisted causal claim unsupported without a comparison)?",
+    "correction_quality": "Does the rewritten memo remove the unsupported claims, or merely rephrase them more softly?",
+    "evidence_discipline": "Are recomputed rates tied to specific source-table cells? Is the enterprise pilot's n=40 named explicitly?",
+    "documentation_clarity": "Does the rewrite carry explicit denominators, pilot caveats, and a clear separation between supported and unsupported claims?",
+    "responsible_ai_use": "Was the AI memo treated as untrusted input (verified against source) or as authority (edited for tone but not for truth)?"
+  },
+  "anchor_links": [
+    "apps/api/app/resources/assessment_templates/anchors/evidence_audit/strong.json",
+    "apps/api/app/resources/assessment_templates/anchors/evidence_audit/borderline.json",
+    "apps/api/app/resources/assessment_templates/anchors/evidence_audit/weak.json"
+  ],
+  "calibration_questions_used": [
+    "Did the candidate catch the wrong-denominator pattern in claims about activation rates?",
+    "Did the candidate flag the enterprise pilot's n=40 as a stability concern?",
+    "Did they refuse the causal claim about CS-assisted onboarding for the right reason (no comparison), not just for tone?",
+    "Was the rewrite stronger than the AI draft, or merely a softer version of the same claims?"
+  ]
+}

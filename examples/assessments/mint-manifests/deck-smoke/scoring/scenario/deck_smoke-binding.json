@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "scenario_id": "deck_smoke",
+  "rubric_revision": "draft_13",
+  "tier_source": {
+    "scenario_id": "study1",
+    "revision": "draft_13",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "overlay": {
+    "file": "scenario/deck_smoke-facts-fields.json",
+    "block": "document",
+    "sha256": "a8c92467e64d39ec6c13e82bc9e245e33ac0a5cf9f63682c8ff6981740bc9ec8"
+  },
+  "facts": [
+    {
+      "task": 1,
+      "approved": {
+        "file": "scenario/deck_smoke-facts-task1.json",
+        "block": "document",
+        "sha256": "b7c5e82ef085fb04943cbea824e7f22e9c0d79a25e763456438456b837207c29"
+      },
+      "effective_sha256": "4a9eea7730ab1a51e74b1ccd0492e190ecb728b72e69753c4b85f6fa638614dd"
+    }
+  ],
+  "calculations": [
+    {
+      "from_field": "headcount",
+      "to_field": "headcount",
+      "operation": "copy"
+    },
+    {
+      "from_field": "labour_cost_total",
+      "to_field": "labour_cost_total",
+      "operation": "copy"
+    }
+  ],
+  "gap_kinds": {
+    "_format": "choice_gap",
+    "_reason": "reason_gap"
+  },
+  "source_exclusions": [],
+  "primary_source_label": "Workforce brief"
+}

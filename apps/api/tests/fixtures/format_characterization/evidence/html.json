@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "document_text": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "c0d50971c68353c126a7a4cbe044d44f64fa9d90953d2372c2f6b74203dc777d",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/html.html",
+            "artifact_type": "html",
+            "added_lines": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+            "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "document_text": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "c0d50971c68353c126a7a4cbe044d44f64fa9d90953d2372c2f6b74203dc777d",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+            "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "c0d50971c68353c126a7a4cbe044d44f64fa9d90953d2372c2f6b74203dc777d",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/html.html",
+            "artifact_type": "html",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

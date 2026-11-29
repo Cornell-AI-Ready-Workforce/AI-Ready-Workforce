@@ -1,0 +1,177 @@
+"""Dry-run metrics aggregator.
+
+Build one flat CSV row per eligible session in the tenant. Skip preview and
+void sessions. Include AEDT audit fields, counts of stored evidence-gap
+events, and stored scoring, review, and appeal outcomes.
+
+The flat CSV opens directly in a spreadsheet and feeds the evidence memo.
+Keep session-level rows within one tenant. Use identifiers as stored.
+The endpoint allows admins and hiring staff and audits each download.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, is_retired_protocol, stored_scoring_protocol
+from app.services.exporting import assert_export_headers_safe
+from app.services.instrument_snapshot import score_template_id_from_snapshot
+from app.repositories.runtime import scoring_repository, session_repository
+from app.repositories.store import store
+
+
+# Keep the stored evidence-gap event types with the metric that counts them.
+_EVIDENCE_GAP_EVENT_TYPES: frozenset[str] = frozenset(
+    {"score_evidence_gap", "score_evidence_signals_missing"}
+)
+
+
+@dataclass(frozen=True)
+class DryRunSessionMetrics:
+    """One row per session — the unit of analysis for the evidence memo."""
+
+    session_id: UUID
+    candidate_id: str
+    task_family_id: UUID
+    template_id: str | None
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    tool_version_at_decision: str | None
+    notice_delivered_at: datetime | None
+    notice_to_decision_minutes: float | None
+    score_evidence_gap_count: int
+    has_score: bool
+    overall_score: float | None
+    # No model confidence column: employer roles download this CSV (DESIGN.md §7).
+    has_human_review: bool
+    has_appeal: bool
+    # L539: a retired stored score keeps has_score, leaves its score columns empty and sets this.
+    score_status: str | None = None
+
+
+_CSV_HEADER: tuple[str, ...] = (
+    "session_id",
+    "candidate_id",
+    "task_family_id",
+    "template_id",
+    "status",
+    "created_at",
+    "updated_at",
+    "tool_version_at_decision",
+    "notice_delivered_at",
+    "notice_to_decision_minutes",
+    "score_evidence_gap_count",
+    "has_score",
+    "overall_score",
+    "has_human_review",
+    "has_appeal",
+    "score_status",
+)
+
+
+def _template_id_for_session(session) -> str | None:
+    return score_template_id_from_snapshot(
+        session.instrument_snapshot,
+        requested_template_id=None,
+    )
+
+
+def _count_evidence_gap_events(session_id: UUID) -> int:
+    events = session_repository.list_events(session_id)
+    return sum(
+        1
+        for event in events
+        if isinstance(event, dict) and str(event.get("event_type", "")) in _EVIDENCE_GAP_EVENT_TYPES
+    )
+
+
+def _notice_to_decision_minutes(created_at: datetime, notice_delivered_at: datetime | None) -> float | None:
+    if notice_delivered_at is None:
+        return None
+    delta = notice_delivered_at - created_at
+    return round(delta.total_seconds() / 60.0, 3)
+
+
+def _appeal_exists_for_session(session_id: UUID, tenant_id: str) -> bool:
+    for payload in store.appeal_requests.values_where(tenant_id=tenant_id, session_id=str(session_id)):
+        if payload.get("tenant_id") != tenant_id:
+            continue
+        if str(payload.get("session_id")) == str(session_id):
+            return True
+    return False
+
+
+def compute_session_metrics(
+    tenant_id: str,
+) -> list[DryRunSessionMetrics]:
+    """Build one DryRunSessionMetrics per session for the tenant.
+    """
+
+    rows: list[DryRunSessionMetrics] = []
+    for session in session_repository.list_sessions(tenant_id):
+        if session.status == "void" or session.is_preview:
+            continue
+        stored = store.current_score_result(session.id)
+        retired = stored is not None and is_retired_protocol(stored_scoring_protocol(stored))
+        score = None if retired else scoring_repository.get_score(session.id)
+        review_payload = store.human_reviews.get(session.id)
+        rows.append(
+            DryRunSessionMetrics(
+                session_id=session.id,
+                candidate_id=session.candidate_id,
+                task_family_id=session.task_family_id,
+                template_id=_template_id_for_session(session),
+                status=session.status,
+                created_at=session.created_at,
+                updated_at=session.updated_at,
+                tool_version_at_decision=session.tool_version_at_decision,
+                notice_delivered_at=session.notice_delivered_at,
+                notice_to_decision_minutes=_notice_to_decision_minutes(
+                    session.created_at, session.notice_delivered_at
+                ),
+                score_evidence_gap_count=_count_evidence_gap_events(session.id),
+                has_score=retired or score is not None,
+                overall_score=(score.overall_score if score is not None else None),
+                has_human_review=review_payload is not None,
+                has_appeal=_appeal_exists_for_session(session.id, tenant_id),
+                score_status=SCORING_PROTOCOL_RETIRED if retired else None,
+            )
+        )
+    rows.sort(key=lambda row: row.created_at, reverse=True)
+    return rows
+
+
+def _format_value(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        # csv.writer renders True/False without ambiguity; force lower-case for spreadsheet compatibility.
+        return "true" if value else "false"
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, UUID):
+        return str(value)
+    return str(value)
+
+
+def metrics_to_csv(rows: list[DryRunSessionMetrics]) -> str:
+    """Serialize the metrics rows to a CSV string with a stable header order.
+
+    Stable header order matters because the dry-run evidence memo
+    references column names directly. New columns must be appended to
+    ``_CSV_HEADER`` rather than inserted in the middle.
+    """
+
+    assert_export_headers_safe(_CSV_HEADER)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(_CSV_HEADER)
+    for row in rows:
+        writer.writerow(_format_value(getattr(row, column)) for column in _CSV_HEADER)
+    return buffer.getvalue()

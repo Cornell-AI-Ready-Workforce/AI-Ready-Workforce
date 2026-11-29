@@ -1,0 +1,9 @@
+Hello {{participant_label}},
+
+{{org_name}} invited you to a hands-on exercise in {{product_name}}.
+
+Open your workspace: {{launch_url}}
+
+This private link is yours alone and expires {{expiry}}.
+
+If you did not expect this invitation, you can ignore this email.

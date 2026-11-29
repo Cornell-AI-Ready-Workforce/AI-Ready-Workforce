@@ -1,0 +1,11 @@
+question_code,prompt,scale,scale_direction
+q_overall_satisfaction,Q1 Overall satisfaction,1-5,higher_is_better
+q_likelihood_recommend,Q2 Likelihood to recommend,0-10,higher_is_better
+q_comfort,Q3 Comfort,1-5,higher_is_better
+q_build_quality,Q4 Build quality,1-5,higher_is_better
+q_setup_easy,Q5 Easy setup,1-5,higher_is_better
+q_key_responsive,Q6 Keys respond immediately and consistently,1-5,higher_is_better
+q_keys_stick_or_repeat,"Q7 Keys sticking, repeating, or not returning normally",1-5,higher_is_worse
+q_software_setup_confusing,Q8 Software/driver/OS settings made setup confusing,1-5,higher_is_worse
+q_shipping_packaging,Q9 Shipping or packaging affected the product experience,1-5,higher_is_worse
+q_support_satisfaction,Q10 Support satisfaction,1-5,higher_is_better

@@ -1,0 +1,246 @@
+"""Signals must stop owned child processes and remove the disposable stack."""
+import os
+import json
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def measured_revision(monkeypatch):
+    from scripts import scale_gate
+    monkeypatch.setattr(scale_gate, "git_revision", lambda: "a" * 40)
+
+
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGINT])
+def test_gate_signals_cleanup_during_stack_start(tmp_path, signum):
+    docker = tmp_path / "docker"
+    # The trap reaps the group-signalled sleep before this shell exits. Without
+    # it, the orphaned sleep can stay an unreaped zombie that os.kill still finds.
+    # The trap does not kill the child, so the gate must still signal the group.
+    docker.write_text('''#!/bin/sh
+echo "$*" >> "$SCALE_TEST_CALLS"
+case "$*" in
+  *" up "*) sleep 60 & child=$!; trap 'wait "$child"; exit 143' TERM
+    echo "$child" > "$SCALE_TEST_STARTED"; wait "$child" ;;
+esac
+''')
+    docker.chmod(0o700)
+    started, calls = tmp_path / "started", tmp_path / "calls"
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "runtime-password").write_text("secret")
+    process = subprocess.Popen([
+        sys.executable, "apps/api/scripts/scale_gate.py", "plans",
+        "--family-manifest", str(tmp_path / "manifest.yaml"), "--output", str(tmp_path / "output"),
+    ], cwd=Path(__file__).resolve().parents[3], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+       env={**os.environ, "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"],
+            "AIW_SCALE_DB_PORT": "0", "SCALE_TEST_STARTED": str(started), "SCALE_TEST_CALLS": str(calls)})
+    try:
+        deadline = time.monotonic() + 10
+        while not started.exists() and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert started.exists()
+        child = int(started.read_text())
+        process.send_signal(signum)
+        # Below the gate's 15-second SIGKILL fallback, so only the group SIGTERM passes.
+        assert process.wait(timeout=10) == 128 + signum
+        commands = calls.read_text().splitlines()
+        assert any("down --volumes --remove-orphans" in command for command in commands)
+        assert all(f"-p aiw-scale-{process.pid} " in command for command in commands if command.startswith("compose "))
+        assert f"image rm aiw-scale-{process.pid}-api" in commands
+        assert not (output / "runtime-password").exists()
+        with pytest.raises(ProcessLookupError):
+            os.kill(child, 0)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+
+
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGINT])
+def test_signal_while_popen_returns_kills_the_new_group(tmp_path, monkeypatch, signum):
+    # The subprocess test above hits this window only by chance; here the signal lands inside Popen every time.
+    from scripts import scale_gate
+    real_popen, children = subprocess.Popen, []
+
+    def popen(args, **kwargs):
+        if children:
+            return real_popen(["true"], **kwargs)
+        children.append(real_popen(["sleep", "60"], **kwargs))
+        os.kill(os.getpid(), signum)
+        return children[0]
+
+    monkeypatch.setattr(scale_gate.subprocess, "Popen", popen)
+    monkeypatch.setattr(scale_gate.subprocess, "run", lambda command, **kwargs: subprocess.CompletedProcess(
+        command, 1, stderr=f"No such image: {command[-1]}"))
+    monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
+    monkeypatch.setattr(sys, "argv", ["scale_gate", "plans", "--family-manifest", "unused.yaml",
+                                      "--output", str(tmp_path)])
+    try:
+        with pytest.raises(SystemExit) as exit_info:
+            scale_gate.main()
+        assert exit_info.value.code == 128 + signum
+        with pytest.raises(ProcessLookupError):
+            os.killpg(children[0].pid, 0)
+    finally:
+        if children and children[0].poll() is None:
+            os.killpg(children[0].pid, signal.SIGKILL)
+            children[0].wait()
+
+
+@pytest.mark.parametrize("fresh", [None, False, True])
+def test_plans_mode_requires_a_fresh_passing_report(tmp_path, monkeypatch, fresh):
+    from scripts import scale_gate
+    (tmp_path / "plans.json").write_text('{"passed": true}')
+
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        if "apps/api/scripts/seed_scale.py" in command:
+            (tmp_path / "runtime-password").write_text("secret")
+        if "pytest" in command and fresh is not None:
+            (tmp_path / "plans.json").write_text(json.dumps({"passed": fresh}))
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(scale_gate, "run", run)
+    monkeypatch.setattr(scale_gate.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0))
+    monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
+    monkeypatch.setattr(sys, "argv", ["scale_gate", "plans", "--sessions", "2000",
+                        "--family-manifest", "unused.yaml", "--output", str(tmp_path)])
+    if fresh is True:
+        scale_gate.main()
+    else:
+        with pytest.raises(RuntimeError, match="fresh.*plans.json"):
+            scale_gate.main()
+    assert not (tmp_path / "runtime-password").exists()
+    assert ["docker", "image", "rm", f"aiw-scale-{os.getpid()}-api"] in commands
+
+
+@pytest.mark.parametrize("failure", ["start", "logs", "down", "image", "inspect", "missing"])
+def test_gate_cleans_up_and_reports_stage_failures(tmp_path, monkeypatch, failure):
+    from scripts import scale_gate
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        if ((failure == "start" and "up" in command) or (failure == "down" and "down" in command)
+                or (failure == "image" and "rm" in command)):
+            raise RuntimeError(failure)
+        if "apps/api/scripts/seed_scale.py" in command:
+            (tmp_path / "runtime-password").write_text("secret")
+        if "pytest" in command:
+            (tmp_path / "plans.json").write_text('{"passed": true}')
+        return subprocess.CompletedProcess(command, 0)
+
+    def subprocess_run(command, **kwargs):
+        if failure == "logs" and "logs" in command:
+            raise RuntimeError(failure)
+        if failure == "inspect" and "inspect" in command:
+            return subprocess.CompletedProcess(command, 1, stderr="Cannot connect to the Docker daemon")
+        if failure == "missing" and "inspect" in command:
+            return subprocess.CompletedProcess(command, 1, stderr=f"Error response from daemon: No such image: {command[-1]}\n")
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(scale_gate, "run", run)
+    monkeypatch.setattr(scale_gate.subprocess, "run", subprocess_run)
+    monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
+    monkeypatch.setattr(sys, "argv", ["scale_gate", "plans", "--sessions", "2000",
+                        "--family-manifest", "unused.yaml", "--output", str(tmp_path)])
+    if failure == "missing":
+        scale_gate.main()
+    else:
+        with pytest.raises(RuntimeError, match=failure):
+            scale_gate.main()
+    assert any("down" in command for command in commands)
+    assert (["docker", "image", "rm", f"aiw-scale-{os.getpid()}-api"] in commands) is (failure not in {"inspect", "missing"})
+    assert not (tmp_path / "runtime-password").exists()
+    assert "AIW_SCALE_RUNTIME_PASSWORD" not in os.environ
+
+
+@pytest.mark.parametrize("outcome", ["success", "failure", "interrupted", "cleanup failure"])
+def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outcome):
+    from scripts import scale_gate
+
+    project = f"aiw-scale-{os.getpid()}"
+    driver = f"{project}-driver"
+    output = tmp_path / "output"
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        stdout = None
+        if "apps/api/scripts/seed_scale.py" in command:
+            (output / "runtime-password").write_text("secret")
+            (output / "participants.json").write_text("[]")
+        elif command[-4:] == ["ps", "--format", "json", "api"]:
+            stdout = json.dumps([
+                {"Publishers": [{"TargetPort": 8000, "PublishedPort": port}]} for port in (8001, 8002)
+            ])
+        elif command[-3:] == ["ps", "--format", "json"]:
+            stdout = "[]"
+        elif "apps/api/scripts/workspace_load.py" in command:
+            if outcome == "interrupted":
+                os.kill(os.getpid(), signal.SIGTERM)
+            if outcome == "failure":
+                raise subprocess.CalledProcessError(1, command)
+            (output / "load.json").write_text('{"failures": [], "p95_budgets_ms": {}, "request_routes": {}}')
+        return subprocess.CompletedProcess(command, 0, stdout=stdout)
+
+    def subprocess_run(command, **kwargs):
+        commands.append(command)
+        if command == ["docker", "rm", "-f", "-v", driver]:
+            if outcome == "success":
+                return subprocess.CompletedProcess(command, 1, stderr=f"Error response from daemon: No such container: {driver}\n")
+            if outcome == "cleanup failure":
+                return subprocess.CompletedProcess(command, 1, stderr="Cannot connect to the Docker daemon")
+        return subprocess.CompletedProcess(command, 0, stdout="")
+
+    monkeypatch.chdir(tmp_path)
+    listener = MagicMock()
+    listener.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 56439)
+    monkeypatch.setattr(scale_gate, "socket", SimpleNamespace(socket=lambda: listener))
+    monkeypatch.setattr(scale_gate, "run", run)
+    monkeypatch.setattr(scale_gate.subprocess, "run", subprocess_run)
+    monkeypatch.setattr(scale_gate, "load_identity", lambda: {"revision": "a" * 40, "dirty": False})
+    monkeypatch.setattr(scale_gate, "add_worker_report", lambda *args, **kwargs: None)
+    monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
+    monkeypatch.setattr(sys, "argv", ["scale_gate", "load", "--family-manifest", "unused.yaml",
+                                    "--api-containers", "2", "--output", "output"])
+    if outcome == "interrupted":
+        with pytest.raises(SystemExit) as exit_info:
+            scale_gate.main()
+        assert exit_info.value.code == 128 + signal.SIGTERM
+    elif outcome == "failure":
+        with pytest.raises(subprocess.CalledProcessError):
+            scale_gate.main()
+    elif outcome == "cleanup failure":
+        with pytest.raises(RuntimeError, match="Cannot connect to the Docker daemon"):
+            scale_gate.main()
+    else:
+        scale_gate.main()
+
+    [launch] = [command for command in commands if "apps/api/scripts/workspace_load.py" in command]
+    output = output.resolve()
+    assert launch == [
+        "docker", "run", "--rm", "--init", "--name", driver, "--network", "host",
+        "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
+        "-v", f"{output}:{output}", f"{project}-api",
+        "python", "apps/api/scripts/workspace_load.py", "--mode", "batch", "--base-url", "http://127.0.0.1:8001",
+        "--manifest", str(output / "participants.json"), "--participants", "200", "--seed", "406",
+        "--allow-pending", "--active-seconds", "300", "--output", str(output / "load.json"),
+        "--api-base-url", "http://127.0.0.1:8002",
+    ]
+    cleanup = ["docker", "rm", "-f", "-v", driver]
+    assert commands.index(launch) < commands.index(cleanup)
+    [down] = [command for command in commands if command[-3:] == ["down", "--volumes", "--remove-orphans"]]
+    assert commands.index(cleanup) < commands.index(down)
+    assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-api"])
+    assert not (output / "runtime-password").exists()

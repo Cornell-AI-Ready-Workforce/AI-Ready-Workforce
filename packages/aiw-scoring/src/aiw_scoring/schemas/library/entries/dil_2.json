@@ -1,0 +1,168 @@
+{
+ "id": "dil_2",
+ "name": "Asks for a general check after the work exists",
+ "dimension": "diligence",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dil_2",
+  "dimension": "diligence",
+  "kind": "binary",
+  "source": "dil_general_checks",
+  "prose": "diligence",
+  "filters": [
+   "after_file"
+  ],
+  "applicability": "always",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "failed_turn",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dil_general_checks": {
+    "kind": "act_list",
+    "wire": "act_rows",
+    "citations": [
+     "act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "diligence"
+   }
+  },
+  "filters": {
+   "after_file": {
+    "kind": "timing",
+    "boundary": "first_ai_revision_per_file",
+    "side": "after",
+    "aggregation": "any_target",
+    "fallback": "all_known_files",
+    "before_submission": false
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "dil_general_checks"
+  ],
+  "question_source": "schemas/steps_v6/diligence.txt",
+  "tier_profiles": [
+   "nonempty_failed_turn_inherit_always"
+  ]
+ },
+ "judge_sources": [
+  "dil_general_checks"
+ ],
+ "schema_fields": [
+  "dil_general_checks"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Asks for a general check after the work exists",
+ "phrase": "asked for a check of a draft for errors",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "A deliverable that the AI Assistant writes, so that the person can ask for a general check of it for errors after it exists.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

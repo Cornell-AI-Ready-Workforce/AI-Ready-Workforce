@@ -1,0 +1,297 @@
+{
+ "id": "dis_2",
+ "name": "Judges a named part of the AI's output: says whether it fits the task",
+ "dimension": "discernment",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dis_2",
+  "dimension": "discernment",
+  "kind": "binary",
+  "source": "dis_judges_part",
+  "prose": "discernment",
+  "filters": [],
+  "applicability": "always",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "failed_turn",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dis_judges_part": {
+    "kind": "act_list",
+    "wire": "act_rows",
+    "citations": [
+     "act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   }
+  },
+  "filters": {
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "dis_judges_part"
+  ],
+  "question_source": "schemas/steps_v6/discernment.txt",
+  "tier_profiles": [
+   "nonempty_failed_turn_inherit"
+  ]
+ },
+ "judge_sources": [
+  "dis_judges_part"
+ ],
+ "schema_fields": [
+  "dis_judges_part"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Judges a named part of the AI's output: says whether it fits the task",
+ "phrase": "said whether a named part of the AI's work fit the task",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "AI output with named parts, such as sections, rows or lines, so that the person can say whether a named part fits the task.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ],
+ "bodies": {
+  "draft_15": {
+   "item": {
+    "id": "dis_2",
+    "dimension": "discernment",
+    "kind": "binary",
+    "source": "dis_judges_part",
+    "prose": "discernment",
+    "filters": [],
+    "applicability": "always",
+    "reduce": {
+     "kind": "nonempty"
+    },
+    "unknown_policy": "failed_turn",
+    "tier_policy": "inherit",
+    "activation": "always"
+   },
+   "judge_sources": [
+    "dis_judges_part"
+   ],
+   "schema_fields": [
+    "dis_judges_part"
+   ],
+   "trigger": null,
+   "tier": {
+    "guess": false,
+    "tier": "medium"
+   },
+   "policy": {
+    "sources": {
+     "dis_judges_part": {
+      "kind": "act_list",
+      "wire": "act_rows",
+      "citations": [
+       "act"
+      ],
+      "membership": "none",
+      "unique": false,
+      "complete": "none",
+      "origin": "judge",
+      "filters": [
+       "person"
+      ],
+      "activation": "always",
+      "dimension": "discernment"
+     }
+    },
+    "filters": {
+     "person": {
+      "kind": "actor",
+      "allow": [
+       "person_message",
+       "person_answer",
+       "person_edit",
+       "person_restore",
+       "opened",
+       "viewed",
+       "added_to_chat",
+       "removed_from_chat",
+       "deliverable_choice",
+       "submission"
+      ]
+     }
+    },
+    "unknown": {
+     "precedence": [
+      "not_applicable",
+      "yes",
+      "marker",
+      "no"
+     ],
+     "case_one": "first_failed_turn_if_not_passed",
+     "case_two": "none",
+     "missing_final": "none",
+     "code_history": "none",
+     "absent_marker": "applicable_nonpassing"
+    },
+    "evidence": {
+     "issue_closers": [
+      "ai_revision",
+      "person_edit",
+      "person_restore",
+      "person_message",
+      "person_answer",
+      "ai_message"
+     ],
+     "check_closers": [
+      "person_message",
+      "person_answer",
+      "person_edit",
+      "person_restore",
+      "deliverable_choice",
+      "submission"
+     ],
+     "check_report_actor": "ai",
+     "check_order": "raise_report_close",
+     "basis": [
+      "inputs",
+      "brief",
+      "request_email",
+      "other_deliverable",
+      "none",
+      "sources_id",
+      "file_open_id"
+     ],
+     "file_events": [
+      "opened",
+      "viewed",
+      "person_edit",
+      "person_restore"
+     ],
+     "messages_count_as_open": false,
+     "protected_match": "exact_string",
+     "protected_owner": "code",
+     "edit_effect_order": [
+      "adds_error",
+      "unreadable",
+      "improves",
+      "not_applicable"
+     ],
+     "deduplication": "within_check_items_only"
+    },
+    "field_items": [
+     "dis_judges_part"
+    ],
+    "question_source": "schemas/steps_v6/discernment.txt",
+    "tier_profiles": [
+     "nonempty_failed_turn_inherit"
+    ]
+   },
+   "status": "core",
+   "scenarios": [],
+   "passes": [],
+   "locks": [
+    "L671",
+    "L672"
+   ]
+  }
+ }
+}

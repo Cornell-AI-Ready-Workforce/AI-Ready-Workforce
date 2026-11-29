@@ -1,0 +1,40 @@
+## Sheet: People directory
+Employee ID	Name	Team	Role	Site	Time Zone	Email	Dietary / Accessibility Notes	Relevant Recent Work
+TS-1101	Marguerite Okpara	CS – Mid-Market	CSM Team Lead	Austin HQ	CDT (UTC-5)	marguerite.okpara@tessellate.io	—	Runs the Mid-Market CSM team
+TS-1114	Trent Boyle	CS – Mid-Market	Senior CSM	Austin HQ	CDT (UTC-5)	trent.boyle@tessellate.io	—	Largest Mid-Market book in the West
+TS-1128	Ines Okonjo	CS – Mid-Market	CSM	Austin HQ	CDT (UTC-5)	ines.okonjo@tessellate.io	—	Manages the Central Mid-Market book
+TS-1166	Jae-won Park	CS – Mid-Market	Onboarding Specialist	Austin HQ	CDT (UTC-5)	jaewon.park@tessellate.io	—	Owns Mid-Market onboarding
+TS-1201	Saoirse Doyle	CS – Mid-Market	Senior CSM	Dublin EMEA	GMT (UTC+0)	saoirse.doyle@tessellate.io	—	Manages the EMEA Mid-Market book
+TS-1215	Aoife Brennan	CS – Mid-Market	CSM	Dublin EMEA	GMT (UTC+0)	aoife.brennan@tessellate.io	—	Manages DACH accounts
+TS-1224	Cillian Barry	CS – Mid-Market	CSM	Dublin EMEA	GMT (UTC+0)	cillian.barry@tessellate.io	—	Manages UK and Nordic accounts
+TS-1237	Mairead Hughes	CS – Mid-Market	Onboarding Specialist	Dublin EMEA	GMT (UTC+0)	mairead.hughes@tessellate.io	—	Owns EMEA onboarding
+TS-2101	Nell Fitzgerald	Product Analytics	Head of Product Analytics	Austin HQ	CDT (UTC-5)	nell.fitzgerald@tessellate.io	—	Owns the Mid-Market cohort model
+TS-2118	Delia Vance	Product Analytics	Senior Analyst	Austin HQ	CDT (UTC-5)	delia.vance@tessellate.io	—	Built the churn-driver analysis
+TS-2134	Yasmin Haddadi	Product Analytics	Analyst	Austin HQ	CDT (UTC-5)	yasmin.haddadi@tessellate.io	—	Owns export-usage reporting
+TS-2170	Eoin Mulcahy	Product Analytics	Senior Analyst	Dublin EMEA	GMT (UTC+0)	eoin.mulcahy@tessellate.io	—	Built the EMEA renewal dashboard
+TS-2183	Niamh Carty	Product Analytics	Analyst	Dublin EMEA	GMT (UTC+0)	niamh.carty@tessellate.io	—	Owns EMEA adoption reporting
+TS-3101	Camila Rojas	Renewals	Renewals Manager	Austin HQ	CDT (UTC-5)	camila.rojas@tessellate.io	—	Owns the Q4 Mid-Market renewal book
+TS-3112	Grant Fairweather	Renewals	Renewals Manager	Austin HQ	CDT (UTC-5)	grant.fairweather@tessellate.io	—	Owns pricing and concessions
+TS-3125	Solange Mbeki	Renewals	Renewals Analyst	Austin HQ	CDT (UTC-5)	solange.mbeki@tessellate.io	—	Owns renewal-rate reporting
+TS-3148	Ruairí Ó Sé	Renewals	Renewals Manager	Dublin EMEA	GMT (UTC+0)	ruairi.ose@tessellate.io	Requires live captioning for video or hybrid sessions	Runs the EMEA save-play pilot
+TS-3156	Fionn Gallagher	Renewals	Renewals Specialist	Dublin EMEA	GMT (UTC+0)	fionn.gallagher@tessellate.io	Severe shellfish allergy; no shellfish in any Dublin food	Runs EMEA renewal operations
+TS-4102	Bea Lindqvist	Customer Marketing	Customer Marketing Manager	Austin HQ	CDT (UTC-5)	bea.lindqvist@tessellate.io	—	Ran the September win/loss interviews; findings are not yet written up
+TS-5107	Hal Brenner	Platform Engineering	Staff Engineer	Austin HQ	CDT (UTC-5)	hal.brenner@tessellate.io	—	Owns the March export change
+TS-9001	Yusuf Adeyemi	Customer Success	VP, Customer Success	Austin HQ	CDT (UTC-5)	yusuf.adeyemi@tessellate.io	—	Requested the working session
+TS-9002	[YOU]	Customer Success	Operations Coordinator	Austin HQ	CDT (UTC-5)	you@tessellate.io	—	Plans cross-site working sessions
+TS-9014	Priyasha Menon	Workplace Operations	Workplace Operations Manager	Austin HQ	CDT (UTC-5)	priyasha.menon@tessellate.io	—	Manages space and AV requests
+TS-6101	Sandrine Beaulieu	Finance	Finance Director	Austin HQ	CDT (UTC-5)	sandrine.beaulieu@tessellate.io	—	Controls cost code CC-7710
+
+## Sheet: Availability
+Source: Workday availability export, run 2026-10-21. Anyone not listed has no absence or travel recorded for 26–28 October 2026.
+Time difference on both candidate dates: Dublin is 5 hours ahead of Austin. The shared window is 09:00–12:00 Austin / 14:00–17:00 Dublin.
+Person or site	Type	Start	End	Notes
+Dublin EMEA	Public holiday	2026-10-26	2026-10-26	Office closed. Staff do not work; facilities, catering, and captioning are unavailable.
+Trent Boyle	Parental leave	2026-10-12	2026-12-04	Out of office entirely. Do not contact.
+Solange Mbeki	PTO	2026-10-26	2026-10-26	Out Monday only.
+Nell Fitzgerald	Customer onsite	2026-10-26	2026-10-27	Unreachable both days; back at Austin HQ on Wednesday 28 October.
+Aoife Brennan	PTO	2026-10-28	2026-10-28	Out Wednesday only.
+Camila Rojas	Business travel	2026-10-28	2026-10-28	Can join by video 09:00–12:00 CDT only.
+Eoin Mulcahy	Working from home	2026-10-28	2026-10-28	Can join by video from 14:00 GMT.
+Hal Brenner	On call	2026-10-26	2026-11-02	May present for no more than 60 minutes and cannot present 08:30–09:30 CDT.
+Yusuf Adeyemi	Business travel	2026-11-02	2026-11-04	Needs the retention plan before departure.

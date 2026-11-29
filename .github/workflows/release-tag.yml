@@ -1,0 +1,31 @@
+name: Release tag
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: release-tag-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Dispatch deployment on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! gh workflow run deploy-staging.yml --ref main \
+            -f revision="$GITHUB_REF_NAME" -f confirmation=deploy-staging; then
+            echo "dispatch failed; dispatch deploy-staging.yml from main by hand with revision=$GITHUB_REF_NAME and confirmation=deploy-staging" >&2
+            exit 1
+          fi

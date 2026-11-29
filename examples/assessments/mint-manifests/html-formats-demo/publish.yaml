@@ -1,0 +1,12 @@
+governance_policy:
+  ai_mode: allowed
+  duration_minutes: 30
+  modality: written
+  human_review_threshold: 1.0
+  candidate_feedback_visibility: summary
+  integrity_ai_accommodation_policy: >-
+    Hidden truth and rubric evidence stay
+    reviewer-only.
+  retention_audit_policy: >-
+    Synthetic smoke evidence follows the configured development retention and
+    audit policy.

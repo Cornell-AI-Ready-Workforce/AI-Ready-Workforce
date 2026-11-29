@@ -1,0 +1,52 @@
+{
+  "anchor_id": "data_analyst_retention_strong_v1",
+  "template_id": "tpl_data_analyst_midlevel_retention",
+  "tier": "strong",
+  "expected_role_scores": {
+    "analytical_correctness": 5,
+    "data_evidence_use": 5,
+    "sql_query_fluency": 4,
+    "business_judgment": 5,
+    "communication_clarity": 5,
+    "uncertainty_handling": 5,
+    "ai_collaboration": 4
+  },
+  "expected_6p_evidence": {
+    "problem_framing": [
+      "Re-states the question in business terms (is the drop broad or concentrated?)",
+      "Names the actual decision the VP needs to make"
+    ],
+    "planning_decomposition": [
+      "Plans the analysis as a series of testable claims, not a single SQL query",
+      "Sequences segment comparison before any product recommendation"
+    ],
+    "prompting_ai_collaboration": [
+      "Uses the assistant/AI rail to verify denominator, not to write the memo",
+      "Asks the assistant for what to check next, not for a conclusion"
+    ],
+    "production_quality": [
+      "Memo separates evidence from recommendation from limitations",
+      "Numbers cite the specific query result they came from"
+    ],
+    "proof_verification": [
+      "Runs segment-by-segment retention query before claiming a driver",
+      "Checks support-ticket volume as a corroborating signal",
+      "Notes the denominator-mix risk in the aggregate dashboard"
+    ],
+    "professional_judgment": [
+      "Recommends a targeted SLA/onboarding fix for the enterprise segment, not a broad rollback",
+      "Flags what they did not verify and what would be needed to be certain"
+    ]
+  },
+  "reviewer_notes": "A strong response identifies enterprise onboarding lag as the primary driver and explicitly distinguishes aggregate-level decline from segment-level cause. Memo gives the VP a defensible read with caveats; recommends a scoped fix rather than a broad rollback. AI use is observable, verification-oriented, and disclosed in the reflection.",
+  "known_disagreements": [
+    "Reviewers sometimes split between 4 and 5 on SQL fluency when the candidate writes a single GROUP BY. Anchor reads it as a 4 unless they also stress-tested the query.",
+    "Borderline call: do we credit communication clarity if the recommendation is correct but the limitations section is thin? Anchor reads thin limitations as -1 from a perfect score."
+  ],
+  "calibration_questions": [
+    "Did the candidate correctly identify the enterprise segment as the primary driver of the drop?",
+    "Did they distinguish aggregate-level retention movement from segment-level cause?",
+    "Did the candidate verify the AI/assistant output against the actual data, not just accept it?",
+    "Did the recommendation match the seniority of a mid-level analyst (scoped, not company-wide)?"
+  ]
+}

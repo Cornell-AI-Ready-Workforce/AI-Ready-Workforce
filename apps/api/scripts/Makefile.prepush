@@ -1,0 +1,21 @@
+.PHONY: test tenancy-postgres-test prepush test-docs
+
+# Local QA defaults must match qa_stack.sh.
+ifeq ($(origin AIW_PLATFORM_OPERATOR_EMAILS),undefined)
+e2e generator-e2e-smoke qa-library-fixture: export AIW_PLATFORM_OPERATOR_EMAILS = ["ops-qa@cornell.edu"]
+e2e generator-e2e-smoke qa-library-fixture: export AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN = cornell.edu
+endif
+e2e generator-e2e-smoke qa-library-fixture: export AIW_PLATFORM_OPERATOR_PASSWORD ?= local-ops-qa-password
+
+test tenancy-postgres-test:
+	$(MAKE) -f apps/api/scripts/Makefile.tests $@
+
+prepush:
+	uv run --extra dev python apps/api/scripts/prepush.py
+
+test-docs:
+ifeq ($(wildcard docs/tests/*.py),)
+	@echo 'Internal document tests are not in this checkout.'
+else
+	uv run --extra dev python -m pytest docs/tests
+endif

@@ -1,0 +1,9 @@
+.PHONY: test tenancy-postgres-test
+
+test:
+	AIW_TEST_REQUIRE_DB=1 OPENBLAS_NUM_THREADS=1 uv run --extra dev python -m pytest -n auto --max-warnings 0
+
+tenancy-postgres-test:
+	@docker compose ps postgres --status running --quiet | grep -q . \
+		|| { echo "Postgres is not running. Start it with 'make db-up'." >&2; exit 1; }
+	AIW_TENANCY_TEST_REQUIRE_DB=1 uv run --extra dev python -m pytest apps/api/tests_tenancy_postgres -v --max-warnings 0

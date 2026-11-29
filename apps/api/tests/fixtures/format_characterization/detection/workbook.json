@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/workbook.xlsx",
+    "seed_artifact_type": "xlsx",
+    "seed_content": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "normalized": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "canonical_write": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "save_format": "xlsx",
+    "save_content_text": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+    "save_content_bytes_hex": "576f726b626f6f6b20707265616d626c650a23232053686565743a205465616d20e4b8ad0a4e616d6509436f756e740ae4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680931320a0a23232053686565743a20546f74616c730a7c204974656d207c20436f756e74207c0a7c202d2d2d207c202d2d2d207c0a7c20e4b8ad207c2030207c0a"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/workbook.xlsx",
+    "seed_artifact_type": "xlsx",
+    "seed_content": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "normalized": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "canonical_write": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "save_format": "xlsx",
+    "save_content_text": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+    "save_content_bytes_hex": "576f726b626f6f6b20707265616d626c650a23232053686565743a205465616d20e4b8ad0a4e616d6509436f756e740ae4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680931320a0a23232053686565743a20546f74616c730a7c204974656d207c20436f756e74207c0a7c202d2d2d207c202d2d2d207c0a7c20e4b8ad207c2030207c0a"
+  },
+  "purged": {
+    "seed_title": "outputs/workbook.xlsx",
+    "seed_artifact_type": "xlsx",
+    "seed_content": {
+      "value": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "xlsx",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

@@ -1,0 +1,10 @@
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/backend.hcl
+**/backend.s3.tf
+**/terraform.tfvars
+**/*.auto.tfvars
+!**/*.tfvars.example
+!**/.terraform.lock.hcl

@@ -1,0 +1,182 @@
+## Deliverable: Output
+
+### Artifact: outputs/document.md
+
+{
+  "blocks": [
+    {
+      "attributes": {
+        "level": 1
+      },
+      "block_id": "m-633b6d6d250e-b-0001",
+      "block_type": "heading",
+      "marks": [],
+      "text": "SwiftSeal Recovery Working Session Plan"
+    },
+    {
+      "attributes": {
+        "level": 2
+      },
+      "block_id": "m-633b6d6d250e-b-0002",
+      "block_type": "heading",
+      "marks": [],
+      "text": "Objective"
+    },
+    {
+      "attributes": {},
+      "block_id": "m-633b6d6d250e-b-0003",
+      "block_type": "paragraph",
+      "marks": [],
+      "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan."
+    },
+    {
+      "attributes": {
+        "level": 0,
+        "list_type": "bullet"
+      },
+      "block_id": "m-633b6d6d250e-b-0004",
+      "block_type": "list_item",
+      "marks": [],
+      "text": "Review the latest performance evidence."
+    },
+    {
+      "attributes": {
+        "level": 0,
+        "list_type": "bullet"
+      },
+      "block_id": "m-633b6d6d250e-b-0005",
+      "block_type": "list_item",
+      "marks": [],
+      "text": "Decide which recovery option to pursue."
+    },
+    {
+      "attributes": {
+        "level": 0,
+        "list_type": "bullet"
+      },
+      "block_id": "m-633b6d6d250e-b-0006",
+      "block_type": "list_item",
+      "marks": [],
+      "text": "Record owners, deadlines, and unresolved questions."
+    },
+    {
+      "attributes": {},
+      "block_id": "unicode",
+      "block_type": "paragraph",
+      "marks": [
+        {
+          "end_utf16": 1,
+          "start_utf16": 0,
+          "type": "bold"
+        }
+      ],
+      "text": "\u4e2d \u6587 \ud83d\ude00 e\u0301 \u0645\u0631\u062d\u0628\u0627 \"quote\" \\ slash\n\u4e2d next"
+    },
+    {
+      "attributes": {},
+      "block_id": "empty",
+      "block_type": "paragraph",
+      "marks": [],
+      "text": ""
+    }
+  ],
+  "presentation": {},
+  "presentation_type": "document",
+  "schema_version": "document_v1"
+}
+
+## Deliverable: Output
+
+### Artifact: outputs/txt.txt
+
+  中 文 😀 é مرحبا "quote" \ slash
+Second line
+
+Trailing spaces  
+
+
+## Deliverable: Output
+
+### Artifact: outputs/email.md
+
+{
+  "blocks": [
+    {
+      "attributes": {
+        "field": "from"
+      },
+      "block_id": "m-625f21e58668-b-0001",
+      "block_type": "email_header",
+      "marks": [],
+      "text": "Jordan Lee <jordan.lee@example.com>"
+    },
+    {
+      "attributes": {
+        "field": "to"
+      },
+      "block_id": "m-625f21e58668-b-0002",
+      "block_type": "email_header",
+      "marks": [],
+      "text": "Dana Whitfield <dana.whitfield@example.com>"
+    },
+    {
+      "attributes": {
+        "field": "cc"
+      },
+      "block_id": "m-625f21e58668-b-0003",
+      "block_type": "email_header",
+      "marks": [],
+      "text": "Elise Marchand <elise.marchand@example.com>"
+    },
+    {
+      "attributes": {
+        "field": "bcc"
+      },
+      "block_id": "m-625f21e58668-b-0004",
+      "block_type": "email_header",
+      "marks": [],
+      "text": ""
+    },
+    {
+      "attributes": {
+        "field": "subject"
+      },
+      "block_id": "m-625f21e58668-b-0005",
+      "block_type": "email_header",
+      "marks": [],
+      "text": "SwiftSeal recovery working session"
+    },
+    {
+      "attributes": {
+        "field": "date"
+      },
+      "block_id": "m-625f21e58668-b-0006",
+      "block_type": "email_header",
+      "marks": [],
+      "text": "Draft"
+    },
+    {
+      "attributes": {},
+      "block_id": "unicode",
+      "block_type": "paragraph",
+      "marks": [
+        {
+          "end_utf16": 1,
+          "start_utf16": 0,
+          "type": "bold"
+        }
+      ],
+      "text": "\u4e2d \u6587 \ud83d\ude00 e\u0301 \u0645\u0631\u062d\u0628\u0627 \"quote\" \\ slash\n\u4e2d next"
+    },
+    {
+      "attributes": {},
+      "block_id": "empty",
+      "block_type": "paragraph",
+      "marks": [],
+      "text": ""
+    }
+  ],
+  "presentation": {},
+  "presentation_type": "email",
+  "schema_version": "document_v1"
+}

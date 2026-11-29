@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The api-ci lint, type and API-type gates, run locally before a push.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+uv run ruff check apps/api/app apps/api/scripts
+uv run mypy
+[[ -d apps/app/node_modules ]] || { echo "pre-push: run npm ci in apps/app first" >&2; exit 1; }
+(cd apps/app && npm run lint && npm run check:api-types)

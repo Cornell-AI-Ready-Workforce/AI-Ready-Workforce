@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            159
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            159
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              159
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              159
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            159
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            159
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              159
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              159
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\nnull",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            61
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            61
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              57
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              57
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

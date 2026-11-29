@@ -1,0 +1,158 @@
+{
+ "id": "des_1",
+ "name": "Does the person write any instruction of their own?",
+ "dimension": "description",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "des_1",
+  "dimension": "description",
+  "kind": "binary",
+  "source": "des_writes",
+  "prose": "description",
+  "filters": [],
+  "applicability": "always",
+  "reduce": {
+   "kind": "instruction"
+  },
+  "unknown_policy": "standard",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "des_writes": {
+    "kind": "act_list",
+    "wire": "writes",
+    "citations": [
+     "acts"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "description"
+   }
+  },
+  "filters": {
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "des_writes"
+  ],
+  "question_source": "schemas/steps_v6/description-d13.txt",
+  "tier_profiles": [
+   "instruction_standard_inherit"
+  ]
+ },
+ "judge_sources": [
+  "des_writes"
+ ],
+ "schema_fields": [
+  "des_writes"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "easy"
+ },
+ "question": "Does the person write any instruction of their own?",
+ "phrase": "wrote an instruction of your own",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "A deliverable that the person can ask the AI Assistant to write or change in a message of their own.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

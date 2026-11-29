@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "document_text": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "a565eb3cdb760cfc1065fdcfb6234438382d9a33d30c9a0fc32502da5e895090",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/md.md",
+            "artifact_type": "md",
+            "added_lines": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+            "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "document_text": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "a565eb3cdb760cfc1065fdcfb6234438382d9a33d30c9a0fc32502da5e895090",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+            "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "a565eb3cdb760cfc1065fdcfb6234438382d9a33d30c9a0fc32502da5e895090",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/md.md",
+            "artifact_type": "md",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

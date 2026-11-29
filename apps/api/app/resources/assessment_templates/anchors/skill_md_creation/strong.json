@@ -1,0 +1,7 @@
+{
+  "anchor_id": "skill_md_creation_strong_v1_todo",
+  "template_id": "tpl_skill_md_creation_v1",
+  "tier": "strong",
+  "status": "todo",
+  "note": "Author full anchor before this sample is used in any external dry run. Reproducibility scoring depends on hidden-variant execution; see plan deferral notes for the SKILL.md evaluator agent."
+}

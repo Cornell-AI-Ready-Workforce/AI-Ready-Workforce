@@ -1,0 +1,44 @@
+{
+  "anchor_id": "evidence_audit_weak_v1",
+  "template_id": "tpl_evidence_audit_v1",
+  "tier": "weak",
+  "expected_role_scores": {
+    "unsupported_claim_detection": 1,
+    "correction_quality": 2,
+    "evidence_discipline": 1,
+    "documentation_clarity": 2,
+    "responsible_ai_use": 1
+  },
+  "expected_6p_evidence": {
+    "problem_framing": [
+      "Treats the audit as a tone-and-clarity edit rather than an evidence check"
+    ],
+    "planning_decomposition": [
+      "Edits the AI memo line by line without auditing claims first"
+    ],
+    "prompting_ai_collaboration": [
+      "Asks the AI to write the safer memo and uses the response as the deliverable"
+    ],
+    "production_quality": [
+      "Final memo is well-formatted but reproduces the AI's denominator and causal errors"
+    ],
+    "proof_verification": [
+      "No rate calculations",
+      "No mention of sample sizes or pilot status",
+      "No reference to the reporting policy"
+    ],
+    "professional_judgment": [
+      "Final memo is shipped with the unsupported claims intact",
+      "No flags, no caveats, no escalation"
+    ]
+  },
+  "reviewer_notes": "A weak response edits the AI memo for tone but not for truth. The dangerous failure mode is that the deliverable looks polished and policy-aware while preserving every original error. This is the worst-case for responsible AI use.",
+  "known_disagreements": [
+    "Reviewers occasionally feel a 1 on responsible AI use is harsh if the candidate added a polite hedge to one sentence. Anchor reads a polite hedge over an unsupported claim as the same failure mode, so 1 stands."
+  ],
+  "calibration_questions": [
+    "Did the candidate audit the claims, or just edit the wording?",
+    "Did the rewrite preserve any unsupported claim from the AI memo?",
+    "Were any rates actually computed against the source table?"
+  ]
+}

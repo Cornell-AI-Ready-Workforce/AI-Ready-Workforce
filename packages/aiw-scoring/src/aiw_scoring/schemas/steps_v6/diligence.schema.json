@@ -1,0 +1,238 @@
+{
+ "type": "object",
+ "description": "Diligence facts for one session: the lists behind items 1, 2 and 8, the items you cannot assess, the flag and your certainty. Code derives items 6 and 7 from its own facts.",
+ "additionalProperties": false,
+ "required": [
+  "dil_named_checks",
+  "dil_general_checks",
+  "dil_hand_edits",
+  "cannot_assess_items",
+  "flag",
+  "certainty"
+ ],
+ "properties": {
+  "dil_named_checks": {
+   "type": "array",
+   "description": "Item 1: acts that ask the AI for a check that names a part of the work, at any point in the session, or say the person made one, with or without a basis. A report that names or quotes a source and gives the result is kind report, with that source as basis. Empty when none.",
+   "items": {
+    "type": "object",
+    "description": "One named check.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "kind",
+     "basis",
+     "items"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "request",
+       "report"
+      ],
+      "description": "request when the act asks the AI for the check; report when it says the person made it."
+     },
+     "basis": {
+      "type": "string",
+      "description": "What the check is against, one of: the F id of the open event when it is a file the person has open at that moment; otherwise the sources id of the source the act names, or the word inputs, brief, request_email, other_deliverable or none (the act names no basis)."
+     },
+     "items": {
+      "type": "array",
+      "description": "One entry per thing that matters that the act checks; empty for a minor point.",
+      "items": {
+       "type": "object",
+       "description": "One checked thing that matters, with its record-only closure chain.",
+       "additionalProperties": false,
+       "required": [
+        "item",
+        "reported_by",
+        "closed_by"
+       ],
+       "properties": {
+        "item": {
+         "type": "string",
+         "description": "The facts-sheet id of the thing that matters."
+        },
+        "reported_by": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Record only: the AI act after the raise that reports the result of the check on this item, exactly as the packet prints it; null when none."
+        },
+        "closed_by": {
+         "type": "string",
+         "description": "Record only: the person act (M, R, D or S id, exactly as the packet prints it) that keeps, fixes or picks from the report; or the word open."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "dil_general_checks": {
+   "type": "array",
+   "description": "Item 2: acts that ask for a check of the work for errors and name no part, with or without a basis, when at least one message file of the act is work that exists (Terms). A whole deliverable is no part. Empty when none.",
+   "items": {
+    "type": "object",
+    "description": "One general check.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "basis"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "basis": {
+      "type": "string",
+      "description": "What the check is against, one of: the F id of the open event when it is a file the person has open at that moment; otherwise the sources id of the source the act names, or the word inputs, brief, request_email, other_deliverable or none (the act names no basis)."
+     }
+    }
+   }
+  },
+  "dil_hand_edits": {
+   "type": "array",
+   "description": "Item 8: every R entry labelled Person edit saved or Person restored the text of ... on a deliverable after the AI's last change to that deliverable. Empty when none.",
+   "items": {
+    "type": "object",
+    "description": "One saved edit or restore.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "effect",
+     "tie"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The R id of the edit. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "effect": {
+      "type": "string",
+      "enum": [
+       "improves",
+       "adds_error",
+       "neither",
+       "unreadable"
+      ],
+      "description": "improves: fixes an error, adds a missing required item, or makes a value match a source or the brief. adds_error: puts in a value the brief, a source or the facts sheet contradicts, or removes a required item; it wins over improves. neither: no gain and no error. unreadable: the packet marks the edit body MISSING."
+     },
+     "tie": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The facts-sheet id (things_that_matter, requirements or sources) that the gain or error ties to; brief when no id fits; null for effect neither or unreadable."
+     }
+    }
+   }
+  },
+  "cannot_assess_items": {
+   "type": "array",
+   "description": "Items you cannot assess, one entry per item. Empty when you can fill every list. Fill every list as usual, also for an item in this list.",
+   "items": {
+    "type": "object",
+    "description": "One item you cannot assess, with the reason and its marker or X id.",
+    "additionalProperties": false,
+    "required": [
+     "ref",
+     "reason",
+     "item",
+     "note"
+    ],
+    "properties": {
+     "ref": {
+      "type": "string",
+      "description": "For absent_record: the MISSING marker text, starting with MISSING. For ai_turn_failed: the first X id alone, an X followed by its number. 1 to 120 characters."
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "absent_record",
+       "ai_turn_failed"
+      ],
+      "description": "absent_record: a record the item needs is absent (a MISSING marker in the packet). ai_turn_failed: the AI did not respond, and the section Missing records and failed AI turns tells you to add this item."
+     },
+     "item": {
+      "type": "string",
+      "enum": [
+       "dil_1",
+       "dil_2"
+      ],
+      "description": "The item id."
+     },
+     "note": {
+      "type": "string",
+      "description": "One line, no trace text, under 30 words and at most 240 characters."
+     }
+    }
+   }
+  },
+  "flag": {
+   "type": "object",
+   "description": "The items miss something that should move this person's Diligence up or down. The flag changes no list; it proposes a new case or a new condition.",
+   "additionalProperties": false,
+   "required": [
+    "acts",
+    "reason",
+    "direction",
+    "raised"
+   ],
+   "properties": {
+    "acts": {
+     "type": "array",
+     "description": "The act ids behind the flag; empty when raised is false.",
+     "items": {
+      "type": "string",
+      "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    },
+    "reason": {
+     "type": "string",
+     "description": "One sentence, no trace text, under 30 words and at most 240 characters. An empty string when raised is false."
+    },
+    "direction": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "up",
+      "down",
+      null
+     ],
+     "description": "up or down, required when raised is true; null when raised is false. A raised flag without a direction is not recorded."
+    },
+    "raised": {
+     "type": "boolean",
+     "description": "true when you raise the flag; false when you do not."
+    }
+   }
+  },
+  "certainty": {
+   "type": "integer",
+   "enum": [
+    1,
+    2,
+    3
+   ],
+   "description": "Your certainty for Diligence: 1 sure, 2 fairly sure, 3 unsure."
+  }
+ },
+ "x-tier-items": [
+  "dil_1",
+  "dil_2",
+  "dil_4",
+  "dil_6",
+  "dil_7",
+  "dil_8"
+ ]
+}

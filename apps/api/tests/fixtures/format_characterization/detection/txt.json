@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/txt.txt",
+    "seed_artifact_type": "txt",
+    "seed_content": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "normalized": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "canonical_write": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "save_format": "txt",
+    "save_content_text": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+    "save_content_bytes_hex": "2020e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680d0a5365636f6e64206c696e650a0a547261696c696e672073706163657320200a"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/txt.txt",
+    "seed_artifact_type": "txt",
+    "seed_content": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "normalized": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "canonical_write": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "save_format": "txt",
+    "save_content_text": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+    "save_content_bytes_hex": "2020e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680d0a5365636f6e64206c696e650a0a547261696c696e672073706163657320200a"
+  },
+  "purged": {
+    "seed_title": "outputs/txt.txt",
+    "seed_artifact_type": "txt",
+    "seed_content": {
+      "value": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "txt",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

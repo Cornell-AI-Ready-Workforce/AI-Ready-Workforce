@@ -1,0 +1,17 @@
+{
+  "value": {
+    "version": "2.0",
+    "artifacts": [
+      {
+        "path": "sources/DATA.CSV",
+        "title": "sources/DATA.CSV",
+        "artifact_type": "csv",
+        "content_mode": "summary",
+        "edit_mechanisms": [
+          "change_set",
+          "direct_edit"
+        ]
+      }
+    ]
+  }
+}

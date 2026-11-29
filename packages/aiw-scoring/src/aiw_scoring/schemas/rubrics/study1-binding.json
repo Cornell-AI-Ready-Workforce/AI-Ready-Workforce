@@ -1,0 +1,54 @@
+{
+  "schema_version": "1",
+  "scenario_id": "study1",
+  "rubric_revision": "draft_13",
+  "tier_source": {
+    "scenario_id": "study1",
+    "revision": "draft_13",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "overlay": {
+    "file": "src/aiw_research/schemas/steps_v6/study1-facts-fields.json",
+    "block": "document",
+    "sha256": "312a8e35909a56e9024b19ee729ea665efe8c69377fd24652d31f62b61201525"
+  },
+  "facts": [
+    {
+      "task": 1,
+      "approved": {
+        "file": "rating/facts-sheet-v1-task1.json",
+        "block": "document",
+        "sha256": "4227dd3b0c3d74d724bd79af0afc33107a92c04dcb3980e4098cc0a6e088c307"
+      },
+      "effective_sha256": "65c11860d7eedaf7fc04fe9c210bc1d229c569ddc05d360e35816a205be993c7"
+    },
+    {
+      "task": 2,
+      "approved": {
+        "file": "rating/facts-sheet-v1-task2.json",
+        "block": "document",
+        "sha256": "e3071bca5bef40cb2296b28512b3abc2dea4a36577c201f8f00a58bc0b73820e"
+      },
+      "effective_sha256": "ccca624331157dac8ed969f6f1bfe8d0fdc153f5e4fde38034674d5aa4b256dd"
+    }
+  ],
+  "calculations": [
+    {
+      "from_field": "headcount",
+      "to_field": "headcount",
+      "operation": "copy"
+    },
+    {
+      "from_field": "cost_formula",
+      "to_field": "cost_formula",
+      "operation": "copy"
+    }
+  ],
+  "gap_kinds": {
+    "_format": "choice_gap",
+    "_reason": "reason_gap"
+  },
+  "source_exclusions": [
+    "request_email"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Parity corpus for output_html_v1 (architecture/output-html-v1.md). Backend pytest consumes it now; the browser sanitizer mirror consumes the same file. A case with input_html parses and validates that document. A case with base_html and ops applies the ops as one output_transaction_v1 batch to base_html, then validates the result. refusal_code is the first failing rule in validator order: character and source rules (shared with deck_html_v1), root and profile structure, the stylesheet (in document order), document-order element checks (forbidden elements, text nesting, attributes and style attributes, SVG), placement, IDs, charts, then the 1,048,576-byte guard on canonical UTF-8 serialization (never on input_html or base_html). Each phase finishes for the whole document before the next starts. Operation refusals name the rule of the first failing operation; post-batch validation follows the order above. Inside svg, path, circle, rect, line, polyline, polygon, ellipse and stop may self-close (H24); every other self-closing non-void tag returns html_input. canonical_html is the lxml HTML serialization: SVG element and attribute names are lowercase (linearGradient becomes lineargradient, viewBox becomes viewbox). CSS is a closed allowlist per subject kind (H26): a declaration outside it returns its most specific rule, else css_declaration. Tables are laid out with the HTML table algorithm (rowspan stops at its row group); a span area above 100,000 cells returns table_size. extracted_text is render_output_markdown(extract_output_text(tree)), the Markdown projection of output_text_v1. note explains the case for readers and is not compared. The utf8 case contains an escaped unpaired surrogate, which is not valid UTF-8 HTML.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["name", "verdict", "refusal_code", "canonical_html", "extracted_text"],
+    "oneOf": [
+      {"required": ["input_html"], "not": {"anyOf": [{"required": ["base_html"]}, {"required": ["ops"]}]}},
+      {"required": ["base_html", "ops"], "not": {"required": ["input_html"]}}
+    ],
+    "properties": {
+      "name": {"type": "string"},
+      "note": {"type": "string"},
+      "input_html": {"type": "string"},
+      "base_html": {"type": "string"},
+      "ops": {
+        "$comment": "output_transaction_v1 operations: set_text, set_font, insert_sibling, delete_element, insert_row, delete_row. Malformed operations are deliberate in op_shape cases.",
+        "type": "array",
+        "items": {"type": "object"}
+      },
+      "verdict": {"enum": ["accepted", "refused"]},
+      "refusal_code": {"type": ["string", "null"]},
+      "canonical_html": {"type": ["string", "null"]},
+      "extracted_text": {"type": ["string", "null"]}
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "des_1": {
+    "tier": "easy",
+    "guess": false
+  },
+  "des_2": {
+    "tier": "medium",
+    "guess": true
+  },
+  "des_3": {
+    "tier": "medium",
+    "guess": false
+  },
+  "des_4": {
+    "tier": "medium",
+    "guess": false
+  },
+  "des_5": {
+    "tier": "medium",
+    "guess": true
+  },
+  "des_6": {
+    "tier": "medium",
+    "guess": false
+  },
+  "des_7": {
+    "tier": "hard",
+    "guess": false
+  },
+  "des_8": {
+    "tier": "hard",
+    "guess": true
+  },
+  "des_9": {
+    "tier": "hard",
+    "guess": true
+  },
+  "des_10": {
+    "tier": "medium",
+    "guess": false
+  },
+  "des_11": {
+    "tier": "hard",
+    "guess": true
+  },
+  "des_13": {
+    "tier": "hard",
+    "guess": false
+  },
+  "des_14": {
+    "tier": "hard",
+    "guess": true
+  },
+  "des_16": {
+    "tier": "hard",
+    "guess": false
+  },
+  "des_17": {
+    "tier": "hard",
+    "guess": false
+  },
+  "del_1": {
+    "tier": "medium",
+    "guess": false
+  },
+  "del_2": {
+    "tier": "medium",
+    "guess": true
+  },
+  "del_3": {
+    "tier": "hard",
+    "guess": true
+  },
+  "del_4": {
+    "tier": "hard",
+    "guess": true
+  },
+  "del_5": {
+    "tier": "hard",
+    "guess": true
+  },
+  "del_6": {
+    "tier": "easy",
+    "guess": false
+  },
+  "del_7": {
+    "tier": "medium",
+    "guess": false
+  },
+  "del_8": {
+    "tier": "hard",
+    "guess": false
+  },
+  "del_9": {
+    "tier": "medium",
+    "guess": true
+  },
+  "del_10": {
+    "tier": "medium",
+    "guess": true
+  },
+  "del_11": {
+    "tier": "easy",
+    "guess": true
+  },
+  "dis_1": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dis_2": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dis_3": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dis_4": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dis_5": {
+    "tier": "hard",
+    "guess": false
+  },
+  "dis_6": {
+    "tier": "medium",
+    "guess": true
+  },
+  "dis_7": {
+    "tier": "hard",
+    "guess": true
+  },
+  "dis_8": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dis_9": {
+    "tier": "hard",
+    "guess": false
+  },
+  "dis_10": {
+    "tier": "hard",
+    "guess": false
+  },
+  "dil_1": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dil_2": {
+    "tier": "medium",
+    "guess": false
+  },
+  "dil_3": {
+    "tier": "hard",
+    "guess": false
+  },
+  "dil_4": {
+    "tier": "hard",
+    "guess": true
+  },
+  "dil_6": {
+    "tier": "easy",
+    "guess": false
+  },
+  "dil_7": {
+    "tier": "easy",
+    "guess": false
+  },
+  "dil_8": {
+    "tier": "medium",
+    "guess": true
+  }
+}

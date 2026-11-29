@@ -1,0 +1,282 @@
+"""Own the disposable, resource-limited pre-batch stack and its cleanup (#406)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import signal
+import socket
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "apps/api"))
+from scripts.scale_latency import apply_server_latencies, latency_summary
+
+
+def add_worker_report(report_path, log_path, assumptions, *, total_slots):
+    from scripts.scale_replay_report import markdown_report, replay_report
+    report = json.loads(report_path.read_text())
+    events = []
+    for line in log_path.read_text().splitlines():
+        start = line.find('{"event": "scale_')
+        if start >= 0:
+            events.append(json.loads(line[start:]))
+    waits = [row["queue_wait_ms"] for row in events
+             if row["event"] == "scale_queue_wait" and row["job_type"] == "score"]
+    active, samples = {}, []
+    for row in sorted((row for row in events if row["event"] == "scale_worker_slots"), key=lambda row: row["timestamp"]):
+        active[row["worker"]] = row["slots_in_use"]
+        samples.append({"timestamp": row["timestamp"], "in_use": sum(active.values())})
+    report["worker_model_assumptions"] = assumptions
+    report["score_job_queue_wait_ms"] = latency_summary(waits) if waits else None
+    report["worker_slots"] = {"configured": total_slots, "peak_in_use": max((s["in_use"] for s in samples), default=0),
+                              "samples": samples}
+    replay = replay_report(events, seed=assumptions.get("seed"), workload=assumptions.get("workload", {}),
+                           distributions=assumptions.get("distributions", {}))
+    expected = set(assumptions.get("replay_targets", []))
+    targets_missing = expected != {job["replay_target"] for job in replay["jobs"]} or len(expected) != replay["job_count"]
+    if targets_missing:
+        replay["complete"] = False
+    report["score_replay"] = replay
+    failures = list(replay["incomplete_codes"])
+    if not waits or not samples or targets_missing or not replay["jobs"]:
+        failures.append("missing_worker_measurements")
+    for failure in dict.fromkeys(failures):
+        report["failures"].append(failure)
+    if failures:
+        report["passed"] = False
+    report_path.write_text(json.dumps(report, indent=2) + "\n")
+    markdown = report_path.with_suffix(".md")
+    markdown.write_text((markdown.read_text() if markdown.exists() else "") + markdown_report(replay))
+
+
+# A signal during Popen is held until `process` is set inside the try, so the except can kill its group.
+_signals = {"spawning": False, "pending": 0}
+
+
+def git_revision():
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+
+def load_identity():
+    revision = git_revision()
+    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+    return {"revision": revision, "dirty": bool(status.strip())}
+
+
+def run(args: list[str], **kwargs):
+    display_args = ["<manifest>" if index and args[index - 1] == "--family-manifest" else value
+                    for index, value in enumerate(args)]
+    print("+ " + " ".join(display_args), flush=True)
+    if kwargs.pop("capture_output", False):
+        kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = None
+    _signals["spawning"] = True
+    try:
+        process = subprocess.Popen(args, cwd=ROOT, start_new_session=True, **kwargs)
+        _signals["spawning"] = False
+        pending, _signals["pending"] = _signals["pending"], 0
+        if pending:
+            raise SystemExit(128 + pending)
+        stdout, stderr = process.communicate()
+    except BaseException:
+        _signals["spawning"], _signals["pending"] = False, 0
+        if process is not None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+        raise
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, display_args)
+    return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("plans", "load"))
+    parser.add_argument("--sessions", type=int, default=20_000)
+    parser.add_argument("--tenants", type=int, default=2)
+    parser.add_argument("--random-seed", type=int, default=406)
+    parser.add_argument("--seed", type=int, default=406)
+    from scripts.scale_replay_inputs import add_delay_options, delay_distributions, prepare_arrivals, workload_contract
+    add_delay_options(parser)
+    parser.add_argument("--participants", type=int, default=200)
+    parser.add_argument("--api-containers", type=int, default=3)
+    parser.add_argument("--worker-containers", type=int, default=2)
+    parser.add_argument("--family-manifest", type=Path, required=True)
+    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--active-seconds", type=float, default=300)
+    parser.add_argument("--output", type=Path, default=ROOT / "output/db-scale")
+    args = parser.parse_args()
+    args.output = args.output.resolve()
+    if min(args.sessions, args.tenants, args.participants, args.api_containers, args.worker_containers) < 1 or args.active_seconds <= 0:
+        parser.error("Counts and duration must be positive")
+    try:
+        distributions = delay_distributions(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+    assumptions = {"seed": args.seed, "distributions": distributions,
+                   "workload": workload_contract(args) if args.mode == "load" else {},
+                   "delay_assumption": "Capped lognormal; defaults: median 26 s, p95 109 s, cap 175 s.",
+                   "score_schedule": "actual steps judge and card sends, every stage",
+                   "feedback_calls": "one delay per actual feedback provider call",
+                   "replay_targets": []}
+    compose_env = {**os.environ, "AIW_SCALE_SEED": str(args.seed)}
+    if args.mode == "load":
+        assumptions.update(load_identity())
+        compose_env["AIW_GIT_SHA"] = assumptions["revision"]
+    for kind, distribution in distributions.items():
+        compose_env.update({f"AIW_SCALE_{kind.upper()}_DELAY_{name.upper()}": str(value)
+                            for name, value in distribution.items()})
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", int(os.environ.get("AIW_SCALE_DB_PORT", "0"))))
+        port = listener.getsockname()[1]
+    os.environ["AIW_SCALE_DB_PORT"] = str(port)
+    if port in {5432, 5433, 55433}:
+        parser.error("Scale stack may not use an existing shared database port")
+    args.output.mkdir(parents=True, exist_ok=True)
+    project = f"aiw-scale-{os.getpid()}"
+    compose = ["docker", "compose", "-p", project, "-f", "deploy/scale/compose.yml"]
+    owner = f"postgresql+psycopg://aiw:aiw@127.0.0.1:{port}/aiw_scale_gate"
+    stop, stats, stats_errors = threading.Event(), [], []
+    sampler = None
+    driver = None
+    services = {}
+    def interrupted(signum, _frame):
+        if _signals["spawning"]:
+            _signals["pending"] = signum
+            return
+        raise SystemExit(128 + signum)
+    previous_handlers = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGINT, signal.SIGTERM)}
+
+    def sample(containers):
+        while not stop.is_set():
+            try:
+                result = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{json .}}", *containers],
+                                        check=True, capture_output=True, text=True, timeout=15)
+                stats.extend({"elapsed_seconds": time.monotonic() - stats_started, **json.loads(line)}
+                             for line in result.stdout.splitlines())
+            except (subprocess.SubprocessError, ValueError) as exc:
+                stats_errors.append(type(exc).__name__)
+            stop.wait(5)
+
+    try:
+        run([*compose, "up", "-d", "--wait", "postgres"])
+        # The seeder runs an in-process steps score in both modes, which requires the engine revision.
+        revision = assumptions["revision"] if args.mode == "load" else git_revision()
+        seed_env = {**os.environ, "AIW_SCALE_OWNER_URL": owner, "AIW_GIT_SHA": revision}
+        run([sys.executable, "apps/api/scripts/seed_scale.py", "--family-manifest", str(args.family_manifest),
+             "--sessions", str(args.sessions), "--tenants", str(args.tenants), "--random-seed", str(args.random_seed),
+             "--participants", str(args.participants), "--output", str(args.output)],
+            env=seed_env)
+        password = (args.output / "runtime-password").read_text()
+        os.environ["AIW_SCALE_RUNTIME_PASSWORD"] = password
+        runtime = f"postgresql+psycopg://aiw_scale_runtime:{password}@127.0.0.1:{port}/aiw_scale_gate"
+        if args.mode == "plans":
+            plan_report = args.output / "plans.json"
+            plan_report.unlink(missing_ok=True)
+            run([sys.executable, "-m", "pytest", "apps/api/tests/test_db_scale_gate.py", "-q"], env={
+                **os.environ, "AIW_SCALE_DB_URL": runtime,
+                "AIW_GIT_SHA": revision,
+                "AIW_SCALE_MANIFEST": str(args.output / "participants.json"), "AIW_SCALE_OUTPUT": str(args.output),
+                "AIW_TEST_ADMIN_URL": owner, "AIW_TEST_REQUIRE_DB": "1",
+                **({"AIW_SCALE_BASELINE": str(args.baseline.resolve())} if args.baseline else {}),
+            })
+            if not plan_report.is_file() or json.loads(plan_report.read_text()).get("passed") is not True:
+                raise RuntimeError("Plan gate requires a fresh passing plans.json from this run")
+        else:
+            assumptions["replay_targets"] = prepare_arrivals(args.output / "participants.json", seed=args.seed)
+            run([*compose, "up", "-d", "--build", "--wait", "--scale", f"api={args.api_containers}",
+                 "--scale", f"worker={args.worker_containers}", "api", "worker"],
+                env={**compose_env, "AIW_SCALE_RUNTIME_PASSWORD": password, "AIW_SCALE_DB_PORT": str(port)})
+            containers = run([*compose, "ps", "--format", "json", "api"], capture_output=True, text=True).stdout
+            rows = json.loads(containers) if containers.lstrip().startswith("[") else [json.loads(line) for line in containers.splitlines()]
+            origins = [f"http://127.0.0.1:{p['PublishedPort']}" for c in rows for p in c["Publishers"] if p["TargetPort"] == 8000]
+            assert len(origins) == args.api_containers, "Every API replica needs a loopback port"
+            inventory = run([*compose, "ps", "--format", "json"], capture_output=True, text=True).stdout
+            all_rows = json.loads(inventory) if inventory.lstrip().startswith("[") else [json.loads(line) for line in inventory.splitlines()]
+            services = {row["Name"]: row["Service"] for row in all_rows}
+            # Profile in the same one-CPU API image before mixed traffic starts.
+            # Pin one replica: exec and cp otherwise pick different API containers.
+            with (args.output / "participants.json").open("rb") as manifest:
+                run([*compose, "exec", "-T", "--index", "1", "api", "python", "apps/api/scripts/profile_scale_launch.py",
+                     "--manifest", "/dev/stdin", "--output", "/tmp/launch.json", "--no-profile"], stdin=manifest)
+            run([*compose, "cp", "--index", "1", "api:/tmp/launch.json", str(args.output / "launch.json")])
+            stats_started = time.monotonic()
+            sampler = threading.Thread(target=sample, args=([row["ID"] for row in all_rows],), daemon=True)
+            sampler.start()
+            driver = f"{project}-driver"
+            # Use the VM's loopback to avoid Colima's SSH port forward.
+            # The host UID and GID let the driver read the private manifest and share reports.
+            command = [
+                "docker", "run", "--rm", "--init", "--name", driver, "--network", "host",
+                "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
+                "-v", f"{args.output}:{args.output}", f"{project}-api",
+                "python", "apps/api/scripts/workspace_load.py", "--mode", "batch",
+                "--base-url", origins[0], "--manifest", str(args.output / "participants.json"),
+                "--participants", str(args.participants), "--seed", str(args.seed), "--allow-pending",
+                "--active-seconds", str(args.active_seconds), "--output", str(args.output / "load.json"),
+            ]
+            for origin in origins[1:]:
+                command += ["--api-base-url", origin]
+            run(command)
+    finally:
+        for sig in previous_handlers:
+            signal.signal(sig, signal.SIG_IGN)
+        stop.set()
+        try:
+            if driver is not None:
+                removed = subprocess.run(["docker", "rm", "-f", "-v", driver], cwd=ROOT, capture_output=True, text=True)
+                if removed.returncode and f"No such container: {driver}" not in removed.stderr:
+                    raise RuntimeError(f"Driver cleanup failed ({removed.returncode}): {removed.stderr.strip()}")
+            if sampler:
+                sampler.join(timeout=20)
+                (args.output / "container-stats.json").write_text(json.dumps({
+                    "samples": stats, "errors": stats_errors, "services": services,
+                }, indent=2) + "\n")
+                for service in ("postgres", "api", "worker"):
+                    (args.output / f"{service}-stats.json").write_text(json.dumps({
+                        "samples": [sample for sample in stats if services.get(sample["Name"]) == service],
+                        "errors": stats_errors,
+                    }, indent=2) + "\n")
+            with (args.output / "containers.log").open("w") as log:
+                subprocess.run([*compose, "logs", "--no-color"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+            if args.mode == "load" and (args.output / "load.json").is_file():
+                report_path = args.output / "load.json"
+                report = json.loads(report_path.read_text())
+                apply_server_latencies(report, (args.output / "containers.log").read_text().splitlines())
+                report_path.write_text(json.dumps(report, indent=2) + "\n")
+                add_worker_report(args.output / "load.json", args.output / "containers.log", assumptions,
+                                  total_slots=args.worker_containers * 8)
+        finally:
+            try:
+                run([*compose, "down", "--volumes", "--remove-orphans"])
+            finally:
+                try:
+                    image = f"{project}-api"
+                    exists = subprocess.run(["docker", "image", "inspect", image], cwd=ROOT,
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                    if exists.returncode == 0:
+                        run(["docker", "image", "rm", image])
+                    elif f"No such image: {image}" not in exists.stderr:
+                        raise RuntimeError(f"Image inspect failed ({exists.returncode}): {exists.stderr.strip()}")
+                finally:
+                    (args.output / "runtime-password").unlink(missing_ok=True)
+                    os.environ.pop("AIW_SCALE_RUNTIME_PASSWORD", None)
+                    for sig, handler in previous_handlers.items():
+                        signal.signal(sig, handler)
+    if args.mode == "load" and (stats_errors or set(services) - {sample["Name"] for sample in stats}):
+        raise RuntimeError("Container resource sampling failed; inspect container-stats.json")
+    if args.mode == "load" and not json.loads((args.output / "load.json").read_text())["passed"]:
+        raise RuntimeError("Load gate failed; inspect load.json")
+
+
+if __name__ == "__main__":
+    main()

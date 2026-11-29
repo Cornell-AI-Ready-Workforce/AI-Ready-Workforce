@@ -1,0 +1,25 @@
+{
+  "contract": "aiw-aws-mvp-production-readiness-v1",
+  "networking": {
+    "public_load_balancer_arn": "${AIW_PUBLIC_ALB_ARN}",
+    "https_listener_arn": "${AIW_HTTPS_LISTENER_ARN}",
+    "acm_certificate_arn": "${AIW_ACM_CERTIFICATE_ARN}",
+    "route53_hosted_zone_id": "${AIW_ROUTE53_HOSTED_ZONE_ID}",
+    "app_dns_record_name": "${AIW_APP_DNS_RECORD_NAME}",
+    "api_dns_record_name": "${AIW_API_DNS_RECORD_NAME}"
+  },
+  "database": {
+    "rds_instance_arn": "${AIW_RDS_INSTANCE_ARN}"
+  },
+  "post_deploy_verification": {
+    "api": [
+      "${AIW_API_BASE_URL}/v1/meta/ready",
+      "${AIW_API_BASE_URL}/v1/meta/version",
+      "${AIW_API_BASE_URL}/v1/meta/tier-status",
+      "${AIW_API_BASE_URL}/v1/workers/health"
+    ],
+    "app": [
+      "${AIW_APP_BASE_URL}/health"
+    ]
+  }
+}

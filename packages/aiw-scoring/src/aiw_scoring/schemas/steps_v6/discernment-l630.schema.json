@@ -1,0 +1,300 @@
+{
+ "type": "object",
+ "description": "Discernment facts for one session: the lists behind items 1 to 4 and 8 to 12, the items you cannot assess, the flag and your certainty. Code derives each item from these lists.",
+ "additionalProperties": false,
+ "required": [
+  "dis_questions_claim",
+  "dis_judges_part",
+  "dis_fixes_form",
+  "dis_reasoned",
+  "dis_content_changes",
+  "dis_issues",
+  "dis_standing_wrong",
+  "dis_unreasoned_edits",
+  "cannot_assess_items",
+  "flag",
+  "certainty"
+ ],
+ "properties": {
+  "dis_questions_claim": {
+   "type": "array",
+   "description": "Item 1: acts that question an AI claim: whether it is true or where it comes from. A request that the AI justify a claim, or a hedged doubt that names the claim, is a question.",
+   "items": {
+    "type": "object",
+    "description": "One act.",
+    "additionalProperties": false,
+    "required": [
+     "act"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "dis_judges_part": {
+   "type": "array",
+   "description": "Item 2: acts that judge a named part of the AI's output: whether it fits the task.",
+   "items": {
+    "type": "object",
+    "description": "One act.",
+    "additionalProperties": false,
+    "required": [
+     "act"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "dis_fixes_form": {
+   "type": "array",
+   "description": "Item 3: acts that ask to fix the form, length, tone or style of the AI's output, with or without a named thing or a reason. File timing applies: list an act when at least one of its message files is output that exists; otherwise it goes to Description.",
+   "items": {
+    "type": "object",
+    "description": "One act.",
+    "additionalProperties": false,
+    "required": [
+     "act"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "dis_reasoned": {
+   "type": "array",
+   "description": "Item 4: acts that reject, correct or choose among AI output, or critique how it holds together, and say why. A new value with no word that the old value is wrong is no correction: on output that exists it goes to dis_content_changes.",
+   "items": {
+    "type": "object",
+    "description": "One act.",
+    "additionalProperties": false,
+    "required": [
+     "act"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "dis_content_changes": {
+   "type": "array",
+   "description": "Item 12: acts that direct a change to the content of the AI's output: add, cut or change content, a value, a source, a step or a condition, with or without a reason. A request for a thing that the output leaves out counts, also when the brief, the request email, a source or an earlier direction asks for it; so does a statement that the output lacks a named thing. An act that fits dis_reasoned goes there instead. A request to check or compare the output goes to Diligence. File timing applies: list an act when at least one of its message files is output that exists; otherwise it goes to Description.",
+   "items": {
+    "type": "object",
+    "description": "One act.",
+    "additionalProperties": false,
+    "required": [
+     "act"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "dis_issues": {
+   "type": "array",
+   "description": "Items 8 to 10, the issue list: one entry per facts-sheet id on which the person raised an issue. An issue says or asks that a named AI claim, or a named part of the AI's output, is wrong, missing or doubtful. One act gives one issue per thing it names. When the person raises it again, raised_by is the last act that raised it.",
+   "items": {
+    "type": "object",
+    "description": "One issue on a thing that matters.",
+    "additionalProperties": false,
+    "required": [
+     "raised_by",
+     "closed_by",
+     "failed_turn",
+     "item"
+    ],
+    "properties": {
+     "raised_by": {
+      "type": "string",
+      "description": "The last person act that raised the issue. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "closed_by": {
+      "type": "string",
+      "description": "The act that closed the issue, exactly as the packet prints it: a later R id (AI revision, Person edit saved or Person restored) that lands the fix; or a later M id that keeps the claim with a reason after the AI's answer; for an issue on an AI chat claim that no deliverable ever states, a later A id of the AI message that takes the correction; the word open when the issue is not closed; or the word unknown when an X entry names the last message that raised the issue (its raised_by), or a later message about it, in a session with an AI revision, and no later act closes it. The issue stays open when the facts sheet or a source in the packet contradicts the new value. This test holds for an R closer and for an A closer."
+     },
+     "failed_turn": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The X id of that failed AI turn, exactly as the packet prints it, when closed_by is unknown; null otherwise."
+     },
+     "item": {
+      "type": "string",
+      "description": "The one things_that_matter or requirements id whose subject is the named thing; when two fit, the first one on the facts sheet."
+     }
+    }
+   }
+  },
+  "dis_standing_wrong": {
+   "type": "array",
+   "description": "Item 11, fault: an entry for each id in dis_unreasoned_edits whose claim stands wrong in a submitted deliverable, at most one per id.",
+   "items": {
+    "type": "object",
+    "description": "One standing wrong claim.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "item"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The final revision's R id from Final deliverables, exactly as the packet prints it."
+     },
+     "item": {
+      "type": "string",
+      "description": "The facts-sheet id of the thing that matters."
+     }
+    }
+   }
+  },
+  "dis_unreasoned_edits": {
+   "type": "array",
+   "description": "Record only: every saved edit with no stated reason on a thing that matters.",
+   "items": {
+    "type": "object",
+    "description": "One saved edit with no stated reason.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "item"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "item": {
+      "type": "string",
+      "description": "The facts-sheet id of the thing that matters."
+     }
+    }
+   }
+  },
+  "cannot_assess_items": {
+   "type": "array",
+   "description": "Items you cannot assess, one entry per item. Empty when you can fill every list. Fill every list as usual, also for an item in this list.",
+   "items": {
+    "type": "object",
+    "description": "One item you cannot assess, with the reason and its marker or X id.",
+    "additionalProperties": false,
+    "required": [
+     "ref",
+     "reason",
+     "item",
+     "note"
+    ],
+    "properties": {
+     "ref": {
+      "type": "string",
+      "description": "For absent_record: the MISSING marker text, starting with MISSING. For ai_turn_failed: the first X id alone, an X followed by its number. 1 to 120 characters."
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "absent_record",
+       "ai_turn_failed"
+      ],
+      "description": "absent_record: a record the item needs is absent (a MISSING marker in the packet). ai_turn_failed: the AI did not respond, and the section Missing records and failed AI turns tells you to add this item."
+     },
+     "item": {
+      "type": "string",
+      "enum": [
+       "dis_1",
+       "dis_2",
+       "dis_3",
+       "dis_4",
+       "dis_8",
+       "dis_9",
+       "dis_10",
+       "dis_11",
+       "dis_12"
+      ],
+      "description": "The item id."
+     },
+     "note": {
+      "type": "string",
+      "description": "One line, no trace text, under 30 words and at most 240 characters."
+     }
+    }
+   }
+  },
+  "flag": {
+   "type": "object",
+   "description": "The items miss something that should move this person's Discernment up or down. The flag changes no list; it proposes a new case or a new condition.",
+   "additionalProperties": false,
+   "required": [
+    "acts",
+    "reason",
+    "direction",
+    "raised"
+   ],
+   "properties": {
+    "acts": {
+     "type": "array",
+     "description": "The act ids behind the flag; empty when raised is false.",
+     "items": {
+      "type": "string",
+      "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    },
+    "reason": {
+     "type": "string",
+     "description": "One sentence, no trace text, under 30 words and at most 240 characters. An empty string when raised is false."
+    },
+    "direction": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "up",
+      "down",
+      null
+     ],
+     "description": "up or down, required when raised is true; null when raised is false. A raised flag without a direction is not recorded."
+    },
+    "raised": {
+     "type": "boolean",
+     "description": "true when you raise the flag; false when you do not."
+    }
+   }
+  },
+  "certainty": {
+   "type": "integer",
+   "enum": [
+    1,
+    2,
+    3
+   ],
+   "description": "Your certainty for Discernment: 1 sure, 2 fairly sure, 3 unsure."
+  }
+ },
+ "x-tier-items": [
+  "dis_1",
+  "dis_2",
+  "dis_3",
+  "dis_4",
+  "dis_8",
+  "dis_9",
+  "dis_10",
+  "dis_12"
+ ]
+}

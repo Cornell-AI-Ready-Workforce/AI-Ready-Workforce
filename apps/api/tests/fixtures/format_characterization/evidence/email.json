@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+    },
+    "document_text": {
+      "value": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "Jordan Lee <jordan.lee@example.com>\nDana Whitfield <dana.whitfield@example.com>\nElise Marchand <elise.marchand@example.com>\n\nSwiftSeal recovery working session\nDraft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+        }
+      ]
+    },
+    "block_text": "Jordan Lee <jordan.lee@example.com>\nDana Whitfield <dana.whitfield@example.com>\nElise Marchand <elise.marchand@example.com>\n\nSwiftSeal recovery working session\nDraft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "15ec3b79965161a4163aca99297748de2373e3d9bf798c7aab168f2650a149de",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/email.md",
+            "artifact_type": "email",
+            "added_lines": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+            "content": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+    },
+    "document_text": {
+      "value": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "Jordan Lee <jordan.lee@example.com>\nDana Whitfield <dana.whitfield@example.com>\nElise Marchand <elise.marchand@example.com>\n\nSwiftSeal recovery working session\nDraft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+        }
+      ]
+    },
+    "block_text": "Jordan Lee <jordan.lee@example.com>\nDana Whitfield <dana.whitfield@example.com>\nElise Marchand <elise.marchand@example.com>\n\nSwiftSeal recovery working session\nDraft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "15ec3b79965161a4163aca99297748de2373e3d9bf798c7aab168f2650a149de",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+            "content": "From: Jordan Lee <jordan.lee@example.com>\nTo: Dana Whitfield <dana.whitfield@example.com>\nCc: Elise Marchand <elise.marchand@example.com>\nBcc: \nSubject: SwiftSeal recovery working session\nDate: Draft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "15ec3b79965161a4163aca99297748de2373e3d9bf798c7aab168f2650a149de",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/email.md",
+            "artifact_type": "email",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "value": {
+    "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n\nSaved 中 😀 é مرحبا",
+    "content_hash": "e2f76cb3403b8c4c1d4201a2f9601ad6b00be1e22eed6abbd74ba4471051b4d2",
+    "metadata": {
+      "path": "outputs/txt.txt",
+      "artifact_type": "txt",
+      "source": "seed"
+    },
+    "format": "txt",
+    "bytes_hex": "2020e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680d0a5365636f6e64206c696e650a0a547261696c696e672073706163657320200a0a536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7",
+    "added_lines": 2,
+    "removed_lines": 0,
+    "byte_delta": 30
+  }
+}

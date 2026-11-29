@@ -1,0 +1,133 @@
+{
+  "name": "support_tickets_returns",
+  "description": "Support tickets and return records for triangulation.",
+  "row_count": 280,
+  "columns": [
+    {
+      "name": "ticket_id",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "T000182",
+        "T000151"
+      ]
+    },
+    {
+      "name": "created_at",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "2026-05-11 10:10",
+        "2026-05-04 10:37"
+      ]
+    },
+    {
+      "name": "country",
+      "dtype": "string",
+      "description": "Launch market (labels may be inconsistent across files).",
+      "sample_values": [
+        "Mexico",
+        "United States"
+      ]
+    },
+    {
+      "name": "sku",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "KBP-LATAM-BLK",
+        "KBP-ANSI-BLK"
+      ]
+    },
+    {
+      "name": "keyboard_layout",
+      "dtype": "string",
+      "description": "Keyboard layout (e.g., ISO-DE, ANSI-US).",
+      "sample_values": [
+        "LATAM-ES",
+        "ANSI-US"
+      ]
+    },
+    {
+      "name": "batch_id",
+      "dtype": "string",
+      "description": "Production batch (labels may be inconsistent across files).",
+      "sample_values": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "name": "issue_category",
+      "dtype": "string",
+      "description": "Support-recorded issue category.",
+      "sample_values": [
+        "Shipping / packaging damage",
+        "Setup / driver / firmware"
+      ]
+    },
+    {
+      "name": "issue_subcategory",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Crushed carton or loose keycap",
+        "Quick-start or firmware note"
+      ]
+    },
+    {
+      "name": "severity",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Medium",
+        "High"
+      ]
+    },
+    {
+      "name": "resolution",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Guidance sent",
+        "Replacement offered"
+      ]
+    },
+    {
+      "name": "return_requested",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "replacement_sent",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "units_shipped_group",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "1600",
+        "1840"
+      ]
+    },
+    {
+      "name": "return_rate_group",
+      "dtype": "number",
+      "description": "Return rate for the market/layout/batch group.",
+      "sample_values": [
+        "0.015",
+        "0.064"
+      ]
+    }
+  ]
+}

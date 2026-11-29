@@ -1,0 +1,13 @@
+### Item 101. Gives the AI a role to work in (des_ai_role)
+
+List each act in a person message that names a job, a trade or an expert for the AI to act as while it does the work, in words such as "act as", "you are" or "write this as a ... would". File timing applies (Borders). For the cannot-assess list, this item is des_101.
+- Test on words alone: the message names the role, and its words tell the AI to take that role for the work. A role that the brief or the request email names counts when the message gives it to the AI.
+- A reader or user of the work goes to item 2, not here.
+- A role for how the AI talks with the person, such as a coach or a tough critic, goes to item 13, not here.
+- The act can also count in other items, such as item 6 when it also sets a style.
+- In the list: "Act as an events planner and draft the flyer."
+- In this list and in item 6: "Write the flyer in the voice of a scout leader: short and lively."
+- In item 2, not here: "The flyer is for first-time volunteers." It names a reader, not a role for the AI.
+- In item 13, not here: "Be a tough critic of my flyer ideas." It sets how the AI replies to the person.
+- In item 20, not here: "Put the first-aid volunteer's name on the sign-up form." It names a person in the work, not a role for the AI.
+- In Discernment, not here: the events planner request, after the AI wrote the flyer.

@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "error": {
+      "type": "WorkspaceConflictError",
+      "message": "candidate_workspace_context_range_invalid"
+    }
+  },
+  "no_metadata": {
+    "error": {
+      "type": "WorkspaceConflictError",
+      "message": "candidate_workspace_context_range_invalid"
+    }
+  },
+  "purged": {
+    "error": {
+      "type": "WorkspaceConflictError",
+      "message": "candidate_workspace_context_source_changed"
+    }
+  }
+}

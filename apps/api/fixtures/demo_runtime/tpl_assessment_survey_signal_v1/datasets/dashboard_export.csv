@@ -1,0 +1,6 @@
+dashboard_metric,dashboard_value,dashboard_filter,source_date,note
+Overall satisfaction,3.58,All markets,2026-05-10,Vendor export v1
+Germany satisfaction,3.21,Germany,2026-05-10,Vendor export v1
+Sticky-keys mention rate,18.4%,All comments,2026-05-10,Keyword count
+Germany sticky-keys mention rate,31.0%,Germany,2026-05-10,Duplicate-inflated
+Global return rate,3.2%,All markets,2026-05-10,Mixed support export

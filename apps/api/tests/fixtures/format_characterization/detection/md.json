@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/md.md",
+    "seed_artifact_type": "md",
+    "seed_content": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "normalized": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "canonical_write": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "save_format": "md",
+    "save_content_text": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+    "save_content_bytes_hex": "2320e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680a0a2a2a426f6c642a2a20616e64202a6974616c69632a2e0d0a2d206974656d0a0a7c2041207c2042207c0a7c202d2d2d207c202d2d2d207c0a7c2031207c2032207c0a"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/md.md",
+    "seed_artifact_type": "md",
+    "seed_content": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "normalized": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "canonical_write": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "save_format": "md",
+    "save_content_text": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+    "save_content_bytes_hex": "2320e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173680a0a2a2a426f6c642a2a20616e64202a6974616c69632a2e0d0a2d206974656d0a0a7c2041207c2042207c0a7c202d2d2d207c202d2d2d207c0a7c2031207c2032207c0a"
+  },
+  "purged": {
+    "seed_title": "outputs/md.md",
+    "seed_artifact_type": "md",
+    "seed_content": {
+      "value": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "md",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

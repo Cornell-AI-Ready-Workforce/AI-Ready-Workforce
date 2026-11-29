@@ -1,0 +1,10 @@
+{
+  "run_id": "report_run",
+  "judgments": {
+    "assistant-02": {
+      "verdict": "better",
+      "label": null,
+      "note": "Shorter. </script><script>alert(2)</script>"
+    }
+  }
+}

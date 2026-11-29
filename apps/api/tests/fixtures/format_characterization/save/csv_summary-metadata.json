@@ -1,0 +1,16 @@
+{
+  "value": {
+    "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.\nSaved 中 😀 é مرحبا",
+    "content_hash": "c47e2e9211a80bcdccc8720bd796cc2211427ce7a0236a0af7f33570c0106496",
+    "metadata": {
+      "path": "outputs/csv_summary.csv",
+      "artifact_type": "csv",
+      "source": "seed"
+    },
+    "format": "csv",
+    "bytes_hex": "536f757263652070726f66696c6520e4b8ad3a20e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173683b20313220726f777320617661696c61626c652e0a536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7",
+    "added_lines": 1,
+    "removed_lines": 0,
+    "byte_delta": 30
+  }
+}

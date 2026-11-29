@@ -1,0 +1,79 @@
+{
+  "name": "open_comments",
+  "description": "Translated open-ended comments (no theme labels supplied).",
+  "row_count": 440,
+  "columns": [
+    {
+      "name": "response_id",
+      "dtype": "string",
+      "description": "Survey response identifier. The raw export contains duplicate rows.",
+      "sample_values": [
+        "R000012",
+        "R000060"
+      ]
+    },
+    {
+      "name": "comment_id",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "C000001",
+        "C000002"
+      ]
+    },
+    {
+      "name": "country",
+      "dtype": "string",
+      "description": "Launch market (labels may be inconsistent across files).",
+      "sample_values": [
+        "United States",
+        "United Kingdom"
+      ]
+    },
+    {
+      "name": "language",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "en-US",
+        "en-GB"
+      ]
+    },
+    {
+      "name": "original_comment",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "The keyboard is comfortable and reduced wrist strain during long writing sessions.",
+        "Die Tasten kleben manchmal."
+      ]
+    },
+    {
+      "name": "translated_comment",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "The keyboard is comfortable and reduced wrist strain during long writing sessions.",
+        "Overall I am faster with this keyboard and like the layout."
+      ]
+    },
+    {
+      "name": "machine_translation_flag",
+      "dtype": "integer",
+      "description": "",
+      "sample_values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "comment_date",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "2026-05-01",
+        "2026-05-02"
+      ]
+    }
+  ]
+}

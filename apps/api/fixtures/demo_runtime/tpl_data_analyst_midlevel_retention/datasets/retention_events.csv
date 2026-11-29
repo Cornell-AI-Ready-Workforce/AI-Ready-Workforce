@@ -1,0 +1,11 @@
+account_id,segment,signup_week,acquisition_channel,onboarding_lag_days,retained_30d,account_value_usd
+acct_001,enterprise,2026-02-02,partner,18,0,82000
+acct_002,enterprise,2026-02-02,partner,16,0,76000
+acct_003,enterprise,2026-02-09,partner,14,0,69000
+acct_004,enterprise,2026-02-09,partner,5,1,71000
+acct_005,self_serve,2026-02-02,paid,2,1,9000
+acct_006,self_serve,2026-02-09,paid,3,1,11000
+acct_007,self_serve,2026-02-16,paid,4,0,8000
+acct_008,mid_market,2026-02-02,organic,6,1,32000
+acct_009,mid_market,2026-02-09,organic,7,1,36000
+acct_010,mid_market,2026-02-16,organic,8,0,28000

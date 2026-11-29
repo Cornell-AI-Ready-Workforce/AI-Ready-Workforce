@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nWorkbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            200
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            200
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nWorkbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              200
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              200
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nWorkbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            200
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            200
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nWorkbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              200
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              200
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nnull",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            65
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            65
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              61
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              61
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

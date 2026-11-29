@@ -1,0 +1,5 @@
+id: attempt_1_business_snapshot_xlsx
+path: sources/business_snapshot.xlsx
+candidate_visible: true
+artifact_type: xlsx
+deliverable: null

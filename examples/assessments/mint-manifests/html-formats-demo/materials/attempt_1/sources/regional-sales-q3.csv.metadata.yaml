@@ -1,0 +1,5 @@
+id: sales_export
+path: regional-sales-q3.csv
+candidate_visible: true
+artifact_type: csv
+deliverable: null

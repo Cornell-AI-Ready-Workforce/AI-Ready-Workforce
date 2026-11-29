@@ -1,0 +1,429 @@
+name: api-ci
+
+on:
+  workflow_dispatch:
+  push:
+    # L598: every main push produces a deploy-gate run, including planned skips.
+    # Use PR scope from the newest green push ancestor; cancel older main pushes.
+    branches: ["main"]
+  # L345: platform PRs keep all backend tests; frontend tests run for their inputs.
+  # ci:full overrides stack, public-document, and release-metadata skips.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: api-ci-${{ github.event_name != 'push' && github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflow-checks:
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      platform: ${{ steps.plan.outputs.platform }}
+      frontend_mode: ${{ steps.plan.outputs.frontend_mode }}
+      tenancy: ${{ steps.plan.outputs.tenancy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+      - name: Validate GitHub Actions workflows
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256_AMD64: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --location --silent --show-error \
+            --output "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256_AMD64}  ${archive}" | sha256sum --check --strict -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color -shellcheck= -pyflakes=
+      - name: Plan platform checks
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --no-project python apps/api/scripts/plan_ci.py
+      - name: File size gate
+        env:
+          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          uv run --no-project python apps/api/scripts/check_file_size.py --base "${BASE:-HEAD^}"
+
+  backend-checks:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      # Contract checks import the app without connecting to a database.
+      AIW_JWT_SIGNING_KEYS: '{"v1":"aiw-ci-signing-key-change-me-32b"}'
+      AIW_DATABASE_URL: "sqlite+pysqlite:///:memory:"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          # Own key (CI.md): the audit workflow saves the default key without wheels.
+          cache-suffix: sync
+      - name: Sync dependencies
+        run: uv sync --frozen --extra dev
+      - name: Check internal documentation when included
+        if: ${{ hashFiles('docs/tests/*.py') != '' }}
+        run: make test-docs
+      - name: Remove private files before platform checks
+        run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
+      - name: Lint (ruff)
+        run: uv run ruff check apps/api/app apps/api/scripts packages/aiw-scoring
+      - name: Type check (mypy)
+        run: uv run mypy
+      - name: Import contracts
+        run: make import-contracts
+      - name: Contract governance check
+        run: uv run python apps/api/scripts/check_contract_governance.py
+      - name: Event registry contract check
+        run: uv run python apps/api/scripts/check_event_registry_contract.py
+      - name: OpenAPI sync check
+        run: uv run python apps/api/scripts/check_openapi_sync.py
+      - name: Frontend contract sync check
+        run: uv run python apps/api/scripts/check_frontend_contract_sync.py
+      - name: API examples contract check
+        run: uv run python apps/api/scripts/check_api_examples.py
+      - name: Report summary consistency check
+        run: uv run python apps/api/scripts/check_report_summary_consistency.py
+      - name: Export schema lock check
+        run: uv run python apps/api/scripts/check_export_schema.py
+      - name: Score drift baseline check
+        run: uv run python apps/api/scripts/check_score_drift.py
+      - name: Memory benchmark check
+        run: uv run python apps/api/scripts/check_memory_eval.py
+      - name: Analytics schema gate
+        run: uv run python apps/api/scripts/check_analytics_schema.py
+      - name: Cross-tenant FK gate
+        run: uv run python apps/api/scripts/check_no_cross_tenant_fks.py
+      - name: Tenant coverage gate
+        run: uv run python apps/api/scripts/check_tenant_coverage.py
+      - name: Data-plane routing gate
+        run: uv run python apps/api/scripts/check_data_plane_routing.py
+      - name: Rebrand contract gate
+        run: uv run python apps/api/scripts/check_rebrand_contract.py
+
+  scoring-tests:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          cache-suffix: sync
+      - name: Sync dependencies
+        run: uv sync --frozen --extra dev
+      - name: Remove private files before platform checks
+        run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
+      - name: Run tests
+        run: uv run pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/2 -n auto packages/aiw-scoring
+
+  backend-tests:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      # Admin URL the backend-suite conftest uses to CREATE/DROP its ephemeral
+      # per-worker test databases on the Postgres container.
+      AIW_TEST_ADMIN_URL: postgresql+psycopg://aiw:aiw@127.0.0.1:5432/aiw_test
+      # Fail loud rather than skip if Postgres is unreachable: a session skip
+      # would cascade to the whole suite and report a false green.
+      AIW_TEST_REQUIRE_DB: "1"
+      # xdist already runs tests in parallel; keep BLAS within sandbox memory limits.
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: aiw_test
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          cache-suffix: sync
+      - name: Sync dependencies
+        run: uv sync --frozen --extra dev
+      - name: Remove private files before platform checks
+        run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
+      # No warnings tolerated; TestClient uses the supported HTTPX2 transport.
+      - name: Run tests
+        run: uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 -n auto --max-warnings 0 --durations=25 --durations-min=0.5
+
+  frontend-checks:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true' && needs.workflow-checks.outputs.frontend_mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+      - name: Install npm
+        run: npm install --global npm@12.2.2
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/app/node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node26.13.1-npm12.2.2-${{ hashFiles('apps/app/package-lock.json') }}
+      - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Remove private files before platform checks
+        working-directory: .
+        run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
+      - name: Run tests
+        run: npm run test -- --shard=${{ matrix.shard }}/3
+
+  frontend-build:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+      - name: Install npm
+        run: npm install --global npm@12.2.2
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/app/node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node26.13.1-npm12.2.2-${{ hashFiles('apps/app/package-lock.json') }}
+      - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Remove private files before platform checks
+        working-directory: .
+        run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
+      - name: API types drift check
+        run: npm run check:api-types
+      - name: Output rule table drift check
+        run: npm run check:output-rules
+      - name: Lint
+        run: npm run lint
+      - name: Native TypeScript check
+        run: npm run typecheck
+      - name: Restore Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/apps/app/.next/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-nextjs-${{ hashFiles('apps/app/package-lock.json') }}-${{ hashFiles('apps/app/**/*.js', 'apps/app/**/*.jsx', 'apps/app/**/*.ts', 'apps/app/**/*.tsx', 'apps/app/**/*.css') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-nextjs-${{ hashFiles('apps/app/package-lock.json') }}-
+      - name: Build
+        run: npm run build
+
+  release-checks:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true' && needs.workflow-checks.outputs.tenancy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      AIW_DATABASE_OWNER_URL: postgresql+psycopg://aiw:aiw@127.0.0.1:5432/aiw_ci
+      AIW_DATABASE_URL: postgresql+psycopg://aiw_app:aiw_app@127.0.0.1:5432/aiw_ci
+      AIW_RUNTIME_ROLE: aiw_app
+      AIW_RUNTIME_PASSWORD: aiw_app
+      AIW_BOOTSTRAP_TOKEN: aiw-bootstrap-dev
+      AIW_JWT_SIGNING_KEYS: '{"v1":"aiw-ci-signing-key-change-me-32b"}'
+      AIW_MODEL_PROVIDER: smoke
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: aiw_ci
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          cache-suffix: sync
+      - name: Sync dependencies
+        run: uv sync --frozen --extra dev
+      - name: RLS / tenant-isolation suite (Postgres)
+        # Runtime-role RLS and cross-tenant negatives; see architecture/frontend-and-deployment.md.
+        env:
+          AIW_TENANCY_TEST_ADMIN_URL: postgresql+psycopg://aiw:aiw@127.0.0.1:5432/aiw_ci
+          # Fail loud rather than skip if Postgres is unreachable here: a
+          # session-fixture skip would cascade to every RLS test and report a
+          # false green, hiding a broken isolation gate.
+          AIW_TENANCY_TEST_REQUIRE_DB: "1"
+        run: env -u AIW_DATABASE_URL -u AIW_DATABASE_OWNER_URL uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 --max-warnings 0 apps/api/tests_tenancy_postgres -q
+
+  release-smoke:
+    needs: workflow-checks
+    if: needs.workflow-checks.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      AIW_DATABASE_OWNER_URL: postgresql+psycopg://aiw:aiw@127.0.0.1:5432/aiw_ci
+      AIW_DATABASE_URL: postgresql+psycopg://aiw_app:aiw_app@127.0.0.1:5432/aiw_ci
+      AIW_RUNTIME_ROLE: aiw_app
+      AIW_RUNTIME_PASSWORD: aiw_app
+      AIW_BOOTSTRAP_TOKEN: aiw-bootstrap-dev
+      AIW_JWT_SIGNING_KEYS: '{"v1":"aiw-ci-signing-key-change-me-32b"}'
+      # The release gate must be hermetic: 'smoke' is the deterministic in-repo
+      # provider. 'openai' was removed from the provider registry when the
+      # platform moved to litellm, which 500'd every assistant call here.
+      AIW_MODEL_PROVIDER: smoke
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: aiw_ci
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          cache-suffix: sync
+      - name: Sync dependencies
+        run: uv sync --frozen --extra dev
+      - name: Postgres migration gate
+        run: |
+          cd apps/api
+          uv run python scripts/guard_postgres_migration_target.py
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run python scripts/check_migration_head.py
+          uv run python scripts/provision_runtime_role.py
+      - name: Provision release-gate tenants
+        run: uv run python apps/api/scripts/bootstrap_release_gate_tenants.py
+      - name: Start API and worker
+        run: |
+          cd apps/api
+          nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/aiw-api.log 2>&1 &
+          nohup uv run python -m app.workers.main >/tmp/aiw-worker.log 2>&1 &
+      - name: Wait for API health
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API failed to start"
+          cat /tmp/aiw-api.log || true
+          exit 1
+      - name: Staging smoke gate
+        run: |
+          set -o pipefail
+          uv run python apps/api/scripts/staging_smoke.py --base-url http://127.0.0.1:8000 --tenant-id tenant_ci | tee /tmp/staging-smoke.log
+      - name: Load gate
+        run: |
+          set -o pipefail
+          uv run python apps/api/scripts/load_pilot.py --base-url http://127.0.0.1:8000 --tenant-id tenant_ci_load --samples 240 --concurrency 8 --max-p95-ms 500 | tee /tmp/load-pilot.log
+      - name: Upload release-gate artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-gate-logs
+          path: |
+            /tmp/staging-smoke.log
+            /tmp/load-pilot.log
+            /tmp/aiw-api.log
+            /tmp/aiw-worker.log
+
+  ci:
+    name: CI
+    if: always()
+    needs: [workflow-checks, backend-checks, backend-tests, scoring-tests, frontend-checks, frontend-build, release-checks, release-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require every planned check
+        env:
+          CHECKS_RESULT: ${{ needs.workflow-checks.result }}
+          RUN_PLATFORM: ${{ needs.workflow-checks.outputs.platform }}
+          RUN_TENANCY: ${{ needs.workflow-checks.outputs.tenancy }}
+          FRONTEND_MODE: ${{ needs.workflow-checks.outputs.frontend_mode }}
+          BACKEND_CHECKS_RESULT: ${{ needs.backend-checks.result }}
+          BACKEND_TESTS_RESULT: ${{ needs.backend-tests.result }}
+          SCORING_TESTS_RESULT: ${{ needs.scoring-tests.result }}
+          FRONTEND_CHECKS_RESULT: ${{ needs.frontend-checks.result }}
+          FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
+          RELEASE_CHECKS_RESULT: ${{ needs.release-checks.result }}
+          RELEASE_SMOKE_RESULT: ${{ needs.release-smoke.result }}
+        run: bash .github/scripts/require-ci-checks.sh

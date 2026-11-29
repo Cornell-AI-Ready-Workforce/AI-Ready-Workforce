@@ -1,0 +1,7 @@
+{
+  "anchor_id": "multi_agent_conflict_strong_v1_todo",
+  "template_id": "tpl_multi_agent_conflict_v1",
+  "tier": "strong",
+  "status": "todo",
+  "note": "Author full anchor before this sample is used in any external dry run. Construct depends on a Simulation Agent v0 for in-character back-and-forth; deferred per plan."
+}

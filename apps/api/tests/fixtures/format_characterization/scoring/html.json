@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/html.html",
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/html.html"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/html.html",
+            "title": "outputs/html.html",
+            "artifact_type": "html",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/html.html",
+            "title": "outputs/html.html",
+            "artifact_type": "html",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/html.html": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/html.html",
+              "title": "outputs/html.html",
+              "artifact_type": "html",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "events_opted_in": [
+      {
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {}
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/html.html",
+            "title": "outputs/html.html",
+            "artifact_type": "html",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/html.html",
+            "title": "outputs/html.html",
+            "artifact_type": "html",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/html.html": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/html.html",
+              "title": "outputs/html.html",
+              "artifact_type": "html",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/html.html"
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/html.html"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/html.html",
+            "title": "outputs/html.html",
+            "artifact_type": "html",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/html.html",
+            "title": "outputs/html.html",
+            "artifact_type": "html",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/html.html": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "",
+        "candidate_response_sections": [],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/html.html",
+              "title": "outputs/html.html",
+              "artifact_type": "html",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "workbook_json",
+        "content_markdown": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "sheets": [
+            {
+              "name": "Team 中",
+              "rows": [
+                [
+                  "Name",
+                  "Count"
+                ],
+                [
+                  "中 文 😀 é مرحبا \"quote\" \\ slash",
+                  12
+                ],
+                [
+                  "zero",
+                  0
+                ],
+                [
+                  "flag",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/workbook_json.xlsx",
+          "artifact_type": "xlsx",
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/workbook_json.xlsx"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "no_metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "workbook_json",
+        "content_markdown": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "sheets": [
+            {
+              "name": "Team 中",
+              "rows": [
+                [
+                  "Name",
+                  "Count"
+                ],
+                [
+                  "中 文 😀 é مرحبا \"quote\" \\ slash",
+                  12
+                ],
+                [
+                  "zero",
+                  0
+                ],
+                [
+                  "flag",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "artifact_type": "xlsx",
+          "title": "outputs/workbook_json.xlsx"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "purged": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "workbook_json",
+        "content_markdown": "",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/workbook_json.xlsx",
+          "artifact_type": "xlsx",
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/workbook_json.xlsx"
+        },
+        "raw_content_retained": false,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  }
+}

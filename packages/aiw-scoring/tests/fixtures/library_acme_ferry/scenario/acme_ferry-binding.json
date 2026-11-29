@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "scenario_id": "acme_ferry",
+  "rubric_revision": "acme_ferry_1",
+  "tier_source": {
+    "scenario_id": "acme_ferry",
+    "revision": "acme_ferry_1",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "overlay": {
+    "file": "scenario/acme_ferry-facts-fields.json",
+    "block": "document",
+    "sha256": "c1b2153b2bc6b06797d8e4522708e5385bd0d8643930f756d58e08856fe4db66"
+  },
+  "facts": [
+    {
+      "task": 1,
+      "approved": {
+        "file": "scenario/acme_ferry-facts-task1.json",
+        "block": "document",
+        "sha256": "2d745f11ebb6c2beb5bf7b84fc2c5a79f54f76c4a358f886af417101b1afca11"
+      },
+      "effective_sha256": "dc7c9470935b7118084beb5a0e5189b0cdef362dbd4f9596697d27481ae45ca2"
+    },
+    {
+      "task": 2,
+      "approved": {
+        "file": "scenario/acme_ferry-facts-task2.json",
+        "block": "document",
+        "sha256": "8a1be6587b16e633d4f9b52a139ccac7e17b7091841e820df6241d38a7f34d38"
+      },
+      "effective_sha256": "20486825b146328b300f26ca4206b9314f65590b1b17a1b75988d60d6fc63b7a"
+    }
+  ],
+  "gap_kinds": {
+    "_format": "choice_gap",
+    "_reason": "reason_gap"
+  },
+  "source_exclusions": [],
+  "primary_source_label": "Route request"
+}

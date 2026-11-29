@@ -1,0 +1,150 @@
+{
+ "id": "del_12",
+ "name": "Hands an open choice to the AI with no basis",
+ "dimension": "delegation",
+ "kind": "gate",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "del_12",
+  "dimension": "delegation",
+  "source": "del_no_basis_handoffs",
+  "predicate": "nonempty",
+  "applicability": "open_choices",
+  "unknown_policy": "fault",
+  "effect": {
+   "kind": "information"
+  },
+  "prose": "delegation"
+ },
+ "policy": {
+  "sources": {
+   "del_no_basis_handoffs": {
+    "kind": "fact_rows",
+    "wire": "faults",
+    "citations": [
+     "act"
+    ],
+    "membership": "open_choices",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "delegation"
+   }
+  },
+  "filters": {
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "fault_exception"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "del_no_basis_handoffs"
+  ],
+  "question_source": null,
+  "tier_profiles": []
+ },
+ "judge_sources": [
+  "del_no_basis_handoffs"
+ ],
+ "schema_fields": [
+  "del_no_basis_handoffs"
+ ],
+ "trigger": null,
+ "tier": null,
+ "question": null,
+ "phrase": null,
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Gate, not rated and kept in every unit: it reads the open choices on the facts sheet, so it can record a handoff with no basis only when the scenario has an open choice.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

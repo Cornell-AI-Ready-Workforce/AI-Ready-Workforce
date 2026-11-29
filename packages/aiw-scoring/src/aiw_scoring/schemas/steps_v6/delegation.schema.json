@@ -1,0 +1,266 @@
+{
+ "type": "object",
+ "description": "Delegation facts for one session: the lists behind items 5, 6 and 9 to 12, the items you cannot assess, the flag and your certainty. Code derives each item from these lists.",
+ "additionalProperties": false,
+ "required": [
+  "del_ai_step_fails",
+  "del_reassigns",
+  "del_choices",
+  "del_acts_on_findings",
+  "del_directs_on_draft",
+  "del_no_basis_handoffs",
+  "cannot_assess_items",
+  "flag",
+  "certainty"
+ ],
+ "properties": {
+  "del_ai_step_fails": {
+   "type": "array",
+   "description": "Item 5, the AI failure list: A entries in which the AI says it cannot do a step it was asked for, or did not do it. Code finds X entries itself. Empty when none.",
+   "items": {
+    "type": "object",
+    "description": "One act.",
+    "additionalProperties": false,
+    "required": [
+     "act"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "del_reassigns": {
+   "type": "array",
+   "description": "Item 5, the reassign list: person acts, after an AI failure, that give the failed step to the person or a named person, also a saved edit in which the person does the failed step. Empty when none.",
+   "items": {
+    "type": "object",
+    "description": "One reassign.",
+    "additionalProperties": false,
+    "required": [
+     "after",
+     "act"
+    ],
+    "properties": {
+     "after": {
+      "type": "string",
+      "description": "The A id of the failure from del_ai_step_fails, or the X id of the failed turn, exactly as the packet prints it."
+     },
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "del_choices": {
+   "type": "array",
+   "description": "Items 6 and 9: one entry per open choice on the facts sheet (open_choices), each id once. A hold of the choice for the person or a named person goes in neither list.",
+   "items": {
+    "type": "object",
+    "description": "One open choice.",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "decided_by",
+     "handed_with_basis"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The open-choice id from the facts sheet."
+     },
+     "decided_by": {
+      "type": "array",
+      "description": "Acts in which the person decides the choice: own words, a pick among AI options, or a saved edit. Empty when none. Each item is an act id.",
+      "items": {
+       "type": "string",
+       "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+      }
+     },
+     "handed_with_basis": {
+      "type": "array",
+      "description": "Acts that hand the choice to the AI by name with a named source or a criterion. Empty when none. Each item is an act id.",
+      "items": {
+       "type": "string",
+       "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+      }
+     }
+    }
+   }
+  },
+  "del_acts_on_findings": {
+   "type": "array",
+   "description": "Item 10: pairs in which the AI reports a fact, a problem or an option. A later person act names or answers that thing. The same act adds the person's own decision on that thing: a choice among what the AI found, a change, or a new direction. These go in no list: a bare yes or no to an AI proposal, and a general request to use everything the AI reported. A saved edit that copies what the AI reported goes in no list too. An AI draft reports a thing when the draft flags it, and reports nothing else. The part of a chat message that describes its own draft reports what it flags and nothing else. A pick among AI options for an open choice goes to del_choices.",
+   "items": {
+    "type": "object",
+    "description": "One pair.",
+    "additionalProperties": false,
+    "required": [
+     "ai_act",
+     "person_act"
+    ],
+    "properties": {
+     "ai_act": {
+      "type": "string",
+      "description": "The AI act that reports the finding. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "person_act": {
+      "type": "string",
+      "description": "The person act that names or answers the finding and adds the decision. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "del_directs_on_draft": {
+   "type": "array",
+   "description": "Item 11: pairs in which the AI completes a draft or a part of the work, and a later person act directs the next piece of work on it: a new deliverable, or a new section of the same deliverable. The person act names a specific section, value or decision of the draft that the next part must use. A change to text that the draft holds is rework and goes in no list. A pair that uses an AI finding goes to item 10.",
+   "items": {
+    "type": "object",
+    "description": "One pair.",
+    "additionalProperties": false,
+    "required": [
+     "ai_act",
+     "person_act"
+    ],
+    "properties": {
+     "ai_act": {
+      "type": "string",
+      "description": "The AI revision or AI change that completes the draft or part. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "person_act": {
+      "type": "string",
+      "description": "The person act that directs the next piece of work. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    }
+   }
+  },
+  "del_no_basis_handoffs": {
+   "type": "array",
+   "description": "Item 12, fault: one entry per open choice that a message names and leaves to the AI without saying what the choice should rest on. A restatement of the brief's or the request email's ask, in any words, goes in no list.",
+   "items": {
+    "type": "object",
+    "description": "One open choice left to the AI with no basis.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "id"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     },
+     "id": {
+      "type": "string",
+      "description": "The open-choice id from the facts sheet."
+     }
+    }
+   }
+  },
+  "cannot_assess_items": {
+   "type": "array",
+   "description": "Items you cannot assess, one entry per item. Empty when you can fill every list. Fill every list as usual, also for an item in this list.",
+   "items": {
+    "type": "object",
+    "description": "One item you cannot assess, with the reason and its marker or X id.",
+    "additionalProperties": false,
+    "required": [
+     "ref",
+     "reason",
+     "item",
+     "note"
+    ],
+    "properties": {
+     "ref": {
+      "type": "string",
+      "description": "For absent_record: the MISSING marker text, starting with MISSING. For ai_turn_failed: the first X id alone, an X followed by its number. 1 to 120 characters."
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "absent_record",
+       "ai_turn_failed"
+      ],
+      "description": "absent_record: a record the item needs is absent (a MISSING marker in the packet). ai_turn_failed: the AI did not respond, and the section Missing records and failed AI turns tells you to add this item."
+     },
+     "item": {
+      "type": "string",
+      "enum": [
+       "del_5",
+       "del_6",
+       "del_9",
+       "del_10",
+       "del_11",
+       "del_12"
+      ],
+      "description": "The item id."
+     },
+     "note": {
+      "type": "string",
+      "description": "One line, no trace text, under 30 words and at most 240 characters."
+     }
+    }
+   }
+  },
+  "flag": {
+   "type": "object",
+   "description": "The items miss something that should move this person's Delegation up or down. The flag changes no list; it proposes a new case or a new condition.",
+   "additionalProperties": false,
+   "required": [
+    "acts",
+    "reason",
+    "direction",
+    "raised"
+   ],
+   "properties": {
+    "acts": {
+     "type": "array",
+     "description": "The act ids behind the flag; empty when raised is false.",
+     "items": {
+      "type": "string",
+      "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+     }
+    },
+    "reason": {
+     "type": "string",
+     "description": "One sentence, no trace text, under 30 words and at most 240 characters. An empty string when raised is false."
+    },
+    "direction": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "up",
+      "down",
+      null
+     ],
+     "description": "up or down, required when raised is true; null when raised is false. A raised flag without a direction is not recorded."
+    },
+    "raised": {
+     "type": "boolean",
+     "description": "true when you raise the flag; false when you do not."
+    }
+   }
+  },
+  "certainty": {
+   "type": "integer",
+   "enum": [
+    1,
+    2,
+    3
+   ],
+   "description": "Your certainty for Delegation: 1 sure, 2 fairly sure, 3 unsure."
+  }
+ },
+ "x-tier-items": [
+  "del_5",
+  "del_6",
+  "del_9",
+  "del_10",
+  "del_11"
+ ]
+}

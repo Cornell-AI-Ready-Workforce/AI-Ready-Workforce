@@ -1,0 +1,1361 @@
+response_id,country,firmware_version,batch_id,q_overall_satisfaction_label,q_setup_easy_label,q_click_double_or_bounce_label,q_cursor_jump_or_stutter_label
+R000001,United States,FW-2.0,Batch-B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000002,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000003,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000004,United States,FW-2.0,Batch-B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000005,United States,FW-2.0,A,Somewhat satisfied,Disagree,Disagree,Disagree
+R000006,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000007,United States,FW-2.0,Batch-B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000008,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R000009,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000010,United States,FW-2.0,Batch-B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000011,United States,FW-2.0,A,Somewhat dissatisfied,Strongly agree,Disagree,Disagree
+R000012,United States,FW-2.0,Batch-B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000013,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000014,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000015,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000016,United States,FW-2.0,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000017,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000018,United States,FW-2.0,Batch-B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000019,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000020,United States,FW-2.0,Batch-B,Very satisfied,Agree,Disagree,Strongly disagree
+R000021,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000022,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000023,United States,FW-2.0,Batch-B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000024,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000025,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000026,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000027,United States,FW-2.0,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000028,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000029,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000030,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000031,United States,FW-2.0,Batch-B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000032,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000033,United States,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000034,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000035,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000036,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000037,United States,FW-2.0,Batch-B,Very satisfied,Agree,Disagree,Disagree
+R000038,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000039,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000040,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000041,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000042,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000043,United States,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000044,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000045,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000046,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000047,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000048,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Agree
+R000049,United States,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Disagree
+R000050,United States,FW-2.0,Batch-B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000051,United States,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000052,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000053,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Disagree,Disagree
+R000054,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000055,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000056,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000057,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000058,United States,FW-2.0,Batch-B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000059,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000060,United States,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000061,United States,FW-2.0,Batch-B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000062,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000063,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000064,United States,FW-2.0,Batch-B,Somewhat dissatisfied,Agree,Disagree,Strongly disagree
+R000065,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000066,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000067,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000068,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000069,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000070,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000071,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000072,United States,FW-2.0,B,Somewhat satisfied,Disagree,Neither agree nor disagree,Agree
+R000073,United States,FW-2.0,A,Somewhat satisfied,Disagree,Disagree,Strongly disagree
+R000074,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000075,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000076,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000077,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000078,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000079,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000080,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000081,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000082,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000083,United States,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000084,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000085,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000086,United States,FW-2.0,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000087,United States,FW-2.0,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000088,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000089,United States,FW-2.0,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000090,United States,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Disagree
+R000091,United States,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000092,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000093,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000094,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000095,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000096,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000097,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000098,United States,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000099,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000100,United States,FW-2.0,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000101,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000102,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000103,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000104,United States,FW-2.0,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000105,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000106,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000107,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000108,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000109,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000110,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000111,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R000112,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000113,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000114,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000115,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000116,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000117,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000118,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000119,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000120,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000121,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000122,United States,FW-2.0,C,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000123,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000124,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000125,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000126,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000127,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000128,United States,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Disagree
+R000129,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000130,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000131,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000132,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000133,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000134,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000135,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000136,United States,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000137,United States,FW-2.0,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000138,United States,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000139,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000140,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000141,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000142,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000143,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000144,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000145,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000146,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000147,United States,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000148,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000149,United States,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Disagree
+R000150,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000151,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000152,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000153,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000154,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000155,United States,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000156,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000157,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000158,United States,FW-2.0,B,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000159,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000160,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000161,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000162,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000163,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000164,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000165,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000166,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000167,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000168,United States,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000169,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000170,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000171,United States,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000172,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly disagree,Disagree,Agree
+R000173,United States,FW-2.0,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000174,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000175,United States,FW-2.0,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000176,United States,FW-2.0,C,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000177,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000178,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000179,United States,FW-2.0,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000180,United States,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000181,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000182,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000183,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000184,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Agree
+R000185,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000186,United States,FW-2.0,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000187,United States,FW-2.0,C,Very satisfied,Disagree,Disagree,Strongly disagree
+R000188,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000189,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000190,United States,FW-2.0,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000191,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000192,United States,FW-2.0,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000193,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000194,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000195,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000196,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000197,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000198,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000199,United States,FW-2.0,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000200,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000201,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000202,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000203,United States,FW-2.0,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000204,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000205,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000206,United States,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000207,United States,FW-2.0,B,Somewhat dissatisfied,Strongly agree,Disagree,Disagree
+R000208,United States,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000209,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000210,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000211,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000212,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000213,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000214,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000215,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000216,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000217,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000218,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000219,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000220,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000221,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000222,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000223,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000224,United States,FW-2.0,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000225,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000226,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000227,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000228,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000229,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000230,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000231,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000232,United States,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000233,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000234,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000235,United States,FW-2.0,A,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000236,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Agree
+R000237,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000238,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000239,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000240,United States,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R000241,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000242,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000243,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000244,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000245,United States,FW-2.0,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000246,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000247,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000248,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000249,United States,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000250,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000251,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000252,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000253,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000254,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000255,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000256,United States,FW-2.0,A,Somewhat satisfied,Disagree,Strongly disagree,Neither agree nor disagree
+R000257,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000258,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000259,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000260,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000261,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000262,United States,FW-2.0,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000263,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000264,United States,FW-2.0,B,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000265,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000266,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000267,United States,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000268,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000269,United States,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000270,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000271,United States,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000272,United States,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000273,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000274,United States,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000275,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000276,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000277,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000278,United States,FW-2.0,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000279,United States,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000280,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000281,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000282,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000283,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000284,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Disagree,Neither agree nor disagree,Agree
+R000285,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000286,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000287,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000288,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000289,United States,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000290,United States,FW-2.0,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000291,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000292,United States,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000293,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000294,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000295,United States,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000296,United States,FW-2.0,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000297,United States,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000298,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000299,United States,FW-2.0,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000300,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000301,United States,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000302,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000303,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000304,United States,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R000305,United States,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000306,United States,FW-2.0,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000307,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000308,United States,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000309,United States,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000310,United States,FW-2.0,B,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000311,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000312,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000313,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000314,United States,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000315,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000316,United States,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000317,United States,FW-2.0,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000318,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000319,United States,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000320,United States,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000321,United Kingdom,FW-2.0,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000322,United Kingdom,FW-2.2,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000323,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000324,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000325,United Kingdom,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000326,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000327,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R000328,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000329,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000330,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000331,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000332,United Kingdom,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000333,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000334,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000335,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000336,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000337,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000338,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000339,United Kingdom,FW-2.2,A,Somewhat satisfied,Disagree,Disagree,Strongly agree
+R000340,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000341,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000342,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000343,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000344,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000345,United Kingdom,FW-2.2,C,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000346,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000347,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000348,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000349,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000350,United Kingdom,FW-2.2,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000351,United Kingdom,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000352,United Kingdom,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000353,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000354,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000355,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000356,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000357,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000358,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000359,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000360,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000361,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000362,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000363,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000364,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000365,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Agree
+R000366,United Kingdom,FW-2.2,A,Somewhat satisfied,Disagree,Strongly disagree,Disagree
+R000367,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000368,United Kingdom,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000369,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000370,United Kingdom,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000371,United Kingdom,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000372,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000373,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000374,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000375,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000376,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000377,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000378,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000379,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000380,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000381,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000382,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000383,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000384,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000385,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000386,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000387,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000388,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000389,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000390,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000391,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000392,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000393,United Kingdom,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000394,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000395,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000396,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000397,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000398,United Kingdom,FW-2.2,A,Somewhat satisfied,Disagree,Disagree,Disagree
+R000399,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000400,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000401,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000402,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000403,United Kingdom,FW-2.2,B,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000404,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000405,United Kingdom,FW-2.2,B,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000406,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000407,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000408,United Kingdom,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000409,United Kingdom,FW-2.2,A,Somewhat dissatisfied,Strongly agree,Disagree,Disagree
+R000410,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000411,United Kingdom,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000412,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000413,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000414,United Kingdom,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000415,United Kingdom,FW-2.0,C,Somewhat satisfied,Disagree,Disagree,Strongly agree
+R000416,United Kingdom,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000417,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000418,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000419,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000420,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000421,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000422,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000423,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000424,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000425,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000426,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000427,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R000428,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000429,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000430,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000431,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000432,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000433,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000434,United Kingdom,FW-2.2,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000435,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000436,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000437,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000438,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000439,United Kingdom,FW-2.2,A,Somewhat satisfied,Disagree,Neither agree nor disagree,Strongly agree
+R000440,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000441,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000442,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000443,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000444,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000445,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000446,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000447,United Kingdom,FW-2.2,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000448,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000449,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000450,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000451,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly agree
+R000452,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000453,United Kingdom,FW-2.2,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000454,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000455,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000456,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000457,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000458,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000459,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000460,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000461,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000462,United Kingdom,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000463,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000464,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000465,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000466,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000467,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000468,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000469,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000470,United Kingdom,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000471,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000472,United Kingdom,FW-2.2,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000473,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000474,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000475,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000476,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000477,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000478,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000479,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000480,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000481,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000482,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000483,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000484,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000485,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000486,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000487,United Kingdom,FW-2.2,A,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000488,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000489,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000490,United Kingdom,FW-2.2,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000491,United Kingdom,FW-2.2,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000492,United Kingdom,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000493,United Kingdom,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000494,United Kingdom,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000495,United Kingdom,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000496,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000497,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000498,United Kingdom,FW-2.2,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000499,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000500,United Kingdom,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000501,United Kingdom,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000502,United Kingdom,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000503,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000504,United Kingdom,FW-2.2,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000505,United Kingdom,FW-2.2,B,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000506,United Kingdom,FW-2.2,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000507,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000508,United Kingdom,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000509,United Kingdom,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000510,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000511,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000512,United Kingdom,FW-2.2,A,Very satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000513,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000514,United Kingdom,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000515,United Kingdom,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000516,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000517,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000518,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000519,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000520,United Kingdom,FW-2.2,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000521,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000522,United Kingdom,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000523,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000524,United Kingdom,FW-2.2,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000525,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000526,United Kingdom,FW-2.2,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000527,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Disagree,Disagree,Strongly agree
+R000528,United Kingdom,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000529,United Kingdom,FW-2.2,C,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000530,United Kingdom,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000531,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000532,United Kingdom,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000533,United Kingdom,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000534,United Kingdom,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000535,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000536,United Kingdom,FW-2.2,A,Somewhat satisfied,Disagree,Disagree,Disagree
+R000537,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000538,United Kingdom,FW-2.2,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000539,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Strongly agree
+R000540,United Kingdom,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000541,Deutschland,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000542,Deutschland,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000543,Deutschland,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000544,Deutschland,FW-2.2,B,Somewhat satisfied,Disagree,Strongly disagree,Disagree
+R000545,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000546,Deutschland,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000547,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000548,Deutschland,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000549,Deutschland,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000550,Deutschland,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000551,Deutschland,FW-2.2,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000552,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000553,Deutschland,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000554,Deutschland,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000555,Deutschland,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000556,Deutschland,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000557,Deutschland,FW-2.2,C,Very satisfied,Agree,Disagree,Disagree
+R000558,Deutschland,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000559,Deutschland,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000560,Deutschland,FW-2.2,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000561,Deutschland,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000562,Deutschland,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000563,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000564,Deutschland,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000565,Deutschland,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000566,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000567,Deutschland,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000568,Deutschland,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000569,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000570,Deutschland,FW-2.2,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000571,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000572,Deutschland,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000573,Deutschland,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000574,Deutschland,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000575,Deutschland,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000576,Deutschland,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000577,Deutschland,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000578,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000579,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000580,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000581,Germany,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000582,Germany,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000583,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000584,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000585,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000586,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000587,Germany,FW-2.2,B,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000588,Germany,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000589,Germany,FW-2.2,A,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000590,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000591,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000592,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000593,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000594,Germany,FW-2.2,A,Very satisfied,Disagree,Strongly disagree,Agree
+R000595,Germany,FW-2.2,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000596,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000597,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000598,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000599,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000600,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000601,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000602,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000603,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000604,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000605,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000606,Germany,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Agree
+R000607,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000608,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000609,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000610,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000611,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000612,Germany,FW-2.2,B,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000613,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000614,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000615,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000616,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000617,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000618,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000619,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000620,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000621,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000622,Germany,FW-2.2,C,Very satisfied,Agree,Disagree,Disagree
+R000623,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000624,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000625,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000626,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000627,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000628,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000629,Germany,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000630,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Agree
+R000631,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Agree
+R000632,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000633,Germany,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000634,Germany,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000635,Germany,FW-2.0,A,Somewhat dissatisfied,Agree,Disagree,Disagree
+R000636,Germany,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000637,Germany,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000638,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000639,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000640,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000641,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000642,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000643,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000644,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000645,Germany,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000646,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000647,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000648,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000649,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000650,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000651,Germany,FW-2.2,A,Somewhat dissatisfied,Agree,Disagree,Disagree
+R000652,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000653,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000654,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000655,Germany,FW-2.2,B,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000656,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000657,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000658,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000659,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000660,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000661,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000662,Germany,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000663,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000664,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000665,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000666,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000667,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000668,Germany,FW-2.2,C,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000669,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000670,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000671,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000672,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000673,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000674,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000675,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000676,Germany,FW-2.2,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000677,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000678,Germany,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000679,Germany,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000680,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000681,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Agree
+R000682,Germany,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000683,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000684,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000685,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000686,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000687,Germany,FW-2.2,B,Very satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000688,Germany,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000689,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000690,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000691,Germany,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000692,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000693,Germany,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000694,Germany,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000695,Germany,FW-2.2,C,Very satisfied,Disagree,Disagree,Strongly disagree
+R000696,Germany,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000697,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000698,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000699,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000700,Germany,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000701,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000702,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000703,Germany,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000704,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000705,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000706,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000707,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000708,Germany,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000709,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000710,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000711,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000712,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000713,Germany,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000714,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000715,Germany,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000716,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000717,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000718,Germany,FW-2.2,B,Somewhat dissatisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000719,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000720,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000721,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000722,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000723,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000724,Germany,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000725,Germany,FW-2.2,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000726,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000727,Germany,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000728,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000729,Germany,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000730,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Agree
+R000731,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000732,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000733,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000734,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000735,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000736,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000737,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000738,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000739,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000740,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000741,Germany,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000742,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000743,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000744,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000745,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000746,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000747,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000748,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000749,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000750,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000751,Germany,FW-2.2,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000752,Germany,FW-2.2,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000753,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000754,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000755,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000756,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000757,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000758,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000759,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Disagree
+R000760,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000761,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000762,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000763,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000764,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000765,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000766,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000767,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000768,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000769,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000770,Germany,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000771,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000772,Germany,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000773,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000774,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000775,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000776,Germany,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R000777,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000778,Germany,FW-2.2,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000779,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000780,Germany,FW-2.2,B,Somewhat satisfied,Disagree,Strongly disagree,Disagree
+R000781,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000782,Germany,FW-2.2,B,Somewhat satisfied,Disagree,Disagree,Agree
+R000783,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000784,Germany,FW-2.2,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000785,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000786,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000787,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000788,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000789,Germany,FW-2.2,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000790,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000791,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000792,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000793,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000794,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Agree
+R000795,Germany,FW-2.2,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000796,Germany,FW-2.2,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000797,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000798,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000799,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000800,Germany,FW-2.2,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000801,Japan,FW-2.2,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000802,Japan,FW-2.4,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000803,Japan,FW-2.4,C,Somewhat satisfied,Agree,Agree,Strongly disagree
+R000804,Japan,FW-2.4,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000805,Japan,FW-2.4,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000806,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Strongly agree,Agree,Neither agree nor disagree
+R000807,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000808,Japan,FW-2.4,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000809,Japan,FW-2.4,C,Somewhat dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000810,Japan,FW-2.4,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000811,Japan,FW-2.4,C,Very dissatisfied,Strongly agree,Agree,Disagree
+R000812,Japan,FW-2.4,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000813,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000814,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000815,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000816,Japan,FW-2.4,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000817,Japan,FW-2.4,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000818,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000819,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000820,Japan,FW-2.4,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000821,Japan,FW-2.4,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000822,Japan,FW-2.4,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000823,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000824,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000825,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000826,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000827,Japan,FW-2.4,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000828,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000829,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Disagree
+R000830,Japan,FW-2.4,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000831,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000832,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000833,Japan,FW-2.4,C,Somewhat dissatisfied,Agree,Disagree,Disagree
+R000834,Japan,FW-2.4,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000835,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Disagree
+R000836,Japan,FW-2.4,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000837,Japan,FW-2.4,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000838,Japan,FW-2.4,A,Somewhat satisfied,Disagree,Neither agree nor disagree,Disagree
+R000839,Japan,FW-2.4,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000840,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000841,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000842,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000843,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000844,Japan,FW-2.4,C,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000845,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000846,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000847,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000848,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000849,Japan,FW-2.4,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000850,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000851,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000852,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000853,Japan,FW-2.4,B,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000854,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000855,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Disagree
+R000856,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000857,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000858,Japan,FW-2.4,B,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000859,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000860,Japan,FW-2.4,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000861,Japan,FW-2.4,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000862,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000863,Japan,FW-2.4,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000864,Japan,FW-2.4,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000865,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000866,Japan,FW-2.4,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000867,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000868,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000869,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000870,Japan,FW-2.4,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000871,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000872,Japan,FW-2.2,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000873,Japan,FW-2.4,A,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000874,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000875,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Disagree
+R000876,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000877,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000878,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000879,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000880,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000881,Japan,FW-2.4,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000882,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000883,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000884,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000885,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Disagree
+R000886,Japan,FW-2.4,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000887,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000888,Japan,FW-2.4,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000889,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000890,Japan,FW-2.4,C,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000891,Japan,FW-2.4,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000892,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000893,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000894,Japan,FW-2.4,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000895,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Agree,Neither agree nor disagree
+R000896,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000897,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000898,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Strongly agree,Agree,Disagree
+R000899,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000900,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000901,Japan,FW-2.4,B,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000902,Japan,FW-2.4,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000903,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000904,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Disagree
+R000905,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000906,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000907,Japan,FW-2.4,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000908,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000909,Japan,FW-2.4,C,Somewhat dissatisfied,Strongly agree,Strongly agree,Disagree
+R000910,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000911,Japan,FW-2.4,C,Somewhat satisfied,Neither agree nor disagree,Agree,Disagree
+R000912,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000913,Japan,FW-2.4,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000914,Japan,FW-2.4,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000915,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000916,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Disagree
+R000917,Japan,FW-2.4,C,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000918,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000919,Japan,FW-2.4,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000920,Japan,FW-2.4,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000921,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000922,Japan,FW-2.4,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000923,Japan,FW-2.4,B,Somewhat satisfied,Disagree,Disagree,Disagree
+R000924,Japan,FW-2.4,A,Somewhat satisfied,Disagree,Disagree,Disagree
+R000925,Japan,FW-2.4,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000926,Japan,FW-2.4,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000927,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000928,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000929,Japan,FW-2.4,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000930,Japan,FW-2.4,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000931,Japan,FW-2.4,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000932,Japan,FW-2.4,A,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000933,Japan,FW-2.4,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000934,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Disagree
+R000935,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000936,Japan,FW-2.4,C,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000937,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000938,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000939,Japan,FW-2.4,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000940,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000941,Japan,FW-2.4,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000942,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000943,Japan,FW-2.2,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000944,Japan,FW-2.4,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000945,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000946,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000947,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000948,Japan,FW-2.4,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000949,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000950,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000951,Japan,FW-2.4,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000952,Japan,FW-2.4,C,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000953,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000954,Japan,FW-2.4,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000955,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000956,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000957,Japan,FW-2.4,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000958,Japan,FW-2.4,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000959,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000960,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Disagree
+R000961,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000962,Japan,FW-2.4,A,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000963,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000964,Japan,FW-2.4,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000965,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000966,Japan,FW-2.4,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000967,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000968,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Disagree
+R000969,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Disagree
+R000970,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000971,Japan,FW-2.4,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000972,Japan,FW-2.4,B,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000973,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000974,Japan,FW-2.4,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000975,Japan,FW-2.4,A,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000976,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000977,Japan,FW-2.4,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000978,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000979,Japan,FW-2.4,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000980,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000981,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Disagree
+R000982,Japan,FW-2.4,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000983,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000984,Japan,FW-2.4,C,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000985,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000986,Japan,FW-2.4,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000987,Japan,FW-2.4,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000988,Japan,FW-2.4,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000989,Japan,FW-2.4,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000990,Japan,FW-2.4,C,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000991,Japan,FW-2.4,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000992,Japan,FW-2.4,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000993,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000994,Japan,FW-2.4,A,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000995,Japan,FW-2.4,C,Somewhat dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000996,Japan,FW-2.4,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000997,Japan,FW-2.4,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000998,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000999,Japan,FW-2.4,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001000,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R001001,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R001002,Japan,FW-2.4,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001003,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Strongly disagree
+R001004,Japan,FW-2.4,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001005,Japan,FW-2.4,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001006,Japan,FW-2.4,C,Somewhat satisfied,Agree,Agree,Neither agree nor disagree
+R001007,Japan,FW-2.4,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R001008,Japan,FW-2.4,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001009,Japan,FW-2.4,C,Neither satisfied nor dissatisfied,Strongly agree,Agree,Neither agree nor disagree
+R001010,Japan,FW-2.4,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001011,Japan,FW-2.4,C,Somewhat dissatisfied,Neither agree nor disagree,Strongly agree,Neither agree nor disagree
+R001012,Japan,FW-2.4,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001013,Japan,FW-2.4,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001014,Japan,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001015,Japan,FW-2.4,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001016,Japan,FW-2.4,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001017,Japan,FW-2.4,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001018,Japan,FW-2.4,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R001019,Japan,FW-2.4,A,Very satisfied,Agree,Disagree,Strongly disagree
+R001020,Japan,FW-2.4,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001021,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001022,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001023,Mexico,FW-2.0,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R001024,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001025,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001026,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001027,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R001028,Mexico,FW-2.0,A,Somewhat dissatisfied,Agree,Disagree,Strongly disagree
+R001029,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001030,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R001031,Mexico,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R001032,Mexico,FW-2.0,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001033,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001034,Mexico,FW-2.0,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R001035,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001036,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001037,Mexico,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001038,Mexico,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R001039,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001040,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001041,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R001042,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001043,Mexico,FW-2.0,B,Very satisfied,Agree,Disagree,Strongly disagree
+R001044,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001045,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R001046,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001047,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001048,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001049,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R001050,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001051,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001052,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001053,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R001054,Mexico,FW-2.0,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R001055,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R001056,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R001057,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R001058,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001059,Mexico,FW-2.0,B,Very satisfied,Disagree,Strongly disagree,Strongly disagree
+R001060,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001061,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001062,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Disagree
+R001063,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001064,Mexico,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R001065,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R001066,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001067,Mexico,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R001068,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001069,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001070,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001071,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001072,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001073,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001074,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001075,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001076,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001077,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001078,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R001079,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001080,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001081,Mexico,FW-2.0,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001082,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Strongly disagree
+R001083,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001084,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001085,Mexico,FW-2.0,C,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001086,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001087,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001088,Mexico,FW-2.0,C,Somewhat dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001089,Mexico,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R001090,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Strongly disagree
+R001091,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001092,Mexico,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001093,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R001094,Mexico,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R001095,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R001096,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001097,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001098,Mexico,FW-2.0,A,Somewhat dissatisfied,Agree,Disagree,Disagree
+R001099,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001100,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001101,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001102,Mexico,FW-2.0,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001103,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R001104,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R001105,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001106,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R001107,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001108,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001109,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R001110,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001111,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R001112,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Strongly disagree
+R001113,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001114,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R001115,Mexico,FW-2.0,C,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001116,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001117,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001118,Mexico,FW-2.0,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R001119,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001120,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R001121,Mexico,FW-2.0,B,Very satisfied,Agree,Strongly disagree,Disagree
+R001122,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001123,Mexico,FW-2.0,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001124,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001125,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001126,Mexico,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001127,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001128,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001129,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001130,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001131,Mexico,FW-2.0,C,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R001132,Mexico,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R001133,Mexico,FW-2.0,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001134,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001135,Mexico,FW-2.0,B,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001136,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001137,Mexico,FW-2.0,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001138,Mexico,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001139,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001140,Mexico,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001141,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001142,Mexico,FW-2.0,C,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001143,Mexico,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R001144,Mexico,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R001145,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R001146,Mexico,FW-2.0,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001147,Mexico,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Disagree
+R001148,Mexico,FW-2.0,C,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001149,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001150,Mexico,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001151,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001152,Mexico,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001153,Mexico,FW-2.0,C,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001154,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R001155,Mexico,FW-2.0,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R001156,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001157,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001158,Mexico,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001159,Mexico,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001160,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001161,Mexico,FW-2.0,C,Very satisfied,Agree,Strongly disagree,Disagree
+R001162,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001163,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R001164,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001165,Mexico,FW-2.0,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001166,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001167,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001168,Mexico,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001169,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001170,Mexico,FW-2.0,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001171,Mexico,FW-2.0,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001172,Mexico,FW-2.0,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001173,Mexico,FW-2.0,B,Very satisfied,Agree,Disagree,Disagree
+R001174,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R001175,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001176,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001177,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001178,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001179,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001180,Mexico,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Disagree
+R001181,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001182,Mexico,FW-2.0,A,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R001183,Mexico,FW-2.0,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001184,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001185,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R001186,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001187,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R001188,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001189,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001190,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R001191,Mexico,FW-2.0,C,Very satisfied,Agree,Disagree,Disagree
+R001192,Mexico,FW-2.0,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001193,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001194,Mexico,FW-2.0,B,Somewhat dissatisfied,Agree,Strongly disagree,Disagree
+R001195,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001196,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001197,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001198,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001199,Mexico,FW-2.0,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001200,Mexico,FW-2.0,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001201,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001202,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001203,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001204,Mexico,FW-2.0,C,Somewhat satisfied,Disagree,Strongly disagree,Neither agree nor disagree
+R001205,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001206,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R001207,Mexico,FW-2.0,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001208,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001209,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001210,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001211,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R001212,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001213,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001214,Mexico,FW-2.0,A,Very satisfied,Agree,Disagree,Disagree
+R001215,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R001216,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001217,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R001218,Mexico,FW-2.0,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001219,Mexico,FW-2.0,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001220,Mexico,FW-2.0,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001221,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001222,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001223,Mexico,FW-2.0,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R001224,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001225,Mexico,FW-2.0,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001226,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R001227,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001228,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R001229,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R001230,Mexico,FW-2.0,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001231,Mexico,FW-2.0,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R001232,Mexico,FW-2.0,B,Very satisfied,Strongly agree,Disagree,Disagree
+R001233,Mexico,FW-2.0,A,Somewhat dissatisfied,Agree,Disagree,Strongly disagree
+R001234,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001235,Mexico,FW-2.0,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001236,Mexico,FW-2.0,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001237,Mexico,FW-2.0,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001238,Mexico,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001239,Mexico,FW-2.0,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001240,Mexico,FW-2.0,B,Somewhat dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000635,Germany,FW-2.0,A,Somewhat dissatisfied,Agree,Disagree,Disagree
+R000651,Germany,FW-2.2,A,Somewhat dissatisfied,Agree,Disagree,Disagree
+R000718,Germany,FW-2.2,B,Somewhat dissatisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000541,Germany,FW-2.0,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000542,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000556,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000561,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000564,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000575,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000577,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000593,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000602,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000609,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000613,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000618,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000642,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000646,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000654,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000657,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000661,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000663,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000665,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000671,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000672,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000674,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000692,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000704,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000706,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000707,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000714,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000716,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000723,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000730,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Agree
+R000736,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000737,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000739,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000740,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000742,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000754,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000771,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000779,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000792,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000793,Germany,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000794,Germany,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Agree
+R000543,Germany,FW-2.2,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000544,Germany,FW-2.2,B,Somewhat satisfied,Disagree,Strongly disagree,Disagree
+R000545,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000546,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000547,Germany,FW-2.2,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000549,Germany,FW-2.2,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000550,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000552,Germany,FW-2.2,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000548,Germany,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000551,Germany,FW-2.2,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000553,Germany,FW-2.2,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000554,Germany,FW-2.2,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000555,Germany,FW-2.2,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000557,Germany,FW-2.2,C,Very satisfied,Agree,Disagree,Disagree
+R000558,Germany,FW-2.2,B,Very satisfied,Agree,Disagree,Disagree
+R000559,Germany,FW-2.2,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000560,Germany,FW-2.2,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000562,Germany,FW-2.2,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000563,Germany,FW-2.2,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000565,Germany,FW-2.2,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000409,United Kingdom,FW-2.2,A,Somewhat dissatisfied,Strongly agree,Disagree,Disagree
+R000329,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000343,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000346,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000347,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000354,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000358,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000373,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000377,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000378,United Kingdom,FW-2.2,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000388,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000390,United Kingdom,FW-2.2,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000391,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000396,United Kingdom,FW-2.2,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000011,United States,FW-2.0,A,Somewhat dissatisfied,Strongly agree,Disagree,Disagree
+R000064,United States,FW-2.0,B,Somewhat dissatisfied,Agree,Disagree,Strongly disagree
+R000207,United States,FW-2.0,B,Somewhat dissatisfied,Strongly agree,Disagree,Disagree
+R000003,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000004,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000006,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000007,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000009,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000017,United States,FW-2.0,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000018,United States,FW-2.0,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001241,,,,,,,
+R001242,,,,,,,
+R001243,,,,,,,
+R001244,,,,,,,
+R001245,,,,,,,
+R001246,,,,,,,
+R001247,United States,FW-2.0,A,,,,
+R001248,United States,FW-2.0,B,,,,
+R001249,United States,FW-2.0,C,,,,
+R001250,United Kingdom,FW-2.2,A,,,,
+R001251,United Kingdom,FW-2.2,B,,,,
+R001252,Germany,FW-2.2,A,,,,
+R001253,Germany,FW-2.2,C,,,,
+R001254,Germany,FW-2.0,B,,,,
+R001255,Japan,FW-2.4,A,,,,
+R001256,Japan,FW-2.4,B,,,,
+R001257,Mexico,FW-2.0,A,,,,
+R001258,Mexico,FW-2.0,C,,,,
+R001259,Germany,FW-2.2,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001260,Germany,FW-2.2,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001261,Germany,FW-2.2,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001262,Germany,FW-2.2,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001263,United States,FW-2.0,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001264,United Kingdom,FW-2.2,A,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001265,Japan,FW-2.4,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001266,Mexico,FW-2.0,C,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001267,United States,FW-2.0,A,Very dissatisfied,Strongly disagree,Strongly disagree,Strongly disagree
+R001268,Germany,FW-2.2,A,Very dissatisfied,Strongly disagree,Strongly disagree,Strongly disagree
+R001269,Japan,FW-2.4,A,Very dissatisfied,Strongly disagree,Strongly disagree,Strongly disagree
+R001270,United States,FW-2.0,A,Neither satisfied nor dissatisfied,Disagree,Disagree,Neither agree nor disagree
+R001271,Germany,FW-2.2,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Neither agree nor disagree
+R001272,Japan,FW-2.0,B,Neither satisfied nor dissatisfied,Disagree,Disagree,Neither agree nor disagree

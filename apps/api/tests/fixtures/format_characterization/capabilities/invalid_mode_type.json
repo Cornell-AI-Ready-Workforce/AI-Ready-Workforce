@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "StreamSliceError",
+    "message": "candidate_capability_content_mode_invalid"
+  }
+}

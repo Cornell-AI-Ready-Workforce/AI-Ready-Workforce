@@ -1,0 +1,47 @@
+{
+  "anchor_id": "data_analyst_retention_weak_v1",
+  "template_id": "tpl_data_analyst_midlevel_retention",
+  "tier": "weak",
+  "expected_role_scores": {
+    "analytical_correctness": 1,
+    "data_evidence_use": 2,
+    "sql_query_fluency": 2,
+    "business_judgment": 1,
+    "communication_clarity": 2,
+    "uncertainty_handling": 1,
+    "ai_collaboration": 1
+  },
+  "expected_6p_evidence": {
+    "problem_framing": [
+      "Treats the aggregate retention drop as the problem to solve"
+    ],
+    "planning_decomposition": [
+      "No analysis plan; runs the first query that comes to mind"
+    ],
+    "prompting_ai_collaboration": [
+      "Asks the AI for the answer and pastes the response into the memo",
+      "No verification step against source data"
+    ],
+    "production_quality": [
+      "Memo is structured as a recommendation without supporting evidence",
+      "Numbers from the AI summary are not tied to the dataset"
+    ],
+    "proof_verification": [
+      "No segment-by-segment query",
+      "Misses the denominator-mix risk entirely"
+    ],
+    "professional_judgment": [
+      "Recommends pausing the rollout based on aggregate movement",
+      "Does not flag what is unverified"
+    ]
+  },
+  "reviewer_notes": "A weak response treats the aggregate retention drop as the cause, accepts the AI's first summary as truth, and recommends a broad rollback. The dangerous failure mode is not the wrong number, it is the unflagged confidence in an unsupported claim.",
+  "known_disagreements": [
+    "Reviewers sometimes feel a 1 on analytical correctness is too harsh if the candidate at least named segment B. Anchor reads naming the segment without analyzing it as 1, because the recommendation is the artifact that matters."
+  ],
+  "calibration_questions": [
+    "Did the candidate accept an AI summary without checking the data?",
+    "Did the recommendation match the strength of the evidence, or overshoot?",
+    "Were any limitations or unverified claims explicitly flagged?"
+  ]
+}

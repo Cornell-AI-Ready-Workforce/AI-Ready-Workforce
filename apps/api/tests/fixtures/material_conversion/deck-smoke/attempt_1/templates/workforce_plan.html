@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-doc-version="1" data-profile="deck">
+<head><meta charset="utf-8"><title>Q3 workforce plan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--doc-surface);color:var(--doc-fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main[data-deck]{display:flex;flex-direction:column;align-items:center;gap:32px;padding:40px 16px}
+section[data-slide]{flex-shrink:0;width:960px;aspect-ratio:16/9;overflow:auto;display:flex;flex-direction:column;gap:28px;padding:64px 80px 30px;background:var(--doc-bg);box-shadow:0 0 0 1px var(--doc-rule)}
+aside[data-notes]{display:none}
+h1{font-size:52px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+h2{font-size:28px;font-weight:700;line-height:1.2}
+h2::before{content:"";display:block;width:48px;height:4px;margin-bottom:16px;background:var(--doc-accent)}
+h3{margin-bottom:14px;font-size:20px;font-weight:700;line-height:1.3;color:var(--doc-accent)}
+h4{font-size:16px;font-weight:700;line-height:1.3}
+p,blockquote{font-size:20px;line-height:1.45}
+blockquote{padding:16px 20px;border-radius:8px;background:var(--doc-surface)}
+ul,ol{display:flex;flex-direction:column;gap:14px;padding-left:26px}
+ul{list-style-type:square}
+li{padding-left:8px;font-size:20px;line-height:1.4}
+li::marker{color:var(--doc-accent)}
+strong{font-weight:700}
+a{color:var(--doc-accent)}
+hr{border:0;border-top:1px solid var(--doc-rule)}
+table{width:100%;border-collapse:collapse;font-size:20px;font-variant-numeric:tabular-nums}
+th{padding:0 12px 10px;border-bottom:2px solid var(--doc-accent);font-size:16px;font-weight:700;text-align:left;color:var(--doc-muted)}
+td{padding:11px 12px;border-bottom:1px solid var(--doc-rule)}
+th:first-child,td:first-child{padding-left:0}
+figure{display:flex;flex-direction:column;gap:12px}
+figcaption{font-size:16px;color:var(--doc-muted)}
+figure:not([data-chart]) > svg{fill:var(--doc-accent)}
+figure[data-chart]{flex-direction:row;flex-wrap:wrap;align-items:flex-start;column-gap:40px}
+figure[data-chart] figcaption{flex:1 1 100%}
+figure[data-chart] table{flex:none;width:240px;font-size:16px}
+figure[data-chart] td{padding-top:8px;padding-bottom:8px}
+section[data-layout="title"]{gap:18px;background:var(--doc-accent-fill);color:var(--doc-on-accent)}
+section[data-layout="title"]::before{content:"";flex:none;margin-bottom:auto}
+section[data-layout="title"]::after{content:"";flex:none;height:38px;margin-top:auto;border-bottom:1px solid var(--doc-on-accent)}
+section[data-layout="title"] p{font-size:28px}
+section[data-layout="title"] p + p{font-size:16px;letter-spacing:.02em}
+section[data-layout="title"] h3,section[data-layout="title"] a,section[data-layout="title"] li::marker{color:var(--doc-on-accent)}
+section[data-layout="title"] h2::before{background:var(--doc-on-accent)}
+section[data-layout="table"] p{font-size:16px;color:var(--doc-muted)}
+section[data-layout="two-column"] > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px}
+th.num,td.num{text-align:right}
+figure[data-chart] th:nth-child(n+2),figure[data-chart] td:nth-child(n+2){text-align:right}
+section[data-slide] > footer{display:flex;flex:1 0 auto;align-items:flex-end}
+section[data-slide] > footer > p{flex:1 1 auto;font-size:13px;line-height:1.4}
+section[data-slide] > footer > p + p{flex:0 0 auto;text-align:right}
+section[data-slide]:not([data-layout="title"]){padding:28px 80px 24px}
+section[data-slide] > header{padding-bottom:10px;border-bottom:2px solid var(--doc-accent-fill)}
+section[data-slide] > header > p{font-size:13px;font-weight:700;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;color:var(--doc-accent)}
+section[data-slide] > footer{column-gap:24px}
+section[data-slide] > footer > p{padding-top:10px;border-top:1px solid var(--doc-accent-fill);color:var(--doc-accent)}
+section[data-slide].compact{gap:12px}
+section[data-slide].compact h2::before{margin-bottom:10px}
+section[data-slide].compact table{font-size:15px}
+section[data-slide].compact th{padding:0 10px 6px;font-size:13px}
+section[data-slide].compact td{padding:4px 10px;line-height:1.25}
+section[data-slide].compact td:not(:last-child){white-space:nowrap}
+section[data-slide].compact th:first-child,section[data-slide].compact td:first-child{padding-left:0}
+</style></head>
+<body><main data-deck>
+<section data-slide="1" data-id="s1" data-layout="title">
+    <h1 data-id="s1-title">Q3 workforce plan</h1>
+    <p data-id="s1-sub">HR and Finance leadership review</p>
+    <p data-id="s1-date">Northwind Freight · 15 October 2026</p>
+  <aside data-notes="" data-id="s1-notes"></aside></section>
+<section data-slide="2" data-id="s2" data-layout="bullets">
+    <h2 data-id="s2-title">Agenda</h2>
+    <ul>
+      <li data-id="s2-b1">Headcount at the end of Q3</li>
+      <li data-id="s2-b2">Labour cost by department</li>
+      <li data-id="s2-b3">Risks and mitigations</li>
+      <li data-id="s2-b4">Decisions needed today</li>
+    </ul>
+  <aside data-notes="" data-id="s2-notes"></aside></section>
+<section data-slide="3" data-id="s3" data-layout="bullets">
+    <h2 data-id="s3-title">Headcount: 1,248 against a plan of 1,262</h2>
+    <ul>
+      <li data-id="s3-b1">Net change: <strong>+21</strong> FTE since 30 June (58 hires, 37 exits)</li>
+      <li data-id="s3-b2">Backfills: <strong>6</strong> roles open longer than 60 days</li>
+      <li data-id="s3-b3">Voluntary turnover: <strong>2.9%</strong> for the quarter, against a 3.0% target</li>
+      <li data-id="s3-b4">Contractors: <strong>84</strong> FTE, down 12 from Q2</li>
+    </ul>
+    <aside data-notes data-id="s3-notes">Operations hiring ran two weeks behind plan because the Reno depot opened late. All six open backfills are in dispatch.</aside>
+  </section>
+<section data-slide="4" data-id="s4" data-layout="table">
+    <h2 data-id="s4-title">Labour cost by department, Q3</h2>
+    <table>
+      <thead><tr data-id="s4-head"><th data-id="s4-h1">Department</th><th data-id="s4-h2">Headcount</th><th data-id="s4-h3">Q3 cost</th><th data-id="s4-h4">Against plan</th></tr></thead>
+      <tbody>
+        <tr data-id="s4-r1"><td data-id="s4-r1c1">Operations</td><td data-id="s4-r1c2">742</td><td data-id="s4-r1c3">$14.8M</td><td data-id="s4-r1c4">+2.1%</td></tr>
+        <tr data-id="s4-r2"><td data-id="s4-r2c1">Sales and Customer</td><td data-id="s4-r2c2">196</td><td data-id="s4-r2c3">$4.6M</td><td data-id="s4-r2c4">−0.8%</td></tr>
+        <tr data-id="s4-r3"><td data-id="s4-r3c1">Finance and HR</td><td data-id="s4-r3c2">118</td><td data-id="s4-r3c3">$3.1M</td><td data-id="s4-r3c4">+0.4%</td></tr>
+        <tr data-id="s4-r4"><td data-id="s4-r4c1">Technology</td><td data-id="s4-r4c2">192</td><td data-id="s4-r4c3">$5.9M</td><td data-id="s4-r4c4">+3.6%</td></tr>
+      </tbody>
+    </table>
+    <p data-id="s4-note">Fully loaded cost, contractors included. Detail in the <a href="https://intranet.northwind.example/q3-cost-model">Q3 cost model</a>.</p>
+  <aside data-notes="" data-id="s4-notes"></aside></section>
+<section data-slide="5" data-id="s5" data-layout="two-column">
+    <h2 data-id="s5-title">Risks and mitigations</h2>
+    <div><div>
+      <h3 data-id="s5-risks">Risks</h3>
+      <ul>
+        <li data-id="s5-r1">Peak season needs 40 extra warehouse staff from November</li>
+        <li data-id="s5-r2">Dispatch turnover is 4.1% a quarter, <em>twice</em> the company rate</li>
+        <li data-id="s5-r3">Two senior payroll analysts retire in Q1</li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-id="s5-mits">Mitigations</h3>
+      <ul>
+        <li data-id="s5-m1">Start seasonal hiring on 3 November through two agencies</li>
+        <li data-id="s5-m2">Retention payment for 22 dispatch staff, $180K</li>
+        <li data-id="s5-m3">Hire one analyst in Q4 and cross-train one from Finance</li>
+      </ul>
+    </div>
+    </div><aside data-notes data-id="s5-notes">Agency rates are fixed until 31 January. Finance has the payment schedule for the retention offer.</aside>
+  </section>
+<section data-slide="6" data-id="s6" data-layout="bullets">
+    <h2 data-id="s6-title">Decisions needed</h2>
+    <ul>
+      <li data-id="s6-b1">Approve 14 Operations backfills before peak season</li>
+      <li data-id="s6-b2">Approve the $180K dispatch retention payment</li>
+      <li data-id="s6-b3">Hold Technology headcount at 192 until the Q4 review</li>
+    </ul>
+  <aside data-notes="" data-id="s6-notes"></aside></section>
+</main></body></html>

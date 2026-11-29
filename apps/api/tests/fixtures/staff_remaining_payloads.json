@@ -1,0 +1,922 @@
+{
+  "reviewer": {
+    "header": {
+      "reviewer_id": "staff",
+      "badge_id": "r-staff",
+      "name": "Staff",
+      "initials": "S",
+      "email_local": "staff",
+      "status": "onboarding",
+      "level": "L2",
+      "level_label": "L2 reviewer \u00b7 22 reviewed",
+      "meta_line": "1 active cohorts \u00b7 last scored just now"
+    },
+    "kpis": [
+      {
+        "label": "Submissions",
+        "value": "22",
+        "sub": "reviewed in current tenant",
+        "tone": "neutral"
+      },
+      {
+        "label": "Median score",
+        "value": "3",
+        "sub": "of 5",
+        "tone": "neutral"
+      },
+      {
+        "label": "Disputes raised",
+        "value": "0",
+        "sub": "anchor disputes unavailable",
+        "tone": "neutral"
+      },
+      {
+        "label": "Disputes upheld",
+        "value": "0 / 0",
+        "sub": "not yet tracked",
+        "tone": "neutral"
+      }
+    ],
+    "dim_bias": [
+      {
+        "label": "Description",
+        "delta": "-0.42",
+        "delta_numeric": -0.42,
+        "n": 19,
+        "note": "Above tolerance"
+      }
+    ],
+    "activity": [
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-24",
+        "meta": "1.1 \u00b7 Test assessment",
+        "tone": "warn"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-23",
+        "meta": "4.2 \u00b7 Test assessment",
+        "tone": "good"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-22",
+        "meta": "3.8 \u00b7 Test assessment",
+        "tone": "neutral"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-21",
+        "meta": "2.7 \u00b7 Test assessment",
+        "tone": "warn"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-20",
+        "meta": "2.7 \u00b7 Test assessment",
+        "tone": "warn"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-19",
+        "meta": "1.1 \u00b7 Test assessment",
+        "tone": "warn"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-18",
+        "meta": "4.2 \u00b7 Test assessment",
+        "tone": "good"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "Identity unavailable",
+        "meta": "3.8 \u00b7 Test assessment",
+        "tone": "neutral"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-14",
+        "meta": "2.7 \u00b7 Test assessment",
+        "tone": "warn"
+      },
+      {
+        "ts": "just now",
+        "verb": "scored",
+        "obj": "PARTICIPANT-15",
+        "meta": "2.7 \u00b7 Test assessment",
+        "tone": "warn"
+      }
+    ],
+    "queue": {
+      "pending": 5,
+      "done_count": 22,
+      "done_of": 27,
+      "eta_label": "~75m remaining"
+    },
+    "cohorts": [
+      {
+        "id": "default",
+        "count_label": "22 / 22"
+      }
+    ],
+    "top_anchors": [],
+    "retired_score_excluded_count": 0
+  },
+  "anchor": {
+    "header": {
+      "anchor_id": "description",
+      "label": "Description",
+      "status": "active",
+      "version_label": "v1 \u00b7 since Oct 18",
+      "meta_line": "Description \u00b7 score band 2.0-2.9 \u00b7 cited 20x across 1 cohorts"
+    },
+    "canonical_text": "Produces a useful deliverable.",
+    "usage_hint": "Use when a reviewer scores description. Scores in 2.0-2.9 are treated as in band.",
+    "band": {
+      "lo": 2.0,
+      "hi": 2.9
+    },
+    "histogram": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      3,
+      0,
+      3,
+      0,
+      1
+    ],
+    "histogram_summary": "n = 20 \u00b7 in band 35% \u00b7 misuse 65%",
+    "citations": [
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-24",
+        "score": 1.1,
+        "note": "Scored Description at 1.1.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-23",
+        "score": 4.2,
+        "note": "Scored Description at 4.2.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-22",
+        "score": 3.8,
+        "note": "Scored Description at 3.8.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-21",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-20",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-19",
+        "score": 1.1,
+        "note": "Scored Description at 1.1.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-18",
+        "score": 4.2,
+        "note": "Scored Description at 4.2.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-17",
+        "score": 3.8,
+        "note": "Scored Description at 3.8.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-16",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-15",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-14",
+        "score": 1.1,
+        "note": "Scored Description at 1.1.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-10",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-9",
+        "score": 1.1,
+        "note": "Scored Description at 1.1.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-9",
+        "score": 5.0,
+        "note": "Scored Description at 5.0.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-8",
+        "score": 4.2,
+        "note": "Scored Description at 4.2.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-7",
+        "score": 3.8,
+        "note": "Scored Description at 3.8.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-6",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-5",
+        "score": 2.7,
+        "note": "Scored Description at 2.7.",
+        "flag": null
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-4",
+        "score": 1.1,
+        "note": "Scored Description at 1.1.",
+        "flag": "misuse"
+      },
+      {
+        "ts": "just now",
+        "reviewer_initials": "S",
+        "submission_id": "SESSION-0",
+        "score": 1.1,
+        "note": "fixture",
+        "flag": "misuse"
+      }
+    ],
+    "health": [
+      {
+        "label": "In-band rate",
+        "value": "35%",
+        "good": false
+      },
+      {
+        "label": "Misuse rate",
+        "value": "65%",
+        "good": false
+      },
+      {
+        "label": "Drift (90d)",
+        "value": "+0.00",
+        "good": false
+      }
+    ],
+    "cohort_usage": [
+      {
+        "cohort_id": "default",
+        "citations": 20
+      }
+    ],
+    "lineage": [
+      {
+        "label": "v1",
+        "date": "Oct 18",
+        "delta": "derived from rubric dimension and reviewer citations",
+        "latest": true
+      }
+    ]
+  },
+  "queue": {
+    "items": [
+      {
+        "session_id": "SESSION-24",
+        "candidate_id": "SESSION-24",
+        "candidate_label": "PARTICIPANT-24",
+        "candidate_email": "PARTICIPANT-24@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+24.000000s",
+        "updated_at": "TIME+24.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-23",
+        "candidate_id": "SESSION-23",
+        "candidate_label": "PARTICIPANT-23",
+        "candidate_email": "PARTICIPANT-23@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+23.000000s",
+        "updated_at": "TIME+23.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-22",
+        "candidate_id": "SESSION-22",
+        "candidate_label": "PARTICIPANT-22",
+        "candidate_email": "PARTICIPANT-22@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+22.000000s",
+        "updated_at": "TIME+22.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-21",
+        "candidate_id": "SESSION-21",
+        "candidate_label": "PARTICIPANT-21",
+        "candidate_email": "PARTICIPANT-21@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+21.000000s",
+        "updated_at": "TIME+21.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-20",
+        "candidate_id": "SESSION-20",
+        "candidate_label": "PARTICIPANT-20",
+        "candidate_email": "PARTICIPANT-20@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+20.000000s",
+        "updated_at": "TIME+20.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-19",
+        "candidate_id": "SESSION-19",
+        "candidate_label": "PARTICIPANT-19",
+        "candidate_email": "PARTICIPANT-19@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+19.000000s",
+        "updated_at": "TIME+19.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-18",
+        "candidate_id": "SESSION-18",
+        "candidate_label": "PARTICIPANT-18",
+        "candidate_email": "PARTICIPANT-18@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+18.000000s",
+        "updated_at": "TIME+18.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-17",
+        "candidate_id": "SESSION-17",
+        "candidate_label": "Identity unavailable",
+        "candidate_email": null,
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "open",
+        "reason": "fixture",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+17.000000s",
+        "updated_at": "TIME+17.000000s",
+        "reviewer_count": null,
+        "required_reviewer_count": null,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-16",
+        "candidate_id": "SESSION-16",
+        "candidate_label": "PARTICIPANT-14",
+        "candidate_email": "PARTICIPANT-14@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+16.000000s",
+        "updated_at": "TIME+16.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-15",
+        "candidate_id": "SESSION-15",
+        "candidate_label": "PARTICIPANT-15",
+        "candidate_email": "PARTICIPANT-15@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+15.000000s",
+        "updated_at": "TIME+15.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-11",
+        "candidate_id": "SESSION-11",
+        "candidate_label": "PARTICIPANT-11",
+        "candidate_email": "PARTICIPANT-11@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+11.000000s",
+        "updated_at": "TIME+11.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-10",
+        "candidate_id": "SESSION-10",
+        "candidate_label": "PARTICIPANT-10",
+        "candidate_email": "PARTICIPANT-10@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+10.000000s",
+        "updated_at": "TIME+10.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-9",
+        "candidate_id": "SESSION-9",
+        "candidate_label": "PARTICIPANT-9",
+        "candidate_email": "PARTICIPANT-9@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+9.000000s",
+        "updated_at": "TIME+9.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-8",
+        "candidate_id": "SESSION-8",
+        "candidate_label": "PARTICIPANT-8",
+        "candidate_email": "PARTICIPANT-8@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+8.000000s",
+        "updated_at": "TIME+8.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-7",
+        "candidate_id": "SESSION-7",
+        "candidate_label": "PARTICIPANT-7",
+        "candidate_email": "PARTICIPANT-7@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+7.000000s",
+        "updated_at": "TIME+7.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-6",
+        "candidate_id": "SESSION-6",
+        "candidate_label": "PARTICIPANT-6",
+        "candidate_email": "PARTICIPANT-6@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+6.000000s",
+        "updated_at": "TIME+6.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-5",
+        "candidate_id": "SESSION-5",
+        "candidate_label": "PARTICIPANT-5",
+        "candidate_email": "PARTICIPANT-5@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+5.000000s",
+        "updated_at": "TIME+5.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-4",
+        "candidate_id": "SESSION-4",
+        "candidate_label": "PARTICIPANT-4",
+        "candidate_email": "PARTICIPANT-4@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Calibration",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "calibration_followup",
+        "reason": "Additional human rater requested for assessment calibration coverage.",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+4.000000s",
+        "updated_at": "TIME+4.000000s",
+        "reviewer_count": 1,
+        "required_reviewer_count": 2,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-3",
+        "candidate_id": "SESSION-3",
+        "candidate_label": "PARTICIPANT-3",
+        "candidate_email": "PARTICIPANT-3@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "open",
+        "reason": "fixture",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+3.000000s",
+        "updated_at": "TIME+3.000000s",
+        "reviewer_count": null,
+        "required_reviewer_count": null,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-2",
+        "candidate_id": "SESSION-2",
+        "candidate_label": "PARTICIPANT-2",
+        "candidate_email": "PARTICIPANT-2@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "open",
+        "reason": "fixture",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+2.000000s",
+        "updated_at": "TIME+2.000000s",
+        "reviewer_count": null,
+        "required_reviewer_count": null,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-1",
+        "candidate_id": "SESSION-1",
+        "candidate_label": "PARTICIPANT-1",
+        "candidate_email": "PARTICIPANT-1@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "open",
+        "reason": "fixture",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+1.000000s",
+        "updated_at": "TIME+1.000000s",
+        "reviewer_count": null,
+        "required_reviewer_count": null,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      },
+      {
+        "session_id": "SESSION-0",
+        "candidate_id": "SESSION-0",
+        "candidate_label": "PARTICIPANT-0",
+        "candidate_email": "PARTICIPANT-0@example.test",
+        "case_id": "CASE",
+        "case_title": "Test assessment",
+        "category": "Analysis Simulation",
+        "score_out_of_5": 4,
+        "flag_count": 0,
+        "status": "open",
+        "reason": "fixture",
+        "reviewer_note": null,
+        "resolution": null,
+        "created_at": "TIME+0.000000s",
+        "updated_at": "TIME+0.000000s",
+        "reviewer_count": null,
+        "required_reviewer_count": null,
+        "current_user_has_reviewed": false,
+        "score_status": null
+      }
+    ]
+  },
+  "submission_snapshot": {
+    "review_mode": "assisted_review",
+    "item": {
+      "session_id": "SESSION-0",
+      "candidate_id": "SESSION-0",
+      "candidate_label": "PARTICIPANT-0",
+      "candidate_email": "PARTICIPANT-0@example.test",
+      "case_id": "CASE",
+      "case_title": "Test assessment",
+      "category": "Analysis Simulation",
+      "score_out_of_5": 4,
+      "flag_count": 0,
+      "status": "open",
+      "reason": "fixture",
+      "reviewer_note": null,
+      "resolution": null,
+      "created_at": "TIME+0.000000s",
+      "updated_at": "TIME+0.000000s",
+      "reviewer_count": null,
+      "required_reviewer_count": null,
+      "current_user_has_reviewed": false,
+      "score_status": null
+    },
+    "queue_position": 22,
+    "queue_total": 22,
+    "prev_session_id": "SESSION-1",
+    "next_session_id": null,
+    "memo": {
+      "case_label": "Test assessment",
+      "case_id": "CASE",
+      "word_count": 5,
+      "citation_count": null,
+      "sections": [
+        {
+          "heading": "Submission",
+          "spans": [
+            "No submitted response was retained."
+          ]
+        }
+      ]
+    },
+    "rubric": [
+      {
+        "name": "Description",
+        "weight": 100.0,
+        "score": 3.0,
+        "score_bands": {
+          "1": "weak",
+          "3": "adequate",
+          "5": "strong"
+        }
+      }
+    ],
+    "cohort_median": 3.0,
+    "ai_score": 3.5,
+    "telemetry": [
+      {
+        "label": "Events captured",
+        "value": "0",
+        "series": [
+          0.0
+        ],
+        "tone": "navy"
+      },
+      {
+        "label": "AI Assistant queries",
+        "value": "0",
+        "series": [
+          0.0,
+          0.0
+        ],
+        "tone": "purple"
+      },
+      {
+        "label": "Verification steps",
+        "value": "0",
+        "series": [
+          0.0,
+          0.0
+        ],
+        "tone": "navy"
+      },
+      {
+        "label": "Policy flags",
+        "value": "0",
+        "series": [
+          0.0,
+          0.0
+        ],
+        "tone": "warn"
+      }
+    ],
+    "anchors": [],
+    "blindness_receipt": null,
+    "rater_scores": []
+  }
+}

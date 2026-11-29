@@ -1,0 +1,147 @@
+{
+ "id": "dis_14",
+ "name": "Changes the content of the AI's output by hand",
+ "dimension": "discernment",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [],
+ "item": {
+  "id": "dis_14",
+  "dimension": "discernment",
+  "source": "dis_unreasoned_edits",
+  "unknown_from": "dis_11",
+  "reduce": {
+   "kind": "hand_fix"
+  },
+  "view": "raw",
+  "exclude_source": "dis_standing_wrong",
+  "key": "item",
+  "copy_markers": false,
+  "kind": "binary",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dis_standing_wrong": {
+    "kind": "fact_rows",
+    "wire": "faults",
+    "citations": [
+     "act"
+    ],
+    "membership": "things_and_requirements",
+    "unique": true,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "present_final_revision"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   },
+   "dis_unreasoned_edits": {
+    "kind": "fact_rows",
+    "wire": "faults",
+    "citations": [
+     "act"
+    ],
+    "membership": "things_and_requirements",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person_edit"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   }
+  },
+  "filters": {
+   "person_edit": {
+    "kind": "actor",
+    "allow": [
+     "person_edit",
+     "person_restore"
+    ]
+   },
+   "present_final_revision": {
+    "kind": "membership",
+    "collection": "present_final_ids",
+    "prefix": "R"
+   }
+  },
+  "unknown": null,
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [],
+  "question_source": null,
+  "tier_profiles": []
+ },
+ "judge_sources": [
+  "dis_unreasoned_edits",
+  "dis_standing_wrong"
+ ],
+ "schema_fields": [
+  "dis_unreasoned_edits",
+  "dis_standing_wrong"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "hard"
+ },
+ "question": "Changes the content of the AI's output by hand",
+ "phrase": "changed the content of the AI's work by hand",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "An AI-written deliverable that the person can edit and save, so that the person can add, change or remove content by hand.",
+ "locks": [
+  "L671",
+  "L672"
+ ],
+ "passes": [],
+ "engine": "draft_15"
+}

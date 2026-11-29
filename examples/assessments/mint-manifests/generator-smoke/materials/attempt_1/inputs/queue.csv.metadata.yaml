@@ -1,0 +1,7 @@
+id: escalation_queue
+path: inputs/queue.csv
+candidate_visible: true
+artifact_type: csv
+deliverable: null
+primary_source: true
+primary_source_label: escalation queue

@@ -1,0 +1,182 @@
+[
+  {
+    "name": "minimal",
+    "input": "<!DOCTYPE html><html><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "one-per-line",
+    "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "leading-whitespace",
+    "input": " \t\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "form-feed-separator",
+    "input": "<!DOCTYPE html>\f<html lang=\"en\">\f<head>\f<meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "mixed-case",
+    "input": "<!doctype HTML><HTML LANG=\"en\"><HEAD><META CHARSET=\"UTF-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "doctype-inner-whitespace",
+    "input": "<!DOCTYPE\n  html ><html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "quoted-greater-than-in-html-attribute",
+    "input": "<!DOCTYPE html><html lang=\"en\" data-note=\"a>b\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "single-quoted-and-unquoted-values",
+    "input": "<!DOCTYPE html><html lang='en' dir=ltr><head><meta charset=utf-8>\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "single-quoted-charset",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset='utf-8'>\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "spaces-around-equals",
+    "input": "<!DOCTYPE html><html lang = \"en\"><head><meta charset = \"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "valueless-html-attribute",
+    "input": "<!DOCTYPE html><html data-ready><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "self-closing-meta",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"/>\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "self-closing-meta-with-space",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" />\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": true
+  },
+  {
+    "name": "byte-order-mark",
+    "input": "\ufeff<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "comment-before-doctype",
+    "input": "<!-- x --><!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "comment-before-head",
+    "input": "<!DOCTYPE html><html lang=\"en\"><!-- x --><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "comment-before-meta",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><!-- x --><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "text-before-html",
+    "input": "<!DOCTYPE html>x<html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "script-before-head",
+    "input": "<!DOCTYPE html><script>1</script><html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "no-doctype",
+    "input": "<html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "legacy-doctype",
+    "input": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01//EN\"><html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "no-html-tag",
+    "input": "<!DOCTYPE html><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "no-head-tag",
+    "input": "<!DOCTYPE html><html lang=\"en\"><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "head-attribute",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head id=\"h\"><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "title-before-meta",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><title>T</title><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "meta-http-equiv",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "meta-extra-attribute",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" name=\"x\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "meta-attribute-before-charset",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta name=\"x\" charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "repeated-charset",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "charset-windows-1252",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"windows-1252\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "charset-utf8-without-hyphen",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "charset-padded",
+    "input": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\" utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "nbsp-separator",
+    "input": "<!DOCTYPE html><html\u00a0lang=\"en\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "attributes-without-separator",
+    "input": "<!DOCTYPE html><html lang=\"en\"dir=\"ltr\"><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "backtick-in-unquoted-value",
+    "input": "<!DOCTYPE html><html lang=e`n><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  },
+  {
+    "name": "unterminated-quote",
+    "input": "<!DOCTYPE html><html lang=\"en><head><meta charset=\"utf-8\">\n<title>Source</title>\n</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+    "accepted": false
+  }
+]

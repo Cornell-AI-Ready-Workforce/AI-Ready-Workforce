@@ -1,0 +1,20 @@
+## Output (for the model judge)
+
+Return one JSON object that matches the schema, and nothing else: no prose before or after, no Markdown fence.
+
+Fields, in this order:
+- des_writes (item 1): acts; answer, "yes" or "no".
+- des_specific_requirements (item 20), des_new_content (item 3), des_form (item 6), des_sources (item 10), des_condition (item 16), des_steps (item 11), des_ask_first (item 13), des_goal (item 2): each a list of act ids.
+- des_requests (item 12, record only): act; targeted, true or false.
+- des_abusive (item 15): a list of act ids.
+- des_material_gaps (item 18): id, the material_gaps id; acts.
+- des_off_topic (item 21): a list of act ids.
+- cannot_assess_items: one entry per item: ref, the MISSING marker text; reason, absent_record; item, des_1, des_2, des_3, des_6, des_10, des_11, des_13, des_15, des_16, des_18, des_20 or des_21; note, one line.
+- flag: acts; reason, one sentence; direction, "up", "down" or null; raised, true or false.
+- certainty: 1 sure, 2 fairly sure, 3 unsure.
+
+Ids and text:
+- Fill every act field with an act id that starts with M, A, R, F, D or S, exactly as the packet prints it.
+- Put an X id in no list.
+- Give every list entry its act ids. Leave out an entry with no act id: it is not evidence.
+- Cite ids. Copy no trace text into any field. Keep every reason and note under 30 words.

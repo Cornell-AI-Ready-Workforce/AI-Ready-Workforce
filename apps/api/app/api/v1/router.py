@@ -1,0 +1,98 @@
+from fastapi import APIRouter
+
+from app.api.v1.endpoints import (
+    admin_policies,
+    admin_tenant,
+    analytics,
+    appeals,
+    assessment_templates,
+    audit,
+    auth,
+    business_context,
+    scenario_library_authoring,
+    scenario_library_bundles,
+    calibration,
+    candidate_workspace,
+    cases,
+    assistant,
+    context_traces,
+    dev,
+    deliverables,
+    dry_run_metrics,
+    evidence_packets,
+    employer,
+    exports,
+    fairness,
+    generator_conversations,
+    assessment_runs,
+    jobs,
+    memory,
+    meta,
+    oral_responses,
+    operator,
+    score_switch,
+    score_version_removal,
+    operator_api_keys,
+    org_portal,
+    redteam,
+    release_gates,
+    reports,
+    slo,
+    source_packs,
+    submissions,
+    sessions,
+    sso,
+    task_families,
+    team,
+    tenant,
+    webhooks,
+    workers,
+)
+
+api_router = APIRouter()
+api_router.include_router(meta.router)
+api_router.include_router(auth.router)
+api_router.include_router(operator.router)
+api_router.include_router(score_switch.router)
+api_router.include_router(score_version_removal.router)
+api_router.include_router(operator_api_keys.router)
+api_router.include_router(org_portal.router)
+api_router.include_router(scenario_library_authoring.router)
+api_router.include_router(scenario_library_bundles.router)
+api_router.include_router(sso.router)
+api_router.include_router(dev.router)
+api_router.include_router(employer.router)
+api_router.include_router(jobs.router)
+api_router.include_router(memory.router)
+api_router.include_router(admin_policies.router)
+api_router.include_router(admin_tenant.router)
+api_router.include_router(tenant.router)
+api_router.include_router(webhooks.router)
+api_router.include_router(business_context.router)
+api_router.include_router(generator_conversations.router)
+api_router.include_router(assessment_templates.router)
+api_router.include_router(source_packs.router)
+api_router.include_router(cases.router)
+api_router.include_router(task_families.router)
+api_router.include_router(team.router)
+api_router.include_router(sessions.router)
+api_router.include_router(candidate_workspace.router)
+api_router.include_router(deliverables.router)
+api_router.include_router(evidence_packets.router)
+api_router.include_router(oral_responses.router)
+api_router.include_router(assessment_runs.router)
+api_router.include_router(assistant.router)
+api_router.include_router(reports.router)
+api_router.include_router(appeals.router)
+api_router.include_router(dry_run_metrics.router)
+api_router.include_router(exports.router)
+api_router.include_router(redteam.router)
+api_router.include_router(release_gates.router)
+api_router.include_router(submissions.router)
+api_router.include_router(calibration.router)
+api_router.include_router(slo.router)
+api_router.include_router(audit.router)
+api_router.include_router(context_traces.router)
+api_router.include_router(fairness.router)
+api_router.include_router(workers.router)
+api_router.include_router(analytics.router)

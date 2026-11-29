@@ -1,0 +1,216 @@
+{
+  "metadata": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/workbook_json.xlsx",
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "{\"sheets\": [{\"name\": \"Team 中\", \"rows\": [[\"Name\", \"Count\"], [\"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\", 12], [\"zero\", 0], [\"flag\", true]]}]}",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/workbook_json.xlsx"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/workbook_json.xlsx",
+            "title": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/workbook_json.xlsx",
+            "title": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/workbook_json.xlsx": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/workbook_json.xlsx",
+              "title": "outputs/workbook_json.xlsx",
+              "artifact_type": "xlsx",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "events_opted_in": [
+      {
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "{\"sheets\": [{\"name\": \"Team 中\", \"rows\": [[\"Name\", \"Count\"], [\"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\", 12], [\"zero\", 0], [\"flag\", true]]}]}",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {}
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/workbook_json.xlsx",
+            "title": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/workbook_json.xlsx",
+            "title": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/workbook_json.xlsx": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/workbook_json.xlsx",
+              "title": "outputs/workbook_json.xlsx",
+              "artifact_type": "xlsx",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/workbook_json.xlsx"
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/workbook_json.xlsx"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/workbook_json.xlsx",
+            "title": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/workbook_json.xlsx",
+            "title": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/workbook_json.xlsx": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "",
+        "candidate_response_sections": [],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/workbook_json.xlsx",
+              "title": "outputs/workbook_json.xlsx",
+              "artifact_type": "xlsx",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

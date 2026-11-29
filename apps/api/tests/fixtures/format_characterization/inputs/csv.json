@@ -1,0 +1,23 @@
+{
+  "artifact_type": "csv",
+  "title": "outputs/csv.csv",
+  "metadata": {
+    "path": "outputs/csv.csv",
+    "artifact_type": "csv",
+    "source": "seed"
+  },
+  "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+  "source_content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+  "authored_content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+  "save_requests": {
+    "metadata": {
+      "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

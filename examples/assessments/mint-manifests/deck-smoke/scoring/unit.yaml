@@ -1,0 +1,3 @@
+version_label: deck_smoke_v1
+rubric: src/aiw_research/schemas/rubrics/study1-draft13.json
+binding: scenario/deck_smoke-binding.json

@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+  },
+  "no_metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n{\n  \"sheets\": [\n    {\n      \"name\": \"Team \\u4e2d\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+  },
+  "purged": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/workbook_json.xlsx\n\n"
+  }
+}

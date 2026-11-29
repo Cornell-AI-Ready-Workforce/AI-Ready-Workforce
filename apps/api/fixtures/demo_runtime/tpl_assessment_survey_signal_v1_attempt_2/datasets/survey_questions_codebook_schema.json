@@ -1,0 +1,43 @@
+{
+  "name": "survey_questions_codebook",
+  "description": "Question codebook: meaning and scale direction for each survey item.",
+  "row_count": 10,
+  "columns": [
+    {
+      "name": "question_code",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "q_overall_satisfaction",
+        "q_likelihood_recommend"
+      ]
+    },
+    {
+      "name": "prompt",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Q1 Overall satisfaction",
+        "Q2 Likelihood to recommend"
+      ]
+    },
+    {
+      "name": "scale",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "1-5",
+        "0-10"
+      ]
+    },
+    {
+      "name": "scale_direction",
+      "dtype": "string",
+      "description": "'higher_is_worse' means larger values indicate worse outcomes. Raw values are NOT reverse-coded; this field tells you how to interpret them.",
+      "sample_values": [
+        "higher_is_better",
+        "higher_is_worse"
+      ]
+    }
+  ]
+}

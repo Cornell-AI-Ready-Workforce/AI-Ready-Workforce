@@ -1,0 +1,18 @@
+governance_policy:
+  ai_mode: required
+  duration_minutes: 30
+  modality: written
+  human_review_threshold: 1.0
+  candidate_feedback_visibility: full
+  integrity_ai_accommodation_policy: >-
+    AI assistance is required and measured, not policed: the embedded
+    assistant is the sanctioned channel and scoring uses only in-platform
+    evidence. Time-expired sessions freeze to a submitted state; consent and
+    AI-use policy text is verbatim-immutable. No accommodation-specific
+    integrity exceptions exist in this pilot.
+  retention_audit_policy: >-
+    Raw candidate content follows the platform's 1095-day retention default
+    with purgeable-content/retained-telemetry separation and the deployed
+    retention floor; scoring and audit event logs form the retained,
+    hash-chained audit record. No raw candidate PII is logged; Connect IDs
+    are pseudonymous.

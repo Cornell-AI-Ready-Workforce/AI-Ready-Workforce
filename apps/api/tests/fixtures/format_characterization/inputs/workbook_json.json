@@ -1,0 +1,47 @@
+{
+  "artifact_type": "xlsx",
+  "title": "outputs/workbook_json.xlsx",
+  "metadata": {
+    "path": "outputs/workbook_json.xlsx",
+    "artifact_type": "xlsx",
+    "source": "seed"
+  },
+  "content": {
+    "sheets": [
+      {
+        "name": "Team 中",
+        "rows": [
+          [
+            "Name",
+            "Count"
+          ],
+          [
+            "中 文 😀 é مرحبا \"quote\" \\ slash",
+            12
+          ],
+          [
+            "zero",
+            0
+          ],
+          [
+            "flag",
+            true
+          ]
+        ]
+      }
+    ]
+  },
+  "source_content": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}",
+  "authored_content": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}",
+  "save_requests": {
+    "metadata": {
+      "content": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

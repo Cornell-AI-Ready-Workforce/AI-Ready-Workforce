@@ -1,0 +1,21 @@
+## Sheet: Room inventory
+Room	Max Capacity	Layout	AV / Video Capability	Food & Beverage Permitted	Step-Free Access	Notes
+Cascade Ballroom	45	Flexible	Hybrid video; AV team must enable it	Yes	Yes	Available as one room; AV work order required.
+Willamette Room	24	U-shape, movable	Display only; no camera or room microphones	Yes	Yes	Whiteboard walls on two sides.
+Hood Room	18	Boardroom, fixed	Always-on hybrid video	Yes	Yes	Furniture cannot be reconfigured.
+Studio B	30	Open / standing	Display only; no camera	No	No	Water only; raised platform at entry.
+Rose Room	12	Huddle	Always-on hybrid video	Yes	No	Three steps from the lobby corridor.
+Commons Café	40	Café tables	None	Yes	Yes	Sit-down meals only. Book at least 60 minutes for a seated lunch.
+
+## Sheet: Bookings
+Rooms not listed for a date have no existing bookings on that date.
+Date	Room	Start	End	Meeting / status
+2026-09-15	Willamette Room	09:00	16:00	Quarterly Forecast Review — confirmed
+2026-09-15	Cascade Ballroom	08:00	17:00	Air-wall servicing — room closed
+2026-09-15	Hood Room	09:30	10:30	ThermaLid Sprint Review — confirmed
+2026-09-15	Studio B	12:00	14:00	Laptop Refresh Clinic — confirmed
+2026-09-17	Cascade Ballroom	07:00	09:00	All-Hands teardown and reset — confirmed
+2026-09-17	Cascade Ballroom	15:00	17:00	Benefits Open Enrollment Fair — confirmed
+2026-09-17	Hood Room	11:30	13:00	Candidate panel — confirmed
+2026-09-17	Rose Room	08:00	09:00	Close standup — confirmed
+2026-09-17	Rose Room	13:00	14:00	Pipeline meeting — confirmed

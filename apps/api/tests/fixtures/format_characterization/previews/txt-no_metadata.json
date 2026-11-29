@@ -1,0 +1,15 @@
+{
+  "value": {
+    "operation_type": "update_artifact",
+    "target_artifact_id": "20000000-0000-0000-0000-000000000002",
+    "target_artifact_type": "txt",
+    "base_revision_id": "30000000-0000-0000-0000-000000000003",
+    "operation_payload": {
+      "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n\nChanged 中",
+      "metadata": {}
+    },
+    "before_preview": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+    "after_preview": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n\nChanged 中",
+    "summary": "Update outputs/txt.txt"
+  }
+}

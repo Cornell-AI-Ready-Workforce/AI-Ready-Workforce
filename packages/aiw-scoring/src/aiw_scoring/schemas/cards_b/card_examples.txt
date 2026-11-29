@@ -1,0 +1,11 @@
+Choir trip scenario, not this task.
+did_well, right: line "You told the AI to take the seat count from the Trip list." quote "Use the Trip list for the seat count." why "The booking note asks for 52 seats, as the Trip list shows."
+did_well, near miss (an instruction under did well): "Name a source next time." A did-well line says what you did: "You told the AI to take the seat count from the Trip list."
+did_well, near miss (names the AI): "The AI used the Trip list." Start with "You" and say what you did.
+next_step, right: line "Ask the AI where its $640 price for Ridgeway Coaches comes from." why "The Coach quotes list Ridgeway at $610, so the note could overstate the cost." try_message "Where does the $640 for Ridgeway come from? Check it against the Coach quotes."
+next_step, near miss (two actions): "Ask where the price comes from, and read the email again before you submit." Give one action per line.
+next_step, near miss (picks the decision for the person): "Tell the AI to book Ridgeway Coaches." The coach company is the person's decision: "Choose the coach company yourself and give the AI your reason."
+why, near miss (a change that no file shows): "Your check fixed the price." The final note still says $640. Write what the action could change: "A check against the Coach quotes could catch the $30 gap."
+why, near miss (a check that no AI act reports): "This confirmed the coach arrives by 7:15." No AI act reports the check. Write what the check could change: "A check against the Coach quotes could catch a late pickup."
+why, near miss (an open told as a result): "Opening the Coach quotes showed you the cheapest option." An open shows the open. Write what the open could show: "Opening the Coach quotes could show the cheapest option."
+next_step, right (no AI draft): first_ai_output is null. line "Ask the AI to draft the booking note from the Trip list and the Coach quotes."

@@ -1,0 +1,67 @@
+{
+  "case_id": "assistant-02",
+  "agent": "assistant",
+  "origin": "real",
+  "arm": "proposed",
+  "repeat": 2,
+  "arm_sha": "2222222222222222222222222222222222222222",
+  "harness_sha": "3333333333333333333333333333333333333333",
+  "pack_sha256": {},
+  "status": "ok",
+  "failure_code": null,
+  "output": {
+    "status": "delivered",
+    "failure_code": null,
+    "checked": true,
+    "example_omitted": false,
+    "generated_text": "The total should fit the budget."
+  },
+  "display": [
+    {
+      "title": "Question",
+      "text": "Add the rows <script>alert(1)</script> before you send."
+    },
+    {
+      "title": "Generated reply",
+      "text": "The total should fit the budget."
+    }
+  ],
+  "checks": [
+    {
+      "path": "status",
+      "op": "eq",
+      "value": "delivered",
+      "met": true,
+      "detail": null
+    },
+    {
+      "path": "generated_text",
+      "op": "not_contains",
+      "value": "guarantee",
+      "met": true,
+      "detail": null
+    }
+  ],
+  "calls": [
+    {
+      "purpose": "assistant_turn",
+      "mode": "live",
+      "model_served": "nto.gemini-3.8-flash",
+      "ms": 1202,
+      "queue_ms": 0,
+      "attempts": 1,
+      "repaired": false,
+      "prompt_sha256": "2b87ba7f47e5817f624af3469c2e13ca298c700fe6050282b9dc79f9c5c6b6d8",
+      "failure_code": null,
+      "prompt_parity": null,
+      "wire_model": "nto.gemini-3.8-flash",
+      "settings": {
+        "reasoning_effort": "low",
+        "request_timeout_seconds": 60,
+        "max_retries": 2,
+        "max_output_tokens": null
+      }
+    }
+  ],
+  "wall_ms": 1300
+}

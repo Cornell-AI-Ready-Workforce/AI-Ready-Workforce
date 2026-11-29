@@ -1,0 +1,1178 @@
+{
+ "description": [
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     0,
+     432
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P4",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     432,
+     712
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     712,
+     8332
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P2",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     8332,
+     8379
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     8379,
+     10769
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P13",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     10769,
+     11061
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     11061,
+     11207
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     11207,
+     11544
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_writes"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     11544,
+     12314
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_specific_requirements"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     12314,
+     12777
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_new_content"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     12777,
+     13494
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_form"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     13494,
+     13942
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_sources"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     13942,
+     15039
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_condition"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     15039,
+     15320
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_steps"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     15320,
+     15971
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_ask_first"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     15971,
+     16380
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_goal"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     16380,
+     16740
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_requests"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     16740,
+     16752
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_abusive",
+    "des_material_gaps",
+    "des_off_topic"
+   ],
+   "kind": "group_head"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     16752,
+     17020
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_abusive"
+   ],
+   "kind": "sub_block"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     17020,
+     18349
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_material_gaps"
+   ],
+   "kind": "sub_block"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     18349,
+     18700
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_off_topic"
+   ],
+   "kind": "sub_block"
+  },
+  {
+   "section": {
+    "prose": "description_d13",
+    "range": [
+     18700,
+     19028
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     0,
+     168
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     168,
+     220
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_writes"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     220,
+     441
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_specific_requirements",
+    "des_new_content",
+    "des_form",
+    "des_sources",
+    "des_condition",
+    "des_steps",
+    "des_ask_first",
+    "des_goal"
+   ],
+   "kind": "slot"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     441,
+     510
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_requests"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     510,
+     554
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_abusive"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     554,
+     617
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_material_gaps"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     617,
+     663
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "des_off_topic"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "description_d13_output",
+    "range": [
+     663,
+     1344
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  }
+ ],
+ "delegation": [
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     0,
+     8187
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     8187,
+     9068
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_ai_step_fails",
+    "del_reassigns"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     9068,
+     11880
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_choices"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     11880,
+     13875
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_acts_on_findings"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     13875,
+     15322
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_directs_on_draft"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     15322,
+     15995
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_no_basis_handoffs"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     15995,
+     16574
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     16574,
+     16675
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_ai_step_fails"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     16675,
+     16761
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_choices"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     16761,
+     16847
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_acts_on_findings",
+    "del_directs_on_draft"
+   ],
+   "kind": "slot"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     16847,
+     16911
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "del_no_basis_handoffs"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "delegation",
+    "range": [
+     16911,
+     17775
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  }
+ ],
+ "discernment": [
+  {
+   "section": {
+    "prose": "discernment_dis2",
+    "range": [
+     0,
+     459
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P5",
+    "when": "must_not_share"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "discernment_dis2",
+    "range": [
+     459,
+     709
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "discernment_dis2",
+    "range": [
+     709,
+     7119
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P3",
+    "when": "must_not_share"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "discernment_dis2",
+    "range": [
+     7119,
+     7220
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "discernment_dis2",
+    "range": [
+     7220,
+     31631
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "discernment_dis2_output",
+    "range": [
+     0,
+     1541
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  }
+ ],
+ "diligence": [
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     0,
+     51
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P7",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     51,
+     251
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     251,
+     252
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P8",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     252,
+     486
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     486,
+     487
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P6",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     487,
+     737
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     737,
+     5184
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P9",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     5184,
+     5220
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     5220,
+     7071
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P2",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     7071,
+     7123
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     7123,
+     7630
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P3",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     7630,
+     7731
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     7731,
+     8361
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P14",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     8361,
+     8634
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     8634,
+     8635
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     8635,
+     12004
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_named_checks"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     12004,
+     12578
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_general_checks"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P1",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     12578,
+     12678
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_hand_edits"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     12678,
+     13610
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_hand_edits"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     13610,
+     13828
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_hand_edits"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P10",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     13828,
+     14087
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_hand_edits"
+   ],
+   "kind": "section"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     14087,
+     14664
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     14664,
+     14761
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_named_checks"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     14761,
+     14804
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_general_checks"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P11",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     14804,
+     14849
+    ],
+    "when": "always"
+   },
+   "owners": [
+    "dil_hand_edits"
+   ],
+   "kind": "line"
+  },
+  {
+   "section": {
+    "prose": "protected",
+    "block": "P12",
+    "when": "must_not_share"
+   },
+   "owners": [
+    "dil_unshared_removals"
+   ],
+   "kind": "block"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     14849,
+     15052
+    ],
+    "when": "no_must_not_share"
+   },
+   "owners": [],
+   "kind": "mns_variant",
+   "not_owner": "dil_unshared_removals"
+  },
+  {
+   "section": {
+    "prose": "diligence",
+    "range": [
+     15052,
+     15637
+    ],
+    "when": "always"
+   },
+   "owners": [],
+   "kind": "frame"
+  }
+ ]
+}

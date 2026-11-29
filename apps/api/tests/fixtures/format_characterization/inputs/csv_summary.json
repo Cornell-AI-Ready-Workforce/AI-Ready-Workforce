@@ -1,0 +1,23 @@
+{
+  "artifact_type": "csv",
+  "title": "outputs/csv_summary.csv",
+  "metadata": {
+    "path": "outputs/csv_summary.csv",
+    "artifact_type": "csv",
+    "source": "seed"
+  },
+  "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+  "source_content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+  "authored_content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+  "save_requests": {
+    "metadata": {
+      "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

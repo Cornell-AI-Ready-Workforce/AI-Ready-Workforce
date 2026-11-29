@@ -1,0 +1,1361 @@
+response_id,country,keyboard_layout,batch_id,q_overall_satisfaction_label,q_setup_easy_label,q_keys_stick_or_repeat_label,q_software_setup_confusing_label
+R000001,United States,ANSI-US,Batch-B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000002,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000003,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000004,United States,ANSI-US,Batch-B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000005,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000006,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000007,United States,ANSI-US,Batch-B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000008,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000009,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000010,United States,ANSI-US,Batch-B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000011,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000012,United States,ANSI-US,Batch-B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000013,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000014,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000015,United States,ANSI-US,Batch-B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000016,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000017,United States,ANSI-US,C,Very satisfied,Strongly agree,Disagree,Disagree
+R000018,United States,ANSI-US,Batch-B,Somewhat satisfied,Agree,Disagree,Disagree
+R000019,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000020,United States,ANSI-US,Batch-B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000021,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000022,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000023,United States,ANSI-US,Batch-B,Somewhat satisfied,Agree,Disagree,Disagree
+R000024,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000025,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000026,United States,ANSI-US,Batch-B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000027,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000028,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000029,United States,ANSI-US,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000030,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000031,United States,ANSI-US,Batch-B,Very satisfied,Agree,Disagree,Strongly disagree
+R000032,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000033,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000034,United States,ANSI-US,Batch-B,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000035,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Disagree
+R000036,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000037,United States,ANSI-US,Batch-B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000038,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000039,United States,ANSI-US,Batch-B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000040,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000041,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000042,United States,ANSI-US,Batch-B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000043,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000044,United States,ANSI-US,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000045,United States,ANSI-US,Batch-B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000046,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000047,United States,ANSI-US,Batch-B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000048,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Agree
+R000049,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000050,United States,ANSI-US,Batch-B,Very satisfied,Agree,Disagree,Disagree
+R000051,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000052,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000053,United States,ANSI-US,Batch-B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000054,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000055,United States,ANSI-US,C,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000056,United States,ANSI-US,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000057,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000058,United States,ANSI-US,Batch-B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000059,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000060,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000061,United States,ANSI-US,Batch-B,Somewhat satisfied,Agree,Disagree,Disagree
+R000062,United States,ANSI-US,A,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000063,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000064,United States,ANSI-US,Batch-B,Very satisfied,Strongly agree,Disagree,Disagree
+R000065,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000066,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000067,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000068,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000069,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000070,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000071,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000072,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000073,United States,ANSI-US,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000074,United States,ANSI-US,B,Somewhat satisfied,Disagree,Disagree,Strongly disagree
+R000075,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000076,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000077,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000078,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000079,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000080,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000081,United States,ANSI-US,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000082,United States,ANSI-US,C,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000083,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000084,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000085,United States,ANSI-US,B,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000086,United States,ANSI-US,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000087,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000088,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000089,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000090,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000091,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000092,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000093,United States,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000094,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000095,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000096,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000097,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000098,United States,ANSI-US,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000099,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000100,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Disagree
+R000101,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000102,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000103,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000104,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000105,United States,ANSI-US,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000106,United States,ANSI-US,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000107,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000108,United States,ANSI-US,A,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000109,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000110,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000111,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000112,United States,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000113,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000114,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000115,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000116,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000117,United States,ANSI-US,C,Very satisfied,Strongly agree,Disagree,Disagree
+R000118,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000119,United States,ANSI-US,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000120,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000121,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000122,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000123,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000124,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000125,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000126,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000127,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Disagree
+R000128,United States,ANSI-US,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000129,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000130,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000131,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000132,United States,ANSI-US,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000133,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000134,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000135,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000136,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Agree
+R000137,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000138,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000139,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000140,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000141,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000142,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000143,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000144,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000145,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000146,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000147,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000148,United States,ANSI-US,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000149,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000150,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000151,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000152,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000153,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000154,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000155,United States,ANSI-US,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000156,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000157,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000158,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000159,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000160,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Agree
+R000161,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000162,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000163,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000164,United States,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000165,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Disagree
+R000166,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000167,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000168,United States,ANSI-US,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000169,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000170,United States,ANSI-US,A,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000171,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000172,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Strongly disagree,Strongly disagree,Agree
+R000173,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000174,United States,ANSI-US,B,Somewhat satisfied,Agree,Agree,Disagree
+R000175,United States,ANSI-US,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000176,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000177,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000178,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000179,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000180,United States,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000181,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000182,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000183,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000184,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000185,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000186,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000187,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000188,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000189,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000190,United States,ANSI-US,C,Very satisfied,Agree,Disagree,Disagree
+R000191,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000192,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Disagree
+R000193,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000194,United States,ANSI-US,A,Somewhat dissatisfied,Disagree,Disagree,Neither agree nor disagree
+R000195,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000196,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000197,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000198,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000199,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000200,United States,ANSI-US,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000201,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000202,United States,ANSI-US,A,Somewhat satisfied,Disagree,Strongly disagree,Disagree
+R000203,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000204,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Disagree
+R000205,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000206,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000207,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000208,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000209,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000210,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000211,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000212,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000213,United States,ANSI-US,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000214,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000215,United States,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000216,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000217,United States,ANSI-US,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000218,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000219,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000220,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000221,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000222,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000223,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000224,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000225,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000226,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000227,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000228,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000229,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000230,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000231,United States,ANSI-US,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000232,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000233,United States,ANSI-US,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000234,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000235,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000236,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Disagree,Agree
+R000237,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000238,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000239,United States,ANSI-US,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000240,United States,ANSI-US,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000241,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000242,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Disagree
+R000243,United States,ANSI-US,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000244,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000245,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000246,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000247,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Disagree
+R000248,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Agree
+R000249,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000250,United States,ANSI-US,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000251,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000252,United States,ANSI-US,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000253,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000254,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000255,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000256,United States,ANSI-US,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000257,United States,ANSI-US,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000258,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000259,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000260,United States,ANSI-US,C,Somewhat satisfied,Disagree,Strongly disagree,Agree
+R000261,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000262,United States,ANSI-US,A,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000263,United States,ANSI-US,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000264,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000265,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000266,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000267,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000268,United States,ANSI-US,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000269,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000270,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000271,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000272,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Disagree,Agree
+R000273,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000274,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000275,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000276,United States,ANSI-US,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000277,United States,ANSI-US,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000278,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000279,United States,ANSI-US,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000280,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000281,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000282,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000283,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000284,United States,ANSI-US,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000285,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000286,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000287,United States,ANSI-US,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000288,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000289,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000290,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000291,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000292,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Disagree
+R000293,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000294,United States,ANSI-US,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000295,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000296,United States,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000297,United States,ANSI-US,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000298,United States,ANSI-US,C,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000299,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000300,United States,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000301,United States,ANSI-US,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000302,United States,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000303,United States,ANSI-US,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000304,United States,ANSI-US,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000305,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000306,United States,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000307,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000308,United States,ANSI-US,A,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000309,United States,ANSI-US,C,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000310,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000311,United States,ANSI-US,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000312,United States,ANSI-US,B,Very satisfied,Agree,Disagree,Disagree
+R000313,United States,ANSI-US,A,Somewhat satisfied,Disagree,Strongly disagree,Strongly disagree
+R000314,United States,ANSI-US,C,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000315,United States,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000316,United States,ANSI-US,A,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000317,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000318,United States,ANSI-US,B,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000319,United States,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000320,United States,ANSI-US,B,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000321,United Kingdom,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000322,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000323,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000324,United Kingdom,ISO-UK,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000325,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000326,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000327,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R000328,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Strongly disagree,Agree
+R000329,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000330,United Kingdom,ISO-UK,B,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000331,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000332,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000333,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000334,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000335,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000336,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000337,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000338,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000339,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Disagree,Disagree,Strongly agree
+R000340,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000341,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000342,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000343,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000344,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000345,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000346,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000347,United Kingdom,ISO-UK,A,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000348,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000349,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000350,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000351,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly agree
+R000352,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000353,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000354,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000355,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000356,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000357,United Kingdom,ISO-UK,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000358,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000359,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000360,United Kingdom,ISO-UK,A,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000361,United Kingdom,ISO-UK,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000362,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000363,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000364,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000365,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000366,United Kingdom,ISO-UK,A,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000367,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000368,United Kingdom,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000369,United Kingdom,ISO-UK,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000370,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000371,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000372,United Kingdom,ISO-UK,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000373,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000374,United Kingdom,ISO-UK,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000375,United Kingdom,ISO-UK,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000376,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000377,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000378,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000379,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000380,United Kingdom,ISO-UK,C,Very satisfied,Agree,Agree,Strongly disagree
+R000381,United Kingdom,ISO-UK,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000382,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000383,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000384,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000385,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000386,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000387,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000388,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000389,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000390,United Kingdom,ISO-UK,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000391,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000392,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000393,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000394,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000395,United Kingdom,ISO-UK,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000396,United Kingdom,ISO-UK,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000397,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000398,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000399,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000400,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000401,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000402,United Kingdom,ISO-UK,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000403,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000404,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000405,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000406,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000407,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000408,United Kingdom,ISO-UK,B,Somewhat dissatisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000409,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000410,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000411,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000412,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000413,United Kingdom,ISO-UK,B,Very satisfied,Disagree,Neither agree nor disagree,Strongly disagree
+R000414,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000415,United Kingdom,ANSI-US,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000416,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000417,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000418,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000419,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Disagree
+R000420,United Kingdom,ISO-UK,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000421,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000422,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000423,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000424,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000425,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000426,United Kingdom,ISO-UK,C,Very satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000427,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000428,United Kingdom,ISO-UK,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000429,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000430,United Kingdom,ISO-UK,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000431,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000432,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000433,United Kingdom,ISO-UK,A,Very satisfied,Agree,Agree,Disagree
+R000434,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000435,United Kingdom,ISO-UK,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000436,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000437,United Kingdom,ISO-UK,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000438,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000439,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000440,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000441,United Kingdom,ISO-UK,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000442,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000443,United Kingdom,ISO-UK,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000444,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000445,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000446,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000447,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000448,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000449,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000450,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000451,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R000452,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000453,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000454,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000455,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000456,United Kingdom,ISO-UK,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000457,United Kingdom,ISO-UK,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000458,United Kingdom,ISO-UK,A,Somewhat satisfied,Disagree,Strongly disagree,Disagree
+R000459,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Agree,Strongly disagree
+R000460,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000461,United Kingdom,ISO-UK,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000462,United Kingdom,ANSI-US,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000463,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000464,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000465,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000466,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000467,United Kingdom,ISO-UK,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000468,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Disagree
+R000469,United Kingdom,ISO-UK,C,Very satisfied,Agree,Disagree,Disagree
+R000470,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000471,United Kingdom,ISO-UK,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000472,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000473,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000474,United Kingdom,ISO-UK,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000475,United Kingdom,ISO-UK,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000476,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000477,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000478,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000479,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000480,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000481,United Kingdom,ISO-UK,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000482,United Kingdom,ISO-UK,A,Very satisfied,Agree,Disagree,Disagree
+R000483,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000484,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000485,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000486,United Kingdom,ISO-UK,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000487,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000488,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000489,United Kingdom,ISO-UK,B,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000490,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000491,United Kingdom,ISO-UK,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000492,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000493,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000494,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000495,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000496,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000497,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000498,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000499,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000500,United Kingdom,ISO-UK,B,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000501,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000502,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000503,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000504,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000505,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000506,United Kingdom,ISO-UK,A,Very satisfied,Agree,Disagree,Disagree
+R000507,United Kingdom,ISO-UK,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000508,United Kingdom,ISO-UK,B,Somewhat satisfied,Disagree,Strongly disagree,Strongly disagree
+R000509,United Kingdom,ANSI-US,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000510,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000511,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000512,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000513,United Kingdom,ISO-UK,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000514,United Kingdom,ISO-UK,B,Very satisfied,Agree,Disagree,Disagree
+R000515,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R000516,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000517,United Kingdom,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000518,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000519,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000520,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000521,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000522,United Kingdom,ISO-UK,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000523,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000524,United Kingdom,ISO-UK,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000525,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000526,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000527,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000528,United Kingdom,ISO-UK,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000529,United Kingdom,ISO-UK,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000530,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000531,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000532,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000533,United Kingdom,ISO-UK,A,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000534,United Kingdom,ISO-UK,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000535,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000536,United Kingdom,ISO-UK,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000537,United Kingdom,ISO-UK,C,Very satisfied,Agree,Disagree,Disagree
+R000538,United Kingdom,ISO-UK,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000539,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly agree
+R000540,United Kingdom,ISO-UK,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000541,Deutschland,ISO-UK,B,Very satisfied,Agree,Disagree,Disagree
+R000542,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000543,Deutschland,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000544,Deutschland,ISO-DE,B,Somewhat dissatisfied,Agree,Strongly agree,Strongly disagree
+R000545,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Agree,Disagree
+R000546,Deutschland,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000547,Deutschland,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly agree,Strongly disagree
+R000548,Deutschland,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000549,Deutschland,ISO-DE,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000550,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000551,Deutschland,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000552,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000553,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly agree,Disagree
+R000554,Deutschland,ISO-DE,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000555,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000556,Deutschland,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000557,Deutschland,ISO-DE,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000558,Deutschland,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000559,Deutschland,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000560,Deutschland,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000561,Deutschland,ISO-DE,B,Very satisfied,Disagree,Disagree,Disagree
+R000562,Deutschland,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000563,Deutschland,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000564,Deutschland,ISO-DE,B,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000565,Deutschland,ISO-DE,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000566,Deutschland,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000567,Deutschland,ISO-DE,A,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000568,Deutschland,ISO-DE,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000569,Deutschland,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000570,Deutschland,ISO-DE,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000571,Deutschland,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000572,Deutschland,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000573,Deutschland,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000574,Deutschland,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000575,Deutschland,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000576,Deutschland,ISO-DE,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000577,Deutschland,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000578,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000579,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000580,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000581,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000582,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000583,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000584,Germany,ISO-DE,C,Somewhat dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000585,Germany,ISO-DE,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000586,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000587,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000588,Germany,ISO-DE,B,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000589,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000590,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000591,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000592,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000593,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000594,Germany,ISO-DE,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000595,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000596,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000597,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000598,Germany,ISO-DE,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000599,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000600,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000601,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000602,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000603,Germany,ISO-DE,C,Very satisfied,Agree,Disagree,Disagree
+R000604,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000605,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000606,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000607,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000608,Germany,ISO-DE,A,Very satisfied,Strongly agree,Disagree,Disagree
+R000609,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000610,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000611,Germany,ISO-DE,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000612,Germany,ISO-UK,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000613,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000614,Germany,ISO-DE,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000615,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000616,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000617,Germany,ISO-DE,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000618,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000619,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Strongly agree,Agree,Strongly disagree
+R000620,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000621,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000622,Germany,ISO-DE,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000623,Germany,ISO-DE,B,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000624,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000625,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000626,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000627,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000628,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000629,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Strongly disagree
+R000630,Germany,ISO-DE,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000631,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000632,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000633,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000634,Germany,ISO-DE,B,Very satisfied,Strongly agree,Strongly agree,Disagree
+R000635,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000636,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000637,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Neither agree nor disagree
+R000638,Germany,ISO-DE,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000639,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000640,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000641,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000642,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000643,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000644,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000645,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000646,Germany,ISO-DE,A,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000647,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000648,Germany,ISO-DE,A,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000649,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000650,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000651,Germany,ISO-DE,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000652,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly agree,Disagree
+R000653,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000654,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000655,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000656,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000657,Germany,ISO-DE,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000658,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000659,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000660,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000661,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000662,Germany,ISO-DE,A,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000663,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000664,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000665,Germany,ISO-DE,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000666,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000667,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000668,Germany,ISO-DE,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000669,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000670,Germany,ISO-DE,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000671,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000672,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000673,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000674,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000675,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000676,Germany,ISO-DE,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000677,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000678,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000679,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000680,Germany,ISO-DE,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000681,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000682,Germany,ISO-DE,B,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000683,Germany,ISO-UK,B,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000684,Germany,ISO-DE,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000685,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000686,Germany,ISO-DE,A,Very satisfied,Agree,Disagree,Disagree
+R000687,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000688,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000689,Germany,ISO-DE,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000690,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000691,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000692,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000693,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000694,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000695,Germany,ISO-DE,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000696,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000697,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000698,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000699,Germany,ISO-DE,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000700,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000701,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000702,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000703,Germany,ISO-DE,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000704,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000705,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000706,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000707,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000708,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000709,Germany,ISO-DE,B,Somewhat dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000710,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000711,Germany,ISO-DE,C,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000712,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000713,Germany,ISO-DE,A,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000714,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000715,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000716,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000717,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000718,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000719,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000720,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000721,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000722,Germany,ISO-DE,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000723,Germany,ISO-DE,B,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Agree
+R000724,Germany,ISO-DE,A,Very satisfied,Agree,Disagree,Disagree
+R000725,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000726,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000727,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000728,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000729,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000730,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000731,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R000732,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000733,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Strongly agree,Disagree
+R000734,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000735,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000736,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000737,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000738,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000739,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000740,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000741,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000742,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly agree,Strongly disagree
+R000743,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000744,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000745,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Neither agree nor disagree
+R000746,Germany,ISO-DE,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000747,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Neither agree nor disagree
+R000748,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000749,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000750,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Strongly disagree
+R000751,Germany,ISO-DE,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000752,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000753,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Strongly disagree
+R000754,Germany,ISO-UK,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000755,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Neither agree nor disagree
+R000756,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000757,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000758,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000759,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000760,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000761,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000762,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000763,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000764,Germany,ISO-DE,B,Somewhat satisfied,Disagree,Disagree,Disagree
+R000765,Germany,ISO-DE,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000766,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000767,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000768,Germany,ISO-DE,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000769,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000770,Germany,ISO-DE,A,Very satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000771,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000772,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000773,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000774,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000775,Germany,ISO-DE,A,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000776,Germany,ISO-DE,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R000777,Germany,ISO-DE,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000778,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000779,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000780,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000781,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000782,Germany,ISO-DE,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000783,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000784,Germany,ISO-DE,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000785,Germany,ISO-DE,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000786,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000787,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000788,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000789,Germany,ISO-DE,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000790,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000791,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000792,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000793,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000794,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000795,Germany,ISO-DE,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R000796,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000797,Germany,ISO-DE,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000798,Germany,ISO-DE,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000799,Germany,ISO-DE,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000800,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000801,Japan,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly agree
+R000802,Japan,JIS-JP,A,Very satisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000803,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000804,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000805,Japan,JIS-JP,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000806,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000807,Japan,JIS-JP,B,Very satisfied,Agree,Strongly disagree,Disagree
+R000808,Japan,JIS-JP,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000809,Japan,JIS-JP,C,Very satisfied,Disagree,Disagree,Strongly disagree
+R000810,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000811,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000812,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000813,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000814,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000815,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000816,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000817,Japan,JIS-JP,C,Very satisfied,Agree,Disagree,Disagree
+R000818,Japan,JIS-JP,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000819,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000820,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000821,Japan,JIS-JP,A,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000822,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000823,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000824,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000825,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000826,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000827,Japan,JIS-JP,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R000828,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000829,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000830,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000831,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Disagree
+R000832,Japan,JIS-JP,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000833,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000834,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000835,Japan,JIS-JP,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000836,Japan,JIS-JP,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000837,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000838,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000839,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Strongly disagree
+R000840,Japan,JIS-JP,A,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R000841,Japan,JIS-JP,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000842,Japan,JIS-JP,B,Somewhat satisfied,Disagree,Strongly disagree,Agree
+R000843,Japan,JIS-JP,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000844,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000845,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000846,Japan,JIS-JP,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000847,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000848,Japan,ANSI-US,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000849,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000850,Japan,JIS-JP,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000851,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000852,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000853,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000854,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Disagree,Neither agree nor disagree,Agree
+R000855,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000856,Japan,JIS-JP,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000857,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000858,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000859,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000860,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000861,Japan,JIS-JP,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000862,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000863,Japan,JIS-JP,C,Very satisfied,Agree,Disagree,Disagree
+R000864,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000865,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000866,Japan,JIS-JP,B,Somewhat satisfied,Disagree,Strongly disagree,Agree
+R000867,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000868,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000869,Japan,JIS-JP,B,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000870,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000871,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000872,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000873,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000874,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000875,Japan,JIS-JP,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000876,Japan,JIS-JP,C,Somewhat satisfied,Neither agree nor disagree,Agree,Neither agree nor disagree
+R000877,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000878,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000879,Japan,JIS-JP,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000880,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000881,Japan,JIS-JP,A,Somewhat satisfied,Agree,Disagree,Agree
+R000882,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000883,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000884,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000885,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000886,Japan,JIS-JP,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000887,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000888,Japan,JIS-JP,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000889,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000890,Japan,JIS-JP,C,Somewhat satisfied,Strongly disagree,Strongly disagree,Agree
+R000891,Japan,JIS-JP,B,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000892,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000893,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000894,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000895,Japan,ANSI-US,C,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000896,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000897,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000898,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000899,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000900,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000901,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000902,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000903,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000904,Japan,JIS-JP,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000905,Japan,JIS-JP,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000906,Japan,JIS-JP,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000907,Japan,JIS-JP,B,Very satisfied,Disagree,Disagree,Disagree
+R000908,Japan,JIS-JP,A,Very satisfied,Agree,Strongly disagree,Disagree
+R000909,Japan,JIS-JP,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000910,Japan,JIS-JP,A,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000911,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000912,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000913,Japan,JIS-JP,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000914,Japan,JIS-JP,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000915,Japan,JIS-JP,B,Very satisfied,Strongly agree,Disagree,Disagree
+R000916,Japan,JIS-JP,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000917,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000918,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000919,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000920,Japan,JIS-JP,B,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000921,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000922,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000923,Japan,JIS-JP,B,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000924,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000925,Japan,JIS-JP,C,Very satisfied,Agree,Disagree,Disagree
+R000926,Japan,JIS-JP,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000927,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000928,Japan,JIS-JP,C,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000929,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000930,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000931,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Strongly agree
+R000932,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000933,Japan,JIS-JP,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000934,Japan,JIS-JP,B,Very satisfied,Agree,Strongly disagree,Strongly disagree
+R000935,Japan,JIS-JP,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R000936,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000937,Japan,JIS-JP,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000938,Japan,JIS-JP,A,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000939,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000940,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000941,Japan,JIS-JP,C,Very satisfied,Agree,Strongly disagree,Disagree
+R000942,Japan,ANSI-US,B,Somewhat satisfied,Disagree,Disagree,Agree
+R000943,Japan,JIS-JP,A,Somewhat satisfied,Disagree,Strongly disagree,Strongly agree
+R000944,Japan,JIS-JP,C,Very satisfied,Agree,Disagree,Strongly disagree
+R000945,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Disagree
+R000946,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000947,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000948,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Neither agree nor disagree
+R000949,Japan,JIS-JP,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000950,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000951,Japan,JIS-JP,A,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R000952,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000953,Japan,JIS-JP,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000954,Japan,JIS-JP,A,Somewhat satisfied,Disagree,Disagree,Agree
+R000955,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R000956,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000957,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000958,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Disagree
+R000959,Japan,JIS-JP,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000960,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000961,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Disagree
+R000962,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000963,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000964,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R000965,Japan,JIS-JP,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R000966,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Agree
+R000967,Japan,JIS-JP,A,Very satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000968,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000969,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Disagree
+R000970,Japan,JIS-JP,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000971,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000972,Japan,JIS-JP,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000973,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000974,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R000975,Japan,JIS-JP,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000976,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000977,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Disagree
+R000978,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000979,Japan,JIS-JP,C,Somewhat satisfied,Agree,Disagree,Disagree
+R000980,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000981,Japan,JIS-JP,A,Very satisfied,Agree,Disagree,Strongly disagree
+R000982,Japan,JIS-JP,C,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000983,Japan,JIS-JP,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000984,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R000985,Japan,JIS-JP,B,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000986,Japan,JIS-JP,A,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000987,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000988,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000989,Japan,ANSI-US,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000990,Japan,JIS-JP,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000991,Japan,JIS-JP,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R000992,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000993,Japan,JIS-JP,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000994,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000995,Japan,JIS-JP,C,Very satisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000996,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000997,Japan,JIS-JP,A,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000998,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R000999,Japan,JIS-JP,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001000,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R001001,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001002,Japan,JIS-JP,A,Somewhat satisfied,Disagree,Disagree,Strongly disagree
+R001003,Japan,JIS-JP,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001004,Japan,JIS-JP,B,Very satisfied,Agree,Disagree,Disagree
+R001005,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001006,Japan,JIS-JP,C,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001007,Japan,JIS-JP,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R001008,Japan,JIS-JP,A,Very satisfied,Agree,Strongly disagree,Disagree
+R001009,Japan,JIS-JP,C,Very satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001010,Japan,JIS-JP,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001011,Japan,JIS-JP,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001012,Japan,JIS-JP,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001013,Japan,JIS-JP,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001014,Japan,JIS-JP,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001015,Japan,JIS-JP,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001016,Japan,JIS-JP,A,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001017,Japan,JIS-JP,C,Very satisfied,Strongly agree,Neither agree nor disagree,Neither agree nor disagree
+R001018,Japan,JIS-JP,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R001019,Japan,JIS-JP,A,Somewhat satisfied,Disagree,Strongly disagree,Strongly agree
+R001020,Japan,JIS-JP,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001021,Mexico,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001022,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R001023,Mexico,LATAM-ES,C,Somewhat satisfied,Disagree,Disagree,Neither agree nor disagree
+R001024,Mexico,LATAM-ES,B,Very satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R001025,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001026,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001027,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001028,Mexico,LATAM-ES,A,Very satisfied,Agree,Disagree,Strongly disagree
+R001029,Mexico,LATAM-ES,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001030,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001031,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Disagree
+R001032,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001033,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001034,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001035,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Agree,Strongly disagree
+R001036,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001037,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001038,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R001039,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001040,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001041,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001042,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001043,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001044,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001045,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001046,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001047,Mexico,LATAM-ES,A,Very satisfied,Strongly agree,Disagree,Disagree
+R001048,Mexico,LATAM-ES,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001049,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001050,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001051,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001052,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001053,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001054,Mexico,LATAM-ES,B,Very satisfied,Agree,Disagree,Disagree
+R001055,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001056,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001057,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001058,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001059,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R001060,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R001061,Mexico,LATAM-ES,C,Somewhat satisfied,Strongly agree,Strongly disagree,Neither agree nor disagree
+R001062,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001063,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001064,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001065,Mexico,LATAM-ES,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001066,Mexico,LATAM-ES,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001067,Mexico,LATAM-ES,B,Very satisfied,Agree,Strongly disagree,Disagree
+R001068,Mexico,ANSI-US,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001069,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001070,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001071,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001072,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001073,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R001074,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001075,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001076,Mexico,LATAM-ES,A,Very satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001077,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001078,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001079,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R001080,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001081,Mexico,LATAM-ES,B,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001082,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001083,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001084,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001085,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001086,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001087,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001088,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001089,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Disagree,Disagree
+R001090,Mexico,LATAM-ES,A,Very satisfied,Agree,Strongly disagree,Disagree
+R001091,Mexico,LATAM-ES,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001092,Mexico,LATAM-ES,B,Somewhat dissatisfied,Agree,Disagree,Neither agree nor disagree
+R001093,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001094,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R001095,Mexico,LATAM-ES,A,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R001096,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001097,Mexico,LATAM-ES,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001098,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001099,Mexico,LATAM-ES,C,Somewhat dissatisfied,Strongly agree,Strongly disagree,Disagree
+R001100,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R001101,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R001102,Mexico,LATAM-ES,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001103,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001104,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001105,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R001106,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R001107,Mexico,LATAM-ES,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001108,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R001109,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001110,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001111,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001112,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001113,Mexico,LATAM-ES,B,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001114,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001115,Mexico,ANSI-US,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001116,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R001117,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001118,Mexico,LATAM-ES,C,Somewhat dissatisfied,Agree,Disagree,Disagree
+R001119,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001120,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001121,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001122,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001123,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001124,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001125,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001126,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001127,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001128,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Strongly disagree
+R001129,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001130,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001131,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Strongly disagree
+R001132,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001133,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001134,Mexico,LATAM-ES,C,Very satisfied,Disagree,Disagree,Disagree
+R001135,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001136,Mexico,LATAM-ES,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001137,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R001138,Mexico,LATAM-ES,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001139,Mexico,LATAM-ES,A,Very satisfied,Agree,Disagree,Disagree
+R001140,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Strongly disagree,Disagree
+R001141,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001142,Mexico,LATAM-ES,C,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R001143,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001144,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001145,Mexico,LATAM-ES,C,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001146,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001147,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001148,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001149,Mexico,LATAM-ES,A,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R001150,Mexico,LATAM-ES,C,Very satisfied,Agree,Strongly disagree,Disagree
+R001151,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001152,Mexico,LATAM-ES,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R001153,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001154,Mexico,LATAM-ES,B,Very satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001155,Mexico,LATAM-ES,A,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R001156,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Disagree
+R001157,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001158,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R001159,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001160,Mexico,LATAM-ES,A,Very satisfied,Agree,Strongly disagree,Disagree
+R001161,Mexico,LATAM-ES,C,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001162,Mexico,ANSI-US,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001163,Mexico,LATAM-ES,A,Somewhat dissatisfied,Agree,Disagree,Disagree
+R001164,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001165,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001166,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R001167,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001168,Mexico,LATAM-ES,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001169,Mexico,LATAM-ES,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001170,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001171,Mexico,LATAM-ES,A,Very satisfied,Neither agree nor disagree,Disagree,Disagree
+R001172,Mexico,LATAM-ES,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001173,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Neither agree nor disagree
+R001174,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001175,Mexico,LATAM-ES,C,Somewhat satisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001176,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001177,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Neither agree nor disagree
+R001178,Mexico,LATAM-ES,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001179,Mexico,LATAM-ES,A,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001180,Mexico,LATAM-ES,C,Very satisfied,Strongly agree,Strongly disagree,Disagree
+R001181,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001182,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001183,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001184,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001185,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001186,Mexico,LATAM-ES,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R001187,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001188,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Disagree,Strongly disagree,Neither agree nor disagree
+R001189,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001190,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Strongly disagree
+R001191,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R001192,Mexico,LATAM-ES,B,Very satisfied,Agree,Neither agree nor disagree,Disagree
+R001193,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R001194,Mexico,LATAM-ES,B,Somewhat satisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R001195,Mexico,LATAM-ES,A,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001196,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Strongly disagree
+R001197,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Disagree,Disagree
+R001198,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R001199,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001200,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001201,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001202,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001203,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001204,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001205,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001206,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001207,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001208,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001209,Mexico,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001210,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Neither agree nor disagree,Disagree
+R001211,Mexico,LATAM-ES,A,Very satisfied,Strongly agree,Disagree,Disagree
+R001212,Mexico,LATAM-ES,A,Very satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R001213,Mexico,LATAM-ES,B,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001214,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001215,Mexico,LATAM-ES,C,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001216,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Disagree,Disagree
+R001217,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001218,Mexico,LATAM-ES,C,Very satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R001219,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Neither agree nor disagree
+R001220,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R001221,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R001222,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001223,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001224,Mexico,LATAM-ES,B,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R001225,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Strongly disagree,Disagree
+R001226,Mexico,LATAM-ES,C,Very satisfied,Agree,Disagree,Disagree
+R001227,Mexico,LATAM-ES,B,Very satisfied,Agree,Strongly disagree,Disagree
+R001228,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Disagree
+R001229,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Strongly disagree
+R001230,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R001231,Mexico,LATAM-ES,C,Somewhat satisfied,Agree,Disagree,Disagree
+R001232,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Strongly disagree,Strongly disagree
+R001233,Mexico,LATAM-ES,A,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Disagree
+R001234,Mexico,LATAM-ES,C,Very satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001235,Mexico,LATAM-ES,B,Very satisfied,Strongly agree,Disagree,Disagree
+R001236,Mexico,LATAM-ES,A,Somewhat satisfied,Agree,Disagree,Neither agree nor disagree
+R001237,Mexico,LATAM-ES,C,Very satisfied,Strongly agree,Disagree,Strongly disagree
+R001238,Mexico,LATAM-ES,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R001239,Mexico,LATAM-ES,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R001240,Mexico,LATAM-ES,B,Somewhat satisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000544,Germany,ISO-DE,B,Somewhat dissatisfied,Agree,Strongly agree,Strongly disagree
+R000650,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000709,Germany,ISO-DE,B,Somewhat dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000737,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000750,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Strongly disagree
+R000753,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Strongly disagree
+R000755,Germany,ISO-DE,B,Somewhat dissatisfied,Neither agree nor disagree,Agree,Neither agree nor disagree
+R000542,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000545,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Agree,Disagree
+R000550,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000552,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000553,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly agree,Disagree
+R000555,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000563,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000587,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Strongly disagree
+R000593,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000606,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000633,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000636,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000637,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Neither agree nor disagree
+R000639,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000641,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000642,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000644,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000645,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000647,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000652,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly agree,Disagree
+R000653,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000655,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000661,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Neither agree nor disagree
+R000669,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly disagree
+R000672,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Strongly disagree
+R000679,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000693,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000702,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000712,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Neither agree nor disagree,Disagree
+R000718,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Strongly agree,Strongly disagree,Disagree
+R000734,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000736,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000739,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Disagree
+R000741,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Disagree
+R000742,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly agree,Strongly disagree
+R000744,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Agree,Strongly disagree
+R000745,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly agree,Neither agree nor disagree
+R000747,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Neither agree nor disagree
+R000752,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Agree,Disagree
+R000787,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000788,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000791,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000793,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly disagree
+R000796,Germany,ISO-DE,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Strongly disagree
+R000547,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Strongly agree,Strongly disagree
+R000541,Germany,ISO-UK,B,Very satisfied,Agree,Disagree,Disagree
+R000543,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Disagree,Disagree
+R000546,Germany,ISO-DE,A,Somewhat satisfied,Agree,Strongly disagree,Neither agree nor disagree
+R000548,Germany,ISO-DE,A,Somewhat satisfied,Agree,Disagree,Disagree
+R000549,Germany,ISO-DE,C,Somewhat satisfied,Agree,Strongly disagree,Strongly disagree
+R000551,Germany,ISO-DE,A,Somewhat satisfied,Strongly agree,Disagree,Strongly disagree
+R000554,Germany,ISO-DE,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Disagree
+R000556,Germany,ISO-DE,B,Somewhat satisfied,Strongly agree,Disagree,Disagree
+R000557,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000558,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000559,Germany,ISO-DE,A,Somewhat satisfied,Neither agree nor disagree,Strongly disagree,Neither agree nor disagree
+R000560,Germany,ISO-DE,B,Very satisfied,Agree,Disagree,Disagree
+R000408,United Kingdom,ISO-UK,B,Somewhat dissatisfied,Strongly agree,Neither agree nor disagree,Strongly disagree
+R000420,United Kingdom,ISO-UK,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000327,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Strongly disagree,Strongly agree
+R000332,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Neither agree nor disagree,Disagree
+R000334,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000337,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000339,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Disagree,Disagree,Strongly agree
+R000343,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000344,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000345,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000346,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Neither agree nor disagree,Neither agree nor disagree,Disagree
+R000351,United Kingdom,ISO-UK,B,Neither satisfied nor dissatisfied,Agree,Disagree,Strongly agree
+R000355,United Kingdom,ISO-UK,A,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Disagree
+R000356,United Kingdom,ISO-UK,C,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000148,United States,ANSI-US,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000194,United States,ANSI-US,A,Somewhat dissatisfied,Disagree,Disagree,Neither agree nor disagree
+R000256,United States,ANSI-US,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Strongly disagree
+R000284,United States,ANSI-US,A,Somewhat dissatisfied,Neither agree nor disagree,Disagree,Agree
+R000005,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Agree,Disagree,Neither agree nor disagree
+R000006,United States,ANSI-US,C,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Neither agree nor disagree
+R000012,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Disagree,Disagree
+R000013,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Neither agree nor disagree,Disagree,Disagree
+R000019,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Strongly agree,Disagree,Disagree
+R000020,United States,ANSI-US,B,Neither satisfied nor dissatisfied,Agree,Strongly disagree,Neither agree nor disagree
+R001241,,,,,,,
+R001242,,,,,,,
+R001243,,,,,,,
+R001244,,,,,,,
+R001245,,,,,,,
+R001246,,,,,,,
+R001247,United States,ANSI-US,A,,,,
+R001248,United States,ANSI-US,B,,,,
+R001249,United States,ANSI-US,C,,,,
+R001250,United Kingdom,ISO-UK,A,,,,
+R001251,United Kingdom,ISO-UK,B,,,,
+R001252,Germany,ISO-DE,A,,,,
+R001253,Germany,ISO-DE,C,,,,
+R001254,Germany,ISO-UK,B,,,,
+R001255,Japan,JIS-JP,A,,,,
+R001256,Japan,JIS-JP,B,,,,
+R001257,Mexico,LATAM-ES,A,,,,
+R001258,Mexico,LATAM-ES,C,,,,
+R001259,Germany,ISO-DE,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001260,Germany,ISO-DE,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001261,Germany,ISO-DE,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001262,Germany,ISO-DE,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001263,United States,ANSI-US,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001264,United Kingdom,ISO-UK,A,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001265,Japan,JIS-JP,B,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001266,Mexico,LATAM-ES,C,Very satisfied,Strongly agree,Strongly agree,Strongly agree
+R001267,United States,ANSI-US,A,Very dissatisfied,Strongly disagree,Strongly disagree,Strongly disagree
+R001268,Germany,ISO-DE,A,Very dissatisfied,Strongly disagree,Strongly disagree,Strongly disagree
+R001269,Japan,JIS-JP,A,Very dissatisfied,Strongly disagree,Strongly disagree,Strongly disagree
+R001270,United States,ANSI-US,A,Neither satisfied nor dissatisfied,Disagree,Disagree,Neither agree nor disagree
+R001271,Germany,ISO-DE,C,Neither satisfied nor dissatisfied,Disagree,Disagree,Neither agree nor disagree
+R001272,Japan,ANSI-US,B,Neither satisfied nor dissatisfied,Disagree,Disagree,Neither agree nor disagree

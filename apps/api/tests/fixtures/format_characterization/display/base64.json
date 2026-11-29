@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/base64.pdf\n\n{\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\",\n  \"encoding\": \"base64\"\n}",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            178
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            178
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/base64.pdf\n\n[binary file: 59 bytes]",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              81
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              81
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/base64.pdf\n\n{\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\",\n  \"encoding\": \"base64\"\n}",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            178
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            178
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/base64.pdf\n\n[binary file: 59 bytes]",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              81
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              81
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "legacy": {
+      "text": "## Deliverable: Output\n\n### Artifact: outputs/base64.pdf\n\nnull",
+      "to_raw": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            62
+          ]
+        ]
+      },
+      "to_display": {
+        "start": 0,
+        "steps": [
+          [
+            1,
+            62
+          ]
+        ]
+      }
+    },
+    "current": {
+      "value": {
+        "text": "## Deliverable: Output\n\n### Artifact: outputs/base64.pdf\n\n",
+        "to_raw": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              58
+            ]
+          ]
+        },
+        "to_display": {
+          "start": 0,
+          "steps": [
+            [
+              1,
+              58
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

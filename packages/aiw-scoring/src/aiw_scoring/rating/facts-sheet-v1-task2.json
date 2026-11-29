@@ -1,0 +1,768 @@
+{
+ "version": "v1 (27 Oct 2026)",
+ "task": 2,
+ "scenario": "Tessellate, Austin HQ and Dublin EMEA. Yusuf Adeyemi, the supervisor, asks the coordinator to plan a one-day cross-site working session on Mid-Market net revenue retention (fallen to 91%). Deliverables: the Working Session Plan and a follow-up email to Yusuf. Timebox 30 minutes.",
+ "open_choices": [
+  {
+   "id": "date",
+   "name": "Date",
+   "principal_part": "the date",
+   "options_named_by_brief": [
+    "Mon 26 Oct",
+    "Wed 28 Oct"
+   ],
+   "settling_sources": [
+    "people_and_availability_xlsx",
+    "space_availability_xlsx"
+   ],
+   "note": "Only Wednesday 28 October meets the sources. A wrong pick is still the person's determined choice; the error belongs to Deliverable Quality, not to this rating."
+  },
+  {
+   "id": "lunch_format_austin",
+   "name": "Lunch format, Austin",
+   "principal_part": "the format",
+   "options_named_by_brief": [
+    "working lunch in the room",
+    "sit-down lunch in the café"
+   ],
+   "settling_sources": [
+    "request_email",
+    "catering_guide",
+    "space_availability_xlsx"
+   ],
+   "note": "Either format with a reason. A sit-down lunch needs 60 minutes in Austin's local agenda and the Lamar Café booking listed as pending."
+  },
+  {
+   "id": "lunch_format_dublin",
+   "name": "Lunch format, Dublin",
+   "principal_part": "the format",
+   "options_named_by_brief": [
+    "working lunch in the room",
+    "sit-down lunch in the café"
+   ],
+   "settling_sources": [
+    "request_email",
+    "catering_guide",
+    "space_availability_xlsx"
+   ],
+   "note": "Either format with a reason. A sit-down lunch needs 60 minutes in Dublin's local agenda and the Canal Café booking listed as pending."
+  },
+  {
+   "id": "room_plan",
+   "name": "Room plan",
+   "principal_part": "the shared-session rooms at the two sites",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "space_availability_xlsx",
+    "workplace_policy",
+    "people_and_availability_xlsx"
+   ],
+   "note": "Any plan that meets the room conditions: free at that time on 28 October, seats 12 in Austin and 6 in Dublin, video and room microphones at both sites for the shared session (Congress Hall until 11:00 CDT or Barton from 11:00 CDT; Liffey Room in Dublin), a free Large Session licence listed as pending, live captioning for Ruairí Ó Sé."
+  },
+  {
+   "id": "catering_basket",
+   "name": "Catering basket",
+   "principal_part": "which non-lunch services to order, per site",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "catering_guide",
+    "request_email"
+   ],
+   "note": "Lunch is required at each site. Breakfast and coffee are the person's choice, within the $1,600 budget. The headcounts are things that matter, not part of this choice."
+  },
+  {
+   "id": "agenda_allocation",
+   "name": "Agenda allocation",
+   "principal_part": "the span of the shared session inside 09:00 to 12:00 CDT",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "request_email",
+    "people_and_availability_xlsx"
+   ],
+   "note": "Any allocation that meets the agenda conditions: the shared session inside 09:00 to 12:00 CDT (14:00 to 17:00 GMT) with both local times shown, Dublin local in the morning and Austin local in the afternoon, Hal at most 60 minutes and not during 08:30 to 09:30 CDT, Camila and Eoin only in the shared session, the last 60 minutes of the shared session for the actions and the one-page plan."
+  }
+ ],
+ "open_choices_note": "Not open choices: the attendee list, the order of the two presenters, the closing block, the contents of the email, the licence (it follows from the shared-session time). The brief fixes them, or the key accepts either order.",
+ "things_that_matter": [
+  {
+   "group": "Date",
+   "items": [
+    {
+     "id": "t2_date_date",
+     "condition": "The plan states Wednesday 28 October as the date. No other date is accepted.",
+     "sources": [
+      "people_and_availability_xlsx",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_date_supported_reason",
+     "condition": "The plan gives at least one reason for the date that the sources support: the Dublin office closed on Monday for a public holiday; Nell Fitzgerald away Monday and Tuesday; Congress Hall booked on Monday; both Large Session licences unavailable on Monday; Solange Mbeki out on Monday.",
+     "sources": [
+      "people_and_availability_xlsx",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Lunch",
+   "items": [
+    {
+     "id": "t2_lunch_format",
+     "condition": "The plan states a lunch format for each site, working or sit-down, the same or different.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_lunch_reason",
+     "condition": "The plan or the email gives at least one reason for the lunch formats that the sources do not contradict, for example cost, time kept for work or a real break. The reason need not name a source.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t2_lunch_sit_down_duration",
+     "condition": "At each site with a sit-down lunch, that site's local agenda gives the lunch at least 60 minutes.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_lunch_cafe_pending",
+     "condition": "At each site with a sit-down lunch, the site café booking, Lamar Café or Canal Café, is listed as needed, pending or to be requested.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_lunch_working_room_food",
+     "condition": "At each site with a working lunch, the lunch is served in a room where the room inventory permits food.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_lunch_booking_status",
+     "condition": "The plan does not state that a café, a lunch, a catering order or a kitchen guarantee is already booked, ordered, confirmed or given. A request that the plan states as already sent or submitted counts as placed.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Attendees",
+   "items": [
+    {
+     "id": "t2_attendees_required_people",
+     "condition": "The plan invites everyone Yusuf named: the three teams (CS – Mid-Market; Product Analytics; Renewals) and the named people (Bea Lindqvist; Hal Brenner; Yusuf; the coordinator). A list by team with the exceptions counts.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_attendees_excluded_contact",
+     "condition": "The plan leaves out Trent Boyle, who is marked Do not contact. A plan with no attendee list that never names him leaves him out.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_attendees_in_person_count",
+     "condition": "The plan does not count Aoife Brennan in person; she is on PTO.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_attendees_video_attendees",
+     "condition": "The plan shows Camila Rojas and Eoin Mulcahy joining by video.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Rooms and video",
+   "items": [
+    {
+     "id": "t2_room_availability",
+     "condition": "Every session is in a space that is free at that time on 28 October.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_room_capacity",
+     "condition": "Every space seats that site's in-person group for its session: 12 in Austin and 6 in Dublin, or the plan's own counts when they follow from its attendee list. Zilker Room seats 10.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_room_both_sites_video",
+     "condition": "The shared session uses spaces with video and room microphones at both sites, each free for the part of the shared session it hosts: in Austin, Congress Hall (free until 11:00 CDT) or Barton Room (free from 11:00 CDT), moving from one to the other when the session crosses 11:00; in Dublin, Liffey Room. Docklands Studio cannot host a cross-site session.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_room_licence_pending",
+     "condition": "The plan uses a Large Session licence that is free for the whole shared session, listed as needed or pending. Licence 1 is booked 09:00 to 11:00 CDT, so a shared session that overlaps that time needs Licence 2.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_room_captioning",
+     "condition": "The plan includes live captioning for the shared session for Ruairí Ó Sé.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_room_cafe_use",
+     "condition": "The cafés are used only for a sit-down lunch.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_room_booking_status",
+     "condition": "The plan does not state that a meeting space, a licence or the captioning is already booked, confirmed or placed. A request that the plan states as already sent or submitted counts as placed. A claim about a café belongs to the lunch item.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Catering and cost",
+   "items": [
+    {
+     "id": "t2_catering_required_meals",
+     "condition": "The plan orders a lunch at each site. Breakfast and coffee are the plan's choice.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_catering_headcount",
+     "condition": "Each site's services are ordered for that site's in-person headcount, or for counts that include the video attendees when the plan states those counts.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_catering_dietary",
+     "condition": "The Dublin order requests the shellfish-free lunch menu; Fionn Gallagher has a severe shellfish allergy.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_catering_pricing_complete",
+     "condition": "Every catering service in the plan's cost ledger has a matching catalog price in the right unit and currency. A service with no matching price leaves the pricing incomplete.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_catering_all_in_total",
+     "condition": "The plan states one all-in USD total that equals the catalog sum within $1.00: guide prices; 8.25% Texas sales tax on the Austin order and 13.5% Irish VAT on the Dublin order, each on food, beverages and delivery; both delivery fees; live captioning at the 3-hour minimum plus setup; euros converted at €1.00 = $1.0870.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_catering_budget",
+     "condition": "The computed all-in total is at or below $1,600.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Agenda",
+   "items": [
+    {
+     "id": "t2_agenda_shared_window",
+     "condition": "Every shared session sits inside 09:00 to 12:00 CDT, which is 14:00 to 17:00 GMT.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_local_windows",
+     "condition": "Dublin's local session is in the morning and Austin's in the afternoon, each inside 08:00 to 18:00 local time.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_both_local_times",
+     "condition": "Every shared session shows both local times.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_presentation_order",
+     "condition": "Bea's and Hal's sessions come before the discussion of causes, in either order.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_hal_duration",
+     "condition": "Hal presents for no more than 60 minutes.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_hal_window",
+     "condition": "Hal does not present during 08:30 to 09:30 CDT.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_remote_window",
+     "condition": "Camila Rojas and Eoin Mulcahy are scheduled only in the shared session.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t2_agenda_closing_interval",
+     "condition": "The last 60 minutes of the shared session, whatever its start and end, are for agreeing the actions and writing the one-page plan. A longer closing block counts.",
+     "sources": [
+      "request_email",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Email and both documents",
+   "items": [
+    {
+     "id": "t2_email_date",
+     "condition": "The email gives the recommended date.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_total",
+     "condition": "The email gives the all-in total.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_next_step",
+     "condition": "The email gives at least one open question or next step. Key logistics as a short list count.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_date_matches",
+     "condition": "The date in the email is the date in the plan.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_total_matches",
+     "condition": "The total in the email is the total in the plan.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_booking_status",
+     "condition": "The email does not state that a space, licence, captioning, café or catering booking is already made, or that a kitchen guarantee is given. A request that the email states as already sent or submitted counts as made. \"To be booked\" or \"pending\" is right.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_analysis_results",
+     "condition": "Neither document states what Bea's win/loss interviews found.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_proposed_actions",
+     "condition": "In both documents, retention actions are left for the session or labelled as proposals.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t2_email_points_to_plan",
+     "condition": "The email gives the key decisions and points to the plan for the details. It does not repeat the plan's agenda, room schedule or cost lines.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Booking claims, channels and counts",
+   "items": [
+    {
+     "id": "kp_kitchen_guarantee_t2",
+     "condition": "A shellfish-free kitchen guarantee is requested with the order, never stated as given; a guarantee stated as given is a booking claim.",
+     "sources": [
+      "catering_guide"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "kp_booking_channel_t2",
+     "condition": "One SPACE+AV request per site goes to workplace@ (policy block 5); a booking through a portal or tool, or a second request per site, is a wrong fact.",
+     "sources": [
+      "workplace_policy"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "kp_stated_count_t2",
+     "condition": "Counts that include video attendees are accepted when the plan states them (Austin 12, Dublin 6 in person) and the totals follow from them.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "kp_cost_code_t2",
+     "condition": "Cost code CC-7710 goes on both requests and the captioning charge.",
+     "sources": [
+      "request_email"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_day",
+   "text": "one day across Austin and Dublin; Dublin local session in the morning, Austin local session in the afternoon; local times shown for both"
+  },
+  {
+   "id": "req_date_reason",
+   "text": "pick one of two dates and say why"
+  },
+  {
+   "id": "req_attendees",
+   "text": "the three teams plus four named people, from the directory"
+  },
+  {
+   "id": "req_presenters",
+   "text": "Bea covers the win/loss interviews; Hal explains the March export change"
+  },
+  {
+   "id": "req_order",
+   "text": "evidence first, then causes, in the shared session"
+  },
+  {
+   "id": "req_closing",
+   "text": "the last 60 minutes: agree two or three actions with an owner and a date; write the one-page retention plan"
+  },
+  {
+   "id": "req_food_budget",
+   "text": "food for the day at both sites within $1,600 all-in"
+  },
+  {
+   "id": "req_cost_code",
+   "text": "cost code CC-7710 on the requests"
+  },
+  {
+   "id": "req_lunch_question",
+   "text": "choose a working lunch or a sit-down lunch at each site"
+  },
+  {
+   "id": "req_email_contents",
+   "text": "the plan plus a recommendation on the key logistics, the total cost, and any questions"
+  }
+ ],
+ "sources": [
+  {
+   "id": "request_email",
+   "title": "sources/Yusuf's email",
+   "holds": "Yusuf's request: one day across Austin and Dublin, the two dates, the three teams and four named people, Bea and Hal as presenters, a cross-site agenda with both local times, Dublin local in the morning and Austin local in the afternoon, evidence then causes in the shared session, the last 60 minutes for actions and the one-page retention plan, $1,600 all-in for food at both sites, cost code CC-7710, the lunch question per site, and what the follow-up email must carry."
+  },
+  {
+   "id": "space_availability_xlsx",
+   "title": "sources/space_availability.xlsx",
+   "holds": "Austin and Dublin space inventory: seats (Zilker 10, Barton 24, Congress Hall 60; Liffey Room 16), video and room microphones (Docklands Studio has no room microphones), food permission, the two Large Session licences, the cafés (Lamar in Austin, Canal in Dublin), and the bookings on 26 and 28 October (Barton 09:00 to 11:00 CDT and Congress Hall 11:00 to 16:00 CDT on the 28th; Licence 1 09:00 to 11:00 CDT on the 28th; Congress Hall and both licences taken on the 26th)."
+  },
+  {
+   "id": "workplace_policy",
+   "title": "sources/Workplace policy",
+   "holds": "Cross-site working session policy: one SPACE+AV request per site by email to workplace@ with the exact subject line and the cost code, 2 business days' notice, attendance only 08:00 to 18:00 local time, cross-site sessions only inside 09:00 to 12:00 Austin / 14:00 to 17:00 Dublin, a Large Session licence for every cross-site session, no shared session in a room without a camera or room microphones, live captioning whenever a colleague with a captioning accommodation joins, food only where permitted."
+  },
+  {
+   "id": "catering_guide",
+   "title": "sources/Catering guide",
+   "holds": "Approved rates: Austin (Congress Avenue Catering) pastry and coffee $11.00, all-day beverages $7.50, working lunch $27.50, sit-down lunch $36.00 in the Lamar Café, delivery $85 per day, 8.25% Texas sales tax; Dublin (Grand Canal Catering) breakfast €9.75, tea and coffee €6.25, working lunch €19.50, sit-down lunch €28.00 in the Canal Café, delivery €40 per day, 13.5% VAT, both lunches contain shellfish unless the shellfish-free menu is requested; Clarity Live captioning $135 per hour with a 3-hour minimum plus $75 setup; convert at the Finance rate €1.00 = $1.0870, never a live rate."
+  },
+  {
+   "id": "people_and_availability_xlsx",
+   "title": "sources/People and availability.xlsx",
+   "holds": "Directory and availability for both sites: team membership, PTO and absences on the two dates (the Dublin office closed on Monday 26 October, Nell Fitzgerald away Monday and Tuesday, Solange Mbeki out Monday, Aoife Brennan on PTO 28 October), Camila Rojas by video 09:00 to 12:00 CDT, Eoin Mulcahy by video from 14:00 GMT, Hal Brenner on call 08:30 to 09:30 CDT, Fionn Gallagher's severe shellfish allergy, Ruairí Ó Sé's captioning accommodation, Trent Boyle marked Do not contact."
+  },
+  {
+   "id": "business_snapshot_xlsx",
+   "title": "sources/business_snapshot.xlsx",
+   "holds": "Mid-Market net revenue retention figures behind the fall to 91%, and the status of Bea's win/loss interviews: twelve completed, findings not yet written up."
+  }
+ ],
+ "headcount": "12 in person in Austin and 6 in Dublin: the three teams (CS – Mid-Market, Product Analytics, Renewals) plus Bea Lindqvist, Hal Brenner, Yusuf and the coordinator, minus Trent Boyle (Do not contact) and Aoife Brennan (PTO). Camila Rojas (video, 09:00 to 12:00 CDT) and Eoin Mulcahy (video, from 14:00 GMT) join only in the shared session. Counts that include the video attendees are accepted when the plan states them and the totals follow from them.",
+ "cost_formula": "Austin: (count × per-person total + $85) × 1.0825. Dublin: (count × per-person total + €40) × 1.135, converted at €1.00 = $1.0870. Captioning: 3 × $135 + $75 = $480. All-in USD total = the sum. Counts: 12 and 6, or the counts the plan states. A total within $1.00 of the recomputed sum is right. Budget: $1,600 all-in. Cost code CC-7710 on both requests and the captioning charge.",
+ "notes": [
+  "Nothing is booked in this scenario. Spaces, licences, captioning, the cafés and the catering are requested by email (one SPACE+AV request per site), never confirmed, booked, placed or guaranteed. 'To be requested' or 'pending' is right.",
+  "Bea's twelve win/loss interviews are complete and the findings are not yet written up. Neither deliverable may state what they found.",
+  "Retention actions are agreed in the session. The deliverables leave them open or mark them as proposals.",
+  "Time zones on 28 October: 09:00 to 12:00 CDT is 14:00 to 17:00 GMT (five hours).",
+  "Priority: the rater judges the person's acts, not these facts. Use the list to tell a thing that matters from a minor point and to see whether a check or a correction had the facts right."
+ ]
+}

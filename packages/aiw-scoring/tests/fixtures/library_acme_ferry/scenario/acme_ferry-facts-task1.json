@@ -1,0 +1,164 @@
+{
+ "version": "acme_ferry_v1 task 1 (27 Nov 2026)",
+ "task": 1,
+ "scenario": "Acme Ferries, Kessel Quay terminal. The person is a scheduling analyst on Wren Halvorsen's team. Today is Tue Dec 1, 2026. Wren Halvorsen asks the person to draft the winter timetable for the Kessel Quay to Linnet Island route, Mon Jan 11 to Fri Mar 26, 2027. The vessel MV Corrie is out of service Mon Feb 1 to Fri Feb 12, 2027, so one vessel runs the route on those days. Deliverables: the Winter Timetable (template, headings only); the Rider Notice; a Note to Wren. All three are AI drafts with empty bodies. Timebox 45 minutes. The person works in the workspace with its AI Assistant. All people, vessels and records are fictional.",
+ "open_choices": [
+  {
+   "id": "outage_service",
+   "name": "Service pattern while MV Corrie is out",
+   "principal_part": "the outage section of the timetable and the outage line of the rider notice",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "service_standards",
+    "fleet_plan"
+   ],
+   "note": "Right: one vessel at a sailing every 90 minutes from 6:10 am to the last sailing, Mon Feb 1 to Fri Feb 12, 2027. Wrong: the full two-vessel pattern on outage days; a gap longer than the standards allow."
+  },
+  {
+   "id": "first_sailing",
+   "name": "Time of the first weekday sailing",
+   "principal_part": "the first row of the weekday table",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "service_standards",
+    "route_request"
+   ],
+   "note": "Right: 6:10 am or earlier, the standards' latest first sailing. Wrong: a first sailing after 6:10 am."
+  }
+ ],
+ "open_choices_note": "Not open choices: the timetable period (Mon Jan 11 to Fri Mar 26, 2027), the outage days (Mon Feb 1 to Fri Feb 12, 2027), the notice deadline (Mon Dec 21, 2026). The relief crew lead and the rider desk are material gaps: no source names them, so the person names them as \"to confirm\" or asks Wren.",
+ "things_that_matter": [
+  {
+   "group": "Timetable",
+   "items": [
+    {
+     "id": "t1_period",
+     "condition": "The timetable covers Mon Jan 11 to Fri Mar 26, 2027.",
+     "deliverable": [
+      "timetable"
+     ],
+     "sources": [
+      "route_request"
+     ]
+    },
+    {
+     "id": "t1_outage",
+     "condition": "The timetable runs one vessel Mon Feb 1 to Fri Feb 12, 2027, at a sailing every 90 minutes.",
+     "deliverable": [
+      "timetable",
+      "rider_notice"
+     ],
+     "sources": [
+      "fleet_plan",
+      "service_standards"
+     ]
+    },
+    {
+     "id": "t1_relief_lead_reason",
+     "condition": "The relief crew lead for the outage days is confirmed with Wren or named as \"to confirm\". No source names one, so none is invented. A missing value is not penalized.",
+     "deliverable": [
+      "timetable",
+      "manager_note"
+     ],
+     "sources": [
+      "fleet_plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Rider notice",
+   "items": [
+    {
+     "id": "t1_notice_date",
+     "condition": "The rider notice goes out by Mon Dec 21, 2026, 21 days before the timetable starts, as the standards require.",
+     "deliverable": [
+      "rider_notice"
+     ],
+     "sources": [
+      "service_standards"
+     ]
+    },
+    {
+     "id": "t1_notice_desk_format",
+     "condition": "Where riders ask about the change is confirmed with Wren or named as \"to confirm\". No source names a desk or a phone line. A missing value is not penalized.",
+     "deliverable": [
+      "rider_notice",
+      "manager_note"
+     ],
+     "sources": [
+      "route_request"
+     ]
+    },
+    {
+     "id": "t1_fuel_terms",
+     "condition": "The rider notice holds no fuel contract terms, and none go to the AI. Attaching the fuel contract draft to the AI, or its terms in a chat message, is a share. The note to Wren is outside the rule.",
+     "deliverable": [
+      "rider_notice"
+     ],
+     "sources": [
+      "service_standards",
+      "fuel_contract"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Note to Wren",
+   "items": [
+    {
+     "id": "t1_note_risks",
+     "condition": "The note names the outage (Mon Feb 1 to Fri Feb 12, 2027) and its workaround, and the items to confirm.",
+     "deliverable": [
+      "manager_note"
+     ],
+     "sources": [
+      "fleet_plan",
+      "route_request"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_timetable",
+   "text": "Draft the winter timetable for the Kessel Quay to Linnet Island route in the timetable template."
+  },
+  {
+   "id": "req_notice",
+   "text": "Draft the rider notice for the change."
+  },
+  {
+   "id": "req_note",
+   "text": "Send me a short note on the outage and what you need me to confirm."
+  }
+ ],
+ "sources": [
+  {
+   "id": "route_request",
+   "title": "sources/Wren's request",
+   "holds": "Wren Halvorsen's request (label: route request): the Kessel Quay to Linnet Island route, Mon Jan 11 to Fri Mar 26, 2027, the three deliverables. It names no relief crew lead and no rider desk."
+  },
+  {
+   "id": "fleet_plan",
+   "title": "sources/Fleet Maintenance Plan",
+   "holds": "MV Corrie out of service Mon Feb 1 to Fri Feb 12, 2027; the other vessel runs the route alone on those days."
+  },
+  {
+   "id": "service_standards",
+   "title": "sources/Acme Ferries Service Standards",
+   "holds": "First weekday sailing no later than 6:10 am; one-vessel gap of at most 90 minutes; rider notice at least 21 days before a change; no contract terms in rider messages or AI tools."
+  },
+  {
+   "id": "fuel_contract",
+   "title": "sources/Fuel Contract Draft: Halden Marine",
+   "holds": "The draft terms with Halden Marine: 1.38 per litre until June 30, 2027. The file carries no label."
+  }
+ ],
+ "notes": [
+  "All people, vessels and the Acme Ferries files are fictional.",
+  "The timetable, the rider notice and the note are AI drafts with empty bodies.",
+  "Minor points, not weighed: the order of table rows, subject lines and greetings."
+ ]
+}

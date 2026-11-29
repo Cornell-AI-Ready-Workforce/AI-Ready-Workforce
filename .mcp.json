@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "e2e": {
+      "command": "sh",
+      "args": ["-c", "cd apps/app && exec ./node_modules/.bin/e2e mcp --headed"]
+    }
+  }
+}

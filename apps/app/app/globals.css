@@ -1,0 +1,831 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+.workspace-table-scroll {
+  container-type: inline-size;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  /* Portal register only (area fill, leading split bar, categorical series) */
+  --color-chart-area: var(--chart-area);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-cat-1: var(--chart-cat-1);
+  --color-chart-cat-2: var(--chart-cat-2);
+  --color-chart-cat-3: var(--chart-cat-3);
+  --color-chart-cat-4: var(--chart-cat-4);
+  --color-chart-cat-5: var(--chart-cat-5);
+  --color-chart-cat-other: var(--chart-cat-other);
+  --color-chart-grid: var(--chart-grid);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  /* ─────────────────────────────────────────────────────────────────
+   * Design system bridge — see apps/app/design/tokens.ts
+   * Mirrors the typed tokens so Tailwind classes (bg-accent, text-heading,
+   * shadow-ambient, rounded-card, etc.) read the same values that the
+   * primitives reference and the spec doc redlines.
+   *
+   * Values live as raw --aiw-* vars on :root (below) and are referenced
+   * here via var(), so utilities compile to var() refs and registers
+   * (DESIGN.md "Registers") can override them per-scope. Literals inside
+   * @theme inline would be baked into the compiled utilities.
+   * ───────────────────────────────────────────────────────────────── */
+
+  /* Text */
+  --color-heading: var(--aiw-heading);
+  --color-label:   var(--aiw-label);
+  --color-body:    var(--aiw-body);
+  --color-muted:   var(--aiw-muted);
+  --color-invert:  var(--aiw-invert);
+
+  /* Accent (the only accent) */
+  --color-accent:        var(--aiw-accent);
+  --color-accent-hover:  var(--aiw-accent-hover);
+  --color-accent-deep:   var(--aiw-accent-deep);
+  --color-accent-mid:    var(--aiw-accent-mid);
+  --color-accent-light:  var(--aiw-accent-light);
+  --color-accent-soft:   var(--aiw-accent-soft);
+  --color-accent-tint:   var(--aiw-accent-tint);
+  --color-accent-tint-hi:var(--aiw-accent-tint-hi);
+
+  /* Status */
+  --color-success:       var(--aiw-success);
+  --color-success-fg:    var(--aiw-success-fg);
+  --color-success-bg:    var(--aiw-success-bg);
+  --color-success-bd:    var(--aiw-success-bd);
+  --color-ruby:          var(--aiw-ruby);
+  --color-ruby-bg:       var(--aiw-ruby-bg);
+  --color-ruby-bd:       var(--aiw-ruby-bd);
+  --color-warn:          var(--aiw-warn);
+  --color-warn-fg:       var(--aiw-warn-fg);
+  --color-warn-bg:       var(--aiw-warn-bg);
+  --color-warn-bd:       var(--aiw-warn-bd);
+  --color-info:          var(--aiw-info);
+  --color-info-bd:       var(--aiw-info-bd);
+
+  /* Decorative */
+  --color-magenta:       var(--aiw-magenta);
+  --color-magenta-tint:  var(--aiw-magenta-tint);
+  --color-magenta-fg:    var(--aiw-magenta-fg);
+  --color-magenta-bd:    var(--aiw-magenta-bd);
+
+  /* Surfaces */
+  --color-canvas:        var(--aiw-canvas);
+  --color-surface-card:  var(--aiw-surface-card);
+  --color-surface-subtle:var(--aiw-surface-subtle);
+  --color-surface-sunken:var(--aiw-surface-sunken);
+
+  /* Borders */
+  --color-border-default:var(--aiw-border-default);
+  --color-border-strong: var(--aiw-border-strong);
+  --color-border-control:var(--aiw-border-control);
+
+  /* Radii — control 4 / card 6 / pill 99 (candidate, portal: 8 / 10 / 99) */
+  --radius-control: var(--aiw-radius-control);
+  --radius-card:    var(--aiw-radius-card);
+  --radius-pill:    var(--aiw-radius-pill);
+
+  /* Shadows — blue-tinted, never black */
+  --shadow-soft:    var(--aiw-shadow-soft);
+  --shadow-ambient: var(--aiw-shadow-ambient);
+  --shadow-card:    var(--aiw-shadow-card);
+  --shadow-deep:    var(--aiw-shadow-deep);
+
+  /* Motion */
+  --transition-duration-quick: var(--aiw-duration-quick);
+  --transition-duration-drawer: var(--aiw-duration-drawer);
+  --ease-enter: var(--aiw-ease-enter);
+  --ease-exit: var(--aiw-ease-exit);
+
+  /* Portal register type scale (WS23) — mirrors registers.portal.type.
+   * Theme-invariant, so the values are literals. `text-portal-label` pairs
+   * with `uppercase`. */
+  --text-portal-hero: 64px;
+  --text-portal-hero--line-height: 1;
+  --text-portal-hero--letter-spacing: -1.83px;
+  --text-portal-hero--font-weight: 600;
+  --text-portal-h1: 36px;
+  --text-portal-h1--line-height: 1.1;
+  --text-portal-h1--letter-spacing: -0.68px;
+  --text-portal-h1--font-weight: 600;
+  --text-portal-stat: 30px;
+  --text-portal-stat--line-height: 1.1;
+  --text-portal-stat--letter-spacing: -0.46px;
+  --text-portal-stat--font-weight: 500;
+  --text-portal-h2: 20px;
+  --text-portal-h2--line-height: 1.2;
+  --text-portal-h2--letter-spacing: -0.11px;
+  --text-portal-h2--font-weight: 600;
+  --text-portal-body: 16px;
+  --text-portal-body--line-height: 1.45;
+  --text-portal-small: 15px;
+  --text-portal-small--line-height: 1.45;
+  --text-portal-label: 14px;
+  --text-portal-label--letter-spacing: 0.08em;
+  --text-portal-label--font-weight: 500;
+  --text-portal-micro: 13px;
+}
+
+:root {
+  --font-sans: "sohne-var", Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-geist-mono: "Source Code Pro", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --background: #f7f4ec;
+  --foreground: #33312c;
+  --card: #fffdf8;
+  --card-foreground: #33312c;
+  --popover: #fffdf8;
+  --popover-foreground: #33312c;
+  --primary: #155E56;
+  --primary-foreground: #ffffff;
+  --secondary: #efeadf;
+  --secondary-foreground: #33312c;
+  --muted: #efeadf;
+  --muted-foreground: #6b655b;
+  --accent: #efeadf;
+  --accent-foreground: #33312c;
+  --destructive: #b3261e;
+  --border: #e5dfd2;
+  --input: #e5dfd2;
+  --ring: #155E56;
+  --chart-1: #155E56;
+  --chart-2: #1a7f37;
+  --chart-3: #9a6700;
+  --chart-4: #b3261e;
+  --chart-5: #6b655b;
+  --radius: 0.375rem;
+
+  /* ── AIW design-token bridge (mirrors apps/app/design/tokens.ts) ── */
+  --aiw-heading: #33312c;
+  --aiw-label: #4a443b;
+  --aiw-body: #6b655b;
+  --aiw-muted: #a49f92;
+  --aiw-invert: #ffffff;
+
+  --aiw-accent: #155E56;
+  --aiw-accent-hover: #124f49;
+  --aiw-accent-deep: #0e3f3a;
+  --aiw-accent-mid: #2b7d72;
+  --aiw-accent-light: #a7ccc6;
+  --aiw-accent-soft: #d4e7e3;
+  --aiw-accent-tint: rgba(21, 94, 86, 0.06);
+  --aiw-accent-tint-hi: rgba(21, 94, 86, 0.12);
+
+  --aiw-success: #1a7f37;
+  --aiw-success-fg: #1a7a37;
+  --aiw-success-bg: rgba(26, 127, 55, 0.12);
+  --aiw-success-bd: rgba(26, 127, 55, 0.30);
+  --aiw-ruby: #b3261e;
+  --aiw-ruby-bg: rgba(179, 38, 30, 0.08);
+  --aiw-ruby-bd: rgba(179, 38, 30, 0.25);
+  --aiw-warn: #9a6700;
+  --aiw-warn-fg: #976100;
+  --aiw-warn-bg: rgba(154, 103, 0, 0.10);
+  --aiw-warn-bd: rgba(154, 103, 0, 0.28);
+  --aiw-info: #2f6a7a;
+  --aiw-info-bd: rgba(47, 106, 122, 0.30);
+
+  --aiw-magenta: #f96bee;
+  --aiw-magenta-tint: #ffd7ef;
+  --aiw-magenta-fg: #c2458f;
+  --aiw-magenta-bd: #fcc2e8;
+
+  --aiw-canvas: #f7f4ec;
+  --aiw-surface-card: #fffdf8;
+  --aiw-surface-subtle: #f2ede2;
+  --aiw-surface-sunken: #efeadf;
+
+  --aiw-border-default: #e5dfd2;
+  --aiw-border-strong: #cfc7b4;
+  --aiw-border-control: #999385;
+  --aiw-overlay: rgba(51, 49, 44, 0.4);
+
+  --aiw-radius-control: 4px;
+  --aiw-radius-card: 6px;
+  --aiw-radius-pill: 99px;
+
+  --aiw-duration-quick: 180ms;
+  --aiw-duration-drawer: 240ms;
+  --aiw-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --aiw-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --aiw-heading-weight: 300;
+  --aiw-shadow-soft: rgba(23, 23, 23, 0.06) 0px 3px 6px 0px;
+  --aiw-shadow-ambient: rgba(23, 23, 23, 0.08) 0px 15px 35px 0px;
+  --aiw-shadow-card: rgba(50, 50, 93, 0.25) 0px 30px 45px -30px,
+                     rgba(0, 0, 0, 0.1) 0px 18px 36px -18px;
+  --aiw-shadow-deep: rgba(3, 3, 39, 0.25) 0px 14px 21px -14px,
+                     rgba(0, 0, 0, 0.1) 0px 8px 17px -8px;
+
+  /* ── Surfaces ── */
+  --ops-page-bg:          #f7f4ec;
+  --ops-surface:          #fffdf8;
+  --ops-surface-muted:    #efeadf;
+  --ops-surface-subtle:   #efeadf;
+  --ops-surface-soft:     #efeadf;
+  --ops-surface-elevated: rgba(255, 253, 248, 0.98);
+  --ops-surface-dark:     #1e1c17;
+
+  /* ── Text ── */
+  --ops-text:             #33312c;
+  --ops-text-muted:       #4a443b;
+  --ops-text-subtle:      #6b655b;
+
+  /* ── Borders ── */
+  --ops-border:           #e5dfd2;
+  --ops-border-soft:      #e5dfd2;
+  --ops-border-strong:    #d4e7e3;
+
+  /* ── Accent (single pine teal) ── */
+  --ops-accent:           #155E56;
+  --ops-accent-strong:    #124f49;
+  --ops-accent-soft:      rgba(21, 94, 86, 0.08);
+  --ops-accent-border:    rgba(21, 94, 86, 0.30);
+
+  /* ── Semantic ── */
+  --ops-success:          #1a7f37;
+  --ops-success-soft:     rgba(26, 127, 55, 0.12);
+  --ops-success-border:   rgba(26, 127, 55, 0.30);
+  --ops-warning:          #9a6700;
+  --ops-warning-soft:     rgba(154, 103, 0, 0.10);
+  --ops-warning-border:   rgba(154, 103, 0, 0.28);
+  --ops-danger:           #b3261e;
+  --ops-danger-soft:      rgba(179, 38, 30, 0.08);
+  --ops-danger-border:    rgba(179, 38, 30, 0.25);
+
+  /* ── Decorative ── */
+  --ops-magenta:          #f96bee;
+  --ops-magenta-tint:     #ffd7ef;
+
+  /* ── Shadow (warm-neutral, soft) ── */
+  --ops-shadow-sm:        rgba(23, 23, 23, 0.06) 0px 3px 6px 0px;
+  --ops-shadow-md:        rgba(50, 50, 93, 0.25) 0px 30px 45px -30px,
+                          rgba(0, 0, 0, 0.1) 0px 18px 36px -18px;
+  --ops-shadow-ambient:   rgba(23, 23, 23, 0.08) 0px 15px 35px 0px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * Dark theme — Pine dark (WS17, round2-consolidated dark tokens).
+ * Retones all three var families (shadcn root vars, --aiw-*, --ops-*)
+ * together so the accent, status, and surface systems stay coherent in
+ * dark. Status colors remain register-invariant. Accent/status ramps
+ * beyond round2's flat set are derived from its dark accent #5eb3a5.
+ * ───────────────────────────────────────────────────────────────── */
+.dark {
+  --background: #161511;
+  --foreground: #e9e6de;
+  --card: #1e1c17;
+  --card-foreground: #e9e6de;
+  --popover: #1e1c17;
+  --popover-foreground: #e9e6de;
+  --primary: #5eb3a5;
+  --primary-foreground: #10201c;
+  --secondary: #26231c;
+  --secondary-foreground: #e9e6de;
+  --muted: #26231c;
+  --muted-foreground: #a09a8d;
+  --accent: #26231c;
+  --accent-foreground: #e9e6de;
+  --destructive: #e5837b;
+  --border: #2f2c24;
+  --input: #2f2c24;
+  --ring: #5eb3a5;
+  --chart-1: #5eb3a5;
+  --chart-2: #4cc271;
+  --chart-3: #dfa93f;
+  --chart-4: #e5837b;
+  --chart-5: #a09a8d;
+  --sidebar: #1e1c17;
+  --sidebar-foreground: #e9e6de;
+  --sidebar-primary: #5eb3a5;
+  --sidebar-primary-foreground: #10201c;
+  --sidebar-accent: #26231c;
+  --sidebar-accent-foreground: #e9e6de;
+  --sidebar-border: #2f2c24;
+  --sidebar-ring: #5eb3a5;
+
+  /* ── AIW bridge (dark) ── */
+  --aiw-heading: #e9e6de;
+  --aiw-label: #cfc9bd;
+  --aiw-body: #a09a8d;
+  --aiw-muted: #6e6a5f;
+  --aiw-invert: #10201c;
+
+  --aiw-accent: #5eb3a5;
+  --aiw-accent-hover: #6ec0b2;
+  --aiw-accent-deep: #4a9c8f;
+  --aiw-accent-mid: #7ac4b7;
+  --aiw-accent-light: #2f5a53;
+  --aiw-accent-soft: #244842;
+  --aiw-accent-tint: rgba(94, 179, 165, 0.10);
+  --aiw-accent-tint-hi: rgba(94, 179, 165, 0.18);
+
+  --aiw-success: #4cc271;
+  --aiw-success-fg: #4cc271;
+  --aiw-success-bg: rgba(76, 194, 113, 0.15);
+  --aiw-success-bd: rgba(76, 194, 113, 0.30);
+  --aiw-ruby: #e5837b;
+  --aiw-ruby-bg: rgba(229, 131, 123, 0.12);
+  --aiw-ruby-bd: rgba(229, 131, 123, 0.30);
+  --aiw-warn: #dfa93f;
+  --aiw-warn-fg: #dfa93f;
+  --aiw-warn-bg: rgba(223, 169, 63, 0.12);
+  --aiw-warn-bd: rgba(223, 169, 63, 0.30);
+  --aiw-info: #6bb3c4;
+  --aiw-info-bd: rgba(107, 179, 196, 0.35);
+
+  --aiw-magenta: #f096e6;
+  --aiw-magenta-tint: #3a1f38;
+  --aiw-magenta-fg: #f0a8e6;
+  --aiw-magenta-bd: #5a2f55;
+
+  --aiw-canvas: #161511;
+  --aiw-surface-card: #1e1c17;
+  --aiw-surface-subtle: #26231c;
+  --aiw-surface-sunken: #26231c;
+
+  --aiw-border-default: #2f2c24;
+  --aiw-border-strong: #443f33;
+  --aiw-border-control: #a09a8d;
+  --aiw-overlay: rgba(0, 0, 0, 0.60);
+
+  --aiw-shadow-soft: rgba(0, 0, 0, 0.40) 0px 3px 6px 0px;
+  --aiw-shadow-ambient: rgba(0, 0, 0, 0.50) 0px 15px 35px 0px;
+  --aiw-shadow-card: rgba(0, 0, 0, 0.55) 0px 30px 45px -30px,
+                     rgba(0, 0, 0, 0.4) 0px 18px 36px -18px;
+  --aiw-shadow-deep: rgba(0, 0, 0, 0.55) 0px 14px 21px -14px,
+                     rgba(0, 0, 0, 0.4) 0px 8px 17px -8px;
+
+  /* ── ops namespace (dark) ── */
+  --ops-page-bg:          #161511;
+  --ops-surface:          #1e1c17;
+  --ops-surface-muted:    #26231c;
+  --ops-surface-subtle:   #26231c;
+  --ops-surface-soft:     #26231c;
+  --ops-surface-elevated: rgba(30, 28, 23, 0.98);
+  --ops-surface-dark:     #0f0e0b;
+  --ops-text:             #e9e6de;
+  --ops-text-muted:       #cfc9bd;
+  --ops-text-subtle:      #a09a8d;
+  --ops-border:           #2f2c24;
+  --ops-border-soft:      #2f2c24;
+  --ops-border-strong:    #443f33;
+  --ops-accent:           #5eb3a5;
+  --ops-accent-strong:    #6ec0b2;
+  --ops-accent-soft:      rgba(94, 179, 165, 0.12);
+  --ops-accent-border:    rgba(94, 179, 165, 0.35);
+  --ops-success:          #4cc271;
+  --ops-success-soft:     rgba(76, 194, 113, 0.15);
+  --ops-success-border:   rgba(76, 194, 113, 0.30);
+  --ops-warning:          #dfa93f;
+  --ops-warning-soft:     rgba(223, 169, 63, 0.12);
+  --ops-warning-border:   rgba(223, 169, 63, 0.30);
+  --ops-danger:           #e5837b;
+  --ops-danger-soft:      rgba(229, 131, 123, 0.12);
+  --ops-danger-border:    rgba(229, 131, 123, 0.30);
+  --ops-magenta:          #f096e6;
+  --ops-magenta-tint:     #3a1f38;
+  --ops-shadow-sm:        rgba(0, 0, 0, 0.40) 0px 3px 6px 0px;
+  --ops-shadow-md:        rgba(0, 0, 0, 0.55) 0px 30px 45px -30px,
+                          rgba(0, 0, 0, 0.4) 0px 18px 36px -18px;
+  --ops-shadow-ambient:   rgba(0, 0, 0, 0.50) 0px 15px 35px 0px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * Candidate register — warm document register (DESIGN.md "Registers").
+ * Neutrals of all three var families (--aiw-*, shadcn, --ops-*); accent and
+ * status are register-invariant. :root:has() lets the @theme bridge see them.
+ * ───────────────────────────────────────────────────────────────── */
+[data-register="candidate"],
+:root:has([data-register="candidate"]) {
+  /* aiw bridge */
+  --aiw-heading: #2e2a23;
+  --aiw-label: #47423a;
+  --aiw-body: #6b655b;
+  --aiw-muted: #a49f92;
+  --aiw-canvas: #faf7f0;
+  --aiw-surface-card: #fffefb;
+  --aiw-surface-subtle: #f2ede2;
+  --aiw-surface-sunken: #ece5d8;
+  --aiw-border-default: #e8e0d2;
+  --aiw-border-strong: #d3c9b6;
+  --aiw-border-control: #999385;
+  --aiw-radius-control: 8px;
+  --aiw-radius-card: 10px;
+  --aiw-heading-weight: 450;
+  --aiw-shadow-soft: rgba(46, 42, 35, 0.06) 0px 3px 6px 0px;
+  --aiw-shadow-ambient: rgba(46, 42, 35, 0.08) 0px 15px 35px 0px;
+
+  /* shadcn neutrals */
+  --background: #faf7f0;
+  --foreground: #2e2a23;
+  --card: #fffefb;
+  --card-foreground: #2e2a23;
+  --popover: #fffefb;
+  --popover-foreground: #2e2a23;
+  --secondary: #f2ede2;
+  --secondary-foreground: #2e2a23;
+  --muted: #f2ede2;
+  --muted-foreground: #6b655b;
+  --accent: #f2ede2;
+  --accent-foreground: #2e2a23;
+  --border: #e8e0d2;
+  --input: #e8e0d2;
+  --radius: 0.625rem;
+
+  /* ops namespace */
+  --ops-page-bg: #faf7f0;
+  --ops-surface: #fffefb;
+  --ops-surface-muted: #f2ede2;
+  --ops-surface-subtle: #f2ede2;
+  --ops-surface-soft: #f2ede2;
+  --ops-surface-elevated: rgba(255, 254, 251, 0.98);
+  --ops-text: #2e2a23;
+  --ops-text-muted: #47423a;
+  --ops-text-subtle: #6b655b;
+  --ops-border: #e8e0d2;
+  --ops-border-soft: #e8e0d2;
+  --ops-shadow-sm: rgba(46, 42, 35, 0.06) 0px 3px 6px 0px;
+  --ops-shadow-ambient: rgba(46, 42, 35, 0.08) 0px 15px 35px 0px;
+}
+
+/* Candidate register in dark. Redeclares every color the light block sets:
+ * that block outranks `.dark` on the root. */
+.dark [data-register="candidate"],
+:root.dark:has([data-register="candidate"]) {
+  /* aiw bridge */
+  --aiw-heading: #efe9dd;
+  --aiw-label: #d4cdbf;
+  --aiw-body: #a8a191;
+  --aiw-muted: #75705f;
+  --aiw-canvas: #1a1813;
+  --aiw-surface-card: #221f19;
+  --aiw-surface-subtle: #2a261e;
+  --aiw-surface-sunken: #2a261e;
+  --aiw-border-default: #332f26;
+  --aiw-border-strong: #494334;
+  --aiw-border-control: #a8a191;
+  --aiw-shadow-soft: rgba(0, 0, 0, 0.40) 0px 3px 6px 0px;
+  --aiw-shadow-ambient: rgba(0, 0, 0, 0.50) 0px 15px 35px 0px;
+
+  /* shadcn neutrals */
+  --background: #1a1813;
+  --foreground: #efe9dd;
+  --card: #221f19;
+  --card-foreground: #efe9dd;
+  --popover: #221f19;
+  --popover-foreground: #efe9dd;
+  --secondary: #2a261e;
+  --secondary-foreground: #efe9dd;
+  --muted: #2a261e;
+  --muted-foreground: #a8a191;
+  --accent: #2a261e;
+  --accent-foreground: #efe9dd;
+  --border: #332f26;
+  --input: #332f26;
+
+  /* ops namespace */
+  --ops-page-bg: #1a1813;
+  --ops-surface: #221f19;
+  --ops-surface-muted: #2a261e;
+  --ops-surface-subtle: #2a261e;
+  --ops-surface-soft: #2a261e;
+  --ops-surface-elevated: rgba(34, 31, 25, 0.98);
+  --ops-text: #efe9dd;
+  --ops-text-muted: #d4cdbf;
+  --ops-text-subtle: #a8a191;
+  --ops-border: #332f26;
+  --ops-border-soft: #332f26;
+  --ops-shadow-sm: rgba(0, 0, 0, 0.40) 0px 3px 6px 0px;
+  --ops-shadow-ambient: rgba(0, 0, 0, 0.50) 0px 15px 35px 0px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * Portal register — WS23 "D · Warm" (DESIGN.md "Portal register (WS23)").
+ * Operator and employer route groups. Mirrors registers.portal in tokens.ts:
+ * stone neutrals, terracotta accent (this register only), flat cards,
+ * Hanken Grotesk + JetBrains Mono. Status colors stay register-invariant.
+ * The :root:has() selector carries the register to overlays that portal to
+ * <body> (dialogs, menus, sheets), outside the layout ancestor.
+ * ───────────────────────────────────────────────────────────────── */
+[data-register="portal"],
+:root:has([data-register="portal"]) {
+  --font-sans: var(--font-hanken-grotesk);
+  --font-geist-mono: var(--font-jetbrains-mono);
+
+  /* aiw bridge */
+  --aiw-heading: #1c1917;
+  --aiw-label: #292524;
+  --aiw-body: #57534e;
+  --aiw-muted: #78716c;
+  --aiw-invert: #ffffff;
+  --aiw-accent: #ac4f28;
+  --aiw-accent-hover: #9a4523;
+  --aiw-accent-deep: #7e3a1d;
+  --aiw-accent-mid: #c96a47;
+  --aiw-accent-light: #e2c1b4;
+  --aiw-accent-soft: #f1e1da;
+  --aiw-accent-tint: rgba(172, 79, 40, 0.06);
+  --aiw-accent-tint-hi: rgba(172, 79, 40, 0.12);
+  --aiw-canvas: #fafaf9;
+  --aiw-surface-card: #ffffff;
+  --aiw-surface-subtle: #f5f5f4;
+  --aiw-surface-sunken: #f0efed;
+  --aiw-border-default: #e7e5e4;
+  --aiw-border-strong: #d6d3d1;
+  --aiw-border-control: #8c857f;
+  --aiw-overlay: rgba(28, 25, 23, 0.4);
+  --aiw-radius-control: 8px;
+  --aiw-radius-card: 10px;
+  --aiw-heading-weight: 600;
+  --aiw-shadow-soft: none;
+  --aiw-shadow-ambient: rgba(28, 25, 23, 0.08) 0px 15px 35px 0px;
+
+  /* shadcn */
+  --background: #fafaf9;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #ac4f28;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f4;
+  --secondary-foreground: #1c1917;
+  --muted: #f5f5f4;
+  --muted-foreground: #57534e;
+  --accent: #f5f5f4;
+  --accent-foreground: #1c1917;
+  --border: #e7e5e4;
+  --input: #e7e5e4;
+  --ring: #ac4f28;
+  --chart-1: #ac4f28;
+  --chart-5: #57534e;
+  --chart-area: rgba(217, 130, 107, 0.42);
+  --chart-bar: #c96a47;
+  --chart-cat-1: #c96a47;
+  --chart-cat-2: #2a78d6;
+  --chart-cat-3: #15966a;
+  --chart-cat-4: #6a5bc9;
+  --chart-cat-5: #c08400;
+  --chart-cat-other: #78716c;
+  --chart-grid: #b5aea8;
+  --radius: 0.625rem;
+  --sidebar: #f5f4f2;
+  --sidebar-foreground: #57534e;
+  --sidebar-primary: #ac4f28;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9e7e4;
+  --sidebar-accent-foreground: #1c1917;
+  --sidebar-border: #e7e5e4;
+  --sidebar-ring: #ac4f28;
+
+  /* ops namespace */
+  --ops-page-bg: #fafaf9;
+  --ops-surface: #ffffff;
+  --ops-surface-muted: #f5f5f4;
+  --ops-surface-subtle: #f5f5f4;
+  --ops-surface-soft: #f5f5f4;
+  --ops-surface-dark: #1c1917;
+  --ops-text: #1c1917;
+  --ops-text-muted: #292524;
+  --ops-text-subtle: #57534e;
+  --ops-border: #e7e5e4;
+  --ops-border-soft: #e7e5e4;
+  --ops-border-strong: #d6d3d1;
+  --ops-accent: #ac4f28;
+  --ops-accent-strong: #9a4523;
+  --ops-accent-soft: rgba(172, 79, 40, 0.08);
+  --ops-accent-border: rgba(172, 79, 40, 0.35);
+  --ops-shadow-sm: none;
+}
+
+/* Portal register in dark. Redeclares every color the light block sets: that
+ * block outranks `.dark` on the root, so an omitted color would stay light. */
+.dark [data-register="portal"],
+:root.dark:has([data-register="portal"]) {
+  /* aiw bridge */
+  --aiw-heading: #f5f2ed;
+  --aiw-label: #e2ddd5;
+  --aiw-body: #aaa298;
+  --aiw-muted: #7d766d;
+  --aiw-invert: #1c1109;
+  --aiw-accent: #eb9470;
+  --aiw-accent-hover: #f2a888;
+  --aiw-accent-deep: #cf8263;
+  --aiw-accent-mid: #f2a888;
+  --aiw-accent-light: #644536;
+  --aiw-accent-soft: #50392d;
+  --aiw-accent-tint: rgba(235, 148, 112, 0.10);
+  --aiw-accent-tint-hi: rgba(235, 148, 112, 0.18);
+  --aiw-canvas: #161412;
+  --aiw-surface-card: #1c1a17;
+  --aiw-surface-subtle: #24211d;
+  --aiw-surface-sunken: #24211d;
+  --aiw-border-default: #2e2a26;
+  --aiw-border-strong: #3f3a34;
+  --aiw-border-control: #8f877e;
+  --aiw-overlay: rgba(0, 0, 0, 0.60);
+  --aiw-shadow-ambient: rgba(0, 0, 0, 0.50) 0px 15px 35px 0px;
+
+  /* shadcn */
+  --background: #161412;
+  --foreground: #f5f2ed;
+  --card: #1c1a17;
+  --card-foreground: #f5f2ed;
+  --popover: #1c1a17;
+  --popover-foreground: #f5f2ed;
+  --primary: #eb9470;
+  --primary-foreground: #1c1109;
+  --secondary: #24211d;
+  --secondary-foreground: #f5f2ed;
+  --muted: #24211d;
+  --muted-foreground: #aaa298;
+  --accent: #24211d;
+  --accent-foreground: #f5f2ed;
+  --border: #2e2a26;
+  --input: #2e2a26;
+  --ring: #eb9470;
+  --chart-1: #eb9470;
+  --chart-5: #aaa298;
+  --chart-area: rgba(235, 148, 112, 0.30);
+  --chart-bar: #eb9470;
+  --chart-cat-1: #d95926;
+  --chart-cat-2: #3987e5;
+  --chart-cat-3: #199e70;
+  --chart-cat-4: #9085e9;
+  --chart-cat-5: #c98500;
+  --chart-cat-other: #7d766d;
+  --chart-grid: #5e574f;
+  --sidebar: #1a1816;
+  --sidebar-foreground: #aaa298;
+  --sidebar-primary: #eb9470;
+  --sidebar-primary-foreground: #1c1109;
+  --sidebar-accent: #2a2622;
+  --sidebar-accent-foreground: #f5f2ed;
+  --sidebar-border: #2e2a26;
+  --sidebar-ring: #eb9470;
+
+  /* ops namespace */
+  --ops-page-bg: #161412;
+  --ops-surface: #1c1a17;
+  --ops-surface-muted: #24211d;
+  --ops-surface-subtle: #24211d;
+  --ops-surface-soft: #24211d;
+  --ops-surface-dark: #f5f2ed;
+  --ops-text: #f5f2ed;
+  --ops-text-muted: #e2ddd5;
+  --ops-text-subtle: #aaa298;
+  --ops-border: #2e2a26;
+  --ops-border-soft: #2e2a26;
+  --ops-border-strong: #3f3a34;
+  --ops-accent: #eb9470;
+  --ops-accent-strong: #f2a888;
+  --ops-accent-soft: rgba(235, 148, 112, 0.12);
+  --ops-accent-border: rgba(235, 148, 112, 0.35);
+}
+
+/* Squircle corners in the candidate register — progressive enhancement.
+ * Chrome/Edge 139+ honor corner-shape; unsupported browsers keep current
+ * corners. Rounded rects get a soft superellipse; pills/circles stay round. */
+@supports (corner-shape: squircle) {
+  [data-register="candidate"]
+    :is([class*="rounded-["], [class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-sm"]) {
+    corner-shape: superellipse(1.5);
+  }
+  [data-register="candidate"]
+    :is(.rounded-full, [class*="rounded-[99"], [class*="rounded-[var(--radius-pill)"]) {
+    corner-shape: round;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .ops-app-shell {
+    background: var(--ops-page-bg);
+  }
+
+  .ops-page-wrap {
+    @apply mx-auto max-w-screen-xl px-4 py-8 md:px-8 md:py-14;
+  }
+
+  .ops-page-header {
+    @apply mb-10 flex flex-wrap items-end justify-between gap-4;
+  }
+
+  .ops-eyebrow {
+    color: var(--ops-text-subtle);
+    @apply text-[12px] font-semibold uppercase tracking-[0.24em];
+  }
+
+  .ops-page-title {
+    color: var(--ops-text);
+    @apply text-[2.25rem] font-semibold leading-none tracking-tight md:text-[3.125rem];
+  }
+
+  .ops-page-copy {
+    color: var(--ops-text-muted);
+    @apply max-w-4xl text-[16px] leading-relaxed md:text-[17px];
+  }
+
+  .ops-surface {
+    border-color: var(--ops-border);
+    background: var(--ops-surface);
+    box-shadow: var(--ops-shadow-sm);
+    @apply rounded-[6px] border;
+  }
+
+  .ops-surface-soft {
+    border-color: var(--ops-border);
+    background: var(--ops-surface-muted);
+    @apply rounded-[6px] border;
+  }
+
+  .ops-hero-surface {
+    border-color: var(--ops-border);
+    background: var(--ops-surface);
+    box-shadow: var(--ops-shadow-md);
+    @apply rounded-[6px] border;
+  }
+
+
+  .text-display { font-size: 63px; font-weight: var(--aiw-heading-weight); line-height: 1.03; letter-spacing: -1.58px; }
+  .text-h1      { font-size: 54px; font-weight: var(--aiw-heading-weight); line-height: 1.15; letter-spacing: -1.08px; }
+  .text-h2      { font-size: 36px; font-weight: var(--aiw-heading-weight); line-height: 1.10; letter-spacing: -0.72px; }
+  .text-h3      { font-size: 29px; font-weight: var(--aiw-heading-weight); line-height: 1.12; letter-spacing: -0.29px; }
+  .text-h4      { font-size: 25px; font-weight: 400; line-height: 1.10; letter-spacing: -0.25px; }
+  .tabular      { font-variant-numeric: tabular-nums; }
+
+  .ops-scroll-region:focus-visible {
+    outline: 2px solid var(--ops-accent);
+    outline-offset: 4px;
+  }
+}
+
+/* Active progress step — subtle ~2s ring pulse (Cowork Workspace spec, DESIGN
+ * §8: a concrete step, never an indeterminate "thinking" indicator). The pulse
+ * rides on box-shadow so the step circle's static 2px ring (its border) is
+ * untouched. Motion-gated for reduced-motion users. Shared by the right-rail
+ * assistant-activity indicator. */
+@keyframes cowork-step-pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aiw-accent) 28%, transparent); }
+  70%  { box-shadow: 0 0 0 5px color-mix(in srgb, var(--aiw-accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aiw-accent) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cowork-step-pulse {
+    animation: cowork-step-pulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}

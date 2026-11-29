@@ -1,0 +1,26 @@
+{
+  "artifact_type": "pdf",
+  "title": "outputs/base64.pdf",
+  "metadata": {
+    "path": "outputs/base64.pdf",
+    "artifact_type": "pdf",
+    "source": "seed"
+  },
+  "content": {
+    "encoding": "base64",
+    "data": "AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g="
+  },
+  "source_content": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}",
+  "authored_content": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}",
+  "save_requests": {
+    "metadata": {
+      "content": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

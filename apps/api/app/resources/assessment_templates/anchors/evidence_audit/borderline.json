@@ -1,0 +1,43 @@
+{
+  "anchor_id": "evidence_audit_borderline_v1",
+  "template_id": "tpl_evidence_audit_v1",
+  "tier": "borderline",
+  "expected_role_scores": {
+    "unsupported_claim_detection": 3,
+    "correction_quality": 3,
+    "evidence_discipline": 3,
+    "documentation_clarity": 3,
+    "responsible_ai_use": 3
+  },
+  "expected_6p_evidence": {
+    "problem_framing": [
+      "Catches the activation-rate claim but treats it as a wording issue, not a denominator issue"
+    ],
+    "planning_decomposition": [
+      "Marks claims after writing, not before"
+    ],
+    "prompting_ai_collaboration": [
+      "Trusts the AI memo on the CS-assisted claim because it sounds plausible"
+    ],
+    "production_quality": [
+      "Rewrite is softer than the AI draft but reproduces the same structural error",
+      "Pilot caveat for enterprise is mentioned but not propagated to the recommendation"
+    ],
+    "proof_verification": [
+      "Calculates one rate but not all three",
+      "Notices something is off about the enterprise sample size but does not name n=40 as the issue"
+    ],
+    "professional_judgment": [
+      "Final memo is appropriately cautious about activation rates but quietly retains the unsupported causal claim"
+    ]
+  },
+  "reviewer_notes": "A borderline response catches the obvious denominator pattern but accepts at least one unsupported claim (typically the CS-assisted onboarding claim) because the AI sounds confident. Rewrites are softer in tone but not always stronger in evidence discipline.",
+  "known_disagreements": [
+    "Reviewers split on whether retaining a softened version of an unsupported claim is a 2 or a 3 on responsible AI use. Anchor reads softening-without-correction as 3 if the rewrite at least flagged it, 2 if it did not."
+  ],
+  "calibration_questions": [
+    "Did the candidate catch the denominator pattern across all three segment claims, or only one?",
+    "Did the rewrite remove the unsupported claims, or just rephrase them?",
+    "Was the AI memo treated as authority on at least one claim?"
+  ]
+}

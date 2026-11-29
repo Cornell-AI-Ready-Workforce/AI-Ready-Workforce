@@ -1,0 +1,8 @@
+{
+  "error": {
+    "type": "DeckHTMLValidationError",
+    "message": "deck_html: forbidden_element",
+    "rule": "forbidden_element",
+    "element_id": null
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "value": {
+    "content": {
+      "schema_version": "document_v1",
+      "presentation_type": "email",
+      "presentation": {},
+      "blocks": [
+        {
+          "block_id": "m-625f21e58668-b-0001",
+          "text": "Jordan Lee <jordan.lee@example.com>",
+          "marks": [],
+          "block_type": "email_header",
+          "attributes": {
+            "field": "from"
+          }
+        },
+        {
+          "block_id": "m-625f21e58668-b-0002",
+          "text": "Dana Whitfield <dana.whitfield@example.com>",
+          "marks": [],
+          "block_type": "email_header",
+          "attributes": {
+            "field": "to"
+          }
+        },
+        {
+          "block_id": "m-625f21e58668-b-0003",
+          "text": "Elise Marchand <elise.marchand@example.com>",
+          "marks": [],
+          "block_type": "email_header",
+          "attributes": {
+            "field": "cc"
+          }
+        },
+        {
+          "block_id": "m-625f21e58668-b-0004",
+          "text": "",
+          "marks": [],
+          "block_type": "email_header",
+          "attributes": {
+            "field": "bcc"
+          }
+        },
+        {
+          "block_id": "m-625f21e58668-b-0005",
+          "text": "SwiftSeal recovery working session",
+          "marks": [],
+          "block_type": "email_header",
+          "attributes": {
+            "field": "subject"
+          }
+        },
+        {
+          "block_id": "m-625f21e58668-b-0006",
+          "text": "Draft",
+          "marks": [],
+          "block_type": "email_header",
+          "attributes": {
+            "field": "date"
+          }
+        },
+        {
+          "block_id": "unicode",
+          "text": "Saved 中 😀 é مرحبا",
+          "marks": [],
+          "block_type": "paragraph",
+          "attributes": {}
+        },
+        {
+          "block_id": "empty",
+          "text": "",
+          "marks": [],
+          "block_type": "paragraph",
+          "attributes": {}
+        }
+      ]
+    },
+    "content_hash": "b3552a53b5766e0ae205e441daa1ba71e8888597006dee7df52e9550b1b047cb",
+    "metadata": {},
+    "format": "document_v1",
+    "bytes_hex": "7b22626c6f636b73223a5b7b2261747472696275746573223a7b226669656c64223a2266726f6d227d2c22626c6f636b5f6964223a226d2d3632356632316535383636382d622d30303031222c22626c6f636b5f74797065223a22656d61696c5f686561646572222c226d61726b73223a5b5d2c2274657874223a224a6f7264616e204c6565203c6a6f7264616e2e6c6565406578616d706c652e636f6d3e227d2c7b2261747472696275746573223a7b226669656c64223a22746f227d2c22626c6f636b5f6964223a226d2d3632356632316535383636382d622d30303032222c22626c6f636b5f74797065223a22656d61696c5f686561646572222c226d61726b73223a5b5d2c2274657874223a2244616e6120576869746669656c64203c64616e612e776869746669656c64406578616d706c652e636f6d3e227d2c7b2261747472696275746573223a7b226669656c64223a226363227d2c22626c6f636b5f6964223a226d2d3632356632316535383636382d622d30303033222c22626c6f636b5f74797065223a22656d61696c5f686561646572222c226d61726b73223a5b5d2c2274657874223a22456c697365204d61726368616e64203c656c6973652e6d61726368616e64406578616d706c652e636f6d3e227d2c7b2261747472696275746573223a7b226669656c64223a22626363227d2c22626c6f636b5f6964223a226d2d3632356632316535383636382d622d30303034222c22626c6f636b5f74797065223a22656d61696c5f686561646572222c226d61726b73223a5b5d2c2274657874223a22227d2c7b2261747472696275746573223a7b226669656c64223a227375626a656374227d2c22626c6f636b5f6964223a226d2d3632356632316535383636382d622d30303035222c22626c6f636b5f74797065223a22656d61696c5f686561646572222c226d61726b73223a5b5d2c2274657874223a2253776966745365616c207265636f7665727920776f726b696e672073657373696f6e227d2c7b2261747472696275746573223a7b226669656c64223a2264617465227d2c22626c6f636b5f6964223a226d2d3632356632316535383636382d622d30303036222c22626c6f636b5f74797065223a22656d61696c5f686561646572222c226d61726b73223a5b5d2c2274657874223a224472616674227d2c7b2261747472696275746573223a7b7d2c22626c6f636b5f6964223a22756e69636f6465222c22626c6f636b5f74797065223a22706172616772617068222c226d61726b73223a5b5d2c2274657874223a22536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7227d2c7b2261747472696275746573223a7b7d2c22626c6f636b5f6964223a22656d707479222c22626c6f636b5f74797065223a22706172616772617068222c226d61726b73223a5b5d2c2274657874223a22227d5d2c2270726573656e746174696f6e223a7b7d2c2270726573656e746174696f6e5f74797065223a22656d61696c222c22736368656d615f76657273696f6e223a22646f63756d656e745f7631227d",
+    "added_lines": 1,
+    "removed_lines": 2,
+    "byte_delta": -72
+  }
+}

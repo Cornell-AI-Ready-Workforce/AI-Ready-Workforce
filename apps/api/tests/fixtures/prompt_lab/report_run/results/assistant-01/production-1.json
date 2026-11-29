@@ -1,0 +1,79 @@
+{
+  "case_id": "assistant-01",
+  "agent": "assistant",
+  "origin": "real",
+  "arm": "production",
+  "repeat": 1,
+  "arm_sha": "1111111111111111111111111111111111111111",
+  "harness_sha": "3333333333333333333333333333333333333333",
+  "pack_sha256": {},
+  "status": "ok",
+  "failure_code": null,
+  "output": {
+    "outcome": "message",
+    "tool_steps": [
+      {
+        "tool": "read_file",
+        "ok": true
+      }
+    ],
+    "files_changed": [],
+    "reply_text": "I read the sheet. The budget column sums to 480."
+  },
+  "display": [
+    {
+      "title": "Reply",
+      "text": "I read the sheet. The budget column sums to 480."
+    }
+  ],
+  "checks": [
+    {
+      "path": "outcome",
+      "op": "eq",
+      "value": "message",
+      "met": true,
+      "detail": null
+    }
+  ],
+  "calls": [
+    {
+      "purpose": "assistant_turn",
+      "mode": "dry_run",
+      "model_served": "",
+      "ms": 0,
+      "queue_ms": 0,
+      "attempts": 1,
+      "repaired": false,
+      "prompt_sha256": "c4abf1c99c73937c3df42982b27e687ff17afcd3062595f6adfce29e7becdca0",
+      "failure_code": null,
+      "prompt_parity": "equal",
+      "wire_model": "nto.gemini-3.8-flash",
+      "settings": {
+        "reasoning_effort": "low",
+        "request_timeout_seconds": 60,
+        "max_retries": 2,
+        "max_output_tokens": null
+      }
+    },
+    {
+      "purpose": "assistant_turn",
+      "mode": "dry_run",
+      "model_served": "",
+      "ms": 0,
+      "queue_ms": 0,
+      "attempts": 1,
+      "repaired": false,
+      "prompt_sha256": "c4abf1c99c73937c3df42982b27e687ff17afcd3062595f6adfce29e7becdca0",
+      "failure_code": null,
+      "prompt_parity": "differs",
+      "wire_model": "nto.gemini-3.8-flash",
+      "settings": {
+        "reasoning_effort": "low",
+        "request_timeout_seconds": 60,
+        "max_retries": 2,
+        "max_output_tokens": null
+      }
+    }
+  ],
+  "wall_ms": 2800
+}

@@ -1,0 +1,14 @@
+[
+{"id":"flag","dimension":"all","source":"flag","fields":["flag"],"activation":"always","reduce":{"kind":"flag"}},
+{"id":"certainty","dimension":"all","source":"certainty","fields":["certainty"],"activation":"always","reduce":{"kind":"certainty"}},
+{"id":"cannot_assess_items","dimension":"all","source":"cannot_assess_items","fields":["cannot_assess_items"],"activation":"always","reduce":{"kind":"copy"}},
+{"id":"delegation_corrections","dimension":"delegation","source":"corrections","fields":["late_approach_asks","marker_adjustments","pair_failures","rejected_closers","timing_drops"],"activation":"always","reduce":{"kind":"correction"}},
+{"id":"des_requests","dimension":"description","source":"des_requests","fields":["des_requests"],"activation":"always","reduce":{"kind":"copy"}},
+{"id":"des_12","dimension":"description","source":"des_requests","fields":["des_12"],"activation":"always","reduce":{"kind":"request_counts"}},
+{"id":"description_corrections","dimension":"description","source":"corrections","fields":["late_des_ask_first","late_des_condition","late_des_form","late_des_goal","late_des_new_content","late_des_sources","late_des_specific_requirements","late_des_steps","marker_adjustments","rejected_closers","timing_drops"],"activation":"always","reduce":{"kind":"correction"}},
+{"id":"dis_unreasoned_edits","dimension":"discernment","source":"dis_unreasoned_edits","fields":["dis_unreasoned_edits"],"activation":"always","reduce":{"kind":"copy"}},
+{"id":"discernment_corrections","dimension":"discernment","source":"corrections","fields":["ai_message_closers","early_dis_content_changes","early_dis_fixes_form","marker_adjustments","rejected_closers","timing_drops"],"activation":"always","reduce":{"kind":"correction"}},
+{"id":"check_records","dimension":"diligence","source":"dil_named_checks","fields":["closed_items","closes_every","closes_one","dil_chain_failures","latest_checks"],"activation":"always","reduce":{"kind":"check_chains"}},
+{"id":"protected_records","dimension":"diligence","source":"dil_unshared_removals","fields":["early_unshared_removals","unshared_early"],"activation":"must_not_share","reduce":{"kind":"correction"}},
+{"id":"diligence_corrections","dimension":"diligence","source":"corrections","fields":["code_unknown_reasons","early_check_requests","marker_adjustments","msg_with_final_open","neither_edits","rejected_closers","timing_drops"],"activation":"always","reduce":{"kind":"correction"}}
+]

@@ -1,0 +1,3 @@
+version_label: acme_ferry_v1
+rubric: scenario/acme_ferry-rubric.json
+binding: scenario/acme_ferry-binding.json

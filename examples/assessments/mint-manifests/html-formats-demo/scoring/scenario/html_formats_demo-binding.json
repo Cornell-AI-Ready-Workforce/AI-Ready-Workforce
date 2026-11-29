@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "scenario_id": "html_formats_demo",
+  "rubric_revision": "draft_13",
+  "tier_source": {
+    "scenario_id": "study1",
+    "revision": "draft_13",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "overlay": {
+    "file": "scenario/html_formats_demo-facts-fields.json",
+    "block": "document",
+    "sha256": "a75cbd45ef4c9ac94cea6e32d9f5441adf7df3376ef8710f949e9e97737aef34"
+  },
+  "facts": [
+    {
+      "task": 1,
+      "approved": {
+        "file": "scenario/html_formats_demo-facts-task1.json",
+        "block": "document",
+        "sha256": "72deab771ecd6ccf488ce312d4ea229cdb84b4563681016691f247a826e85132"
+      },
+      "effective_sha256": "969365359d763fdb5221c8b19db198c865b37f6f739fe546a18081359e7092a7"
+    }
+  ],
+  "calculations": [
+    {
+      "from_field": "regional_revenue",
+      "to_field": "regional_revenue",
+      "operation": "copy"
+    }
+  ],
+  "gap_kinds": {
+    "_format": "choice_gap",
+    "_reason": "reason_gap"
+  },
+  "source_exclusions": [
+    "vp_email"
+  ],
+  "primary_source_label": "Email from the VP"
+}

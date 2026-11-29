@@ -1,0 +1,143 @@
+{
+ "id": "des_18",
+ "name": "des_18",
+ "dimension": "description",
+ "kind": "gate",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "des_18",
+  "dimension": "description",
+  "source": "des_material_gaps",
+  "predicate": "nonempty",
+  "applicability": "material_gaps",
+  "unknown_policy": "final_fault",
+  "effect": {
+   "kind": "information"
+  },
+  "prose": "description"
+ },
+ "policy": {
+  "sources": {
+   "des_material_gaps": {
+    "kind": "fact_rows",
+    "wire": "faults",
+    "citations": [
+     "acts"
+    ],
+    "membership": "material_gaps",
+    "unique": true,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "ai_or_revision"
+    ],
+    "activation": "always",
+    "dimension": "description"
+   }
+  },
+  "filters": {
+   "ai_or_revision": {
+    "kind": "citation_prefix",
+    "allow": [
+     "A",
+     "R"
+    ],
+    "nonempty": true
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "when_no",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "des_material_gaps"
+  ],
+  "question_source": null,
+  "tier_profiles": []
+ },
+ "judge_sources": [
+  "des_material_gaps"
+ ],
+ "schema_fields": [
+  "des_material_gaps"
+ ],
+ "trigger": null,
+ "tier": null,
+ "question": null,
+ "phrase": null,
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Gate, not rated and kept in every unit: it reads the material gaps on the facts sheet, so it can record a gap only when the facts sheet lists a choice that the work needs and no source settles.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+id: sales_memo_draft
+path: q3-sales-memo.html
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: sales_memo
+deliverable_label: Memo
+ai_draft: true

@@ -1,0 +1,144 @@
+[project]
+name = "ai-ready-workforce"
+version = "0.1.0"
+description = "AI-Ready Workforce backend-first MVP"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+  "fastapi[opentelemetry]>=0.162.0",
+  "cryptography>=50.0.2",
+  "certifi>=2026.10.23",
+  "uvicorn>=0.54.0",
+  "pydantic>=2.14.3",
+  "pydantic-settings>=2.16.2",
+  "sqlalchemy>=2.1.8",
+  "alembic>=1.20.1",
+  "psycopg[binary]>=3.3.8",
+  "pyjwt>=2.15.1",
+  "pyyaml>=6.0.3",
+  "litellm[mcp]>=1.108.3",
+  "openai>=3.46.0",
+  "httpx>=0.28.1",
+  "httpx2>=2.16.0",
+  "pandas>=3.1.1",
+  "numpy>=2.5.4",
+  "matplotlib>=3.11.2",
+  "seaborn>=0.13.2",
+  "scikit-learn>=1.9.1",
+  "python-multipart>=0.0.33",
+  "duckdb>=2.0.0",
+  "openpyxl>=3.1.5",
+  "boto3>=1.43.126",
+  "redis>=8.1.0",
+  "resend>=2.52.0",
+  "svix>=2.9.1",
+  "standardwebhooks>=1.1.0",
+  "tenacity>=9.2.1",
+  "lxml>=6.1.3",
+  "jmespath>=1.1.0",
+  "justhtml>=3.16.0",
+  "markdown-it-py>=4.2.0",
+  "aiw-scoring",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2.0",
+  "ruff>=0.17.4",
+  "mypy>=2.4.1",
+  "types-pyyaml>=6.0.12.20261103",
+  "import-linter>=2.16",
+]
+
+[tool.uv]
+# LiteLLM caps filelock below 4; 4.2.4 contains the CVE-2026-112940 fix.
+# Remove when LiteLLM allows filelock 4; real lock and LiteLLM checks cover this exception.
+override-dependencies = ["filelock>=4.2.4,<5"]
+
+[tool.uv.workspace]
+members = ["packages/aiw-scoring"]
+
+[tool.uv.sources]
+aiw-scoring = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["apps/api"]
+testpaths = ["apps/api/tests"]
+markers = [
+    "tenancy: tests that exercise tenant isolation primitives (Phase 1 hardening)",
+    "postgres: tests that require a live Postgres connection",
+]
+filterwarnings = [
+    # litellm's TypedDicts use ReadOnly items, which pydantic cannot enforce; pydantic warns once per
+    # class when it builds the schema. Upstream noise, not ours: app code declares no ReadOnly item.
+    # 1.103 hit only openai's ChatCompletionReasoningItem; 1.108 adds 9 more classes (thinking blocks,
+    # Copilot auth payloads). CI runs --max-warnings 0, so the warning failed api-ci.
+    # Drop this entry when litellm or pydantic stops emitting it.
+    "ignore:Items? .* on TypedDict class .* (is|are) using the `ReadOnly` qualifier:UserWarning",
+    # litellm 1.106 model_response_utils._attribute_of reads model_fields and model_computed_fields
+    # from a stream chunk instance, which pydantic 2.11+ deprecates. Upstream noise from the stream
+    # path (test_litellm_stream.py); it failed api-ci. Drop when litellm reads the class.
+    "ignore:Accessing the 'model_fields' attribute on the instance is deprecated:pydantic.warnings.PydanticDeprecatedSince211",
+    "ignore:Accessing the 'model_computed_fields' attribute on the instance is deprecated:pydantic.warnings.PydanticDeprecatedSince211",
+]
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "fakeredis>=2.40.0",
+    "pytest-cov>=7.1.0",
+    "pytest-randomly>=5.0.0",
+    "pytest-xdist>=3.8.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "apps/api"}
+
+[tool.setuptools.packages.find]
+where = ["apps/api"]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = [
+  "resources/deck_template.html",
+  "resources/output_html_rules.json",
+  "resources/output_templates/*.html",
+  "templates/email/*.html",
+  "templates/email/*.txt",
+  "resources/assessment_templates/*.json",
+  "resources/assessment_templates/anchors/*/*.json",
+]
+
+[tool.coverage.run]
+branch = true
+core = "ctrace"
+source = ["apps/api/app", "apps/api/scripts"]
+patch = ["subprocess"]
+data_file = "output/test-coverage/backend/.coverage"
+
+[tool.coverage.report]
+include_namespace_packages = true
+precision = 2
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+extend-exclude = [".venv", "apps/app", "AIW Website"]
+
+[tool.ruff.lint]
+# Conservative starting set: real-bug rules (pyflakes) + syntax errors only.
+# E501/import-sorting intentionally not enforced to avoid a repo-wide reformat.
+select = ["F", "E9", "RUF100"]
+
+[tool.mypy]
+python_version = "3.14"
+# Scoped to the type-clean modernized surface we gate (providers = where
+# @override is enforced, settings, ORM base). Broader typing is follow-up.
+files = ["apps/api/app/providers", "apps/api/app/core/config.py", "apps/api/app/db/base.py"]
+ignore_missing_imports = true
+warn_redundant_casts = true
+warn_unused_ignores = true

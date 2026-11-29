@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunScheduledEcsTasks",
+      "Effect": "Allow",
+      "Action": "ecs:RunTask",
+      "Resource": [
+        "${AIW_AUDIT_VERIFY_TASK_DEFINITION_ARN}",
+        "${AIW_ANALYTICS_DELIVERY_TASK_DEFINITION_ARN}"
+      ],
+      "Condition": {
+        "ArnEquals": {
+          "ecs:cluster": "${AIW_ECS_CLUSTER_ARN}"
+        }
+      }
+    },
+    {
+      "Sid": "PassEcsTaskRoles",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": [
+        "${AIW_ECS_EXECUTION_ROLE_ARN}",
+        "${AIW_ECS_TASK_ROLE_ARN}"
+      ],
+      "Condition": {
+        "StringLike": {
+          "iam:PassedToService": "ecs-tasks.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "SendScheduleFailuresToDlqs",
+      "Effect": "Allow",
+      "Action": "sqs:SendMessage",
+      "Resource": [
+        "${AIW_AUDIT_SCHEDULE_DLQ_ARN}",
+        "${AIW_ANALYTICS_SCHEDULE_DLQ_ARN}"
+      ]
+    },
+    {
+      "Sid": "UseScheduleDlqKmsKey",
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "${AIW_SCHEDULE_DLQ_KMS_KEY_ARN}"
+    }
+  ]
+}

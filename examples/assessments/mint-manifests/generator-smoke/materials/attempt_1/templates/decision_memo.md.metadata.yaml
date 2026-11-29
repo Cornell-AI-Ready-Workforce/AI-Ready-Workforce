@@ -1,0 +1,8 @@
+id: decision_memo_template
+path: templates/decision_memo.md
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: decision_memo
+deliverable_label: Decision memo # COPY?
+ai_draft: true

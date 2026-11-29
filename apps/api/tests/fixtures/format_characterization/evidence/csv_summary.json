@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "document_text": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "7d62e557752c5c306eaf3267b95464a089985c0a3f54f7ad3ad1307cee39c674",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/csv_summary.csv",
+            "artifact_type": "csv",
+            "added_lines": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+            "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "document_text": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "7d62e557752c5c306eaf3267b95464a089985c0a3f54f7ad3ad1307cee39c674",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+            "content": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "7d62e557752c5c306eaf3267b95464a089985c0a3f54f7ad3ad1307cee39c674",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/csv_summary.csv",
+            "artifact_type": "csv",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

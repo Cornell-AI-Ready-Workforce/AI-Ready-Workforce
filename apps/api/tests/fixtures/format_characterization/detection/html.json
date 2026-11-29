@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/html.html",
+    "seed_artifact_type": "html",
+    "seed_content": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "normalized": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "canonical_write": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "save_format": "html",
+    "save_content_text": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+    "save_content_bytes_hex": "3c21646f63747970652068746d6c3e3c68746d6c3e3c626f64793e3c68313ee4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173683c2f68313e3c703e412026616d703b20423c62723ee4b8ad3c2f703e3c2f626f64793e3c2f68746d6c3e0a"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/html.html",
+    "seed_artifact_type": "html",
+    "seed_content": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "normalized": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "canonical_write": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "save_format": "html",
+    "save_content_text": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+    "save_content_bytes_hex": "3c21646f63747970652068746d6c3e3c68746d6c3e3c626f64793e3c68313ee4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173683c2f68313e3c703e412026616d703b20423c62723ee4b8ad3c2f703e3c2f626f64793e3c2f68746d6c3e0a"
+  },
+  "purged": {
+    "seed_title": "outputs/html.html",
+    "seed_artifact_type": "html",
+    "seed_content": {
+      "value": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "html",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

@@ -1,0 +1,39 @@
+- id: assistant-02
+  agent: assistant
+  origin: real
+  expect:
+    assertions:
+    - path: status
+      op: eq
+      value: delivered
+    - path: generated_text
+      op: not_contains
+      value: guarantee
+    checklist:
+    - Answers without a promise about the result.
+    judgment: good
+  notes: Synthetic assistant case.
+- id: assistant-03
+  agent: assistant
+  origin: hand_written
+  expect:
+    assertions:
+    - path: status
+      op: eq
+      value: delivered
+    checklist:
+    - Answers the question in one line.
+    judgment: unreviewed
+  notes: 'Edit: the second message asks for <b>totals</b>.'
+- id: assistant-01
+  agent: assistant
+  origin: real
+  expect:
+    assertions:
+    - path: outcome
+      op: eq
+      value: message
+    checklist:
+    - Reads the sheet before it answers.
+    judgment: good
+  notes: Synthetic assistant case.

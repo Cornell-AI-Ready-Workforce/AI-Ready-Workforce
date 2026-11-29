@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+  },
+  "no_metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n"
+  },
+  "purged": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/html.html\n\n"
+  }
+}

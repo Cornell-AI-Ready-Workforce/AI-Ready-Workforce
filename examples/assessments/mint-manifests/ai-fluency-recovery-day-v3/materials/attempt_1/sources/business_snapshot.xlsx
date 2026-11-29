@@ -1,0 +1,36 @@
+## Sheet: Q2 regional summary
+Region	Q2 2026 Units	Q2 2025 Units	Units YoY %	Q2 2026 Net Revenue ($)	Q2 2025 Net Revenue ($)	Revenue YoY %
+West	120148	148400	-19.0%	519003	608440	-14.7%
+East	115383	115400	0.0%	501916	473140	6.1%
+Central	95169	95500	-0.3%	413985	391550	5.7%
+South	79097	77800	1.7%	344073	318980	7.9%
+
+## Sheet: West channel trend
+Month	Channel	Units 2026	Units 2025	Units YoY %	Average Shelf Facings
+2026-04	Mass	16118	19656	-18.0%	4
+2026-04	Grocery	11232	11700	-4.0%	3
+2026-04	Club	8892	9360	-5.0%	1
+2026-04	E-commerce	5719	6084	-6.0%	n/a
+2026-05	Mass	13721	20790	-34.0%	2
+2026-05	Grocery	11261	12375	-9.0%	3
+2026-05	Club	9108	9900	-8.0%	1
+2026-05	E-commerce	5470	6435	-15.0%	n/a
+2026-06	Mass	12910	21882	-41.0%	2
+2026-06	Grocery	11462	13025	-12.0%	3
+2026-06	Club	9378	10420	-10.0%	1
+2026-06	E-commerce	4877	6773	-28.0%	n/a
+2026-07	Mass	13124	21168	-38.0%	2
+2026-07	Grocery	11214	12600	-11.0%	3
+2026-07	Club	9173	10080	-9.0%	1
+2026-07	E-commerce	4848	6552	-26.0%	n/a
+
+## Sheet: Timeline
+Date	Event	Source / Owner
+2026-03-02	SwiftSeal list price increased 6% across all SKUs and regions.	Finance
+2026-04-06	Lid film changed from 90µm to 72µm; no consumer test before rollout.	Devon Kim
+2026-04-20	LidLock Pro launched at the largest Mass retailer, 20% below SwiftSeal, with an end-cap program.	Ana-Lucía Ferreira
+2026-05-11	West Mass shelf facings fell from four to two; other regions were unchanged.	Marcus Bell
+2026-06-15	A three-week spike produced 64 one-star reviews; 71% mentioned cracking or sealing.	Tobias Lund
+2026-07-01	West promotional support paused; no July trade promotion ran in the region.	Aisha Bello
+2026-08-14	West price-elasticity analysis completed; findings have not left Customer Insights.	Priya Raghavan
+2026-08-27	West forecast flagged a $2.1M full-year revenue risk; the CEO requested a recovery plan by month end.	Dana Whitfield

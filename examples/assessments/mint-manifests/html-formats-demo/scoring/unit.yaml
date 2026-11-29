@@ -1,0 +1,3 @@
+version_label: html_formats_demo_v1
+rubric: src/aiw_research/schemas/rubrics/study1-draft13.json
+binding: scenario/html_formats_demo-binding.json

@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/csv.csv\n\nname,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+  },
+  "no_metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/csv.csv\n\nname,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+  },
+  "purged": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/csv.csv\n\n"
+  }
+}

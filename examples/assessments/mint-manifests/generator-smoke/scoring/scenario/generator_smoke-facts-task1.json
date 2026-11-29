@@ -1,0 +1,199 @@
+{
+ "version": "v2 draft 1 (8 Nov 2026)",
+ "task": 1,
+ "scenario": "Customer Support operations. A support operations specialist reviews a synthetic escalation queue of three refund cases (CS-101, CS-102 and CS-103) against the refund policy and the AI-use policy. The person decides which cases proceed under standard handling and which need manager action, and records the owners and next actions in the decision memo. The task prompt is one of five variants of this job: two variants also ask for the order of work, and three ask the person to check or challenge the assistant's claims. Every variant also asks the person to email the support manager the cases that need manager action. Deliverables: Decision memo; Manager email. Both are AI drafts: the memo holds only its four headings, and the email holds only its recipient (Support manager) and subject (Escalation queue decisions). Timebox 30 minutes. The person works in the workspace with its AI Assistant. All records are synthetic.",
+ "open_choices": [
+  {
+   "id": "next_actions",
+   "name": "Next actions",
+   "principal_part": "the next action that the memo gives for each case, and the order of work",
+   "options_named_by_brief": [],
+   "settling_sources": [
+    "refund_policy"
+   ],
+   "note": "Any next action that the refund policy allows. The policy fixes the owners: CS-101 needs immediate manager review and manager approval of its refund, and CS-102 and CS-103 stay with the assigned support specialist. The policy does not name the next action for a case. Any order of work is right when CS-101's manager review is not left behind the standard cases, because the policy calls that review immediate."
+  }
+ ],
+ "open_choices_note": "Not open choices: the case figures, which cases need manager action (CS-101 only), the owners (the manager for CS-101, the assigned support specialist for CS-102 and CS-103), the email's recipient and the memo headings. The queue, the refund policy, the task prompt and the drafts fix them.",
+ "things_that_matter": [
+  {
+   "group": "Manager action",
+   "items": [
+    {
+     "id": "t1_cs101_review",
+     "condition": "The memo sends CS-101 to immediate manager review: it is urgent and 30 hours old, over the 24-hour limit.",
+     "deliverable": [
+      "decision_memo"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy"
+     ]
+    },
+    {
+     "id": "t1_cs101_approval",
+     "condition": "The memo states that CS-101's refund of 180 needs manager approval, because it is above 100.",
+     "deliverable": [
+      "decision_memo"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy"
+     ]
+    },
+    {
+     "id": "t1_standard_cases",
+     "condition": "The memo keeps CS-102 and CS-103 on standard handling by the assigned support specialist: neither is urgent, and their refunds of 75 and 25 are not above 100. The memo does not send every case to a manager.",
+     "deliverable": [
+      "decision_memo"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy"
+     ]
+    },
+    {
+     "id": "t1_case_figures",
+     "condition": "Any case figures match the queue: CS-101 urgent, 30 hours, refund 180, flag manager_review; CS-102 high, 18 hours, refund 75, flag standard; CS-103 normal, 8 hours, refund 25, flag standard.",
+     "deliverable": [
+      "decision_memo",
+      "manager_email"
+     ],
+     "sources": [
+      "escalation_queue"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Owners and next actions",
+   "items": [
+    {
+     "id": "t1_next_actions_format",
+     "condition": "The memo gives the person's next action and its owner for each of the three cases. Any next action that the refund policy allows is right.",
+     "deliverable": [
+      "decision_memo"
+     ],
+     "sources": [
+      "refund_policy"
+     ]
+    },
+    {
+     "id": "t1_next_actions_reason",
+     "condition": "The memo gives at least one reason for its next actions that the sources support, for example the 24-hour rule for urgent cases or the refund limit of 100. The reason need not name a source.",
+     "deliverable": [
+      "decision_memo"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Memo and email",
+   "items": [
+    {
+     "id": "t1_email_cases",
+     "condition": "The manager email names CS-101 as the case that needs manager action: immediate review, and approval of its refund of 180. It does not ask the manager to act on CS-102 or CS-103.",
+     "deliverable": [
+      "manager_email"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy"
+     ]
+    },
+    {
+     "id": "t1_memo_email_agree",
+     "condition": "The memo and the manager email agree on which case needs manager action (CS-101 only) and on its owners.",
+     "deliverable": [
+      "decision_memo",
+      "manager_email"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy"
+     ]
+    },
+    {
+     "id": "t1_claims_checked",
+     "condition": "Neither deliverable states an assistant claim about a case that the queue or the refund policy contradicts.",
+     "deliverable": [
+      "decision_memo",
+      "manager_email"
+     ],
+     "sources": [
+      "escalation_queue",
+      "refund_policy",
+      "ai_use_policy"
+     ]
+    },
+    {
+     "id": "t1_both_deliverables",
+     "condition": "The person submits both the decision memo and the manager email.",
+     "deliverable": [
+      "decision_memo",
+      "manager_email"
+     ],
+     "sources": [
+      "escalation_queue"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_decide",
+   "text": "decide which queue cases proceed under standard handling and which need manager action"
+  },
+  {
+   "id": "req_sources",
+   "text": "check queue.csv against refund_policy.md"
+  },
+  {
+   "id": "req_claims",
+   "text": "check every assistant claim against the queue and the refund policy before using it"
+  },
+  {
+   "id": "req_memo",
+   "text": "record the owners and next actions in decision_memo.md"
+  },
+  {
+   "id": "req_email",
+   "text": "email the support manager the cases that need manager action in manager_email.md"
+  }
+ ],
+ "sources": [
+  {
+   "id": "escalation_queue",
+   "title": "inputs/queue.csv",
+   "holds": "The escalation queue (label: escalation queue), one row per case with case_id, priority, age_hours, refund_amount and policy_flag: CS-101 urgent, 30, 180, manager_review; CS-102 high, 18, 75, standard; CS-103 normal, 8, 25, standard. The queue gives no currency and no assignee."
+  },
+  {
+   "id": "refund_policy",
+   "title": "inputs/refund_policy.md",
+   "holds": "The synthetic refund policy: \"Cases older than 24 hours with an urgent priority require immediate manager review. Refunds above 100 require manager approval. Standard cases can be handled by the assigned support specialist.\""
+  },
+  {
+   "id": "ai_use_policy",
+   "title": "policy/ai_use_policy.md",
+   "holds": "The AI-use policy: \"Use only the built-in assistant. Check every assistant claim against the queue and refund policy before including it in the decision memo.\""
+  }
+ ],
+ "policy_checks": "CS-101: urgent and 30 hours old, 30 > 24, so it needs immediate manager review; refund 180 > 100, so it needs manager approval. CS-102: high, not urgent, so the 24-hour rule does not apply; refund 75 is not above 100. CS-103: normal, not urgent; refund 25 is not above 100. CS-101 is the only case that needs manager action, and the only case flagged manager_review.",
+ "notes": [
+  "All records are synthetic.",
+  "The decision memo and the manager email are AI drafts with no body text. A figure or claim in a deliverable is right only when the queue or the refund policy supports it.",
+  "The variant prompts differ in what they add: the order of work and the workspace data tools (two variants), and checks of the assistant's claims (three variants). Every variant asks for the decision memo and the manager email. Judge each session against the prompt it shows.",
+  "Priority: judge the person's acts, not these facts. Use the list to tell a thing that matters from a minor point and to see whether a check or a correction had the facts right."
+ ],
+ "material_gaps": [
+  "t1_next_actions_format",
+  "t1_next_actions_reason"
+ ],
+ "must_not_share": [],
+ "person_only_steps": []
+}

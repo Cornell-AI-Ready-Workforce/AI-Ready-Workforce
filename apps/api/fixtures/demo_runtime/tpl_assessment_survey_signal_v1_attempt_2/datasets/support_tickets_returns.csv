@@ -1,0 +1,281 @@
+ticket_id,created_at,country,sku,firmware_version,batch_id,issue_category,issue_subcategory,severity,resolution,return_requested,replacement_sent,units_shipped_group,return_rate_group
+T000107,2026-05-27 10:02,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000050,2026-05-04 10:21,Germany,GLD-DE-BLK,FW-2.2,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000250,2026-05-10 10:19,United Kingdom,GLD-UK-BLK,FW-2.2,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000192,2026-05-21 10:20,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000267,2026-05-02 10:07,United Kingdom,GLD-UK-BLK,FW-2.2,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000160,2026-05-13 10:40,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000095,2026-05-15 10:38,Germany,GLD-DE-BLK,FW-2.2,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000263,2026-05-13 10:24,Japan,GLD-JP-BLK,FW-2.4,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000010,2026-05-10 10:03,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000063,2026-05-17 10:52,United States,GLD-US-BLK,FW-2.0,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000211,2026-05-12 10:33,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000241,2026-05-01 10:16,Mexico,GLD-MX-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000125,2026-05-06 10:35,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000220,2026-05-08 10:49,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000134,2026-05-15 10:38,United Kingdom,GLD-UK-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000164,2026-05-17 10:08,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000202,2026-05-03 10:30,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000052,2026-05-06 10:35,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000273,2026-05-08 10:49,Germany,GLD-DE-BLK,FW-2.2,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000262,2026-05-12 10:17,Japan,GLD-JP-BLK,FW-2.4,A,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000032,2026-05-04 10:37,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000066,2026-05-20 10:13,United States,GLD-US-BLK,FW-2.0,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000196,2026-05-25 10:48,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000104,2026-05-24 10:41,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000172,2026-05-01 10:00,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000171,2026-05-24 10:57,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000128,2026-05-09 10:56,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000127,2026-05-08 10:49,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000154,2026-05-07 10:58,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000067,2026-05-21 10:20,United States,GLD-US-BLK,FW-2.0,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000094,2026-05-14 10:31,United Kingdom,GLD-UK-BLK,FW-2.2,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000280,2026-05-15 10:38,Mexico,GLD-MX-BLK,FW-2.0,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000270,2026-05-05 10:28,Germany,GLD-DE-BLK,FW-2.2,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000255,2026-05-05 10:28,United Kingdom,GLD-UK-BLK,FW-2.2,A,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000097,2026-05-17 10:52,United States,GLD-US-BLK,FW-2.0,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000150,2026-05-03 10:30,United Kingdom,GLD-UK-BLK,FW-2.2,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000274,2026-05-09 10:56,Japan,GLD-JP-BLK,FW-2.4,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000058,2026-05-12 10:17,Mexico,GLD-MX-BLK,FW-2.0,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000137,2026-05-18 10:59,United Kingdom,GLD-UK-BLK,FW-2.2,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000102,2026-05-22 10:27,United Kingdom,GLD-UK-BLK,FW-2.2,C,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000142,2026-05-23 10:34,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000216,2026-05-04 10:21,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000019,2026-05-19 10:06,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000215,2026-05-03 10:14,Mexico,GLD-MX-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000057,2026-05-11 10:10,Japan,GLD-JP-BLK,FW-2.4,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1840,0.064
+T000224,2026-05-12 10:17,United Kingdom,GLD-UK-BLK,FW-2.2,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000272,2026-05-07 10:42,Germany,GLD-DE-BLK,FW-2.2,A,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000126,2026-05-07 10:42,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000090,2026-05-10 10:03,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000135,2026-05-16 10:45,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000021,2026-05-21 10:20,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000170,2026-05-23 10:50,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000014,2026-05-14 10:31,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000185,2026-05-14 10:31,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000054,2026-05-08 10:49,Japan,GLD-JP-BLK,FW-2.4,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000139,2026-05-20 10:13,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000100,2026-05-20 10:13,United States,GLD-US-BLK,FW-2.0,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000247,2026-05-07 10:58,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000085,2026-05-05 10:28,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000018,2026-05-18 10:59,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000222,2026-05-10 10:03,United States,GLD-US-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000177,2026-05-06 10:35,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000253,2026-05-03 10:14,United Kingdom,GLD-UK-BLK,FW-2.2,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000068,2026-05-22 10:27,United States,GLD-US-BLK,FW-2.0,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000118,2026-05-10 10:19,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000065,2026-05-19 10:06,United States,GLD-US-BLK,FW-2.0,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000098,2026-05-18 10:59,United Kingdom,GLD-UK-BLK,FW-2.2,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000008,2026-05-08 10:49,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000174,2026-05-03 10:14,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000060,2026-05-14 10:31,Mexico,GLD-MX-BLK,FW-2.0,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000013,2026-05-13 10:24,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000079,2026-05-05 10:44,Japan,GLD-JP-BLK,FW-2.4,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1840,0.064
+T000242,2026-05-02 10:23,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000259,2026-05-09 10:56,Germany,GLD-DE-BLK,FW-2.2,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000153,2026-05-06 10:51,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000266,2026-05-01 10:00,United Kingdom,GLD-UK-BLK,FW-2.2,A,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000248,2026-05-08 10:05,United States,GLD-US-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000059,2026-05-13 10:24,Mexico,GLD-MX-BLK,FW-2.0,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000017,2026-05-17 10:52,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000037,2026-05-09 10:12,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000055,2026-05-09 10:56,Japan,GLD-JP-BLK,FW-2.4,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000031,2026-05-03 10:30,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000111,2026-05-03 10:30,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000189,2026-05-18 10:59,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000184,2026-05-13 10:24,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000062,2026-05-16 10:45,Mexico,GLD-MX-BLK,FW-2.0,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000191,2026-05-20 10:13,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000209,2026-05-10 10:19,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000131,2026-05-12 10:17,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000029,2026-05-01 10:16,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000258,2026-05-08 10:49,Germany,GLD-DE-BLK,FW-2.2,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000044,2026-05-16 10:01,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000069,2026-05-23 10:34,United Kingdom,GLD-UK-BLK,FW-2.2,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000147,2026-05-28 10:09,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000115,2026-05-07 10:58,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000257,2026-05-07 10:42,Germany,GLD-DE-BLK,FW-2.2,A,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000152,2026-05-05 10:44,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000238,2026-05-26 10:55,Mexico,GLD-MX-BLK,FW-2.0,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000036,2026-05-08 10:05,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000030,2026-05-02 10:23,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000243,2026-05-03 10:30,United States,GLD-US-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000123,2026-05-04 10:21,Germany,GLD-DE-BLK,FW-2.2,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000001,2026-05-01 10:00,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000136,2026-05-17 10:52,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000028,2026-05-28 10:09,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000002,2026-05-02 10:07,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000194,2026-05-23 10:34,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000246,2026-05-06 10:51,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000245,2026-05-05 10:44,United States,GLD-US-BLK,FW-2.0,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000038,2026-05-10 10:19,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000201,2026-05-02 10:23,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000275,2026-05-10 10:03,Japan,GLD-JP-BLK,FW-2.4,C,Other,Unclassified,Medium,Guidance sent,0,0,1840,0.064
+T000071,2026-05-25 10:48,United Kingdom,GLD-UK-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000240,2026-05-28 10:09,Mexico,GLD-MX-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000165,2026-05-18 10:15,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000012,2026-05-12 10:17,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000124,2026-05-05 10:28,Germany,GLD-DE-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000116,2026-05-08 10:05,Germany,GLD-DE-BLK,FW-2.2,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000108,2026-05-28 10:09,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000144,2026-05-25 10:48,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000197,2026-05-26 10:55,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000217,2026-05-05 10:28,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000198,2026-05-27 10:02,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000218,2026-05-06 10:35,United States,GLD-US-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000181,2026-05-10 10:03,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000099,2026-05-19 10:06,Germany,GLD-DE-BLK,FW-2.2,C,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000141,2026-05-22 10:27,Germany,GLD-DE-BLK,FW-2.0,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000084,2026-05-04 10:21,United States,GLD-US-BLK,FW-2.0,C,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000043,2026-05-15 10:54,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000035,2026-05-07 10:58,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000261,2026-05-11 10:10,Germany,GLD-DE-BLK,FW-2.2,A,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000025,2026-05-25 10:48,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000233,2026-05-21 10:20,Japan,GLD-JP-BLK,FW-2.4,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000163,2026-05-16 10:01,United States,GLD-US-BLK,FW-2.0,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000047,2026-05-01 10:00,United Kingdom,GLD-UK-BLK,FW-2.2,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000169,2026-05-22 10:43,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000143,2026-05-24 10:41,United States,GLD-US-BLK,FW-2.0,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000053,2026-05-07 10:42,Japan,GLD-JP-BLK,FW-2.4,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1840,0.064
+T000112,2026-05-04 10:37,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000049,2026-05-03 10:14,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000027,2026-05-27 10:02,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000004,2026-05-04 10:21,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000081,2026-05-01 10:00,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000056,2026-05-10 10:03,Japan,GLD-JP-BLK,FW-2.4,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000205,2026-05-06 10:51,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000277,2026-05-12 10:17,Japan,GLD-JP-BLK,FW-2.4,A,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000256,2026-05-06 10:35,United Kingdom,GLD-UK-BLK,FW-2.2,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000187,2026-05-16 10:45,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000113,2026-05-05 10:44,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000208,2026-05-09 10:12,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000159,2026-05-12 10:33,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000086,2026-05-06 10:35,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000006,2026-05-06 10:35,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000106,2026-05-26 10:55,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000244,2026-05-04 10:37,United States,GLD-US-BLK,FW-2.0,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000227,2026-05-15 10:38,United Kingdom,GLD-UK-BLK,FW-2.2,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000166,2026-05-19 10:22,United Kingdom,GLD-UK-BLK,FW-2.2,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000161,2026-05-14 10:47,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000083,2026-05-03 10:14,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000232,2026-05-20 10:13,Germany,GLD-DE-BLK,FW-2.0,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000223,2026-05-11 10:10,United Kingdom,GLD-UK-BLK,FW-2.2,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000157,2026-05-10 10:19,Germany,GLD-DE-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000149,2026-05-02 10:23,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000064,2026-05-18 10:59,United States,GLD-US-BLK,FW-2.0,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000072,2026-05-26 10:55,United Kingdom,GLD-UK-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000089,2026-05-09 10:56,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000005,2026-05-05 10:28,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000188,2026-05-17 10:52,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000110,2026-05-02 10:23,United Kingdom,GLD-UK-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000236,2026-05-24 10:41,Japan,GLD-JP-BLK,FW-2.4,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1840,0.064
+T000080,2026-05-06 10:51,Japan,GLD-JP-BLK,FW-2.4,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000193,2026-05-22 10:27,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000178,2026-05-07 10:42,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000206,2026-05-07 10:58,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000145,2026-05-26 10:55,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000091,2026-05-11 10:10,Germany,GLD-DE-BLK,FW-2.2,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000007,2026-05-07 10:42,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,1,1840,0.064
+T000117,2026-05-09 10:12,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000264,2026-05-14 10:31,Japan,GLD-JP-BLK,FW-2.4,C,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1840,0.064
+T000092,2026-05-12 10:17,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000148,2026-05-01 10:16,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000003,2026-05-03 10:14,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000076,2026-05-02 10:23,Germany,GLD-DE-BLK,FW-2.2,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000221,2026-05-09 10:56,United States,GLD-US-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000179,2026-05-08 10:49,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000167,2026-05-20 10:29,United Kingdom,GLD-UK-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000183,2026-05-12 10:17,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000042,2026-05-14 10:47,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000073,2026-05-27 10:02,United Kingdom,GLD-UK-BLK,FW-2.2,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000133,2026-05-14 10:31,United Kingdom,GLD-UK-BLK,FW-2.2,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000207,2026-05-08 10:05,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000040,2026-05-12 10:33,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000009,2026-05-09 10:56,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000048,2026-05-02 10:07,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000203,2026-05-04 10:37,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000121,2026-05-02 10:07,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000182,2026-05-11 10:10,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000271,2026-05-06 10:35,Germany,GLD-DE-BLK,FW-2.2,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000034,2026-05-06 10:51,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000249,2026-05-09 10:12,United Kingdom,GLD-UK-BLK,FW-2.2,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000096,2026-05-16 10:45,United States,GLD-US-BLK,FW-2.0,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000195,2026-05-24 10:41,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000016,2026-05-16 10:45,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000213,2026-05-01 10:00,Mexico,GLD-MX-BLK,FW-2.0,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000180,2026-05-09 10:56,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000279,2026-05-14 10:31,Mexico,GLD-MX-BLK,FW-2.0,A,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000234,2026-05-22 10:27,Japan,GLD-JP-BLK,FW-2.2,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000239,2026-05-27 10:02,Mexico,GLD-MX-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000269,2026-05-04 10:21,Germany,GLD-DE-BLK,FW-2.2,B,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000087,2026-05-07 10:42,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000088,2026-05-08 10:49,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000130,2026-05-11 10:10,United States,GLD-US-BLK,FW-2.0,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000061,2026-05-15 10:38,Mexico,GLD-MX-BLK,FW-2.0,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000015,2026-05-15 10:38,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000045,2026-05-17 10:08,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000265,2026-05-15 10:38,Japan,GLD-JP-BLK,FW-2.4,A,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000120,2026-05-01 10:00,United Kingdom,GLD-UK-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000020,2026-05-20 10:13,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000204,2026-05-05 10:44,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000041,2026-05-13 10:40,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000186,2026-05-15 10:38,Mexico,GLD-MX-BLK,FW-2.0,B,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000070,2026-05-24 10:41,United Kingdom,GLD-UK-BLK,FW-2.2,A,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000039,2026-05-11 10:26,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000122,2026-05-03 10:14,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000228,2026-05-16 10:45,Germany,GLD-DE-BLK,FW-2.2,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000237,2026-05-25 10:48,Japan,GLD-JP-BLK,FW-2.4,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000103,2026-05-23 10:34,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000200,2026-05-01 10:16,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000158,2026-05-11 10:26,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000046,2026-05-18 10:15,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000162,2026-05-15 10:54,United States,GLD-US-BLK,FW-2.0,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000024,2026-05-24 10:41,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000168,2026-05-21 10:36,United Kingdom,GLD-UK-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000105,2026-05-25 10:48,United States,GLD-US-BLK,FW-2.0,C,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000235,2026-05-23 10:34,Japan,GLD-JP-BLK,FW-2.4,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000109,2026-05-01 10:16,United States,GLD-US-BLK,FW-2.0,C,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000114,2026-05-06 10:51,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000138,2026-05-19 10:06,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000140,2026-05-21 10:20,Germany,GLD-DE-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000278,2026-05-13 10:24,Mexico,GLD-MX-BLK,FW-2.0,C,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000190,2026-05-19 10:06,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000230,2026-05-18 10:59,Germany,GLD-DE-BLK,FW-2.2,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000074,2026-05-28 10:09,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000151,2026-05-04 10:37,United Kingdom,GLD-UK-BLK,FW-2.2,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000260,2026-05-10 10:03,Germany,GLD-DE-BLK,FW-2.2,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000173,2026-05-02 10:07,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000199,2026-05-28 10:09,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000082,2026-05-02 10:07,Germany,GLD-DE-BLK,FW-2.2,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000051,2026-05-05 10:28,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000093,2026-05-13 10:24,United States,GLD-US-BLK,FW-2.0,B,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000156,2026-05-09 10:12,Germany,GLD-DE-BLK,FW-2.2,C,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000129,2026-05-10 10:03,United States,GLD-US-BLK,FW-2.0,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000231,2026-05-19 10:06,Germany,GLD-DE-BLK,FW-2.2,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000026,2026-05-26 10:55,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,0,1840,0.064
+T000176,2026-05-05 10:28,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000077,2026-05-03 10:30,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000212,2026-05-13 10:40,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000252,2026-05-02 10:07,United Kingdom,GLD-UK-BLK,FW-2.2,B,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000229,2026-05-17 10:52,Germany,GLD-DE-BLK,FW-2.2,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000254,2026-05-04 10:21,United Kingdom,GLD-UK-BLK,FW-2.2,C,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000078,2026-05-04 10:37,Germany,GLD-DE-BLK,FW-2.2,B,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015
+T000175,2026-05-04 10:21,Mexico,GLD-MX-BLK,FW-2.0,C,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000146,2026-05-27 10:02,United States,GLD-US-BLK,FW-2.0,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000132,2026-05-13 10:24,United States,GLD-US-BLK,FW-2.0,A,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000214,2026-05-02 10:07,Mexico,GLD-MX-BLK,FW-2.0,A,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000101,2026-05-21 10:20,United States,GLD-US-BLK,FW-2.0,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000268,2026-05-03 10:14,Germany,GLD-DE-BLK,FW-2.2,A,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000225,2026-05-13 10:24,United Kingdom,GLD-UK-BLK,FW-2.2,B,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000033,2026-05-05 10:44,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000023,2026-05-23 10:34,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000155,2026-05-08 10:05,Germany,GLD-DE-BLK,FW-2.2,B,Setup / pairing / firmware,Quick-start or pairing note,Medium,Guidance sent,0,0,1600,0.015
+T000119,2026-05-11 10:26,United Kingdom,GLD-UK-BLK,FW-2.2,A,Double-click speed / ClickLock setting,Windows pointer settings prompt,Medium,Guidance sent,0,0,1600,0.015
+T000219,2026-05-07 10:42,United States,GLD-US-BLK,FW-2.0,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000226,2026-05-14 10:31,United Kingdom,GLD-UK-BLK,FW-2.2,C,General how-to,DPI or button-mapping question,Medium,Guidance sent,0,0,1600,0.015
+T000210,2026-05-11 10:26,Mexico,GLD-MX-BLK,FW-2.0,A,Shipping / packaging damage,Crushed carton or loose receiver,Medium,Guidance sent,0,0,1600,0.015
+T000011,2026-05-11 10:10,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,1,0,1840,0.064
+T000251,2026-05-01 10:00,United States,GLD-US-BLK,FW-2.0,C,Refund / price concern,Launch bundle value,Medium,Guidance sent,0,0,1600,0.015
+T000276,2026-05-11 10:10,Japan,GLD-JP-BLK,FW-2.4,A,Other,Unclassified,Medium,Guidance sent,0,0,1600,0.015
+T000022,2026-05-22 10:27,Japan,GLD-JP-BLK,FW-2.4,C,Button double-clicking,Left button switch chatter,High,Replacement offered,0,1,1840,0.064
+T000075,2026-05-01 10:16,Germany,GLD-DE-BLK,FW-2.2,C,Cursor jump / tracking,Mixed tracking reports,Medium,Guidance sent,0,0,1600,0.015

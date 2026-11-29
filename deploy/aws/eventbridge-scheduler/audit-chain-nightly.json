@@ -1,0 +1,36 @@
+{
+  "Name": "aiw-dedicated-audit-chain-nightly",
+  "GroupName": "default",
+  "ScheduleExpression": "cron(0 7 * * ? *)",
+  "ScheduleExpressionTimezone": "UTC",
+  "FlexibleTimeWindow": {
+    "Mode": "OFF"
+  },
+  "State": "ENABLED",
+  "Description": "Nightly AI-Ready Workforce dedicated-tenant audit-chain verification.",
+  "Target": {
+    "Arn": "${AIW_ECS_CLUSTER_ARN}",
+    "RoleArn": "${AIW_EVENTBRIDGE_SCHEDULER_ROLE_ARN}",
+    "EcsParameters": {
+      "TaskDefinitionArn": "${AIW_AUDIT_VERIFY_TASK_DEFINITION_ARN}",
+      "LaunchType": "FARGATE",
+      "PlatformVersion": "LATEST",
+      "EnableECSManagedTags": true,
+      "PropagateTags": "TASK_DEFINITION",
+      "NetworkConfiguration": {
+        "awsvpcConfiguration": {
+          "Subnets": ["${AIW_PRIVATE_SUBNET_ID_1}", "${AIW_PRIVATE_SUBNET_ID_2}"],
+          "SecurityGroups": ["${AIW_WORKER_SECURITY_GROUP_ID}"],
+          "AssignPublicIp": "DISABLED"
+        }
+      }
+    },
+    "RetryPolicy": {
+      "MaximumRetryAttempts": 2,
+      "MaximumEventAgeInSeconds": 3600
+    },
+    "DeadLetterConfig": {
+      "Arn": "${AIW_AUDIT_SCHEDULE_DLQ_ARN}"
+    }
+  }
+}

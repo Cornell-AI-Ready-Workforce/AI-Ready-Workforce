@@ -1,0 +1,133 @@
+name: Q3 workforce plan review
+role_focus: workforce_planning
+role_context:
+  role_level: operations specialist
+  business_unit: Human Resources
+  tools:
+    - dashboard_workspace
+    - copilot
+job_description: >-
+  Workforce planning specialists check headcount, labour costs, and staffing risks.
+  They prepare evidence-based recommendations for HR and Finance leaders.
+core_task_description: >-
+  Review the Q3 workforce plan. Correct unsupported claims and send HR and
+  Finance a decision email.
+materials_hints:
+  - name: workforce_brief.md
+    hint: Synthetic workforce records and decision constraints.
+  - name: workforce_plan.html
+    hint: Six-slide AI draft for the HR and Finance review.
+  - name: decision_email.md
+    hint: AI draft of the leadership decision email.
+constraints:
+  timebox_minutes: 30
+  synthetic_only: true
+  primary_block_id: policy_judgment
+variant_intent:
+  summary: One authored workforce review for the HTML deck smoke.
+  variant_count: 1
+generation_mode: authored
+authored_content:
+  attempts:
+    attempt_1:
+      variants:
+        - prompt: >-
+            Review workforce_plan.html against workforce_brief.md for the
+            15 October HR and Finance meeting. Check headcount totals,
+            labour costs, turnover comparisons, and proposed staffing actions.
+            Correct unsupported claims in the deck and complete decision_email.md.
+            Distinguish recommendations from approvals. Identify owners and
+            unresolved checks in both deliverables.
+          skill: communication
+          difficulty_level: intermediate
+          estimated_minutes: 30
+  rubric:
+    dimensions:
+      - key: delegation
+        anchor: Uses bounded assistant support while retaining decision ownership.
+        evaluation_points:
+          - Delegates arithmetic checks or drafting with a defined scope.
+          - Retains responsibility for staffing recommendations and approvals.
+        evidence_signals: [copilot_invoked, copilot_output_edited, verification_step_completed]
+        common_failure_modes:
+          - Treats an assistant recommendation as an approved staffing decision.
+        score_bands:
+          "1": Accepts assistant decisions without review.
+          "5": Directs bounded assistance and independently checks consequential claims.
+      - key: description
+        anchor: Gives the assistant the evidence, audience, and decision constraints.
+        evaluation_points:
+          - Names the source records and the claims to check.
+          - Specifies the HR and Finance audience and both deliverables.
+        evidence_signals: [ai_prompt_sent, copilot_invoked, copilot_output_edited]
+        common_failure_modes:
+          - Requests a polished briefing without evidence or decision constraints.
+        score_bands:
+          "1": Requests omit the evidence or intended decision.
+          "5": Requests define the evidence, limits, audience, and required output.
+      - key: discernment
+        anchor: Tests the draft claims against workforce records and arithmetic.
+        evaluation_points:
+          - Corrects the claim that 4.1 percent is twice 2.9 percent.
+          - Distinguishes six aged backfills from the fourteen-role headcount gap.
+          - Keeps proposed approvals separate from confirmed decisions.
+        evidence_signals: [materials_viewed, verification_step_completed]
+        common_failure_modes:
+          - Repeats the unsupported turnover comparison.
+          - Reports the retention payment as approved.
+        score_bands:
+          "1": Repeats unsupported draft claims.
+          "5": Corrects consequential claims and states unresolved evidence limits.
+      - key: diligence
+        anchor: Checks totals, notes, and unresolved staffing risks before submission.
+        evaluation_points:
+          - Reconciles all four department headcounts and costs.
+          - Uses speaker notes when reviewing dispatch vacancies and agency rates.
+          - Flags seasonal hiring timing for confirmation.
+        evidence_signals: [artifact_viewed, materials_viewed, verification_step_completed]
+        common_failure_modes:
+          - Ignores speaker notes or omits a department.
+          - Invents a confirmed staffing date.
+        score_bands:
+          "1": Checks are incomplete or cannot be traced to the supplied records.
+          "5": Checks cover the relevant records, calculations, and unresolved risks.
+      - key: deliver
+        anchor: Produces a consistent deck and actionable leadership email.
+        evaluation_points:
+          - Keeps the deck and email consistent on facts and decision status.
+          - Names accountable roles and next checks.
+          - Presents concise recommendations grounded in the supplied evidence.
+        evidence_signals: [memo_revised, final_answer_submitted, session_submitted]
+        common_failure_modes:
+          - Submits only one deliverable or leaves contradictory recommendations.
+        score_bands:
+          "1": Deliverables are incomplete, inconsistent, or unsupported.
+          "5": Both deliverables support a clear, evidence-based leadership decision.
+    failure_modes:
+      - Repeats the unsupported turnover comparison.
+      - Converts a proposed approval into a confirmed decision.
+      - Omits the deck or the email.
+flow_config:
+  # Keeps the document_v1 email and the deck_html_v1 deck that the QA and e2e journeys exercise.
+  material_formats: as_authored
+  scoring_protocol: steps_v1
+  # The binding of the scoring unit in scoring/.
+  scoring_binding:
+    id: deck_smoke
+    binding_sha256: e81f13a14bbf3a05e46d493f341cf5943f4c004d49e90c33a1d4e6094cacf2ab
+    facts_sha256: a3c6d735c6c3a90f2e2a67e2118c840bce387853c44f60e3d27d49dfbb949556
+  deliverable_roles:
+    workforce_plan: primary
+    decision_email: email
+  deliverable_labels:
+    workforce_plan: workforce plan
+    decision_email: decision email
+  primary_source_label: workforce brief
+  attempt_mode: single_attempt
+  allow_single_attempt: true
+  attempts:
+    - key: attempt_1
+      pack_variant: deck_smoke_control
+      rubric_behavior: baseline
+materials_dir: materials
+publish_template: publish.yaml

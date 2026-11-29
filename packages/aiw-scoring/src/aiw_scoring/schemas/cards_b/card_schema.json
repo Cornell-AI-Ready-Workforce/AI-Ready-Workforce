@@ -1,0 +1,123 @@
+{
+  "type": "object",
+  "properties": {
+    "card": {
+      "type": "object",
+      "description": "The card for the dimension in the data block: did_well and next_step.",
+      "properties": {
+        "did_well": {
+          "type": "array",
+          "description": "One entry for each step_id in did_well_steps, in the same order. Give an empty list when did_well_steps is empty.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step_id": {
+                "type": "string",
+                "enum": [],
+                "description": "The step this line is about, from did_well_steps."
+              },
+              "act_id": {
+                "type": ["string", "null"],
+                "description": "The person act the line rests on, from the acts the step cites. Give null when the step cites no person act."
+              },
+              "line": {
+                "type": "string",
+                "description": "One sentence of at most 25 words that starts with \"You\" and says what the person did and what it was about."
+              },
+              "quote": {
+                "type": ["string", "null"],
+                "description": "The shortest exact span of the person_text of act_id that shows the step. Give null when act_id is null or the act has no person_text."
+              },
+              "why": {
+                "type": "string",
+                "description": "One sentence on what the act did for the work."
+              }
+            },
+            "required": ["step_id", "act_id", "line", "quote", "why"],
+            "additionalProperties": false
+          }
+        },
+        "next_step": {
+          "type": ["object", "null"],
+          "description": "The line for next_step in the data block. Give null when next_step in the data block is null.",
+          "properties": {
+            "step_id": {
+              "type": "string",
+              "enum": [],
+              "description": "The step_id of next_step in the data block."
+            },
+            "line": {
+              "type": "string",
+              "description": "One future action in one sentence of at most 20 words."
+            },
+            "act_id": {
+              "type": ["string", "null"],
+              "description": "The person act the advice answers. Give null when no person act is about it."
+            },
+            "quote": {
+              "type": ["string", "null"],
+              "description": "The shortest exact span of the person_text of act_id that the advice answers. Give null when act_id is null or the act has no person_text."
+            },
+            "why": {
+              "type": "string",
+              "description": "One sentence on what the action could change in the work."
+            },
+            "try_message": {
+              "type": ["string", "null"],
+              "description": "One or two sentences, each of at most 20 words, that you could send to the AI. Give null when the action is something to do in the workspace."
+            }
+          },
+          "required": ["step_id", "line", "act_id", "quote", "why", "try_message"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["did_well", "next_step"],
+      "additionalProperties": false
+    },
+    "review_conflicts": {
+      "type": "array",
+      "description": "One entry for each conflict between a step answer and the act, source or final file it rests on. Give an empty list when you find none.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "enum": [],
+            "description": "The step whose answer the act, source or final file contradicts."
+          },
+          "claim_field": {
+            "type": "string",
+            "description": "What the conflict is about, in a few words."
+          },
+          "fact_refs": {
+            "type": "array",
+            "description": "At least one span that shows the conflict.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "description": "The id of the text the span comes from: an act id, a source_id, the slot_id of a final file, or a facts id."
+                },
+                "exact_span": {
+                  "type": "string",
+                  "description": "A span of at least one character, copied without change from that text."
+                },
+                "claim_field": {
+                  "type": "string",
+                  "description": "What this span shows, in a few words."
+                }
+              },
+              "required": ["source_id", "exact_span", "claim_field"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["step_id", "claim_field", "fact_refs"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["card", "review_conflicts"],
+  "additionalProperties": false
+}

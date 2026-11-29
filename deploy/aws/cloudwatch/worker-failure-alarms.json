@@ -1,0 +1,34 @@
+{
+  "alarms": [
+    {
+      "AlarmName": "aiw-staging-worker-llm-call-failed",
+      "AlarmDescription": "Worker logged at least five failed LLM calls in five minutes",
+      "Namespace": "AIW/Worker",
+      "MetricName": "LlmCallFailed",
+      "Statistic": "Sum",
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "Threshold": 5,
+      "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+      "TreatMissingData": "notBreaching",
+      "AlarmActions": [
+        "${AIW_PILOT_ALERTS_TOPIC_ARN}"
+      ]
+    },
+    {
+      "AlarmName": "aiw-staging-worker-session-timebox-sweep-session-failed",
+      "AlarmDescription": "Worker failed to finalize a session during the timebox sweep",
+      "Namespace": "AIW/Worker",
+      "MetricName": "SessionTimeboxSweepSessionFailed",
+      "Statistic": "Sum",
+      "Period": 60,
+      "EvaluationPeriods": 1,
+      "Threshold": 0,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "notBreaching",
+      "AlarmActions": [
+        "${AIW_PILOT_ALERTS_TOPIC_ARN}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The 32768-byte limit applies to UTF-8 canonical_html, using the server HTML serialization. It does not apply to input_html or base_html. extracted_text is the Markdown rendering of deck_text_v1. Backend pytest and frontend Vitest consume the same corpus. The first failing rule in validator order names refusal_code; cases with multiple violations pin that order. The utf8 case intentionally contains an escaped unpaired surrogate, which is not valid UTF-8 HTML.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["name", "verdict", "refusal_code", "canonical_html", "extracted_text"],
+    "oneOf": [
+      {"required": ["input_html"], "not": {"anyOf": [{"required": ["base_html"]}, {"required": ["ops"]}]}},
+      {"required": ["base_html", "ops"], "not": {"required": ["input_html"]}}
+    ],
+    "properties": {
+      "name": {"type": "string"},
+      "input_html": {"type": "string"},
+      "base_html": {"type": "string"},
+      "ops": {
+        "$comment": "Normal operations dispatch to apply_ops. A single {kind: scoped_save, id: string, html: string} dispatches to enforce_element_scope(base_html, html, {id}), then validates html. scoped_save is a corpus-only adapter for a whole-document save bound to one element, not an API operation. html is the complete replacement document.",
+        "type": "array",
+        "items": {"type": "object"}
+      },
+      "verdict": {"enum": ["accepted", "refused"]},
+      "refusal_code": {"type": ["string", "null"]},
+      "canonical_html": {"type": ["string", "null"]},
+      "extracted_text": {"type": ["string", "null"]}
+    }
+  }
+}

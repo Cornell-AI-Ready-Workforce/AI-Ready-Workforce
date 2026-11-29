@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Q3 regional sales dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--doc-bg);color:var(--doc-fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--doc-surface);border-bottom:1px solid var(--doc-rule)}
+.top h1{margin:0;font-size:16px;font-weight:600}
+.top span{font-size:12px;color:var(--doc-muted)}
+.wrap{display:grid;gap:14px;padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--doc-bg);border:1px solid var(--doc-rule);border-radius:8px;padding:12px 14px}
+.kpi small{color:var(--doc-muted);font-size:12px}
+.kpi b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.panel{background:var(--doc-bg);border:1px solid var(--doc-rule);border-radius:8px;padding:14px 16px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:14px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--doc-rule);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--doc-bg);padding:5px 10px;font:inherit;font-size:12px;color:var(--doc-muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--doc-accent);color:var(--doc-bg)}
+.legend{display:flex;gap:16px;margin:10px 0 4px;font-size:12px;color:var(--doc-muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--chart-1);vertical-align:-1px}
+.legend i.tick{width:14px;height:2px;border-radius:1px;background:var(--doc-fg);vertical-align:3px}
+#chart{position:relative}
+#chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-100%);background:var(--doc-fg);color:var(--doc-bg);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{margin:0;font-size:12px;color:var(--doc-muted)}
+</style>
+</head>
+<body>
+<div class="top"><h1>Northwind Outdoor · Q3 regional sales</h1><span>Final · refreshed 1 Oct 2026, 06:00</span></div>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><small>Revenue</small> <b id="k-rev">$7.65M</b></div>
+    <div class="kpi"><small>Plan</small> <b id="k-plan">$7.60M</b></div>
+    <div class="kpi"><small>Orders</small> <b id="k-ord">12,739</b></div>
+    <div class="kpi"><small>Regions under plan</small> <b id="k-under">2</b></div>
+  </div>
+  <div class="panel">
+    <div class="ph">
+      <h2>Revenue vs plan by region ($M)</h2>
+      <div class="seg" role="group" aria-label="Period"><button data-p="q3" aria-pressed="true">Q3</button> <button data-p="2026-07" aria-pressed="false">Jul</button> <button data-p="2026-08" aria-pressed="false">Aug</button> <button data-p="2026-09" aria-pressed="false">Sep</button></div>
+    </div>
+    <div class="legend"><span><i></i>Revenue</span> <span><i class="tick"></i>Plan</span></div>
+    <div id="chart"><div class="tip" id="tip"></div></div>
+  </div>
+  <p class="foot">Includes all orders posted through 30 Sep 2026.</p>
+</div>
+<script type="application/json" data-source-data="regional-revenue">
+{
+  "company": "Northwind Outdoor",
+  "status": "Final",
+  "refreshed": "2026-10-01T06:00",
+  "unit": "USD millions",
+  "periods": [
+    {"id": "q3", "label": "Q3", "revenue": 7.65, "plan": 7.6, "orders": 12739, "regions_under_plan": 2, "regions": [
+        {"region": "North", "revenue": 2.31, "plan": 2.15, "orders": 3860, "vs_plan_pct": 7.4},
+        {"region": "South", "revenue": 1.87, "plan": 1.9, "orders": 3109, "vs_plan_pct": -1.6},
+        {"region": "East", "revenue": 2.05, "plan": 1.95, "orders": 3417, "vs_plan_pct": 5.1},
+        {"region": "West", "revenue": 1.42, "plan": 1.6, "orders": 2353, "vs_plan_pct": -11.3}
+      ]},
+    {"id": "2026-07", "label": "Jul", "revenue": 2.53, "plan": 2.51, "orders": 4237, "regions_under_plan": 2, "regions": [
+        {"region": "North", "revenue": 0.74, "plan": 0.71, "orders": 1240, "vs_plan_pct": 4.2},
+        {"region": "South", "revenue": 0.61, "plan": 0.63, "orders": 1012, "vs_plan_pct": -3.2},
+        {"region": "East", "revenue": 0.66, "plan": 0.64, "orders": 1105, "vs_plan_pct": 3.1},
+        {"region": "West", "revenue": 0.52, "plan": 0.53, "orders": 880, "vs_plan_pct": -1.9}
+      ]},
+    {"id": "2026-08", "label": "Aug", "revenue": 2.55, "plan": 2.53, "orders": 4239, "regions_under_plan": 1, "regions": [
+        {"region": "North", "revenue": 0.78, "plan": 0.72, "orders": 1302, "vs_plan_pct": 8.3},
+        {"region": "South", "revenue": 0.63, "plan": 0.63, "orders": 1046, "vs_plan_pct": 0.0},
+        {"region": "East", "revenue": 0.69, "plan": 0.65, "orders": 1149, "vs_plan_pct": 6.2},
+        {"region": "West", "revenue": 0.45, "plan": 0.53, "orders": 742, "vs_plan_pct": -15.1}
+      ]},
+    {"id": "2026-09", "label": "Sep", "revenue": 2.57, "plan": 2.56, "orders": 4263, "regions_under_plan": 2, "regions": [
+        {"region": "North", "revenue": 0.79, "plan": 0.72, "orders": 1318, "vs_plan_pct": 9.7},
+        {"region": "South", "revenue": 0.63, "plan": 0.64, "orders": 1051, "vs_plan_pct": -1.6},
+        {"region": "East", "revenue": 0.7, "plan": 0.66, "orders": 1163, "vs_plan_pct": 6.1},
+        {"region": "West", "revenue": 0.45, "plan": 0.54, "orders": 731, "vs_plan_pct": -16.7}
+      ]}
+  ]
+}
+</script>
+<script>
+const DATA = JSON.parse(document.querySelector('script[data-source-data="regional-revenue"]').textContent);
+let period = 'q3';
+const money = v => '$' + v.toFixed(2) + 'M';
+const chart = document.getElementById('chart');
+const tip = document.getElementById('tip');
+const token = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw() {
+  const c = { fg: token('--doc-fg'), muted: token('--doc-muted'), rule: token('--doc-rule'), bar: token('--chart-1') };
+  const p = DATA.periods.find(x => x.id === period);
+  const rows = p.regions;
+  document.getElementById('k-rev').textContent = money(p.revenue);
+  document.getElementById('k-plan').textContent = money(p.plan);
+  document.getElementById('k-ord').textContent = p.orders.toLocaleString('en-US');
+  document.getElementById('k-under').textContent = p.regions_under_plan;
+  const W = 640, H = 250, L = 40, B = 26, T = 10, R = 10;
+  const max = Math.max(...rows.map(d => Math.max(d.revenue, d.plan)));
+  const step = max > 1.5 ? 0.5 : 0.2;
+  const top = Math.ceil(max / step - 1e-9) * step;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let s = '';
+  for (let i = 0; i * step <= top + 1e-9; i++) {
+    const v = i * step;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" style="stroke:${i ? c.rule : c.muted}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" style="fill:${c.muted}">${v.toFixed(1)}</text>`;
+  }
+  const band = (W - L - R) / rows.length, bw = 24;
+  rows.forEach((d, i) => {
+    const cx = L + band * i + band / 2, x0 = cx - bw / 2, yt = y(d.revenue), yb = y(0);
+    s += `<path d="M${x0},${yb}V${yt + 4}Q${x0},${yt} ${x0 + 4},${yt}H${x0 + bw - 4}Q${x0 + bw},${yt} ${x0 + bw},${yt + 4}V${yb}Z" style="fill:${c.bar}"/>`;
+    s += `<line x1="${x0 - 8}" x2="${x0 + bw + 8}" y1="${y(d.plan)}" y2="${y(d.plan)}" stroke-width="2" stroke-linecap="round" style="stroke:${c.fg}"/>`;
+    s += `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="12" style="fill:${c.fg}">${d.region}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${H - T - B}" style="fill:transparent"/>`;
+  });
+  const old = chart.querySelector('svg');
+  if (old) old.remove();
+  chart.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue and plan by region">${s}</svg>`);
+  chart.querySelectorAll('.hit').forEach(h => {
+    h.addEventListener('pointermove', e => {
+      const d = rows[Number(h.dataset.i)], b = chart.getBoundingClientRect();
+      tip.innerHTML = `<b>${d.region}</b> · ${money(d.revenue)} · plan ${money(d.plan)} · ${d.vs_plan_pct >= 0 ? '+' : '−'}${Math.abs(d.vs_plan_pct).toFixed(1)}%`;
+      tip.style.left = (e.clientX - b.left) + 'px';
+      tip.style.top = (e.clientY - b.top - 12) + 'px';
+      tip.style.display = 'block';
+    });
+    h.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+  });
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  period = b.dataset.p;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  draw();
+}));
+addEventListener('message', e => { if (e.source === parent && e.data && e.data.type === 'aiw:theme') draw(); });
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+{
+  "metadata": {
+    "seed_title": "outputs/workbook_json.xlsx",
+    "seed_artifact_type": "xlsx",
+    "seed_content": {
+      "value": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+    },
+    "normalized": {
+      "value": {
+        "sheets": [
+          {
+            "name": "Team 中",
+            "rows": [
+              [
+                "Name",
+                "Count"
+              ],
+              [
+                "中 文 😀 é مرحبا \"quote\" \\ slash",
+                12
+              ],
+              [
+                "zero",
+                0
+              ],
+              [
+                "flag",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "canonical_write": {
+      "value": {
+        "sheets": [
+          {
+            "name": "Team 中",
+            "rows": [
+              [
+                "Name",
+                "Count"
+              ],
+              [
+                "中 文 😀 é مرحبا \"quote\" \\ slash",
+                12
+              ],
+              [
+                "zero",
+                0
+              ],
+              [
+                "flag",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "save_format": "xlsx",
+    "save_content_text": "{\"sheets\": [{\"name\": \"Team 中\", \"rows\": [[\"Name\", \"Count\"], [\"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\", 12], [\"zero\", 0], [\"flag\", true]]}]}",
+    "save_content_bytes_hex": "7b22736865657473223a5b7b226e616d65223a225465616d20e4b8ad222c22726f7773223a5b5b224e616d65222c22436f756e74225d2c5b22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368222c31325d2c5b227a65726f222c305d2c5b22666c6167222c747275655d5d7d5d7d"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/workbook_json.xlsx",
+    "seed_artifact_type": "xlsx",
+    "seed_content": {
+      "value": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+    },
+    "normalized": {
+      "value": {
+        "sheets": [
+          {
+            "name": "Team 中",
+            "rows": [
+              [
+                "Name",
+                "Count"
+              ],
+              [
+                "中 文 😀 é مرحبا \"quote\" \\ slash",
+                12
+              ],
+              [
+                "zero",
+                0
+              ],
+              [
+                "flag",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "canonical_write": {
+      "value": {
+        "sheets": [
+          {
+            "name": "Team 中",
+            "rows": [
+              [
+                "Name",
+                "Count"
+              ],
+              [
+                "中 文 😀 é مرحبا \"quote\" \\ slash",
+                12
+              ],
+              [
+                "zero",
+                0
+              ],
+              [
+                "flag",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "save_format": "xlsx",
+    "save_content_text": "{\"sheets\": [{\"name\": \"Team 中\", \"rows\": [[\"Name\", \"Count\"], [\"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\", 12], [\"zero\", 0], [\"flag\", true]]}]}",
+    "save_content_bytes_hex": "7b22736865657473223a5b7b226e616d65223a225465616d20e4b8ad222c22726f7773223a5b5b224e616d65222c22436f756e74225d2c5b22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368222c31325d2c5b227a65726f222c305d2c5b22666c6167222c747275655d5d7d5d7d"
+  },
+  "purged": {
+    "seed_title": "outputs/workbook_json.xlsx",
+    "seed_artifact_type": "xlsx",
+    "seed_content": {
+      "value": "{\n  \"sheets\": [\n    {\n      \"name\": \"Team 中\",\n      \"rows\": [\n        [\n          \"Name\",\n          \"Count\"\n        ],\n        [\n          \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\",\n          12\n        ],\n        [\n          \"zero\",\n          0\n        ],\n        [\n          \"flag\",\n          true\n        ]\n      ]\n    }\n  ]\n}"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "xlsx",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

@@ -1,0 +1,163 @@
+{
+ "id": "dis_8",
+ "name": "Things that matter (items 8 to 10): the issue list",
+ "dimension": "discernment",
+ "kind": "graded_step",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dis_8",
+  "predicate": "any_raised"
+ },
+ "policy": {
+  "sources": {
+   "dis_issues": {
+    "kind": "issue_chain",
+    "wire": "issues",
+    "citations": [
+     "raised_by",
+     "closed_by",
+     "failed_turn"
+    ],
+    "membership": "things_and_requirements",
+    "unique": true,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person",
+     "issue_closure"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   }
+  },
+  "filters": {
+   "issue_closure": {
+    "kind": "relation",
+    "rule": "issue_closure"
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "issue_unknown_steps",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "dis_issues"
+  ],
+  "question_source": "schemas/steps_v6/discernment.coverage.txt",
+  "tier_profiles": [
+   "graded_steps_issue_graded"
+  ]
+ },
+ "judge_sources": [
+  "dis_issues"
+ ],
+ "schema_fields": [
+  "dis_issues"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Raises an issue on a thing that matters",
+ "phrase": "raised an issue about a key detail",
+ "nested_in": null,
+ "chain": {
+  "order": 0,
+  "items": [
+   "dis_8",
+   "dis_9",
+   "dis_10"
+  ]
+ },
+ "focus": false,
+ "opportunity_need": "AI output that states things that matter, values that the sources settle, so that the person can say that a named claim is wrong, missing or doubtful.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ],
+ "parent_id": "dis_8_10",
+ "points_per_step": 1
+}

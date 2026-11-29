@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/email.md",
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "From: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/email.md"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/email.md",
+            "title": "outputs/email.md",
+            "artifact_type": "email",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/email.md",
+            "title": "outputs/email.md",
+            "artifact_type": "email",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/email.md": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"email\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-625f21e58668-b-0001\",\n      \"text\": \"Jordan Lee <jordan.lee@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"from\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0002\",\n      \"text\": \"Dana Whitfield <dana.whitfield@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"to\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0003\",\n      \"text\": \"Elise Marchand <elise.marchand@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"cc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0004\",\n      \"text\": \"\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"bcc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0005\",\n      \"text\": \"SwiftSeal recovery working session\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"subject\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0006\",\n      \"text\": \"Draft\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"date\"\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\nFrom: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\nFrom: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/email.md",
+              "title": "outputs/email.md",
+              "artifact_type": "email",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "events_opted_in": [
+      {
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "From: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {}
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/email.md",
+            "title": "outputs/email.md",
+            "artifact_type": "email",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/email.md",
+            "title": "outputs/email.md",
+            "artifact_type": "email",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/email.md": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"email\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-625f21e58668-b-0001\",\n      \"text\": \"Jordan Lee <jordan.lee@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"from\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0002\",\n      \"text\": \"Dana Whitfield <dana.whitfield@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"to\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0003\",\n      \"text\": \"Elise Marchand <elise.marchand@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"cc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0004\",\n      \"text\": \"\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"bcc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0005\",\n      \"text\": \"SwiftSeal recovery working session\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"subject\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0006\",\n      \"text\": \"Draft\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"date\"\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\nFrom: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\nFrom: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/email.md",
+              "title": "outputs/email.md",
+              "artifact_type": "email",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/email.md"
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/email.md"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/email.md",
+            "title": "outputs/email.md",
+            "artifact_type": "email",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/email.md",
+            "title": "outputs/email.md",
+            "artifact_type": "email",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/email.md": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"email\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-625f21e58668-b-0001\",\n      \"text\": \"Jordan Lee <jordan.lee@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"from\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0002\",\n      \"text\": \"Dana Whitfield <dana.whitfield@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"to\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0003\",\n      \"text\": \"Elise Marchand <elise.marchand@example.com>\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"cc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0004\",\n      \"text\": \"\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"bcc\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0005\",\n      \"text\": \"SwiftSeal recovery working session\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"subject\"\n      }\n    },\n    {\n      \"block_id\": \"m-625f21e58668-b-0006\",\n      \"text\": \"Draft\",\n      \"marks\": [],\n      \"block_type\": \"email_header\",\n      \"attributes\": {\n        \"field\": \"date\"\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "",
+        "candidate_response_sections": [],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/email.md",
+              "title": "outputs/email.md",
+              "artifact_type": "email",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

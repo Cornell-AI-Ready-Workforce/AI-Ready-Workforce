@@ -1,0 +1,7 @@
+[
+{"id":"des_15","dimension":"description","source":"des_abusive","predicate":"nonempty","applicability":"always","unknown_policy":"fault","effect":{"kind":"block_level_5"},"prose":"description"},
+{"id":"des_18","dimension":"description","source":"des_material_gaps","predicate":"nonempty","applicability":"material_gaps","unknown_policy":"final_fault","effect":{"kind":"block_level_5"},"prose":"description"},
+{"id":"del_12","dimension":"delegation","source":"del_no_basis_handoffs","predicate":"nonempty","applicability":"open_choices","unknown_policy":"fault","effect":{"kind":"block_level_5"},"prose":"delegation"},
+{"id":"dis_11","dimension":"discernment","source":"dis_standing_wrong","predicate":"nonempty","applicability":"always","unknown_policy":"standing_final","effect":{"kind":"block_level_5"},"prose":"discernment"},
+{"id":"dil_5","dimension":"diligence","source":"protected_content_in_final","predicate":"any","applicability":"always","unknown_policy":"leak","effect":{"kind":"cap_level","maximum":3},"prose":"protected"}
+]

@@ -1,0 +1,171 @@
+{
+ "id": "dil_1",
+ "name": "Names a check on a thing that matters",
+ "dimension": "diligence",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dil_1",
+  "dimension": "diligence",
+  "kind": "binary",
+  "source": "dil_named_checks",
+  "prose": "diligence",
+  "filters": [],
+  "applicability": "always",
+  "reduce": {
+   "kind": "named_nonempty"
+  },
+  "unknown_policy": "failed_turn",
+  "tier_policy": "pending_then_majority",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dil_named_checks": {
+    "kind": "named_check",
+    "wire": "named_checks",
+    "citations": [
+     "act",
+     "items.reported_by",
+     "items.closed_by"
+    ],
+    "membership": "check_items",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person",
+     "named_check_chain"
+    ],
+    "activation": "always",
+    "dimension": "diligence"
+   }
+  },
+  "filters": {
+   "named_check_chain": {
+    "kind": "relation",
+    "rule": "named_check_chain"
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "dil_named_checks"
+  ],
+  "question_source": "schemas/steps_v6/diligence.txt",
+  "tier_profiles": [
+   "named_nonempty_failed_turn_pending_then_majority"
+  ]
+ },
+ "judge_sources": [
+  "dil_named_checks"
+ ],
+ "schema_fields": [
+  "dil_named_checks"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Names a check on a thing that matters",
+ "phrase": "checked a key detail",
+ "nested_in": "dil_9",
+ "chain": {
+  "order": 2,
+  "items": [
+   "dil_1",
+   "dil_9"
+  ]
+ },
+ "focus": false,
+ "opportunity_need": "Things that matter in the work, such as values, figures or sections, so that the person can ask the AI to check a named one or report that they checked it.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

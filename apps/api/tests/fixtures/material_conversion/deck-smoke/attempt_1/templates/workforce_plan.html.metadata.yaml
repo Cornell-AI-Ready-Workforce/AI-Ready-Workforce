@@ -1,0 +1,8 @@
+id: workforce_plan_template
+path: templates/workforce_plan.html
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: workforce_plan
+deliverable_label: Workforce plan
+ai_draft: true

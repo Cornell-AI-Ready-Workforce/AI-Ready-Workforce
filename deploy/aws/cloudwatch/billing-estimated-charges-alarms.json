@@ -1,0 +1,44 @@
+{
+  "alarms": [
+    {
+      "AlarmName": "aiw-billing-estimated-charges-watch",
+      "AlarmDescription": "D22 warn-only billing alarm: estimated month-to-date AWS charges have crossed 100 USD. Billing alerts must be enabled and this alarm must be created in us-east-1.",
+      "Namespace": "AWS/Billing",
+      "MetricName": "EstimatedCharges",
+      "Dimensions": [
+        {
+          "Name": "Currency",
+          "Value": "USD"
+        }
+      ],
+      "Statistic": "Maximum",
+      "Period": 21600,
+      "EvaluationPeriods": 1,
+      "DatapointsToAlarm": 1,
+      "Threshold": 100,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "missing",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"]
+    },
+    {
+      "AlarmName": "aiw-billing-estimated-charges-warn",
+      "AlarmDescription": "D22 warn-only billing alarm: estimated month-to-date AWS charges have crossed 250 USD. This notifies only; it does not cap or disable usage.",
+      "Namespace": "AWS/Billing",
+      "MetricName": "EstimatedCharges",
+      "Dimensions": [
+        {
+          "Name": "Currency",
+          "Value": "USD"
+        }
+      ],
+      "Statistic": "Maximum",
+      "Period": 21600,
+      "EvaluationPeriods": 1,
+      "DatapointsToAlarm": 1,
+      "Threshold": 250,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "missing",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"]
+    }
+  ]
+}

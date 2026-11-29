@@ -1,0 +1,205 @@
+{
+  "value": [
+    {
+      "artifact_id": "20000000-0000-0000-0000-000000000002",
+      "session_id": "10000000-0000-0000-0000-000000000001",
+      "tenant_id": "tenant_a",
+      "artifact_type": "document",
+      "title": "outputs/document.md",
+      "status": "active",
+      "latest_revision_id": "30000000-0000-0000-0000-000000000003",
+      "latest_revision": {
+        "revision_id": "30000000-0000-0000-0000-000000000003",
+        "tenant_id": "tenant_a",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "artifact_id": "20000000-0000-0000-0000-000000000002",
+        "parent_revision_id": null,
+        "revision_number": 1,
+        "content": {
+          "schema_version": "document_v1",
+          "presentation_type": "document",
+          "presentation": {},
+          "blocks": [
+            {
+              "block_id": "m-633b6d6d250e-b-0001",
+              "text": "SwiftSeal Recovery Working Session Plan",
+              "marks": [],
+              "block_type": "heading",
+              "attributes": {
+                "level": 1
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0002",
+              "text": "Objective",
+              "marks": [],
+              "block_type": "heading",
+              "attributes": {
+                "level": 2
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0003",
+              "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+              "marks": [],
+              "block_type": "paragraph",
+              "attributes": {}
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0004",
+              "text": "Review the latest performance evidence.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0005",
+              "text": "Decide which recovery option to pursue.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "m-633b6d6d250e-b-0006",
+              "text": "Record owners, deadlines, and unresolved questions.",
+              "marks": [],
+              "block_type": "list_item",
+              "attributes": {
+                "list_type": "bullet",
+                "level": 0
+              }
+            },
+            {
+              "block_id": "unicode",
+              "block_type": "paragraph",
+              "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+              "attributes": {},
+              "marks": [
+                {
+                  "type": "bold",
+                  "start_utf16": 0,
+                  "end_utf16": 1
+                }
+              ]
+            },
+            {
+              "block_id": "empty",
+              "block_type": "paragraph",
+              "text": "",
+              "attributes": {},
+              "marks": []
+            }
+          ]
+        },
+        "content_hash": "1fdd58d7a1dc597af78c3a6d2abbd0c5982ec1293472a46eeeb2249f34e11a5f",
+        "created_by_actor": "candidate",
+        "creation_reason": "candidate_save",
+        "content_purged_at": null,
+        "created_at": "2026-10-01T12:00:00+00:00",
+        "metadata": {
+          "path": "outputs/document.md",
+          "artifact_type": "document",
+          "source": "seed",
+          "content_mode": "document_v1",
+          "presentation_type": "document"
+        }
+      },
+      "created_at": "2026-10-01T12:00:00+00:00"
+    },
+    {
+      "schema_version": "document_v1",
+      "presentation_type": "document",
+      "presentation": {},
+      "blocks": [
+        {
+          "block_id": "m-633b6d6d250e-b-0001",
+          "text": "SwiftSeal Recovery Working Session Plan",
+          "marks": [],
+          "block_type": "heading",
+          "attributes": {
+            "level": 1
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0002",
+          "text": "Objective",
+          "marks": [],
+          "block_type": "heading",
+          "attributes": {
+            "level": 2
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0003",
+          "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+          "marks": [],
+          "block_type": "paragraph",
+          "attributes": {}
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0004",
+          "text": "Review the latest performance evidence.",
+          "marks": [],
+          "block_type": "list_item",
+          "attributes": {
+            "list_type": "bullet",
+            "level": 0
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0005",
+          "text": "Decide which recovery option to pursue.",
+          "marks": [],
+          "block_type": "list_item",
+          "attributes": {
+            "list_type": "bullet",
+            "level": 0
+          }
+        },
+        {
+          "block_id": "m-633b6d6d250e-b-0006",
+          "text": "Record owners, deadlines, and unresolved questions.",
+          "marks": [],
+          "block_type": "list_item",
+          "attributes": {
+            "list_type": "bullet",
+            "level": 0
+          }
+        },
+        {
+          "block_id": "unicode",
+          "block_type": "paragraph",
+          "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+          "attributes": {},
+          "marks": [
+            {
+              "type": "bold",
+              "start_utf16": 0,
+              "end_utf16": 1
+            }
+          ]
+        },
+        {
+          "block_id": "empty",
+          "block_type": "paragraph",
+          "text": "",
+          "attributes": {},
+          "marks": []
+        }
+      ]
+    },
+    {
+      "path": "outputs/document.md",
+      "artifact_type": "document",
+      "source": "seed",
+      "content_mode": "document_v1",
+      "presentation_type": "document"
+    }
+  ]
+}

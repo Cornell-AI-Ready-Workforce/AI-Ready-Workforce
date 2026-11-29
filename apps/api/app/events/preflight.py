@@ -1,0 +1,1 @@
+ASSESSMENT_PREFLIGHT_ACK_EVENT = "candidate_preflight_acknowledged"

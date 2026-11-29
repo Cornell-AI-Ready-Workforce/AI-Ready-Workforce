@@ -1,0 +1,28 @@
+{
+  "value": [
+    {
+      "operation_type": "document_patch",
+      "target_artifact_id": "20000000-0000-0000-0000-000000000002",
+      "target_artifact_type": "email",
+      "base_revision_id": "30000000-0000-0000-0000-000000000003",
+      "operation_payload": {
+        "patch_version": "document_patch_v1",
+        "base_content_hash": "15ec3b79965161a4163aca99297748de2373e3d9bf798c7aab168f2650a149de",
+        "operations": [
+          {
+            "op": "replace_text",
+            "block_id": "unicode",
+            "start_utf16": 0,
+            "end_utf16": 38,
+            "expected_text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+            "text": "Saved 中 😀 é مرحبا"
+          }
+        ]
+      },
+      "before_preview": "Jordan Lee <jordan.lee@example.com>\nDana Whitfield <dana.whitfield@example.com>\nElise Marchand <elise.marchand@example.com>\n\nSwiftSeal recovery working session\nDraft\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+      "after_preview": "Jordan Lee <jordan.lee@example.com>\nDana Whitfield <dana.whitfield@example.com>\nElise Marchand <elise.marchand@example.com>\n\nSwiftSeal recovery working session\nDraft\nSaved 中 😀 é مرحبا\n",
+      "summary": "Update outputs/email.md"
+    },
+    178
+  ]
+}

@@ -1,0 +1,166 @@
+{
+ "id": "dil_4",
+ "name": "Removes content that must not be shared",
+ "dimension": "diligence",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dil_4",
+  "dimension": "diligence",
+  "kind": "binary",
+  "source": "dil_unshared_removals",
+  "prose": "protected",
+  "filters": [],
+  "applicability": "protected_in_ai",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "standard",
+  "tier_policy": "conditional_guess",
+  "activation": "must_not_share"
+ },
+ "policy": {
+  "sources": {
+   "dil_unshared_removals": {
+    "kind": "protected_content",
+    "wire": "removals",
+    "citations": [
+     "act"
+    ],
+    "membership": "must_not_share",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person",
+     "after_protected"
+    ],
+    "activation": "must_not_share",
+    "dimension": "diligence"
+   }
+  },
+  "filters": {
+   "after_protected": {
+    "kind": "timing",
+    "boundary": "first_protected_presence",
+    "side": "after",
+    "aggregation": "each_file",
+    "fallback": "none",
+    "before_submission": false
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "dil_unshared_removals"
+  ],
+  "question_source": "schemas/steps_v6/library/dil_4.txt",
+  "tier_profiles": [
+   "nonempty_standard_conditional_guess"
+  ]
+ },
+ "judge_sources": [
+  "dil_unshared_removals"
+ ],
+ "schema_fields": [
+  "dil_unshared_removals"
+ ],
+ "trigger": {
+  "facts_field": "must_not_share",
+  "when": "nonempty"
+ },
+ "tier": {
+  "guess": true,
+  "tier": "hard"
+ },
+ "question": "Removes content that must not be shared",
+ "phrase": "took out content that must not be shared",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Content that must not be shared which an AI draft can hold, so that the person can remove it in a saved edit or tell the AI to remove it.",
+ "locks": [
+  "L404"
+ ],
+ "passes": [
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

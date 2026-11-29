@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["pep621", "npm", "github-actions", "dockerfile", "docker-compose", "custom.regex"],
+  "schedule": ["* 0-5 * * 6"],
+  "updateNotScheduled": false,
+  "rebaseWhen": "never",
+  "rangeStrategy": "bump",
+  "separateMajorMinor": false,
+  "customManagers": [
+    {
+      "description": "Digest-pinned images outside Dockerfiles and compose files.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Makefile$/",
+        "/^\\.github/actions/start-postgres/action\\.yml$/",
+        "/^\\.github/workflows/arm-canary\\.yml$/",
+        "/^deploy/aws/ecs/task-definitions/[^/]+\\.json$/"
+      ],
+      "matchStrings": [
+        "(?<depName>(?:[a-z0-9.-]+/)*[a-z0-9._-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    { "matchManagers": ["pep621"], "groupName": "uv" },
+    { "matchManagers": ["npm"], "groupName": "npm" },
+    { "matchManagers": ["github-actions"], "groupName": "github-actions" },
+    { "matchManagers": ["dockerfile", "docker-compose", "custom.regex"], "groupName": "docker" },
+    {
+      "description": "Types track the Node 26 runtime in package.json engines; move both together.",
+      "matchPackageNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}

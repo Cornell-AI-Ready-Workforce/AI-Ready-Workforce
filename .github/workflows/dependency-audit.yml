@@ -1,0 +1,73 @@
+name: dependency-audit
+
+# Dependency audits only matter when a lockfile changes; running them on every
+# push spent ~5 billable minutes re-auditing an unchanged tree. Lockfile-touching
+# pushes and a weekly sweep keep the coverage.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 10 * * 1"
+  push:
+    branches: ["main"]
+    paths:
+      - "uv.lock"
+      - "pyproject.toml"
+      - "packages/aiw-scoring/pyproject.toml"
+      - "apps/app/package-lock.json"
+      - "apps/app/package.json"
+      - ".github/workflows/dependency-audit.yml"
+  pull_request:
+    paths:
+      - "uv.lock"
+      - "pyproject.toml"
+      - "packages/aiw-scoring/pyproject.toml"
+      - "apps/app/package-lock.json"
+      - "apps/app/package.json"
+      - ".github/workflows/dependency-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - name: Export locked dependencies
+        run: uv export --quiet --locked --format requirements.txt --extra dev --no-emit-workspace --output-file "$RUNNER_TEMP/requirements.txt"
+      - name: Audit locked dependencies
+        run: >-
+          uvx pip-audit@2.10.1 --strict --disable-pip --requirement "$RUNNER_TEMP/requirements.txt"
+
+  npm-dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+          cache: "npm"
+          cache-dependency-path: apps/app/package-lock.json
+      - name: Install npm
+        run: npm install --global npm@12.2.2
+      - name: Install dependencies
+        run: npm ci
+      - name: Audit production dependencies
+        run: npm run audit:prod
+      - name: Audit all dependencies
+        run: npm audit --audit-level=moderate

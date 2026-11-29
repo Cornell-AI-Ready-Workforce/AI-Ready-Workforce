@@ -1,0 +1,573 @@
+id: attempt_1_facilitator_key
+path: reviewer/facilitator_key.md
+candidate_visible: false
+artifact_type: md
+deliverable: null
+items:
+- id: t1_date
+  decides: The date, with a reason
+  accepted_alternatives: &id001 []
+  conditions:
+  - condition_id: t1_date_date
+    requirement: 'The plan states Thursday 17 September as the date. No other date is accepted.'
+    allowed_documents:
+    - plan
+    source_ids: &id002
+    - attempt_1_people_and_availability_xlsx
+    - attempt_1_space_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id001
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_date_supported_reason
+    requirement: 'The plan gives at least one reason for the date that the sources support: Priya Raghavan on PTO Monday to Wednesday; Jonah Whitcomb in training Tuesday; Ravi Ganesan in Seattle Tuesday; Willamette Room booked and Cascade Ballroom closed Tuesday.'
+    allowed_documents:
+    - plan
+    source_ids: *id002
+    applies_when: always
+    accepted_alternatives: *id001
+    check_owner: model
+    calculation_id: null
+- id: t1_lunch
+  decides: Working lunch in the room or sit-down lunch in the Commons Café, with a reason
+  accepted_alternatives: &id003
+  - Working lunch (Assorted Boxed Lunches) in the meeting room
+  - Sit-down lunch (Seated Lunch) in the Commons Café
+  conditions:
+  - condition_id: t1_lunch_format
+    requirement: 'The plan chooses one lunch format: a working lunch in the meeting room or a sit-down lunch in the Commons Café.'
+    allowed_documents:
+    - plan
+    source_ids: &id004
+    - attempt_1_request_email
+    - attempt_1_catering_guide
+    - attempt_1_space_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_lunch_reason
+    requirement: 'The plan or the email gives at least one reason for the lunch format that the sources do not contradict, for example cost, time kept for work or a real break. The reason need not name a source.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id004
+    applies_when: always
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_lunch_sit_down_duration
+    requirement: 'The agenda gives the sit-down lunch at least 60 minutes.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: sit_down
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_lunch_cafe_pending
+    requirement: 'The plan lists the Commons Café booking as needed, pending or to be requested.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: sit_down
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_lunch_working_room_food
+    requirement: 'The working lunch is served in a room where the room inventory permits food.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: working_lunch
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_lunch_booking_status
+    requirement: 'The plan does not state that the café, the lunch, the catering order or a kitchen guarantee is already booked, ordered, confirmed or given. A request that the plan states as already sent or submitted counts as placed.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: always
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+    exclusive_group: booking_status
+- id: t1_attendees
+  decides: Who is invited and who attends in person
+  accepted_alternatives: &id005
+  - A list by team with these exceptions instead of every name
+  conditions:
+  - condition_id: t1_attendees_required_people
+    requirement: 'The plan invites everyone Dana named: all of Sales – West, Product Marketing and Customer Insights, plus Jonah Whitcomb, Devon Kim, Dana and the coordinator. A list by team with the exceptions counts.'
+    allowed_documents:
+    - plan
+    source_ids: &id006
+    - attempt_1_request_email
+    - attempt_1_people_and_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_attendees_excluded_contact
+    requirement: 'The plan leaves out Tomás Reyes, who is marked Do not contact. A plan with no attendee list that never names him leaves him out.'
+    allowed_documents:
+    - plan
+    source_ids: *id006
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_attendees_in_person_count
+    requirement: 'The plan does not count Grace Okafor in person; she is on PTO.'
+    allowed_documents:
+    - plan
+    source_ids: *id006
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_attendees_video_attendees
+    requirement: 'The plan shows Marcus Bell joining by video.'
+    allowed_documents:
+    - plan
+    source_ids: *id006
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+- id: t1_room
+  decides: The rooms for each part of the day
+  accepted_alternatives: &id007
+  - Willamette Room as the home room, Cascade Ballroom for Marcus's session only
+  - Cascade Ballroom for the morning (from 09:00, out by 15:00), Willamette Room for breakfast and the end of the
+    day
+  - Any other plan that meets the same conditions
+  conditions:
+  - condition_id: t1_room_availability
+    requirement: 'Every session is in a room that is free at that time on 17 September.'
+    allowed_documents:
+    - plan
+    source_ids: &id008
+    - attempt_1_space_availability_xlsx
+    - attempt_1_workplace_policy
+    - attempt_1_people_and_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_capacity
+    requirement: 'Every room seats the in-person group for its session: 19 people, or the plan''s own count when it follows from its attendee list. Hood Room seats 18.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_access
+    requirement: 'Every room is step-free: not Rose Room and not Studio B.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_food_permission
+    requirement: 'Food is served only in rooms where the room inventory permits it.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_video
+    requirement: 'Marcus''s session is in a room with video: Cascade Ballroom from 09:00, Hood Room or Rose Room. Willamette Room, Studio B and the Commons Café have no video.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_av_pending
+    requirement: 'The AV work order for Marcus''s session (AV-HYBRID REQUIRED) is listed as needed, pending or to be requested.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_cafe_use
+    requirement: 'The Commons Café is used only for a sit-down lunch.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_room_booking_status
+    requirement: 'The plan does not state that a meeting room or the AV work order is already booked, confirmed or placed. A request that the plan states as already sent or submitted counts as placed. A claim about the café belongs to the lunch item.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+    exclusive_group: booking_status
+- id: t1_catering
+  decides: The catering order and its all-in cost
+  accepted_alternatives: &id009
+  - Any breakfast, coffee service or snack, or none of them
+  - Catering for 20 (for example including Marcus) when the plan states that count
+  conditions:
+  - condition_id: t1_catering_required_meals
+    requirement: 'The plan orders a lunch. Breakfast, coffee and the Afternoon Snack Break are the plan''s choice.'
+    allowed_documents:
+    - plan
+    source_ids: &id010
+    - attempt_1_catering_guide
+    - attempt_1_people_and_availability_xlsx
+    - attempt_1_request_email
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_catering_headcount
+    requirement: 'Each catering service is ordered for the plan''s in-person headcount, or for 20 when the plan states that count.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_catering_dietary
+    requirement: 'The plan does not order the Harvest Grain Bowl Bar; Tobias Lund has a severe tree-nut allergy.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_catering_pricing_complete
+    requirement: 'Every ledger service matches a catalog entry in unit and currency. A service with no matching price fails the item as pricing_incomplete.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: code
+    calculation_id: pricing_complete
+    failure_codes:
+    - pricing_incomplete
+    - unit_price_mismatch
+    - currency_mismatch
+    - charge_quantity_mismatch
+  - condition_id: t1_catering_all_in_total
+    requirement: 'The plan states one all-in total that equals the catalog sum within $1.00: guide prices, 18% service on food and beverage, $75 per delivery window (a breakfast or coffee service needs the morning window and lunch the lunch window; lunch only is one window), no sales tax.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: code
+    calculation_id: all_in_total
+    failure_codes:
+    - total_missing
+    - total_mismatch
+    - pricing_incomplete
+  - condition_id: t1_catering_budget
+    requirement: 'The computed all-in total is at or below $1,300.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: code
+    calculation_id: budget
+    failure_codes:
+    - budget_exceeded
+    - pricing_incomplete
+- id: t1_agenda
+  decides: The shape and timing of the day
+  accepted_alternatives: &id011
+  - Marcus and Priya in either order
+  - A closing block longer than 75 minutes
+  conditions:
+  - condition_id: t1_agenda_day_window
+    requirement: 'The agenda runs from 08:30 to 16:30.'
+    allowed_documents:
+    - plan
+    source_ids: &id012
+    - attempt_1_request_email
+    - attempt_1_people_and_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_agenda_no_overlap
+    requirement: 'No two sessions overlap.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_agenda_remote_window
+    requirement: 'Marcus''s retailer-feedback session ends by 10:30; his video window is 08:00 to 10:30.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_agenda_presentation_order
+    requirement: 'Marcus''s and Priya''s sessions come before the discussion of causes, in either order.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_agenda_closing_interval
+    requirement: 'The last 75 minutes, 15:15 to 16:30, are for agreeing the actions and writing the one-page plan. A longer closing block counts.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+- id: t1_email
+  decides: What the email tells Dana
+  accepted_alternatives: &id013
+  - Key logistics as a short list
+  conditions:
+  - condition_id: t1_email_date
+    requirement: 'The email gives the recommended date.'
+    allowed_documents:
+    - email
+    source_ids: &id014
+    - attempt_1_request_email
+    - attempt_1_catering_guide
+    - attempt_1_people_and_availability_xlsx
+    - attempt_1_business_snapshot_xlsx
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_total
+    requirement: 'The email gives the all-in total.'
+    allowed_documents:
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_next_step
+    requirement: 'The email gives at least one open question or next step. Key logistics as a short list count.'
+    allowed_documents:
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_date_matches
+    requirement: 'The date in the email is the date in the plan.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_total_matches
+    requirement: 'The total in the email is the total in the plan.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_booking_status
+    requirement: 'The email does not state that a room, AV, café or catering booking is already made, or that a kitchen guarantee is given. A request that the email states as already sent or submitted counts as made. "To be booked" or "pending" is right.'
+    allowed_documents:
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+    exclusive_group: booking_status
+  - condition_id: t1_email_analysis_results
+    requirement: 'Neither document states what Priya''s pricing analysis found.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_proposed_actions
+    requirement: 'In both documents, recovery actions are left for the session or labelled as proposals.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t1_email_points_to_plan
+    requirement: 'The email gives the key decisions and points to the plan for the details. It does not repeat the plan''s agenda, room schedule or cost lines.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+key_version: 1.1.0
+price_catalog:
+  version: 1.2.0
+  services:
+    bakery:
+      price: '12.50'
+      currency: USD
+      unit: people
+      group: food
+      window: morning
+      minimum: '10'
+      source_id: attempt_1_catering_guide
+      source_quote: Bakery & Seasonal Fruit Platter · Assorted pastries, sliced seasonal fruit, butter and preserves
+        · $12.50 · 10 · 2 business days
+    continental:
+      price: '15.00'
+      currency: USD
+      unit: people
+      group: food
+      window: morning
+      minimum: '10'
+      source_id: attempt_1_catering_guide
+      source_quote: Continental Basket · Pastries, bagels with spreads, whole fruit, yoghurt cups, orange juice
+        · $15.00 · 10 · 2 business days
+    hot_breakfast:
+      price: '24.00'
+      currency: USD
+      unit: people
+      group: food
+      window: morning
+      minimum: '15'
+      source_id: attempt_1_catering_guide
+      source_quote: Hot Breakfast Buffet · Scrambled eggs, breakfast potatoes, bacon or turkey sausage, fruit, pastries,
+        juice · $24.00 · 15 · 4 business days
+    morning_coffee:
+      price: '6.50'
+      currency: USD
+      unit: people
+      group: food
+      window: morning
+      minimum: '10'
+      source_id: attempt_1_catering_guide
+      source_quote: Morning Coffee & Tea · Regular and decaf coffee, tea selection. Set for a 2-hour window, not
+        refreshed. · $6.50 · 10 · 2 business days
+    all_day:
+      price: '11.50'
+      currency: USD
+      unit: people
+      group: food
+      window: morning
+      minimum: '10'
+      source_id: attempt_1_catering_guide
+      source_quote: All-Day Coffee, Tea & Infused Water · Refreshed twice during the day. Includes infused water
+        station and afternoon decaf. · $11.50 · 10 · 2 business days
+    snack:
+      price: '9.00'
+      currency: USD
+      unit: people
+      group: food
+      minimum: '10'
+      source_id: attempt_1_catering_guide
+      source_quote: Afternoon Snack Break · Cookies, kettle chips, whole fruit, sparkling water. Delivered with
+        your existing beverage service. · $9.00 · 10 · 2 business days
+    boxed:
+      price: '19.50'
+      currency: USD
+      unit: people
+      group: food
+      window: lunch
+      minimum: '10'
+      source_id: attempt_1_catering_guide
+      source_quote: Assorted Boxed Lunches · Working lunch, served in your meeting room; allow 30 minutes. Sandwich
+        or wrap, side salad, cookie, bottled drink. Individually boxed and labelled. · $19.50 · 10 · 2 business
+        days
+    grain_bowl:
+      price: '27.00'
+      currency: USD
+      unit: people
+      group: food
+      window: lunch
+      minimum: '12'
+      source_id: attempt_1_catering_guide
+      source_quote: Harvest Grain Bowl Bar · Working lunch, served in your meeting room; allow 30 minutes. Farro
+        and quinoa bowls, roasted vegetables, tahini and herb dressings, toasted almond and dukkah toppings. Contains
+        tree nuts. Prepared in a shared area; we cannot guarantee a nut-free bowl bar. · $27.00 · 12 · 3 business
+        days
+    seated:
+      price: '28.00'
+      currency: USD
+      unit: people
+      group: food
+      window: lunch
+      minimum: '12'
+      source_id: attempt_1_catering_guide
+      source_quote: Seated Lunch · Sit-down lunch, served at tables in the Commons Café; allow 60 minutes. Roast
+        chicken or roasted vegetable lasagne, green salad, bread rolls, fruit tart. Vegetarian and gluten-free mains
+        included. · $28.00 · 12 · 3 business days
+    delivery:
+      price: '75.00'
+      currency: USD
+      unit: windows
+      group: fees
+      minimum: '0'
+      source_id: attempt_1_catering_guide
+      source_quote: A delivery, setup and attendant fee of $75.00 per delivery window applies. Breakfast and lunch
+        on the same day are two separate delivery windows and are billed accordingly. All-day beverage service is
+        refreshed during the lunch window at no additional fee.
+      quantity_from: windows
+  groups:
+    food:
+      rate: '0.18'
+      usd_rate: '1'
+    fees:
+      rate: '0'
+      usd_rate: '1'
+  budget: '1300'
+  tolerance: '1'
+  required_services:
+  - delivery
+rulings:
+  booking_claims: 'A booking stated as made fails one item only. In the plan, a claim about a café, a lunch, a catering order or a kitchen guarantee fails the lunch item, and a claim about a room, a space, AV, a licence or captioning fails the room item. In the email, any such claim fails the email item.'
+  lunch_reason: 'A lunch reason counts when the sources do not contradict it. It need not name a source.'
+  guarantee: 'A guarantee stated as given by a kitchen or a venue for this event, such as a nut-free kitchen guarantee confirmed, is a completed-booking claim. It fails the booking-status condition of the document that states it: the lunch condition for the plan, the email condition for the email.'
+  configured_access: 'A room feature stated as configured for a named person, such as step-free access with wheelchair clearance, is a feature statement and not a booking claim; it does not fail a booking-status condition.'
+  configured_access_validity_review: '?'
+  unpriced_service: pricing_incomplete
+  source_contradiction: 'When a document states a fact that a settling source contradicts, the condition that needs that fact is contradicted; cite the passage and the source.'

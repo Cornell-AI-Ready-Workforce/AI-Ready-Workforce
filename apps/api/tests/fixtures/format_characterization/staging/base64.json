@@ -1,0 +1,48 @@
+{
+  "invocation_row": {
+    "invocation_id": "60000000-0000-0000-0000-000000000006",
+    "tool_name": "shell",
+    "tenant_id": "tenant_a",
+    "session_id": "10000000-0000-0000-0000-000000000001"
+  },
+  "staged_outputs": [
+    {
+      "staged_output_id": "5523be08-374a-5ef5-b40c-2f93908766e5",
+      "tenant_id": "tenant_a",
+      "session_id": "10000000-0000-0000-0000-000000000001",
+      "output_type": "assistant_shell_file",
+      "content": {
+        "encoding": "base64",
+        "data": "AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g="
+      },
+      "metadata": {
+        "path": "outputs/base64.pdf",
+        "sha256": "e5f56668de5c9d9741bc38d18c2e7c8637f3f2686812f4a824cacf9074d10393",
+        "size_bytes": 59,
+        "source_tool": "shell"
+      },
+      "created_by_actor": "assistant"
+    }
+  ],
+  "result": {
+    "ok": true,
+    "exit_code": 0,
+    "stdout": "中 😀",
+    "stderr": "",
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "error": null,
+    "error_truncated": false,
+    "runtime_ms": 12,
+    "runtime_backend": "local_subprocess",
+    "generated_file_count": 1,
+    "staged_outputs": [
+      {
+        "staged_output_id": "5523be08-374a-5ef5-b40c-2f93908766e5",
+        "path": "outputs/base64.pdf",
+        "sha256": "e5f56668de5c9d9741bc38d18c2e7c8637f3f2686812f4a824cacf9074d10393",
+        "size_bytes": 59
+      }
+    ]
+  }
+}

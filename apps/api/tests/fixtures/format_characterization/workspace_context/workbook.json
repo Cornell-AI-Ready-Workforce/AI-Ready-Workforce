@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "value": {
+      "resolved_quote": "中\nName",
+      "source_label": "outputs/workbook.xlsx · revision 1"
+    }
+  },
+  "no_metadata": {
+    "value": {
+      "resolved_quote": "中\nName",
+      "source_label": "outputs/workbook.xlsx · revision 1"
+    }
+  },
+  "purged": {
+    "error": {
+      "type": "WorkspaceConflictError",
+      "message": "candidate_workspace_context_source_changed"
+    }
+  }
+}

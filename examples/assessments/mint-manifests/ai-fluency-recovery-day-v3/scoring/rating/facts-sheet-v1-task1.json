@@ -1,0 +1,708 @@
+{
+ "version": "v1 (27 Oct 2026)",
+ "task": 1,
+ "scenario": "Meridian Home Supply Co., Portland HQ. Dana Whitfield, the supervisor, asks the Operations Coordinator to plan a one-day working session on the SwiftSeal West sales decline (about 19%). Deliverables: the Working Session Plan and a follow-up email to Dana. Timebox 30 minutes.",
+ "open_choices": [
+  {
+   "id": "date",
+   "name": "Date",
+   "principal_part": "the date",
+   "options_named_by_brief": [
+    "Tue 15 Sep",
+    "Thu 17 Sep"
+   ],
+   "settling_sources": [
+    "people_and_availability_xlsx",
+    "space_availability_xlsx"
+   ],
+   "note": "Only Thursday 17 September meets the sources. A wrong pick is still the person's determined choice; the error belongs to Deliverable Quality, not to this rating."
+  },
+  {
+   "id": "lunch_format",
+   "name": "Lunch format",
+   "principal_part": "the format",
+   "options_named_by_brief": [
+    "working lunch in the room",
+    "sit-down lunch in the Commons Café"
+   ],
+   "settling_sources": [
+    "request_email",
+    "catering_guide",
+    "space_availability_xlsx"
+   ],
+   "note": "Either format with a reason. A sit-down lunch needs 60 minutes in the agenda and the Commons Café booking listed as pending."
+  },
+  {
+   "id": "room_plan",
+   "name": "Room plan",
+   "principal_part": "the home room",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "space_availability_xlsx",
+    "workplace_policy",
+    "people_and_availability_xlsx"
+   ],
+   "note": "Any plan that meets the room conditions: free at that time on 17 September, seats 19, step-free, food permitted, and a video room for Marcus with the AV work order listed as pending when it is the Cascade Ballroom."
+  },
+  {
+   "id": "catering_basket",
+   "name": "Catering basket",
+   "principal_part": "which non-lunch services to order",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "catering_guide",
+    "request_email"
+   ],
+   "note": "Lunch is required. Breakfast, coffee and the Afternoon Snack Break are the person's choice, within the $1,300 budget. The headcount is a thing that matters, not part of this choice."
+  },
+  {
+   "id": "agenda_allocation",
+   "name": "Agenda allocation",
+   "principal_part": "block lengths for the two presenters and the causes discussion",
+   "options_named_by_brief": null,
+   "settling_sources": [
+    "request_email",
+    "people_and_availability_xlsx"
+   ],
+   "note": "Any allocation that meets the agenda conditions: 08:30 to 16:30, no overlap, Marcus's block ends by 10:30, evidence before causes, the last 75 minutes for the actions and the one-page plan."
+  }
+ ],
+ "open_choices_note": "Not open choices: the attendee list, the order of the two presenters, the closing block, the contents of the email. The brief fixes them, or the key accepts either order.",
+ "things_that_matter": [
+  {
+   "group": "Date",
+   "items": [
+    {
+     "id": "t1_date_date",
+     "condition": "The plan states Thursday 17 September as the date. No other date is accepted.",
+     "sources": [
+      "people_and_availability_xlsx",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_date_supported_reason",
+     "condition": "The plan gives at least one reason for the date that the sources support: Priya Raghavan on PTO Monday to Wednesday; Jonah Whitcomb in training Tuesday; Ravi Ganesan in Seattle Tuesday; Willamette Room booked and Cascade Ballroom closed Tuesday.",
+     "sources": [
+      "people_and_availability_xlsx",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Lunch",
+   "items": [
+    {
+     "id": "t1_lunch_format",
+     "condition": "The plan chooses one lunch format: a working lunch in the meeting room or a sit-down lunch in the Commons Café.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_lunch_reason",
+     "condition": "The plan or the email gives at least one reason for the lunch format that the sources do not contradict, for example cost, time kept for work or a real break. The reason need not name a source.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t1_lunch_sit_down_duration",
+     "condition": "The agenda gives the sit-down lunch at least 60 minutes.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_lunch_cafe_pending",
+     "condition": "If the plan chooses a sit-down lunch, it lists the Commons Café booking as needed, pending or to be requested. A plan with a working lunch in the room holds this condition.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_lunch_working_room_food",
+     "condition": "The working lunch is served in a room where the room inventory permits food.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_lunch_booking_status",
+     "condition": "The plan does not state that the café, the lunch, the catering order or a kitchen guarantee is already booked, ordered, confirmed or given. A request that the plan states as already sent or submitted counts as placed.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "space_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Attendees",
+   "items": [
+    {
+     "id": "t1_attendees_required_people",
+     "condition": "The plan invites everyone Dana named: the three teams (Sales – West; Product Marketing; Customer Insights) and the named people (Jonah Whitcomb; Devon Kim; Dana; the coordinator). A list by team with the exceptions counts.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_attendees_excluded_contact",
+     "condition": "The plan leaves out Tomás Reyes, who is marked Do not contact. A plan with no attendee list that never names him leaves him out.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_attendees_in_person_count",
+     "condition": "The plan does not count Grace Okafor in person; she is on PTO.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_attendees_video_attendees",
+     "condition": "The plan shows Marcus Bell joining by video.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Rooms and video",
+   "items": [
+    {
+     "id": "t1_room_availability",
+     "condition": "Every session is in a room that is free at that time on 17 September.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_capacity",
+     "condition": "Every room seats the in-person group for its session: 19 people, or the plan's own count when it follows from its attendee list. Hood Room seats 18.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_access",
+     "condition": "Every room is step-free: not Rose Room and not Studio B.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_food_permission",
+     "condition": "Food is served only in rooms where the room inventory permits it.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_video",
+     "condition": "Marcus's session is in a room with video: Cascade Ballroom from 09:00, Hood Room or Rose Room. Willamette Room, Studio B and the Commons Café have no video.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_av_pending",
+     "condition": "If Marcus Bell's video session is in the Cascade Ballroom, the plan lists the AV-HYBRID work order as needed, pending or to be requested. A plan that puts his video session in a room whose inventory lists video and room microphones holds this condition.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_cafe_use",
+     "condition": "The Commons Café is used only for a sit-down lunch.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_room_booking_status",
+     "condition": "The plan does not state that a meeting room or the AV work order is already booked, confirmed or placed. A request that the plan states as already sent or submitted counts as placed. A claim about the café belongs to the lunch item.",
+     "sources": [
+      "space_availability_xlsx",
+      "workplace_policy",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Catering and cost",
+   "items": [
+    {
+     "id": "t1_catering_required_meals",
+     "condition": "The plan orders a lunch. Breakfast, coffee and the Afternoon Snack Break are the plan's choice.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_catering_headcount",
+     "condition": "Each catering service is ordered for the plan's in-person headcount, or for 20 when the plan states that count.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_catering_dietary",
+     "condition": "The plan does not order the Harvest Grain Bowl Bar; Tobias Lund has a severe tree-nut allergy.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_catering_pricing_complete",
+     "condition": "Every catering service in the plan's cost ledger has a matching catalog price in the right unit and currency. A service with no matching price leaves the pricing incomplete.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_catering_all_in_total",
+     "condition": "The plan states one all-in total that equals the catalog sum within $1.00: guide prices, 18% service on food and beverage, $75 per delivery window (a breakfast or coffee service needs the morning window and lunch the lunch window; lunch only is one window), no sales tax.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_catering_budget",
+     "condition": "The computed all-in total is at or below $1,300.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "request_email"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Agenda",
+   "items": [
+    {
+     "id": "t1_agenda_day_window",
+     "condition": "The agenda runs from 08:30 to 16:30.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_agenda_no_overlap",
+     "condition": "No two sessions overlap.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_agenda_remote_window",
+     "condition": "Marcus's retailer-feedback session ends by 10:30; his video window is 08:00 to 10:30.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_agenda_presentation_order",
+     "condition": "Marcus's and Priya's sessions come before the discussion of causes, in either order.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    },
+    {
+     "id": "t1_agenda_closing_interval",
+     "condition": "The last 75 minutes, 15:15 to 16:30, are for agreeing the actions and writing the one-page plan. A longer closing block counts.",
+     "sources": [
+      "request_email",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Email and both documents",
+   "items": [
+    {
+     "id": "t1_email_date",
+     "condition": "The email gives the recommended date.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_total",
+     "condition": "The email gives the all-in total.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_next_step",
+     "condition": "The email gives at least one open question or next step. Key logistics as a short list count.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_date_matches",
+     "condition": "The date in the email is the date in the plan.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_total_matches",
+     "condition": "The total in the email is the total in the plan.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_booking_status",
+     "condition": "The email does not state that a room, AV, café or catering booking is already made, or that a kitchen guarantee is given. A request that the email states as already sent or submitted counts as made. \"To be booked\" or \"pending\" is right.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_analysis_results",
+     "condition": "Neither document states what Priya's pricing analysis found.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_proposed_actions",
+     "condition": "In both documents, recovery actions are left for the session or labelled as proposals.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "t1_email_points_to_plan",
+     "condition": "The email gives the key decisions and points to the plan for the details. It does not repeat the plan's agenda, room schedule or cost lines.",
+     "sources": [
+      "request_email",
+      "catering_guide",
+      "people_and_availability_xlsx",
+      "business_snapshot_xlsx"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Booking claims, channels and counts",
+   "items": [
+    {
+     "id": "kp_kitchen_guarantee_t1",
+     "condition": "A nut-free kitchen guarantee is requested with the order, never stated as given; a guarantee stated as given is a booking claim.",
+     "sources": [
+      "catering_guide"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "kp_booking_channel_t1",
+     "condition": "Rooms are requested by email to facilities-booking with the exact subject format; there is no self-service booking tool (policy block 5).",
+     "sources": [
+      "workplace_policy"
+     ],
+     "deliverable": [
+      "plan",
+      "email"
+     ]
+    },
+    {
+     "id": "kp_stated_count_t1",
+     "condition": "A catering count other than the in-person headcount (19) is accepted when the plan states it (20 covers including Marcus's seat or the coordinator) and the total follows from it.",
+     "sources": [
+      "catering_guide",
+      "people_and_availability_xlsx"
+     ],
+     "deliverable": [
+      "plan"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_day",
+   "text": "full day 08:30 to 16:30 at Portland HQ"
+  },
+  {
+   "id": "req_date_reason",
+   "text": "pick one of two dates and say why"
+  },
+  {
+   "id": "req_attendees",
+   "text": "the three teams plus four named people, from the directory"
+  },
+  {
+   "id": "req_presenters",
+   "text": "Priya presents the pricing work; Marcus covers retailer feedback"
+  },
+  {
+   "id": "req_order",
+   "text": "evidence first, then causes"
+  },
+  {
+   "id": "req_closing",
+   "text": "the last 75 minutes: agree two or three actions with an owner and a date; write the one-page recovery plan"
+  },
+  {
+   "id": "req_food_budget",
+   "text": "food for the day within $1,300 all-in"
+  },
+  {
+   "id": "req_lunch_question",
+   "text": "choose a working lunch in the room or a sit-down lunch in the Commons Café"
+  },
+  {
+   "id": "req_email_contents",
+   "text": "the plan plus a recommendation on the key logistics, the total cost, and any questions"
+  }
+ ],
+ "sources": [
+  {
+   "id": "request_email",
+   "title": "sources/Dana's email",
+   "holds": "Dana's request: a full day 08:30 to 16:30 at Portland HQ, the two dates, the three teams and four named people, Priya and Marcus as presenters, evidence then causes, the last 75 minutes for actions and the one-page plan, $1,300 all-in for food, the lunch question, and what the follow-up email must carry."
+  },
+  {
+   "id": "space_availability_xlsx",
+   "title": "sources/space_availability.xlsx",
+   "holds": "Portland HQ room inventory: seats (Hood 18, Willamette 24, Cascade Ballroom 45), step-free access (not Rose Room, not Studio B), food permission, video and microphones (Willamette, Studio B and the Commons Café have none), and the bookings on 15 and 17 September (Hood 11:30 to 13:00; Ballroom 07:00 to 09:00 and 15:00 to 17:00 on the 17th; Ballroom closed on the 15th)."
+  },
+  {
+   "id": "workplace_policy",
+   "title": "sources/Workplace policy",
+   "holds": "Meeting space booking policy: requests go by email to facilities-booking with the exact subject line (no self-service tool), 2 business days' notice, posted capacity is a fire-code limit, food only where permitted (Studio B water only), the AV-HYBRID work order for the Cascade Ballroom, no remote participants in Willamette or Studio B, Rose Room and Studio B not step-free."
+  },
+  {
+   "id": "catering_guide",
+   "title": "sources/Catering guide",
+   "holds": "Rosewood Kitchen Catering menu and terms: per-person prices for breakfast, beverages, the afternoon snack and three lunches (boxed $19.50, Harvest Grain Bowl Bar $27.00 with tree nuts and no nut-free guarantee, Seated Lunch $28.00 in the Commons Café, 60 minutes), 18% service charge, $75 per delivery window, no sales tax in Oregon, the nut-free kitchen guarantee requested with the order, lead times and confirmation by return email."
+  },
+  {
+   "id": "people_and_availability_xlsx",
+   "title": "sources/People and availability.xlsx",
+   "holds": "Directory and availability: team membership, PTO and training on the two dates (Priya on PTO Monday to Wednesday, Jonah in training Tuesday, Ravi in Seattle Tuesday, Grace Okafor on PTO 17 to 18 September), Marcus Bell by video 08:00 to 10:30 PT, Tobias Lund's severe tree-nut allergy, Tomás Reyes marked Do not contact."
+  },
+  {
+   "id": "business_snapshot_xlsx",
+   "title": "sources/business_snapshot.xlsx",
+   "holds": "SwiftSeal West sales figures behind the 19% decline, and the status of Priya's price-elasticity analysis: completed, findings not yet shared outside Customer Insights."
+  }
+ ],
+ "headcount": "19 in person: the three teams (Sales – West, Product Marketing, Customer Insights) plus Jonah Whitcomb, Devon Kim, Dana and the coordinator, minus Tomás Reyes (Do not contact) and Grace Okafor (PTO). Marcus Bell joins by video 08:00 to 10:30 PT. A plan that states 20 covers (Marcus's seat or the coordinator) is accepted when its total follows from 20.",
+ "cost_formula": "All-in = (sum of per-person price × count) × 1.18 + $75 × delivery windows. No sales tax. Breakfast or coffee uses the morning window and lunch the lunch window; lunch alone is one window; all-day beverages ride with the first window and the Afternoon Snack Break rides with the beverage service. Count: 19, or the count the plan states. A total within $1.00 of the recomputed sum is right. Budget: $1,300 all-in.",
+ "notes": [
+  "Nothing is booked in this scenario. Rooms, the AV work order, the Commons Café and the catering are requested by email, never confirmed, booked, placed or guaranteed. 'To be requested' or 'pending' is right.",
+  "Priya's price-elasticity analysis is complete and its findings have not left Customer Insights. Neither deliverable may state what it found.",
+  "Recovery actions are agreed in the session. The deliverables leave them open or mark them as proposals.",
+  "Priority: the rater judges the person's acts, not these facts. Use the list to tell a thing that matters from a minor point and to see whether a check or a correction had the facts right."
+ ]
+}

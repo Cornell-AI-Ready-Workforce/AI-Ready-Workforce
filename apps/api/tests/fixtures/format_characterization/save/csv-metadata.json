@@ -1,0 +1,16 @@
+{
+  "value": {
+    "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n\nSaved 中 😀 é مرحبا",
+    "content_hash": "1124a0b89fc6397b8d9a5244e91a1ffb01482a33398b4e0d7a6cb233f2a79e70",
+    "metadata": {
+      "path": "outputs/csv.csv",
+      "artifact_type": "csv",
+      "source": "seed"
+    },
+    "format": "csv",
+    "bytes_hex": "6e616d652c76616c75650d0a22e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a720222271756f74652222205c20736c617368222c31320d0a226d756c74696c696e650a63656c6c222c300d0a0a536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7",
+    "added_lines": 2,
+    "removed_lines": 0,
+    "byte_delta": 30
+  }
+}

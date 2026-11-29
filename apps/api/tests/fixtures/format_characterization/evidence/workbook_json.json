@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true"
+    },
+    "document_text": {
+      "value": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "Team 中\nName\nCount\n中 文 😀 é مرحبا \"quote\" \\ slash\n\nzero\n\nflag\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "7a2d99928cfe2dd314f9062c095eba175d390408081eeea8a8706f6a5091512c",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "added_lines": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true",
+            "content": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true"
+    },
+    "document_text": {
+      "value": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "Team 中\nName\nCount\n中 文 😀 é مرحبا \"quote\" \\ slash\n\nzero\n\nflag\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "7a2d99928cfe2dd314f9062c095eba175d390408081eeea8a8706f6a5091512c",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true",
+            "content": "\nsheets[].name: \"Team 中\"\n\nsheets[].rows[][]:\n- \"Name\"\n- \"Count\"\n\nsheets[].rows[][]:\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n- 12\n\nsheets[].rows[][]:\n- \"zero\"\n- 0\n\nsheets[].rows[][]:\n- \"flag\"\n- true"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "7a2d99928cfe2dd314f9062c095eba175d390408081eeea8a8706f6a5091512c",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/workbook_json.xlsx",
+            "artifact_type": "xlsx",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

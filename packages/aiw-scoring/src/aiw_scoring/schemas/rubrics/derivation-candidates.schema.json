@@ -1,0 +1,600 @@
+{
+  "$comment": "Twin of derivation.schema.json with candidates_contract; kept separate so legacy receipt digests do not change.",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "library": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "$ref": "#/definitions/pin"
+        },
+        "items": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "snapshot",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "schema_version": {
+      "enum": [
+        "2"
+      ]
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "owner_locks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^L[0-9]+$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "base": {
+      "$ref": "#/definitions/pin"
+    },
+    "tiers": {
+      "$ref": "#/definitions/pin"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "dimension": {
+                "enum": [
+                  "description",
+                  "delegation",
+                  "discernment",
+                  "diligence"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "unknown_from": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "reduce": {
+                "enum": [
+                  "hand_fix"
+                ]
+              },
+              "view": {
+                "enum": [
+                  "raw"
+                ]
+              },
+              "exclude_source": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "key": {
+                "enum": [
+                  "item"
+                ]
+              },
+              "copy_markers": {
+                "enum": [
+                  false
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "dimension",
+              "source",
+              "unknown_from",
+              "reduce",
+              "view",
+              "exclude_source",
+              "key",
+              "copy_markers"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "dimension": {
+                "enum": [
+                  "description",
+                  "delegation",
+                  "discernment",
+                  "diligence"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "unknown_from": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "reduce": {
+                "enum": [
+                  "named_basis"
+                ]
+              },
+              "view": {
+                "enum": [
+                  "joined"
+                ]
+              },
+              "facts_field": {
+                "enum": [
+                  "sources"
+                ]
+              },
+              "packet_prefix": {
+                "enum": [
+                  "F"
+                ]
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              },
+              "copy_markers": {
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "dimension",
+              "source",
+              "unknown_from",
+              "reduce",
+              "view",
+              "facts_field",
+              "packet_prefix",
+              "exclude",
+              "copy_markers"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "$ref": "#/definitions/judged"
+          }
+        ]
+      }
+    },
+    "remove_gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "uniqueItems": true
+    },
+    "gap_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "enum": [
+              "description",
+              "delegation",
+              "discernment",
+              "diligence"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "facts_field": {
+            "enum": [
+              "material_gaps"
+            ]
+          },
+          "fault": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "suffixes": {
+            "type": "object",
+            "minProperties": 1,
+            "patternProperties": {
+              "^_[a-z]+$": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "blocking": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "required": [
+          "dimension",
+          "source",
+          "facts_field",
+          "fault",
+          "suffixes",
+          "blocking"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "code_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "enum": [
+              "description",
+              "delegation",
+              "discernment",
+              "diligence"
+            ]
+          },
+          "field": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "source": {
+            "enum": [
+              "changed_by_ai"
+            ]
+          }
+        },
+        "required": [
+          "dimension",
+          "field",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "level_rule": {
+      "type": "object"
+    },
+    "gate_effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "effect": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "information"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "gate",
+          "effect"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "code_faults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "dimension": {
+            "enum": [
+              "description",
+              "delegation",
+              "discernment",
+              "diligence"
+            ]
+          },
+          "source": {
+            "enum": [
+              "mns_chat_acts"
+            ]
+          },
+          "facts_field": {
+            "enum": [
+              "must_not_share"
+            ]
+          },
+          "effect": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "block_level_5"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "dimension",
+          "source",
+          "facts_field",
+          "effect"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "description_contract": {
+      "type": "object",
+      "properties": {
+        "prose": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/definitions/pin"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "wire": {
+          "$ref": "#/definitions/pin"
+        },
+        "generation": {
+          "$ref": "#/definitions/pin"
+        },
+        "derive": {
+          "$ref": "#/definitions/pin"
+        },
+        "coverage": {
+          "$ref": "#/definitions/pin"
+        },
+        "changes": {
+          "$ref": "#/definitions/pin"
+        },
+        "faults": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "profile": {
+                "enum": [
+                  "act_ids_none_person"
+                ]
+              },
+              "effect": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "block_level_5"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "prose": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "profile",
+              "effect",
+              "prose"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "prose",
+        "wire",
+        "generation",
+        "derive",
+        "coverage",
+        "changes",
+        "faults"
+      ],
+      "additionalProperties": false
+    },
+    "candidates_contract": {
+      "type": "object",
+      "properties": {
+        "dimension": {
+          "type": "string"
+        },
+        "builder": {
+          "type": "string"
+        },
+        "template": {
+          "$ref": "#/definitions/pin"
+        },
+        "rows": {
+          "$ref": "#/definitions/pin"
+        },
+        "prose": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/pin"
+          }
+        },
+        "generation": {
+          "$ref": "#/definitions/pin"
+        }
+      },
+      "required": [
+        "dimension",
+        "builder",
+        "template",
+        "rows",
+        "prose",
+        "generation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "revision",
+    "owner_locks",
+    "base",
+    "tiers",
+    "items",
+    "remove_gates",
+    "gap_flags",
+    "code_flags"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "judged": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            "description",
+            "delegation",
+            "discernment",
+            "diligence"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "binary"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "judge": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "#/definitions/pin"
+            },
+            "field": {
+              "$ref": "#/definitions/pin"
+            },
+            "output_line": {
+              "$ref": "#/definitions/pin"
+            }
+          },
+          "required": [
+            "text",
+            "field",
+            "output_line"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "dimension",
+        "kind",
+        "source",
+        "profile",
+        "policy",
+        "judge"
+      ],
+      "additionalProperties": false
+    },
+    "pin": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./-]+\\.(txt|json)$"
+        },
+        "block": {
+          "enum": [
+            "document"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "file",
+        "block",
+        "sha256"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

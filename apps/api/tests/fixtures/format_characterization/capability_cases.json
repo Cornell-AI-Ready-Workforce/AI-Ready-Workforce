@@ -1,0 +1,47 @@
+[
+  {
+    "name": "suffix_csv",
+    "title": "sources/DATA.CSV",
+    "metadata": {}
+  },
+  {
+    "name": "blank_type_suffix_json",
+    "title": "sources/data.JSON",
+    "metadata": {
+      "artifact_type": " "
+    }
+  },
+  {
+    "name": "unknown_type",
+    "title": "No extension",
+    "metadata": {}
+  },
+  {
+    "name": "explicit_full",
+    "title": "sources/data.csv",
+    "metadata": {
+      "content_mode": " FULL "
+    }
+  },
+  {
+    "name": "explicit_summary",
+    "title": "sources/data.txt",
+    "metadata": {
+      "content_mode": "summary"
+    }
+  },
+  {
+    "name": "invalid_mode_string",
+    "title": "sources/data.txt",
+    "metadata": {
+      "content_mode": "workbook"
+    }
+  },
+  {
+    "name": "invalid_mode_type",
+    "title": "sources/data.txt",
+    "metadata": {
+      "content_mode": 1
+    }
+  }
+]

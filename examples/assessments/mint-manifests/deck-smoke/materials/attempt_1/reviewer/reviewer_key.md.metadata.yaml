@@ -1,0 +1,28 @@
+id: reviewer_key
+path: reviewer/facilitator_key.md
+candidate_visible: false
+visibility: staff_only
+artifact_type: md
+deliverable: null
+key_version: 1.1.0
+price_catalog:
+  version: 1.1.0
+  services: {}
+  groups: {}
+  required_services: []
+  budget: '0'
+  tolerance: '1'
+rulings: {}
+items:
+  - id: workforce_growth
+    decides: Net headcount growth
+    accepted_alternatives: []
+    conditions:
+      - condition_id: net_growth
+        requirement: Net headcount growth is 21 FTE, from 58 hires minus 37 exits.
+        allowed_documents: [plan]
+        source_ids: [workforce_brief]
+        applies_when: always
+        accepted_alternatives: []
+        check_owner: model
+        calculation_id: null

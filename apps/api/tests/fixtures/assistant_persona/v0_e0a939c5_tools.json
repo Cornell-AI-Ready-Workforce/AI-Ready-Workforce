@@ -1,0 +1,849 @@
+[
+  {
+    "name": "read",
+    "description": "Read one candidate-visible workspace artifact by artifact_id or relative path. Provide exactly one of those selectors. This never accesses the host filesystem.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "glob",
+    "description": "List candidate-visible workspace artifacts whose relative paths match a glob pattern.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pattern"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    }
+  },
+  {
+    "name": "grep",
+    "description": "Search text within candidate-visible workspace artifacts. The query is literal, not a regular expression.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "path_pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "case_sensitive": {
+          "type": "boolean",
+          "default": false
+        },
+        "max_results": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      }
+    }
+  },
+  {
+    "name": "todo",
+    "description": "Keep a short turn-local work plan for your own reasoning. This is audit-visible but is not candidate progress and does not persist as task state.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "in_progress",
+                  "completed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "question",
+    "description": "Ask one terminal inline question when candidate input is required before continuing. Provide two or three explicit options and state whether free-text input is allowed. Never include or infer a default answer.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt",
+        "options",
+        "allow_free_text"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "allow_free_text": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "edit",
+    "description": "Prepare one staged Change Set with exact-text replacements or semantic document operations across all affected candidate-writable workspace artifacts. Batch the coherent requested work into this call. For replace_text, expected_text must be copied exactly from the block; offsets are checked against it. Live artifacts change only if the candidate selects Apply.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "rationale",
+        "changes"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Change Set summary; top-level only, never inside changes[]."
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Change Set rationale; top-level only, never inside changes[]."
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "base_revision_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base_content_hash": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "old_text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "new_text": {
+                "type": "string",
+                "maxLength": 100000
+              },
+              "replace_all": {
+                "type": "boolean",
+                "default": false
+              },
+              "operations": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "op": {
+                          "title": "Op",
+                          "type": "string",
+                          "enum": [
+                            "replace_text"
+                          ]
+                        },
+                        "block_id": {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "title": "Block Id",
+                          "type": "string"
+                        },
+                        "start_utf16": {
+                          "minimum": 0,
+                          "title": "Start Utf16",
+                          "type": "integer"
+                        },
+                        "end_utf16": {
+                          "minimum": 0,
+                          "title": "End Utf16",
+                          "type": "integer"
+                        },
+                        "expected_text": {
+                          "description": "expected_text must be copied exactly from the block; offsets are checked against it",
+                          "maxLength": 200000,
+                          "title": "Expected Text",
+                          "type": "string"
+                        },
+                        "text": {
+                          "maxLength": 200000,
+                          "title": "Text",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "block_id",
+                        "start_utf16",
+                        "end_utf16",
+                        "expected_text",
+                        "text"
+                      ],
+                      "title": "ReplaceTextOperation",
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "op": {
+                          "title": "Op",
+                          "type": "string",
+                          "enum": [
+                            "insert_block_after"
+                          ]
+                        },
+                        "after_block_id": {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "title": "After Block Id",
+                          "type": "string"
+                        },
+                        "block": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "block_id": {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "title": "Block Id",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "maxLength": 200000,
+                                  "title": "Text",
+                                  "type": "string"
+                                },
+                                "marks": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "bold",
+                                          "italic"
+                                        ],
+                                        "title": "Type",
+                                        "type": "string"
+                                      },
+                                      "start_utf16": {
+                                        "minimum": 0,
+                                        "title": "Start Utf16",
+                                        "type": "integer"
+                                      },
+                                      "end_utf16": {
+                                        "exclusiveMinimum": 0,
+                                        "title": "End Utf16",
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "start_utf16",
+                                      "end_utf16"
+                                    ],
+                                    "title": "DocumentMark",
+                                    "type": "object"
+                                  },
+                                  "maxItems": 100,
+                                  "title": "Marks",
+                                  "type": "array"
+                                },
+                                "block_type": {
+                                  "title": "Block Type",
+                                  "type": "string",
+                                  "enum": [
+                                    "heading"
+                                  ]
+                                },
+                                "attributes": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "level": {
+                                      "maximum": 6,
+                                      "minimum": 1,
+                                      "title": "Level",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "level"
+                                  ],
+                                  "title": "HeadingBlockAttributes",
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "block_id",
+                                "text",
+                                "marks",
+                                "block_type",
+                                "attributes"
+                              ],
+                              "title": "HeadingBlock",
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "block_id": {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "title": "Block Id",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "maxLength": 200000,
+                                  "title": "Text",
+                                  "type": "string"
+                                },
+                                "marks": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "bold",
+                                          "italic"
+                                        ],
+                                        "title": "Type",
+                                        "type": "string"
+                                      },
+                                      "start_utf16": {
+                                        "minimum": 0,
+                                        "title": "Start Utf16",
+                                        "type": "integer"
+                                      },
+                                      "end_utf16": {
+                                        "exclusiveMinimum": 0,
+                                        "title": "End Utf16",
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "start_utf16",
+                                      "end_utf16"
+                                    ],
+                                    "title": "DocumentMark",
+                                    "type": "object"
+                                  },
+                                  "maxItems": 100,
+                                  "title": "Marks",
+                                  "type": "array"
+                                },
+                                "block_type": {
+                                  "title": "Block Type",
+                                  "type": "string",
+                                  "enum": [
+                                    "paragraph"
+                                  ]
+                                },
+                                "attributes": {
+                                  "additionalProperties": false,
+                                  "properties": {},
+                                  "title": "EmptyBlockAttributes",
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "block_id",
+                                "text",
+                                "marks",
+                                "block_type",
+                                "attributes"
+                              ],
+                              "title": "ParagraphBlock",
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "block_id": {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "title": "Block Id",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "maxLength": 200000,
+                                  "title": "Text",
+                                  "type": "string"
+                                },
+                                "marks": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "bold",
+                                          "italic"
+                                        ],
+                                        "title": "Type",
+                                        "type": "string"
+                                      },
+                                      "start_utf16": {
+                                        "minimum": 0,
+                                        "title": "Start Utf16",
+                                        "type": "integer"
+                                      },
+                                      "end_utf16": {
+                                        "exclusiveMinimum": 0,
+                                        "title": "End Utf16",
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "start_utf16",
+                                      "end_utf16"
+                                    ],
+                                    "title": "DocumentMark",
+                                    "type": "object"
+                                  },
+                                  "maxItems": 100,
+                                  "title": "Marks",
+                                  "type": "array"
+                                },
+                                "block_type": {
+                                  "title": "Block Type",
+                                  "type": "string",
+                                  "enum": [
+                                    "list_item"
+                                  ]
+                                },
+                                "attributes": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "list_type": {
+                                      "enum": [
+                                        "bullet",
+                                        "ordered"
+                                      ],
+                                      "title": "List Type",
+                                      "type": "string"
+                                    },
+                                    "level": {
+                                      "maximum": 5,
+                                      "minimum": 0,
+                                      "title": "Level",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "list_type",
+                                    "level"
+                                  ],
+                                  "title": "ListItemBlockAttributes",
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "block_id",
+                                "text",
+                                "marks",
+                                "block_type",
+                                "attributes"
+                              ],
+                              "title": "ListItemBlock",
+                              "type": "object"
+                            }
+                          ],
+                          "title": "Block"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "after_block_id",
+                        "block"
+                      ],
+                      "title": "InsertBlockAfterOperation",
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "op": {
+                          "title": "Op",
+                          "type": "string",
+                          "enum": [
+                            "delete_block"
+                          ]
+                        },
+                        "block_id": {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "title": "Block Id",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "block_id"
+                      ],
+                      "title": "DeleteBlockOperation",
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "op": {
+                          "title": "Op",
+                          "type": "string",
+                          "enum": [
+                            "set_marks"
+                          ]
+                        },
+                        "block_id": {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "title": "Block Id",
+                          "type": "string"
+                        },
+                        "marks": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "type": {
+                                "enum": [
+                                  "bold",
+                                  "italic"
+                                ],
+                                "title": "Type",
+                                "type": "string"
+                              },
+                              "start_utf16": {
+                                "minimum": 0,
+                                "title": "Start Utf16",
+                                "type": "integer"
+                              },
+                              "end_utf16": {
+                                "exclusiveMinimum": 0,
+                                "title": "End Utf16",
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "start_utf16",
+                              "end_utf16"
+                            ],
+                            "title": "DocumentMark",
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "title": "Marks",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "block_id",
+                        "marks"
+                      ],
+                      "title": "SetMarksOperation",
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "base_revision_id",
+                  "old_text",
+                  "new_text"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "base_content_hash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "operations"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "base_revision_id",
+                  "base_content_hash",
+                  "operations"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "old_text"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "new_text"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "replace_all"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "supersede_pending": {
+          "type": "boolean",
+          "default": true,
+          "description": "Change Set supersession choice; top-level only, never inside changes[]."
+        }
+      }
+    }
+  },
+  {
+    "name": "write",
+    "description": "Prepare one staged Change Set with complete content for all affected candidate-writable workspace artifacts. Use plain Markdown string content for whole-document replacements and large drafts; the server compiles semantic documents to document_v1. For email drafts, put only the body Markdown in content; provide any changed editable headers in email_headers, and omit unchanged headers. Keep compact semantic document operations for small targeted edits. For replace_text, expected_text must be copied exactly from the block; offsets are checked against it. Batch the coherent requested work into this call. Live artifacts change only if the candidate selects Apply.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "rationale",
+        "files"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Change Set summary; top-level only, never inside files[]."
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Change Set rationale; top-level only, never inside files[]."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Write one sentence shown to the candidate with the staged change; when the request covers more deliverables than this draft, name the next one and invite the candidate to say continue."
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "description": "Per-file write specifications. Keep summary, rationale, and supersede_pending at the top level only.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "content": {
+                "type": "string",
+                "maxLength": 200000
+              },
+              "email_headers": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "to": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "cc": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "bcc": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              },
+              "staged_output_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base_revision_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "artifact_type": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "content"
+                ],
+                "not": {
+                  "required": [
+                    "staged_output_id"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "staged_output_id"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "content"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "base_revision_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email_headers"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "supersede_pending": {
+          "type": "boolean",
+          "default": true,
+          "description": "Change Set supersession choice; top-level only, never inside files[]."
+        }
+      }
+    }
+  }
+]

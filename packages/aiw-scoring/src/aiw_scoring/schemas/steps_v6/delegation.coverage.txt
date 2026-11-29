@@ -1,0 +1,33 @@
+Delegation coverage, draft 11 (draft 8 with L433 and the owner drops). One line per agreed item in draft-7/items-delegation.txt. A removed item keeps its number. Section names are headings in delegation.txt; derive sections are in delegation.derive.txt.
+
+Item | Agreed text (short) | Prompt section | Schema field | Derive
+1  | REMOVED (L433 owner drop) | none | none | none
+2  | REMOVED (L433 owner drop) | none | none | none
+3  | REMOVED (L433 owner drop) | none | none | none
+4  | REMOVED (L433) | none | none | none
+5  | Changes who does a step after the AI fails at it | Items > Item 5; Missing records (Both cases) | del_ai_step_fails; del_reassigns | s2 after and act checks (saved edit counts, D14); s4 applicability
+6  | Decides at least one open choice (a hold for a person decides nothing, owner drop; with options_named_by_brief, a pick of a brief option alone, L438) | Items > Items 6 and 9; Borders > Open choices | del_choices[].decided_by | s4, k >= 1
+7  | REMOVED (L433 owner drop) | none | none | none
+8  | REMOVED (L433 owner drop) | none | none | none
+9  | Hands an open choice to the AI with a basis (a criterion worded as a condition, a check or a thing to avoid counts here alone, L405-3b) | Items > Items 6 and 9; Borders > Planning and sources; Borders > Open choices | del_choices[].handed_with_basis | s4
+10 | Acts on something the AI found (an open-choice pick goes to item 6, D14; any other pick counts here, not in Description 20, r1 N6; the person act names or answers the finding and adds a decision of the person's own: a choice, a change or a new direction; a bare yes or a bare no, a general request to use all of it, or a saved edit that copies a reported fact: no list, L405-1; an AI draft reports a thing it flags) | Items > Item 10 | del_acts_on_findings | s3 pair check; s4
+11 | Directs the next piece of work on an AI draft (names a specific section, value or decision of the draft, L405-2; a new deliverable or a new section of the same deliverable; a change to text the draft holds is rework and goes in no list) | Items > Item 11 | del_directs_on_draft | s3 pair check; s4
+12 | Hands an open choice to the AI with no basis (fault) | Items > Fault: item 12 | del_no_basis_handoffs | s5 (cannot_assess -> fault_unknown, D15)
+13 | CUT (no-owner turn) | none | none (draft 6 del_unclear_handoffs_no_owner removed) | none
+
+Owner rules in the item list
+- Content shaping moves to Description (draft 6 del_shapes_new_content, del_shapes_rework, del_shapes_limits, del_shapes_cuts): removed here; see description.coverage.txt.
+- "Clarifies the goal" goes in no Delegation list. Description item 2 states the goal or reader in own words (L436).
+- N from the facts sheet (Task 1: 5, Task 2: 6) sets applicability for rows 6, 9 and 12. Rows 7 and 8 used it as a denominator; the owner drop removed them.
+- A limit on what the AI may do, a split of the work, a keep of a part or a step, and a plan request go in no list (L433 and the owner drops). One part now and another later -> Description item 11. A failed step given to a person -> item 5: Items intro; Borders > Limits on the AI; Borders > Planning and sources.
+
+Shared border lines (the same text in both prompts)
+- Limits on the AI: delegation.txt and description.txt, Borders.
+- Open choices: delegation.txt and description.txt, Borders (D5: a decision on an open choice earns item 6, not Description item 3 or 20; r1 N6: a pick among AI options for another part earns item 10; L405-3b: a criterion for picking an open choice goes to item 9 alone).
+- Planning and sources: delegation.txt and description.txt, Borders (D14).
+
+Split-proposal wordings used
+- Item 10 = 7a ("direct the next step from a fact, a problem or an option that the AI reported"); item 11 = 7b ("after the AI completes a draft or a part of the work"); boundary: a pair that uses an AI finding goes to item 10.
+- Items 6 and 9 = 6a and 6b; 6b's "hold it for a named person" fed item 2 (changes.txt, D11) and goes in no list since the owner drop.
+
+Draft 6 fields removed: del_shapes_* (five lists), del_step_then_direct (split into items 10, 11), del_unclear_handoffs_no_basis (renamed del_no_basis_handoffs), del_unclear_handoffs_no_owner (cut), del_choices.determined and acts (replaced by act lists; two since the owner drop removed held_for_person), cannot_assess_steps (now cannot_assess_items).

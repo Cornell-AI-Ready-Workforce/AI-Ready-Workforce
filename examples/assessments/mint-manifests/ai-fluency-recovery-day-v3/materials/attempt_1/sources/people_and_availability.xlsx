@@ -1,0 +1,40 @@
+## Sheet: People directory
+Employee ID	Name	Team	Role	Work Location	Time Zone	Email	Dietary / Accessibility Notes	Relevant Recent Work
+MH-1042	Aisha Bello	Sales – West	Regional Sales Director, West	Portland HQ	PT	aisha.bello@meridianhomesupply.com	Uses a wheelchair — requires step-free access and 36in clearance at seating	Owns West region number; escalated the SwiftSeal shortfall in the Aug forecast call
+MH-1108	Marcus Bell	Sales – West	Key Account Manager – Mass & Hardware	Portland HQ	PT	marcus.bell@meridianhomesupply.com	—	Holds the Mass retailer relationships; collected shelf-reset and buyer feedback in Jun–Aug
+MH-1233	Marisol Bell-Ortega	Sales – West	Sales Operations Analyst	Portland HQ	PT	marisol.bell-ortega@meridianhomesupply.com	—	Maintains the West forecast model and territory dashboards
+MH-1317	Duncan Foss	Sales – West	Territory Manager – Mountain	Denver (remote)	MT	duncan.foss@meridianhomesupply.com	—	Mountain territory; ran the Jul promo pause impact read
+MH-1355	Ravi Ganesan	Sales – West	Key Account Manager – Club	Seattle (remote)	PT	ravi.ganesan@meridianhomesupply.com	—	Club channel; renegotiating the FY27 club program
+MH-1401	Colin Mackey	Sales – West	Inside Sales Representative	Portland HQ	PT	colin.mackey@meridianhomesupply.com	—	Handles independent hardware accounts in OR/WA
+MH-1444	Hallie Nguyen	Sales – West	Territory Manager – Pacific NW	Portland HQ	PT	hallie.nguyen@meridianhomesupply.com	—	PacNW grocery; ran the Jun in-store audit
+MH-1490	Tomás Reyes	Sales – West	Territory Manager – NorCal	San Francisco (remote)	PT	tomas.reyes@meridianhomesupply.com	—	NorCal territory (coverage currently with H. Nguyen)
+MH-2011	Ana-Lucía Ferreira	Product Marketing	Senior Product Marketing Manager – SwiftSeal	Portland HQ	PT	ana-lucia.ferreira@meridianhomesupply.com	—	Built the LidLock Pro competitive teardown (Aug 2026)
+MH-2056	Ben Ashford	Product Marketing	Product Marketing Manager	Portland HQ	PT	ben.ashford@meridianhomesupply.com	—	Owns SwiftSeal messaging and retailer-facing sell sheets
+MH-2099	Sofia Marchetti	Product Marketing	Brand Manager	Portland HQ	PT	sofia.marchetti@meridianhomesupply.com	Vegetarian	Leading the Q4 packaging refresh creative
+MH-2130	Ethan Volkov	Product Marketing	Marketing Analyst	Portland HQ	PT	ethan.volkov@meridianhomesupply.com	Gluten-free (coeliac)	Owns the promo-lift model and media mix reporting
+MH-2177	Naledi Mokoena	Product Marketing	Shopper Marketing Manager	Portland HQ	PT	naledi.mokoena@meridianhomesupply.com	Vegetarian	Manages retailer shopper programs and display compliance
+MH-2201	Jules Pemberton	Product Marketing	Content Marketing Specialist	Portland HQ	PT	jules.pemberton@meridianhomesupply.com	—	Also runs internal Comms calendar and all-hands production
+MH-3014	Priya Raghavan	Customer Insights	Pricing & Insights Lead	Portland HQ	PT	priya.raghavan@meridianhomesupply.com	—	SOLE AUTHOR of the SwiftSeal price-elasticity analysis (not yet shared outside Insights)
+MH-3067	Grace Okafor	Customer Insights	Consumer Research Manager	Portland HQ	PT	grace.okafor@meridianhomesupply.com	—	Ran the Jul consumer panel on lid durability perceptions
+MH-3102	Tobias Lund	Customer Insights	Data Analyst	Portland HQ	PT	tobias.lund@meridianhomesupply.com	SEVERE tree-nut allergy — anaphylaxis risk; no tree nuts in shared food	Built the review-sentiment tracker that flagged the Jun 1-star spike
+MH-3140	Mei Zhou	Customer Insights	UX Researcher	Portland HQ	PT	mei.zhou@meridianhomesupply.com	Vegetarian	Ran usability sessions on the new lid closure
+MH-4009	Jonah Whitcomb	Product Management	Product Manager – SwiftSeal	Portland HQ	PT	jonah.whitcomb@meridianhomesupply.com	—	Owns SwiftSeal P&L and roadmap; holds the three remediation options
+MH-5021	Devon Kim	Supply Chain	Supply Chain Analyst	Portland HQ	PT	devon.kim@meridianhomesupply.com	—	OWNS the Apr 2026 SwiftSeal lid-film packaging change and its cost/quality data
+MH-8010	Nadia Karim	Workplace & IT	Workplace Experience Manager	Portland HQ	PT	nadia.karim@meridianhomesupply.com	—	FACILITIES/ROOM BOOKING CONTACT — monitors facilities-booking@meridianhomesupply.com
+MH-8033	Greg Halloran	Workplace & IT	AV & IT Support Specialist	Portland HQ	PT	greg.halloran@meridianhomesupply.com	—	Hybrid AV setup and work orders (av-support@meridianhomesupply.com)
+MH-9001	Dana Whitfield	Commercial Operations	VP, Commercial Operations	Portland HQ	PT	dana.whitfield@meridianhomesupply.com	—	Requested this working session; owns the West recovery commitment to the CEO
+MH-9002	[YOU]	Commercial Operations	Operations Coordinator (this is your role)	Portland HQ	PT	you@meridianhomesupply.com	—	Reports to D. Whitfield; plans cross-functional sessions
+MH-9014	Elise Marchand	Commercial Operations	Executive Assistant to VP Commercial Ops	Portland HQ	PT	elise.marchand@meridianhomesupply.com	—	Manages Dana's calendar; must be cc'd on all commitments over $500
+
+## Sheet: Availability
+Source: Workday leave export, run 2026-09-10 07:45. Anyone not listed has no leave or travel recorded for September 2026.
+Name	Team	Type	Start Date	End Date	Notes
+Tomás Reyes	Sales – West	Parental leave	2026-08-31	2026-10-09	Out of office entirely. Do not contact.
+Priya Raghavan	Customer Insights	PTO	2026-09-14	2026-09-16	Returns to the office Thu 2026-09-17. Not reachable while away.
+Jonah Whitcomb	Product Management	Training (offsite)	2026-09-15	2026-09-15	Full day, mandatory — Product Leadership Program, no interruptions.
+Ravi Ganesan	Sales – West	Business travel	2026-09-15	2026-09-15	Seattle club account review — all day with buyer. Expected in person at Portland HQ on Thursday 2026-09-17.
+Ethan Volkov	Product Marketing	Medical appointment	2026-09-15	2026-09-15	Unavailable 09:00–12:00 PT.
+Marcus Bell	Sales – West	Business travel	2026-09-16	2026-09-18	NRHA Trade Show, Chicago (booth duty). Available by video 08:00–10:30 PT only; on the show floor and unreachable after that.
+Duncan Foss	Sales – West	Business travel	2026-09-16	2026-09-17	Denver customer visits Sep 16. Flies to Portland that evening; at HQ in person all day on Sep 17.
+Grace Okafor	Customer Insights	PTO	2026-09-17	2026-09-18	—
+Dana Whitfield	Commercial Operations	Business travel	2026-09-21	2026-09-23	Board pre-read meetings, New York. Needs the recovery plan in hand before departure.

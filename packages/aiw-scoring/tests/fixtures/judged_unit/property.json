@@ -1,0 +1,8 @@
+{
+ "type": "array",
+ "description": "Item 101: acts that name a job, a trade or an expert for the AI to act as while it does the work. A reader of the work goes to des_goal. A role for how the AI talks with the person goes to des_ask_first. File timing applies: list an act when at least one of its message files is work the AI has not written; otherwise it goes to Discernment. Empty when no act does this.",
+ "items": {
+  "type": "string",
+  "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+ }
+}

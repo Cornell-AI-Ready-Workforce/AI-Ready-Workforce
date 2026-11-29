@@ -1,0 +1,158 @@
+{
+ "id": "dil_9",
+ "name": "Names a check on a thing that matters",
+ "dimension": "diligence",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dil_9",
+  "dimension": "diligence",
+  "source": "dil_named_checks",
+  "unknown_from": "dil_1",
+  "reduce": {
+   "kind": "named_basis"
+  },
+  "view": "joined",
+  "facts_field": "sources",
+  "packet_prefix": "F",
+  "exclude": [
+   "request_email"
+  ],
+  "copy_markers": true,
+  "kind": "binary",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dil_named_checks": {
+    "kind": "named_check",
+    "wire": "named_checks",
+    "citations": [
+     "act",
+     "items.reported_by",
+     "items.closed_by"
+    ],
+    "membership": "check_items",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person",
+     "named_check_chain"
+    ],
+    "activation": "always",
+    "dimension": "diligence"
+   }
+  },
+  "filters": {
+   "named_check_chain": {
+    "kind": "relation",
+    "rule": "named_check_chain"
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": null,
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [],
+  "question_source": null,
+  "tier_profiles": []
+ },
+ "judge_sources": [
+  "dil_named_checks"
+ ],
+ "schema_fields": [
+  "dil_named_checks"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "hard"
+ },
+ "question": "Names a source to check a thing that matters against",
+ "phrase": "checked a key detail against a source",
+ "nested_in": null,
+ "chain": {
+  "order": 2,
+  "items": [
+   "dil_1",
+   "dil_9"
+  ]
+ },
+ "focus": false,
+ "opportunity_need": "Things that matter whose right value a source file other than the request message holds, so that the person can name that source as the basis of a check.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

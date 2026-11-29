@@ -1,0 +1,88 @@
+# Isolated from the demo (:5433) and QA (:55433) databases.
+services:
+  postgres:
+    extends:
+      file: ../../docker-compose.yml
+      service: postgres
+    container_name: ${COMPOSE_PROJECT_NAME:-aiw-scale}-postgres
+    restart: "no"
+    cpus: 2
+    mem_limit: 4g
+    # Matches db.t4g.medium: 2 vCPU, 4 GiB, max_connections 450 (alarms.tf).
+    command: ["postgres", "-c", "max_connections=450"]
+    environment:
+      POSTGRES_DB: aiw_scale_gate
+    ports: !override
+      - "127.0.0.1:${AIW_SCALE_DB_PORT:-56433}:5432"
+    volumes: !override
+      - scale-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiw -d aiw_scale_gate"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  api:
+    image: ${COMPOSE_PROJECT_NAME:-aiw-scale}-api
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    cpus: 1
+    mem_limit: 2g
+    # One uvicorn process per replica, as in the ECS API task definition.
+    command: ["python", "-m", "uvicorn", "scripts.scale_workload:create_api", "--factory", "--app-dir", "apps/api", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--timeout-keep-alive", "310"]
+    environment: &runtime
+      AIW_DATABASE_URL: postgresql+psycopg://aiw_scale_runtime:${AIW_SCALE_RUNTIME_PASSWORD:-unprovisioned}@postgres:5432/aiw_scale_gate
+      # ECS does not override these Settings defaults (5+5, 10s acquisition).
+      AIW_DATABASE_POOL_SIZE: 5
+      AIW_DATABASE_MAX_OVERFLOW: 5
+      AIW_DATABASE_POOL_TIMEOUT_SECONDS: 10
+      AIW_DATABASE_POOL_RECYCLE_SECONDS: 1800
+      AIW_DATABASE_STATEMENT_TIMEOUT_MS: 30000
+      AIW_DATABASE_LOCK_TIMEOUT_MS: 5000
+      AIW_DATABASE_IDLE_TRANSACTION_TIMEOUT_MS: 60000
+      AIW_MODEL_PROVIDER: smoke
+      AIW_GIT_SHA: ${AIW_GIT_SHA:-}
+      AIW_SCALE_SEED: ${AIW_SCALE_SEED:-406}
+    ports:
+      - "127.0.0.1::8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/meta/ready', timeout=5)"]
+      interval: 3s
+      timeout: 6s
+      retries: 30
+
+  worker:
+    image: ${COMPOSE_PROJECT_NAME:-aiw-scale}-api
+    cpus: 0.5
+    mem_limit: 2g
+    stop_grace_period: 120s
+    command: ["python", "apps/api/scripts/scale_worker.py", "--seed", "${AIW_SCALE_SEED:-406}",
+              "--judge-delay-median-seconds", "${AIW_SCALE_JUDGE_DELAY_MEDIAN:-26}",
+              "--judge-delay-p95-seconds", "${AIW_SCALE_JUDGE_DELAY_P95:-109}",
+              "--judge-delay-cap-seconds", "${AIW_SCALE_JUDGE_DELAY_CAP:-175}",
+              "--card-delay-median-seconds", "${AIW_SCALE_CARD_DELAY_MEDIAN:-26}",
+              "--card-delay-p95-seconds", "${AIW_SCALE_CARD_DELAY_P95:-109}",
+              "--card-delay-cap-seconds", "${AIW_SCALE_CARD_DELAY_CAP:-175}",
+              "--worker-delay-median-seconds", "${AIW_SCALE_WORKER_DELAY_MEDIAN:-26}",
+              "--worker-delay-p95-seconds", "${AIW_SCALE_WORKER_DELAY_P95:-109}",
+              "--worker-delay-cap-seconds", "${AIW_SCALE_WORKER_DELAY_CAP:-175}"]
+    environment:
+      <<: *runtime
+      AIW_DATABASE_POOL_SIZE: 18
+      AIW_DATABASE_MAX_OVERFLOW: 4
+      AIW_WORKER_CONCURRENCY: 8
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.heartbeat"]
+      interval: 3s
+      timeout: 6s
+      retries: 30
+
+volumes:
+  scale-data:

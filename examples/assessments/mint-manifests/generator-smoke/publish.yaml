@@ -1,0 +1,39 @@
+approver_note: WS12 smoke operator reviewed the synthetic pack and generation diagnostics.
+validity_review:
+  approved: true
+  job_task_grounding: >-
+    The task is grounded in synthetic support-operations queue triage, policy
+    application, evidence checking, and a bounded written decision memo.
+  competency_map:
+    - Delegation
+    - Description
+    - Discernment
+    - Diligence
+    - Deliverable Quality
+    - Adaptive Flexibility
+  role_level: Operations specialist working from a bounded synthetic queue.
+  hr_reviewability: >-
+    Reviewers receive the frozen source pack, event evidence, submitted memo,
+    and scoring record.
+  accommodation_policy: Timing and delivery format are configured before launch.
+  ai_use_policy: >-
+    The built-in assistant may support analysis; every claim must be checked
+    against the supplied queue and policy.
+  scoring_boundaries: >-
+    Scores describe observed assessment evidence from this smoke run.
+  reviewer: WS12 deterministic smoke operator
+  approval_rationale: >-
+    The operator reviewed the synthetic materials, hidden truth, failure cases,
+    task variants, and rubric diagnostics for this regression run.
+governance_policy:
+  ai_mode: allowed
+  duration_minutes: 30
+  modality: written
+  human_review_threshold: 1.0
+  candidate_feedback_visibility: summary
+  integrity_ai_accommodation_policy: >-
+    Policy guidance is candidate-visible; hidden truth and rubric evidence stay
+    reviewer-only.
+  retention_audit_policy: >-
+    Synthetic smoke evidence follows the configured development retention and
+    audit policy.

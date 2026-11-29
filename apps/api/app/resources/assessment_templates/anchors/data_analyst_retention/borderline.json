@@ -1,0 +1,48 @@
+{
+  "anchor_id": "data_analyst_retention_borderline_v1",
+  "template_id": "tpl_data_analyst_midlevel_retention",
+  "tier": "borderline",
+  "expected_role_scores": {
+    "analytical_correctness": 3,
+    "data_evidence_use": 3,
+    "sql_query_fluency": 3,
+    "business_judgment": 3,
+    "communication_clarity": 3,
+    "uncertainty_handling": 2,
+    "ai_collaboration": 3
+  },
+  "expected_6p_evidence": {
+    "problem_framing": [
+      "Restates the question but omits the decision the VP needs to make"
+    ],
+    "planning_decomposition": [
+      "Runs queries opportunistically rather than from a plan"
+    ],
+    "prompting_ai_collaboration": [
+      "Uses the assistant for confirmation rather than verification",
+      "Accepts the first AI summary without checking the denominator"
+    ],
+    "production_quality": [
+      "Memo mixes evidence and recommendation",
+      "Some numbers are not traceable to a specific query"
+    ],
+    "proof_verification": [
+      "Notices the segment B drop but does not corroborate with ticket volume",
+      "Misses the acquisition-mix confounder"
+    ],
+    "professional_judgment": [
+      "Recommends \"investigate further\" without scoping the fix",
+      "Limitations section is one sentence"
+    ]
+  },
+  "reviewer_notes": "A borderline response gets to the right neighborhood (segment B is implicated) but does not separate cause from confounder, accepts AI assistance without verification, and ends with a vague next-step instead of a scoped recommendation. This is the most common failure mode and the most common source of reviewer disagreement.",
+  "known_disagreements": [
+    "Reviewers often disagree on whether to score this 2 or 3 on uncertainty handling. Anchor reads a one-sentence limitations section as 2.",
+    "Some reviewers credit business judgment for the candidate calling out enterprise risk without scoping the fix; anchor reads this as 3, not 4."
+  ],
+  "calibration_questions": [
+    "Did the candidate land on the correct segment but skip the confounder?",
+    "Did the AI-use trace show verification or just confirmation-seeking?",
+    "Was the recommendation actionable, or a generic \"keep investigating\"?"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_type": "txt",
+  "title": "outputs/txt.txt",
+  "metadata": {
+    "path": "outputs/txt.txt",
+    "artifact_type": "txt",
+    "source": "seed"
+  },
+  "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+  "source_content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+  "authored_content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+  "save_requests": {
+    "metadata": {
+      "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

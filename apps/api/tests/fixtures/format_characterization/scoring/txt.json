@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/txt.txt",
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/txt.txt"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/txt.txt",
+            "title": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/txt.txt",
+            "title": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/txt.txt": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/txt.txt\n\n  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/txt.txt\n\n  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/txt.txt",
+              "title": "outputs/txt.txt",
+              "artifact_type": "txt",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "events_opted_in": [
+      {
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {}
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/txt.txt",
+            "title": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/txt.txt",
+            "title": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/txt.txt": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/txt.txt\n\n  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/txt.txt\n\n  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/txt.txt",
+              "title": "outputs/txt.txt",
+              "artifact_type": "txt",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/txt.txt"
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/txt.txt"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/txt.txt",
+            "title": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/txt.txt",
+            "title": "outputs/txt.txt",
+            "artifact_type": "txt",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/txt.txt": "  中 文 😀 é مرحبا \"quote\" \\ slash\r\nSecond line\n\nTrailing spaces  \n"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "",
+        "candidate_response_sections": [],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/txt.txt",
+              "title": "outputs/txt.txt",
+              "artifact_type": "txt",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

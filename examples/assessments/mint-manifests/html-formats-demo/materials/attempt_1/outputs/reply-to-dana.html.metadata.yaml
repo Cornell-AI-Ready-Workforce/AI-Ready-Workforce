@@ -1,0 +1,8 @@
+id: reply_email_draft
+path: reply-to-dana.html
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: reply_email
+deliverable_label: Reply email
+ai_draft: true

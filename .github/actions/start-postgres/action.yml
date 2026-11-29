@@ -1,0 +1,56 @@
+name: Start Postgres
+description: Restore or pull the pinned Postgres image and start a healthy container on port 5432.
+inputs:
+  database:
+    description: Database that the container creates for the aiw user.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore Postgres image
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/aiw/postgres-image.tar
+        key: postgres-image-${{ runner.arch }}-06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941
+    - name: Start Postgres
+      shell: bash
+      env:
+        POSTGRES_DB: ${{ inputs.database }}
+      run: |
+        image=public.ecr.aws/docker/library/postgres:18.6-trixie@sha256:06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941
+        # This action writes the cache once per digest, and GitHub scopes it to
+        # the branch and to main, so a hit restores a tarball that a previous run
+        # of this repo saved from the pinned digest. A loaded image has no repo
+        # digest, so both paths run the local aiw-postgres:ci tag.
+        tarball=~/.cache/aiw/postgres-image.tar
+        if [ -f "$tarball" ]; then
+          docker load --input "$tarball"
+          echo 'Postgres image: cache hit'
+        else
+          for attempt in 1 2 3; do
+            if docker pull "$image"; then break; fi
+            if [ "$attempt" = 3 ]; then
+              echo 'Postgres image pull failed after 3 attempts' >&2
+              exit 1
+            fi
+            sleep "$((attempt * 5 + RANDOM % 5))"
+          done
+          docker tag "$image" aiw-postgres:ci
+          mkdir -p "$(dirname "$tarball")"
+          docker save aiw-postgres:ci --output "$tarball"
+          echo 'Postgres image: pulled'
+        fi
+        docker run --pull=never --detach --name aiw-postgres \
+          --env POSTGRES_USER=aiw --env POSTGRES_PASSWORD=aiw --env "POSTGRES_DB=$POSTGRES_DB" \
+          --publish 5432:5432 \
+          aiw-postgres:ci
+        # The entrypoint's temporary server only listens on a Unix socket.
+        for attempt in {1..90}; do
+          if docker exec aiw-postgres pg_isready -h 127.0.0.1 -p 5432 -U aiw -d "$POSTGRES_DB" -t 1; then
+            exit 0
+          fi
+          sleep 1
+        done
+        docker logs aiw-postgres
+        echo 'Postgres failed TCP readiness after 90 attempts' >&2
+        exit 1

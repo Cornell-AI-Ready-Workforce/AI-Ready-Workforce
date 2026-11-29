@@ -1,0 +1,23 @@
+{
+  "artifact_type": "html",
+  "title": "outputs/html.html",
+  "metadata": {
+    "path": "outputs/html.html",
+    "artifact_type": "html",
+    "source": "seed"
+  },
+  "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+  "source_content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+  "authored_content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n",
+  "save_requests": {
+    "metadata": {
+      "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "<!doctype html><html><body><h1>中 文 😀 é مرحبا \"quote\" \\ slash</h1><p>A &amp; B<br>中</p></body></html>\n\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

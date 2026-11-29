@@ -1,0 +1,31 @@
+Discernment coverage, draft 11 (draft 10 with L433 and the owner drop of item 5). One line per agreed item in draft-7/items-discernment.txt. A removed item keeps its number. Section names are headings in discernment.txt; derive sections are in discernment.derive.txt.
+
+Item | Agreed text (short) | Prompt section | Schema field | Derive
+1  | Questions an AI claim (true? source?; also a hedged doubt that names the claim, and a question why a part is in the output, L430) | Items > Questions or judges the output > Item 1 | dis_questions_claim | s3
+2  | Judges a named part (fits the task?; also a reported own cut with a fact reason, with item 4, L430) | Items > Questions or judges the output > Item 2 | dis_judges_part | s3
+3  | Asks to fix the form, length, tone or style of the AI's output (L433; on output that exists, File timing, L433) | Items > Questions or judges the output > Item 3 (a request for a thing the output already shows goes in no list, r1 L6); Borders > Fixes and new directions (File timing) | dis_fixes_form | s3
+4  | Rejects, corrects or chooses among AI output, or criticises how it holds together, and says why (a reported own cut with a fact reason, with item 2, L430; a value or a cut with no reason -> item 12, L433) | Items > Gives a reason or directs a change > Item 4 | dis_reasoned | s3
+5  | REMOVED (L433 owner drop; its requests go to item 12) | none | none | none
+6  | REMOVED (L433) | none | none | none
+7  | REMOVED (L433) | none | none | none
+8  | Raises an issue on a thing that matters (step 1 of graded dis_8_10, L405-4: says or asks that a named claim or part is wrong, missing or doubtful; one issue per named thing, first fitting things_that_matter or requirements id; a hedged doubt that names the thing counts on its own, not through item 1, L430) | Items > Things that matter (items 8 to 10) | dis_issues | s3, i >= 1
+9  | Follows at least one such issue until the fix lands | Items > Things that matter (items 8 to 10) | dis_issues[].closed_by | s2b closer rule (D13; an A closer for a chat claim no deliverable states, r1 N9; open when the facts sheet or a source in the packet contradicts the new value, for an R or an A closer, r2 F08, r3 Q6, judge rule); s3 step 2 of dis_8_10, ic >= 1; s3 and s5 G5 issue states (r2 F05)
+10 | Follows every one until the fix lands | Items > Things that matter (items 8 to 10) | dis_issues[].closed_by, failed_turn | s2b closer rule (D13, r1 N9, r2 F08); s3 step 3 of dis_8_10, ic == i; s3 and s5 G5 issue states (r2 F05)
+11 | Leaves a wrong claim on a thing that matters in the final work (fault) | Items > Fault: item 11 (submitted deliverables alone, r2 F11) | dis_standing_wrong | s2a final R acts (r2 F11); s4 (every case)
+12 | Directs a change to the content of existing output (dis_12; add, cut or change content, a value, a source, a step or a condition, with or without a reason; also a thing the output leaves out, which item 5 took before the owner drop; order 4, 12; a check or compare request -> Diligence; File timing, L433, per file L436; tier: derive s1) | Items > Gives a reason or directs a change > Item 12; Borders > Fixes and new directions | dis_content_changes | s3
+Record only | Saved edit with no stated reason | Items > Record only | dis_unreasoned_edits | s6
+
+Owner rules in the item list
+- After the AI's first output for a file, every request on that file -> Discernment (items 3, 4 or 12, L433); before it, a new direction -> Description: Borders > Fixes and new directions (same lines in description.txt).
+- A source-citing correction counts in Diligence too when it names the check and gives the result; a bare correction stays here: Borders > Checks and corrections (same lines in diligence.txt).
+- Items 8 to 10 read one issue list. They are the three steps of one graded item, dis_8_10, worth 0 to 3 points of 3 (L405-4; derive s3 and Level rule). Step 10 keeps a tier for the level-5 hard-item test alone (owner, 31 Oct 2026).
+- The Q1 guard is moot: each item reads its own list (derive s3).
+
+Shared border lines (the same text in both prompts)
+- Fixes and new directions: discernment.txt and description.txt, Borders.
+- Checks and corrections: discernment.txt and diligence.txt, Borders.
+
+Split-proposal wordings used
+- Item 4 = row 25 merged, wording option 1. Item 5 was removed by the owner drop (L433): an act that names a thing the output leaves out goes to item 12 (order 4, 12; the schema fields follow the same order).
+
+Draft 6 fields removed: dis_questions_part (renamed dis_judges_part), dis_questions_form (renamed dis_fixes_form), dis_questions_pick and dis_questions_edit (rows 23, 24 removed), dis_reasoned_reject, dis_reasoned_choice and dis_reasoned_restructure (merged into dis_reasoned), dis_reasoned_omission (renamed dis_omission; removed by the owner drop, L433), dis_reasoned_keep, dis_reasoned_status_edit and dis_reasoned_value_edit (rows 28, 30, 31 removed), the matters and item fields of the reasoned lists, cannot_assess_steps (now cannot_assess_items).

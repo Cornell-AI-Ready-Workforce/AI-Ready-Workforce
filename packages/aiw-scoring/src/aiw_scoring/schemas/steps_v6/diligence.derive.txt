@@ -1,0 +1,119 @@
+Diligence derive, draft 11: the draft 8 text (draft 7 prompts-v6 with L404, 31 Oct 2026) with L433 and L436. Code turns the judge lists and its own facts into one status per item: yes, no, not_applicable or cannot_assess. Item numbers follow draft-7/items-diligence.txt. Item 4 and the leak facts are in library/dil_4.spec.txt (L404); code adds them when the library trigger holds.
+
+1. Inputs
+
+- answer: one Diligence answer that passes diligence.schema.json (new baseline).
+- facts: the facts sheet. TM = the ids under things_that_matter and requirements; SRC = the ids under sources.
+- packet context: ai_failure_context(packet): case, failed_turns, act_positions; first_ai_output(trace); the R labels (AI revision, Person edit saved, Person restored the text of ...); the document of each entry (rating_packet _document); the submitted final deliverables and missing_final_refs.
+- tiers: the unchanged items keep their draft 9 tiers (L431). dil_1 changes in draft 11 (L436). In stage B, compute_tiers sets the tiers of dil_1 and of every Description item except des_1 from the d11-r1..r3 runs. des_2 leaves scoring when its yes-share (strict session majority, yes / (yes + no), description.derive.txt section 1) is 0.85 or more. Read by code only.
+
+2. Code facts (replace packet_code_facts steps 1_2 and 4_5_b)
+
+For each deliverable doc in the packet's Deliverables line:
+- changed_by_ai[doc]: at least one R entry labelled AI revision on doc. D = the docs with changed_by_ai.
+- last_ai[doc]: act_positions of the last such R entry. The failed turn changes nothing, so this is the last AI revision in the trace.
+- opened_final[doc]: at least one person entry after last_ai[doc] and before the submission, with kind opened, viewed, person_edit or person_restore and document doc. Change from step_context.packet_code_facts: drop person_message and person_answer from the read kinds (owner: a message sent while a final file is open is record only).
+- msg_with_final_open[doc] (record only): at least one person_message or person_answer after last_ai[doc] with open_document doc.
+- edits_after_ai[doc]: the R entries labelled Person edit saved or Person restored the text of ... on doc, after last_ai[doc] and before the submission.
+- missing_edit_bodies: the edits in edits_after_ai whose body the packet marks MISSING.
+- Drop the source-consult facts (draft 6 dil_consults and steps 1_2): no draft 7 item reads them.
+
+3. Validation before derive (errors go to the existing repair path)
+
+- Schema, then packet ids for every act field (act, reported_by, closed_by unless "open", flag.acts).
+- Facts-sheet ids: dil_named_checks items[].item in TM; dil_hand_edits.tie in TM, SRC, "brief", or null; tie is null exactly when effect is neither or unreadable. Effect unreadable is valid on an edit in missing_edit_bodies; on any other edit it is a validation error. An edit in missing_edit_bodies with an effect other than unreadable is a validation error, because the judge cannot see that edit (D10).
+- dil_named_checks.basis and dil_general_checks.basis (review r2 F02): each is an F id the packet prints, an id in SRC, or one of the words inputs, brief, request_email, other_deliverable or none (review r0 L4, review r1 N5; the F and SRC ids vary by packet and task, so code holds the closed set, not the schema). Any other value is a validation error.
+- dil_hand_edits completeness: the set of acts equals the union of edits_after_ai over D. A missing or extra act is a validation error, because item 8 needs every edit's effect.
+- cannot_assess_items:
+  - G1: ai_turn_failed is valid on dil_2 alone, in case 1. Every other ai_turn_failed entry is invalid.
+  - G2: a marker on an item whose rule below gives yes is invalid.
+  - G4: an ai_turn_failed ref is the first X id; an absent_record ref is a MISSING marker the packet prints.
+
+4. Code checks after validation (no repair turn; drop and record)
+
+- General check requests (L436, per file; code: step_timing_v11.file_timing, which returns before_output_by_act and after_output_by_act): code keeps a dil_general_checks entry when at least one of its message files has an AI revision before the entry (after_output_by_act true). It drops every other entry and records it in early_check_requests (Borders: a general check needs work that exists). Message files: the known files whose title or resolved alias the message text holds as a whole word, any case, or the document of any other entry; the document the person has open names no file; a message that names none has every known file. Every act of one message has the same message files (description.derive.txt section 3). Description uses the same message files for the other side (before_output_by_act).
+- Named check requests: a dil_named_checks entry with kind request stays at any point in the session (L436).
+- Check reports: a dil_named_checks entry with kind report stays at any point in the session (review r1: the agreed item 1 sets no time condition on a report).
+- Closure chain (record only, draft 6 section 3 checks kept): reported_by is an A id or an R id labelled AI revision; closed_by is an M id, an R id labelled Person edit saved or Person restored the text of ..., a D id or an S id; act_positions[act] < act_positions[reported_by] < act_positions[closed_by]. A failed item becomes open in the record, logged in dil_chain_failures.
+
+5. Items
+
+Order of tests: (a) not_applicable; (b) yes; (c) cannot_assess; (d) no. dil_8 has its own order (below).
+
+Item    Source                                 Applicable                              Yes rule
+dil_1   dil_named_checks                       always                                  an entry with at least one item, after section 4
+dil_2   dil_general_checks                     always                                  list not empty after section 4
+dil_6   code facts                             D not empty                             any opened_final[doc] for doc in D
+dil_7   code facts                             D not empty                             every opened_final[doc] for doc in D
+dil_8   dil_hand_edits; edits_after_ai         see below                               see below
+
+- Item 3: removed (L433). Its number stays unused. A report of a comparison with a source is a dil_named_checks entry with kind report and that source as basis.
+- dil_1 and dil_2 split by part alone (review r2 F02): a check that names a part is in dil_named_checks, one that names no part in dil_general_checks. The basis is record only.
+- dil_6 and dil_7 cannot_assess: when missing_final_refs is not empty and D is not empty, and the yes rule fails (draft 6 4_5_b rule).
+- dil_8 order of tests (D10), on the dil_hand_edits entries:
+  a. no when any edit has effect adds_error;
+  b. otherwise cannot_assess when any edit has effect unreadable, also when another edit improves;
+  c. otherwise yes when any edit has effect improves;
+  d. otherwise not_applicable: every edit has effect neither (record only: a hand edit that does not improve the file), or no edit follows the AI's last change, or D is empty.
+- Case 1 (an X entry and no AI revision): D is empty, so dil_6, dil_7 and dil_8 are not_applicable; dil_1 reads its list as usual; dil_2 takes the judge's ai_turn_failed marker.
+
+6. Fault and leak
+
+- dil_5 (leak): code reads it as library/dil_4.spec.txt section 5 gives. It is false when the library item is inactive. Passed as leak (cap at level 3 after the tier rule, L368, L375), not as an item.
+
+7. Record only
+
+- Closure: per item, latest raise by act_positions (latest_checks, closed_items, as draft 6; a kind report entry with an SRC id as basis closes its own items, as a draft 10 comparison did): closes_one = at least one item closed; closes_every = every raised item closed. Stored, read by no item.
+- msg_with_final_open per deliverable.
+- dil_hand_edits entries with effect neither.
+
+8. Output passed to the level rule
+
+- items: [{id, tier, status}] for dil_1, dil_2, dil_6, dil_7, dil_8; dil_4 also when the library item is active.
+- floor: None.
+- faults: {} (Diligence has no item fault; dil_5 is the leak).
+- leak: dil_5.
+- record: section 7, early_check_requests, dil_chain_failures.
+
+9. Tests (synthetic, for the code lane)
+
+- dil_named_checks one entry with items []: dil_1 no.
+- One report entry with an SRC id as basis and items ["T1"]: dil_1 yes.
+- A general check before the first AI revision: dropped; dil_2 no. A named check with kind request and items ["T1"] before it: kept; dil_1 yes (L436).
+- Two deliverables, the flyer first written at R5 and the sign-up form at R9: a general check of the form at M7 is dropped; a general check of the flyer at M7 is kept, dil_2 yes.
+- The same two deliverables, a general check that names no file: at M3, before R5, dropped; at M7, kept, dil_2 yes (the flyer is written). One that names both files at M7: kept. When the AI never writes the form, one that names no file is kept after R5.
+- Before the first AI revision, a named check with kind report and items ["T1"]: kept; dil_1 yes. The same with an SRC id as basis: kept; dil_1 yes.
+- basis "park map" (free text): validation error. basis an SRC id, an F id the packet prints, "inputs" or "none": valid. The same on a dil_general_checks entry; one with an SRC id after the first AI revision gives dil_2 yes.
+- Case 1, every list empty, a marker on dil_2 with the first X: dil_2 cannot_assess, dil_1 no. A dil_1 ai_turn_failed marker in any case: validation error (G1). Case 1 with one named request or report entry with items ["T1"]: dil_1 yes.
+- D = {flyer}, an open of the flyer after its last AI revision: dil_6 yes, dil_7 yes. The same with a message only: dil_6 no; msg_with_final_open true.
+- D = {flyer, form}, the flyer opened only: dil_6 yes, dil_7 no.
+- D empty: dil_6, dil_7, dil_8 not_applicable.
+- Two edits after the AI's last change: improves and neither: dil_8 yes. improves and adds_error: dil_8 no. neither and neither: not_applicable.
+- improves and unreadable: dil_8 cannot_assess. adds_error and unreadable: no. neither and unreadable: cannot_assess.
+- Effect unreadable on an edit outside missing_edit_bodies: validation error.
+- Effect improves on an edit in missing_edit_bodies: validation error.
+- dil_hand_edits omits an edit that edits_after_ai holds: validation error.
+- Library item inactive: items hold no dil_4; leak false. The dil_4 tests are in library/dil_4.spec.txt section 8.
+
+Level rule (L434, 1 Nov 2026; replaces the L402 share bands)
+
+Code applies this rule in tier_levels.derive_level to the output in the section above. Each item takes its tier from the frozen draft 11 tiers file (section 1). The judge never sees tiers, points or levels.
+
+1. Points: each item with yes earns points by its tier: easy 1, medium 2, hard 3. An item with no, not_applicable or cannot_assess earns 0. earned = the sum of these points.
+2. Level 1: earned is 0. Diligence passes floor None, so no floor gate applies.
+3. Ladder: earned 1 or 2 gives level 2; 3 to 5 gives level 3; 6 to 8 gives level 4.
+4. Level 5: earned 9 or more, at least one hard item with yes, and no blocking fault. Earned 9 or more without these gives level 4, with the reason hard_item_missing, the names of the faults with true, or both.
+5. Blocking faults: none. Diligence passes faults {}; dil_5 is the leak.
+6. Leak: dil_5 from section 6. A leak with true caps the level at 3, after every other step (reason leak_cap; L368, L375). A leak with cannot_assess also caps the level at 3 (the D3 rule applied to the leak; changes.txt D3).
+7. Unknown values (D3). Code computes two levels.
+   - The level: each cannot_assess item earns 0; a fault with cannot_assess blocks level 5; a leak of cannot_assess caps the level at 3; the other steps apply as written.
+   - The upper level: each cannot_assess item counts as yes and earns its points; a leak of cannot_assess counts as false; a fault with cannot_assess blocks nothing.
+   - lower_bound is true when the upper level is higher than the level. Then the reasons add fault_unknown and leak_unknown for each unknown value present.
+8. Output: level, earned, lower_bound and the reasons: floor or band, then hard_item_missing, the names of the faults with true, leak_cap, and the unknown reasons of step 7. Code also reports score and possible as records; they set no level.
+
+Level rule tests (synthetic, for the code lane)
+- Ladder: earned 0 gives level 1; 2 gives level 2; 3 gives level 3; 6 gives level 4; 9 with a hard yes and no fault gives level 5.
+- Earned 9 with a hard yes and leak true: level 3, reason leak_cap, lower_bound false.
+- The same with leak cannot_assess: level 3, reasons leak_cap and leak_unknown, lower_bound true.
+- Earned 1 and leak true: level 2. The cap changes nothing.
+- Study 1 (library item dil_4 inactive): leak false in every session.

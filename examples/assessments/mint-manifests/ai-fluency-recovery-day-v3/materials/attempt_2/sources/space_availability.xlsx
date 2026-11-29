@@ -1,0 +1,26 @@
+## Sheet: Space inventory
+Space	Site	Max Capacity	Video / AV Capability	Food & Beverage Permitted	Step-Free Access	Notes
+Congress Hall	Austin HQ	60	Full hybrid Zoom Room	Yes	Yes	Primary large meeting space.
+Barton Room	Austin HQ	24	Always-on hybrid Zoom Room	Yes	Yes	Second large meeting space.
+Zilker Room	Austin HQ	10	Always-on hybrid Zoom Room	Yes	Yes	Fixed boardroom layout.
+Liffey Room	Dublin EMEA	16	Always-on hybrid Zoom Room	Yes	Yes	Primary Dublin meeting space.
+Docklands Studio	Dublin EMEA	30	Camera and display; no room microphones	Yes	Yes	Cannot host a cross-site session.
+Lamar Café	Austin HQ	40	None	Yes	Yes	Sit-down meals only. Book at least 60 minutes for a seated lunch.
+Canal Café	Dublin EMEA	30	None	Yes	Yes	Sit-down meals only. Book at least 60 minutes for a seated lunch.
+
+## Sheet: Bookings
+Spaces not listed for a date have no existing booking on that date. All times are local.
+Date	Site	Space	Start	End	Time Zone	Meeting / Status
+2026-10-26	Austin HQ	Congress Hall	08:00	16:00	CDT	Sales kickoff rehearsal
+2026-10-26	Dublin EMEA	—	—	—	GMT	Site closed — public holiday
+2026-10-28	Austin HQ	Barton Room	09:00	11:00	CDT	Candidate panel
+2026-10-28	Austin HQ	Congress Hall	11:00	16:00	CDT	Customer briefing — confirmed
+2026-10-28	Austin HQ	Zilker Room	12:00	13:00	CDT	People team sync
+
+## Sheet: Large Session licences
+One Large Session licence is required for a cross-site session. Dates not listed have both licences available.
+Date	Licence	Booked Time	Site of Host	Availability
+2026-10-26	Licence 1	08:00–16:00 CDT	Austin HQ	Unavailable
+2026-10-26	Licence 2	08:00–16:00 CDT	Austin HQ	Unavailable
+2026-10-28	Licence 1	09:00–11:00 CDT	Austin HQ	Unavailable
+2026-10-28	Licence 2	—	—	Available

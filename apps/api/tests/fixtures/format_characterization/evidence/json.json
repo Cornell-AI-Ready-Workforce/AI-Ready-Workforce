@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "z[]:\n- 1\n- false\n- null\na: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "document_text": {
+      "value": "z[]:\n- 1\n- false\n- null\na: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "\n\n\n中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "dcb521d1700030c892ba092112eac0fa8d5ef8bd1f1e5555a67441e9aa0006e6",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/json.json",
+            "artifact_type": "json",
+            "added_lines": "z[]:\n- 1\n- false\n- null\na: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"",
+            "content": "z[]:\n- 1\n- false\n- null\na: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "document_text": {
+      "value": "z[]:\n- 1\n- false\n- null\na: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "\n\n\n中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "dcb521d1700030c892ba092112eac0fa8d5ef8bd1f1e5555a67441e9aa0006e6",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n",
+            "content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "dcb521d1700030c892ba092112eac0fa8d5ef8bd1f1e5555a67441e9aa0006e6",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/json.json",
+            "artifact_type": "json",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

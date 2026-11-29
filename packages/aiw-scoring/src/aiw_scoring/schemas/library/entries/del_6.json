@@ -1,0 +1,159 @@
+{
+ "id": "del_6",
+ "name": "Open choices",
+ "dimension": "delegation",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "del_6",
+  "dimension": "delegation",
+  "kind": "binary",
+  "source": "del_choices",
+  "prose": "delegation",
+  "filters": [],
+  "applicability": "open_choices",
+  "reduce": {
+   "kind": "any_decided"
+  },
+  "unknown_policy": "standard",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "del_choices": {
+    "kind": "fact_rows",
+    "wire": "choices",
+    "citations": [
+     "decided_by",
+     "handed_with_basis"
+    ],
+    "membership": "open_choices",
+    "unique": true,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "delegation"
+   }
+  },
+  "filters": {
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "del_choices"
+  ],
+  "question_source": "schemas/steps_v6/delegation.coverage.txt",
+  "tier_profiles": [
+   "any_decided_standard_inherit"
+  ]
+ },
+ "judge_sources": [
+  "del_choices"
+ ],
+ "schema_fields": [
+  "del_choices"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Decides at least one open choice",
+ "phrase": "decided an open choice yourself",
+ "nested_in": null,
+ "chain": null,
+ "focus": true,
+ "opportunity_need": "An open choice that the person can decide in their own words, in a saved edit, or by a pick among AI options, with the options the brief or the request email names when it names any.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

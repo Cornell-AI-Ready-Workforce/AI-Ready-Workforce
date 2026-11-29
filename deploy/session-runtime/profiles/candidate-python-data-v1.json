@@ -1,0 +1,35 @@
+{
+  "profile_id": "candidate-python-data-v1",
+  "display_name": "Candidate Python data runtime",
+  "image": "aiw-session-runtime:latest",
+  "network_egress": "deny_by_default",
+  "resource_limits": {
+    "cpus": "1",
+    "memory": "512m",
+    "pids": 64,
+    "timeout_seconds": 20,
+    "tmpfs": "/tmp:rw,nosuid,nodev,size=64m"
+  },
+  "python_packages": [
+    "duckdb",
+    "matplotlib",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "scikit-learn",
+    "seaborn"
+  ],
+  "cli_tools": [
+    "python",
+    "uv"
+  ],
+  "smoke_imports": [
+    "duckdb",
+    "matplotlib",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "sklearn",
+    "seaborn"
+  ]
+}

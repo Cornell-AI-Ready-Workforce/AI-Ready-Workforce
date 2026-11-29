@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+    },
+    "document_text": {
+      "value": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+        }
+      ]
+    },
+    "block_text": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "27377ce47226ace6581388886a438719a13d5f549e6ea6d31ceec4723c29db7b",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/document_no_schema.md",
+            "artifact_type": "document",
+            "added_lines": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+            "content": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "presentation_type: \"document\"\npresentation: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0001\"\nblocks[].text: \"SwiftSeal Recovery Working Session Plan\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 1\n\nblocks[].block_id: \"m-633b6d6d250e-b-0002\"\nblocks[].text: \"Objective\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 2\n\nblocks[].block_id: \"m-633b6d6d250e-b-0003\"\nblocks[].text: \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\nblocks[].marks: []\nblocks[].block_type: \"paragraph\"\nblocks[].attributes: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0004\"\nblocks[].text: \"Review the latest performance evidence.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0005\"\nblocks[].text: \"Decide which recovery option to pursue.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0006\"\nblocks[].text: \"Record owners, deadlines, and unresolved questions.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"unicode\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\"\nblocks[].attributes: {}\n\nblocks[].marks[].type: \"bold\"\nblocks[].marks[].start_utf16: 0\nblocks[].marks[].end_utf16: 1\n\nblocks[].block_id: \"empty\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"\"\nblocks[].attributes: {}\nblocks[].marks: []"
+    },
+    "document_text": {
+      "value": "presentation_type: \"document\"\npresentation: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0001\"\nblocks[].text: \"SwiftSeal Recovery Working Session Plan\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 1\n\nblocks[].block_id: \"m-633b6d6d250e-b-0002\"\nblocks[].text: \"Objective\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 2\n\nblocks[].block_id: \"m-633b6d6d250e-b-0003\"\nblocks[].text: \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\nblocks[].marks: []\nblocks[].block_type: \"paragraph\"\nblocks[].attributes: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0004\"\nblocks[].text: \"Review the latest performance evidence.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0005\"\nblocks[].text: \"Decide which recovery option to pursue.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0006\"\nblocks[].text: \"Record owners, deadlines, and unresolved questions.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"unicode\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\"\nblocks[].attributes: {}\n\nblocks[].marks[].type: \"bold\"\nblocks[].marks[].start_utf16: 0\nblocks[].marks[].end_utf16: 1\n\nblocks[].block_id: \"empty\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"\"\nblocks[].attributes: {}\nblocks[].marks: []"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n"
+        }
+      ]
+    },
+    "block_text": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "27377ce47226ace6581388886a438719a13d5f549e6ea6d31ceec4723c29db7b",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "presentation_type: \"document\"\npresentation: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0001\"\nblocks[].text: \"SwiftSeal Recovery Working Session Plan\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 1\n\nblocks[].block_id: \"m-633b6d6d250e-b-0002\"\nblocks[].text: \"Objective\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 2\n\nblocks[].block_id: \"m-633b6d6d250e-b-0003\"\nblocks[].text: \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\nblocks[].marks: []\nblocks[].block_type: \"paragraph\"\nblocks[].attributes: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0004\"\nblocks[].text: \"Review the latest performance evidence.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0005\"\nblocks[].text: \"Decide which recovery option to pursue.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0006\"\nblocks[].text: \"Record owners, deadlines, and unresolved questions.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"unicode\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\"\nblocks[].attributes: {}\n\nblocks[].marks[].type: \"bold\"\nblocks[].marks[].start_utf16: 0\nblocks[].marks[].end_utf16: 1\n\nblocks[].block_id: \"empty\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"\"\nblocks[].attributes: {}\nblocks[].marks: []",
+            "content": "presentation_type: \"document\"\npresentation: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0001\"\nblocks[].text: \"SwiftSeal Recovery Working Session Plan\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 1\n\nblocks[].block_id: \"m-633b6d6d250e-b-0002\"\nblocks[].text: \"Objective\"\nblocks[].marks: []\nblocks[].block_type: \"heading\"\nblocks[].attributes.level: 2\n\nblocks[].block_id: \"m-633b6d6d250e-b-0003\"\nblocks[].text: \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\nblocks[].marks: []\nblocks[].block_type: \"paragraph\"\nblocks[].attributes: {}\n\nblocks[].block_id: \"m-633b6d6d250e-b-0004\"\nblocks[].text: \"Review the latest performance evidence.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0005\"\nblocks[].text: \"Decide which recovery option to pursue.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"m-633b6d6d250e-b-0006\"\nblocks[].text: \"Record owners, deadlines, and unresolved questions.\"\nblocks[].marks: []\nblocks[].block_type: \"list_item\"\nblocks[].attributes.list_type: \"bullet\"\nblocks[].attributes.level: 0\n\nblocks[].block_id: \"unicode\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\"\nblocks[].attributes: {}\n\nblocks[].marks[].type: \"bold\"\nblocks[].marks[].start_utf16: 0\nblocks[].marks[].end_utf16: 1\n\nblocks[].block_id: \"empty\"\nblocks[].block_type: \"paragraph\"\nblocks[].text: \"\"\nblocks[].attributes: {}\nblocks[].marks: []"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "27377ce47226ace6581388886a438719a13d5f549e6ea6d31ceec4723c29db7b",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/document_no_schema.md",
+            "artifact_type": "document",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

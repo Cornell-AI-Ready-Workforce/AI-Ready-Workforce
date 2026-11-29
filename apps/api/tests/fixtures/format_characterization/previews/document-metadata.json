@@ -1,0 +1,102 @@
+{
+  "value": {
+    "operation_type": "update_artifact",
+    "target_artifact_id": "20000000-0000-0000-0000-000000000002",
+    "target_artifact_type": "document",
+    "base_revision_id": "30000000-0000-0000-0000-000000000003",
+    "operation_payload": {
+      "content": {
+        "schema_version": "document_v1",
+        "presentation_type": "document",
+        "presentation": {},
+        "blocks": [
+          {
+            "block_id": "m-633b6d6d250e-b-0001",
+            "text": "SwiftSeal Recovery Working Session Plan Changed 中",
+            "marks": [],
+            "block_type": "heading",
+            "attributes": {
+              "level": 1
+            }
+          },
+          {
+            "block_id": "m-633b6d6d250e-b-0002",
+            "text": "Objective",
+            "marks": [],
+            "block_type": "heading",
+            "attributes": {
+              "level": 2
+            }
+          },
+          {
+            "block_id": "m-633b6d6d250e-b-0003",
+            "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+            "marks": [],
+            "block_type": "paragraph",
+            "attributes": {}
+          },
+          {
+            "block_id": "m-633b6d6d250e-b-0004",
+            "text": "Review the latest performance evidence.",
+            "marks": [],
+            "block_type": "list_item",
+            "attributes": {
+              "list_type": "bullet",
+              "level": 0
+            }
+          },
+          {
+            "block_id": "m-633b6d6d250e-b-0005",
+            "text": "Decide which recovery option to pursue.",
+            "marks": [],
+            "block_type": "list_item",
+            "attributes": {
+              "list_type": "bullet",
+              "level": 0
+            }
+          },
+          {
+            "block_id": "m-633b6d6d250e-b-0006",
+            "text": "Record owners, deadlines, and unresolved questions.",
+            "marks": [],
+            "block_type": "list_item",
+            "attributes": {
+              "list_type": "bullet",
+              "level": 0
+            }
+          },
+          {
+            "block_id": "unicode",
+            "block_type": "paragraph",
+            "text": "中 文 😀 é مرحبا \"quote\" \\ slash\n中 next",
+            "attributes": {},
+            "marks": [
+              {
+                "type": "bold",
+                "start_utf16": 0,
+                "end_utf16": 1
+              }
+            ]
+          },
+          {
+            "block_id": "empty",
+            "block_type": "paragraph",
+            "text": "",
+            "attributes": {},
+            "marks": []
+          }
+        ]
+      },
+      "metadata": {
+        "path": "outputs/document.md",
+        "artifact_type": "document",
+        "source": "seed",
+        "content_mode": "document_v1",
+        "presentation_type": "document"
+      }
+    },
+    "before_preview": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+    "after_preview": "SwiftSeal Recovery Working Session Plan Changed 中\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+    "summary": "Update outputs/document.md"
+  }
+}

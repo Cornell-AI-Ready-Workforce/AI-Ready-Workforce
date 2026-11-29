@@ -1,0 +1,16 @@
+{
+  "value": {
+    "version": "2.0",
+    "artifacts": [
+      {
+        "path": "No extension",
+        "title": "No extension",
+        "artifact_type": "unknown",
+        "content_mode": "full",
+        "edit_mechanisms": [
+          "change_set"
+        ]
+      }
+    ]
+  }
+}

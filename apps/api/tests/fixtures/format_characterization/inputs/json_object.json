@@ -1,0 +1,34 @@
+{
+  "artifact_type": "json",
+  "title": "outputs/json_object.json",
+  "metadata": {
+    "path": "outputs/json_object.json",
+    "artifact_type": "json",
+    "source": "seed"
+  },
+  "content": {
+    "z": [
+      1,
+      false,
+      null,
+      "中 文 😀 é مرحبا \"quote\" \\ slash"
+    ],
+    "a": {
+      "number": 12,
+      "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+    }
+  },
+  "source_content": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}",
+  "authored_content": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}",
+  "save_requests": {
+    "metadata": {
+      "content": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

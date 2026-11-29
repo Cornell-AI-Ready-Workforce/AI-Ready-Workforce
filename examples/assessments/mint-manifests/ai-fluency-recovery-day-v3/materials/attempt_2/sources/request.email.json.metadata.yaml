@@ -1,0 +1,9 @@
+id: attempt_2_request_email
+path: sources/Yusuf's email
+candidate_visible: true
+artifact_type: html
+content_mode: source_html_v1
+primary_source: true
+primary_source_label: Yusuf's email
+deliverable: null
+source_checked_sha256: 77a47c1834adba87f6f8e89ebb8c8f2a87a2e9b1442ee5d9597290530ab473ef

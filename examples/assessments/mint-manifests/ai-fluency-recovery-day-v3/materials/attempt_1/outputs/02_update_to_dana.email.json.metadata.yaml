@@ -1,0 +1,8 @@
+id: attempt_1_update_to_dana
+path: outputs/Follow-up email to Dana
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: update_to_dana
+deliverable_label: Follow-up email to Dana
+ai_draft: true

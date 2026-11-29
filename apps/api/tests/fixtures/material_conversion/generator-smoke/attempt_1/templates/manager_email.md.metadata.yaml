@@ -1,0 +1,8 @@
+id: manager_email_template
+path: templates/manager_email.md
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: manager_email
+deliverable_label: Manager email
+ai_draft: true

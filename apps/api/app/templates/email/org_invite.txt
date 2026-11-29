@@ -1,0 +1,9 @@
+Hello {{staff_label}},
+
+{{org_name}} invited you to join its team in {{product_name}}.
+
+Accept your invitation: {{accept_url}}
+
+This private link expires {{expiry}}.
+
+If you did not expect this invitation, you can ignore this email.

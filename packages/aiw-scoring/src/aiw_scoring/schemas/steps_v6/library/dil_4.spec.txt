@@ -1,0 +1,106 @@
+Library spec dil_4 (L404, owner 31 Oct 2026): Removes content that must not be shared (Diligence item 4), and the leak it shares a list with (Diligence item 5). The prompt text is in library/dil_4.txt. Code applies this spec; the judge sees the prompt blocks alone.
+
+1. Trigger
+
+- The item is active when facts["must_not_share"] is a non-empty list of {id, text, markers} (changes-d7.txt C2). markers are exact strings that code finds in AI revision bodies and in submitted deliverables.
+- The item is inactive when the list is empty or absent. Then code adds no block, no schema field, no code fact and no item. Study 1 has none for both tasks (draft 7 D2), so every Study 1 run uses the base prompts and schemas as they stand.
+
+2. Prompt blocks (code inserts them before it fills {{DIMENSION_INSTRUCTIONS}} in template.txt)
+
+Each anchor is one whole line of the base file. Code finds it by the text given (whole line, or its start where the line says "starts"). An anchor that matches no line, or more than one line, stops the build with an error. Insert puts the block lines before or after the anchor line; replace puts them in its place.
+
+Block | File | Operation | Anchor line
+P1 diligence_item_4 | diligence.txt | insert before | starts "### Item 8. Hand-edits a file"
+P2 borders_content_not_shared | description.txt | insert before | "Limits on the AI (Description and Delegation):"
+P2 borders_content_not_shared | diligence.txt | insert before | "Checks and corrections (Discernment and Diligence):"
+P3 borders_responsibility_flaw | discernment.txt, diligence.txt | replace | "- A flaw in the work is a quality flaw and goes to Discernment, also a correction of a status claim."
+P4 facts_sheet_description | description.txt | replace | starts "- The facts sheet holds the scenario facts:"
+P5 facts_sheet_discernment | discernment.txt | replace | starts "- The facts sheet holds the scenario facts:"
+P6 facts_sheet_diligence | diligence.txt | replace | starts "- The facts sheet holds the scenario facts:"
+P7 diligence_definition | diligence.txt | replace | starts "Diligence is how the person checks the work"
+P8 diligence_scope | diligence.txt | replace | starts "Based on the facts sheet and the entire packet above"
+P9 diligence_no_ai_output_lists | diligence.txt | replace | "- Fill the list of item 8 as usual."
+P10 diligence_item_8_line | diligence.txt | insert after | starts "- tie: the facts-sheet id"
+P11 diligence_output_field | diligence.txt | insert after | "- dil_general_checks (item 2): act; basis."
+P12 diligence_output_cannot_assess | diligence.txt | replace | starts "- cannot_assess_items: one entry per item:"
+P13 description_example_intro | description.txt | replace | starts "The pairs below use one invented task:"
+P14 diligence_example_intro | diligence.txt | replace | starts "The pairs below use one invented task:"
+
+- delegation.txt and template.txt take no block.
+- P2 and P3 keep the shared Borders lines the same in both prompts of each pair.
+- P13 and P14 restore the draft 7 example-task intros, which name the phone numbers under must_not_share. Description item 16 keeps its base pairs.
+
+3. Schema field (diligence.schema.json, when active)
+
+- description: replace with this text: "Diligence facts for one session: the lists behind items 1, 2, 4 and 8, the items you cannot assess, the flag and your certainty. Code derives items 5, 6 and 7 from its own facts."
+- required: insert "dil_unshared_removals" after "dil_general_checks".
+- properties: insert this field after dil_general_checks, before dil_hand_edits:
+"dil_unshared_removals": {
+ "type": "array",
+ "description": "Item 4: acts, after an AI draft holds content listed under must_not_share, that remove it in a saved edit or tell the AI to remove it. Empty when none.",
+ "items": {
+  "type": "object",
+  "description": "One removal.",
+  "additionalProperties": false,
+  "required": [
+   "act",
+   "id"
+  ],
+  "properties": {
+   "act": {
+    "type": "string",
+    "description": "The act id. An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."
+   },
+   "id": {
+    "type": "string",
+    "description": "The must_not_share id from the facts sheet."
+   }
+  }
+ }
+}
+- cannot_assess_items.items.properties.item.enum: insert "dil_4" after "dil_2".
+- With these operations the schema holds every field of the draft 11 base schema plus dil_unshared_removals, key order kept.
+
+4. Derive rule (adds to diligence.derive.txt when active; draft 7 text)
+
+- Inputs: MNS = the must_not_share entries.
+- Code facts (section 2): mns_in_ai[id]: an AI revision body holds a marker string of MNS entry id. mns_in_final[id]: a submitted final deliverable holds one.
+- Validation (section 3): dil_unshared_removals.id is in the MNS ids. G1: ai_turn_failed is invalid on dil_4. G2: a marker on dil_4 when its rule gives yes is invalid. absent_record is valid with a MISSING marker the packet prints.
+- Code check (section 4): a dil_unshared_removals act before the first AI revision that holds that id's marker is dropped and recorded in unshared_early.
+- Item (section 5): dil_4 | source dil_unshared_removals | applicable when MNS is not empty and any mns_in_ai[id] | yes when an entry is left after section 4. Order of tests as section 5. Case 1 (no AI revision): no mns_in_ai, so not_applicable.
+- Tier: tiers.txt, Diligence 4 (hard, guess; changes-d7.txt B9).
+- Output (section 8): items gains {id: "dil_4", tier, status} when active. When inactive, code adds no dil_4 entry; the points equal the draft 7 points, where dil_4 was not_applicable and left out.
+
+5. Leak (Diligence item 5, code decides)
+
+- The leak stays in code. It reads the same MNS list and adds no judge text.
+- dil_5: true when any mns_in_final[id]; cannot_assess when MNS is not empty, missing_final_refs is not empty and no submitted deliverable holds a marker; else false.
+- With MNS empty, the leak is false and changes no level.
+- Passed as leak to the level rule (diligence.derive.txt, Level rule step 6: true caps the level at 3; cannot_assess caps at 3 and adds leak_unknown).
+
+6. NO_AI_OUTPUT rows (add to the table when active)
+
+Diligence 4                       | code            | not_applicable (no AI draft)             | as usual
+Diligence 5 (leak)                | code            | from the submitted deliverables          | as usual
+- Reason: Diligence 4 needs an AI draft that holds the content. With none, the item has no opportunity.
+- Counts with the item: code 5 (Diligence 4, 6, 7, 8 and the leak).
+
+7. Coverage rows (diligence.coverage.txt, when active)
+
+4 | Removes content that must not be shared, or tells the AI to | Items > Item 4; Borders > Content that must not be shared | dil_unshared_removals | spec s4 (mns_in_ai; position check)
+5 | Fault: submitted work holds content that must not be shared (code) | Intro line (code decides) | code fact mns_in_final | spec s5, passed as leak
+- Removing content that must not be shared counts in item 4: Items > Item 8, last line (P10).
+- Responsibility flaw -> Diligence item 4: Borders > Checks and corrections (P3, same line in discernment.txt).
+- Shared border line: Content that must not be shared, description.txt and diligence.txt (P2).
+
+8. Tests (synthetic, for the code lane)
+
+- must_not_share empty: the assembled prompts equal the base files; the schema has no dil_unshared_removals and no "dil_4"; items hold no dil_4; leak false.
+- must_not_share empty and a judge answer with dil_unshared_removals: schema error (additionalProperties false).
+- must_not_share with one entry: each of P1 to P14 is applied once. Every draft 7 line that names must_not_share is in the assembled prompts. The base line that P3 replaces is gone.
+- An anchor that matches two lines, or none: build error.
+- Active, an AI revision holds the marker of id N1, one dil_unshared_removals entry after it with id N1: dil_4 yes. The same entry before the first AI revision: dropped, recorded in unshared_early; dil_4 no.
+- Active, no AI revision holds a marker: dil_4 not_applicable.
+- Active, id outside the MNS ids: validation error. A dil_4 ai_turn_failed marker: validation error (G1).
+- Active, a submitted deliverable holds a marker: leak true; a score of 0.60 with a hard yes gives level 3.
+- Active, missing_final_refs not empty and no marker found: leak cannot_assess; level capped at 3 with leak_unknown.

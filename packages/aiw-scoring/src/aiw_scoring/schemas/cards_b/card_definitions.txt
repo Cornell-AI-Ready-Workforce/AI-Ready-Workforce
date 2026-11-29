@@ -1,0 +1,9 @@
+Act: one entry in acts, with an id, a time, a kind and person_text. Ids: M person message; P one-tap platform prompt; A AI message or AI change; R file revision, or a starting file, which has no time; F person file event; S submission; D the person chose a file for a deliverable, or cleared that choice; C the person stopped an AI reply; X the AI did not reply.
+Act fields: header, the act's line in the session record; text, the full text of a message or file version; added and removed, the lines a revision added and removed. A quote field copies words from one act's person_text. A quoted span inside a line copies words from the text, added or removed of one act, or from one source or final file.
+Person act: an M, P or F act, an R act of kind person_edit, or the S act. A one-tap prompt has no person_text: say that the person sent the platform's prompt.
+Step: one yes-or-no question of this dimension, with its id, its plain question, its answer (yes, no or cannot_assess) and the person acts it cites. Code derived the answer from the rater's lists.
+did_well_steps: the yes steps that code chose for the card, hardest first. next_step: the one step with answer no that code chose, with focus_ref when it is about one item or decision.
+Item: a thing that matters for the work, in facts.things_that_matter or facts.requirements. Decision: an open choice in facts.open_choices.
+Level: the dimension's level from 1 to 5.
+The AI's first output: first_ai_output, the AI's first revision of a file. It is null when the AI changed no file.
+Exact span: a substring copied without change from one act, source or final file in the data block.

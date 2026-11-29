@@ -1,0 +1,36 @@
+{
+  "Name": "aiw-dedicated-analytics-delivery-hourly",
+  "GroupName": "default",
+  "ScheduleExpression": "rate(1 hour)",
+  "ScheduleExpressionTimezone": "UTC",
+  "FlexibleTimeWindow": {
+    "Mode": "OFF"
+  },
+  "State": "ENABLED",
+  "Description": "Hourly AI-Ready Workforce de-identified analytics delivery shipper.",
+  "Target": {
+    "Arn": "${AIW_ECS_CLUSTER_ARN}",
+    "RoleArn": "${AIW_EVENTBRIDGE_SCHEDULER_ROLE_ARN}",
+    "EcsParameters": {
+      "TaskDefinitionArn": "${AIW_ANALYTICS_DELIVERY_TASK_DEFINITION_ARN}",
+      "LaunchType": "FARGATE",
+      "PlatformVersion": "LATEST",
+      "EnableECSManagedTags": true,
+      "PropagateTags": "TASK_DEFINITION",
+      "NetworkConfiguration": {
+        "awsvpcConfiguration": {
+          "Subnets": ["${AIW_PRIVATE_SUBNET_ID_1}", "${AIW_PRIVATE_SUBNET_ID_2}"],
+          "SecurityGroups": ["${AIW_WORKER_SECURITY_GROUP_ID}"],
+          "AssignPublicIp": "DISABLED"
+        }
+      }
+    },
+    "RetryPolicy": {
+      "MaximumRetryAttempts": 2,
+      "MaximumEventAgeInSeconds": 3600
+    },
+    "DeadLetterConfig": {
+      "Arn": "${AIW_ANALYTICS_SCHEDULE_DLQ_ARN}"
+    }
+  }
+}

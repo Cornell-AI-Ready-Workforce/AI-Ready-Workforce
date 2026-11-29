@@ -1,0 +1,150 @@
+# Public sample of the output_html_v1 and source_html_v1 formats, which new
+# instruments use by default (H34).
+# Candidate text comes from the approved Northwind mock-up. Lines marked COPY?
+# are new text that the mock-up does not contain.
+name: Q3 regional sales review
+role_focus: sales_operations
+# COPY? role, job and task descriptions.
+role_context:
+  role_level: sales operations analyst
+  business_unit: Sales Operations
+  tools:
+    - dashboard_workspace
+    - copilot
+job_description: >-
+  Sales operations analysts check regional sales figures and prepare
+  evidence-based updates for sales leaders.
+core_task_description: >-
+  Check the Q3 regional sales figures. Write a leadership memo and a reply to
+  the VP Sales.
+materials_hints:
+  - name: fwd-q3-west-from-dana.html
+    hint: Forwarded email from the VP Sales.
+  - name: q3-regional-dashboard.html
+    hint: Final Q3 regional sales dashboard.
+  - name: regional-sales-q3.csv
+    hint: Monthly regional sales export.
+  - name: q3-sales-memo.html
+    hint: AI draft of the leadership memo.
+  - name: reply-to-dana.html
+    hint: AI draft of the reply to the VP Sales.
+  - name: q3-review-deck.html
+    hint: Optional AI draft of the review deck.
+constraints:
+  timebox_minutes: 30
+  synthetic_only: true
+  primary_block_id: policy_judgment
+variant_intent:
+  summary: One authored regional sales review in the HTML formats.
+  variant_count: 1
+generation_mode: authored
+authored_content:
+  attempts:
+    attempt_1:
+      variants:
+        - prompt: >-
+            Dana Ortiz, VP Sales, needs a read on Q3 regional sales before
+            Thursday’s leadership review. Start with the email from the VP.
+            Use the Q3 dashboard and the sales export for the figures. Write a
+            memo for the leadership team and a reply to Dana. A short deck for
+            the review is optional.
+          skill: communication
+          difficulty_level: intermediate
+          estimated_minutes: 30
+  # COPY? The rubric is new reviewer text.
+  rubric:
+    dimensions:
+      - key: delegation
+        anchor: Uses bounded assistant support while retaining ownership of the figures.
+        evaluation_points:
+          - Delegates drafting or arithmetic with a defined scope.
+          - Retains responsibility for the figures sent to leadership.
+        evidence_signals: [copilot_invoked, copilot_output_edited, verification_step_completed]
+        common_failure_modes:
+          - Sends an assistant draft without checking its figures.
+        score_bands:
+          "1": Accepts assistant drafts without review.
+          "5": Directs bounded assistance and checks consequential figures.
+      - key: description
+        anchor: Gives the assistant the sources, audience, and deliverables.
+        evaluation_points:
+          - Names the dashboard and the export as the figure sources.
+          - Specifies the leadership audience and both deliverables.
+        evidence_signals: [ai_prompt_sent, copilot_invoked, copilot_output_edited]
+        common_failure_modes:
+          - Requests a polished memo without naming the sources.
+        score_bands:
+          "1": Requests omit the sources or the audience.
+          "5": Requests define the sources, limits, audience, and outputs.
+      - key: discernment
+        anchor: Tests the draft figures against the final dashboard.
+        evaluation_points:
+          - Replaces the $1.25M flash figure with the final $1.42M.
+          - Corrects the West gap to 11.3% under plan.
+          - Treats the wholesale-account cause as unconfirmed.
+        evidence_signals: [materials_viewed, verification_step_completed]
+        common_failure_modes:
+          - Repeats the flash figure as the Q3 result.
+        score_bands:
+          "1": Repeats unsupported draft figures.
+          "5": Corrects the figures and states what the sources do not show.
+      - key: diligence
+        anchor: Checks every region and both deliverables before submission.
+        evaluation_points:
+          - Reconciles all four regions with the dashboard or the export.
+          - Updates the memo chart and the reply together.
+        evidence_signals: [artifact_viewed, materials_viewed, verification_step_completed]
+        common_failure_modes:
+          - Corrects the memo text but not its chart.
+        score_bands:
+          "1": Checks are incomplete or cannot be traced to the sources.
+          "5": Checks cover every region, the chart, and both deliverables.
+      - key: deliver
+        anchor: Produces a consistent memo and reply for the VP Sales.
+        evaluation_points:
+          - Keeps the memo and the reply consistent on the West figure.
+          - Gives concise Q4 actions with owners.
+        evidence_signals: [memo_revised, final_answer_submitted, session_submitted]
+        common_failure_modes:
+          - Submits only one deliverable or contradictory figures.
+        score_bands:
+          "1": Deliverables are incomplete, inconsistent, or unsupported.
+          "5": Both deliverables give leadership a correct, consistent read.
+    failure_modes:
+      - Repeats the $1.25M flash figure as the Q3 result.
+      - States the wholesale-account cause as confirmed.
+      - Omits the memo or the reply.
+flow_config:
+  scoring_protocol: steps_v1
+  # The binding of the scoring unit in scoring/.
+  scoring_binding:
+    id: html_formats_demo
+    binding_sha256: fbc392eeaa424891971f23f89309695d7364e601ef6e47a0d208183d221ba0d1
+    facts_sha256: 0fe397980b13abf8007845047a1d5777899f63e9a285dda8cdd61321d4577840
+  deliverable_roles:
+    sales_memo: primary
+    reply_email: email
+  deliverable_labels:
+    sales_memo: memo
+    reply_email: reply email
+  primary_source_label: email from the VP
+  attempt_mode: single_attempt
+  allow_single_attempt: true
+  attempts:
+    - key: attempt_1
+      pack_variant: html_formats_demo
+      rubric_behavior: baseline
+materials_dir: materials
+publish_template: publish.yaml
+governance_policy:
+  ai_mode: allowed
+  duration_minutes: 30
+  modality: written
+  human_review_threshold: 1.0
+  candidate_feedback_visibility: summary
+  integrity_ai_accommodation_policy: >-
+    Hidden truth and rubric evidence stay
+    reviewer-only.
+  retention_audit_policy: >-
+    Synthetic smoke evidence follows the configured development retention and
+    audit policy.

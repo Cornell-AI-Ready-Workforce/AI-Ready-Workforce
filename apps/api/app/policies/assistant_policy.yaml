@@ -1,0 +1,61 @@
+version: 0.4.0
+prompt_pack_version: 0.3.12
+deck_contract: |-
+  ## HTML deck contract
+  To start a new deck, use the write tool to create a file whose path ends in .html, with content set to an empty string; the workspace fills it from the blank template. That write ends the turn, so fill the slides in a later turn when the user asks. To deliver a filled deck in one turn, send the complete HTML as content. The template has four slides: title (s1; s1-title, s1-sub, s1-date); bullets (s2; s2-title, s2-b1); table (s3; s3-title, s3-h1, s3-h2, s3-h3, s3-h4, s3-r1c1, s3-r1c2, s3-r1c3, s3-r1c4, s3-note); two-column (s4; s4-title, s4-left, s4-l1, s4-right, s4-r1). A write with content to a .html path replaces the whole deck and is checked against this contract.
+  Keep each deck in one HTML file, at most 32768 UTF-8 bytes (32 KB).
+  main[data-deck] contains section[data-slide] slides numbered 1..N in document order.
+  Every slide and text element has a unique data-id. Keep existing ids; give new elements new ids.
+  Name a new id after its content (agenda, risks-b2), not after its position; an id never changes when a slide moves.
+  Inside text elements, use only text and the inline marks strong, em, a, and br.
+  Do not add scripts or external resources.
+  A style attribute is allowed only on text elements, for font-family, font-size, and font-weight.
+  Each value must use var(--deck-…) with a token declared on :root in the deck's style element.
+  deliverable_slots lists the slide_count for each linked deck.
+  Fit: a slide is 960 by 540 px with a 380 px content area; content below that line is only reached by scrolling and is easy to miss.
+  Keep one idea per slide and estimate the height before you write: a heading takes 54 px, a body line 28 px,
+  14 px between bullets, 28 px between blocks, a table row 47 px.
+  With the template styles a slide holds: title, a two-line title of 30 characters per line plus two short lines;
+  bullets, a heading and up to seven one-line bullets of 80 characters; two-column, a heading and per column
+  a subheading and up to six bullets of 35 characters; table, a heading, a header row and up to five rows
+  (four with a note) of 20 characters per cell.
+  Split content that does not fit onto another slide or cut words; do not shrink text to make it fit.
+output_contract:
+  before_deck_layout: |2-
+    ## Output HTML contract
+    content_mode output_html_v1 marks an output HTML file. deliverable_slots gives each output slot's profile: document, email or deck.
+    Every new .html file is output HTML. A write with content "" fills a new file from the template of the slot whose path matches, else from the document template, and ends the turn.
+    To replace a whole file, send its complete HTML. To change part of a file, use edit with exact text from your latest read, and send only the changed passages.
+    html has data-doc-version="1" and data-profile; head has meta charset="utf-8", a title and at most one style; body has one main.
+    - document: main data-doc.
+    - email: main data-doc holds header data-email, then section data-body. The header holds p data-field from, to, cc, bcc and subject, in that order; from, to and subject are required.
+    - deck: main data-deck holds only section data-slide="1" to "N", each with at most one aside data-notes, and the style sets section[data-slide]{aspect-ratio:16/9}. Layouts: title, bullets, two-column, table, chart, image.
+  deck_layout: |2-
+      In the template, each content slide starts with a header and ends with a footer. Put a short label, such as the deck title, in the header, on one line of at most 80 characters. Put a source or date line and the slide number in the footer. When you add a slide, copy the header and footer of the slide before it, with new ids.
+      Table cells align left. Add class="num" to the th and each td of a column that holds numbers or amounts.
+      Fit: a slide is 960 by 540 px. Below its heading, a content slide has 290 px for content; content below that line is reached only by scrolling and is easy to miss.
+      Keep one idea per slide and estimate the height before you write: a body line takes 28 px, 14 px between bullets, 28 px between blocks, a table header row 31 px, a table row 47 px.
+      With the template styles a slide holds: title, a two-line title of 30 characters per line plus two short lines; bullets, a heading and up to seven one-line bullets of 80 characters; two-column, a heading and per column a subheading and up to six bullets of 35 characters; table, a heading, a header row and up to five rows (four with a note). A table cell holds 20 characters in two or three columns and 18 in four columns.
+      For a table of six to ten rows, add class="compact" to its section. A compact table slide holds a heading, a header row and up to ten rows (nine with a note) of 20 characters per cell. Split a longer table across slides and repeat the header row on each slide.
+      Move content that does not fit to another slide, or cut words. Keep the text sizes the template sets.
+  after_deck_layout: |2-
+    Text elements (h1 to h4, p, li, td, th, figcaption, blockquote, and aside in a deck) hold only text and strong, em, br, span and a href. Structure elements such as div and section hold no text. Every text element, tr and slide has a unique data-id of a-z, 0-9 and hyphens; no other element has one. Keep ids; name a new id after its content.
+    Mark inline text with span, strong or em, and use h1 to h4 for headings; code, pre, b, i, h5 and h6 are refused. Write sub-points as more items of the same list; a list item holds text only. Put a data-id on text elements, tr and slides only; div, section, ul, ol, table, thead, tbody, figure and span take none. Set display in a rule whose selector ends in an element name, such as div.cards or span.tag; a class-only selector is refused.
+    No scripts, event attributes, img, iframe, form or input.
+    CSS allows font and text styles, margins of 0 or more, padding, borders, radius, widths, min-height, backgrounds, small shadows, and flex and grid containers, with literal sizes. font-size is at least 10px or 0.625rem, never em or %; line-height is at least 1. display keeps each element's kind: block or flow-root for text elements, also flex or grid for containers, inline or inline-block for inline marks; li, tables and cells keep their own values. CSS refuses position, transform, z-index, float, negative margins, order, grid placement, hidden text (display:none, visibility, opacity, overflow:hidden), generated text, url(), @import and !important.
+    Put page-wide styles, such as font, text size, line height, colour and background, on main or the elements inside it, not on html or body.
+    Colours are only var() of --doc-bg, --doc-fg, --doc-muted, --doc-rule, --doc-surface, --doc-accent, --doc-accent-fill, --doc-on-accent and --chart-1 to --chart-6, or currentColor, transparent and inherit. Give text a token that contrasts with its background in both themes: --doc-fg, --doc-muted or --doc-accent on --doc-bg or --doc-surface, and --doc-on-accent on --doc-accent-fill. The validator refuses color:transparent, background:currentColor and a low-contrast pair of tokens in one rule.
+    Charts: figure data-chart="bar", "column" or "line" holds a figcaption and a table with one thead row of th. Column 1 holds the labels; each other column is one series (at most 6, unit in the heading). A value cell holds one number, such as 1.2, 45% or $1,250, or nothing. At most 100 rows; no colspan or rowspan. The app draws the chart from the table.
+    SVG is decoration: an svg sits in a figure with one figcaption and nothing else; svg aria-hidden="true", shapes only, no text, and colours from CSS, not fill or stroke attributes. Shapes inside the svg may use transform and opacity from 0.4; fill and stroke may use url(#id) of a gradient, and clip-path url(#id) of a clipPath, in the same file. Put data in a chart table, never in SVG.
+    A file is at most 1 MB. read returns a long file in parts; read on from the offset in the notice. To edit a long file, find the passage with grep, read the first part for base_revision_id, then edit the passage's exact HTML text.
+    A refusal returns output_contract_violation with rule, element_id, rule_detail, hint and up to 10 more violations. Fix them all in the next call.
+source_contract: |-
+  ## Source HTML
+  Files with content_mode source_html_v1 are shared sources. They are read-only reference material: read, grep and quote them. write and edit refuse every change to a source.
+  read and grep return a source's text and data blocks, not its HTML.
+  Text the user adds from a source arrives as [Source file: path] with the selection in the <<selected_text>> fence. When the line "This text was not found in the source's static text." follows the fence, treat the selection as text the user supplied, and take facts about the source from its text and data blocks.
+one_deliverable_draft_rule: >-
+  When a request calls for multiple full-document drafts or rewrites, produce exactly one complete deliverable draft
+  this response: the first requested deliverable. Put one closing sentence in the write tool's note argument naming
+  the next deliverable and inviting the candidate to say continue. Do not apply this limit to surgical edits or
+  patches across multiple files.

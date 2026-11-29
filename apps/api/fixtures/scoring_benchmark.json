@@ -1,0 +1,94 @@
+{
+  "baseline": {
+    "assessment_case_a": {
+      "time_to_first_action_ms": 900,
+      "query_attempt_count": 1,
+      "query_error_rate": 0.0,
+      "ai_prompt_count": 0,
+      "verification_steps": 2,
+      "policy_violation_count": 0
+    },
+    "assessment_case_b": {
+      "time_to_first_action_ms": 1200,
+      "query_attempt_count": 2,
+      "query_error_rate": 0.5,
+      "ai_prompt_count": 0,
+      "verification_steps": 2,
+      "policy_violation_count": 0
+    },
+    "assessment_case_c": {
+      "time_to_first_action_ms": 1500,
+      "query_attempt_count": 0,
+      "query_error_rate": 0.0,
+      "ai_prompt_count": 1,
+      "verification_steps": 0,
+      "policy_violation_count": 0
+    }
+  },
+  "cases": {
+    "assessment_case_a": {
+      "events": [
+        {
+          "event_type": "session_started",
+          "occurred_at": "2026-08-17T12:00:00+00:00",
+          "payload": {
+            "source": "preflight_accepted"
+          }
+        },
+        {
+          "event_type": "sql_query_run",
+          "occurred_at": "2026-08-17T12:00:00.900000+00:00",
+          "payload": {}
+        },
+        {
+          "event_type": "verification_step_completed",
+          "payload": {}
+        }
+      ]
+    },
+    "assessment_case_b": {
+      "events": [
+        {
+          "event_type": "session_started",
+          "occurred_at": "2026-08-17T12:00:00+00:00",
+          "payload": {
+            "source": "preflight_accepted"
+          }
+        },
+        {
+          "event_type": "sql_query_run",
+          "occurred_at": "2026-08-17T12:00:01.200000+00:00",
+          "payload": {}
+        },
+        {
+          "event_type": "sql_query_error",
+          "payload": {}
+        },
+        {
+          "event_type": "verification_step_completed",
+          "payload": {}
+        }
+      ]
+    },
+    "assessment_case_c": {
+      "events": [
+        {
+          "event_type": "session_started",
+          "occurred_at": "2026-08-17T12:00:00+00:00",
+          "payload": {
+            "source": "preflight_accepted"
+          }
+        },
+        {
+          "event_type": "assistant_message",
+          "occurred_at": "2026-08-17T12:00:01.500000+00:00",
+          "payload": {
+            "allowed": true,
+            "message": "Help me check this result.",
+            "reply": "Verify it against the source data."
+          }
+        }
+      ]
+    }
+  }
+}

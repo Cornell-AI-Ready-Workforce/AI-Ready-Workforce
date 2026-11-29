@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "json_object",
+        "content_markdown": "{\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  },\n  \"z\": [\n    1,\n    false,\n    null,\n    \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  ]\n}",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "z": [
+            1,
+            false,
+            null,
+            "中 文 😀 é مرحبا \"quote\" \\ slash"
+          ],
+          "a": {
+            "number": 12,
+            "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+          }
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/json_object.json",
+          "artifact_type": "json",
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/json_object.json"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "no_metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "json_object",
+        "content_markdown": "{\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  },\n  \"z\": [\n    1,\n    false,\n    null,\n    \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  ]\n}",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {
+          "z": [
+            1,
+            false,
+            null,
+            "中 文 😀 é مرحبا \"quote\" \\ slash"
+          ],
+          "a": {
+            "number": 12,
+            "text": "中 文 😀 é مرحبا \"quote\" \\ slash"
+          }
+        },
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "artifact_type": "json",
+          "title": "outputs/json_object.json"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "purged": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "json_object",
+        "content_markdown": "",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/json_object.json",
+          "artifact_type": "json",
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/json_object.json"
+        },
+        "raw_content_retained": false,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  }
+}

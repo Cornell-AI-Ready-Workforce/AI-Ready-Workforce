@@ -1,0 +1,9 @@
+id: workforce_brief
+path: inputs/workforce_brief.md
+candidate_visible: true
+artifact_type: html
+deliverable: null
+primary_source: true
+primary_source_label: Workforce brief
+content_mode: source_html_v1
+source_checked_sha256: d1191aad218c98f9fe699448340b5645c20595761e584f9e0057d9f8ffd3c0b8

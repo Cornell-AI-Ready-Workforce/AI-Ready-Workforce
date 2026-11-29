@@ -1,0 +1,177 @@
+"""Exercise real template lifecycles and COPY against the database harness's migration head."""
+
+import random
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select, text
+
+from app.core.config import get_settings
+from app.db.base import Base
+from app.db.session import engine
+from app.providers import registry
+from app.services import steps_checkpoint_store
+from scale_seed_fixture import synthetic_manifest
+from scripts import scale_workload as workload
+from scripts.scale_seed_clone import clone_history, clone_ids, identity_inputs, remap, snapshot_templates
+from scripts.seed_scale import seed_optional_history, summarize_seed
+
+
+@pytest.fixture
+def cloned_history(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(get_settings(), "model_provider", "smoke")
+    monkeypatch.setattr(get_settings(), "git_sha", "a" * 40)
+    monkeypatch.setattr(registry, "SmokeProvider", registry.SmokeProvider)
+    workload.install_provider(0)
+    manifest = synthetic_manifest(tmp_path / "pack")
+    tables = list(Base.metadata.sorted_tables)
+    checkpoints = Base.metadata.tables["steps_judge_checkpoints"]
+    published_checkpoints = {}
+    finish_publication = steps_checkpoint_store.finish_publication
+
+    def observe_publication(db, *, job, run_id):
+        # Observe the real engine's committed rows before normal publication clears them.
+        published_checkpoints[job.target_id] = [dict(row) for row in db.execute(
+            select(checkpoints).where(checkpoints.c.job_id == job.id)).mappings()]
+        return finish_publication(db, job=job, run_id=run_id)
+
+    monkeypatch.setattr(steps_checkpoint_store, "finish_publication", observe_publication)
+    result = {}
+    rng = random.Random(406)
+    for tenant in ("scale-0", "scale-1"):
+        catalog = workload.create_catalog(client, tenant, manifest)
+        row = workload.prepare(client, workload.launch(client, workload.create_participant(client, catalog)))
+        for index in range(6):
+            workload.save(client, row, content=str(index))
+            if index < 4:
+                workload.turn(client, row)
+        workload.submit(client, row)
+        workload.score(row)
+        workload.self_assessment(client, row)
+        workload.debrief(client, row)
+        workload.feedback_chat(client, row)
+        workload.score(row)
+        workload.next_task(client, row)
+        seed_optional_history(row)
+        # Exercise the newest FK graph even though a bench never promotes a score.
+        runs, promotions, reports = (Base.metadata.tables[name] for name in ("score_runs", "score_promotions", "reports"))
+        with engine.begin() as conn:
+            current = dict(conn.execute(select(runs).where(runs.c.session_id == row["session_id"])).mappings().one())
+            prior = {**current, "id": str(uuid4()), "is_current": False, "job_id": None}
+            conn.execute(runs.insert(), prior)
+            report = conn.execute(select(reports.c.payload).where(reports.c.session_id == row["session_id"])).scalar_one()
+            conn.execute(promotions.insert().values(session_id=row["session_id"], tenant_id=tenant,
+                prior_run_id=prior["id"], promoted_run_id=current["id"], saved_report=report))
+        templates, catalog_ids = snapshot_templates(engine, tables, tenant)
+        preview = clone_ids(identity_inputs(templates, tables, catalog_ids), tenant=tenant, number=1, rng=random.Random(0))
+        unchanged_keys = sum(job["idempotency_key"] is not None and
+            remap(job["idempotency_key"], preview) == job["idempotency_key"] for job in templates["job_runs"])
+        with engine.connect() as conn:
+            dispatch = conn.execute(text("SELECT pending_count, running_count FROM job_dispatch_summary WHERE tenant_id=:tenant"),
+                                    dict(tenant=tenant)).one()
+        clone_history(engine, tables, templates, catalog_ids, tenant=tenant, count=3, rng=rng)
+        result[tenant] = dict(catalog=catalog, templates=templates, dispatch=tuple(dispatch),
+                              unchanged_keys=unchanged_keys,
+                              published_checkpoints=published_checkpoints[row["session_id"]])
+    return result, tables
+
+
+def test_bulk_clone_constraints_and_dispatch_at_head(cloned_history):
+    histories, _tables = cloned_history
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "20261113_0001_call_metrics"
+        for tenant, history in histories.items():
+            assert conn.execute(text("SELECT count(*) FROM sessions WHERE tenant_id=:tenant"), dict(tenant=tenant)).scalar_one() == 6
+            assert tuple(conn.execute(text("SELECT pending_count, running_count FROM job_dispatch_summary WHERE tenant_id=:tenant"),
+                                      dict(tenant=tenant)).one()) == history["dispatch"]
+            assert conn.execute(text("SELECT count(*) FROM job_runs WHERE tenant_id=:tenant AND status NOT IN ('completed','failed_permanent')"),
+                                dict(tenant=tenant)).scalar_one() == 0
+            expected = sum(row["idempotency_key"] is not None for row in history["templates"]["job_runs"])
+            assert expected > 0
+            assert conn.execute(text("SELECT count(*) FROM job_runs WHERE tenant_id=:tenant AND idempotency_key LIKE 'scale-history-%'"),
+                                dict(tenant=tenant)).scalar_one() == 2 * history["unchanged_keys"]
+            assert conn.execute(text("SELECT count(*) FROM job_runs WHERE tenant_id=:tenant AND idempotency_key IS NOT NULL"),
+                                dict(tenant=tenant)).scalar_one() == 3 * expected
+            checkpoints = history["published_checkpoints"]
+            assert len(checkpoints) == 4
+            assert {row["dimension"] for row in checkpoints} == {"description", "delegation", "discernment", "diligence"}
+            assert all(row["payload"] and row["source_job_attempt"] == 1 for row in checkpoints)
+            [current] = [row for row in history["templates"]["score_runs"] if row["is_current"]]
+            receipt = current["judge_checkpoint_provenance"]
+            assert receipt["skipped_dimensions"] == []
+            assert set(receipt["dimensions"]) == {row["dimension"] for row in checkpoints}
+            assert {row["source_score_run_id"] for row in checkpoints} == {current["id"]}
+            [report] = history["templates"]["reports"]
+            score = report["payload"]["score_result"]
+            assert score["scoring_protocol"] == "steps_v1"
+            assert score["rubric_version"] == "recovery_day_v3"
+            # Published and permanently failed jobs clear checkpoints; terminal history has none to copy.
+            assert "steps_judge_checkpoints" not in history["templates"]
+        assert conn.execute(text("SELECT count(*) FROM steps_judge_checkpoints")).scalar_one() == 0
+        assert conn.execute(text("SELECT count(*) FROM score_promotions")).scalar_one() == 6
+        assert conn.execute(text("SELECT count(*) FROM reports WHERE score_result_id <> payload->'score_result'->>'id'")).scalar_one() == 0
+        assert conn.execute(text("SELECT count(*) FROM candidate_workspace_artifact_revisions WHERE format='output_html_v1'")).scalar_one() >= 12
+        assert conn.execute(text("SELECT count(*) FROM assessment_participants WHERE study_entry_participant_id IS NULL")).scalar_one() == 0
+
+
+def test_cloned_audit_chains_and_analytics_links_are_consistent(cloned_history):
+    from app.core.audit_hash import compute_audit_entry_hash
+    from app.db.analytics_outbox import cohort_id_for
+    histories, _tables = cloned_history
+    with engine.connect() as conn:
+        expected = set()
+        for tenant in histories:
+            sessions = conn.execute(text("SELECT id, candidate_id FROM sessions WHERE tenant_id=:tenant"),
+                                    dict(tenant=tenant)).mappings().all()
+            expected.update(cohort_id_for(tenant, row[key]) for row in sessions for key in ("id", "candidate_id"))
+            tail = "GENESIS"
+            for row in conn.execute(text("SELECT * FROM audit_logs WHERE tenant_id=:tenant ORDER BY created_at,id"),
+                                    dict(tenant=tenant)).mappings():
+                assert row["prev_hash"] == tail
+                tail = compute_audit_entry_hash(prev_hash=tail, entry_id=row["id"], tenant_id=tenant,
+                    actor_role=row["actor_role"], action=row["action"], resource_type=row["resource_type"],
+                    resource_id=row["resource_id"], metadata=row["metadata"], created_at=row["created_at"])
+                assert row["entry_hash"] == tail
+        cohorts = set(conn.execute(text("SELECT DISTINCT cohort_id FROM analytics_ai_call_summaries")).scalars())
+        assert cohorts and cohorts <= expected
+        assert len(cohorts) >= 6
+
+
+def test_cloned_score_and_chat_job_keys_keep_product_joins(cloned_history, client):
+    histories, _tables = cloned_history
+    with engine.connect() as conn:
+        assert conn.execute(text("""SELECT count(*) FROM sessions s WHERE s.status='scored' AND NOT EXISTS (
+            SELECT 1 FROM job_runs j WHERE j.tenant_id=s.tenant_id AND j.target_id=s.id
+            AND j.idempotency_scope=s.tenant_id || '\\:score' AND j.idempotency_key='score-session-' || s.id)
+        """)).scalar_one() == 0
+        assert conn.execute(text("""SELECT count(*) FROM feedback_chat_messages m WHERE m.role='assistant'
+            AND NOT EXISTS (SELECT 1 FROM job_runs j WHERE j.tenant_id=m.tenant_id AND j.target_id=m.session_id
+            AND j.job_type='feedback_chat_reply' AND j.idempotency_key=m.id)
+        """)).scalar_one() == 0
+        for tenant in histories:
+            assert conn.execute(text("""SELECT count(*) FROM feedback_chat_messages m JOIN sessions s
+                ON s.tenant_id=m.tenant_id AND s.id=m.session_id
+                WHERE m.tenant_id=:tenant AND m.role='assistant' AND s.candidate_id LIKE 'scale-candidate-%'
+            """), dict(tenant=tenant)).scalar_one() > 0
+            rows = conn.execute(text("SELECT id, candidate_id FROM sessions WHERE tenant_id=:tenant AND status='scored'"),
+                                dict(tenant=tenant)).mappings().all()
+            assert len(rows) == 3
+            for row in rows:
+                response = client.post(f"/v1/sessions/{row['id']}/submit",
+                    headers=workload.candidate_headers(row["candidate_id"], tenant), json={})
+                assert response.status_code == 200
+
+
+def test_seed_history_mix_keeps_retries_in_the_future(cloned_history):
+    _histories, tables = cloned_history
+    totals, _sizes, _feedback, _states, _jobs = summarize_seed(engine, tables)
+    assert totals["sessions"] == 12
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM job_runs WHERE status='retrying' AND next_attempt_at > now()")).scalar_one() > 0
+        assert conn.execute(text("SELECT count(*) FROM job_runs WHERE status='pending' OR (status='retrying' AND next_attempt_at <= now())")).scalar_one() == 0
+        for tenant in ("scale-0", "scale-1"):
+            expected = conn.execute(text("SELECT count(*) FROM job_runs WHERE tenant_id=:tenant AND status IN ('pending','retrying')"),
+                                    dict(tenant=tenant)).scalar_one()
+            actual = conn.execute(text("SELECT pending_count, running_count FROM job_dispatch_summary WHERE tenant_id=:tenant"),
+                                  dict(tenant=tenant)).one()
+            assert tuple(actual) == (expected, 0)

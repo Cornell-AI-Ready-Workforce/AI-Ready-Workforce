@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/document_no_schema.md",
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "{\"blocks\": [{\"attributes\": {\"level\": 1}, \"block_id\": \"m-633b6d6d250e-b-0001\", \"block_type\": \"heading\", \"marks\": [], \"text\": \"SwiftSeal Recovery Working Session Plan\"}, {\"attributes\": {\"level\": 2}, \"block_id\": \"m-633b6d6d250e-b-0002\", \"block_type\": \"heading\", \"marks\": [], \"text\": \"Objective\"}, {\"attributes\": {}, \"block_id\": \"m-633b6d6d250e-b-0003\", \"block_type\": \"paragraph\", \"marks\": [], \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"}, {\"attributes\": {\"level\": 0, \"list_type\": \"bullet\"}, \"block_id\": \"m-633b6d6d250e-b-0004\", \"block_type\": \"list_item\", \"marks\": [], \"text\": \"Review the latest performance evidence.\"}, {\"attributes\": {\"level\": 0, \"list_type\": \"bullet\"}, \"block_id\": \"m-633b6d6d250e-b-0005\", \"block_type\": \"list_item\", \"marks\": [], \"text\": \"Decide which recovery option to pursue.\"}, {\"attributes\": {\"level\": 0, \"list_type\": \"bullet\"}, \"block_id\": \"m-633b6d6d250e-b-0006\", \"block_type\": \"list_item\", \"marks\": [], \"text\": \"Record owners, deadlines, and unresolved questions.\"}, {\"attributes\": {}, \"block_id\": \"unicode\", \"block_type\": \"paragraph\", \"marks\": [{\"end_utf16\": 1, \"start_utf16\": 0, \"type\": \"bold\"}], \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\"}, {\"attributes\": {}, \"block_id\": \"empty\", \"block_type\": \"paragraph\", \"marks\": [], \"text\": \"\"}], \"presentation\": {}, \"presentation_type\": \"document\"}",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/document_no_schema.md"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/document.md",
+            "title": "outputs/document.md",
+            "artifact_type": "document",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/document.md",
+            "title": "outputs/document.md",
+            "artifact_type": "document",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/document.md": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"document\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"text\": \"SwiftSeal Recovery Working Session Plan\",\n      \"marks\": [],\n      \"block_type\": \"heading\",\n      \"attributes\": {\n        \"level\": 1\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"text\": \"Objective\",\n      \"marks\": [],\n      \"block_type\": \"heading\",\n      \"attributes\": {\n        \"level\": 2\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\",\n      \"marks\": [],\n      \"block_type\": \"paragraph\",\n      \"attributes\": {}\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"text\": \"Review the latest performance evidence.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"text\": \"Decide which recovery option to pursue.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"text\": \"Record owners, deadlines, and unresolved questions.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/document_no_schema.md\n\n{\n  \"blocks\": [\n    {\n      \"attributes\": {\n        \"level\": 1\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"SwiftSeal Recovery Working Session Plan\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 2\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"Objective\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Review the latest performance evidence.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Decide which recovery option to pursue.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Record owners, deadlines, and unresolved questions.\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [\n        {\n          \"end_utf16\": 1,\n          \"start_utf16\": 0,\n          \"type\": \"bold\"\n        }\n      ],\n      \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\\n\\u4e2d next\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"\"\n    }\n  ],\n  \"presentation\": {},\n  \"presentation_type\": \"document\"\n}",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/document_no_schema.md\n\n{\n  \"blocks\": [\n    {\n      \"attributes\": {\n        \"level\": 1\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"SwiftSeal Recovery Working Session Plan\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 2\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"Objective\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Review the latest performance evidence.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Decide which recovery option to pursue.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Record owners, deadlines, and unresolved questions.\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [\n        {\n          \"end_utf16\": 1,\n          \"start_utf16\": 0,\n          \"type\": \"bold\"\n        }\n      ],\n      \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\\n\\u4e2d next\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"\"\n    }\n  ],\n  \"presentation\": {},\n  \"presentation_type\": \"document\"\n}"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/document.md",
+              "title": "outputs/document.md",
+              "artifact_type": "document",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "events_opted_in": [
+      {
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "{\"blocks\": [{\"attributes\": {\"level\": 1}, \"block_id\": \"m-633b6d6d250e-b-0001\", \"block_type\": \"heading\", \"marks\": [], \"text\": \"SwiftSeal Recovery Working Session Plan\"}, {\"attributes\": {\"level\": 2}, \"block_id\": \"m-633b6d6d250e-b-0002\", \"block_type\": \"heading\", \"marks\": [], \"text\": \"Objective\"}, {\"attributes\": {}, \"block_id\": \"m-633b6d6d250e-b-0003\", \"block_type\": \"paragraph\", \"marks\": [], \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"}, {\"attributes\": {\"level\": 0, \"list_type\": \"bullet\"}, \"block_id\": \"m-633b6d6d250e-b-0004\", \"block_type\": \"list_item\", \"marks\": [], \"text\": \"Review the latest performance evidence.\"}, {\"attributes\": {\"level\": 0, \"list_type\": \"bullet\"}, \"block_id\": \"m-633b6d6d250e-b-0005\", \"block_type\": \"list_item\", \"marks\": [], \"text\": \"Decide which recovery option to pursue.\"}, {\"attributes\": {\"level\": 0, \"list_type\": \"bullet\"}, \"block_id\": \"m-633b6d6d250e-b-0006\", \"block_type\": \"list_item\", \"marks\": [], \"text\": \"Record owners, deadlines, and unresolved questions.\"}, {\"attributes\": {}, \"block_id\": \"unicode\", \"block_type\": \"paragraph\", \"marks\": [{\"end_utf16\": 1, \"start_utf16\": 0, \"type\": \"bold\"}], \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\"}, {\"attributes\": {}, \"block_id\": \"empty\", \"block_type\": \"paragraph\", \"marks\": [], \"text\": \"\"}], \"presentation\": {}, \"presentation_type\": \"document\"}",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {}
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/document.md",
+            "title": "outputs/document.md",
+            "artifact_type": "document",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/document.md",
+            "title": "outputs/document.md",
+            "artifact_type": "document",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/document.md": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"document\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"text\": \"SwiftSeal Recovery Working Session Plan\",\n      \"marks\": [],\n      \"block_type\": \"heading\",\n      \"attributes\": {\n        \"level\": 1\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"text\": \"Objective\",\n      \"marks\": [],\n      \"block_type\": \"heading\",\n      \"attributes\": {\n        \"level\": 2\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\",\n      \"marks\": [],\n      \"block_type\": \"paragraph\",\n      \"attributes\": {}\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"text\": \"Review the latest performance evidence.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"text\": \"Decide which recovery option to pursue.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"text\": \"Record owners, deadlines, and unresolved questions.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/document_no_schema.md\n\n{\n  \"blocks\": [\n    {\n      \"attributes\": {\n        \"level\": 1\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"SwiftSeal Recovery Working Session Plan\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 2\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"Objective\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Review the latest performance evidence.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Decide which recovery option to pursue.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Record owners, deadlines, and unresolved questions.\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [\n        {\n          \"end_utf16\": 1,\n          \"start_utf16\": 0,\n          \"type\": \"bold\"\n        }\n      ],\n      \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\\n\\u4e2d next\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"\"\n    }\n  ],\n  \"presentation\": {},\n  \"presentation_type\": \"document\"\n}",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/document_no_schema.md\n\n{\n  \"blocks\": [\n    {\n      \"attributes\": {\n        \"level\": 1\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"SwiftSeal Recovery Working Session Plan\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 2\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"block_type\": \"heading\",\n      \"marks\": [],\n      \"text\": \"Objective\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Review the latest performance evidence.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Decide which recovery option to pursue.\"\n    },\n    {\n      \"attributes\": {\n        \"level\": 0,\n        \"list_type\": \"bullet\"\n      },\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"block_type\": \"list_item\",\n      \"marks\": [],\n      \"text\": \"Record owners, deadlines, and unresolved questions.\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [\n        {\n          \"end_utf16\": 1,\n          \"start_utf16\": 0,\n          \"type\": \"bold\"\n        }\n      ],\n      \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\\n\\u4e2d next\"\n    },\n    {\n      \"attributes\": {},\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"marks\": [],\n      \"text\": \"\"\n    }\n  ],\n  \"presentation\": {},\n  \"presentation_type\": \"document\"\n}"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/document.md",
+              "title": "outputs/document.md",
+              "artifact_type": "document",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/document_no_schema.md"
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/document_no_schema.md"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/document.md",
+            "title": "outputs/document.md",
+            "artifact_type": "document",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/document.md",
+            "title": "outputs/document.md",
+            "artifact_type": "document",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/document.md": "{\n  \"schema_version\": \"document_v1\",\n  \"presentation_type\": \"document\",\n  \"presentation\": {},\n  \"blocks\": [\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0001\",\n      \"text\": \"SwiftSeal Recovery Working Session Plan\",\n      \"marks\": [],\n      \"block_type\": \"heading\",\n      \"attributes\": {\n        \"level\": 1\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0002\",\n      \"text\": \"Objective\",\n      \"marks\": [],\n      \"block_type\": \"heading\",\n      \"attributes\": {\n        \"level\": 2\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0003\",\n      \"text\": \"Align the working team on the recovery decision, assign owners, and leave with a dated action plan.\",\n      \"marks\": [],\n      \"block_type\": \"paragraph\",\n      \"attributes\": {}\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0004\",\n      \"text\": \"Review the latest performance evidence.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0005\",\n      \"text\": \"Decide which recovery option to pursue.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"m-633b6d6d250e-b-0006\",\n      \"text\": \"Record owners, deadlines, and unresolved questions.\",\n      \"marks\": [],\n      \"block_type\": \"list_item\",\n      \"attributes\": {\n        \"list_type\": \"bullet\",\n        \"level\": 0\n      }\n    },\n    {\n      \"block_id\": \"unicode\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\\n中 next\",\n      \"attributes\": {},\n      \"marks\": [\n        {\n          \"type\": \"bold\",\n          \"start_utf16\": 0,\n          \"end_utf16\": 1\n        }\n      ]\n    },\n    {\n      \"block_id\": \"empty\",\n      \"block_type\": \"paragraph\",\n      \"text\": \"\",\n      \"attributes\": {},\n      \"marks\": []\n    }\n  ]\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "",
+        "candidate_response_sections": [],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/document.md",
+              "title": "outputs/document.md",
+              "artifact_type": "document",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

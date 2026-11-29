@@ -1,0 +1,4 @@
+case_id,priority,age_hours,refund_amount,policy_flag
+CS-101,urgent,30,180,manager_review
+CS-102,high,18,75,standard
+CS-103,normal,8,25,standard

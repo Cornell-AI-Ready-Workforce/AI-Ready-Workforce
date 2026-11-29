@@ -1,0 +1,28 @@
+{
+  "value": [
+    {
+      "operation_type": "document_patch",
+      "target_artifact_id": "20000000-0000-0000-0000-000000000002",
+      "target_artifact_type": "document",
+      "base_revision_id": "30000000-0000-0000-0000-000000000003",
+      "operation_payload": {
+        "patch_version": "document_patch_v1",
+        "base_content_hash": "1fdd58d7a1dc597af78c3a6d2abbd0c5982ec1293472a46eeeb2249f34e11a5f",
+        "operations": [
+          {
+            "op": "replace_text",
+            "block_id": "m-633b6d6d250e-b-0003",
+            "start_utf16": 0,
+            "end_utf16": 99,
+            "expected_text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+            "text": "Saved 中 😀 é مرحبا"
+          }
+        ]
+      },
+      "before_preview": "SwiftSeal Recovery Working Session Plan\nObjective\nAlign the working team on the recovery decision, assign owners, and leave with a dated action plan.\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+      "after_preview": "SwiftSeal Recovery Working Session Plan\nObjective\nSaved 中 😀 é مرحبا\nReview the latest performance evidence.\nDecide which recovery option to pursue.\nRecord owners, deadlines, and unresolved questions.\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 next\n",
+      "summary": "Update outputs/document.md"
+    },
+    232
+  ]
+}

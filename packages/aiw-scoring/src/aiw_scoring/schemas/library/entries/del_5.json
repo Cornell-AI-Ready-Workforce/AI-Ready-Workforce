@@ -1,0 +1,187 @@
+{
+ "id": "del_5",
+ "name": "Changes who does a step after the AI fails at it",
+ "dimension": "delegation",
+ "kind": "binary",
+ "status": "held",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "del_5",
+  "dimension": "delegation",
+  "kind": "binary",
+  "source": "del_reassigns",
+  "prose": "delegation",
+  "filters": [],
+  "applicability": "ai_failure",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "standard",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "del_reassigns": {
+    "kind": "ordered_relation",
+    "wire": "reassignments",
+    "citations": [
+     "after",
+     "act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person_reassign",
+     "failure_then_reassignment"
+    ],
+    "activation": "always",
+    "dimension": "delegation",
+    "depends_on": [
+     "del_ai_step_fails"
+    ]
+   },
+   "del_ai_step_fails": {
+    "kind": "act_list",
+    "wire": "act_rows",
+    "citations": [
+     "act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "ai_message_only"
+    ],
+    "activation": "always",
+    "dimension": "delegation"
+   }
+  },
+  "filters": {
+   "ai_message_only": {
+    "kind": "citation_prefix",
+    "allow": [
+     "A"
+    ],
+    "nonempty": false
+   },
+   "failure_then_reassignment": {
+    "kind": "relation",
+    "rule": "failure_then_reassignment"
+   },
+   "person_reassign": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "del_reassigns",
+   "del_ai_step_fails"
+  ],
+  "question_source": "schemas/steps_v6/delegation.txt",
+  "tier_profiles": [
+   "nonempty_standard_inherit"
+  ]
+ },
+ "judge_sources": [
+  "del_reassigns",
+  "del_ai_step_fails"
+ ],
+ "schema_fields": [
+  "del_reassigns",
+  "del_ai_step_fails"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Changes who does a step after the AI fails at it",
+ "phrase": "reassigned a step the AI could not do",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Work with a step that the AI Assistant can fail at or decline, such as a step that only the person can do, so that after the failure the person can take the step over or give it to a named person.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

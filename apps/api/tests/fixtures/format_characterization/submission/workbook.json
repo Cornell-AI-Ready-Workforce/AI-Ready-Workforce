@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nWorkbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+  },
+  "no_metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\nWorkbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n"
+  },
+  "purged": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/workbook.xlsx\n\n"
+  }
+}

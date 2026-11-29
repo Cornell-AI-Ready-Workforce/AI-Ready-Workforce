@@ -1,0 +1,15 @@
+{
+  "goal_rule": {
+    "item": "des_2",
+    "removed": false,
+    "threshold": 0.85
+  },
+  "runs": [
+    "d11-r1",
+    "d11-r2",
+    "d11-r3"
+  ],
+  "stage": "B",
+  "stage_a_sha256": "162a0a32e62e2473f20bc5d205cd07b314306e8915eac4c8646955797e4fce64",
+  "tier_sha256": "6330843bff2cb161d34e54cafa796b4e3cf4b018f37f5ecab4216c90de8eccdc"
+}

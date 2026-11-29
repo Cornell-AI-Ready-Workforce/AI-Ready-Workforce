@@ -1,0 +1,9 @@
+id: attempt_1_request_email
+path: sources/Dana's email
+candidate_visible: true
+artifact_type: html
+content_mode: source_html_v1
+primary_source: true
+primary_source_label: Dana's email
+deliverable: null
+source_checked_sha256: c148320738812ca140f9c6d84ea1f5567d8b33e35ead5af4391a23c22e9db066

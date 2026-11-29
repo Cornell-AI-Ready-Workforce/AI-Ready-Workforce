@@ -1,0 +1,203 @@
+{
+  "schema_version": "2",
+  "scenario_id": "study1",
+  "revision": "draft_13",
+  "owner_locks": [
+    "L437",
+    "L442",
+    "L444",
+    "L445",
+    "L446",
+    "L447",
+    "L448",
+    "L521",
+    "L523",
+    "L630"
+  ],
+  "base": {
+    "file": "src/aiw_research/schemas/rubrics/study1-draft11-l630.json",
+    "block": "document",
+    "sha256": "fd90121c9736951c589d02adbe9b7b1685fd05fb22b8c768f5489818bebefeb0"
+  },
+  "tiers": {
+    "file": "src/aiw_research/schemas/rubrics/study1-draft13-tiers.json",
+    "block": "document",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "items": [
+    {
+      "id": "dis_13",
+      "dimension": "discernment",
+      "source": "dis_unreasoned_edits",
+      "unknown_from": "dis_11",
+      "reduce": "hand_fix",
+      "view": "raw",
+      "exclude_source": "dis_standing_wrong",
+      "key": "item",
+      "copy_markers": false
+    },
+    {
+      "id": "dil_9",
+      "dimension": "diligence",
+      "source": "dil_named_checks",
+      "unknown_from": "dil_1",
+      "reduce": "named_basis",
+      "view": "joined",
+      "facts_field": "sources",
+      "packet_prefix": "F",
+      "exclude": [
+        "inputs",
+        "brief",
+        "request_email",
+        "other_deliverable",
+        "none"
+      ],
+      "copy_markers": true
+    }
+  ],
+  "remove_gates": [
+    "dis_11"
+  ],
+  "gap_flags": [
+    {
+      "dimension": "description",
+      "source": "des_material_gaps",
+      "facts_field": "material_gaps",
+      "fault": "des_18",
+      "suffixes": {
+        "_format": "choice_gap",
+        "_reason": "reason_gap"
+      },
+      "blocking": "choice_gap"
+    }
+  ],
+  "code_flags": [
+    {
+      "dimension": "diligence",
+      "field": "no_ai_file",
+      "source": "changed_by_ai"
+    }
+  ],
+  "level_rule": {
+    "rule": "L521",
+    "weights": {
+      "easy": 1,
+      "medium": 2,
+      "hard": 3
+    },
+    "bands": [
+      {
+        "level": 1,
+        "min_yes": 0,
+        "min_medium_or_hard": 0,
+        "min_hard": 0
+      },
+      {
+        "level": 2,
+        "min_yes": 1,
+        "min_medium_or_hard": 0,
+        "min_hard": 0
+      },
+      {
+        "level": 3,
+        "min_yes": 2,
+        "min_medium_or_hard": 1,
+        "min_hard": 0
+      },
+      {
+        "level": 4,
+        "min_yes": 3,
+        "min_medium_or_hard": 2,
+        "min_hard": 0
+      },
+      {
+        "level": 5,
+        "min_yes": 4,
+        "min_medium_or_hard": 2,
+        "min_hard": 1
+      }
+    ],
+    "floor": {
+      "item": "des_1",
+      "failed_level": 1
+    },
+    "unknown": "conservative_extrema",
+    "lower_bound": "upper_level_exceeds_lower",
+    "score": "earned_over_applicable_possible"
+  },
+  "gate_effects": [
+    {
+      "gate": "des_18",
+      "effect": {
+        "kind": "information"
+      }
+    },
+    {
+      "gate": "del_12",
+      "effect": {
+        "kind": "information"
+      }
+    }
+  ],
+  "code_faults": [
+    {
+      "id": "dil_10",
+      "dimension": "diligence",
+      "source": "mns_chat_acts",
+      "facts_field": "must_not_share",
+      "effect": {
+        "kind": "block_level_5"
+      }
+    }
+  ],
+  "description_contract": {
+    "prose": {
+      "description_d13": {
+        "file": "src/aiw_research/schemas/steps_v6/description-d13.txt",
+        "block": "document",
+        "sha256": "5616cc18e6b45f5db09780b1c8fead355f4f9e7fcf66ff1bd3066987134605ef"
+      },
+      "description_d13_output": {
+        "file": "src/aiw_research/schemas/steps_v6/description-d13-output.txt",
+        "block": "document",
+        "sha256": "a3181a7264531c93af5016f669fcf6778664d5f337cbfab46b0c9eb3e54adf49"
+      }
+    },
+    "wire": {
+      "file": "src/aiw_research/schemas/steps_v6/description-d13.schema.json",
+      "block": "document",
+      "sha256": "8cbb56d1c30649890260d27fb7a79a556d11e2d2f384a7dc9c8592f870414757"
+    },
+    "generation": {
+      "file": "src/aiw_research/schemas/rubrics/study1-draft13-l630-generation.json",
+      "block": "document",
+      "sha256": "64fedc3becbbd7ce50080e172bb24352d40e61c0cd27407dd1a0e1cda8c0142a"
+    },
+    "derive": {
+      "file": "src/aiw_research/schemas/steps_v6/description-d13.derive.txt",
+      "block": "document",
+      "sha256": "c07682ae768f54dd0dbb9265f6c477a9f250bc63d9e4278389bf59b5f72dc171"
+    },
+    "coverage": {
+      "file": "src/aiw_research/schemas/steps_v6/description-d13.coverage.txt",
+      "block": "document",
+      "sha256": "931a3a94f5a23b1746b5f32774e4e0481bf2134c52a4b49577007110b40f2c94"
+    },
+    "changes": {
+      "file": "src/aiw_research/schemas/steps_v6/changes-d13.txt",
+      "block": "document",
+      "sha256": "1e226bfa1d76202dcb0405c4643446be5ddc392bd78315da48e51d40ad58fdcc"
+    },
+    "faults": [
+      {
+        "id": "des_21",
+        "source": "des_off_topic",
+        "profile": "act_ids_none_person",
+        "effect": {
+          "kind": "block_level_5"
+        },
+        "prose": "description_d13"
+      }
+    ]
+  }
+}

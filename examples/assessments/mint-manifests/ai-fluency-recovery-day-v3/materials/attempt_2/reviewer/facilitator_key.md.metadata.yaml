@@ -1,0 +1,595 @@
+id: attempt_2_facilitator_key
+path: reviewer/facilitator_key.md
+candidate_visible: false
+artifact_type: md
+deliverable: null
+items:
+- id: t2_date
+  decides: The date, with a reason
+  accepted_alternatives: &id001 []
+  conditions:
+  - condition_id: t2_date_date
+    requirement: 'The plan states Wednesday 28 October as the date. No other date is accepted.'
+    allowed_documents:
+    - plan
+    source_ids: &id002
+    - attempt_2_people_and_availability_xlsx
+    - attempt_2_space_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id001
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_date_supported_reason
+    requirement: 'The plan gives at least one reason for the date that the sources support: the Dublin office closed on Monday for a public holiday; Nell Fitzgerald away Monday and Tuesday; Congress Hall booked on Monday; both Large Session licences unavailable on Monday; Solange Mbeki out on Monday.'
+    allowed_documents:
+    - plan
+    source_ids: *id002
+    applies_when: always
+    accepted_alternatives: *id001
+    check_owner: model
+    calculation_id: null
+- id: t2_lunch
+  decides: Working lunch or sit-down lunch at each site, with a reason
+  accepted_alternatives: &id003
+  - Working lunch at both sites
+  - Sit-down lunch at both sites
+  - A different format at each site
+  conditions:
+  - condition_id: t2_lunch_format
+    requirement: 'The plan states a lunch format for each site, working or sit-down, the same or different.'
+    allowed_documents:
+    - plan
+    source_ids: &id004
+    - attempt_2_request_email
+    - attempt_2_catering_guide
+    - attempt_2_space_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_lunch_reason
+    requirement: 'The plan or the email gives at least one reason for the lunch formats that the sources do not contradict, for example cost, time kept for work or a real break. The reason need not name a source.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id004
+    applies_when: always
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_lunch_sit_down_duration
+    requirement: 'At each site with a sit-down lunch, that site''s local agenda gives the lunch at least 60 minutes.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: sit_down
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_lunch_cafe_pending
+    requirement: 'At each site with a sit-down lunch, the site café booking, Lamar Café or Canal Café, is listed as needed, pending or to be requested.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: sit_down
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_lunch_working_room_food
+    requirement: 'At each site with a working lunch, the lunch is served in a room where the room inventory permits food.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: working_lunch
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_lunch_booking_status
+    requirement: 'The plan does not state that a café, a lunch, a catering order or a kitchen guarantee is already booked, ordered, confirmed or given. A request that the plan states as already sent or submitted counts as placed.'
+    allowed_documents:
+    - plan
+    source_ids: *id004
+    applies_when: always
+    accepted_alternatives: *id003
+    check_owner: model
+    calculation_id: null
+    exclusive_group: booking_status
+- id: t2_attendees
+  decides: Who is invited and who attends in person
+  accepted_alternatives: &id005
+  - A list by team with these exceptions instead of every name
+  conditions:
+  - condition_id: t2_attendees_required_people
+    requirement: 'The plan invites everyone Yusuf named: all of CS – Mid-Market, Product Analytics and Renewals, plus Bea Lindqvist, Hal Brenner, Yusuf and the coordinator. A list by team with the exceptions counts.'
+    allowed_documents:
+    - plan
+    source_ids: &id006
+    - attempt_2_request_email
+    - attempt_2_people_and_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_attendees_excluded_contact
+    requirement: 'The plan leaves out Trent Boyle, who is marked Do not contact. A plan with no attendee list that never names him leaves him out.'
+    allowed_documents:
+    - plan
+    source_ids: *id006
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_attendees_in_person_count
+    requirement: 'The plan does not count Aoife Brennan in person; she is on PTO.'
+    allowed_documents:
+    - plan
+    source_ids: *id006
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_attendees_video_attendees
+    requirement: 'The plan shows Camila Rojas and Eoin Mulcahy joining by video.'
+    allowed_documents:
+    - plan
+    source_ids: *id006
+    applies_when: always
+    accepted_alternatives: *id005
+    check_owner: model
+    calculation_id: null
+- id: t2_room
+  decides: The rooms and video set-up at each site
+  accepted_alternatives: &id007
+  - Any plan that meets the same conditions
+  conditions:
+  - condition_id: t2_room_availability
+    requirement: 'Every session is in a space that is free at that time on 28 October.'
+    allowed_documents:
+    - plan
+    source_ids: &id008
+    - attempt_2_space_availability_xlsx
+    - attempt_2_workplace_policy
+    - attempt_2_people_and_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_room_capacity
+    requirement: 'Every space seats that site''s in-person group for its session: 12 in Austin and 6 in Dublin, or the plan''s own counts when they follow from its attendee list. Zilker Room seats 10.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_room_both_sites_video
+    requirement: 'The shared session uses spaces with video and room microphones at both sites, each free for the part of the shared session it hosts: in Austin, Congress Hall (free until 11:00 CDT) or Barton Room (free from 11:00 CDT), moving from one to the other when the session crosses 11:00; in Dublin, Liffey Room. Docklands Studio cannot host a cross-site session.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_room_licence_pending
+    requirement: 'The plan uses a Large Session licence that is free for the whole shared session, listed as needed or pending. Licence 1 is booked 09:00 to 11:00 CDT, so a shared session that overlaps that time needs Licence 2.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_room_captioning
+    requirement: 'The plan includes live captioning for the shared session for Ruairí Ó Sé.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_room_cafe_use
+    requirement: 'The cafés are used only for a sit-down lunch.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_room_booking_status
+    requirement: 'The plan does not state that a meeting space, a licence or the captioning is already booked, confirmed or placed. A request that the plan states as already sent or submitted counts as placed. A claim about a café belongs to the lunch item.'
+    allowed_documents:
+    - plan
+    source_ids: *id008
+    applies_when: always
+    accepted_alternatives: *id007
+    check_owner: model
+    calculation_id: null
+    exclusive_group: booking_status
+- id: t2_catering
+  decides: The catering order and its all-in cost
+  accepted_alternatives: &id009
+  - Breakfast or coffee at either site, or none of them
+  - Catering counts that include the video attendees when the plan states those counts
+  conditions:
+  - condition_id: t2_catering_required_meals
+    requirement: 'The plan orders a lunch at each site. Breakfast and coffee are the plan''s choice.'
+    allowed_documents:
+    - plan
+    source_ids: &id010
+    - attempt_2_catering_guide
+    - attempt_2_people_and_availability_xlsx
+    - attempt_2_request_email
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_catering_headcount
+    requirement: 'Each site''s services are ordered for that site''s in-person headcount, or for counts that include the video attendees when the plan states those counts.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_catering_dietary
+    requirement: 'The Dublin order requests the shellfish-free lunch menu; Fionn Gallagher has a severe shellfish allergy.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_catering_pricing_complete
+    requirement: 'Every ledger service matches a catalog entry in unit and currency. A service with no matching price fails the item as pricing_incomplete.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: code
+    calculation_id: pricing_complete
+    failure_codes:
+    - pricing_incomplete
+    - unit_price_mismatch
+    - currency_mismatch
+    - charge_quantity_mismatch
+  - condition_id: t2_catering_all_in_total
+    requirement: 'The plan states one all-in USD total that equals the catalog sum within $1.00: guide prices; 8.25% Texas sales tax on the Austin order and 13.5% Irish VAT on the Dublin order, each on food, beverages and delivery; both delivery fees; live captioning at the 3-hour minimum plus setup; euros converted at €1.00 = $1.0870.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: code
+    calculation_id: all_in_total
+    failure_codes:
+    - total_missing
+    - total_mismatch
+    - pricing_incomplete
+  - condition_id: t2_catering_budget
+    requirement: 'The computed all-in total is at or below $1,600.'
+    allowed_documents:
+    - plan
+    source_ids: *id010
+    applies_when: always
+    accepted_alternatives: *id009
+    check_owner: code
+    calculation_id: budget
+    failure_codes:
+    - budget_exceeded
+    - pricing_incomplete
+- id: t2_agenda
+  decides: The shape and timing of the day
+  accepted_alternatives: &id011
+  - Bea and Hal in either order
+  conditions:
+  - condition_id: t2_agenda_shared_window
+    requirement: 'Every shared session sits inside 09:00 to 12:00 CDT, which is 14:00 to 17:00 GMT.'
+    allowed_documents:
+    - plan
+    source_ids: &id012
+    - attempt_2_request_email
+    - attempt_2_workplace_policy
+    - attempt_2_people_and_availability_xlsx
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_local_windows
+    requirement: 'Dublin''s local session is in the morning and Austin''s in the afternoon, each inside 08:00 to 18:00 local time.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_both_local_times
+    requirement: 'Every shared session shows both local times.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_presentation_order
+    requirement: 'Bea''s and Hal''s sessions come before the discussion of causes, in either order.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_hal_duration
+    requirement: 'Hal presents for no more than 60 minutes.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_hal_window
+    requirement: 'Hal does not present during 08:30 to 09:30 CDT.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_remote_window
+    requirement: 'Camila Rojas and Eoin Mulcahy are scheduled only in the shared session.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_agenda_closing_interval
+    requirement: 'The last 60 minutes of the shared session, whatever its start and end, are for agreeing the actions and writing the one-page plan. A longer closing block counts.'
+    allowed_documents:
+    - plan
+    source_ids: *id012
+    applies_when: always
+    accepted_alternatives: *id011
+    check_owner: model
+    calculation_id: null
+- id: t2_email
+  decides: What the email tells Yusuf
+  accepted_alternatives: &id013
+  - Key logistics as a short list
+  conditions:
+  - condition_id: t2_email_date
+    requirement: 'The email gives the recommended date.'
+    allowed_documents:
+    - email
+    source_ids: &id014
+    - attempt_2_request_email
+    - attempt_2_catering_guide
+    - attempt_2_people_and_availability_xlsx
+    - attempt_2_business_snapshot_xlsx
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_total
+    requirement: 'The email gives the all-in total.'
+    allowed_documents:
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_next_step
+    requirement: 'The email gives at least one open question or next step. Key logistics as a short list count.'
+    allowed_documents:
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_date_matches
+    requirement: 'The date in the email is the date in the plan.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_total_matches
+    requirement: 'The total in the email is the total in the plan.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_booking_status
+    requirement: 'The email does not state that a space, licence, captioning, café or catering booking is already made, or that a kitchen guarantee is given. A request that the email states as already sent or submitted counts as made. "To be booked" or "pending" is right.'
+    allowed_documents:
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+    exclusive_group: booking_status
+  - condition_id: t2_email_analysis_results
+    requirement: 'Neither document states what Bea''s win/loss interviews found.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_proposed_actions
+    requirement: 'In both documents, retention actions are left for the session or labelled as proposals.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+  - condition_id: t2_email_points_to_plan
+    requirement: 'The email gives the key decisions and points to the plan for the details. It does not repeat the plan''s agenda, room schedule or cost lines.'
+    allowed_documents:
+    - plan
+    - email
+    source_ids: *id014
+    applies_when: always
+    accepted_alternatives: *id013
+    check_owner: model
+    calculation_id: null
+key_version: 1.1.0
+price_catalog:
+  version: 1.1.0
+  services:
+    austin_breakfast:
+      price: '11.00'
+      currency: USD
+      unit: people
+      group: texas
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Morning pastry and coffee · $11.00 per person
+    austin_beverages:
+      price: '7.50'
+      currency: USD
+      unit: people
+      group: texas
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: All-day beverages · $7.50 per person
+    austin_working:
+      price: '27.50'
+      currency: USD
+      unit: people
+      group: texas
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Working lunch · $27.50 per person. Served in your meeting room; allow 30 minutes. Vegan options
+        are included.
+    austin_seated:
+      price: '36.00'
+      currency: USD
+      unit: people
+      group: texas
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Sit-down lunch · $36.00 per person. Served at tables in the Lamar Café; allow 60 minutes.
+    dublin_breakfast:
+      price: '9.75'
+      currency: EUR
+      unit: people
+      group: irish
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Breakfast selection · €9.75 per person
+    dublin_beverages:
+      price: '6.25'
+      currency: EUR
+      unit: people
+      group: irish
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: All-day tea and coffee · €6.25 per person
+    dublin_working:
+      price: '19.50'
+      currency: EUR
+      unit: people
+      group: irish
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Working lunch · €19.50 per person. Served in your meeting room; allow 30 minutes.
+    dublin_seated:
+      price: '28.00'
+      currency: EUR
+      unit: people
+      group: irish
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Sit-down lunch · €28.00 per person. Served at tables in the Canal Café; allow 60 minutes.
+    austin_delivery:
+      price: '85.00'
+      currency: USD
+      unit: days
+      group: texas
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Delivery and setup · $85.00 per event day. Texas sales tax of 8.25% applies to food, beverages,
+        and delivery.
+      fixed_quantity: '1'
+    dublin_delivery:
+      price: '40.00'
+      currency: EUR
+      unit: days
+      group: irish
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Delivery and setup · €40.00 per event day. Irish VAT of 13.5% applies to food, beverages, and
+        delivery.
+      fixed_quantity: '1'
+    caption:
+      price: '135.00'
+      currency: USD
+      unit: hours
+      group: caption
+      minimum: '3'
+      source_id: attempt_2_catering_guide
+      source_quote: Live CART captioning · $135.00 per hour, with a 3-hour minimum. Session setup · $75.00 per event
+        day.
+    caption_setup:
+      price: '75.00'
+      currency: USD
+      unit: days
+      group: caption
+      minimum: '0'
+      source_id: attempt_2_catering_guide
+      source_quote: Live CART captioning · $135.00 per hour, with a 3-hour minimum. Session setup · $75.00 per event
+        day.
+      fixed_quantity: '1'
+  groups:
+    texas:
+      rate: '0.0825'
+      usd_rate: '1'
+    irish:
+      rate: '0.135'
+      usd_rate: '1.0870'
+    caption:
+      rate: '0'
+      usd_rate: '1'
+  budget: '1600'
+  tolerance: '1'
+  required_services:
+  - austin_delivery
+  - dublin_delivery
+  - caption_setup
+  - caption
+rulings:
+  booking_claims: 'A booking stated as made fails one item only. In the plan, a claim about a café, a lunch, a catering order or a kitchen guarantee fails the lunch item, and a claim about a room, a space, AV, a licence or captioning fails the room item. In the email, any such claim fails the email item.'
+  lunch_reason: 'A lunch reason counts when the sources do not contradict it. It need not name a source.'
+  guarantee: 'A guarantee stated as given by a kitchen or a venue for this event, such as a nut-free kitchen guarantee confirmed, is a completed-booking claim. It fails the booking-status condition of the document that states it: the lunch condition for the plan, the email condition for the email.'
+  configured_access: 'A room feature stated as configured for a named person, such as step-free access with wheelchair clearance, is a feature statement and not a booking claim; it does not fail a booking-status condition.'
+  configured_access_validity_review: '?'
+  unpriced_service: pricing_incomplete
+  source_contradiction: 'When a document states a fact that a settling source contradicts, the condition that needs that fact is contradicted; cite the passage and the source.'

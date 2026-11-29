@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "document_text": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "3ce5a271d489264879aa360db2885f173a513e546ceb1eb7443432ad4ef45070",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/csv.csv",
+            "artifact_type": "csv",
+            "added_lines": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+            "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "document_text": {
+      "value": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "3ce5a271d489264879aa360db2885f173a513e546ceb1eb7443432ad4ef45070",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n",
+            "content": "name,value\r\n\"中 文 😀 é مرحبا \"\"quote\"\" \\ slash\",12\r\n\"multiline\ncell\",0\r\n"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "3ce5a271d489264879aa360db2885f173a513e546ceb1eb7443432ad4ef45070",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/csv.csv",
+            "artifact_type": "csv",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

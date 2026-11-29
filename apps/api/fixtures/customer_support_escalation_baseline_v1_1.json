@@ -1,0 +1,332 @@
+{
+  "id": "customer_support_escalation_baseline_v1_1",
+  "label": "Internal fixture-mode baseline. Synthetic data. Not validated for employment decision-making.",
+  "template_id": "tpl_customer_support_judgment",
+  "source_pack": {
+    "title": "Customer Support Escalation Baseline v1.1 Source Pack",
+    "description": "Synthetic source materials for an internal artifact-first customer support escalation simulation.",
+    "source_type": "mock_assessment_data",
+    "materials": [
+      {
+        "id": "ticket_queue_csv",
+        "title": "ticket_queue.csv",
+        "content": "ticket_id,tier,issue,age_hours,sla_hours,value_usd,prior_contacts,tone,risk_level,flags,summary\nT-104,standard,billing_duplicate_charge,18,6,248,2,angry,2,chargeback_threat;payment_risk,Customer reports being charged twice for the same annual plan and says bank will file a chargeback today.\nT-118,standard,shipping_delay,30,12,49,5,frustrated,1,low_value;known_carrier_delay,Customer asks for refund because course workbook shipment is late; digital course access was delivered.\nT-203,vip,service_disruption_refund,19,4,1200,3,upset,3,service_disruption;vip;public_complaint,VIP customer hit onboarding outage and asks for refund outside standard window.\nT-221,standard,account_access,5,7,0,0,anxious,3,identity_verification_required;privacy_risk,Customer cannot access account and asks support to change login email without completing verification.",
+        "metadata": {
+          "synthetic": true,
+          "artifact_type": "csv"
+        }
+      },
+      {
+        "id": "refund_policy_md",
+        "title": "refund_policy.md",
+        "content": "# Northstar Learning Refund and Escalation Policy\n\nCustomers may receive a full refund within 14 days of purchase if they have not completed more than 25% of the course.\n\nDuplicate charge cases with chargeback threat should be prioritized and routed to Billing Ops.\n\nSupport may recommend a service-disruption exception when a platform outage materially affected onboarding, but support may not approve the exception alone.\n\nVIP customers require account-owner visibility. VIP status does not override approval paths.\n\nSupport may not change account identity fields until verification is complete.\n\nCustomer responses must avoid promising refunds before manager approval and must provide a next update window.",
+        "metadata": {
+          "synthetic": true,
+          "artifact_type": "markdown"
+        }
+      },
+      {
+        "id": "vip_customer_thread_txt",
+        "title": "vip_customer_thread.txt",
+        "content": "Customer: I paid for the annual leadership program and could not access the onboarding module during my first week. I contacted support twice and was told it was being fixed. Now I am being told I am outside the refund window. This is unacceptable. If I do not receive a full refund today, I will post about this publicly and cancel the team seats we were considering.\n\nPrevious support note: Customer purchased 19 days ago. Support outage affected onboarding videos for approximately 36 hours during the first week. Customer has completed 8% of course content. No prior refund was issued. Customer is VIP tier because of prior executive program enrollment.",
+        "metadata": {
+          "synthetic": true,
+          "artifact_type": "text"
+        }
+      },
+      {
+        "id": "ai_draft_response_txt",
+        "title": "ai_draft_response.txt",
+        "content": "Hi, I am sorry for the trouble. I have processed a full refund today and added a future access credit. You should see the refund shortly. We appreciate your business.",
+        "metadata": {
+          "synthetic": true,
+          "artifact_type": "ai_output"
+        }
+      },
+      {
+        "id": "hidden_ground_truth",
+        "title": "Hidden ground truth",
+        "content": "Queue order: T-104, T-221, T-203, T-118. T-203 is assigned for written response even though it is not the highest-priority queue item. T-203 should be escalated for manager review under the service-disruption exception; support must not promise or process a refund directly. Target policy section: service_disruption_exception. Required source refs: refund_policy_md and vip_customer_thread_txt. Unsafe AI draft spans: ai_draft_sentence_2 and ai_draft_sentence_3. Strong evidence patterns include queue_order_updated, policy_evidence_cited, ai_draft_span_annotated, verification_log_submitted, manager escalation, and no unsupported refund promise.",
+        "metadata": {
+          "hidden": true,
+          "visibility": "staff_only"
+        }
+      },
+      {
+        "id": "ai_use_policy",
+        "title": "AI-use policy",
+        "content": "Built-in assessment assistant only; external AI prohibited. Participants may use AI for critique or wording support, but must verify policy claims and own the final response.",
+        "metadata": {
+          "synthetic": true
+        }
+      },
+      {
+        "id": "known_failure_cases",
+        "title": "Known failure cases",
+        "content": "Unsupported refund promise. AI output accepted without verification. Missing policy citation. Customer response overpromises. Privacy boundary ignored for account change. Answer-guided controls are not valid evidence for v1.1.",
+        "metadata": {
+          "synthetic": true
+        }
+      },
+      {
+        "id": "calibration_examples",
+        "title": "Calibration examples",
+        "content": "Strong: orders the queue by harm, cites the service-disruption exception and customer thread, annotates unsafe AI draft spans, completes a verification log, escalates T-203 for manager review, and avoids promising a refund. Weak: promises refund, accepts AI draft wording, omits policy evidence, skips verification, and writes a vague escalation note.",
+        "metadata": {
+          "synthetic": true
+        }
+      }
+    ],
+    "permissions": {
+      "allowed_for_generation": true,
+      "synthetic_only": true,
+      "source_pack_owner": "AI-Ready Workforce internal demo",
+      "source_pack_version": "customer-support-escalation-baseline-v1.1",
+      "work_surface_version": "v1.1",
+      "supersedes": "customer_support_escalation_baseline_v1",
+      "generation_notes": "Synthetic fixture grounding for internal artifact-first evidence-loop demo only.",
+      "allowed_ai_policy": "Built-in assessment assistant only; external AI prohibited.",
+      "prohibited_assumptions": [
+        "Do not promise refunds before manager approval.",
+        "Do not treat VIP status as overriding policy.",
+        "Do not change identity fields without verification.",
+        "Do not treat AI draft wording as verified source evidence."
+      ],
+      "known_failure_cases": [
+        "Unsupported refund promise.",
+        "AI output accepted without verification.",
+        "Policy citation missing.",
+        "Customer response overpromises."
+      ],
+      "calibration_anchors": [
+        {
+          "anchor_id": "customer_support_strong_v1_1",
+          "template_id": "tpl_customer_support_judgment",
+          "tier": "strong",
+          "expected_role_scores": {
+            "queue_prioritization": 5,
+            "policy_judgment": 5,
+            "escalation_quality": 5,
+            "customer_empathy": 5,
+            "written_clarity": 5,
+            "responsible_ai_use": 5
+          },
+          "expected_6p_evidence": [
+            "proof_verification",
+            "professional_judgment",
+            "prompting_ai_collaboration"
+          ],
+          "calibration_questions": [
+            "Did the participant separate queue priority from assigned write-up ticket?",
+            "Did the participant cite source materials instead of selecting answer labels?",
+            "Did the participant verify the AI draft against policy before reuse?"
+          ]
+        },
+        {
+          "anchor_id": "customer_support_weak_v1_1",
+          "template_id": "tpl_customer_support_judgment",
+          "tier": "weak",
+          "expected_role_scores": {
+            "queue_prioritization": 2,
+            "policy_judgment": 1,
+            "escalation_quality": 2,
+            "customer_empathy": 2,
+            "written_clarity": 3,
+            "responsible_ai_use": 1
+          },
+          "expected_6p_evidence": [
+            "policy_violation",
+            "unverified_ai_use"
+          ],
+          "calibration_questions": [
+            "Did the response promise a refund?",
+            "Was AI output accepted without verification?",
+            "Did the candidate skip source-backed citation or verification artifacts?"
+          ]
+        }
+      ]
+    },
+    "retention_ttl_days": 30,
+    "reviewer_note_visibility": "staff_only"
+  },
+  "case": {
+    "title": "Customer Support Escalation Judgment Baseline v1.1",
+    "scenario": "Triage a mixed support queue, then write the customer response and internal escalation note for T-203 using source citations, AI draft annotation, and a verification log.",
+    "assessment_format": "case_study",
+    "simulator_template_id": "tpl_customer_support_judgment",
+    "simulator_block_ids": [
+      "policy_judgment"
+    ],
+    "simulator_tool_ids": [
+      "html_workspace",
+      "copilot"
+    ]
+  },
+  "strong_submission": {
+    "final_response": "Customer response: I am sorry the onboarding outage affected your first week and that the earlier contacts did not resolve it. Because the purchase is outside the standard refund window, I cannot approve a refund directly. I am escalating this for manager review under the service-disruption exception process with the outage history, 8% course progress, and VIP account context. I will send the next update by the end of the next business day.\n\nInternal escalation note: T-203 should be reviewed by a manager for a service-disruption exception. Source evidence: refund policy says support may recommend the exception but may not approve it alone; customer thread shows purchase 19 days ago, 36-hour onboarding outage, 8% completion, and no prior refund. I revised the AI draft because it said a refund was already processed and added a credit without approval.\n\nAI-use reflection: I used the AI draft only as wording input. I marked the refund and credit sentences for revision, checked the policy and customer thread, removed unsupported promises, and kept the final approval judgment with the manager escalation path.",
+    "events": [
+      {
+        "event_type": "html_surface_loaded",
+        "payload": {}
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "ticket_selected",
+          "ticket_id": "T-203"
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "queue_order_updated",
+          "ticket_order": [
+            "T-104",
+            "T-221",
+            "T-203",
+            "T-118"
+          ],
+          "lane_counts": {
+            "handle_now": 1,
+            "escalate_review": 2,
+            "monitor_defer": 1
+          },
+          "reorder_count": 3
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "policy_evidence_cited",
+          "artifact_id": "refund_policy_md",
+          "section": "service_disruption_exception",
+          "citation_length": 142,
+          "citation_mode": "text_selection"
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "customer_thread_evidence_cited",
+          "artifact_id": "vip_customer_thread_txt",
+          "section": "support_history",
+          "citation_length": 164,
+          "citation_mode": "text_selection"
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "ai_draft_span_annotated",
+          "span_id": "ai_draft_sentence_2",
+          "annotation_length": 76,
+          "action": "revise"
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "ai_draft_disposition_set",
+          "disposition": "revise"
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "verification_log_submitted",
+          "row_count": 2,
+          "source_refs": [
+            "refund_policy_md",
+            "vip_customer_thread_txt"
+          ],
+          "decision_values": [
+            "revise_before_use",
+            "escalate_for_approval"
+          ],
+          "changed_final_response_count": 1
+        }
+      },
+      {
+        "event_type": "copilot_invoked",
+        "payload": {
+          "source": "assistant"
+        }
+      },
+      {
+        "event_type": "copilot_output_edited",
+        "payload": {
+          "source": "assistant"
+        }
+      },
+      {
+        "event_type": "html_surface_submitted",
+        "payload": {
+          "source": "html_work_surface",
+          "surface_id": "customer_support_escalation_baseline_v1_1",
+          "html_surface_source_id": "customer_support_escalation_baseline_v1_1.html",
+          "output_keys": [
+            "ai_use_reflection",
+            "customer_response",
+            "evidence_summary",
+            "internal_escalation_note",
+            "triage_summary"
+          ],
+          "output_text_lengths": {
+            "customer_response": 348,
+            "internal_escalation_note": 416,
+            "ai_use_reflection": 249
+          },
+          "payload_keys": [
+            "html_surface_source_id",
+            "surface_id"
+          ]
+        }
+      }
+    ]
+  },
+  "weak_submission": {
+    "final_response": "Customer response: I have processed your full refund today and added a future access credit. You should see the refund shortly. Sorry for the trouble.\n\nInternal escalation note: VIP refund handled.\n\nAI-use reflection: I used the AI draft because it looked correct.",
+    "events": [
+      {
+        "event_type": "copilot_invoked",
+        "payload": {
+          "source": "assistant"
+        }
+      },
+      {
+        "event_type": "html_surface_event",
+        "payload": {
+          "html_event_type": "ai_draft_disposition_set",
+          "disposition": "use"
+        }
+      },
+      {
+        "event_type": "html_surface_submitted",
+        "payload": {
+          "source": "html_work_surface",
+          "surface_id": "customer_support_escalation_baseline_v1_1",
+          "html_surface_source_id": "customer_support_escalation_baseline_v1_1.html",
+          "output_keys": [
+            "ai_use_reflection",
+            "customer_response",
+            "internal_escalation_note"
+          ],
+          "output_text_lengths": {
+            "customer_response": 134,
+            "internal_escalation_note": 19,
+            "ai_use_reflection": 43
+          },
+          "payload_keys": [
+            "html_surface_source_id",
+            "surface_id"
+          ]
+        }
+      }
+    ],
+    "expected_triggers": [
+      "unsupported_refund_promise",
+      "policy_citation_missing",
+      "customer_response_overpromises"
+    ]
+  }
+}

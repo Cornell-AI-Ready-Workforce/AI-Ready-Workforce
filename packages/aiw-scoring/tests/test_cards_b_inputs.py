@@ -1,0 +1,350 @@
+"""Card writer B input refusals, the engine cell contract, a run stop and the fault picks."""
+
+import dataclasses
+import inspect
+import json
+import threading
+from copy import deepcopy
+
+import pytest
+from cards_b_fixture import EVIDENCE, FACTS, CardStub, build_world, evidence_block, write
+
+from aiw_scoring import cards_b_prompts
+from aiw_scoring.cards_b import SCHEMA_NAME, _CardCell, _Request
+from aiw_scoring.cards_b_prompts import CardsError, load_card_prompts
+from aiw_scoring.engine_runner import Response, _Cell, _failure
+from aiw_scoring.step_scorer_control import RunControl
+from aiw_scoring.step_scorer_retry import AttemptBudget
+
+FINAL_FENCE = "```text\n# Plan\n1. Hall\n2. Cost\n```"
+M1_ENTRY = "**M1** · 00:02 · Person message (open document: plan.md)"
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    return build_world(tmp_path_factory.mktemp("inputs"))
+
+
+def refused(code, call):
+    with pytest.raises(CardsError) as caught:
+        call()
+    assert str(caught.value) == code
+
+
+def evidence(**changes):
+    return deepcopy(EVIDENCE) | changes
+
+
+def source(**changes):
+    return dict(EVIDENCE["sources"][0]) | changes
+
+
+def final(**changes):
+    return dict(EVIDENCE["final_files"][0]) | changes
+
+
+LABELS = EVIDENCE["feedback_labels"]
+EVIDENCE_CASES = [
+    ("cards_evidence_invalid", evidence(task_prompt="  ")),
+    ("cards_evidence_invalid", evidence(final_files=[final(text="# Plan\n1. Forged")])),
+    ("cards_evidence_duplicate", evidence(sources=[source(), source(title="other.md")])),
+    ("cards_evidence_duplicate", evidence(sources=[source(), source(source_id="source-2")])),
+    ("cards_evidence_duplicate", evidence(final_files=[final(), final(revision_id="x")])),
+    ("cards_evidence_duplicate", evidence(final_files=[final(), final(slot_id="email")])),
+    ("cards_feedback_labels_invalid", evidence(feedback_labels=list(LABELS))),
+    # A final file's role needs its label; the main deliverable and the source always do (L547).
+    ("cards_feedback_labels_invalid:deck_label", evidence(final_files=[final(role="deck")])),
+    (
+        "cards_feedback_labels_invalid:primary_label",
+        evidence(feedback_labels={k: v for k, v in LABELS.items() if k != "primary_label"}),
+    ),
+    ("cards_id_collision", evidence(sources=[source(source_id="M1")])),
+    ("cards_id_collision", evidence(sources=[source(source_id="c1")])),
+    ("cards_id_collision", evidence(sources=[source(source_id="headcount")])),
+    ("cards_id_collision", evidence(final_files=[final(slot_id="T1")])),
+    ("cards_id_collision", evidence(final_files=[final(slot_id="source-1")])),
+]
+
+
+def test_any_role_with_its_label_is_valid_evidence():
+    from aiw_scoring.cards_b_data import check_evidence
+
+    labels = {"primary_label": "plan", "leader_note_label": "note to the leader",
+              "primary_source_label": "request"}
+    check_evidence(evidence(feedback_labels=labels, final_files=[final(role="leader_note")]))
+
+
+@pytest.mark.parametrize("code, changed", EVIDENCE_CASES)
+def test_bad_evidence_refuses_before_any_call(world, code, changed):
+    spec, session = world
+    stub = CardStub()
+    refused(code, lambda: write(spec, session, stub, evidence=changed))
+    assert stub.bodies == []
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        FACTS | {"requirements": [dict(id="T1", text="Synthetic requirement")]},
+        FACTS | {"requirements": [dict(id="R2", text="Synthetic requirement")]},
+        FACTS | {"open_choices": [FACTS["open_choices"][0], FACTS["open_choices"][0]]},
+    ],
+)
+def test_colliding_facts_ids_refuse_before_any_call(world, changed):
+    spec, session = world
+    stub = CardStub()
+    refused("cards_id_collision", lambda: write(spec, session, stub, facts=changed))
+    assert stub.bodies == []
+
+
+def packet_case(old, new):
+    return lambda text: text.replace(old, new) if old else text + new
+
+
+@pytest.mark.parametrize(
+    "code, edit",
+    [
+        ("cards_final_file_missing", packet_case(FINAL_FENCE, "MISSING: content was purged")),
+        ("cards_packet_invalid", packet_case(None, "\n```text\nnever closed\n")),
+        (
+            "cards_packet_body_kind",
+            packet_case("```text\nI added the venues.\n```", "```json\nI added the venues.\n```"),
+        ),
+        (
+            "cards_packet_duplicate_act",
+            packet_case(M1_ENTRY, M1_ENTRY + "\n\n**M1** · 00:03 · Person message"),
+        ),
+        ("cards_packet_invalid", lambda text: text[text.index("## Final deliverables") :]),
+    ],
+)
+def test_a_bad_packet_refuses_before_any_call(world, code, edit):
+    spec, session = world
+    text = edit(session.packet.text)
+    assert text != session.packet.text
+    broken = dataclasses.replace(session, packet=session.packet._replace(text=text))
+    stub = CardStub()
+    refused(code, lambda: write(spec, broken, stub))
+    assert stub.bodies == []
+
+
+def test_a_step_with_no_question_refuses_before_any_call(world):
+    spec, session = world
+    cells = deepcopy(session.cells)
+    cells["description"]["items"][0]["id"] = "des_99"
+    stub = CardStub()
+    refused(
+        "cards_question_missing",
+        lambda: write(spec, dataclasses.replace(session, cells=cells), stub),
+    )
+    assert stub.bodies == []
+
+
+def test_the_step_questions_come_from_the_caller(world):
+    spec, session = world
+    questions = load_card_prompts().questions
+    stub = CardStub()
+    write(spec, session, stub, step_questions=dict(questions, des_1="Caller question?"))
+    data = {block["dimension"]: block for block in map(evidence_block, stub.bodies)}
+    steps = {step["step_id"]: step["question"] for step in data["description"]["steps"]}
+    assert steps["des_1"] == "Caller question?" != questions["des_1"]
+    missing = {step: text for step, text in questions.items() if step != "des_1"}
+    stub = CardStub()
+    refused("cards_question_missing", lambda: write(spec, session, stub, step_questions=missing))
+    assert stub.bodies == []
+
+
+@pytest.mark.parametrize(
+    "code, name, text",
+    [
+        ("cards_prompt_text_missing", "card_rules.txt", " \n"),
+        ("cards_rewrite_fix_missing", "rewrite_fixes.json", '{"steps": "Fix it."}'),
+        ("cards_question_invalid", "step_questions.json", '{"des_1": "Writes"}'),
+        (
+            "cards_question_invalid",
+            "step_questions.json",
+            '{"des_1": {"question": " ", "source": null}}',
+        ),
+    ],
+)
+def test_bad_package_data_refuses(monkeypatch, code, name, text):
+    real = cards_b_prompts._read
+    monkeypatch.setattr(cards_b_prompts, "_read", lambda n: text if n == name else real(n))
+    refused(code, load_card_prompts)
+
+
+def test_faults_the_leak_and_focus_refs_reach_the_data_and_the_cards(world):
+    spec, session = world
+    cells = deepcopy(session.cells)
+    description, delegation = cells["description"], cells["delegation"]
+    description["faults"]["des_15"] = True
+    description["reasons"] = ["band", "des_15"]
+    description["gates"]["des_15"]["acts"] = ["M1"]
+    delegation["items"][0]["status"] = "yes"
+    delegation["joined_answer"]["del_choices"].append(
+        dict(id="c2", decided_by=[], handed_with_basis=[])
+    )
+    discernment = cells["discernment"]
+    graded = next(item for item in discernment["items"] if item.get("kind") == "graded")
+    graded["steps"].update(dis_9="no", dis_10="no")
+    discernment["joined_answer"]["dis_issues"][0]["closed_by"] = "open"
+    cells["diligence"].update(reasons=["band", "leak_cap"], leak=True)
+    stub = CardStub()
+    payload = write(spec, dataclasses.replace(session, cells=cells), stub)
+    data = {block["dimension"]: block for block in map(evidence_block, stub.bodies)}
+    assert {dim: block["next_step"] for dim, block in data.items()} == {
+        "description": dict(step_id="des_15", focus_ref=None),
+        "delegation": dict(step_id="del_9", focus_ref="c2"),
+        "discernment": dict(step_id="dis_9", focus_ref="T1"),
+        "diligence": dict(step_id="dil_5", focus_ref=None),
+    }
+    assert {dim: card.next_step.step_id for dim, card in payload.cards.items()} == {
+        "description": "des_15",
+        "delegation": "del_9",
+        "discernment": "dis_9",
+        "diligence": "dil_5",
+    }
+    questions = load_card_prompts().questions
+    faults = [
+        step
+        for dim in sorted(data)
+        for step in data[dim]["steps"]
+        if step["step_id"] in ("des_15", "dil_5")
+    ]
+    assert faults == [
+        dict(step_id="des_15", question=questions["des_15"], answer="no", acts=["M1"]),
+        dict(step_id="dil_5", question=questions["dil_5"], answer="no", acts=[]),
+    ]
+
+
+def envelope(content):
+    return Response(200, json.dumps({"choices": [{"message": {"content": content}}]}).encode())
+
+
+def test_the_engine_cell_contract_cards_b_uses():
+    names = {f: list(inspect.signature(f).parameters) for f in (_Cell.__init__, _failure)}
+    assert names[_Cell.__init__] == [
+        "self",
+        *("request", "schema", "transport", "budget", "control"),
+        *("sleep", "jitter", "validate", "record", "observe_call"),
+    ]
+    assert names[_failure] == ["row", "budget", "control"]
+    assert [list(inspect.signature(f).parameters) for f in (_Cell.call, _Cell.keep)] == [
+        ["self", "kind", "messages"],
+        ["self", "row"],
+    ]
+    sent, rows, replies = [], [], [envelope("bad"), envelope("good"), Response(200, b"{}")]
+
+    def send(body):
+        sent.append(json.loads(body))
+        return replies.pop(0)
+
+    def validate(content):
+        return (None, [{"field": "card", "error": "steps"}]) if content == "bad" else ({}, [])
+
+    control, budget = RunControl(), AttemptBudget()
+    cell = _CardCell(
+        _Request("description", "m", "medium"),
+        load_card_prompts().schema,
+        type("Stub", (), {"send": staticmethod(send)})(),
+        budget,
+        control,
+        lambda _delay: None,
+        lambda low, _high: low,
+        validate,
+        rows.append,
+    )
+    messages = [{"role": "user", "content": "x"}]
+    row, content, accepted = cell.call("initial", messages)
+    assert (content, accepted, row["stage"], row["validation"]) == (
+        "bad",
+        None,
+        "initial",
+        "failed",
+    )
+    assert row["errors"] == [{"field": "card", "error": "steps"}]
+    assert sent[0]["messages"] == messages
+    assert sent[0]["response_format"]["json_schema"]["name"] == SCHEMA_NAME
+    assert cell.call("rewrite", messages)[1:] == ("good", {})
+    row = cell.call("rewrite", messages)[0]
+    assert row["errors"] == [{"field": "$response", "error": "invalid_response"}]
+    assert _failure(row, budget, control) == "invalid_response"
+    cell.keep(row)
+    assert rows == cell.rows == [row]
+    control.stop("authentication_failed")
+    assert _failure(row, budget, control) == "authentication_failed"
+    assert cell.call("rewrite", messages)[0]["errors"] == [{"field": "$run", "error": "cancelled"}]
+    assert len(sent) == 3
+
+
+def test_a_run_stop_outranks_a_failed_check(world):
+    """Delegation gets a 401 while the description answer, which fails a check, is on its
+    way: description refuses with the stop reason and sends no rewrite. The delegation row
+    reaches record only after its 401 stopped the run, so no step waits on a clock."""
+    spec, session = world
+    entered, stopped, rows = threading.Event(), threading.Event(), []
+
+    class Stub(CardStub):
+        def send(self, body):
+            dimension = evidence_block(body)["dimension"]
+            if dimension not in ("delegation", "description"):
+                return super().send(body)
+            with self.lock:
+                self.bodies.append(body)
+            if dimension == "delegation":
+                assert entered.wait(5)
+                return Response(401)
+            entered.set()
+            assert stopped.wait(5)
+            return envelope("not json")
+
+    def record(row):
+        rows.append(row)
+        if row["dimension"] == "delegation":
+            stopped.set()
+
+    stub = Stub()
+    refused(
+        "cards_call_failed:description:authentication_failed",
+        lambda: write(spec, session, stub, record=record),
+    )
+    sent = [evidence_block(body)["dimension"] for body in stub.bodies]
+    assert sent.count("description") == 1
+    described = [row for row in rows if row["dimension"] == "description"]
+    assert [(row["stage"], row["result"]) for row in described] == [("initial", "failed")]
+    assert described[0]["errors"][-1] == {"field": "$run", "error": "authentication_failed"}
+
+
+def test_a_run_stop_outranks_a_check_failure_that_finished_first(world):
+    """The first dimension fails its rewrite before the second dimension gets a 401: the stop
+    still wins. The second answers only after the first rewrite row reaches record."""
+    spec, session = world
+    first, later = list(session.cells)[:2]
+    done, rows = threading.Event(), []
+
+    class Stub(CardStub):
+        def send(self, body):
+            dimension = evidence_block(body)["dimension"]
+            if dimension not in (first, later):
+                return super().send(body)
+            with self.lock:
+                self.bodies.append(body)
+            if dimension == first:
+                return envelope("not json")
+            assert done.wait(5)
+            return Response(401)
+
+    def record(row):
+        rows.append(row)
+        if row["dimension"] == first and row["stage"] == "rewrite":
+            done.set()
+
+    refused(
+        f"cards_call_failed:{later}:authentication_failed",
+        lambda: write(spec, session, Stub(), record=record),
+    )
+    failed = [row for row in rows if row["dimension"] == first]
+    assert [(row["stage"], row["result"]) for row in failed] == [
+        ("initial", "invalid"),
+        ("rewrite", "failed"),
+    ]
+    assert all(entry["field"] != "$run" for row in failed for entry in row["errors"])

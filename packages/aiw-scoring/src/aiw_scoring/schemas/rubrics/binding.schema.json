@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1"
+      ]
+    },
+    "scenario_id": {
+      "$ref": "#/definitions/name"
+    },
+    "rubric_revision": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "tier_source": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "$ref": "#/definitions/name"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 64
+        },
+        "sha256": {
+          "$ref": "#/definitions/sha256"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "revision",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "overlay": {
+      "$ref": "#/definitions/pin"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "approved": {
+            "$ref": "#/definitions/pin"
+          },
+          "effective_sha256": {
+            "$ref": "#/definitions/sha256"
+          }
+        },
+        "required": [
+          "task",
+          "approved",
+          "effective_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "calculations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from_field": {
+            "$ref": "#/definitions/name"
+          },
+          "to_field": {
+            "$ref": "#/definitions/name"
+          },
+          "operation": {
+            "enum": [
+              "copy"
+            ]
+          }
+        },
+        "required": [
+          "from_field",
+          "to_field",
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "gap_kinds": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^_[a-z]+$": {
+          "$ref": "#/definitions/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "source_exclusions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/name"
+      },
+      "uniqueItems": true
+    },
+    "primary_source_label": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z]*( [A-Za-z]+)*$",
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "rubric_revision",
+    "tier_source",
+    "overlay",
+    "facts",
+    "gap_kinds",
+    "source_exclusions"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "pin": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./-]+\\.(txt|json)$"
+        },
+        "block": {
+          "enum": [
+            "document"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/definitions/sha256"
+        }
+      },
+      "required": [
+        "file",
+        "block",
+        "sha256"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

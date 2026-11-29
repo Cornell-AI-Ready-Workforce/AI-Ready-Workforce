@@ -1,0 +1,44 @@
+{
+  "alarms": [
+    {
+      "AlarmName": "aiw-audit-schedule-dlq-visible",
+      "AlarmDescription": "Audit verification schedule failures are waiting in the DLQ.",
+      "Namespace": "AWS/SQS",
+      "MetricName": "ApproximateNumberOfMessagesVisible",
+      "Dimensions": [
+        {
+          "Name": "QueueName",
+          "Value": "aiw-audit-schedule-dlq"
+        }
+      ],
+      "Statistic": "Maximum",
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "DatapointsToAlarm": 1,
+      "Threshold": 0,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "notBreaching",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"]
+    },
+    {
+      "AlarmName": "aiw-analytics-schedule-dlq-visible",
+      "AlarmDescription": "Analytics delivery schedule failures are waiting in the DLQ.",
+      "Namespace": "AWS/SQS",
+      "MetricName": "ApproximateNumberOfMessagesVisible",
+      "Dimensions": [
+        {
+          "Name": "QueueName",
+          "Value": "aiw-analytics-schedule-dlq"
+        }
+      ],
+      "Statistic": "Maximum",
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "DatapointsToAlarm": 1,
+      "Threshold": 0,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "TreatMissingData": "notBreaching",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"]
+    }
+  ]
+}

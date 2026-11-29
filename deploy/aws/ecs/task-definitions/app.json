@@ -1,0 +1,174 @@
+{
+  "family": "aiw-dedicated-app",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "${AIW_ECS_EXECUTION_ROLE_ARN}",
+  "taskRoleArn": "${AIW_APP_TASK_ROLE_ARN}",
+  "tags": [
+    {"key": "project", "value": "aiw"},
+    {"key": "environment", "value": "staging"}
+  ],
+  "volumes": [
+    {
+      "name": "tmp"
+    }
+  ],
+  "containerDefinitions": [
+    {
+      "name": "app",
+      "image": "${AIW_APP_IMAGE}",
+      "essential": true,
+      "stopTimeout": 60,
+      "user": "65532",
+      "readonlyRootFilesystem": true,
+      "mountPoints": [
+        {
+          "sourceVolume": "tmp",
+          "containerPath": "/tmp",
+          "readOnly": false
+        }
+      ],
+      "linuxParameters": {
+        "capabilities": {
+          "drop": ["ALL"]
+        }
+      },
+      "portMappings": [
+        {
+          "name": "http",
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "command": ["server.js"],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "HOSTNAME",
+          "value": "0.0.0.0"
+        },
+        {
+          "name": "AIW_API_BASE_URL",
+          "value": "${AIW_API_BASE_URL}"
+        },
+        {
+          "name": "AIW_APP_BASE_DOMAIN",
+          "value": "${AIW_APP_BASE_DOMAIN}"
+        },
+        {
+          "name": "AIW_WAIT_FILM_ALIASES",
+          "value": "${AIW_WAIT_FILM_ALIASES}"
+        },
+        {
+          "name": "AIW_APP_BASE_URL",
+          "value": "${AIW_APP_BASE_URL}"
+        },
+        {
+          "name": "NEXT_PUBLIC_AIW_APP_BASE_URL",
+          "value": "${NEXT_PUBLIC_AIW_APP_BASE_URL}"
+        },
+        {
+          "name": "AIW_BUILD_ID",
+          "value": "${AIW_BUILD_ID}"
+        },
+        {
+          "name": "AIW_GIT_SHA",
+          "value": "${AIW_GIT_SHA}"
+        },
+        {
+          "name": "AIW_RELEASE_TAG",
+          "value": "${AIW_RELEASE_TAG}"
+        },
+        {
+          "name": "AIW_TELEMETRY_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "AIW_TELEMETRY_OTLP_ENDPOINT",
+          "value": "http://127.0.0.1:4318"
+        },
+        {
+          "name": "AIW_RUNTIME_ENV",
+          "value": "production"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "AIW_SESSION_BINDING_SECRET",
+          "valueFrom": "${AIW_SESSION_BINDING_SECRET_SECRET_ARN}"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD",
+          "/nodejs/bin/node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": 10,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "${AIW_APP_AWSLOGS_GROUP}",
+          "awslogs-region": "${AIW_AWS_REGION}",
+          "awslogs-stream-prefix": "app"
+        }
+      },
+      "dependsOn": [
+        {
+          "containerName": "otel-collector",
+          "condition": "START"
+        }
+      ]
+    },
+    {
+      "name": "otel-collector",
+      "image": "public.ecr.aws/aws-observability/aws-otel-collector:v0.50.0@sha256:7968fb60db6a2390a47ba6a2df029745638486e285c9b2487da1b722d0855a3e",
+      "essential": false,
+      "cpu": 64,
+      "memory": 256,
+      "memoryReservation": 128,
+      "stopTimeout": 120,
+      "user": "1001",
+      "readonlyRootFilesystem": true,
+      "linuxParameters": {
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        }
+      },
+      "command": [
+        "--config=env:AOT_CONFIG_CONTENT"
+      ],
+      "environment": [
+        {
+          "name": "AWS_REGION",
+          "value": "${AIW_AWS_REGION}"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/aiw/staging/telemetry",
+          "awslogs-region": "${AIW_AWS_REGION}",
+          "awslogs-stream-prefix": "app-otel"
+        }
+      }
+    }
+  ]
+}

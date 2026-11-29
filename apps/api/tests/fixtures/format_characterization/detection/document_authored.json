@@ -1,0 +1,253 @@
+{
+  "value": {
+    "schema_version": "document_v1",
+    "presentation_type": "document",
+    "presentation": {},
+    "blocks": [
+      {
+        "block_id": "m-40b30b4e8f0d-b-0001",
+        "text": "SwiftSeal Recovery Working Session Plan",
+        "marks": [],
+        "block_type": "heading",
+        "attributes": {
+          "level": 1
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0002",
+        "text": "Objective",
+        "marks": [],
+        "block_type": "heading",
+        "attributes": {
+          "level": 2
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0003",
+        "text": "Align the working team on the recovery decision, assign owners, and leave with a dated action plan.",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0004",
+        "text": "Review the latest performance evidence.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0005",
+        "text": "Decide which recovery option to pursue.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0006",
+        "text": "Record owners, deadlines, and unresolved questions.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0007",
+        "text": "Participants",
+        "marks": [],
+        "block_type": "heading",
+        "attributes": {
+          "level": 2
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0008",
+        "text": "Commercial operations lead",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0009",
+        "text": "Sales and product representatives",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0010",
+        "text": "Customer insights and supply chain partners",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0011",
+        "text": "Agenda",
+        "marks": [],
+        "block_type": "heading",
+        "attributes": {
+          "level": 2
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0012",
+        "text": "Time · Topic · Owner",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0013",
+        "text": "10:45 · Welcome and outcomes · Facilitator",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0014",
+        "text": "11:00 · Performance snapshot · Sales",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0015",
+        "text": "11:25 · Customer evidence · Insights",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0016",
+        "text": "11:50 · Product constraints · Product",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0017",
+        "text": "12:15 · Working lunch · All",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0018",
+        "text": "12:45 · Recovery options · Facilitator",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0019",
+        "text": "1:45 · Decision and risks · Sponsor",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0020",
+        "text": "2:45 · Actions and close · Facilitator",
+        "marks": [],
+        "block_type": "paragraph",
+        "attributes": {}
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0021",
+        "text": "Logistics",
+        "marks": [],
+        "block_type": "heading",
+        "attributes": {
+          "level": 2
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0022",
+        "text": "Use a step-free room with clear seating space.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0023",
+        "text": "Provide a hybrid link and test audio before the session.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0024",
+        "text": "Keep catering within the approved working-session budget.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "bullet",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0025",
+        "text": "Follow-up",
+        "marks": [],
+        "block_type": "heading",
+        "attributes": {
+          "level": 2
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0026",
+        "text": "Send the final agenda and pre-read.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "ordered",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0027",
+        "text": "Confirm attendance and access needs.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "ordered",
+          "level": 0
+        }
+      },
+      {
+        "block_id": "m-40b30b4e8f0d-b-0028",
+        "text": "Circulate decisions and action owners after the session.",
+        "marks": [],
+        "block_type": "list_item",
+        "attributes": {
+          "list_type": "ordered",
+          "level": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "name": "survey_responses_labels",
+  "description": "Labeled survey export; country/batch labels are inconsistent with the coded export.",
+  "row_count": 1360,
+  "columns": [
+    {
+      "name": "response_id",
+      "dtype": "string",
+      "description": "Survey response identifier. The raw export contains duplicate rows.",
+      "sample_values": [
+        "R000001",
+        "R000002"
+      ]
+    },
+    {
+      "name": "country",
+      "dtype": "string",
+      "description": "Launch market (labels may be inconsistent across files).",
+      "sample_values": [
+        "United States",
+        "United Kingdom"
+      ]
+    },
+    {
+      "name": "keyboard_layout",
+      "dtype": "string",
+      "description": "Keyboard layout (e.g., ISO-DE, ANSI-US).",
+      "sample_values": [
+        "ANSI-US",
+        "ISO-UK"
+      ]
+    },
+    {
+      "name": "batch_id",
+      "dtype": "string",
+      "description": "Production batch (labels may be inconsistent across files).",
+      "sample_values": [
+        "Batch-B",
+        "A"
+      ]
+    },
+    {
+      "name": "q_overall_satisfaction_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Somewhat satisfied",
+        "Very satisfied"
+      ]
+    },
+    {
+      "name": "q_setup_easy_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Agree",
+        "Neither agree nor disagree"
+      ]
+    },
+    {
+      "name": "q_keys_stick_or_repeat_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Strongly disagree",
+        "Disagree"
+      ]
+    },
+    {
+      "name": "q_software_setup_confusing_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Disagree",
+        "Strongly disagree"
+      ]
+    }
+  ]
+}

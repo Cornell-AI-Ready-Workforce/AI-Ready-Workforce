@@ -1,0 +1,186 @@
+{
+  "schema_version": "document_v1",
+  "presentation_type": "email",
+  "presentation": {},
+  "blocks": [
+    {
+      "block_id": "m-625f21e58668-b-0001",
+      "text": "Jordan Lee <jordan.lee@example.com>",
+      "marks": [],
+      "block_type": "email_header",
+      "attributes": {
+        "field": "from"
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-b-0002",
+      "text": "Dana Whitfield <dana.whitfield@example.com>",
+      "marks": [],
+      "block_type": "email_header",
+      "attributes": {
+        "field": "to"
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-b-0003",
+      "text": "Elise Marchand <elise.marchand@example.com>",
+      "marks": [],
+      "block_type": "email_header",
+      "attributes": {
+        "field": "cc"
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-b-0004",
+      "text": "",
+      "marks": [],
+      "block_type": "email_header",
+      "attributes": {
+        "field": "bcc"
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-b-0005",
+      "text": "SwiftSeal recovery working session",
+      "marks": [],
+      "block_type": "email_header",
+      "attributes": {
+        "field": "subject"
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-b-0006",
+      "text": "Draft",
+      "marks": [],
+      "block_type": "email_header",
+      "attributes": {
+        "field": "date"
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0001",
+      "text": "Hi Dana,",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0002",
+      "text": "I reviewed the working-session requirements and drafted a practical plan for the SwiftSeal team.",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0003",
+      "text": "Recommendation & Date",
+      "marks": [],
+      "block_type": "heading",
+      "attributes": {
+        "level": 2
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0004",
+      "text": "I recommend holding the session on Thursday, September 17, from 10:45 a.m. to 3:30 p.m. at the Portland office.",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0005",
+      "text": "Logistics",
+      "marks": [],
+      "block_type": "heading",
+      "attributes": {
+        "level": 2
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0006",
+      "text": "The plan keeps the group focused while leaving enough time for decisions and documented follow-up.",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0007",
+      "text": "Reserve a step-free room with hybrid meeting support.",
+      "marks": [],
+      "block_type": "list_item",
+      "attributes": {
+        "list_type": "bullet",
+        "level": 0
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0008",
+      "text": "Confirm dietary needs before placing the catering order.",
+      "marks": [],
+      "block_type": "list_item",
+      "attributes": {
+        "list_type": "bullet",
+        "level": 0
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0009",
+      "text": "Send the agenda and pre-read two business days in advance.",
+      "marks": [],
+      "block_type": "list_item",
+      "attributes": {
+        "list_type": "bullet",
+        "level": 0
+      }
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0010",
+      "text": "Catering line \u00b7 Cost",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0011",
+      "text": "Morning coffee and tea \u00b7 $96",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0012",
+      "text": "Sandwich and salad lunch \u00b7 $384",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0013",
+      "text": "Afternoon snacks \u00b7 $72",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0014",
+      "text": "",
+      "marks": [],
+      "block_type": "divider",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0015",
+      "text": "Please let me know if you would like any changes before I send the invitations.",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    },
+    {
+      "block_id": "m-625f21e58668-email-body-0016",
+      "text": "Best,\nJordan",
+      "marks": [],
+      "block_type": "paragraph",
+      "attributes": {}
+    }
+  ]
+}

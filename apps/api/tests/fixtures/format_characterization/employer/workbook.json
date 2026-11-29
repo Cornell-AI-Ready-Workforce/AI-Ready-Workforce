@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "workbook",
+        "content_markdown": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/workbook.xlsx",
+          "artifact_type": "xlsx",
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/workbook.xlsx"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "no_metadata": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "workbook",
+        "content_markdown": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "artifact_type": "xlsx",
+          "title": "outputs/workbook.xlsx"
+        },
+        "raw_content_retained": true,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  },
+  "purged": {
+    "value": [
+      {
+        "id": "20000000-0000-0000-0000-000000000002",
+        "session_id": "10000000-0000-0000-0000-000000000001",
+        "part_id": null,
+        "deliverable_type": "workbook",
+        "content_markdown": "",
+        "content_html": null,
+        "deck_unrenderable": false,
+        "content_json": {},
+        "embedded_artifacts": [],
+        "artifact_manifest": {
+          "path": "outputs/workbook.xlsx",
+          "artifact_type": "xlsx",
+          "source": "candidate_workspace",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "title": "outputs/workbook.xlsx"
+        },
+        "raw_content_retained": false,
+        "status": "submitted",
+        "created_at": "2026-10-01T12:00:00Z",
+        "updated_at": "2026-10-01T12:00:00Z"
+      }
+    ]
+  }
+}

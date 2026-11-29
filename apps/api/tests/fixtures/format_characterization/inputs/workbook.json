@@ -1,0 +1,23 @@
+{
+  "artifact_type": "xlsx",
+  "title": "outputs/workbook.xlsx",
+  "metadata": {
+    "path": "outputs/workbook.xlsx",
+    "artifact_type": "xlsx",
+    "source": "seed"
+  },
+  "content": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+  "source_content": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+  "authored_content": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n",
+  "save_requests": {
+    "metadata": {
+      "content": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "Workbook preamble\n## Sheet: Team 中\nName\tCount\n中 文 😀 é مرحبا \"quote\" \\ slash\t12\n\n## Sheet: Totals\n| Item | Count |\n| --- | --- |\n| 中 | 0 |\n\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

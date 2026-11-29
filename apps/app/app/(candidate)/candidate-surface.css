@@ -1,0 +1,28 @@
+/* Candidate register surface (L609; DESIGN.md §1-§3): fonts and the larger
+ * radii, mirrored in registers.candidate (design/tokens.ts). The root layout
+ * sets the Hanken Grotesk and JetBrains Mono variables on <html>
+ * (app/portal-fonts.ts). Like the portal register, :root:has() carries them to
+ * <body> and to overlays that portal outside the layout ancestor. A separate
+ * file because globals.css may not grow (file-size baseline). */
+[data-register="candidate"],
+:root:has([data-register="candidate"]) {
+  --font-sans: var(--font-hanken-grotesk);
+  --font-geist-mono: var(--font-jetbrains-mono);
+  --radius-box: 12px;
+  --radius-panel: 16px;
+  --radius-sheet: 20px;
+  --radius-composer: 22px;
+}
+
+/* File-pane bodies (data-file-body: the profile-drawn page, email and workbook
+ * regions, outside profiles/) keep today's stack (L601-L605 look; the source
+ * frame sets the same stack), so Outputs and Sources match. The controls
+ * around them stay on the candidate fonts. Repeats --font-sans /
+ * --font-geist-mono of :root in globals.css. */
+[data-register="candidate"] [data-file-body] {
+  --font-sans: "sohne-var", Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-geist-mono: "Source Code Pro", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Inherited text carries the computed family, so draw it again here; a
+   * scenario look's --doc-font still wins, as in the profiles. */
+  font-family: var(--doc-font, var(--font-sans));
+}

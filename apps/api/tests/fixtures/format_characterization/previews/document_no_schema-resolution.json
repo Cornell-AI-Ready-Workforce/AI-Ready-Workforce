@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "CandidateWorkspaceChangeCompilerError",
+    "message": "artifact_content_not_document"
+  }
+}

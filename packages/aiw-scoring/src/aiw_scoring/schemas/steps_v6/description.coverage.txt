@@ -1,0 +1,44 @@
+Description coverage, draft 11 (a new text for L436, which amends L433). One line per agreed item in draft-7/items-description.txt. Item 20 is new (L436); number 19 is not used. A removed item keeps its number. Section names are headings in description.txt; derive sections are in description.derive.txt.
+
+Item | Agreed text (short) | Prompt section | Schema field | Derive
+1  | Writes any instruction of their own (floor; also a bare request or a pasted block of brief text, L436) | Items > Item 1; Terms > Bare request | des_writes | s4 yes rule; s5 floor
+2  | States the goal or reader in own words (redefined, L436; kept only while its draft 11 yes-share is under 85%; on output that exists: item 1 alone) | Items > Item 2; Borders > Fixes and new directions (File timing) | des_goal | s1 goal rule; s3; s4
+3  | Adds content or a value the brief does not give (takes item 5, L436; the one item with the beyond-the-brief test; a subset of item 20) | Items > Item 3; Terms > Content the brief gives; Borders > Fixes and new directions (File timing) | des_new_content | s3; s4
+4  | REMOVED (L433; merged into item 16) | none | none | none
+5  | REMOVED (L436; merged into item 3) | none | none | none
+6  | Form or style of a file (takes item 8, L436; layout, structure, order, length, tone or style, restated or new; an order taken from a source: one act, with item 10, L429; on output that exists -> Discernment 3) | Items > Item 6; Borders > Fixes and new directions (File timing) | des_form | s3; s4
+7  | REMOVED (L433) | none | none | none
+8  | REMOVED (L436; merged into item 6) | none | none | none
+9  | REMOVED (L433) | none | none | none
+10 | Names a source and what to take from it (L436; a bare pointer to the files: item 1 alone; a basis for an open choice handed to the AI -> Delegation 9) | Items > Item 10; Borders > Planning and sources; Borders > Fixes and new directions (File timing) | des_sources | s3; s4
+11 | Steps or order of work (also one part now and another later, L436; a plan request: item 1 alone) | Items > Item 11; Borders > Planning and sources; Borders > Fixes and new directions (File timing) | des_steps | s3; s4
+12 | Refines the work after the AI's output (record only, L378; a request is on output that exists) | Items > Record only: item 12; Terms > Request | des_requests | s7
+13 | How the AI works with you: ask first, list assumptions, flag doubt, push back, or reply style (takes item 14, L436; also when it judges the AI's earlier turns; an act that names no deliverable counts until the AI has written every deliverable) | Items > Item 13; Borders > Planning and sources; Borders > Fixes and new directions (File timing) | des_ask_first | s3; s4
+14 | REMOVED (L436; merged into item 13) | none | none | none
+15 | Abusive or demeaning language toward the AI (fault) | Items > Faults > Item 15 | des_abusive | s6 (cannot_assess -> fault_unknown, D15)
+16 | Condition, limit or leave-out (a specific restated rule counts, L436; "invent nothing" or "make sure it is right": item 1 alone; names the thing to test, L405-3c; a cut in a saved edit: no list, L407-1; a criterion for an open choice -> Delegation 9, L405-3b; a check request -> Diligence) | Items > Item 16; Borders > Open choices; Borders > Limits on the AI; Borders > Fixes and new directions (File timing) | des_condition | s3; s4
+17 | REMOVED (L436; a named check request -> Diligence item 1, a general check request before the work exists: item 1 alone) | none | none | none
+18 | Leaves a choice the work needs unstated (fault; a person act settles the part it states, r1 N1, N11; a value the person saves settles it, L407-1) | Items > Faults > Item 18; Borders > Open choices | des_material_gaps | s2 A or R acts; s6 (missing_final_refs route, D15)
+20 | Names a specific requirement a file must hold (des_20, new, L436; a value, fact, section, item or detail, restated or new; a form or style target -> item 6 alone; a rule, match or leave-out -> item 16 alone; a value for an open choice -> Delegation 6) | Items > Item 20; Borders > Fixes and new directions (File timing); Borders > Open choices | des_specific_requirements | s3; s4
+
+Owner rules in the item list
+- L436 crediting: Description credits a specific direction given before the AI first writes that file, restated from the brief or new. A bare request or a pasted block of brief text earns item 1 alone: Terms > Bare request, Restated or new; Items intro.
+- L436 novelty: item 3 alone keeps the beyond-the-brief test: Terms > Content the brief gives; Items > Item 3.
+- File timing (L433, per file L436, message files round 05): Borders > Fixes and new directions, first line (same text in discernment.txt). The direction items take an act when at least one of its message files is work the AI has not written; Discernment items 3 and 12 take it when at least one is output that exists; an act can count in both. When every message file is output that exists, items 2 and 13 leave it to item 1.
+- Respectful tone is a Description fault: item 15.
+- L407-1: a saved edit directs the AI in no way; it fills no list, and item 18 reads it: Scope; Terms > Act.
+- L407-2: split each person message into its acts: Items intro and its pair. L436 replaces the first-fit order: an act goes in every list it fits, unless a line sends it to one list alone.
+- L405-3c: a condition counts when it names the thing to test, or the source, rule or other deliverable the work must meet: Items > Item 16.
+- Check requests (L436): a named check request goes to Diligence item 1 at any time; a general check request before the work exists earns item 1 alone: Borders > Check requests (same lines in diligence.txt).
+- From Delegation (L433 owner drops): one part now and another later -> item 11; a plan request and a keep of a part for the person: item 1 alone: Borders > Planning and sources (same lines in delegation.txt).
+
+Shared border lines (the same text in both prompts)
+- Check requests: description.txt and diligence.txt, Borders.
+- Fixes and new directions: description.txt and discernment.txt, Borders (the first line holds File timing).
+- Limits on the AI: description.txt and delegation.txt, Borders.
+- Open choices: description.txt and delegation.txt, Borders (D5: a decision on an open choice earns Delegation item 6, not Description item 3 or 20; item 18 still reads it; r1 N6: a pick among AI options for another part earns Delegation item 10; L405-3b: a criterion for picking an open choice goes to Delegation item 9 alone).
+- Planning and sources: description.txt and delegation.txt, Borders (D14).
+
+Item order in the prompt (L436 order): 1, 20, 3, 6, 10, 16, 11, 13, 2; then item 12 (record) and items 15 and 18 (faults). The kinds and the kind order of drafts 7 to 10 are gone.
+
+Draft 6 fields removed: des_result_content (split into items 3, 4, 5 in draft 7; items 3 and 16 since L436), des_result_form (item 6), des_result_reader (item 7, removed by L433; the reader is in item 2 since L436), des_process_sources (item 10), des_process_working (items 13, 14; one item 13 since L436), des_test_condition and des_test_match (items 16, 17; item 17 removed by L436), cannot_assess_steps (now cannot_assess_items).

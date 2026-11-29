@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/csv_summary.csv",
+    "seed_artifact_type": "csv",
+    "seed_content": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "normalized": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "canonical_write": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "save_format": "csv",
+    "save_content_text": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+    "save_content_bytes_hex": "536f757263652070726f66696c6520e4b8ad3a20e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173683b20313220726f777320617661696c61626c652e"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/csv_summary.csv",
+    "seed_artifact_type": "csv",
+    "seed_content": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "normalized": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "canonical_write": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "save_format": "csv",
+    "save_content_text": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available.",
+    "save_content_bytes_hex": "536f757263652070726f66696c6520e4b8ad3a20e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7202271756f746522205c20736c6173683b20313220726f777320617661696c61626c652e"
+  },
+  "purged": {
+    "seed_title": "outputs/csv_summary.csv",
+    "seed_artifact_type": "csv",
+    "seed_content": {
+      "value": "Source profile 中: 中 文 😀 é مرحبا \"quote\" \\ slash; 12 rows available."
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "csv",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

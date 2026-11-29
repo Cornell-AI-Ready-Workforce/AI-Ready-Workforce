@@ -1,0 +1,32 @@
+{
+  "queues": [
+    {
+      "QueueName": "aiw-audit-schedule-dlq",
+      "Attributes": {
+        "MessageRetentionPeriod": "1209600",
+        "KmsMasterKeyId": "${AIW_SCHEDULE_DLQ_KMS_KEY_ARN}"
+      },
+      "Tags": {
+        "project": "aiw",
+        "environment": "staging",
+        "service": "aiw",
+        "purpose": "eventbridge-scheduler-dlq",
+        "schedule": "audit-chain-nightly"
+      }
+    },
+    {
+      "QueueName": "aiw-analytics-schedule-dlq",
+      "Attributes": {
+        "MessageRetentionPeriod": "1209600",
+        "KmsMasterKeyId": "${AIW_SCHEDULE_DLQ_KMS_KEY_ARN}"
+      },
+      "Tags": {
+        "project": "aiw",
+        "environment": "staging",
+        "service": "aiw",
+        "purpose": "eventbridge-scheduler-dlq",
+        "schedule": "analytics-delivery-hourly"
+      }
+    }
+  ]
+}

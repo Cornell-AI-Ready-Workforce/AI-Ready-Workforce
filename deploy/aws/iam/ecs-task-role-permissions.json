@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRuntimeManagedSecrets",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "${AIW_JWT_SIGNING_KEYS_SECRET_ARN}"
+    },
+    {
+      "Sid": "WriteTenantExportArtifacts",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::${AIW_OBJECT_STORAGE_BUCKET}/*"
+    },
+    {
+      "Sid": "PublishJobQueueSloMetrics",
+      "Effect": "Allow",
+      "Action": "cloudwatch:PutMetricData",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "AIW/JobQueue"
+        }
+      }
+    },
+    {
+      "Sid": "PublishOperationalTraces",
+      "Effect": "Allow",
+      "Action": ["xray:PutTraceSegments", "xray:PutTelemetryRecords"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "SendTransactionalEmailWithSes",
+      "Effect": "Allow",
+      "Action": "ses:SendEmail",
+      "Resource": "${AIW_SES_IDENTITY_ARN}"
+    },
+    {
+      "Sid": "UseTenantExportKmsKey",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:GenerateDataKey"
+      ],
+      "Resource": "${AIW_TENANT_KMS_KEY_ARN}",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "s3.${AIW_AWS_REGION}.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

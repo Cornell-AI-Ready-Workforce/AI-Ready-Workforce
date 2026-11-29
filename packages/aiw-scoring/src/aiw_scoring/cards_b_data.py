@@ -1,0 +1,437 @@
+"""Writer B data block: acts, display facts, steps and the code picks for one dimension.
+
+Acts come from rating_packet (the package packet parser). parse_acts, display_facts and
+make_prompt follow the lab demo (cards_demo_data.py); they are copied and adapted on purpose,
+so the package does not import the lab. Steps come from one engine cell: its binary items,
+its graded steps, and the faults that held the level (L521). The pick rules follow the
+3 Nov PICK_RULES text (cards-chat-build.py); the owner decided each "?" there in the S10
+picks (P1 to P7). The data block holds no tier, raw answer, certainty or confidence.
+"""
+
+import re
+from collections.abc import Mapping
+from copy import deepcopy
+from dataclasses import dataclass
+
+import fastjsonschema
+
+from aiw_scoring.cards_b_diff import changed_words
+from aiw_scoring.cards_b_prompts import CardsError, render_labels, render_prompt
+from aiw_scoring.protected_content import source_title
+from aiw_scoring.rating_packet import ENTRY, MISSING, blocks, first_ai_output, parse_packet
+
+DATA_VERSION = "feedback_steps_d13_b1"
+EVIDENCE_KEYS = frozenset({"task_prompt", "feedback_labels", "sources", "final_files"})
+SOURCE_KEYS = frozenset({"source_id", "title", "plain_title", "text"})
+# A final file text comes from the packet body of its revision, never from the caller.
+FINAL_KEYS = frozenset({"slot_id", "revision_id", "role"})
+STATUSES = ("yes", "no", "cannot_assess", "not_applicable")
+TIER_RANK = {"hard": 0, "medium": 1, "easy": 2}
+# PICK_RULES chains: raises an issue -> follows through -> closes every issue; opens a final
+# file -> opens every final file; asks for a named check -> checks it against a source.
+# Owner pick P1 B: the file-opening chain (the easier next step) comes before the source chain.
+CHAINS = (("dis_8", "dis_9", "dis_10"), ("dil_6", "dil_7"), ("dil_1", "dil_9"))
+# The LIVE page order (apps/api fluency_framework.FRAMEWORK_SCORED_KEYS), copied on purpose:
+# the package does not import apps/api. The top-tip tie-break (owner pick P2 B) reads it.
+PAGE_ORDER = ("delegation", "description", "discernment", "diligence")
+UUID = re.compile(r"`[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}`")
+
+
+@dataclass(frozen=True)
+class Step:
+    step_id: str
+    answer: str
+    acts: tuple[str, ...]
+    tier: str | None  # None for a fault step
+
+
+def check_evidence(evidence) -> None:
+    """The caller-built evidence mapping must have the fixed S10 shape."""
+    try:
+        ok = (
+            isinstance(evidence, Mapping)
+            and set(evidence) == EVIDENCE_KEYS
+            and isinstance(evidence["task_prompt"], str)
+            and bool(evidence["task_prompt"].strip())
+            and all(
+                set(row) == SOURCE_KEYS and all(isinstance(row[k], str) for k in SOURCE_KEYS)
+                for row in evidence["sources"]
+            )
+            and all(
+                set(row) == FINAL_KEYS
+                and all(isinstance(row[k], str) for k in FINAL_KEYS)
+                for row in evidence["final_files"]
+            )
+        )
+    except TypeError:
+        ok = False
+    if not ok:
+        raise CardsError("cards_evidence_invalid")
+    for rows, key in (
+        (evidence["sources"], "source_id"),
+        (evidence["sources"], "title"),
+        (evidence["final_files"], "slot_id"),
+        (evidence["final_files"], "revision_id"),
+    ):
+        if len({row[key] for row in rows}) != len(rows):
+            raise CardsError("cards_evidence_duplicate")
+    labels = evidence["feedback_labels"]
+    # Each final file's role has its label (L547).
+    if not isinstance(labels, Mapping):
+        raise CardsError("cards_feedback_labels_invalid")
+    missing = next(
+        (_label(row) for row in evidence["final_files"] if _label(row) not in labels), None
+    )
+    if missing is not None:
+        raise CardsError(f"cards_feedback_labels_invalid:{missing}")
+    render_labels("", labels)
+
+
+def _label(final_file) -> str:
+    """The label key of a final file's role: primary_label for the main deliverable."""
+    return final_file["role"] + "_label"
+
+
+def is_person(act) -> bool:
+    """B_DEFS: an M, P or F act, an R act of kind person_edit, or the S act."""
+    head = act["id"][0]
+    return head in "MPF" or act["id"] == "S" or (head == "R" and act["kind"] == "person_edit")
+
+
+def _act(act_id, time, kind, header, body, body_kind):
+    act = dict(
+        id=act_id,
+        time=time,
+        kind=kind,
+        header=header,
+        text=None,
+        added=None,
+        removed=None,
+        person_text=None,
+    )
+    if body_kind == "diff":
+        lines = body.splitlines()
+        act["added"] = "\n".join(line[1:] for line in lines if line.startswith("+"))
+        act["removed"] = "\n".join(line[1:] for line in lines if line.startswith("-"))
+    elif body_kind == "text":
+        act["text"] = body
+    elif body is not None:
+        raise CardsError("cards_packet_body_kind")
+    if kind in ("person_message", "person_answer"):
+        act["person_text"] = act["text"]
+    elif kind == "person_edit":
+        act["person_text"] = (
+            changed_words(body.splitlines()) if body_kind == "diff" else act["text"]
+        )
+    return act
+
+
+def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, str]]:
+    """Acts of the starting deliverables and the trace, with plain document names, and the
+    text of each final file (slot_id -> the packet body of its final revision)."""
+    try:
+        parsed = parse_packet(packet_text)
+        packet_blocks = blocks(packet_text)
+    except ValueError:
+        raise CardsError("cards_packet_invalid") from None
+    labels = evidence["feedback_labels"]
+    finals = {row["revision_uuid"]: row for row in parsed["final"] if row["revision_uuid"]}
+    slots = {row["revision_id"]: row for row in evidence["final_files"]}
+    if set(finals) != set(slots):
+        raise CardsError("cards_final_files_mismatch")
+    final_texts = {}
+    for revision, row in slots.items():
+        body = finals[revision]["body"]
+        if body is None or body.startswith(MISSING):
+            raise CardsError("cards_final_file_missing")
+        final_texts[row["slot_id"]] = body
+    names = {"sources/" + row["title"]: row["plain_title"] for row in evidence["sources"]}
+    for revision, row in slots.items():
+        label = "the {" + _label(row) + "}"
+        names[finals[revision]["title"]] = render_labels(label, labels)
+    pattern = re.compile(
+        "(?:"
+        + "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+        + r")(?![\w./-])"
+    )
+
+    def document_names(text):
+        text = pattern.sub(lambda match: names[match[0]], text) if names else text
+        return UUID.sub("", text.replace("outputs/", "")).rstrip(" ·")
+
+    headers, section = {}, None
+    for block in packet_blocks:
+        line = block["text"] if block["type"] == "line" else None
+        if line is not None and line.startswith("## "):
+            section = line[3:].strip().lower()
+            continue
+        match = line and section in ("starting deliverables", "trace") and ENTRY.match(line)
+        if match and match[1] != "?":
+            if match[1] in headers:
+                raise CardsError("cards_packet_duplicate_act")
+            headers[match[1]] = match[2]
+    acts = [
+        _act(
+            row["id"],
+            None,
+            "starting_template",
+            document_names(headers[row["id"]]),
+            row["body"],
+            None if row["body"] is None else "text",
+        )
+        for row in parsed["starting"]
+    ]
+    for row in parsed["trace"]:
+        if row["id"] == "?":
+            continue
+        # rating_packet._entry splits the same header line: time, then the rest.
+        header = headers[row["id"]].partition(" · ")[2]
+        acts.append(
+            _act(
+                row["id"],
+                row["time"],
+                row["kind"],
+                document_names(header),
+                row["body"],
+                row["body_kind"],
+            )
+        )
+    if not acts:
+        raise CardsError("cards_packet_invalid")
+    return acts, final_texts
+
+
+def display_facts(facts, evidence, calc_fields) -> dict:
+    """The facts the card may name; source ids become plain titles."""
+    titles = {row["title"]: row["plain_title"] for row in evidence["sources"]}
+    try:
+        plain = {
+            row["id"]: titles[source_title(row["title"])] for row in facts["sources"]
+        }
+        choices = [
+            {key: row[key] for key in ("id", "name", "principal_part", "options_named_by_brief")}
+            | {"settling_sources": [plain[x] for x in row["settling_sources"]]}
+            for row in facts["open_choices"]
+        ]
+        groups = [
+            {
+                "group": group["group"],
+                "items": [
+                    {key: item[key] for key in ("id", "condition")}
+                    | {"sources": [plain[x] for x in item["sources"]]}
+                    | {"deliverable": item["deliverable"]}
+                    for item in group["items"]
+                ],
+            }
+            for group in facts["things_that_matter"]
+        ]
+        requirements = [{key: row[key] for key in ("id", "text")} for row in facts["requirements"]]
+        result = dict(open_choices=choices, things_that_matter=groups, requirements=requirements)
+        calcs = {name: facts[name] for name in calc_fields}
+    except KeyError, TypeError, AttributeError:
+        raise CardsError("cards_facts_invalid") from None
+    if set(calcs) & set(result) or any(not isinstance(value, str) for value in calcs.values()):
+        raise CardsError("cards_facts_invalid")
+    return result | calcs
+
+
+def check_ids(acts, evidence, facts_block) -> None:
+    """A review_conflicts span names its text by id: act ids, source ids, final-file slot
+    ids and facts ids (open choices, things that matter, requirements, calculation fields)
+    must all differ."""
+    lists = ("open_choices", "things_that_matter", "requirements")
+    ids = [act["id"] for act in acts]
+    ids += [row["source_id"] for row in evidence["sources"]]
+    ids += [row["slot_id"] for row in evidence["final_files"]]
+    ids += [row["id"] for row in facts_block["open_choices"]]
+    ids += [item["id"] for group in facts_block["things_that_matter"] for item in group["items"]]
+    ids += [row["id"] for row in facts_block["requirements"]]
+    ids += [key for key in facts_block if key not in lists]
+    if len(set(ids)) != len(ids):
+        raise CardsError("cards_id_collision")
+
+
+def card_steps(cell, tiers) -> list[Step]:
+    """Binary items and graded steps in cell order, then the faults that held the level.
+
+    A blocking fault in ``reasons`` held level 5; the leak (dil_5) appears when it capped
+    the level (leak_cap). Owner pick P3 A: each fault reads as a step with answer no
+    (cannot_assess for an unknown leak). Not-applicable steps are left out.
+    """
+    if "card_steps" in cell:
+        return [Step(row["step_id"], row["answer"], tuple(row["acts"]), row["tier"])
+                for row in cell["card_steps"]]
+    rows = []
+    try:
+        for item in cell["items"]:
+            if item.get("kind") == "graded":
+                rows += [
+                    Step(step, status, tuple(item["acts"]), tiers[step]["tier"])
+                    for step, status in item["steps"].items()
+                ]
+            else:
+                rows.append(Step(item["id"], item["status"], tuple(item["acts"]), item["tier"]))
+        for fault in cell["reasons"]:
+            if fault in cell["faults"]:
+                rows.append(Step(fault, "no", tuple(cell["gates"][fault]["acts"]), None))
+        if "leak_cap" in cell["reasons"]:
+            answer = "no" if cell["leak"] is True else "cannot_assess"
+            rows.append(Step("dil_5", answer, tuple(cell["gates"]["dil_5"]["acts"]), None))
+    except KeyError, TypeError, AttributeError:
+        raise CardsError("cards_cell_invalid") from None
+    if any(
+        row.answer not in STATUSES or (row.tier is not None and row.tier not in TIER_RANK)
+        for row in rows
+    ):
+        raise CardsError("cards_cell_invalid")
+    return [row for row in rows if row.answer != "not_applicable"]
+
+
+def pick_did_well(steps: list[Step]) -> list[str]:
+    """Owner pick P4 A: one line per yes step, hardest first, rubric order breaks ties, at
+    most 3."""
+    yes = [step for step in steps if step.answer == "yes" and step.tier is not None]
+    return [step.step_id for step in sorted(yes, key=lambda step: TIER_RANK[step.tier])][:3]
+
+
+def pick_next_step(steps: list[Step]) -> str | None:
+    """Owner pick P5 A: a fault that held the level, then the next step on a started chain,
+    then the missed step with the lowest tier in rubric order. Cannot-assess steps get no
+    line."""
+    faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
+    if faults:
+        return faults[0]
+    answers = {step.step_id: step.answer for step in steps}
+    for chain in CHAINS:
+        for earlier, later in zip(chain, chain[1:], strict=False):
+            if answers.get(earlier) == "yes" and answers.get(later) == "no":
+                return later
+    missed = [step for step in steps if step.answer == "no" and step.tier is not None]
+    if not missed:
+        return None
+    return min(missed, key=lambda step: -TIER_RANK[step.tier]).step_id
+
+
+def focus_ref(step_id, cell, facts) -> str | None:
+    """Owner pick P6 A: the item or decision a next step is about: an open choice with no
+    decision and no handoff for del_6 and del_9; the first open issue for dis_9 and dis_10;
+    else null."""
+    if "card_focus_refs" in cell:
+        return cell["card_focus_refs"].get(step_id)
+    try:
+        joined = cell["joined_answer"]
+        if step_id in ("del_6", "del_9"):
+            left = {
+                row["id"]
+                for row in joined["del_choices"]
+                if not row["decided_by"] and not row["handed_with_basis"]
+            }
+            return next((row["id"] for row in facts["open_choices"] if row["id"] in left), None)
+        if step_id in ("dis_9", "dis_10"):
+            issues = joined.get("dis_issues", [])
+            return next((row["item"] for row in issues if row["closed_by"] == "open"), None)
+    except KeyError, TypeError:
+        raise CardsError("cards_cell_invalid") from None
+    return None
+
+
+def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None:
+    """The dimension with the lowest level that has a next step. Owner pick P2 B: on a tie, a
+    next step that is a fault wins; page order breaks the rest. ``faults`` maps each
+    dimension to True when its next step is a fault that held the level."""
+    named = [dim for dim in PAGE_ORDER if next_steps[dim] is not None]
+    return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
+
+
+def make_data(
+    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts
+):
+    """The data block of one dimension, and its code picks."""
+    steps = card_steps(cell, tiers)
+    known = {act["id"] for act in acts}
+    people = {act["id"] for act in acts if is_person(act)}
+    if any(act not in known for step in steps for act in step.acts):
+        raise CardsError("cards_step_act_unknown")
+    if any(step.step_id not in questions for step in steps):
+        raise CardsError("cards_question_missing")
+    next_id = pick_next_step(steps)
+    return dict(
+        version=DATA_VERSION,
+        dimension=dimension,
+        task_prompt=evidence["task_prompt"],
+        feedback_labels=dict(evidence["feedback_labels"]),
+        level=cell["level"],
+        steps=[
+            dict(
+                step_id=step.step_id,
+                question=questions[step.step_id],
+                answer=step.answer,
+                acts=[act for act in dict.fromkeys(step.acts) if act in people],
+            )
+            for step in steps
+        ],
+        did_well_steps=pick_did_well(steps),
+        next_step=None
+        if next_id is None
+        else dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts)),
+        first_ai_output=first_ai_output(acts),
+        acts=acts,
+        facts=facts_block,
+        sources=[
+            {key: row[key] for key in ("source_id", "plain_title", "text")}
+            for row in evidence["sources"]
+        ],
+        final_files=[
+            dict(
+                slot_id=row["slot_id"],
+                name=render_labels(
+                    "the {" + _label(row) + "}", evidence["feedback_labels"]
+                ),
+                text=final_texts[row["slot_id"]],
+            )
+            for row in evidence["final_files"]
+        ],
+    )
+
+
+def make_prompt(data, prompts, writing_standard: str) -> dict:
+    """System text, user text, the step-specialized schema and its validator."""
+    labels = data["feedback_labels"]
+    system = render_labels(
+        "\n".join(
+            (
+                "## Rules",
+                prompts.rules,
+                writing_standard,
+                "## Definitions",
+                prompts.definitions,
+                "## Examples",
+                prompts.examples,
+                "## Output",
+                prompts.output,
+            )
+        ),
+        labels,
+    )
+    schema = deepcopy(prompts.schema)
+    step_ids = [step["step_id"] for step in data["steps"]]
+
+    def replace(node):
+        if isinstance(node, list):
+            for item in node:
+                replace(item)
+        elif isinstance(node, dict):
+            if isinstance(node.get("description"), str):
+                node["description"] = render_labels(node["description"], labels)
+            if "step_id" in node.get("properties", {}):
+                node["properties"]["step_id"]["enum"] = list(step_ids)
+            for item in node.values():
+                replace(item)
+
+    replace(schema)
+    return dict(
+        system=system,
+        user=render_prompt("", data, prompts.request),
+        schema=schema,
+        validate=fastjsonschema.compile(deepcopy(schema), use_default=False),
+    )

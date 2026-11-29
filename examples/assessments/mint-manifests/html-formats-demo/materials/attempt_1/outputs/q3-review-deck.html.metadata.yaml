@@ -1,0 +1,8 @@
+# The optional deck: an editable draft, not a deliverable slot.
+id: review_deck_draft
+path: q3-review-deck.html
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: null
+ai_draft: true

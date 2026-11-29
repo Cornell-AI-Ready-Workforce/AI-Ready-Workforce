@@ -1,0 +1,148 @@
+{
+ "id": "del_11",
+ "name": "Directs the next piece of work on an AI draft",
+ "dimension": "delegation",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "del_11",
+  "dimension": "delegation",
+  "kind": "binary",
+  "source": "del_directs_on_draft",
+  "prose": "delegation",
+  "filters": [],
+  "applicability": "always",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "failed_turn",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "del_directs_on_draft": {
+    "kind": "ordered_relation",
+    "wire": "pairs",
+    "citations": [
+     "ai_act",
+     "person_act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "ai_then_person"
+    ],
+    "activation": "always",
+    "dimension": "delegation"
+   }
+  },
+  "filters": {
+   "ai_then_person": {
+    "kind": "relation",
+    "rule": "ai_then_person"
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "del_directs_on_draft"
+  ],
+  "question_source": "schemas/steps_v6/delegation.txt",
+  "tier_profiles": [
+   "nonempty_failed_turn_inherit"
+  ]
+ },
+ "judge_sources": [
+  "del_directs_on_draft"
+ ],
+ "schema_fields": [
+  "del_directs_on_draft"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "hard"
+ },
+ "question": "Directs the next piece of work on an AI draft",
+ "phrase": "told the AI which part of its draft the next piece of work should use",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Work with a later part, such as a second deliverable or a new section, that uses a specific section, value or decision of an earlier part that the AI drafts.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

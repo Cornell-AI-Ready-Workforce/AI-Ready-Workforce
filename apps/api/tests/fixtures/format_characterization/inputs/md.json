@@ -1,0 +1,23 @@
+{
+  "artifact_type": "md",
+  "title": "outputs/md.md",
+  "metadata": {
+    "path": "outputs/md.md",
+    "artifact_type": "md",
+    "source": "seed"
+  },
+  "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+  "source_content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+  "authored_content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+  "save_requests": {
+    "metadata": {
+      "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nSaved 中 😀 é مرحبا"
+    },
+    "no_metadata": {
+      "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nSaved 中 😀 é مرحبا"
+    },
+    "purged": {
+      "content": "# 中 文 😀 é مرحبا \"quote\" \\ slash\n\n**Bold** and *italic*.\r\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nSaved 中 😀 é مرحبا"
+    }
+  }
+}

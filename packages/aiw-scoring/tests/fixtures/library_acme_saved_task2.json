@@ -1,0 +1,187 @@
+{
+ "levels": {
+  "description": {
+   "level": 3,
+   "lower_bound": false
+  },
+  "delegation": {
+   "level": 2,
+   "lower_bound": false
+  },
+  "discernment": {
+   "level": 5,
+   "lower_bound": false
+  },
+  "diligence": {
+   "level": 2,
+   "lower_bound": true
+  }
+ },
+ "statuses": {
+  "description": {
+   "des_1": "yes",
+   "des_2": "yes",
+   "des_6": "no",
+   "des_10": "no",
+   "des_13": "no",
+   "des_16": "no",
+   "des_20": "no",
+   "des_15": "no",
+   "des_18": "no",
+   "des_21": "no"
+  },
+  "delegation": {
+   "del_10": "no",
+   "del_11": "no",
+   "del_5": "no",
+   "del_6": "yes",
+   "del_9": "no",
+   "del_12": "no"
+  },
+  "discernment": {
+   "dis_1": "no",
+   "dis_2": "no",
+   "dis_3": "no",
+   "dis_4": "yes",
+   "dis_12": "no",
+   "dis_8": "yes",
+   "dis_9": "yes",
+   "dis_10": "yes",
+   "dis_13": "no"
+  },
+  "diligence": {
+   "dil_1": "no",
+   "dil_2": "yes",
+   "dil_4": "not_applicable",
+   "dil_6": "cannot_assess",
+   "dil_7": "cannot_assess",
+   "dil_8": "cannot_assess",
+   "dil_5": "no",
+   "dil_9": "no",
+   "dil_10": "no"
+  }
+ },
+ "cards": {
+  "version": "feedback_steps_d13_b1",
+  "cards": {
+   "description": {
+    "dimension": "description",
+    "level": 3,
+    "did_well": [
+     {
+      "step_id": "des_2",
+      "act_id": "M1",
+      "line": "You did this.",
+      "quote": "Pleas",
+      "why": "It helped the work."
+     },
+     {
+      "step_id": "des_1",
+      "act_id": "M1",
+      "line": "You did this.",
+      "quote": "Pleas",
+      "why": "It helped the work."
+     }
+    ],
+    "next_step": {
+     "step_id": "des_6",
+     "act_id": null,
+     "line": "Do this next.",
+     "quote": null,
+     "why": "It could help the work.",
+     "try_message": "Check the plan against the request."
+    },
+    "review_conflicts": [],
+    "rewritten": false,
+    "first_failed_checks": []
+   },
+   "delegation": {
+    "dimension": "delegation",
+    "level": 2,
+    "did_well": [
+     {
+      "step_id": "del_6",
+      "act_id": "M2",
+      "line": "You did this.",
+      "quote": "The h",
+      "why": "It helped the work."
+     }
+    ],
+    "next_step": {
+     "step_id": "del_5",
+     "act_id": null,
+     "line": "Do this next.",
+     "quote": null,
+     "why": "It could help the work.",
+     "try_message": "Check the plan against the request."
+    },
+    "review_conflicts": [],
+    "rewritten": false,
+    "first_failed_checks": []
+   },
+   "discernment": {
+    "dimension": "discernment",
+    "level": 5,
+    "did_well": [
+     {
+      "step_id": "dis_9",
+      "act_id": "M1",
+      "line": "You did this.",
+      "quote": "Pleas",
+      "why": "It helped the work."
+     },
+     {
+      "step_id": "dis_10",
+      "act_id": "M1",
+      "line": "You did this.",
+      "quote": "Pleas",
+      "why": "It helped the work."
+     },
+     {
+      "step_id": "dis_4",
+      "act_id": "M2",
+      "line": "You did this.",
+      "quote": "The h",
+      "why": "It helped the work."
+     }
+    ],
+    "next_step": {
+     "step_id": "dis_2",
+     "act_id": null,
+     "line": "Do this next.",
+     "quote": null,
+     "why": "It could help the work.",
+     "try_message": "Check the plan against the request."
+    },
+    "review_conflicts": [],
+    "rewritten": false,
+    "first_failed_checks": []
+   },
+   "diligence": {
+    "dimension": "diligence",
+    "level": 2,
+    "did_well": [
+     {
+      "step_id": "dil_2",
+      "act_id": "F2",
+      "line": "You did this.",
+      "quote": null,
+      "why": "It helped the work."
+     }
+    ],
+    "next_step": {
+     "step_id": "dil_1",
+     "act_id": null,
+     "line": "Do this next.",
+     "quote": null,
+     "why": "It could help the work.",
+     "try_message": "Check the plan against the request."
+    },
+    "review_conflicts": [],
+    "rewritten": false,
+    "first_failed_checks": []
+   }
+  },
+  "top_tip": "delegation"
+ }
+}

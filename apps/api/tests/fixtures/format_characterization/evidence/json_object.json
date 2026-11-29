@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "text": {
+      "value": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "document_text": {
+      "value": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "\n\n\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "f6fcad3f9ee900ebff99886ccf7625593f23d336fe3e284c92fc493f95bb8418",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/json_object.json",
+            "artifact_type": "json",
+            "added_lines": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"",
+            "content": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "no_metadata": {
+    "text": {
+      "value": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "document_text": {
+      "value": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+    },
+    "session_segments": {
+      "value": [
+        {
+          "revision_id": "30000000-0000-0000-0000-000000000003",
+          "artifact_id": "20000000-0000-0000-0000-000000000002",
+          "author": "candidate",
+          "text": "\n\n\n中 文 😀 é مرحبا \"quote\" \\ slash\n中 文 😀 é مرحبا \"quote\" \\ slash"
+        }
+      ]
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "f6fcad3f9ee900ebff99886ccf7625593f23d336fe3e284c92fc493f95bb8418",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "added_lines": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"",
+            "content": "z[]:\n- 1\n- false\n- null\n- \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\na.number: 12\na.text: \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\""
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "purged": {
+    "text": {
+      "value": ""
+    },
+    "document_text": {
+      "value": ""
+    },
+    "session_segments": {
+      "value": []
+    },
+    "block_text": null,
+    "bounded": {
+      "value": [
+        [],
+        [],
+        [
+          {
+            "revision_id": "30000000-0000-0000-0000-000000000003",
+            "artifact_id": "20000000-0000-0000-0000-000000000002",
+            "parent_revision_id": null,
+            "revision_number": 1,
+            "content_hash": "f6fcad3f9ee900ebff99886ccf7625593f23d336fe3e284c92fc493f95bb8418",
+            "created_by_actor": "candidate",
+            "creation_reason": "candidate_save",
+            "created_at": "2026-10-01T12:00:00+00:00",
+            "path": "outputs/json_object.json",
+            "artifact_type": "json",
+            "added_lines": "",
+            "content": ""
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

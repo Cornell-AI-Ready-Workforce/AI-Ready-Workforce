@@ -1,0 +1,303 @@
+{
+  "family": "aiw-dedicated-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "${AIW_ECS_EXECUTION_ROLE_ARN}",
+  "taskRoleArn": "${AIW_ECS_TASK_ROLE_ARN}",
+  "tags": [
+    {"key": "project", "value": "aiw"},
+    {"key": "environment", "value": "staging"}
+  ],
+  "volumes": [
+    {
+      "name": "tmp"
+    }
+  ],
+  "containerDefinitions": [
+    {
+      "name": "api",
+      "image": "${AIW_API_IMAGE}",
+      "essential": true,
+      "dependsOn": [{"containerName": "otel-collector", "condition": "START"}],
+      "stopTimeout": 120,
+      "user": "1001",
+      "readonlyRootFilesystem": true,
+      "mountPoints": [
+        {
+          "sourceVolume": "tmp",
+          "containerPath": "/tmp",
+          "readOnly": false
+        }
+      ],
+      "linuxParameters": {
+        "capabilities": {
+          "drop": ["ALL"]
+        }
+      },
+      "portMappings": [
+        {
+          "name": "http",
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "command": [
+        "bash",
+        "-lc",
+        "python apps/api/scripts/validate_runtime_env.py && python -m uvicorn app.main:app --app-dir apps/api --host 0.0.0.0 --port 8000 --timeout-keep-alive 310"
+      ],
+      "environment": [
+        {
+          "name": "AIW_TELEMETRY_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "AIW_TELEMETRY_OTLP_ENDPOINT",
+          "value": "http://127.0.0.1:4318"
+        },
+        {
+          "name": "AIW_LEGACY_DOCUMENT_ACCENT",
+          "value": "${AIW_LEGACY_DOCUMENT_ACCENT}"
+        },
+        {
+          "name": "AIW_RUNTIME_ENV",
+          "value": "production"
+        },
+        {
+          "name": "AIW_DATABASE_APPLICATION_NAME",
+          "value": "aiw-api"
+        },
+        {
+          "name": "AIW_DEPLOY_TIER",
+          "value": "dedicated"
+        },
+        {
+          "name": "AIW_GIT_SHA",
+          "value": "${AIW_GIT_SHA}"
+        },
+        {
+          "name": "AIW_RELEASE_TAG",
+          "value": "${AIW_RELEASE_TAG}"
+        },
+        {
+          "name": "AIW_BUILD_ID",
+          "value": "${AIW_BUILD_ID}"
+        },
+        {
+          "name": "AIW_SYNTHETIC_STAGING",
+          "value": "${AIW_SYNTHETIC_STAGING}"
+        },
+        {
+          "name": "AIW_RAW_CONTENT_RETENTION_FLOOR",
+          "value": "${AIW_RAW_CONTENT_RETENTION_FLOOR}"
+        },
+        {
+          "name": "AIW_DEDICATED_TENANT_ID",
+          "value": "${AIW_DEDICATED_TENANT_ID}"
+        },
+        {
+          "name": "AIW_DEDICATED_TENANT_SLUG",
+          "value": "${AIW_DEDICATED_TENANT_SLUG}"
+        },
+        {
+          "name": "AIW_DEDICATED_TENANT_DISPLAY_NAME",
+          "value": "${AIW_DEDICATED_TENANT_DISPLAY_NAME}"
+        },
+        {
+          "name": "AIW_STUDY_ENTRY_TENANT_ID",
+          "value": "${AIW_STUDY_ENTRY_TENANT_ID}"
+        },
+        {
+          "name": "AIW_STUDY_ENTRY_RUN_ID",
+          "value": "${AIW_STUDY_ENTRY_RUN_ID}"
+        },
+        {
+          "name": "AIW_STUDY_COMPLETION_REDIRECT_URL",
+          "value": "${AIW_STUDY_COMPLETION_REDIRECT_URL}"
+        },
+        {
+          "name": "AIW_STUDY_COMPLETION_CODE",
+          "value": "${AIW_STUDY_COMPLETION_CODE}"
+        },
+        {
+          "name": "AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN",
+          "value": "${AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN}"
+        },
+        {
+          "name": "AIW_OPEN_ENTRY_ORG_SLUG",
+          "value": "${AIW_OPEN_ENTRY_ORG_SLUG}"
+        },
+        {
+          "name": "AIW_DEV_PORTAL_ENABLED",
+          "value": "false"
+        },
+        {
+          "name": "AIW_BOOTSTRAP_AUTH_ENABLED",
+          "value": "false"
+        },
+        {
+          "name": "AIW_TRUSTED_PROXY_HOPS",
+          "value": "1"
+        },
+        {
+          "name": "AIW_ASSESSMENT_PUBLIC_RATE_LIMIT",
+          "value": "600"
+        },
+        {
+          "name": "AIW_MANAGED_SECRETS_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "AIW_MANAGED_SECRETS_REQUIRED",
+          "value": "true"
+        },
+        {
+          "name": "AIW_MANAGED_SECRETS_REGION",
+          "value": "${AIW_AWS_REGION}"
+        },
+        {
+          "name": "AIW_JWT_SIGNING_KEYS_SECRET_ID",
+          "value": "${AIW_JWT_SIGNING_KEYS_SECRET_ARN}"
+        },
+        {
+          "name": "AIW_MODEL_PROVIDER",
+          "value": "${AIW_MODEL_PROVIDER}"
+        },
+        {
+          "name": "LITELLM_LOCAL_MODEL_COST_MAP",
+          "value": "True"
+        },
+        {
+          "name": "AIW_LITELLM_BASE_URL",
+          "value": "${AIW_LITELLM_BASE_URL}"
+        },
+        {
+          "name": "AIW_SESSION_EXECUTOR_BACKEND",
+          "value": "disabled"
+        },
+        {
+          "name": "AIW_SESSION_ARTIFACTS_DIR",
+          "value": "/tmp/session_artifacts"
+        },
+        {
+          "name": "AIW_OBJECT_STORAGE_BACKEND",
+          "value": "s3"
+        },
+        {
+          "name": "AIW_OBJECT_STORAGE_BUCKET",
+          "value": "${AIW_OBJECT_STORAGE_BUCKET}"
+        },
+        {
+          "name": "AIW_OBJECT_STORAGE_REGION",
+          "value": "${AIW_AWS_REGION}"
+        },
+        {
+          "name": "AIW_ANALYTICS_DELIVERY_MODE",
+          "value": "disabled"
+        },
+        {
+          "name": "AIW_EMAIL_PROVIDER",
+          "value": "${AIW_EMAIL_PROVIDER}"
+        },
+        {
+          "name": "AIW_SES_REGION",
+          "value": "${AIW_AWS_REGION}"
+        },
+        {
+          "name": "AIW_EMAIL_FROM",
+          "value": "${AIW_EMAIL_FROM}"
+        },
+        {
+          "name": "AIW_APP_BASE_URL",
+          "value": "${AIW_APP_BASE_URL}"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "AIW_DATABASE_URL",
+          "valueFrom": "${AIW_DATABASE_URL_SECRET_ARN}"
+        },
+        {
+          "name": "AIW_LITELLM_API_KEY",
+          "valueFrom": "${AIW_LITELLM_API_KEY_SECRET_ARN}"
+        },
+        {
+          "name": "AIW_ASSESSMENT_TOKEN_SECRET",
+          "valueFrom": "${AIW_ASSESSMENT_TOKEN_SECRET_SECRET_ARN}"
+        },
+        {
+          "name": "AIW_PLATFORM_OPERATOR_EMAILS",
+          "valueFrom": "${AIW_PLATFORM_OPERATOR_EMAILS_SECRET_ARN}"
+        },
+        {
+          "name": "AIW_PLATFORM_OPERATOR_PASSWORD",
+          "valueFrom": "${AIW_PLATFORM_OPERATOR_PASSWORD_SECRET_ARN}"
+        },
+        {
+          "name": "AIW_REDIS_URL",
+          "valueFrom": "${AIW_REDIS_URL_SECRET_ARN}"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/meta/ready', timeout=5)\""
+        ],
+        "interval": 10,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "${AIW_API_AWSLOGS_GROUP}",
+          "awslogs-region": "${AIW_AWS_REGION}",
+          "awslogs-stream-prefix": "api"
+        }
+      }
+    },
+    {
+      "name": "otel-collector",
+      "image": "public.ecr.aws/aws-observability/aws-otel-collector:v0.50.0@sha256:7968fb60db6a2390a47ba6a2df029745638486e285c9b2487da1b722d0855a3e",
+      "essential": false,
+      "cpu": 64,
+      "memory": 256,
+      "memoryReservation": 128,
+      "stopTimeout": 120,
+      "user": "1001",
+      "readonlyRootFilesystem": true,
+      "linuxParameters": {
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        }
+      },
+      "command": [
+        "--config=env:AOT_CONFIG_CONTENT"
+      ],
+      "environment": [
+        {
+          "name": "AWS_REGION",
+          "value": "${AIW_AWS_REGION}"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/aiw/staging/telemetry",
+          "awslogs-region": "${AIW_AWS_REGION}",
+          "awslogs-stream-prefix": "api-otel"
+        }
+      }
+    }
+  ]
+}

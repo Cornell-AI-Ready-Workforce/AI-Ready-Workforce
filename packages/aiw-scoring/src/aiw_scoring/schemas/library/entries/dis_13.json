@@ -1,0 +1,157 @@
+{
+ "id": "dis_13",
+ "name": "Record only: the unreasoned-edits list",
+ "dimension": "discernment",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dis_13",
+  "dimension": "discernment",
+  "source": "dis_unreasoned_edits",
+  "unknown_from": "dis_11",
+  "reduce": {
+   "kind": "hand_fix"
+  },
+  "view": "raw",
+  "exclude_source": "dis_standing_wrong",
+  "key": "item",
+  "copy_markers": false,
+  "kind": "binary",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dis_unreasoned_edits": {
+    "kind": "fact_rows",
+    "wire": "faults",
+    "citations": [
+     "act"
+    ],
+    "membership": "things_and_requirements",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person_edit"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   },
+   "dis_standing_wrong": {
+    "kind": "fact_rows",
+    "wire": "faults",
+    "citations": [
+     "act"
+    ],
+    "membership": "things_and_requirements",
+    "unique": true,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "present_final_revision"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   }
+  },
+  "filters": {
+   "person_edit": {
+    "kind": "actor",
+    "allow": [
+     "person_edit",
+     "person_restore"
+    ]
+   },
+   "present_final_revision": {
+    "kind": "membership",
+    "collection": "present_final_ids",
+    "prefix": "R"
+   }
+  },
+  "unknown": null,
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [],
+  "question_source": null,
+  "tier_profiles": []
+ },
+ "judge_sources": [
+  "dis_unreasoned_edits",
+  "dis_standing_wrong"
+ ],
+ "schema_fields": [
+  "dis_unreasoned_edits",
+  "dis_standing_wrong"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "hard"
+ },
+ "question": "Edits a file by hand to fix a thing that matters, and the edit stays in the final work",
+ "phrase": "fixed a key detail by hand in the final work",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "An AI-written deliverable that states things that matter, so that the person can fix a wrong one in a saved edit that stays in the submitted work.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

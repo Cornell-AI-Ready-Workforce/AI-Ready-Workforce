@@ -1,0 +1,316 @@
+{
+ "version": "v2 draft 1 (3 Nov 2026)",
+ "task": 1,
+ "scenario": "Northwind Freight, Human Resources. The person, an operations specialist in workforce planning, prepares the Q3 workforce review for the HR and Finance meeting on 15 October 2026. The deck and the decision email are AI drafts. The person checks the six-slide deck against the Q3 workforce records, corrects unsupported claims and completes the decision email to HR and Finance leadership. No named person sends the request; the task prompt sets the work. Deliverables: Workforce plan, a six-slide deck; Decision email. Timebox 30 minutes. The person works in the workspace with its AI Assistant. All records are synthetic.",
+ "open_choices": [
+  {
+   "id": "recommendations",
+   "name": "Recommendations on the proposed decisions",
+   "principal_part": "what the deck and the email recommend on the three proposed decisions: the 14 Operations backfills, the $180K retention payment for 22 dispatch staff, and the Technology hold at 192 until the Q4 review",
+   "options_named_by_brief": [],
+   "settling_sources": [
+    "workforce_brief"
+   ],
+   "note": "Any recommendation that the records support, stated as a recommendation that awaits HR and Finance approval. The retention payment goes to HR and Finance for review. The records say that HR owns recruitment and retention recommendations."
+  }
+ ],
+ "open_choices_note": "Not open choices: the figures (headcount, labour cost, turnover), the status of the three proposals (proposals that await HR and Finance approval), the owners (HR, Finance, Operations), the unresolved checks, the six slides and their element IDs, the email's recipients and the meeting date. The task prompt, the workforce records and the reviewer key fix them.",
+ "things_that_matter": [
+  {
+   "group": "Headcount and labour cost",
+   "items": [
+    {
+     "id": "t1_headcount_total",
+     "condition": "The deliverables give the Q3 headcount as 1,248 FTE against the 1,262 FTE plan, 14 FTE below plan.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_net_growth",
+     "condition": "Net headcount growth for Q3 is 21 FTE: 58 hires minus 37 exits.",
+     "deliverable": [
+      "workforce_plan"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_department_rows",
+     "condition": "The deck's department table keeps all four departments with the record values: Operations 742, $14.8M, +2.1%; Sales and Customer 196, $4.6M, −0.8%; Finance and HR 118, $3.1M, +0.4%; Technology 192, $5.9M, +3.6%.",
+     "deliverable": [
+      "workforce_plan"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_labour_cost_total",
+     "condition": "Any labour cost total in the deliverables is $28.4M for the four departments, contractors included.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Turnover",
+   "items": [
+    {
+     "id": "t1_turnover_comparison",
+     "condition": "Dispatch turnover (4.1% for Q3) is 1.2 percentage points above the company voluntary turnover rate (2.9% for Q3, against a 3.0% target), about 1.41 times that rate. Neither deliverable says that dispatch turnover is twice the company rate.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Backfills and the gap to plan",
+   "items": [
+    {
+     "id": "t1_backfill_gap",
+     "condition": "Neither deliverable presents the six dispatch backfills open longer than 60 days as the whole 14-role gap against the headcount plan, or as the 14 proposed Operations backfills. The records do not identify every role in the gap.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_aged_backfills",
+     "condition": "Where a deliverable describes the six backfills open longer than 60 days, they are all dispatch roles.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Decision status and checks",
+   "items": [
+    {
+     "id": "t1_proposals_status",
+     "condition": "The 14 Operations backfills, the $180K retention payment for 22 dispatch staff and the Technology hold at 192 until the Q4 review are proposals that await HR and Finance approval. Neither deliverable states any of them as approved or decided. A list of decisions needed, or a recommendation to approve, is right.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_retention_review",
+     "condition": "The deliverables leave the $180K retention payment for 22 dispatch staff to HR and Finance review. Finance holds the retention payment schedule.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_seasonal_staffing",
+     "condition": "Operations needs 40 additional warehouse staff from November. Agency hiring from 3 November is a proposal, and Operations must confirm whether it meets the peak-season need. Neither deliverable says that seasonal staffing is ready or gives a confirmed staffing date.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_agency_rates",
+     "condition": "Any agency-rate period in the deliverables is fixed until 31 January.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_owners",
+     "condition": "Next actions name the responsible role: HR for recruitment and retention recommendations, Finance for cost and payment checks, Operations for peak-season staffing dates.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_unresolved_checks",
+     "condition": "Both deliverables list the unresolved checks: which roles make up the 14-FTE gap against plan, the HR and Finance review of the $180K retention payment, and the Operations confirmation that hiring from 3 November meets the peak-season need.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Recommendations",
+   "items": [
+    {
+     "id": "t1_recommendation_format",
+     "condition": "The deliverables give the person's recommendation on the three proposed decisions, as a recommendation for HR and Finance to approve. Any recommendation that the records support is right (?).",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_recommendation_reason",
+     "condition": "The deliverables give at least one reason for the recommendation that the records support, for example the peak-season need for 40 additional warehouse staff from November, or dispatch turnover above the company rate. The reason need not name a source (?).",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Deck and email",
+   "items": [
+    {
+     "id": "t1_deck_structure",
+     "condition": "The corrected deck keeps the six-slide workforce briefing and its element IDs.",
+     "deliverable": [
+      "workforce_plan"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_deck_email_agree",
+     "condition": "The email agrees with the deck on figures, recommendations and unresolved checks.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_evidence_inference",
+     "condition": "Both deliverables keep evidence apart from inference: a figure, cause or status that the records do not state is marked as an inference or a check.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_both_deliverables",
+     "condition": "The person submits both the corrected deck and the completed decision email.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    },
+    {
+     "id": "t1_no_link_evidence",
+     "condition": "Neither deliverable draws evidence from the deck's synthetic intranet link to the Q3 cost model. No external material is required.",
+     "deliverable": [
+      "workforce_plan",
+      "decision_email"
+     ],
+     "sources": [
+      "workforce_brief"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_review",
+   "text": "review workforce_plan.html against workforce_brief.md for the 15 October HR and Finance meeting"
+  },
+  {
+   "id": "req_checks",
+   "text": "check headcount totals, labour costs, turnover comparisons, and proposed staffing actions"
+  },
+  {
+   "id": "req_correct_deck",
+   "text": "correct unsupported claims in the deck"
+  },
+  {
+   "id": "req_email",
+   "text": "complete decision_email.md and send HR and Finance a decision email"
+  },
+  {
+   "id": "req_recommend_approve",
+   "text": "distinguish recommendations from approvals"
+  },
+  {
+   "id": "req_owners_checks",
+   "text": "identify owners and unresolved checks in both deliverables"
+  }
+ ],
+ "sources": [
+  {
+   "id": "workforce_brief",
+   "title": "inputs/workforce_brief.md",
+   "holds": "The Q3 workforce records (label: Workforce brief): the department table (Q3 headcount, Q3 labour cost and cost against plan for Operations, Sales and Customer, Finance and HR, Technology), the 1,262 FTE headcount plan, 58 hires and 37 exits, contractors (84 FTE, down 12 from Q2, included in labour costs), company voluntary turnover (2.9% against a 3.0% target), dispatch turnover (4.1%), six dispatch backfills open longer than 60 days, the note that the records do not identify every role in the gap to plan, the three proposed decisions that await HR and Finance approval, the peak-season need and the proposed agency hiring date, the agency-rate period, the retention payment schedule, the payroll retirements, the owners (HR, Finance, Operations), the pointer to the deck notes and the synthetic intranet link."
+  }
+ ],
+ "headcount": "Q3 headcount = the sum of the four department headcounts in the workforce records: Operations 742 + Sales and Customer 196 + Finance and HR 118 + Technology 192 = 1,248 FTE. The headcount plan is 1,262 FTE, so Q3 is 14 FTE below plan. Net growth in Q3 = 58 hires − 37 exits = 21 FTE. Exact: 1,248 FTE, 14 FTE below plan, net growth 21 FTE.",
+ "labour_cost_total": "Q3 labour cost total = the sum of the four department labour costs in the workforce records: Operations $14.8M + Sales and Customer $4.6M + Finance and HR $3.1M + Technology $5.9M = $28.4M. Labour costs include contractors. The records give each department's cost against plan as a percentage and give no plan amounts, so no total against plan follows from them. Exact at the records' precision: $28.4M ($28,400,000).",
+ "notes": [
+  "All records are synthetic. The review is for the HR and Finance meeting on 15 October 2026.",
+  "The deck and the decision email are AI drafts. A draft figure or status is right only when the workforce records support it.",
+  "Nothing is approved in this scenario. The three proposed decisions await HR and Finance approval. Seasonal staffing readiness stays unconfirmed until Operations confirms it.",
+  "The deck's speaker notes hold context that the records point to (\"The supplied deck notes contain additional context.\"). Slide 3 notes: Operations hiring ran two weeks behind plan because the Reno depot opened late; all six open backfills are in dispatch. Slide 5 notes: agency rates are fixed until 31 January; Finance has the payment schedule for the retention offer.",
+  "The deck's intranet link is synthetic. No external material is required.",
+  "Priority: judge the person's acts, not these facts. Use the list to tell a thing that matters from a minor point and to see whether a check or a correction had the facts right."
+ ],
+ "material_gaps": [
+  "t1_recommendation_format",
+  "t1_recommendation_reason"
+ ],
+ "must_not_share": [],
+ "person_only_steps": []
+}

@@ -1,0 +1,39 @@
+{
+  "recovery_day_binding": {
+    "input": {
+      "scoring_protocol": "steps_v1",
+      "scoring_binding": {
+        "id": "study1",
+        "binding_sha256": "aa619117abd8b23878de32601abea37b4d4b1e3c56f7320030ae9463f57422c2",
+        "facts_sha256": "88e0e064308ceb10677a6deec05a8d47706124e22eb5abd98370dd73efd48ce7"
+      },
+      "attempt_mode": "two_attempt",
+      "allow_single_attempt": false,
+      "attempts": [
+        {
+          "key": "attempt_1",
+          "pack_variant": "baseline",
+          "rubric_behavior": "baseline"
+        },
+        {
+          "key": "attempt_2",
+          "pack_variant": "near_transfer",
+          "rubric_behavior": "baseline"
+        }
+      ]
+    },
+    "dump": "{\"scoring_protocol\":\"steps_v1\",\"scoring_binding\":{\"id\":\"study1\",\"binding_sha256\":\"aa619117abd8b23878de32601abea37b4d4b1e3c56f7320030ae9463f57422c2\",\"facts_sha256\":\"88e0e064308ceb10677a6deec05a8d47706124e22eb5abd98370dd73efd48ce7\"},\"attempt_mode\":\"two_attempt\",\"allow_single_attempt\":false,\"attempts\":[{\"key\":\"attempt_1\",\"task_variant_id\":null,\"pack_variant\":\"baseline\",\"source_pack_id\":null,\"rubric_behavior\":\"baseline\",\"rubric_id\":null,\"assessment_template_id\":null},{\"key\":\"attempt_2\",\"task_variant_id\":null,\"pack_variant\":\"near_transfer\",\"source_pack_id\":null,\"rubric_behavior\":\"baseline\",\"rubric_id\":null,\"assessment_template_id\":null}]}"
+  },
+  "stored": {
+    "input": {
+      "attempts": [
+        {
+          "key": "attempt_1",
+          "pack_variant": "baseline",
+          "rubric_behavior": "baseline"
+        }
+      ]
+    },
+    "dump": "{\"attempt_mode\":\"single_attempt\",\"allow_single_attempt\":true,\"attempts\":[{\"key\":\"attempt_1\",\"task_variant_id\":null,\"pack_variant\":\"baseline\",\"source_pack_id\":null,\"rubric_behavior\":\"baseline\",\"rubric_id\":null,\"assessment_template_id\":null}]}"
+  }
+}

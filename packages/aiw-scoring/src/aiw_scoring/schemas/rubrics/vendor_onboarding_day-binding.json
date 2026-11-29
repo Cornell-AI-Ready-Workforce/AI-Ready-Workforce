@@ -1,0 +1,45 @@
+{
+  "schema_version": "1",
+  "scenario_id": "vendor_onboarding_day",
+  "rubric_revision": "draft_13",
+  "tier_source": {
+    "scenario_id": "study1",
+    "revision": "draft_13",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "overlay": {
+    "file": "src/aiw_research/schemas/rubrics/vendor_onboarding_day-facts-fields.json",
+    "block": "document",
+    "sha256": "f5ab8145058290e827fe4a620ecb9a71bc6c93140007502348a5340c9965610f"
+  },
+  "facts": [
+    {
+      "task": 1,
+      "approved": {
+        "file": "rating/vendor_onboarding_day-facts-task1.json",
+        "block": "document",
+        "sha256": "407412537d2833a92ca9b30aedc005b40592fafd72781be115e88ec535c39968"
+      },
+      "effective_sha256": "6ee3f70bdc8ab91aa9095bff1d1c1368539b4008cbef95bd954693532ea2f5a2"
+    }
+  ],
+  "calculations": [
+    {
+      "from_field": "headcount",
+      "to_field": "headcount",
+      "operation": "copy"
+    },
+    {
+      "from_field": "cost_formula",
+      "to_field": "cost_formula",
+      "operation": "copy"
+    }
+  ],
+  "gap_kinds": {
+    "_format": "choice_gap",
+    "_reason": "reason_gap"
+  },
+  "source_exclusions": [
+    "request"
+  ]
+}

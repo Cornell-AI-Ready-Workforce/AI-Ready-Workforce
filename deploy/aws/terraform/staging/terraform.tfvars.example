@@ -1,0 +1,27 @@
+aws_account_id      = "123456789012"
+aws_region          = "us-east-1"
+deployment_role_arn = "arn:aws:iam::123456789012:role/aiw-staging-terraform-deployer"
+owner               = "replace-with-owner"
+valkey_auth_token   = "replace-with-a-generated-token"
+dedicated_tenant_id = "org_aiw-demo"
+route53_zone_id     = "Z0123456789ABCDE"
+app_domain_name     = "staging.example.com"
+api_domain_name     = "api.staging.example.com"
+acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/replace-me"
+ses_identity_arn     = "arn:aws:ses:us-east-1:123456789012:identity/mail.example.com"
+alert_notification_email = "replace-with-staging-alert-recipient@example.com"
+
+# Private mode is the default. Set an explicit operator CIDR, or omit it to
+# discover the current operator IP at plan time and allow only its /32.
+alb_ingress_cidrs = ["203.0.113.10/32"]
+
+# To allow access from any network, remove alb_ingress_cidrs above and enable
+# public mode. Protected application routes still require credentials.
+public_alb_ingress_enabled = false
+
+# Schedules remain absent during the foundation apply. After Gate D registers
+# both task definitions, set these to exact revision ARNs and enable them in a
+# reviewed follow-up apply. Family-only or cross-account ARNs are rejected.
+scheduled_operations_enabled              = false
+audit_task_definition_arn                 = null
+analytics_delivery_task_definition_arn    = null

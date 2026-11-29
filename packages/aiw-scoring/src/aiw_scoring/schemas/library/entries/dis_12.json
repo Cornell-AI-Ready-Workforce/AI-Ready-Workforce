@@ -1,0 +1,317 @@
+{
+ "id": "dis_12",
+ "name": "Directs a change to the content of the AI's output",
+ "dimension": "discernment",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "dis_12",
+  "dimension": "discernment",
+  "kind": "binary",
+  "source": "dis_content_changes",
+  "prose": "discernment",
+  "filters": [
+   "after_file"
+  ],
+  "applicability": "always",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "failed_turn",
+  "tier_policy": "remap",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "dis_content_changes": {
+    "kind": "act_list",
+    "wire": "act_rows",
+    "citations": [
+     "act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "discernment"
+   }
+  },
+  "filters": {
+   "after_file": {
+    "kind": "timing",
+    "boundary": "first_ai_revision_per_file",
+    "side": "after",
+    "aggregation": "any_target",
+    "fallback": "all_known_files",
+    "before_submission": false
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "dis_content_changes"
+  ],
+  "question_source": "schemas/steps_v6/discernment.txt",
+  "tier_profiles": [
+   "nonempty_failed_turn_remap"
+  ]
+ },
+ "judge_sources": [
+  "dis_content_changes"
+ ],
+ "schema_fields": [
+  "dis_content_changes"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Directs a change to the content of the AI's output",
+ "phrase": "asked the AI to change the content of its work",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "AI output whose content, values, sources, steps or conditions the person can ask the AI to add, cut or change.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ],
+ "bodies": {
+  "draft_15": {
+   "item": {
+    "id": "dis_12",
+    "dimension": "discernment",
+    "kind": "binary",
+    "source": "dis_content_changes",
+    "prose": "discernment",
+    "filters": [
+     "after_file"
+    ],
+    "applicability": "always",
+    "reduce": {
+     "kind": "nonempty"
+    },
+    "unknown_policy": "failed_turn",
+    "tier_policy": "remap",
+    "activation": "always"
+   },
+   "judge_sources": [
+    "dis_content_changes"
+   ],
+   "schema_fields": [
+    "dis_content_changes"
+   ],
+   "trigger": null,
+   "tier": {
+    "guess": false,
+    "tier": "medium"
+   },
+   "policy": {
+    "sources": {
+     "dis_content_changes": {
+      "kind": "act_list",
+      "wire": "act_rows",
+      "citations": [
+       "act"
+      ],
+      "membership": "none",
+      "unique": false,
+      "complete": "none",
+      "origin": "judge",
+      "filters": [
+       "person"
+      ],
+      "activation": "always",
+      "dimension": "discernment"
+     }
+    },
+    "filters": {
+     "after_file": {
+      "kind": "timing",
+      "boundary": "first_ai_revision_per_file",
+      "side": "after",
+      "aggregation": "any_target",
+      "fallback": "all_known_files",
+      "before_submission": false
+     },
+     "person": {
+      "kind": "actor",
+      "allow": [
+       "person_message",
+       "person_answer",
+       "person_edit",
+       "person_restore",
+       "opened",
+       "viewed",
+       "added_to_chat",
+       "removed_from_chat",
+       "deliverable_choice",
+       "submission"
+      ]
+     }
+    },
+    "unknown": {
+     "precedence": [
+      "not_applicable",
+      "yes",
+      "marker",
+      "no"
+     ],
+     "case_one": "first_failed_turn_if_not_passed",
+     "case_two": "none",
+     "missing_final": "none",
+     "code_history": "none",
+     "absent_marker": "applicable_nonpassing"
+    },
+    "evidence": {
+     "issue_closers": [
+      "ai_revision",
+      "person_edit",
+      "person_restore",
+      "person_message",
+      "person_answer",
+      "ai_message"
+     ],
+     "check_closers": [
+      "person_message",
+      "person_answer",
+      "person_edit",
+      "person_restore",
+      "deliverable_choice",
+      "submission"
+     ],
+     "check_report_actor": "ai",
+     "check_order": "raise_report_close",
+     "basis": [
+      "inputs",
+      "brief",
+      "request_email",
+      "other_deliverable",
+      "none",
+      "sources_id",
+      "file_open_id"
+     ],
+     "file_events": [
+      "opened",
+      "viewed",
+      "person_edit",
+      "person_restore"
+     ],
+     "messages_count_as_open": false,
+     "protected_match": "exact_string",
+     "protected_owner": "code",
+     "edit_effect_order": [
+      "adds_error",
+      "unreadable",
+      "improves",
+      "not_applicable"
+     ],
+     "deduplication": "within_check_items_only"
+    },
+    "field_items": [
+     "dis_content_changes"
+    ],
+    "question_source": "schemas/steps_v6/discernment.txt",
+    "tier_profiles": [
+     "nonempty_failed_turn_remap"
+    ]
+   },
+   "status": "core",
+   "scenarios": [],
+   "passes": [],
+   "locks": [
+    "L671",
+    "L672"
+   ]
+  }
+ }
+}

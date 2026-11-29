@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/json.json\n\n{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+  },
+  "no_metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/json.json\n\n{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+  },
+  "purged": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/json.json\n\n"
+  }
+}

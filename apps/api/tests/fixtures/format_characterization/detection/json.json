@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "seed_title": "outputs/json.json",
+    "seed_artifact_type": "json",
+    "seed_content": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "normalized": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "canonical_write": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "save_format": "json",
+    "save_content_text": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n",
+    "save_content_bytes_hex": "7b227a223a205b312c2066616c73652c206e756c6c5d2c202261223a2022e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368227d0a"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/json.json",
+    "seed_artifact_type": "json",
+    "seed_content": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "normalized": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "canonical_write": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "save_format": "json",
+    "save_content_text": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n",
+    "save_content_bytes_hex": "7b227a223a205b312c2066616c73652c206e756c6c5d2c202261223a2022e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368227d0a"
+  },
+  "purged": {
+    "seed_title": "outputs/json.json",
+    "seed_artifact_type": "json",
+    "seed_content": {
+      "value": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "json",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

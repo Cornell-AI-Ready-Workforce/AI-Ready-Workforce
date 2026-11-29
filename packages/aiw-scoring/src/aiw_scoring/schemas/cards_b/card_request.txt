@@ -1,0 +1,1 @@
+Write the card for this dimension. Answer with one JSON object that matches the schema.

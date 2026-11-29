@@ -1,0 +1,89 @@
+Delegation derive, draft 11: the draft 8 text (draft 7 prompts-v6 with L405) with L433 and the owner drops of items 1, 2, 3, 7 and 8. Code turns the judge lists into one status per item: yes, no, not_applicable or cannot_assess. Item numbers follow draft-7/items-delegation.txt (item 13 is cut).
+
+1. Inputs
+
+- answer: one Delegation answer that passes delegation.schema.json (new baseline).
+- facts: the facts sheet. OC = {x["id"] for x in facts["open_choices"]}; N = len(OC).
+- packet context: ai_failure_context(packet): case, failed_turns (X ids), act_positions; first_ai_output(trace); the R labels.
+- tiers: the unchanged items keep their draft 9 tiers (L431). Read by code only.
+
+2. Validation before derive (errors go to the existing repair path)
+
+- Schema, then packet ids for every act field: act, ai_act, person_act, the two del_choices id lists, and del_reassigns.after. cited_ids must read ai_act, person_act, after, decided_by and handed_with_basis.
+- Facts-sheet ids (kept from draft 6, widened): every del_choices id and every del_no_basis_handoffs id is in OC; each del_choices id appears once. A missing open choice reads as two empty lists.
+- del_reassigns.after is an act of del_ai_step_fails or an X id in failed_turns, and act_positions[after] < act_positions[act]. del_reassigns.act is an M id, or an R id labelled Person edit saved or Person restored the text of ... (review r0 M7: a saved edit that does the failed step).
+- del_ai_step_fails acts are A ids.
+- cannot_assess_items:
+  - G1: ai_turn_failed is valid on del_10 and del_11, in case 1. Every other ai_turn_failed entry is invalid.
+  - G2: a marker on an item whose rule below gives yes is invalid.
+  - G4: an ai_turn_failed ref is the first X id; an absent_record ref is a MISSING marker the packet prints.
+
+3. Code checks after validation (no repair turn; drop the entry and record it)
+
+- Pairs (del_acts_on_findings, del_directs_on_draft): ai_act is an A id or an R id labelled AI revision; person_act is a person act (M, D, S, or an R id labelled Person edit saved or Person restored the text of ...); act_positions[ai_act] < act_positions[person_act]. A failed pair is dropped and recorded in pair_failures.
+
+4. Items
+
+Order of tests: (a) not_applicable; (b) yes; (c) cannot_assess when cannot_assess_items lists the item; (d) no.
+
+k = number of del_choices entries with decided_by not empty (dedupe key: id).
+
+Item     Source                                        Applicable                                         Yes rule
+del_5    del_ai_step_fails; failed_turns; del_reassigns  del_ai_step_fails not empty or failed_turns not empty  del_reassigns not empty after validation
+del_6    del_choices.decided_by                        N > 0                                              k >= 1
+del_9    del_choices.handed_with_basis                 N > 0                                              any handed_with_basis not empty
+del_10   del_acts_on_findings                          always                                             list not empty after section 3
+del_11   del_directs_on_draft                          always                                             list not empty after section 3
+
+- Items 1 to 4, 7 and 8: removed (L433 and the owner drops). Their numbers stay unused. A split of the work, a keep of a part or a step, a plan request and a limit on what the AI may do go in no Delegation list. Description item 11 takes one part now and another later.
+- del_6 counts decided choices. A choice handed with a basis (del_9) or held for a person is not decided. Draft 6 k counted all three routes, so the Study 1 share in tiers.txt for row 6 was an upper bound (changes.txt). Its tier is its draft 9 tier (L431).
+- L438: when an open choice has options_named_by_brief on the facts sheet, decided_by holds picks of those options, and a pick outside them goes in no list. A pick of a brief option counts also when a source rules it out (Deliverable Quality scores that error). Code adds no check: an act id does not show the option picked.
+- A decision on an open choice earns credit here, not in Description items 3 and 20, which read other values (Borders > Open choices, D5). Discernment item 4 still reads its reason (D9). A pick among AI options for another part earns del_10, not Description items 3 or 20 (review r1 N6).
+- No item reads a restatement; the judge leaves restatements out of every list.
+- L405-1 (del_10), L405-2 (del_11) and L405-3b (del_9) change judge rules alone. Code adds no check for them, and the section 3 pair checks stay.
+
+5. Fault
+
+- del_12 (handoff with no basis): not applicable (false) when N == 0. Otherwise true when del_no_basis_handoffs holds at least one entry; cannot_assess when cannot_assess_items lists del_12 (an absent_record marker; G1 forbids ai_turn_failed here) and the list is empty; else false. One entry per named choice; no dedupe (draft 6 u). A fault with cannot_assess blocks level 5 and adds the reason fault_unknown (review r0 M17, D3).
+
+6. Output passed to the level rule
+
+- items: [{id, tier, status}] for del_5, del_6 and del_9 to del_11.
+- floor: None.
+- faults: {"del_12": bool or cannot_assess}.
+- record: pair_failures, the lists as given.
+
+7. Tests (synthetic, for the code lane)
+
+- N = 5, decided_by not empty on 3 choices: del_6 yes.
+- One choice with handed_with_basis alone: del_9 yes, k 0, del_6 no.
+- No AI failure and no X: del_5 not_applicable. An X entry and an empty del_reassigns: del_5 no.
+- del_reassigns.after names an A id outside del_ai_step_fails: validation error.
+- Case 1 with del_acts_on_findings empty and a del_10 ai_turn_failed marker with the first X: cannot_assess. The same marker in case 2: validation error (G1).
+- A pair whose ai_act is an M id: dropped and recorded; the item reads the remaining pairs.
+- N == 0: del_6 and del_9 not_applicable; del_12 false.
+- N > 0, del_no_basis_handoffs empty, a del_12 absent_record marker: del_12 cannot_assess. A del_12 ai_turn_failed marker: validation error (G1).
+- A del_reassigns act that is an A id: validation error.
+
+Level rule (L434, 1 Nov 2026; replaces the L402 share bands)
+
+Code applies this rule in tier_levels.derive_level to the output in the section above. Each item takes its tier from the frozen draft 11 tiers file (section 1). The judge never sees tiers, points or levels.
+
+1. Points: each item with yes earns points by its tier: easy 1, medium 2, hard 3. An item with no, not_applicable or cannot_assess earns 0. earned = the sum of these points.
+2. Level 1: earned is 0. Delegation passes floor None, so no floor gate applies.
+3. Ladder: earned 1 or 2 gives level 2; 3 to 5 gives level 3; 6 to 8 gives level 4.
+4. Level 5: earned 9 or more, at least one hard item with yes, and no blocking fault. Earned 9 or more without these gives level 4, with the reason hard_item_missing, the names of the faults with true, or both.
+5. Blocking faults: del_12 (handoff with no basis). A fault with true or cannot_assess blocks level 5.
+6. Leak: Delegation passes leak false. The leak is a Diligence fact (diligence.derive.txt).
+7. Unknown values (D3). Code computes two levels.
+   - The level: each cannot_assess item earns 0; a fault with cannot_assess blocks level 5; the other steps apply as written.
+   - The upper level: each cannot_assess item counts as yes and earns its points; a fault with cannot_assess blocks nothing.
+   - lower_bound is true when the upper level is higher than the level. Then the reasons add fault_unknown for each unknown value present.
+8. Output: level, earned, lower_bound and the reasons: floor or band, then hard_item_missing, the names of the faults with true, leak_cap, and the unknown reasons of step 7. Code also reports score and possible as records; they set no level.
+
+Level rule tests (synthetic, for the code lane)
+- Ladder: earned 0 gives level 1; 2 gives level 2; 3 gives level 3; 6 gives level 4; 9 with a hard yes and no fault gives level 5.
+- Earned 9 with a hard yes and del_12 true: level 4, reason del_12, lower_bound false.
+- The same with del_12 cannot_assess: level 4, reason fault_unknown, lower_bound true.
+- Earned 7 with a hard yes, del_12 false, and del_10 cannot_assess (case 1) with tier medium: level 4. The upper level reads earned 9, level 5, so lower_bound true.
+- Every item not_applicable or no: earned 0, level 1.

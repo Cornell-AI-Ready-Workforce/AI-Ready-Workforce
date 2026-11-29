@@ -1,0 +1,11 @@
+{
+ "id": "des_101",
+ "dimension": "description",
+ "kind": "binary",
+ "field": "des_ai_role",
+ "files": {
+  "judge": "judge.txt",
+  "output_line": "output_line.txt",
+  "property": "property.json"
+ }
+}

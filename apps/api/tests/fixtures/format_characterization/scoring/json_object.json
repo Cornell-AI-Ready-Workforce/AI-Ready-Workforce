@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/json_object.json",
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "{\"a\": {\"number\": 12, \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}, \"z\": [1, false, null, \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"]}",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/json_object.json"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/json_object.json",
+            "title": "outputs/json_object.json",
+            "artifact_type": "json",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/json_object.json",
+            "title": "outputs/json_object.json",
+            "artifact_type": "json",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/json_object.json": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/json_object.json\n\n{\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  },\n  \"z\": [\n    1,\n    false,\n    null,\n    \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  ]\n}",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/json_object.json\n\n{\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  },\n  \"z\": [\n    1,\n    false,\n    null,\n    \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  ]\n}"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/json_object.json",
+              "title": "outputs/json_object.json",
+              "artifact_type": "json",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "no_metadata": {
+    "events_opted_in": [
+      {
+        "prior_revision_body": "Prior 中 😀 é مرحبا",
+        "revision_body": "{\"a\": {\"number\": 12, \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}, \"z\": [1, false, null, \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"]}",
+        "revision_body_truncated": false
+      }
+    ],
+    "events_opted_out": [
+      {}
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/json_object.json",
+            "title": "outputs/json_object.json",
+            "artifact_type": "json",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/json_object.json",
+            "title": "outputs/json_object.json",
+            "artifact_type": "json",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/json_object.json": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "## Deliverable: Output\n\n### Artifact: outputs/json_object.json\n\n{\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  },\n  \"z\": [\n    1,\n    false,\n    null,\n    \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  ]\n}",
+        "candidate_response_sections": [
+          "## Deliverable: Output\n\n### Artifact: outputs/json_object.json\n\n{\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  },\n  \"z\": [\n    1,\n    false,\n    null,\n    \"\\u4e2d \\u6587 \\ud83d\\ude00 e\\u0301 \\u0645\\u0631\\u062d\\u0628\\u0627 \\\"quote\\\" \\\\ slash\"\n  ]\n}"
+        ],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/json_object.json",
+              "title": "outputs/json_object.json",
+              "artifact_type": "json",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purged": {
+    "events_opted_in": [
+      {
+        "artifact_path": "outputs/json_object.json"
+      }
+    ],
+    "events_opted_out": [
+      {
+        "artifact_path": "outputs/json_object.json"
+      }
+    ],
+    "manifest": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/json_object.json",
+            "title": "outputs/json_object.json",
+            "artifact_type": "json",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set",
+              "direct_edit"
+            ]
+          }
+        ]
+      }
+    },
+    "manifest_without_direct_edit": {
+      "value": {
+        "version": "2.0",
+        "artifacts": [
+          {
+            "path": "outputs/json_object.json",
+            "title": "outputs/json_object.json",
+            "artifact_type": "json",
+            "content_mode": "full",
+            "edit_mechanisms": [
+              "change_set"
+            ]
+          }
+        ]
+      }
+    },
+    "source_contents": {
+      "value": {
+        "outputs/json_object.json": "{\n  \"z\": [\n    1,\n    false,\n    null,\n    \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  ],\n  \"a\": {\n    \"number\": 12,\n    \"text\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"\n  }\n}"
+      }
+    },
+    "scoring_input": {
+      "value": {
+        "score_input": "",
+        "candidate_response_sections": [],
+        "candidate_capability_manifest": {
+          "version": "2.0",
+          "artifacts": [
+            {
+              "path": "outputs/json_object.json",
+              "title": "outputs/json_object.json",
+              "artifact_type": "json",
+              "content_mode": "full",
+              "edit_mechanisms": [
+                "change_set"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

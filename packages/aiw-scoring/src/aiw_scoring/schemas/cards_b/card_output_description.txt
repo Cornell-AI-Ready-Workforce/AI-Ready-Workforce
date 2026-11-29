@@ -1,0 +1,5 @@
+card: did_well and next_step for the dimension in the data block.
+did_well: one entry per entry in did_well_steps, in the same order: step_id; act_id, the person act the line rests on; line, one sentence of at most 25 words that starts with "You"; quote, the shortest exact span of the act's person_text that shows the step, or null for an act with no person_text; why.
+next_step: step_id; line, one future action in one sentence of at most 20 words; act_id, the person act the advice answers, or null when no person act is about it; quote, the shortest exact span of that act's person_text, or null; why; try_message, or null.
+Code shows each quote in quotes.
+review_conflicts: one entry per conflict between a step answer and the act, source or final file it rests on. Leave the conflicting detail out of your lines.

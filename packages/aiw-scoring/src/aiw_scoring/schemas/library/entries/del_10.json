@@ -1,0 +1,148 @@
+{
+ "id": "del_10",
+ "name": "Acts on something the AI found",
+ "dimension": "delegation",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "del_10",
+  "dimension": "delegation",
+  "kind": "binary",
+  "source": "del_acts_on_findings",
+  "prose": "delegation",
+  "filters": [],
+  "applicability": "always",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "failed_turn",
+  "tier_policy": "inherit",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "del_acts_on_findings": {
+    "kind": "ordered_relation",
+    "wire": "pairs",
+    "citations": [
+     "ai_act",
+     "person_act"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "ai_then_person"
+    ],
+    "activation": "always",
+    "dimension": "delegation"
+   }
+  },
+  "filters": {
+   "ai_then_person": {
+    "kind": "relation",
+    "rule": "ai_then_person"
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "first_failed_turn_if_not_passed",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "del_acts_on_findings"
+  ],
+  "question_source": "schemas/steps_v6/delegation.txt",
+  "tier_profiles": [
+   "nonempty_failed_turn_inherit"
+  ]
+ },
+ "judge_sources": [
+  "del_acts_on_findings"
+ ],
+ "schema_fields": [
+  "del_acts_on_findings"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "hard"
+ },
+ "question": "Acts on something the AI found",
+ "phrase": "made a decision on something the AI found",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Work on which the AI Assistant can report a fact, a problem or an option, such as a conflict between sources, a gap or a choice, so that the person can then decide on that thing.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

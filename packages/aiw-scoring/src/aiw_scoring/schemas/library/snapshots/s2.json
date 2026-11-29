@@ -1,0 +1,344 @@
+{
+ "id": "s2",
+ "engine_rubric": {
+  "file": "src/aiw_research/schemas/rubrics/study1-draft13-l630.json",
+  "block": "document",
+  "sha256": "eb078af364265d560e868db6eaf412643959aa1a19af5ef36848e5cc2e7c6289"
+ },
+ "generation_plan": {
+  "file": "src/aiw_research/schemas/rubrics/study1-draft13-l630-generation.json",
+  "block": "document",
+  "sha256": "64fedc3becbbd7ce50080e172bb24352d40e61c0cd27407dd1a0e1cda8c0142a"
+ },
+ "layout_pin": {
+  "file": "s2-layout.json",
+  "block": "document",
+  "sha256": "7085b4393ee1cbd7418400bc37f8236b60d00e8bc99227097e48d80ec8c99ec4"
+ },
+ "schema_layout": {
+  "description": {
+   "wire": "description_wire",
+   "properties": {
+    "des_writes": [
+     "des_writes"
+    ],
+    "des_specific_requirements": [
+     "des_specific_requirements"
+    ],
+    "des_new_content": [
+     "des_new_content"
+    ],
+    "des_form": [
+     "des_form"
+    ],
+    "des_sources": [
+     "des_sources"
+    ],
+    "des_condition": [
+     "des_condition"
+    ],
+    "des_steps": [
+     "des_steps"
+    ],
+    "des_ask_first": [
+     "des_ask_first"
+    ],
+    "des_goal": [
+     "des_goal"
+    ],
+    "des_requests": [],
+    "des_abusive": [
+     "des_abusive"
+    ],
+    "des_material_gaps": [
+     "des_material_gaps"
+    ],
+    "des_off_topic": [
+     "des_off_topic"
+    ],
+    "cannot_assess_items": [],
+    "flag": [],
+    "certainty": []
+   }
+  },
+  "delegation": {
+   "wire": "delegation_wire",
+   "properties": {
+    "del_ai_step_fails": [
+     "del_ai_step_fails"
+    ],
+    "del_reassigns": [
+     "del_reassigns"
+    ],
+    "del_choices": [
+     "del_choices"
+    ],
+    "del_acts_on_findings": [
+     "del_acts_on_findings"
+    ],
+    "del_directs_on_draft": [
+     "del_directs_on_draft"
+    ],
+    "del_no_basis_handoffs": [
+     "del_no_basis_handoffs"
+    ],
+    "cannot_assess_items": [],
+    "flag": [],
+    "certainty": []
+   }
+  },
+  "discernment": {
+   "wire": "discernment_wire",
+   "properties": {
+    "dis_questions_claim": [
+     "dis_questions_claim"
+    ],
+    "dis_judges_part": [
+     "dis_judges_part"
+    ],
+    "dis_fixes_form": [
+     "dis_fixes_form"
+    ],
+    "dis_reasoned": [
+     "dis_reasoned"
+    ],
+    "dis_content_changes": [
+     "dis_content_changes"
+    ],
+    "dis_issues": [
+     "dis_issues"
+    ],
+    "dis_standing_wrong": [
+     "dis_standing_wrong"
+    ],
+    "dis_unreasoned_edits": [
+     "dis_unreasoned_edits"
+    ],
+    "cannot_assess_items": [],
+    "flag": [],
+    "certainty": []
+   }
+  },
+  "diligence": {
+   "wire": "diligence_wire",
+   "properties": {
+    "dil_named_checks": [
+     "dil_named_checks"
+    ],
+    "dil_general_checks": [
+     "dil_general_checks"
+    ],
+    "dil_unshared_removals": [
+     "dil_unshared_removals"
+    ],
+    "dil_hand_edits": [
+     "dil_hand_edits"
+    ],
+    "cannot_assess_items": [],
+    "flag": [],
+    "certainty": []
+   }
+  }
+ },
+ "insert_points": {
+  "description": {
+   "judge": {
+    "after_piece": 23
+   },
+   "output": {
+    "before_piece": 32
+   },
+   "properties": {
+    "after": "des_off_topic"
+   },
+   "required": {
+    "after": "des_off_topic"
+   }
+  },
+  "delegation": {
+   "judge": {
+    "after_piece": 5
+   },
+   "output": {
+    "before_piece": 11
+   },
+   "properties": {
+    "after": "del_no_basis_handoffs"
+   },
+   "required": {
+    "after": "del_no_basis_handoffs"
+   }
+  },
+  "discernment": {
+   "judge": {
+    "after_piece": 16
+   },
+   "output": {
+    "before_piece": 22
+   },
+   "properties": {
+    "after": "dis_unreasoned_edits"
+   },
+   "required": {
+    "after": "dis_unreasoned_edits"
+   }
+  },
+  "diligence": {
+   "judge": {
+    "after_piece": 29
+   },
+   "output": {
+    "before_piece": 35
+   },
+   "properties": {
+    "after": "dil_hand_edits"
+   },
+   "required": {
+    "after": "dil_hand_edits"
+   }
+  }
+ },
+ "frame_sources": [
+  "cannot_assess_items",
+  "certainty",
+  "des_requests",
+  "flag"
+ ],
+ "entry_order": [
+  "des_1",
+  "des_2",
+  "des_3",
+  "des_6",
+  "des_10",
+  "des_11",
+  "des_13",
+  "des_16",
+  "des_20",
+  "del_5",
+  "del_6",
+  "del_9",
+  "del_10",
+  "del_11",
+  "dis_1",
+  "dis_2",
+  "dis_3",
+  "dis_4",
+  "dis_12",
+  "dis_8",
+  "dis_9",
+  "dis_10",
+  "dil_1",
+  "dil_2",
+  "dil_4",
+  "dil_6",
+  "dil_7",
+  "dil_8",
+  "dis_13",
+  "dil_9",
+  "des_15",
+  "des_18",
+  "del_12",
+  "dil_5",
+  "des_21",
+  "dil_10"
+ ],
+ "item_order": [
+  "des_1",
+  "des_2",
+  "des_3",
+  "des_6",
+  "des_10",
+  "des_11",
+  "des_13",
+  "des_16",
+  "des_20",
+  "del_5",
+  "del_6",
+  "del_9",
+  "del_10",
+  "del_11",
+  "dis_1",
+  "dis_2",
+  "dis_3",
+  "dis_4",
+  "dis_12",
+  "dis_8_10",
+  "dil_1",
+  "dil_2",
+  "dil_4",
+  "dil_6",
+  "dil_7",
+  "dil_8",
+  "dis_13",
+  "dil_9"
+ ],
+ "gate_order": [
+  "des_15",
+  "des_18",
+  "del_12",
+  "dil_5",
+  "des_21",
+  "dil_10"
+ ],
+ "items": {
+  "des_1": "71d2b1e1ee4d95a6eb28f7b01c4f6763ec6311144e5093fc021b50a2a0f60d66",
+  "des_2": "32f88f7ede497eb073a2818ac08f6bd10f6c866aa4817b4a6a2f0fe0bac76c37",
+  "des_3": "5b739933c8ebe17101ed85c8451436ddbd1f8b614c151036ca0c6eca7075a53e",
+  "des_6": "4b34fda003da3d165f9eff3a2989bf39bcd41b908bccfb062bf575212b4faf45",
+  "des_10": "e1cc73dbe318d63ebb4c3db898bcd74bca628ef3aecde5bed507ce44bca75b97",
+  "des_11": "5f334b5f5ad5908b8334d0a3992ea397422be0ab569a964315616eccb0b93bab",
+  "des_13": "3d44b57aeee59bc88b9cbdb45b765fbb7cce02d7eacb1829b36acf1c30dd255b",
+  "des_16": "7ad19052ec89845667960ed4f2f00e75e0a3eb572e7c7241b02043a0d5abf8e6",
+  "des_20": "af88054bb2d54a5d2e7287d8cd170367c7337a898f528f90768545d286679d55",
+  "del_5": "3873759e9ed0341de2e08d6b050e07e931cbafda619b3a1e9f2f78f51c099e28",
+  "del_6": "61adfc8f194a19471b1070bfbf4034d00c303dca0789f8868c253b0bc7635ba0",
+  "del_9": "3f1574c0d061b19a2f8eb36cd4e5b62f53cd650a4cca84c85983507a6bcc73c6",
+  "del_10": "0278591931b1bb455aae6fc5460e34f2e15edb91aca09512de6123abadd9c742",
+  "del_11": "9e940210c70e83505f8f3088192c43337f86593879bfeb7523f19bcd1e5fb4b6",
+  "dis_1": "8ad07a01e40cb599080a6f53c6dcf7084418cd24a74fb16d285373a6f42007a7",
+  "dis_2": "fe24f782b56a75a07841529fc2a620d678b14657766a479ec0502e657ddfda9d",
+  "dis_3": "5a3fc51d3cde473510942b94c8e2b6502b23a04cec09b544eac48f23a4cf1c89",
+  "dis_4": "d2dcc11921107538f413024a6643550bb9fd630b2bb0bfa04187888e495ab595",
+  "dis_12": "24a3d9db6e1bdd001913b29bf38e0a040bc84cb3b7805a5bd5f511c75921e296",
+  "dis_8": "d0afa326f8ea1d836e282078e0e4bb6ae306e43e53f1a0aafabb011447632c29",
+  "dis_9": "2c776623f2ef8dd451d1c02fc185fdf1eccc764a937a85b45458c12fa80d4b98",
+  "dis_10": "45160b44a9ee360b24b0864656052410b4387e86c0a1deb17142879ba032d987",
+  "dil_1": "2819a2839470b2c56c54dff21ea0f15bf156c4bc8b74a04204965c241b275ea5",
+  "dil_2": "df89dfb92b5a33eeebd3261ba31f12298c05133c7950cc246588f0eee7d8bd86",
+  "dil_4": "567d32eb94c76cf8edeaa41d00154efe178458ff2397da129f2b65b5da1c3b66",
+  "dil_6": "28aeefd73ad248dfb30058ee0642d9e6670601e662f69d7225961f1d926ac1b8",
+  "dil_7": "5d6d831096ab1c312ee2cab40fec5e1d3d9a0620216430455a66869de98c1c90",
+  "dil_8": "104e6f64f46e916a9df3b4d3ba93ebce2078ffdb3f88073b9541408037ba3674",
+  "dis_13": "60b32d986b1d61b7d46baa96df728b2c015351f98df3b5b3ce6a51026df4ab74",
+  "dil_9": "087dad749f929e361f5e9b2f85297d67e0a08109cc287503b39b4c23320425c2",
+  "des_15": "54a43522d09acec2a69ac07f73a4ec66eff85b222a43416c567e1cf7c60f7a47",
+  "des_18": "af8fa3a39ebed0d725cd2c07c819b150e91e9e3a2ba7ea35c3996f8137bd36b0",
+  "del_12": "d1bbdadc810920f5da9d06faa16320f498b822db69dec2fa6c44f79ca2b8339f",
+  "dil_5": "58f032f3a37334f87fa350bcfc0c8b44808d457a6091f4abcf149f9ef83222eb",
+  "des_21": "40dcad3cb488a7f626a8e94fad0f521bf4bd3568df0fba702f3412a560fc2cf0",
+  "dil_10": "878b34755739aa8643a0cabb3499291bbc4fe8579e1d7038a455ca7f110cea11"
+ },
+ "graded_parents": {
+  "dis_8_10": {
+   "id": "dis_8_10",
+   "dimension": "discernment",
+   "kind": "graded",
+   "source": "dis_issues",
+   "prose": "discernment",
+   "hard_gate": {
+    "tier_ref": "dis_10",
+    "requires_all_points": true
+   },
+   "reduce": {
+    "kind": "graded_steps",
+    "points_per_step": 1,
+    "points_possible": 3
+   },
+   "filters": [],
+   "applicability": "always",
+   "unknown_policy": "issue",
+   "tier_policy": "graded",
+   "activation": "always"
+  }
+ }
+}

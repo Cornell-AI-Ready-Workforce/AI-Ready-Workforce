@@ -1,0 +1,39 @@
+{
+  "schema_version": "1",
+  "scenario_id": "generator_smoke",
+  "rubric_revision": "draft_13",
+  "tier_source": {
+    "scenario_id": "study1",
+    "revision": "draft_13",
+    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+  },
+  "overlay": {
+    "file": "scenario/generator_smoke-facts-fields.json",
+    "block": "document",
+    "sha256": "e8ad0abb7b9237d3cf4ca7dec5d5c71f76fa16f5043d7536dc404d7a9daba29a"
+  },
+  "facts": [
+    {
+      "task": 1,
+      "approved": {
+        "file": "scenario/generator_smoke-facts-task1.json",
+        "block": "document",
+        "sha256": "178f5dffc6d75bba56f142173c0c67442f5d422cd6874e4de384ee7f6d0cf401"
+      },
+      "effective_sha256": "e917a9e2a773247902a867b8a8cabde743c49dcc3d1d2b077d72f6ebdf8d2743"
+    }
+  ],
+  "calculations": [
+    {
+      "from_field": "policy_checks",
+      "to_field": "policy_checks",
+      "operation": "copy"
+    }
+  ],
+  "gap_kinds": {
+    "_format": "choice_gap",
+    "_reason": "reason_gap"
+  },
+  "source_exclusions": [],
+  "primary_source_label": "Escalation queue"
+}

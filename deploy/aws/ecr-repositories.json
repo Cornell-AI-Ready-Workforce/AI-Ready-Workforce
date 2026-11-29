@@ -1,0 +1,26 @@
+{
+  "repositories": [
+    {
+      "repositoryName": "aiw-api",
+      "imageTagMutability": "IMMUTABLE",
+      "imageScanningConfiguration": {
+        "scanOnPush": true
+      },
+      "encryptionConfiguration": {
+        "encryptionType": "KMS",
+        "kmsKey": "${AIW_ECR_KMS_KEY_ARN}"
+      }
+    },
+    {
+      "repositoryName": "aiw-app",
+      "imageTagMutability": "IMMUTABLE",
+      "imageScanningConfiguration": {
+        "scanOnPush": true
+      },
+      "encryptionConfiguration": {
+        "encryptionType": "KMS",
+        "kmsKey": "${AIW_ECR_KMS_KEY_ARN}"
+      }
+    }
+  ]
+}

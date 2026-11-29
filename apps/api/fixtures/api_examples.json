@@ -1,0 +1,987 @@
+{
+  "research_export_accepted": {
+    "job_id": "11111111-1111-4111-8111-111111111111",
+    "kind": "raw",
+    "status": "pending"
+  },
+  "research_export_completed": {
+    "job_id": "11111111-1111-4111-8111-111111111111",
+    "kind": "raw",
+    "status": "completed",
+    "error_code": null,
+    "filename": "assessment-run-22222222-2222-4222-8222-222222222222-research-raw.zip"
+  },
+  "research_session_attempt": {
+    "session_id": "11111111-1111-4111-8111-111111111111",
+    "family_version": 2,
+    "family_activated_at": "2026-09-24T12:00:00+00:00"
+  },
+  "research_feedback_instance": {
+    "instance_id": "10000000-0000-4000-8000-000000000001",
+    "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scorer_version": "0.36.0",
+    "copy_version": "v0.1.13",
+    "displayed_at": null
+  },
+  "document_look": {
+    "light": {"doc-accent": "#c50f2d", "doc-accent-fill": "#c8102e", "doc-on-accent": "#ffffff"},
+    "dark": {"doc-accent": "#f4878f", "doc-accent-fill": "#6b1d25", "doc-on-accent": "#f8e7e8"},
+    "font_family": "Arial, Helvetica, sans-serif"
+  },
+  "auth_token": {
+    "request": {
+      "headers": {
+        "X-Bootstrap-Token": "aiw-bootstrap-dev"
+      },
+      "body": {
+        "role": "admin",
+        "user_id": "admin_1",
+        "tenant_id": "tenant_a",
+        "expires_in_seconds": 3600
+      }
+    },
+    "response": {
+      "access_token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0...",
+      "token_type": "bearer",
+      "expires_at": "2026-02-27T12:00:00Z",
+      "kid": "v1"
+    }
+  },
+  "candidate_session_token": {
+    "request": {
+      "body": {
+        "token": "candidate-launch-token-from-invite"
+      }
+    },
+    "response": {
+      "access_token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0...",
+      "token_type": "bearer",
+      "expires_at": "2026-07-23T18:00:00Z",
+      "kid": "v1"
+    }
+  },
+  "candidate_debrief_response": {
+    "response": {
+      "session_id": "00000000-0000-0000-0000-000000000100",
+      "overall_score": 0.74,
+      "run_id": "00000000-0000-0000-0000-000000000101",
+      "participant_id": "00000000-0000-0000-0000-000000000102",
+      "participant_email": "candidate@example.test",
+      "participant_label": "Sample candidate",
+      "attempt_group_id": "00000000-0000-0000-0000-000000000103",
+      "attempt_index": 2,
+      "attempt_role": "final_memo",
+      "source_session_id": "00000000-0000-0000-0000-000000000104",
+      "adaptive_feedback_pair": {
+        "pre_feedback": 0.52,
+        "post_feedback": 0.78
+      },
+      "summary_strip": {
+        "status": "ready",
+        "strengths": "You kept the recommendation grounded in checked evidence.",
+        "where_to_grow": "Set clearer acceptance criteria before delegating.",
+        "practice_this_month": "Verify one important AI-generated claim in each task."
+      },
+      "fluency_sections": [
+        {
+          "key": "discernment",
+          "label": "Discernment",
+          "definition": "Critically evaluating AI output against the actual evidence before it ships. Counts double in your overall score.",
+          "subtitle": "Judging the AI’s responses critically",
+          "band": "strong",
+          "score": 0.82,
+          "prior_attempt_score": 0.48,
+          "score_out_of_5": 4
+        }
+      ]
+    }
+  },
+  "candidate_session_detail_scenario": {
+    "scenario_slug": "acme-hr"
+  },
+  "email_delivery_readiness": {
+    "response": {
+      "status": "healthy",
+      "checks": {
+        "transport": "ready",
+        "webhook": "ready",
+        "worker": "ready"
+      },
+      "request_id": "req-email-readiness-001",
+      "checked_at": "2026-07-29T12:00:00Z"
+    }
+  },
+  "email_delivery_readiness_ses": {
+    "response": {
+      "status": "healthy",
+      "checks": {
+        "transport": "ready",
+        "webhook": "not_applicable",
+        "worker": "ready"
+      },
+      "check_reasons": {
+        "webhook": "SES delivery-event ingestion is not wired for this provider."
+      },
+      "request_id": "req-email-readiness-ses-001",
+      "checked_at": "2026-08-04T12:00:00Z"
+    }
+  },
+  "create_business_context_pack": {
+    "request": {
+      "name": "ASSESSMENT Growth Analytics",
+      "role_focus": "junior_data_analyst",
+      "job_description": "Analyze growth funnel and identify KPI anomalies.",
+      "examples": [
+        "Investigate conversion drop by region."
+      ],
+      "constraints": {
+        "timebox_minutes": 45
+      }
+    },
+    "response": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "tenant_id": "tenant_a",
+      "status": "draft"
+    }
+  },
+  "create_case": {
+    "request": {
+      "title": "Weekly Funnel Drop",
+      "scenario": "Activation conversion fell 15% WoW.",
+      "artifacts": [
+        {
+          "type": "csv",
+          "name": "funnel.csv"
+        }
+      ],
+      "metrics": [
+        {
+          "key": "query_error_rate",
+          "description": "Ratio of failed to attempted queries",
+          "formula": "sql_query_error / sql_query_run",
+          "source_events": [
+            "sql_query_run",
+            "sql_query_error"
+          ]
+        }
+      ],
+      "allowed_tools": [
+        "sql_workspace",
+        "dashboard_workspace",
+        "copilot"
+      ]
+    }
+  },
+  "generate_case_submit": {
+    "request": {
+      "headers": {
+        "Idempotency-Key": "gen-001"
+      }
+    },
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000501",
+      "status": "pending",
+      "submitted_at": "2026-02-27T12:00:00Z"
+    }
+  },
+  "job_status_retrying": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000501",
+      "status": "retrying",
+      "job_type": "generate",
+      "target_type": "case",
+      "target_id": "00000000-0000-0000-0000-000000000010",
+      "progress": 20,
+      "error_code": "internal_error",
+      "error_detail": "forced_generation_failure",
+      "submitted_at": "2026-02-27T12:00:00Z",
+      "started_at": "2026-02-27T12:00:01Z",
+      "completed_at": null,
+      "next_attempt_at": "2026-02-27T12:00:03Z",
+      "lease_owner": "worker-a",
+      "lease_expires_at": "2026-02-27T12:00:30Z",
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "last_error_code": "internal_error",
+      "current_step": "retry_wait",
+      "request_id": "req-job-retrying-001"
+    }
+  },
+  "jobs_stale_leases": {
+    "response": {
+      "items": [
+        {
+          "job_id": "00000000-0000-0000-0000-000000000777",
+          "status": "running",
+          "job_type": "generate",
+          "target_type": "case",
+          "target_id": "00000000-0000-0000-0000-000000000010",
+          "progress": 50,
+          "submitted_at": "2026-02-27T12:00:00Z",
+          "started_at": "2026-02-27T12:00:01Z",
+          "lease_owner": "worker-stale",
+          "lease_expires_at": "2026-02-27T12:00:10Z",
+          "attempt_count": 1,
+          "max_attempts": 3,
+          "last_error_code": null
+        }
+      ]
+    }
+  },
+  "job_list_failed_permanent": {
+    "response": {
+      "items": [
+        {
+          "job_id": "00000000-0000-0000-0000-000000000999",
+          "status": "failed_permanent",
+          "job_type": "generate",
+          "target_type": "case",
+          "target_id": "00000000-0000-0000-0000-000000000010",
+          "progress": 100,
+          "error_code": "internal_error",
+          "error_detail": "forced_generation_failure",
+          "submitted_at": "2026-02-27T12:00:00Z",
+          "attempt_count": 3,
+          "max_attempts": 3,
+          "last_error_code": "internal_error"
+        }
+      ]
+    }
+  },
+  "job_result_pending": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000501",
+      "status": "pending",
+      "result": {
+        "error_code": "job_not_ready",
+        "error_detail": "Job result not available yet",
+        "last_error_code": "internal_error",
+        "current_step": "load_case"
+      }
+    }
+  },
+  "job_result_generate_completed": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000501",
+      "status": "completed",
+      "result": {
+        "task_family": {
+          "id": "00000000-0000-0000-0000-000000000050",
+          "status": "generated",
+          "version": "0.1.0",
+          "generation_diagnostics": {
+            "diversity_passed": true,
+            "diversity_fail_reason": null,
+            "rubric_leakage_detected": false,
+            "leakage_rule_hits": [],
+            "grounding_coverage_score": 0.67
+          }
+        },
+        "rubric": {
+          "id": "00000000-0000-0000-0000-000000000060",
+          "version": "0.1.0"
+        }
+      }
+    }
+  },
+  "job_result_score_completed": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000601",
+      "status": "completed",
+      "request_id": "req-job-score-result-001",
+      "result": {
+        "session_id": "00000000-0000-0000-0000-000000000100",
+        "overall_score": 0.72,
+        "dimension_scores": {
+          "data_hygiene": 0.72
+        },
+        "needs_human_review": false,
+        "scorer_version": "0.1.0",
+        "rubric_version": "0.1.0",
+        "task_family_version": "0.1.0",
+        "model_id": "local-baseline",
+        "trigger_codes": [],
+        "trigger_impacts": [],
+        "scored_at": "2026-02-27T12:06:00Z"
+      }
+    }
+  },
+  "export_submit": {
+    "request": {
+      "headers": {
+        "Idempotency-Key": "export-001"
+      },
+      "body": {
+        "session_id": "00000000-0000-0000-0000-000000000100"
+      }
+    },
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000701",
+      "status": "pending",
+      "submitted_at": "2026-02-27T12:07:00Z"
+    }
+  },
+  "job_result_export_completed": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000701",
+      "status": "completed",
+      "request_id": "req-job-export-result-001",
+      "result": {
+        "run_id": "00000000-0000-0000-0000-000000000801",
+        "schema_version": "2.0.0",
+        "csv_headers": [
+          "session_id",
+          "needs_human_review",
+          "query_error_rate",
+          "ai_prompt_count",
+          "policy_violation_count"
+        ],
+        "csv": "session_id,needs_human_review,query_error_rate,ai_prompt_count,policy_violation_count\n00000000-0000-0000-0000-000000000100,false,0.1,2,0",
+        "json": {
+          "session_id": "00000000-0000-0000-0000-000000000100"
+        },
+        "tableau_schema": {
+          "table": "aiw_scores",
+          "fields": [
+            {
+              "name": "session_id",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "job_result_failed_permanent": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000999",
+      "status": "failed_permanent",
+      "request_id": "req-job-failed-result-001",
+      "result": {
+        "error_code": "internal_error",
+        "error_detail": "forced_generation_failure",
+        "failed_step": "generate_content"
+      }
+    }
+  },
+  "admin_policy": {
+    "response": {
+      "tenant_id": "tenant_a",
+      "raw_content_default_opt_in": false,
+      "default_retention_ttl_days": 90,
+      "max_retention_ttl_days": 90
+    }
+  },
+  "sql_run": {
+    "request": {
+      "query": "SELECT * FROM funnel_metrics LIMIT 5;"
+    },
+    "response": {
+      "ok": true,
+      "row_count": 2,
+      "columns": [
+        "metric",
+        "value"
+      ],
+      "rows": [
+        {
+          "metric": "conversion_rate",
+          "value": 0.42
+        },
+        {
+          "metric": "activation_rate",
+          "value": 0.57
+        }
+      ],
+      "runtime_ms": 42
+    }
+  },
+  "error_missing_idempotency_key": {
+    "detail": "Missing Idempotency-Key header",
+    "error_code": "missing_idempotency_key",
+    "error_detail": "Missing Idempotency-Key header",
+    "request_id": "9ab7a95e-92ea-4ed1-91d8-43700177a2f1"
+  },
+  "error_invalid_bootstrap_token": {
+    "detail": "Invalid bootstrap token",
+    "error_code": "unauthorized",
+    "error_detail": "Invalid bootstrap token",
+    "request_id": "f6af84dd-c3e7-46f4-a95f-7c32038f4d7a"
+  },
+  "error_forbidden": {
+    "detail": "Forbidden",
+    "error_code": "forbidden",
+    "error_detail": "Forbidden",
+    "request_id": "8ecf9387-4c54-4b52-8071-e66e1ed7a3ff"
+  },
+  "error_not_found": {
+    "detail": "Case not found",
+    "error_code": "not_found",
+    "error_detail": "Case not found",
+    "request_id": "f8f0a7a8-1ea9-4fde-a3ee-313d83a64c47"
+  },
+  "error_assistant_disabled_for_mode": {
+    "detail": "assistant is disabled in assessment_no_ai mode",
+    "error_code": "assistant_disabled_for_mode",
+    "error_detail": "assistant is disabled in assessment_no_ai mode",
+    "request_id": "d126f9e1-5b7f-4d8f-a8a9-4a5f8f8a8142"
+  },
+  "error_email_delivery_unavailable": {
+    "detail": "Email delivery is currently unavailable. Check the email delivery configuration and retry.",
+    "error_code": "email_delivery_unavailable",
+    "error_detail": "Email delivery is currently unavailable. Check the email delivery configuration and retry.",
+    "request_id": "req-email-delivery-001"
+  },
+  "error_email_message_render_failed": {
+    "detail": "Email delivery did not complete. Use the request ID to investigate the server logs.",
+    "error_code": "email_message_render_failed",
+    "error_detail": "Email delivery did not complete. Use the request ID to investigate the server logs.",
+    "request_id": "req-email-render-001"
+  },
+  "audit_verify_ok": {
+    "response": {
+      "valid": true,
+      "checked_entries": 5
+    }
+  },
+  "slo_probes": {
+    "response": {
+      "overall_status": "ok",
+      "probes": {
+        "database": {
+          "status": "ok",
+          "latency_ms": 3,
+          "detail": {
+            "select_1": 1
+          }
+        },
+        "audit_chain": {
+          "status": "ok",
+          "latency_ms": 2,
+          "detail": {
+            "valid": true,
+            "checked_entries": 5
+          }
+        },
+        "score_drift": {
+          "status": "ok",
+          "latency_ms": 10,
+          "detail": {
+            "pass": true,
+            "checked_cases": 1,
+            "drift_count": 0
+          }
+        },
+        "queue_runtime": {
+          "status": "ok",
+          "latency_ms": 2,
+          "detail": {
+            "queue_backlog_count": 0,
+            "queue_oldest_pending_age_seconds": 0,
+            "queue_retrying_count": 0,
+            "queue_failed_permanent_count": 0,
+            "queue_inflight_leased_count": 0
+          }
+        }
+      }
+    }
+  },
+  "workers_health": {
+    "response": {
+      "overall_status": "ok",
+      "workers": [
+        {
+          "worker_id": "worker-a1b2c3d4",
+          "last_seen_at": "2026-02-27T12:00:02Z",
+          "seconds_since_last_seen": 2,
+          "status": "ok",
+          "last_job_id": "processed"
+        }
+      ],
+      "stale_leases": 0,
+      "checked_at": "2026-02-27T12:00:04Z"
+    }
+  },
+  "task_quality_signal": {
+    "response": {
+      "task_family_id": "00000000-0000-0000-0000-000000000050",
+      "variant_count": 12,
+      "diversity_score": 0.42,
+      "clarity_score": 0.81,
+      "realism_score": 0.9,
+      "variant_stability_score": 0.7,
+      "admin_acceptance_rate": 1.0,
+      "mean_edit_distance": 0.0,
+      "rubric_leakage_detected": false,
+      "quality_score": 0.74,
+      "diversity_fail_reason": null,
+      "leakage_rule_hits": [],
+      "grounding_coverage_score": 0.67
+    }
+  },
+  "quality_evaluate_submit": {
+    "request": {
+      "headers": {
+        "Idempotency-Key": "quality-001"
+      }
+    },
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000903",
+      "status": "pending",
+      "submitted_at": "2026-02-27T12:10:00Z"
+    }
+  },
+  "session_mode_update": {
+    "request": {
+      "mode": "assessment_no_ai"
+    },
+    "response": {
+      "id": "00000000-0000-0000-0000-000000000100",
+      "policy": {
+        "raw_content_opt_in": false,
+        "retention_ttl_days": 90,
+        "assistant_mode": "assessment_no_ai"
+      }
+    }
+  },
+  "assistant_message_blocked": {
+    "response": {
+      "allowed": false,
+      "policy_reason": "direct_answer_disallowed",
+      "policy_version": "0.3.0",
+      "blocked_rule_id": "direct_exact_answer",
+      "policy_decision_code": "blocked_direct_answer"
+    }
+  },
+  "interpretation_view": {
+    "response": {
+      "view_id": "00000000-0000-0000-0000-000000000901",
+      "session_id": "00000000-0000-0000-0000-000000000100",
+      "focus_dimensions": [
+        "sql_quality"
+      ],
+      "include_sensitivity": true,
+      "weight_overrides": {
+        "sql_quality": 1.2
+      },
+      "scoring_version_lock": {
+        "scorer_version": "0.1.0",
+        "rubric_version": "0.1.0",
+        "task_family_version": "0.1.0",
+        "model_id": "local-baseline"
+      }
+    }
+  },
+  "interpretation_submit": {
+    "request": {
+      "headers": {
+        "Idempotency-Key": "interpret-001"
+      },
+      "body": {
+        "focus_dimensions": [
+          "sql_quality"
+        ],
+        "include_sensitivity": true,
+        "weight_overrides": {
+          "sql_quality": 1.2
+        }
+      }
+    },
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000904",
+      "status": "pending",
+      "submitted_at": "2026-02-27T12:11:00Z"
+    }
+  },
+  "fairness_smoke_run": {
+    "response": {
+      "id": "00000000-0000-0000-0000-000000000902",
+      "tenant_id": "tenant_a",
+      "scope": "tenant_recent",
+      "status": "completed",
+      "summary": {
+        "sample_size": 12,
+        "group_metrics": {
+          "overall": {
+            "sample_size": 12,
+            "mean_score": 0.625,
+            "needs_human_review_rate": 0.0
+          },
+          "language_proxy": {
+            "enabled": true,
+            "delta_vs_overall": 0.0,
+            "status": "smoke_only_not_decisioning"
+          }
+        }
+      }
+    }
+  },
+  "fairness_smoke_submit": {
+    "request": {
+      "headers": {
+        "Idempotency-Key": "fairness-001"
+      },
+      "body": {
+        "scope": "tenant_recent",
+        "include_language_proxy": true
+      }
+    },
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000905",
+      "status": "pending",
+      "submitted_at": "2026-02-27T12:12:00Z"
+    }
+  },
+  "report_summary_response": {
+    "response": {
+      "session_id": "00000000-0000-0000-0000-000000000100",
+      "session_status": "scored",
+      "report_available": true,
+      "overall_score": 0.72,
+      "dimensions": [
+        {
+          "key": "discernment",
+          "score": 0.72,
+          "definition": "Critically evaluating AI output against the actual evidence before it ships. Counts double in your overall score."
+        }
+      ],
+      "needs_human_review": false,
+      "trigger_codes": [],
+      "scoring_version_lock": {
+        "scorer_version": "0.1.0",
+        "rubric_version": "0.1.0",
+        "task_family_version": "0.1.0",
+        "model_id": "local-baseline"
+      },
+      "trigger_count": 0,
+      "last_scored_at": "2026-02-27T12:06:00Z"
+    }
+  },
+  "session_events_list_response": {
+    "response": {
+      "items": [
+        {
+          "event_type": "session_started",
+          "payload": {
+            "time_to_first_action_ms": 920
+          },
+          "timestamp": "2026-02-27T12:01:00Z"
+        },
+        {
+          "event_type": "sql_query_run",
+          "payload": {
+            "row_count": 3,
+            "runtime_ms": 44
+          },
+          "timestamp": "2026-02-27T12:02:00Z"
+        }
+      ],
+      "next_cursor": 2,
+      "limit": 2,
+      "total": 5
+    }
+  },
+  "report_timeline_retrieval_warning": {
+    "response": {
+      "timeline_source": "unavailable",
+      "timeline_warning": "Event timeline unavailable: not_found (request_id=req-42)"
+    }
+  },
+  "blind_calibration_review": {
+    "request": {
+      "review_mode": "blind_calibration",
+      "blindness_receipt_id": "6b721f5169f8e6d4c98633c4f482eeed896592ceb8575ac5dd4bc49ee54c84f7",
+      "decision": null,
+      "reviewer_note": "The submitted artifact and frozen rubric anchors support each independent band rating.",
+      "dimension_scores": [
+        {
+          "name": "Discernment",
+          "weight": 200,
+          "score": 4
+        }
+      ]
+    },
+    "response": {
+      "review_mode": "blind_calibration",
+      "decision": null,
+      "blindness_receipt": {
+        "receipt_id": "6b721f5169f8e6d4c98633c4f482eeed896592ceb8575ac5dd4bc49ee54c84f7",
+        "policy_version": "1.0",
+        "instrument_hash": "45496c9ca79b4cf471c679a9be6fca6fceda85518f4873a19ba7f89eea330ba4",
+        "rubric_version": "0.1.0",
+        "candidate_identity_hidden": true,
+        "model_score_hidden": true,
+        "cohort_context_hidden": true,
+        "other_raters_hidden": true,
+        "telemetry_hidden": true,
+        "rubric_started_unrated": true
+      }
+    }
+  },
+  "calibration_adjudication": {
+    "request": {
+      "classification": "rater_interpretation",
+      "dimension_scores": [
+        {
+          "name": "Discernment",
+          "weight": 200,
+          "score": 3
+        }
+      ],
+      "adjudicator_note": "The two blind raters applied different thresholds; band 3 best matches the frozen anchor."
+    },
+    "response": {
+      "blind_review_ids": [
+        "00000000-0000-0000-0000-000000000610",
+        "00000000-0000-0000-0000-000000000611"
+      ],
+      "instrument_hash": "45496c9ca79b4cf471c679a9be6fca6fceda85518f4873a19ba7f89eea330ba4",
+      "rubric_version": "0.1.0",
+      "model_id": "anthropic/claude-opus-4-6"
+    }
+  },
+  "job_status_pending": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000510",
+      "status": "pending",
+      "job_type": "generate",
+      "target_type": "case",
+      "target_id": "00000000-0000-0000-0000-000000000010",
+      "progress": 0,
+      "current_step": "load_case",
+      "error_code": null,
+      "error_detail": null,
+      "submitted_at": "2026-02-27T12:00:00Z",
+      "started_at": null,
+      "completed_at": null,
+      "next_attempt_at": "2026-02-27T12:00:00Z",
+      "lease_owner": null,
+      "lease_expires_at": null,
+      "attempt_count": 0,
+      "max_attempts": 3,
+      "last_error_code": null,
+      "request_id": "req-job-pending-001"
+    }
+  },
+  "job_status_running": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000511",
+      "status": "running",
+      "job_type": "score",
+      "target_type": "session",
+      "target_id": "00000000-0000-0000-0000-000000000100",
+      "progress": 45,
+      "current_step": "evaluate_session",
+      "error_code": null,
+      "error_detail": null,
+      "submitted_at": "2026-02-27T12:05:00Z",
+      "started_at": "2026-02-27T12:05:01Z",
+      "completed_at": null,
+      "next_attempt_at": null,
+      "lease_owner": "worker-a",
+      "lease_expires_at": "2026-02-27T12:05:30Z",
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "last_error_code": null,
+      "request_id": "req-job-running-001"
+    }
+  },
+  "job_status_completed": {
+    "response": {
+      "job_id": "00000000-0000-0000-0000-000000000512",
+      "status": "completed",
+      "job_type": "export",
+      "target_type": "session",
+      "target_id": "00000000-0000-0000-0000-000000000100",
+      "progress": 100,
+      "current_step": "persist_export",
+      "error_code": null,
+      "error_detail": null,
+      "submitted_at": "2026-02-27T12:07:00Z",
+      "started_at": "2026-02-27T12:07:01Z",
+      "completed_at": "2026-02-27T12:07:05Z",
+      "next_attempt_at": null,
+      "lease_owner": null,
+      "lease_expires_at": null,
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "last_error_code": null,
+      "request_id": "req-job-completed-001"
+    }
+  },
+  "candidate_workspace_deck_transaction": {
+    "request": {
+      "body": {
+        "base_revision_id": "11111111-1111-4111-8111-111111111111",
+        "ops": [
+          {
+            "kind": "set_text",
+            "id": "s1-title",
+            "html": "Quarterly <strong>plan</strong>",
+            "expected_text": ""
+          },
+          {
+            "kind": "set_font",
+            "id": "s1-title",
+            "family": "--deck-font-serif",
+            "size": "--deck-size-lg",
+            "weight": null
+          },
+          {
+            "kind": "insert_sibling",
+            "after_id": "s2-b1",
+            "new_id": "s2-b2",
+            "html": "Next action"
+          },
+          {
+            "kind": "delete_element",
+            "id": "s2-b1"
+          }
+        ],
+        "client_save_id": "22222222-2222-4222-8222-222222222222"
+      }
+    }
+  },
+  "error_deck_html_invalid": {
+    "detail": "deck_html_invalid:expected_text",
+    "error_code": "deck_html_invalid",
+    "error_detail": "deck_html_invalid:expected_text",
+    "request_id": "req-deck-save-001",
+    "rule": "expected_text",
+    "element_id": "s1-title",
+    "op_kind": "set_text"
+  },
+  "candidate_workspace_output_transaction": {
+    "request": {
+      "body": {
+        "schema_version": "output_transaction_v1",
+        "base_revision_id": "11111111-1111-4111-8111-111111111111",
+        "ops": [
+          {
+            "kind": "set_text",
+            "id": "title",
+            "expected_text": "",
+            "html": "Quarterly <strong>plan</strong>"
+          },
+          {
+            "kind": "set_font",
+            "id": "title",
+            "family": "Georgia, serif",
+            "size": 28,
+            "weight": null
+          },
+          {
+            "kind": "insert_sibling",
+            "after_id": "p1",
+            "id": "p2",
+            "html": "Next action"
+          },
+          {
+            "kind": "insert_row",
+            "after_id": "r1",
+            "id": "r2",
+            "cells": [
+              {
+                "id": "r2-c1",
+                "html": "Q2"
+              },
+              {
+                "id": "r2-c2",
+                "html": "$1.4M"
+              }
+            ]
+          },
+          {
+            "kind": "delete_row",
+            "id": "r1"
+          },
+          {
+            "kind": "delete_element",
+            "id": "p1"
+          }
+        ],
+        "client_save_id": "22222222-2222-4222-8222-222222222222"
+      }
+    }
+  },
+  "error_output_html_invalid": {
+    "detail": "output_html_invalid:font_style",
+    "error_code": "output_html_invalid",
+    "error_detail": "output_html_invalid:font_style",
+    "request_id": "req-output-save-001",
+    "rule": "font_style",
+    "element_id": "title",
+    "op_kind": "set_font",
+    "rule_detail": "family",
+    "hint": "Georgia, serif"
+  },
+  "error_stale_base_revision": {
+    "detail": "stale_base_revision",
+    "error_code": "stale_base_revision",
+    "error_detail": "stale_base_revision",
+    "request_id": "req-deck-save-002",
+    "current_revision": {
+      "revision_id": "33333333-3333-4333-8333-333333333333",
+      "tenant_id": "tenant_a",
+      "session_id": "44444444-4444-4444-8444-444444444444",
+      "artifact_id": "55555555-5555-4555-8555-555555555555",
+      "parent_revision_id": "11111111-1111-4111-8111-111111111111",
+      "revision_number": 2,
+      "content": "Current saved draft",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "metadata": {},
+      "created_by_actor": "candidate",
+      "created_by_subject": "candidate_1",
+      "creation_reason": "candidate_save",
+      "created_from_changeset_id": null,
+      "content_purged_at": null,
+      "created_at": "2026-10-10T12:00:00Z",
+      "format": "text",
+      "profile": null,
+      "format_editable": true,
+      "read_only": false
+    }
+  },
+  "employer_report_deck_deliverable": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "session_id": "11111111-1111-4111-8111-111111111111",
+    "part_id": null,
+    "deliverable_type": "workforce_plan",
+    "content_markdown": "## Slide 1: Q3 workforce plan",
+    "content_html": "<!DOCTYPE html>\n<html lang=\"en\" data-deck-version=\"1\"><head><meta charset=\"utf-8\"><title>Deck</title><style>:root{--deck-font-sans:Arial;--deck-size-lg:28px;--deck-weight-bold:700}section[data-slide]{aspect-ratio:16/9}aside[data-notes]{display:none}</style></head><body><main data-deck><section data-slide=\"1\" data-id=\"s1\" data-layout=\"title\"><h1 data-id=\"title\">Q3 workforce plan</h1></section></main></body></html>",
+    "content_json": {},
+    "embedded_artifacts": [],
+    "artifact_manifest": {
+      "content_mode": "deck_html_v1",
+      "source": "candidate_workspace",
+      "artifact_id": "22222222-2222-4222-8222-222222222222",
+      "artifact_type": "html",
+      "title": "workforce_plan.html"
+    },
+    "raw_content_retained": true,
+    "status": "submitted",
+    "created_at": "2026-10-11T12:00:00Z",
+    "updated_at": "2026-10-11T12:10:00Z"
+  },
+  "employer_report_purged_deck_deliverable": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "session_id": "11111111-1111-4111-8111-111111111111",
+    "part_id": null,
+    "deliverable_type": "workforce_plan",
+    "content_markdown": "",
+    "content_html": null,
+    "content_json": {},
+    "embedded_artifacts": [],
+    "artifact_manifest": {
+      "content_mode": "deck_html_v1",
+      "source": "candidate_workspace",
+      "artifact_id": "22222222-2222-4222-8222-222222222222",
+      "artifact_type": "html",
+      "title": "workforce_plan.html"
+    },
+    "raw_content_retained": false,
+    "status": "submitted",
+    "created_at": "2026-10-11T12:00:00Z",
+    "updated_at": "2026-10-11T12:10:00Z"
+  }
+}

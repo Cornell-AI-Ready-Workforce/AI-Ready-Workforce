@@ -1,0 +1,26 @@
+## Sheet: Quarterly summary
+Quarter	Segment	Customers	Gross Logo Churn %	ARR Start ($)	ARR End ($)	Net Revenue Retention %
+2026-Q2	Enterprise	161	1.8%	24936000	27927000	112.0%
+2026-Q2	Mid-Market	638	6.4%	18074000	17893000	99.0%
+2026-Q2	SMB	1918	7.3%	5658000	5545000	98.0%
+2026-Q3	Enterprise	166	1.2%	27927000	31198000	111.7%
+2026-Q3	Mid-Market	607	14.0%	17893000	16283000	91.0%
+2026-Q3	SMB	1935	7.1%	5545000	5434000	98.0%
+
+## Sheet: Mid-Market renewal trend
+Renewal Month	Contracts Up for Renewal	Renewed	Renewal Rate %	Export Users %	Non-Export Users %
+2026-04	110	94	85.5%	78%	94%
+2026-05	118	96	81.4%	72%	93%
+2026-06	124	99	79.8%	70%	93%
+2026-07	131	101	77.1%	65%	92%
+2026-08	127	96	75.6%	62%	92%
+2026-09	134	99	73.9%	61%	92%
+
+## Sheet: Timeline
+Date	Event	Source / Owner
+2026-02-09	Mid-Market list price increased 9% at renewal.	Finance
+2026-03-16	The legacy CSV export endpoint changed to a new JSON schema; no migration guide was sent.	Hal Brenner
+2026-05-18	CS Mid-Market coverage changed from 1:35 to 1:60 accounts per CSM.	Marguerite Okpara
+2026-06-11	Export-related support tickets rose about 5x; median first response moved from 4 to 19 hours.	Support
+2026-09-15	Twelve win/loss interviews were completed; findings are not yet written up.	Bea Lindqvist
+2026-10-14	Q3 Mid-Market NRR closed at 91.0% and gross logo churn at 14.0%.	Yusuf Adeyemi

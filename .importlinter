@@ -1,0 +1,99 @@
+# Existing exceptions form a shrink-only baseline; remove each entry when its import is fixed.
+[importlinter]
+root_packages =
+    app
+    aiw_scoring
+exclude_type_checking_imports = True
+
+[importlinter:contract:kernel-no-domain]
+name = Kernel packages do not import services, api, workers, sim
+type = forbidden
+source_modules =
+    app.core
+    app.content
+    app.db
+    app.models
+    app.schemas
+    app.events
+    app.repositories
+    app.providers
+    app.projections
+forbidden_modules =
+    app.services
+    app.api
+    app.workers
+    app.sim
+allow_indirect_imports = True
+unmatched_ignore_imports_alerting = error
+ignore_imports =
+    app.projections.employer_session_view -> app.services.participant_identity
+    app.projections.employer_session_view -> app.services.public_scores
+    app.projections.scoring_input -> app.services.instrument_snapshot
+    app.projections.scoring_input -> app.services.observable_evidence
+    app.projections.scoring_input -> app.services.scoring
+    app.providers.litellm_provider -> app.services.job_errors
+    app.repositories.sqlalchemy_repositories -> app.services.scoring
+
+[importlinter:contract:content-stays-pure]
+name = Content transforms stay pure
+type = forbidden
+source_modules =
+    app.content
+forbidden_modules =
+    app.db
+    app.repositories
+    app.providers
+
+[importlinter:contract:services-no-http]
+name = Services do not import the HTTP layer
+type = forbidden
+source_modules =
+    app.services
+forbidden_modules =
+    app.api
+allow_indirect_imports = True
+unmatched_ignore_imports_alerting = error
+ignore_imports =
+
+# The score job, unit checks, feedback and the score-version import load only the engine
+# closure of engine_api; the lab rerun, local-run, snapshot and run-journal tools stay out.
+[importlinter:contract:scoring-live-no-lab]
+name = The live scoring engine does not import lab modules
+type = forbidden
+source_modules =
+    aiw_scoring.engine_api
+forbidden_modules =
+    aiw_scoring.archive
+    aiw_scoring.engine_litellm
+    aiw_scoring.engine_local_run
+    aiw_scoring.engine_rerun
+    aiw_scoring.engine_rerun_run
+    aiw_scoring.engine_saved
+    aiw_scoring.saved_inputs
+    aiw_scoring.score_versions_build
+    aiw_scoring.score_versions_pins
+    aiw_scoring.score_versions_select
+    aiw_scoring.scorer_execution
+    aiw_scoring.step_scorer_io
+    aiw_scoring.step_scorer_log
+    aiw_scoring.step_scorer_prepare
+    aiw_scoring.step_scorer_start
+
+# apps/api reaches the scoring package only through its engine surface.
+[importlinter:contract:scoring-through-engine-api]
+name = apps/api imports the scoring package only through engine_api
+type = protected
+protected_modules =
+    aiw_scoring
+allowed_importers =
+    aiw_scoring
+ignore_imports =
+    app.** -> aiw_scoring.engine_api
+
+[importlinter:contract:scoring-no-app]
+name = The scoring package does not import apps/api
+type = forbidden
+source_modules =
+    aiw_scoring
+forbidden_modules =
+    app

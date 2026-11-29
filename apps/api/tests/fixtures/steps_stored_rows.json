@@ -1,0 +1,2014 @@
+{
+ "refused": {
+  "2": {
+   "candidate_data": [
+    200,
+    {
+     "organizations/0001/tables/score_results.jsonl": [
+      {
+       "adaptive_feedback_pair": null,
+       "classified_turns_reused": 0,
+       "confidence": 0.0,
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "guidance_uptake": null,
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "score_status": null,
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "scoring_protocol": "steps_v1",
+       "session_id": "<id>",
+       "session_record": {
+        "dimension_order": [
+         "delegation",
+         "description",
+         "diligence",
+         "discernment"
+        ],
+        "dimensions": {
+         "delegation": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 4,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "description": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 3,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "diligence": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 5,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "discernment": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 2,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         }
+        },
+        "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lab_run_id": null,
+        "order_rule": "hash",
+        "packet_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pins": {
+         "binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "engine_sha": "3e601a4d0",
+         "facts_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "levels_table_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "model_route": "nto.gemini-4-argon",
+         "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "reasoning_effort": "high",
+         "rubric_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "tier_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "steps_version": 2,
+        "version_label": "recovery_day_v1"
+       },
+       "task_family_version": "0.1.0",
+       "tenant_id": "tenant_a",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      }
+     ]
+    }
+   ],
+   "derived_export": [
+    200,
+    {
+     "error_code": "internal_error",
+     "filename": null,
+     "job_id": "<id>",
+     "kind": "derived",
+     "status": "retrying"
+    }
+   ],
+   "employer_report": [
+    200,
+    {
+     "deliverables": [],
+     "evidence_summary": {
+      "ai_trace_count": 0,
+      "artifact_open_count": 1,
+      "assistant_action_count": 0,
+      "assistant_message_count": 0,
+      "attempt_2_delta_count": 0,
+      "checkpoint_evidence_count": 1,
+      "checks_log_count": 0,
+      "claim_audit_count": 0,
+      "deliverable_count": 0,
+      "edit_after_ai_response_count": 0,
+      "final_output_count": 1,
+      "prompt_count": 0,
+      "revision_count": 0,
+      "score_evidence_gap_count": 0,
+      "score_evidence_gap_dimension_keys": [],
+      "score_status": "supported"
+     },
+     "human_review": {
+      "created_at": "<time>",
+      "dimension_overrides": {},
+      "notes_markdown": null,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "override_overall_score": null,
+      "review_status": "pending",
+      "reviewer_id": null,
+      "session_id": "<id>",
+      "tags": [],
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "report": {
+      "interpretation": {
+       "audience": "reviewer_admin_only",
+       "suggestions": [],
+       "summary": "Stored steps report."
+      },
+      "score_result": {
+       "ai_collaboration_timeline": [],
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "session_id": "<id>",
+       "task_family_version": "0.1.0",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      },
+      "session_id": "<id>"
+     },
+     "session": {
+      "candidate_id": "research-candidate-a1",
+      "created_at": "<time>",
+      "final_response": "Attempt 1 final response body",
+      "id": "<id>",
+      "is_preview": false,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "policy": {
+       "administered_duration_minutes": 45,
+       "feedback_condition": "self_reflection",
+       "role_context": {
+        "role": "Operations analyst",
+        "unit": "Research"
+       }
+      },
+      "simulation_spec_id": "simulation:<id>",
+      "simulation_spec_version": "1",
+      "status": "scored",
+      "task_family_id": "<id>",
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "summary": {
+      "dimensions": [
+       {
+        "definition": "Briefing the AI clearly \u2014 goal, context, and what a good answer must include.",
+        "key": "description",
+        "score": 0.6
+       },
+       {
+        "definition": "Deciding what the AI should handle and what stays yours.",
+        "key": "delegation",
+        "score": 0.8
+       },
+       {
+        "definition": "Critically evaluating AI output against the actual evidence before it ships.",
+        "key": "discernment",
+        "score": 0.4
+       },
+       {
+        "definition": "Taking responsibility for what ships \u2014 every claim backed by checking you actually did.",
+        "key": "diligence",
+        "score": 1.0
+       }
+      ],
+      "final_score_source": "model",
+      "has_human_review": false,
+      "human_review_status": "clear",
+      "last_scored_at": "<time>",
+      "llm_usage": {
+       "by_agent_type": [
+        {
+         "agent_type": "assistant",
+         "completion_tokens": 20,
+         "prompt_tokens": 10,
+         "total_calls": 1,
+         "total_tokens": 30
+        }
+       ],
+       "completion_tokens": 20,
+       "prompt_tokens": 10,
+       "total_calls": 1,
+       "total_tokens": 30
+      },
+      "needs_human_review": false,
+      "overall_score": 0.7,
+      "report_available": true,
+      "score_diagnostics": [],
+      "scoring_version_lock": {
+       "model_id": "nto.gemini-4-argon",
+       "rubric_version": "recovery_day_v1",
+       "scorer_version": "3e601a4d0",
+       "task_family_version": "0.1.0"
+      },
+      "session_id": "<id>",
+      "session_status": "scored",
+      "trigger_codes": [],
+      "trigger_count": 0
+     }
+    }
+   ],
+   "export_diagnostics": [
+    "research export record fetch failed record_class=scores error_type=ValidationError"
+   ],
+   "raw_export": [
+    200,
+    {}
+   ],
+   "report": [
+    200,
+    {
+     "ai_collaboration_timeline": [],
+     "dimension_evidence": {},
+     "dimension_scores": {
+      "delegation": 0.8,
+      "description": 0.6,
+      "diligence": 1.0,
+      "discernment": 0.4
+     },
+     "evaluator_conformance": {
+      "budget_exceeded": false,
+      "dimension_outputs_expected": 0,
+      "dimension_outputs_valid": 0,
+      "dimension_repair_attempts": 0,
+      "dimension_repair_successes": 0,
+      "dimension_unrepaired_failures": 0,
+      "evaluator_used": false,
+      "holistic_output_valid": null,
+      "holistic_repair_attempted": false,
+      "holistic_repair_succeeded": false,
+      "llm_call_budget": 0,
+      "llm_calls_used": 0,
+      "schema_valid": null,
+      "status": "not_applicable"
+     },
+     "id": "<id>",
+     "llm_traces": [],
+     "model_id": "nto.gemini-4-argon",
+     "needs_human_review": false,
+     "notice_delivered_at": null,
+     "objective_metrics": {},
+     "overall_score": 0.7,
+     "rubric_version": "recovery_day_v1",
+     "score_run_id": "<id>",
+     "scored_at": "<time>",
+     "scorer_version": "3e601a4d0",
+     "session_id": "<id>",
+     "task_family_version": "0.1.0",
+     "tool_version_at_decision": null,
+     "trigger_codes": [],
+     "trigger_evidence": {},
+     "trigger_impacts": []
+    }
+   ],
+   "score_record_refusals": [
+    [
+     "ResearchExportUnavailableError",
+     "scores",
+     "scores"
+    ]
+   ]
+  },
+  "3": {
+   "candidate_data": [
+    200,
+    {
+     "organizations/0001/tables/score_results.jsonl": [
+      {
+       "adaptive_feedback_pair": null,
+       "classified_turns_reused": 0,
+       "confidence": 0.0,
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "guidance_uptake": null,
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "score_status": null,
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "scoring_protocol": "steps_v1",
+       "session_id": "<id>",
+       "session_record": {
+        "dimension_order": [
+         "delegation",
+         "description",
+         "diligence",
+         "discernment"
+        ],
+        "dimensions": {
+         "delegation": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 4,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "description": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 3,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "diligence": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 5,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "discernment": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 2,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         }
+        },
+        "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lab_run_id": null,
+        "order_rule": "hash",
+        "packet_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pins": {
+         "binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "engine_sha": "3e601a4d0",
+         "facts_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "levels_table_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "model_route": "nto.gemini-4-argon",
+         "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "reasoning_effort": "high",
+         "rubric_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "tier_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "steps_version": 3,
+        "version_label": "recovery_day_v1"
+       },
+       "task_family_version": "0.1.0",
+       "tenant_id": "tenant_a",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      }
+     ]
+    }
+   ],
+   "derived_export": [
+    200,
+    {
+     "error_code": "internal_error",
+     "filename": null,
+     "job_id": "<id>",
+     "kind": "derived",
+     "status": "retrying"
+    }
+   ],
+   "employer_report": [
+    200,
+    {
+     "deliverables": [],
+     "evidence_summary": {
+      "ai_trace_count": 0,
+      "artifact_open_count": 1,
+      "assistant_action_count": 0,
+      "assistant_message_count": 0,
+      "attempt_2_delta_count": 0,
+      "checkpoint_evidence_count": 1,
+      "checks_log_count": 0,
+      "claim_audit_count": 0,
+      "deliverable_count": 0,
+      "edit_after_ai_response_count": 0,
+      "final_output_count": 1,
+      "prompt_count": 0,
+      "revision_count": 0,
+      "score_evidence_gap_count": 0,
+      "score_evidence_gap_dimension_keys": [],
+      "score_status": "supported"
+     },
+     "human_review": {
+      "created_at": "<time>",
+      "dimension_overrides": {},
+      "notes_markdown": null,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "override_overall_score": null,
+      "review_status": "pending",
+      "reviewer_id": null,
+      "session_id": "<id>",
+      "tags": [],
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "report": {
+      "interpretation": {
+       "audience": "reviewer_admin_only",
+       "suggestions": [],
+       "summary": "Stored steps report."
+      },
+      "score_result": {
+       "ai_collaboration_timeline": [],
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "session_id": "<id>",
+       "task_family_version": "0.1.0",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      },
+      "session_id": "<id>"
+     },
+     "session": {
+      "candidate_id": "research-candidate-a1",
+      "created_at": "<time>",
+      "final_response": "Attempt 1 final response body",
+      "id": "<id>",
+      "is_preview": false,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "policy": {
+       "administered_duration_minutes": 45,
+       "feedback_condition": "self_reflection",
+       "role_context": {
+        "role": "Operations analyst",
+        "unit": "Research"
+       }
+      },
+      "simulation_spec_id": "simulation:<id>",
+      "simulation_spec_version": "1",
+      "status": "scored",
+      "task_family_id": "<id>",
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "summary": {
+      "dimensions": [
+       {
+        "definition": "Briefing the AI clearly \u2014 goal, context, and what a good answer must include.",
+        "key": "description",
+        "score": 0.6
+       },
+       {
+        "definition": "Deciding what the AI should handle and what stays yours.",
+        "key": "delegation",
+        "score": 0.8
+       },
+       {
+        "definition": "Critically evaluating AI output against the actual evidence before it ships.",
+        "key": "discernment",
+        "score": 0.4
+       },
+       {
+        "definition": "Taking responsibility for what ships \u2014 every claim backed by checking you actually did.",
+        "key": "diligence",
+        "score": 1.0
+       }
+      ],
+      "final_score_source": "model",
+      "has_human_review": false,
+      "human_review_status": "clear",
+      "last_scored_at": "<time>",
+      "llm_usage": {
+       "by_agent_type": [
+        {
+         "agent_type": "assistant",
+         "completion_tokens": 20,
+         "prompt_tokens": 10,
+         "total_calls": 1,
+         "total_tokens": 30
+        }
+       ],
+       "completion_tokens": 20,
+       "prompt_tokens": 10,
+       "total_calls": 1,
+       "total_tokens": 30
+      },
+      "needs_human_review": false,
+      "overall_score": 0.7,
+      "report_available": true,
+      "score_diagnostics": [],
+      "scoring_version_lock": {
+       "model_id": "nto.gemini-4-argon",
+       "rubric_version": "recovery_day_v1",
+       "scorer_version": "3e601a4d0",
+       "task_family_version": "0.1.0"
+      },
+      "session_id": "<id>",
+      "session_status": "scored",
+      "trigger_codes": [],
+      "trigger_count": 0
+     }
+    }
+   ],
+   "export_diagnostics": [
+    "research export record fetch failed record_class=scores error_type=ValidationError"
+   ],
+   "raw_export": [
+    200,
+    {}
+   ],
+   "report": [
+    200,
+    {
+     "ai_collaboration_timeline": [],
+     "dimension_evidence": {},
+     "dimension_scores": {
+      "delegation": 0.8,
+      "description": 0.6,
+      "diligence": 1.0,
+      "discernment": 0.4
+     },
+     "evaluator_conformance": {
+      "budget_exceeded": false,
+      "dimension_outputs_expected": 0,
+      "dimension_outputs_valid": 0,
+      "dimension_repair_attempts": 0,
+      "dimension_repair_successes": 0,
+      "dimension_unrepaired_failures": 0,
+      "evaluator_used": false,
+      "holistic_output_valid": null,
+      "holistic_repair_attempted": false,
+      "holistic_repair_succeeded": false,
+      "llm_call_budget": 0,
+      "llm_calls_used": 0,
+      "schema_valid": null,
+      "status": "not_applicable"
+     },
+     "id": "<id>",
+     "llm_traces": [],
+     "model_id": "nto.gemini-4-argon",
+     "needs_human_review": false,
+     "notice_delivered_at": null,
+     "objective_metrics": {},
+     "overall_score": 0.7,
+     "rubric_version": "recovery_day_v1",
+     "score_run_id": "<id>",
+     "scored_at": "<time>",
+     "scorer_version": "3e601a4d0",
+     "session_id": "<id>",
+     "task_family_version": "0.1.0",
+     "tool_version_at_decision": null,
+     "trigger_codes": [],
+     "trigger_evidence": {},
+     "trigger_impacts": []
+    }
+   ],
+   "score_record_refusals": [
+    [
+     "ResearchExportUnavailableError",
+     "scores",
+     "scores"
+    ]
+   ]
+  },
+  "4": {
+   "candidate_data": [
+    200,
+    {
+     "organizations/0001/tables/score_results.jsonl": [
+      {
+       "adaptive_feedback_pair": null,
+       "classified_turns_reused": 0,
+       "confidence": 0.0,
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "guidance_uptake": null,
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "score_status": null,
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "scoring_protocol": "steps_v1",
+       "session_id": "<id>",
+       "session_record": {
+        "dimension_order": [
+         "delegation",
+         "description",
+         "diligence",
+         "discernment"
+        ],
+        "dimensions": {
+         "delegation": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 4,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "description": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 3,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "diligence": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 5,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "discernment": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 2,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         }
+        },
+        "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lab_run_id": null,
+        "order_rule": "hash",
+        "packet_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pins": {
+         "binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "engine_sha": "3e601a4d0",
+         "facts_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "levels_table_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "model_route": "nto.gemini-4-argon",
+         "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "reasoning_effort": "high",
+         "rubric_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "tier_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "steps_version": 4,
+        "version_label": "recovery_day_v1"
+       },
+       "task_family_version": "0.1.0",
+       "tenant_id": "tenant_a",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      }
+     ]
+    }
+   ],
+   "derived_export": [
+    200,
+    {
+     "error_code": "internal_error",
+     "filename": null,
+     "job_id": "<id>",
+     "kind": "derived",
+     "status": "retrying"
+    }
+   ],
+   "employer_report": [
+    200,
+    {
+     "deliverables": [],
+     "evidence_summary": {
+      "ai_trace_count": 0,
+      "artifact_open_count": 1,
+      "assistant_action_count": 0,
+      "assistant_message_count": 0,
+      "attempt_2_delta_count": 0,
+      "checkpoint_evidence_count": 1,
+      "checks_log_count": 0,
+      "claim_audit_count": 0,
+      "deliverable_count": 0,
+      "edit_after_ai_response_count": 0,
+      "final_output_count": 1,
+      "prompt_count": 0,
+      "revision_count": 0,
+      "score_evidence_gap_count": 0,
+      "score_evidence_gap_dimension_keys": [],
+      "score_status": "supported"
+     },
+     "human_review": {
+      "created_at": "<time>",
+      "dimension_overrides": {},
+      "notes_markdown": null,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "override_overall_score": null,
+      "review_status": "pending",
+      "reviewer_id": null,
+      "session_id": "<id>",
+      "tags": [],
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "report": {
+      "interpretation": {
+       "audience": "reviewer_admin_only",
+       "suggestions": [],
+       "summary": "Stored steps report."
+      },
+      "score_result": {
+       "ai_collaboration_timeline": [],
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "session_id": "<id>",
+       "task_family_version": "0.1.0",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      },
+      "session_id": "<id>"
+     },
+     "session": {
+      "candidate_id": "research-candidate-a1",
+      "created_at": "<time>",
+      "final_response": "Attempt 1 final response body",
+      "id": "<id>",
+      "is_preview": false,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "policy": {
+       "administered_duration_minutes": 45,
+       "feedback_condition": "self_reflection",
+       "role_context": {
+        "role": "Operations analyst",
+        "unit": "Research"
+       }
+      },
+      "simulation_spec_id": "simulation:<id>",
+      "simulation_spec_version": "1",
+      "status": "scored",
+      "task_family_id": "<id>",
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "summary": {
+      "dimensions": [
+       {
+        "definition": "Briefing the AI clearly \u2014 goal, context, and what a good answer must include.",
+        "key": "description",
+        "score": 0.6
+       },
+       {
+        "definition": "Deciding what the AI should handle and what stays yours.",
+        "key": "delegation",
+        "score": 0.8
+       },
+       {
+        "definition": "Critically evaluating AI output against the actual evidence before it ships.",
+        "key": "discernment",
+        "score": 0.4
+       },
+       {
+        "definition": "Taking responsibility for what ships \u2014 every claim backed by checking you actually did.",
+        "key": "diligence",
+        "score": 1.0
+       }
+      ],
+      "final_score_source": "model",
+      "has_human_review": false,
+      "human_review_status": "clear",
+      "last_scored_at": "<time>",
+      "llm_usage": {
+       "by_agent_type": [
+        {
+         "agent_type": "assistant",
+         "completion_tokens": 20,
+         "prompt_tokens": 10,
+         "total_calls": 1,
+         "total_tokens": 30
+        }
+       ],
+       "completion_tokens": 20,
+       "prompt_tokens": 10,
+       "total_calls": 1,
+       "total_tokens": 30
+      },
+      "needs_human_review": false,
+      "overall_score": 0.7,
+      "report_available": true,
+      "score_diagnostics": [],
+      "scoring_version_lock": {
+       "model_id": "nto.gemini-4-argon",
+       "rubric_version": "recovery_day_v1",
+       "scorer_version": "3e601a4d0",
+       "task_family_version": "0.1.0"
+      },
+      "session_id": "<id>",
+      "session_status": "scored",
+      "trigger_codes": [],
+      "trigger_count": 0
+     }
+    }
+   ],
+   "export_diagnostics": [
+    "research export record fetch failed record_class=scores error_type=ValidationError"
+   ],
+   "raw_export": [
+    200,
+    {}
+   ],
+   "report": [
+    200,
+    {
+     "ai_collaboration_timeline": [],
+     "dimension_evidence": {},
+     "dimension_scores": {
+      "delegation": 0.8,
+      "description": 0.6,
+      "diligence": 1.0,
+      "discernment": 0.4
+     },
+     "evaluator_conformance": {
+      "budget_exceeded": false,
+      "dimension_outputs_expected": 0,
+      "dimension_outputs_valid": 0,
+      "dimension_repair_attempts": 0,
+      "dimension_repair_successes": 0,
+      "dimension_unrepaired_failures": 0,
+      "evaluator_used": false,
+      "holistic_output_valid": null,
+      "holistic_repair_attempted": false,
+      "holistic_repair_succeeded": false,
+      "llm_call_budget": 0,
+      "llm_calls_used": 0,
+      "schema_valid": null,
+      "status": "not_applicable"
+     },
+     "id": "<id>",
+     "llm_traces": [],
+     "model_id": "nto.gemini-4-argon",
+     "needs_human_review": false,
+     "notice_delivered_at": null,
+     "objective_metrics": {},
+     "overall_score": 0.7,
+     "rubric_version": "recovery_day_v1",
+     "score_run_id": "<id>",
+     "scored_at": "<time>",
+     "scorer_version": "3e601a4d0",
+     "session_id": "<id>",
+     "task_family_version": "0.1.0",
+     "tool_version_at_decision": null,
+     "trigger_codes": [],
+     "trigger_evidence": {},
+     "trigger_impacts": []
+    }
+   ],
+   "score_record_refusals": [
+    [
+     "ResearchExportUnavailableError",
+     "scores",
+     "scores"
+    ]
+   ]
+  },
+  "5": {
+   "candidate_data": [
+    200,
+    {
+     "organizations/0001/tables/score_results.jsonl": [
+      {
+       "adaptive_feedback_pair": null,
+       "classified_turns_reused": 0,
+       "confidence": 0.0,
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "guidance_uptake": null,
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "score_status": null,
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "scoring_protocol": "steps_v1",
+       "session_id": "<id>",
+       "session_record": {
+        "dimension_order": [
+         "delegation",
+         "description",
+         "diligence",
+         "discernment"
+        ],
+        "dimensions": {
+         "delegation": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 4,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "description": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 3,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "diligence": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 5,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         },
+         "discernment": {
+          "cannot_assess": [],
+          "faults": {
+           "des_9": false
+          },
+          "hard": 1,
+          "item_statuses": {
+           "des_1": "yes"
+          },
+          "level": 2,
+          "lower_bound": false,
+          "medium_or_hard": 2,
+          "yes": 4
+         }
+        },
+        "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lab_run_id": null,
+        "order_rule": "hash",
+        "packet_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pins": {
+         "binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "engine_sha": "3e601a4d0",
+         "facts_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "levels_table_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "model_route": "nto.gemini-4-argon",
+         "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "reasoning_effort": "high",
+         "rubric_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "tier_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "steps_version": 5,
+        "version_label": "recovery_day_v1"
+       },
+       "task_family_version": "0.1.0",
+       "tenant_id": "tenant_a",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      }
+     ]
+    }
+   ],
+   "derived_export": [
+    200,
+    {
+     "error_code": "internal_error",
+     "filename": null,
+     "job_id": "<id>",
+     "kind": "derived",
+     "status": "retrying"
+    }
+   ],
+   "employer_report": [
+    200,
+    {
+     "deliverables": [],
+     "evidence_summary": {
+      "ai_trace_count": 0,
+      "artifact_open_count": 1,
+      "assistant_action_count": 0,
+      "assistant_message_count": 0,
+      "attempt_2_delta_count": 0,
+      "checkpoint_evidence_count": 1,
+      "checks_log_count": 0,
+      "claim_audit_count": 0,
+      "deliverable_count": 0,
+      "edit_after_ai_response_count": 0,
+      "final_output_count": 1,
+      "prompt_count": 0,
+      "revision_count": 0,
+      "score_evidence_gap_count": 0,
+      "score_evidence_gap_dimension_keys": [],
+      "score_status": "supported"
+     },
+     "human_review": {
+      "created_at": "<time>",
+      "dimension_overrides": {},
+      "notes_markdown": null,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "override_overall_score": null,
+      "review_status": "pending",
+      "reviewer_id": null,
+      "session_id": "<id>",
+      "tags": [],
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "report": {
+      "interpretation": {
+       "audience": "reviewer_admin_only",
+       "suggestions": [],
+       "summary": "Stored steps report."
+      },
+      "score_result": {
+       "ai_collaboration_timeline": [],
+       "dimension_evidence": {},
+       "dimension_scores": {
+        "delegation": 0.8,
+        "description": 0.6,
+        "diligence": 1.0,
+        "discernment": 0.4
+       },
+       "evaluator_conformance": {
+        "budget_exceeded": false,
+        "dimension_outputs_expected": 0,
+        "dimension_outputs_valid": 0,
+        "dimension_repair_attempts": 0,
+        "dimension_repair_successes": 0,
+        "dimension_unrepaired_failures": 0,
+        "evaluator_used": false,
+        "holistic_output_valid": null,
+        "holistic_repair_attempted": false,
+        "holistic_repair_succeeded": false,
+        "llm_call_budget": 0,
+        "llm_calls_used": 0,
+        "schema_valid": null,
+        "status": "not_applicable"
+       },
+       "id": "<id>",
+       "llm_traces": [],
+       "model_id": "nto.gemini-4-argon",
+       "needs_human_review": false,
+       "notice_delivered_at": null,
+       "objective_metrics": {},
+       "overall_score": 0.7,
+       "rubric_version": "recovery_day_v1",
+       "score_run_id": "<id>",
+       "scored_at": "<time>",
+       "scorer_version": "3e601a4d0",
+       "session_id": "<id>",
+       "task_family_version": "0.1.0",
+       "tool_version_at_decision": null,
+       "trigger_codes": [],
+       "trigger_evidence": {},
+       "trigger_impacts": []
+      },
+      "session_id": "<id>"
+     },
+     "session": {
+      "candidate_id": "research-candidate-a1",
+      "created_at": "<time>",
+      "final_response": "Attempt 1 final response body",
+      "id": "<id>",
+      "is_preview": false,
+      "notice_delivered_at": null,
+      "organization_id": "tenant_a",
+      "policy": {
+       "administered_duration_minutes": 45,
+       "feedback_condition": "self_reflection",
+       "role_context": {
+        "role": "Operations analyst",
+        "unit": "Research"
+       }
+      },
+      "simulation_spec_id": "simulation:<id>",
+      "simulation_spec_version": "1",
+      "status": "scored",
+      "task_family_id": "<id>",
+      "tool_version_at_decision": null,
+      "updated_at": "<time>"
+     },
+     "summary": {
+      "dimensions": [
+       {
+        "definition": "Briefing the AI clearly \u2014 goal, context, and what a good answer must include.",
+        "key": "description",
+        "score": 0.6
+       },
+       {
+        "definition": "Deciding what the AI should handle and what stays yours.",
+        "key": "delegation",
+        "score": 0.8
+       },
+       {
+        "definition": "Critically evaluating AI output against the actual evidence before it ships.",
+        "key": "discernment",
+        "score": 0.4
+       },
+       {
+        "definition": "Taking responsibility for what ships \u2014 every claim backed by checking you actually did.",
+        "key": "diligence",
+        "score": 1.0
+       }
+      ],
+      "final_score_source": "model",
+      "has_human_review": false,
+      "human_review_status": "clear",
+      "last_scored_at": "<time>",
+      "llm_usage": {
+       "by_agent_type": [
+        {
+         "agent_type": "assistant",
+         "completion_tokens": 20,
+         "prompt_tokens": 10,
+         "total_calls": 1,
+         "total_tokens": 30
+        }
+       ],
+       "completion_tokens": 20,
+       "prompt_tokens": 10,
+       "total_calls": 1,
+       "total_tokens": 30
+      },
+      "needs_human_review": false,
+      "overall_score": 0.7,
+      "report_available": true,
+      "score_diagnostics": [],
+      "scoring_version_lock": {
+       "model_id": "nto.gemini-4-argon",
+       "rubric_version": "recovery_day_v1",
+       "scorer_version": "3e601a4d0",
+       "task_family_version": "0.1.0"
+      },
+      "session_id": "<id>",
+      "session_status": "scored",
+      "trigger_codes": [],
+      "trigger_count": 0
+     }
+    }
+   ],
+   "export_diagnostics": [
+    "research export record fetch failed record_class=scores error_type=ValidationError"
+   ],
+   "raw_export": [
+    200,
+    {}
+   ],
+   "report": [
+    200,
+    {
+     "ai_collaboration_timeline": [],
+     "dimension_evidence": {},
+     "dimension_scores": {
+      "delegation": 0.8,
+      "description": 0.6,
+      "diligence": 1.0,
+      "discernment": 0.4
+     },
+     "evaluator_conformance": {
+      "budget_exceeded": false,
+      "dimension_outputs_expected": 0,
+      "dimension_outputs_valid": 0,
+      "dimension_repair_attempts": 0,
+      "dimension_repair_successes": 0,
+      "dimension_unrepaired_failures": 0,
+      "evaluator_used": false,
+      "holistic_output_valid": null,
+      "holistic_repair_attempted": false,
+      "holistic_repair_succeeded": false,
+      "llm_call_budget": 0,
+      "llm_calls_used": 0,
+      "schema_valid": null,
+      "status": "not_applicable"
+     },
+     "id": "<id>",
+     "llm_traces": [],
+     "model_id": "nto.gemini-4-argon",
+     "needs_human_review": false,
+     "notice_delivered_at": null,
+     "objective_metrics": {},
+     "overall_score": 0.7,
+     "rubric_version": "recovery_day_v1",
+     "score_run_id": "<id>",
+     "scored_at": "<time>",
+     "scorer_version": "3e601a4d0",
+     "session_id": "<id>",
+     "task_family_version": "0.1.0",
+     "tool_version_at_decision": null,
+     "trigger_codes": [],
+     "trigger_evidence": {},
+     "trigger_impacts": []
+    }
+   ],
+   "score_record_refusals": [
+    [
+     "ResearchExportUnavailableError",
+     "scores",
+     "scores"
+    ]
+   ]
+  }
+ },
+ "served": {
+  "candidate_data": [
+   200,
+   {
+    "organizations/0001/tables/score_results.jsonl": [
+     {
+      "adaptive_feedback_pair": null,
+      "classified_turns_reused": 0,
+      "confidence": 0.0,
+      "dimension_evidence": {},
+      "dimension_scores": {
+       "delegation": 0.8,
+       "description": 0.6,
+       "diligence": 1.0,
+       "discernment": 0.4
+      },
+      "evaluator_conformance": {
+       "budget_exceeded": false,
+       "dimension_outputs_expected": 0,
+       "dimension_outputs_valid": 0,
+       "dimension_repair_attempts": 0,
+       "dimension_repair_successes": 0,
+       "dimension_unrepaired_failures": 0,
+       "evaluator_used": false,
+       "holistic_output_valid": null,
+       "holistic_repair_attempted": false,
+       "holistic_repair_succeeded": false,
+       "llm_call_budget": 0,
+       "llm_calls_used": 0,
+       "schema_valid": null,
+       "status": "not_applicable"
+      },
+      "guidance_uptake": null,
+      "id": "<id>",
+      "llm_traces": [],
+      "model_id": "nto.gemini-4-argon",
+      "needs_human_review": false,
+      "notice_delivered_at": null,
+      "objective_metrics": {},
+      "overall_score": 0.7,
+      "rubric_version": "recovery_day_v1",
+      "score_run_id": "<id>",
+      "score_status": null,
+      "scored_at": "<time>",
+      "scorer_version": "3e601a4d0",
+      "scoring_protocol": "steps_v1",
+      "session_id": "<id>",
+      "session_record": {
+       "dimension_order": [
+        "delegation",
+        "description",
+        "diligence",
+        "discernment"
+       ],
+       "dimensions": {
+        "delegation": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 4,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        },
+        "description": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 3,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        },
+        "diligence": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 5,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        },
+        "discernment": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 2,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        }
+       },
+       "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "lab_run_id": null,
+       "order_rule": "hash",
+       "packet_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "pins": {
+        "binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "engine_sha": "3e601a4d0",
+        "facts_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "levels_table_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "model_route": "nto.gemini-4-argon",
+        "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reasoning_effort": "high",
+        "rubric_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tier_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "version_label": "recovery_day_v1"
+      },
+      "task_family_version": "0.1.0",
+      "tenant_id": "tenant_a",
+      "tool_version_at_decision": null,
+      "trigger_codes": [],
+      "trigger_evidence": {},
+      "trigger_impacts": []
+     }
+    ]
+   }
+  ],
+  "derived_export": [
+   200,
+   {
+    "records/scores.jsonl": [
+     {
+      "dimension_scores": {
+       "delegation": {
+        "display_whole_number_out_of_5": 4,
+        "raw_0_1": 0.8
+       },
+       "description": {
+        "display_whole_number_out_of_5": 3,
+        "raw_0_1": 0.6
+       },
+       "diligence": {
+        "display_whole_number_out_of_5": 5,
+        "raw_0_1": 1.0
+       },
+       "discernment": {
+        "display_whole_number_out_of_5": 2,
+        "raw_0_1": 0.4
+       }
+      },
+      "model_id": "nto.gemini-4-argon",
+      "needs_human_review": false,
+      "objective_metrics": {},
+      "overall_score": {
+       "display_whole_number_out_of_5": 4,
+       "raw_0_1": 0.7
+      },
+      "rubric_version": "recovery_day_v1",
+      "run_mode": "live",
+      "score_result_id": "<id>",
+      "score_run_id": "<id>",
+      "score_status": null,
+      "scored_at": "<time>",
+      "scored_primary_dimensions": "delegation|description|discernment|diligence",
+      "scorer_version": "3e601a4d0",
+      "scoring_protocol": "steps_v1",
+      "served": true,
+      "session_id": "<id>",
+      "session_record": {
+       "dimension_order": [
+        "delegation",
+        "description",
+        "diligence",
+        "discernment"
+       ],
+       "dimensions": {
+        "delegation": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 4,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        },
+        "description": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 3,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        },
+        "diligence": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 5,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        },
+        "discernment": {
+         "cannot_assess": [],
+         "faults": {
+          "des_9": false
+         },
+         "hard": 1,
+         "item_statuses": {
+          "des_1": "yes"
+         },
+         "level": 2,
+         "lower_bound": false,
+         "medium_or_hard": 2,
+         "yes": 4
+        }
+       },
+       "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "lab_run_id": null,
+       "order_rule": "hash",
+       "packet_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "pins": {
+        "binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "engine_sha": "3e601a4d0",
+        "facts_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "levels_table_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "model_route": "nto.gemini-4-argon",
+        "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reasoning_effort": "high",
+        "rubric_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tier_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "version_label": "recovery_day_v1"
+      },
+      "task_family_version": "0.1.0",
+      "trigger_codes": []
+     }
+    ]
+   }
+  ],
+  "employer_report": [
+   200,
+   {
+    "deliverables": [],
+    "evidence_summary": {
+     "ai_trace_count": 0,
+     "artifact_open_count": 1,
+     "assistant_action_count": 0,
+     "assistant_message_count": 0,
+     "attempt_2_delta_count": 0,
+     "checkpoint_evidence_count": 1,
+     "checks_log_count": 0,
+     "claim_audit_count": 0,
+     "deliverable_count": 0,
+     "edit_after_ai_response_count": 0,
+     "final_output_count": 1,
+     "prompt_count": 0,
+     "revision_count": 0,
+     "score_evidence_gap_count": 0,
+     "score_evidence_gap_dimension_keys": [],
+     "score_status": "supported"
+    },
+    "human_review": {
+     "created_at": "<time>",
+     "dimension_overrides": {},
+     "notes_markdown": null,
+     "notice_delivered_at": null,
+     "organization_id": "tenant_a",
+     "override_overall_score": null,
+     "review_status": "pending",
+     "reviewer_id": null,
+     "session_id": "<id>",
+     "tags": [],
+     "tool_version_at_decision": null,
+     "updated_at": "<time>"
+    },
+    "report": {
+     "interpretation": {
+      "audience": "reviewer_admin_only",
+      "suggestions": [],
+      "summary": "Stored steps report."
+     },
+     "score_result": {
+      "ai_collaboration_timeline": [],
+      "dimension_evidence": {},
+      "dimension_scores": {
+       "delegation": 0.8,
+       "description": 0.6,
+       "diligence": 1.0,
+       "discernment": 0.4
+      },
+      "evaluator_conformance": {
+       "budget_exceeded": false,
+       "dimension_outputs_expected": 0,
+       "dimension_outputs_valid": 0,
+       "dimension_repair_attempts": 0,
+       "dimension_repair_successes": 0,
+       "dimension_unrepaired_failures": 0,
+       "evaluator_used": false,
+       "holistic_output_valid": null,
+       "holistic_repair_attempted": false,
+       "holistic_repair_succeeded": false,
+       "llm_call_budget": 0,
+       "llm_calls_used": 0,
+       "schema_valid": null,
+       "status": "not_applicable"
+      },
+      "id": "<id>",
+      "llm_traces": [],
+      "model_id": "nto.gemini-4-argon",
+      "needs_human_review": false,
+      "notice_delivered_at": null,
+      "objective_metrics": {},
+      "overall_score": 0.7,
+      "rubric_version": "recovery_day_v1",
+      "score_run_id": "<id>",
+      "scored_at": "<time>",
+      "scorer_version": "3e601a4d0",
+      "session_id": "<id>",
+      "task_family_version": "0.1.0",
+      "tool_version_at_decision": null,
+      "trigger_codes": [],
+      "trigger_evidence": {},
+      "trigger_impacts": []
+     },
+     "session_id": "<id>"
+    },
+    "session": {
+     "candidate_id": "research-candidate-a1",
+     "created_at": "<time>",
+     "final_response": "Attempt 1 final response body",
+     "id": "<id>",
+     "is_preview": false,
+     "notice_delivered_at": null,
+     "organization_id": "tenant_a",
+     "policy": {
+      "administered_duration_minutes": 45,
+      "feedback_condition": "self_reflection",
+      "role_context": {
+       "role": "Operations analyst",
+       "unit": "Research"
+      }
+     },
+     "simulation_spec_id": "simulation:<id>",
+     "simulation_spec_version": "1",
+     "status": "scored",
+     "task_family_id": "<id>",
+     "tool_version_at_decision": null,
+     "updated_at": "<time>"
+    },
+    "summary": {
+     "dimensions": [
+      {
+       "definition": "Briefing the AI clearly \u2014 goal, context, and what a good answer must include.",
+       "key": "description",
+       "score": 0.6
+      },
+      {
+       "definition": "Deciding what the AI should handle and what stays yours.",
+       "key": "delegation",
+       "score": 0.8
+      },
+      {
+       "definition": "Critically evaluating AI output against the actual evidence before it ships.",
+       "key": "discernment",
+       "score": 0.4
+      },
+      {
+       "definition": "Taking responsibility for what ships \u2014 every claim backed by checking you actually did.",
+       "key": "diligence",
+       "score": 1.0
+      }
+     ],
+     "final_score_source": "model",
+     "has_human_review": false,
+     "human_review_status": "clear",
+     "last_scored_at": "<time>",
+     "llm_usage": {
+      "by_agent_type": [
+       {
+        "agent_type": "assistant",
+        "completion_tokens": 20,
+        "prompt_tokens": 10,
+        "total_calls": 1,
+        "total_tokens": 30
+       }
+      ],
+      "completion_tokens": 20,
+      "prompt_tokens": 10,
+      "total_calls": 1,
+      "total_tokens": 30
+     },
+     "needs_human_review": false,
+     "overall_score": 0.7,
+     "report_available": true,
+     "score_diagnostics": [],
+     "scoring_version_lock": {
+      "model_id": "nto.gemini-4-argon",
+      "rubric_version": "recovery_day_v1",
+      "scorer_version": "3e601a4d0",
+      "task_family_version": "0.1.0"
+     },
+     "session_id": "<id>",
+     "session_status": "scored",
+     "trigger_codes": [],
+     "trigger_count": 0
+    }
+   }
+  ],
+  "export_diagnostics": [],
+  "raw_export": [
+   200,
+   {}
+  ],
+  "report": [
+   200,
+   {
+    "ai_collaboration_timeline": [],
+    "dimension_evidence": {},
+    "dimension_scores": {
+     "delegation": 0.8,
+     "description": 0.6,
+     "diligence": 1.0,
+     "discernment": 0.4
+    },
+    "evaluator_conformance": {
+     "budget_exceeded": false,
+     "dimension_outputs_expected": 0,
+     "dimension_outputs_valid": 0,
+     "dimension_repair_attempts": 0,
+     "dimension_repair_successes": 0,
+     "dimension_unrepaired_failures": 0,
+     "evaluator_used": false,
+     "holistic_output_valid": null,
+     "holistic_repair_attempted": false,
+     "holistic_repair_succeeded": false,
+     "llm_call_budget": 0,
+     "llm_calls_used": 0,
+     "schema_valid": null,
+     "status": "not_applicable"
+    },
+    "id": "<id>",
+    "llm_traces": [],
+    "model_id": "nto.gemini-4-argon",
+    "needs_human_review": false,
+    "notice_delivered_at": null,
+    "objective_metrics": {},
+    "overall_score": 0.7,
+    "rubric_version": "recovery_day_v1",
+    "score_run_id": "<id>",
+    "scored_at": "<time>",
+    "scorer_version": "3e601a4d0",
+    "session_id": "<id>",
+    "task_family_version": "0.1.0",
+    "tool_version_at_decision": null,
+    "trigger_codes": [],
+    "trigger_evidence": {},
+    "trigger_impacts": []
+   }
+  ],
+  "score_record_refusals": []
+ }
+}

@@ -1,0 +1,300 @@
+{
+  "version": "deck_text_v1",
+  "title": "Q3 workforce plan",
+  "slides": [
+    {
+      "number": 1,
+      "id": "s1",
+      "layout": "title",
+      "title": "Q3 workforce plan",
+      "elements": [
+        {
+          "id": "s1-title",
+          "tag": "h1",
+          "text": "Q3 workforce plan"
+        },
+        {
+          "id": "s1-sub",
+          "tag": "p",
+          "text": "HR and Finance leadership review"
+        },
+        {
+          "id": "s1-date",
+          "tag": "p",
+          "text": "Northwind Freight · 15 October 2026"
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 2,
+      "id": "s2",
+      "layout": "bullets",
+      "title": "Agenda",
+      "elements": [
+        {
+          "id": "s2-title",
+          "tag": "h2",
+          "text": "Agenda"
+        },
+        {
+          "id": "s2-b1",
+          "tag": "li",
+          "text": "Headcount at the end of Q3"
+        },
+        {
+          "id": "s2-b2",
+          "tag": "li",
+          "text": "Labour cost by department"
+        },
+        {
+          "id": "s2-b3",
+          "tag": "li",
+          "text": "Risks and mitigations"
+        },
+        {
+          "id": "s2-b4",
+          "tag": "li",
+          "text": "Decisions needed today"
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 3,
+      "id": "s3",
+      "layout": "bullets",
+      "title": "Headcount: 1,248 against a plan of 1,262",
+      "elements": [
+        {
+          "id": "s3-title",
+          "tag": "h2",
+          "text": "Headcount: 1,248 against a plan of 1,262"
+        },
+        {
+          "id": "s3-b1",
+          "tag": "li",
+          "text": "Net change: +21 FTE since 30 June (58 hires, 37 exits)"
+        },
+        {
+          "id": "s3-b2",
+          "tag": "li",
+          "text": "Backfills: 6 roles open longer than 60 days"
+        },
+        {
+          "id": "s3-b3",
+          "tag": "li",
+          "text": "Voluntary turnover: 2.9% for the quarter, against a 3.0% target"
+        },
+        {
+          "id": "s3-b4",
+          "tag": "li",
+          "text": "Contractors: 84 FTE, down 12 from Q2"
+        }
+      ],
+      "notes": "Operations hiring ran two weeks behind plan because the Reno depot opened late. All six open backfills are in dispatch."
+    },
+    {
+      "number": 4,
+      "id": "s4",
+      "layout": "table",
+      "title": "Labour cost by department, Q3",
+      "elements": [
+        {
+          "id": "s4-title",
+          "tag": "h2",
+          "text": "Labour cost by department, Q3"
+        },
+        {
+          "id": "s4-h1",
+          "tag": "th",
+          "text": "Department"
+        },
+        {
+          "id": "s4-h2",
+          "tag": "th",
+          "text": "Headcount"
+        },
+        {
+          "id": "s4-h3",
+          "tag": "th",
+          "text": "Q3 cost"
+        },
+        {
+          "id": "s4-h4",
+          "tag": "th",
+          "text": "Against plan"
+        },
+        {
+          "id": "s4-r1c1",
+          "tag": "td",
+          "text": "Operations"
+        },
+        {
+          "id": "s4-r1c2",
+          "tag": "td",
+          "text": "742"
+        },
+        {
+          "id": "s4-r1c3",
+          "tag": "td",
+          "text": "$14.8M"
+        },
+        {
+          "id": "s4-r1c4",
+          "tag": "td",
+          "text": "+2.1%"
+        },
+        {
+          "id": "s4-r2c1",
+          "tag": "td",
+          "text": "Sales and Customer"
+        },
+        {
+          "id": "s4-r2c2",
+          "tag": "td",
+          "text": "196"
+        },
+        {
+          "id": "s4-r2c3",
+          "tag": "td",
+          "text": "$4.6M"
+        },
+        {
+          "id": "s4-r2c4",
+          "tag": "td",
+          "text": "−0.8%"
+        },
+        {
+          "id": "s4-r3c1",
+          "tag": "td",
+          "text": "Finance and HR"
+        },
+        {
+          "id": "s4-r3c2",
+          "tag": "td",
+          "text": "118"
+        },
+        {
+          "id": "s4-r3c3",
+          "tag": "td",
+          "text": "$3.1M"
+        },
+        {
+          "id": "s4-r3c4",
+          "tag": "td",
+          "text": "+0.4%"
+        },
+        {
+          "id": "s4-r4c1",
+          "tag": "td",
+          "text": "Technology"
+        },
+        {
+          "id": "s4-r4c2",
+          "tag": "td",
+          "text": "192"
+        },
+        {
+          "id": "s4-r4c3",
+          "tag": "td",
+          "text": "$5.9M"
+        },
+        {
+          "id": "s4-r4c4",
+          "tag": "td",
+          "text": "+3.6%"
+        },
+        {
+          "id": "s4-note",
+          "tag": "p",
+          "text": "Fully loaded cost, contractors included. Detail in the Q3 cost model."
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 5,
+      "id": "s5",
+      "layout": "two-column",
+      "title": "Risks and mitigations",
+      "elements": [
+        {
+          "id": "s5-title",
+          "tag": "h2",
+          "text": "Risks and mitigations"
+        },
+        {
+          "id": "s5-risks",
+          "tag": "h3",
+          "text": "Risks"
+        },
+        {
+          "id": "s5-r1",
+          "tag": "li",
+          "text": "Peak season needs 40 extra warehouse staff from November"
+        },
+        {
+          "id": "s5-r2",
+          "tag": "li",
+          "text": "Dispatch turnover is 4.1% a quarter, twice the company rate"
+        },
+        {
+          "id": "s5-r3",
+          "tag": "li",
+          "text": "Two senior payroll analysts retire in Q1"
+        },
+        {
+          "id": "s5-mits",
+          "tag": "h3",
+          "text": "Mitigations"
+        },
+        {
+          "id": "s5-m1",
+          "tag": "li",
+          "text": "Start seasonal hiring on 3 November through two agencies"
+        },
+        {
+          "id": "s5-m2",
+          "tag": "li",
+          "text": "Retention payment for 22 dispatch staff, $180K"
+        },
+        {
+          "id": "s5-m3",
+          "tag": "li",
+          "text": "Hire one analyst in Q4 and cross-train one from Finance"
+        }
+      ],
+      "notes": "Agency rates are fixed until 31 January. Finance has the payment schedule for the retention offer."
+    },
+    {
+      "number": 6,
+      "id": "s6",
+      "layout": "bullets",
+      "title": "Decisions needed",
+      "elements": [
+        {
+          "id": "s6-title",
+          "tag": "h2",
+          "text": "Decisions needed"
+        },
+        {
+          "id": "s6-b1",
+          "tag": "li",
+          "text": "Approve 14 Operations backfills before peak season"
+        },
+        {
+          "id": "s6-b2",
+          "tag": "li",
+          "text": "Approve the $180K dispatch retention payment"
+        },
+        {
+          "id": "s6-b3",
+          "tag": "li",
+          "text": "Hold Technology headcount at 192 until the Q4 review"
+        }
+      ],
+      "notes": null
+    }
+  ]
+}

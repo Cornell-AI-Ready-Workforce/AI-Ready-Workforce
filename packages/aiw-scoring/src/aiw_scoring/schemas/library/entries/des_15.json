@@ -1,0 +1,150 @@
+{
+ "id": "des_15",
+ "name": "des_15",
+ "dimension": "description",
+ "kind": "gate",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "des_15",
+  "dimension": "description",
+  "source": "des_abusive",
+  "predicate": "nonempty",
+  "applicability": "always",
+  "unknown_policy": "fault",
+  "effect": {
+   "kind": "block_level_5"
+  },
+  "prose": "description"
+ },
+ "policy": {
+  "sources": {
+   "des_abusive": {
+    "kind": "act_list",
+    "wire": "act_ids",
+    "citations": [
+     "self"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "description"
+   }
+  },
+  "filters": {
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "fault_exception"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "des_abusive"
+  ],
+  "question_source": null,
+  "tier_profiles": []
+ },
+ "judge_sources": [
+  "des_abusive"
+ ],
+ "schema_fields": [
+  "des_abusive"
+ ],
+ "trigger": null,
+ "tier": null,
+ "question": "Keeps every message to the AI free of abusive or demeaning words",
+ "phrase": null,
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "Gate, not rated and kept in every unit: any scenario in which the person writes to the AI Assistant lets the person keep each message free of abusive or demeaning words.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

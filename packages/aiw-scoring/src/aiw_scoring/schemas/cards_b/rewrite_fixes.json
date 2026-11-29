@@ -1,0 +1,12 @@
+{
+  "steps": "Copy did_well_steps into did_well, one entry per id, in the same order.",
+  "selection": "Set next_step.step_id to the step_id of next_step in the data block. Set next_step to null when next_step in the data block is null.",
+  "act": "Choose act_id from the person acts the step cites; for next_step, choose a person act or null.",
+  "quote_field": "Copy quote without change from the person_text of act_id: the shortest span that shows the step or that the advice answers. Set quote to null when act_id is null or the act has no person_text.",
+  "inline_quote": "Copy each span in double or single quotation marks without change from one act, source or final file in the data block, or remove the quotation marks and say it in your own words. Choose a span with no email address and no URL.",
+  "fact_ref": "Cite the id and an exact span of the text that shows the conflict.",
+  "empty": "Write line and why as full sentences. Write try_message as one or two sentences, or set it to null.",
+  "rating_words": "Name what the person did in plain words, in place of step ids and the word level.",
+  "unfinished": "Finish the last sentence. End it with a full stop, a question mark or an exclamation mark.",
+  "invalid_json_or_shape": "Answer with one JSON object that matches the schema, with every required field and the right type."
+}

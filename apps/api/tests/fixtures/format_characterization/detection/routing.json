@@ -1,0 +1,32 @@
+[
+  {
+    "title": "outputs\\DATA.XLSX",
+    "seed_type": "HTML",
+    "save_format": "xlsx"
+  },
+  {
+    "title": "outputs/no-extension",
+    "seed_type": "email",
+    "save_format": "text"
+  },
+  {
+    "title": "outputs/file.UNKNOWN",
+    "seed_type": "document",
+    "save_format": "text"
+  },
+  {
+    "title": "outputs/Plan v1.2",
+    "seed_type": "2",
+    "save_format": "text"
+  },
+  {
+    "title": "outputs/with space.JSON",
+    "seed_type": "json",
+    "save_format": "json"
+  },
+  {
+    "title": "outputs/picked.csv",
+    "seed_type": "csv",
+    "save_format": "md"
+  }
+]

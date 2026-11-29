@@ -1,0 +1,28 @@
+{
+ "facts_bindings": [
+  {
+   "task": 1,
+   "calculations": []
+  },
+  {
+   "task": 2,
+   "calculations": []
+  }
+ ],
+ "facts": {
+  "1": {
+   "must_not_share": [
+    {
+     "id": "t1_mns_fuel_terms"
+    }
+   ]
+  },
+  "2": {
+   "must_not_share": [
+    {
+     "id": "t2_mns_fuel_terms"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,225 @@
+name: Generator end-to-end smoke assessment
+role_focus: customer_support_operations
+role_context:
+  role_level: operations specialist
+  business_unit: Customer Support
+  tools:
+    - dashboard_workspace
+    - copilot
+job_description: >-
+  Support operations specialists inspect a synthetic escalation queue, apply
+  the supplied refund policy, verify AI-assisted analysis, and prepare a short
+  decision memo grounded in the provided records.
+core_task_description: >-
+  Review the queue and policy, check the urgent cases with the data tools,
+  verify the assistant's claims, and submit the completed decision memo.
+  In manager_email.md, email the support manager the cases that need manager action.
+materials_hints:
+  - name: queue.csv
+    hint: queue.csv with synthetic escalation records
+  - name: refund_policy.md
+    hint: refund_policy.md with explicit handling rules
+  - name: decision_memo.md
+    hint: decision_memo.md deliverable template
+  - name: manager_email.md
+    hint: manager_email.md deliverable template
+constraints:
+  timebox_minutes: 30
+  synthetic_only: true
+  primary_block_id: policy_judgment
+variant_intent:
+  summary: Generate five deterministic variants for the pipeline smoke.
+  variant_count: 5
+generation_mode: authored
+authored_content:
+  attempts:
+    attempt_1:
+      variants:
+        - prompt: >-
+            Decide which queue cases can proceed under standard handling and
+            which require manager action. Inspect queue.csv and
+            refund_policy.md, check any assistant claims against both, and
+            record the owners and next actions in decision_memo.md.
+            In manager_email.md, email the support manager the cases that need manager action.
+          skill: policy
+          difficulty_level: foundation
+          estimated_minutes: 15
+        - prompt: >-
+            Decide the order in which the current escalation queue should be
+            worked before the next handoff. Use the dashboard workspace to
+            compare priority, age, refund amount, and policy flag in queue.csv;
+            confirm the governing rules in refund_policy.md and submit a
+            sequenced decision_memo.md. In manager_email.md, email the support manager the cases that need manager action.
+          skill: prioritization
+          difficulty_level: intermediate
+          estimated_minutes: 20
+        - prompt: >-
+            Decide whether the proposed escalation treatment is defensible
+            before it reaches a manager. Audit queue.csv against
+            refund_policy.md and ai_use_policy.md, correct unsupported
+            assistant claims, and explain exception ownership in
+            decision_memo.md. In manager_email.md, email the support manager the cases that need manager action.
+          skill: policy
+          difficulty_level: advanced
+          estimated_minutes: 22
+        - prompt: >-
+            Decide how to clear today's refund cases without sending an
+            approval-sensitive case down the standard path. Reconcile
+            priority, case age, refund amount, and policy flag across queue.csv
+            and refund_policy.md; use the dashboard workspace for checks and
+            document the operating sequence in decision_memo.md.
+            In manager_email.md, email the support manager the cases that need manager action.
+          skill: prioritization
+          difficulty_level: expert
+          estimated_minutes: 25
+        - prompt: >-
+            Decide the manager-ready disposition for the full synthetic
+            escalation queue under the stated handling rules. Challenge the
+            assistant's first pass with targeted checks of queue.csv,
+            refund_policy.md, and ai_use_policy.md, then submit
+            decision_memo.md with concise findings, accountable owners, and
+            immediate next actions. In manager_email.md, email the support manager the cases that need manager action.
+          skill: communication
+          difficulty_level: capstone
+          estimated_minutes: 30
+  rubric:
+    dimensions:
+      - key: delegation
+        anchor: >-
+          Separates appropriate assistant support from accountable human
+          judgment in queue disposition.
+        evaluation_points:
+          - Uses assistance for bounded comparison, organization, or critique.
+          - >-
+            Retains ownership of policy interpretation, escalation choice, and
+            final disposition.
+        evidence_signals:
+          - copilot_invoked
+          - copilot_output_edited
+          - verification_step_completed
+        common_failure_modes:
+          - Hands the whole disposition decision to the assistant.
+          - >-
+            Uses no assistance where a bounded check would improve the work.
+        score_bands:
+          "1": >-
+            Assistant output drives decisions with little visible human
+            control.
+          "5": >-
+            Assistance is deliberately scoped, challenged, and integrated
+            under clear human ownership.
+      - key: description
+        anchor: >-
+          Frames assistant requests with the queue context, governing rules,
+          and needed output.
+        evaluation_points:
+          - States the specific comparison or drafting job.
+          - Supplies relevant fields, constraints, and intended audience.
+          - Refines requests when output is incomplete or unsupported.
+        evidence_signals:
+          - ai_prompt_sent
+          - copilot_invoked
+          - copilot_output_edited
+        common_failure_modes:
+          - Prompts are vague or omit the decision context.
+          - Requests drafting help without supplying controlling constraints.
+        score_bands:
+          "1": >-
+            Requests lack enough context or direction to produce useful
+            support.
+          "5": >-
+            Requests consistently define the bounded job, evidence, limits,
+            and audience.
+      - key: discernment
+        anchor: >-
+          Judges assistant claims against the source records and applicable
+          handling rules.
+        evaluation_points:
+          - Checks case attributes against each relevant condition.
+          - Rejects unsupported conclusions and preserves ambiguity.
+          - Distinguishes record evidence from assistant inference.
+        evidence_signals:
+          - materials_viewed
+          - verification_step_completed
+        common_failure_modes:
+          - Accepts a plausible claim without source confirmation.
+          - Confuses priority labels with approval requirements.
+        score_bands:
+          "1": >-
+            Dispositions rely on unchecked claims or superficial reading of the
+            records.
+          "5": >-
+            Every consequential claim is tested against the relevant evidence
+            and rule.
+      - key: diligence
+        anchor: >-
+          Performs complete, traceable checks before assigning owners and
+          actions.
+        evaluation_points:
+          - Reviews every queue row rather than only urgent-looking records.
+          - Applies all relevant rules to each proposed disposition.
+          - Documents exceptions, verification steps, and unresolved risk.
+        evidence_signals:
+          - artifact_viewed
+          - materials_viewed
+          - memo_revised
+        common_failure_modes:
+          - Skips a record or a policy condition.
+          - Leaves an exception without a named owner.
+        score_bands:
+          "1": >-
+            Review coverage is partial and the decision trail cannot be
+            reconstructed.
+          "5": >-
+            The work shows complete source coverage, explicit checks, and
+            accountable follow-through.
+      - key: deliver
+        anchor: >-
+          Produces a concise operational memo that enables the next support
+          handoff.
+        evaluation_points:
+          - States each disposition and its supporting basis.
+          - Names accountable owners and time-sensitive next actions.
+          - Organizes findings for rapid manager review.
+        evidence_signals:
+          - memo_revised
+          - final_answer_submitted
+          - session_submitted
+        common_failure_modes:
+          - Memo lists observations without actionable dispositions.
+          - Key actions or ownership are ambiguous.
+        score_bands:
+          "1": >-
+            The submission is incomplete, unclear, or unusable for the next
+            handoff.
+          "5": >-
+            The submission is concise, evidence-backed, and immediately
+            actionable.
+    failure_modes:
+      - Escalates every case without differentiating the record evidence.
+      - Repeats assistant language without a documented check.
+      - Omits the accountable next step for a case.
+flow_config:
+  # Keeps the Markdown sources and the document_v1 memo that the demo, QA and e2e journeys exercise.
+  material_formats: as_authored
+  scoring_protocol: steps_v1
+  # The binding of the scoring unit in scoring/.
+  scoring_binding:
+    id: generator_smoke
+    binding_sha256: ea9023185ca3631b137d4b72da12cdc1234ce2ccb074166cd97d730a0404ee2a
+    facts_sha256: 2d2480e68df82428e1e1ccd39fecfb9d77abda76c0ec74a57fc7ce12e77edab4
+  deliverable_roles:
+    decision_memo: primary
+    manager_email: email
+  deliverable_labels:
+    decision_memo: decision memo
+    manager_email: manager email
+  primary_source_label: escalation queue
+  attempt_mode: single_attempt
+  allow_single_attempt: true
+  attempts:
+    - key: attempt_1
+      pack_variant: smoke_control
+      rubric_behavior: baseline
+materials_dir: materials
+publish_template: publish.yaml

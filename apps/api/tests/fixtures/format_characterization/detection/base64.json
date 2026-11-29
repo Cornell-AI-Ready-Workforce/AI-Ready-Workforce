@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "seed_title": "outputs/base64.pdf",
+    "seed_artifact_type": "pdf",
+    "seed_content": {
+      "value": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}"
+    },
+    "normalized": {
+      "value": {
+        "encoding": "base64",
+        "data": "AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g="
+      }
+    },
+    "canonical_write": {
+      "value": {
+        "encoding": "base64",
+        "data": "AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g="
+      }
+    },
+    "save_format": "pdf",
+    "save_content_text": "{\"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\", \"encoding\": \"base64\"}",
+    "save_content_bytes_hex": "7b2264617461223a2241414543417751464267634943516f4c4441304f442b53347253446d6c6f6367384a2b596743426c7a4945673259585973646974324b6a5970794169635856766447556949467767633278686332673d222c22656e636f64696e67223a22626173653634227d"
+  },
+  "no_metadata": {
+    "seed_title": "outputs/base64.pdf",
+    "seed_artifact_type": "pdf",
+    "seed_content": {
+      "value": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}"
+    },
+    "normalized": {
+      "value": {
+        "encoding": "base64",
+        "data": "AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g="
+      }
+    },
+    "canonical_write": {
+      "value": {
+        "encoding": "base64",
+        "data": "AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g="
+      }
+    },
+    "save_format": "pdf",
+    "save_content_text": "{\"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\", \"encoding\": \"base64\"}",
+    "save_content_bytes_hex": "7b2264617461223a2241414543417751464267634943516f4c4441304f442b53347253446d6c6f6367384a2b596743426c7a4945673259585973646974324b6a5970794169635856766447556949467767633278686332673d222c22656e636f64696e67223a22626173653634227d"
+  },
+  "purged": {
+    "seed_title": "outputs/base64.pdf",
+    "seed_artifact_type": "pdf",
+    "seed_content": {
+      "value": "{\n  \"encoding\": \"base64\",\n  \"data\": \"AAECAwQFBgcICQoLDA0OD+S4rSDmlocg8J+YgCBlzIEg2YXYsdit2KjYpyAicXVvdGUiIFwgc2xhc2g=\"\n}"
+    },
+    "normalized": {
+      "value": null
+    },
+    "canonical_write": {
+      "value": null
+    },
+    "save_format": "pdf",
+    "save_content_text": "null",
+    "save_content_bytes_hex": "6e756c6c"
+  }
+}

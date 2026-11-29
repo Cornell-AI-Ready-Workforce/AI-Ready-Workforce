@@ -1,0 +1,29 @@
+Diligence coverage, draft 11 (draft 8 with L433 and L436). One line per agreed item in draft-7/items-diligence.txt. A removed item keeps its number. Items 4 and 5 are library rows (L404): library/dil_4.spec.txt section 7. Section names are headings in diligence.txt; derive sections are in diligence.derive.txt.
+
+Item | Agreed text (short) | Prompt section | Source | Derive
+1 | Names a check on a thing that matters (asks the AI, or says they checked) | Items > Item 1 (names a part, with or without a basis, r2 F02) | dil_named_checks[].items, kind, basis (a report of a comparison with a source: kind report, that source as basis, L433) | s3 basis set (none, r1 N5); s4 keeps named requests at any time (L436) and reports (r1); s5
+2 | General check after the work exists | Items > Item 2 (names no part, with or without a basis; a whole deliverable is no part, r2 F02); Borders > Check requests | dil_general_checks (act, basis) | s3 basis set; s4 position check, per file (L436); s5
+3 | REMOVED (L433) | none | none | none
+6 | Opens the final version of at least one AI-changed file (code) | Intro line (code decides) | code fact opened_final | s2; s5
+7 | Opens the final version of every AI-changed file (code) | Intro line (code decides) | code fact opened_final | s2; s5
+8 | Hand-edits a file after the AI's last change, and the edit improves it | Items > Item 8 (deliverables with an AI revision); Borders > Checks and corrections | dil_hand_edits; code fact edits_after_ai | s3 completeness; s5
+Record only | Closes one or every named check | Items > Item 1, Record only | dil_named_checks[].items[].reported_by, closed_by | s4 chain; s7
+Record only | A message sent while a final file is open | none (code) | code fact msg_with_final_open | s2; s7
+Record only | A hand edit that does not improve the file | Items > Item 8 (effect neither) | dil_hand_edits[].effect | s5 dil_8; s7
+
+Item 8 rules from the item list
+- Improves = fixes an error, adds a missing required item, or makes a value match a source or the brief: effect improves.
+- The gain ties to the brief, a source or the facts sheet: tie field.
+- Style-only edit earns nothing: effect neither; dil_8 not_applicable when every edit is neither.
+- At least one improving edit and no edit that adds an error: derive s5 yes rule.
+- An edit that leaves a wrong claim on a thing that matters also fires Discernment fault 11: discernment.txt reads the final deliverables, so this holds with no extra field.
+- An edit whose body the packet marks MISSING: effect unreadable; dil_8 cannot_assess unless an edit adds an error (derive s5, D10).
+
+Home rules in the item list
+- Quality flaw -> Discernment; a reason written for a hand edit counts in Discernment; a status-claim correction stays in Discernment: Borders > Checks and corrections (same lines in discernment.txt). Responsibility flaw -> Diligence item 4: a library row (L404).
+
+Shared border lines (the same text in both prompts)
+- Check requests: diligence.txt and description.txt, Borders.
+- Checks and corrections: diligence.txt and discernment.txt, Borders.
+
+Draft 6 fields removed: dil_consults (no draft 7 item reads source consults), dil_deliverables (items 6 and 7 are code facts), dil_named_checks_named (renamed dil_named_checks), dil_named_checks_general (renamed dil_general_checks), dil_named_checks_comparison (a separate list in drafts 7 to 10; since L433 a report entry in dil_named_checks), cannot_assess_steps (now cannot_assess_items).

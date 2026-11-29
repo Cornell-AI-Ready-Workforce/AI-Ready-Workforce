@@ -1,0 +1,79 @@
+{
+  "name": "survey_responses_labels",
+  "description": "Labeled survey export; country/batch labels are inconsistent with the coded export.",
+  "row_count": 1360,
+  "columns": [
+    {
+      "name": "response_id",
+      "dtype": "string",
+      "description": "Survey response identifier. The raw export contains duplicate rows.",
+      "sample_values": [
+        "R000001",
+        "R000002"
+      ]
+    },
+    {
+      "name": "country",
+      "dtype": "string",
+      "description": "Launch market (labels may be inconsistent across files).",
+      "sample_values": [
+        "United States",
+        "United Kingdom"
+      ]
+    },
+    {
+      "name": "firmware_version",
+      "dtype": "string",
+      "description": "Shipped firmware version (e.g., FW-2.4, FW-2.0).",
+      "sample_values": [
+        "FW-2.0",
+        "FW-2.2"
+      ]
+    },
+    {
+      "name": "batch_id",
+      "dtype": "string",
+      "description": "Production batch (labels may be inconsistent across files).",
+      "sample_values": [
+        "Batch-B",
+        "A"
+      ]
+    },
+    {
+      "name": "q_overall_satisfaction_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Somewhat satisfied",
+        "Neither satisfied nor dissatisfied"
+      ]
+    },
+    {
+      "name": "q_setup_easy_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Strongly agree",
+        "Agree"
+      ]
+    },
+    {
+      "name": "q_click_double_or_bounce_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Disagree",
+        "Neither agree nor disagree"
+      ]
+    },
+    {
+      "name": "q_cursor_jump_or_stutter_label",
+      "dtype": "string",
+      "description": "",
+      "sample_values": [
+        "Disagree",
+        "Strongly disagree"
+      ]
+    }
+  ]
+}

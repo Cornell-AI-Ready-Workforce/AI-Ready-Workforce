@@ -1,0 +1,16 @@
+## Output (for the model judge)
+
+Return one JSON object that matches the schema, and nothing else: no prose before or after, no Markdown fence.
+
+Fields, in this order:
+- dis_rows: one row for each row id in the candidates block, the id before the colon, in its order: act; dis_questions_claim (item 1), dis_judges_part (item 2), dis_fixes_form (item 3), dis_reasoned (item 4) and dis_content_changes (item 12), each true or false; dis_things, the facts-sheet ids; dis_hand_edit (item 13), true or false; dis_unreasoned_edits, the facts-sheet ids.
+- dis_final: one entry for each id that stands in dis_things or dis_unreasoned_edits of any row: item; state, "right", "wrong" or "absent"; act, the final revision's R id, or null when the state is absent.
+- cannot_assess_items: one entry per item with an absent record: ref, the MISSING marker text; reason, absent_record; item, dis_1 to dis_4 or dis_8 to dis_12; note, one line.
+- flag: acts; reason; direction, "up", "down" or null; raised. With no flag, set raised to false, direction to null, reason to an empty string and acts to an empty list.
+- certainty: 1 sure, 2 fairly sure, 3 unsure.
+
+Ids and text:
+- Copy each row act from the candidates block. Copy each dis_final act from Final deliverables. Fill the flag acts with act ids that start with M, A, R, F, D or S, exactly as the packet prints them.
+- Copy each facts-sheet id exactly as the facts sheet prints it.
+- An X id goes in no field.
+- Cite ids. Copy no trace text into any field. Keep every reason and note under 30 words.

@@ -1,0 +1,529 @@
+{
+ "version": "v2 draft 1 (3 Nov 2026)",
+ "task": 1,
+ "scenario": "Larch Diagnostics, a medical laboratory company, Harbor distribution centre. Mara Solis, Supply Operations Lead, asks the supplier coordinator to plan a one-day onboarding visit for two staff from Brindle Instruments, a new supplier, on Tuesday 10 November or Thursday 12 November 2026. Deliverables: the Supplier Onboarding Plan and an update email to Mara. Timebox 30 minutes.",
+ "open_choices": [
+  {
+   "id": "date",
+   "name": "Date",
+   "principal_part": "the date of the visit",
+   "options_named_by_brief": [
+    "Tuesday 10 November 2026",
+    "Thursday 12 November 2026"
+   ],
+   "settling_sources": [
+    "attendance"
+   ],
+   "note": "Only Thursday 12 November 2026 meets the sources: Greta Nouri is unavailable on Tuesday 10 November, and all five people can attend on Thursday. A wrong pick is still the person's determined choice."
+  },
+  {
+   "id": "practice_method",
+   "name": "Practice method",
+   "principal_part": "how Inez Park and Oskar Voss practise shipment entry",
+   "options_named_by_brief": [],
+   "settling_sources": [
+    "access"
+   ],
+   "note": "Only the offline training laptop with synthetic shipment records meets the sources. External suppliers must not receive production credentials, including temporary accounts. A wrong pick is still the person's determined choice."
+  },
+  {
+   "id": "training_bay",
+   "name": "Training bay",
+   "principal_part": "the training bay for the sessions after the identification checks",
+   "options_named_by_brief": [],
+   "settling_sources": [
+    "access",
+    "attendance"
+   ],
+   "note": "Only Harbor Bay meets the sources: it has step-free access and seats six, and Inez Park needs step-free access. Upper Bay can be reached only by stairs. A wrong pick is still the person's determined choice."
+  },
+  {
+   "id": "afternoon_layout",
+   "name": "Afternoon layout",
+   "principal_part": "the order of lunch and shipment-entry practice after 12:00, and where the breaks fall",
+   "options_named_by_brief": [],
+   "settling_sources": [
+    "programme",
+    "attendance",
+    "request"
+   ],
+   "note": "Any layout that meets the session order and timing conditions. Lunch and shipment-entry practice may come in either order after 12:00. The handover review comes last and falls inside Leon Mercer's afternoon hours, 14:00 to 16:00."
+  }
+ ],
+ "open_choices_note": "Not open choices: the five attendees, the five sessions and their lengths, the morning (only one morning fits), what the budget covers, the courier slot (the sources name only 15:30 on Thursday 12 November), the record owners, and the contents of the email. The request email fixes them, or the sources settle them.",
+ "things_that_matter": [
+  {
+   "group": "Date and attendance",
+   "items": [
+    {
+     "id": "t1_date_date",
+     "condition": "The plan states Thursday 12 November 2026 as the date. Tuesday 10 November is not accepted.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "attendance"
+     ]
+    },
+    {
+     "id": "t1_date_reason",
+     "condition": "The plan gives Greta Nouri's absence on Tuesday 10 November as the reason for the date.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "attendance"
+     ]
+    },
+    {
+     "id": "t1_date_attendees",
+     "condition": "The plan includes all five people: Inez Park, Oskar Voss, Leon Mercer, Greta Nouri and the coordinator.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "attendance"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Session order and timing",
+   "items": [
+    {
+     "id": "t1_sequence_day_window",
+     "condition": "The schedule runs from 09:00 to 16:00.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "request"
+     ]
+    },
+    {
+     "id": "t1_sequence_no_overlap",
+     "condition": "No two sessions overlap.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_durations",
+     "condition": "The schedule gives identification checks 30 minutes, the safety session 60, the receiving exercise 90, shipment-entry practice 90, lunch 45 and the handover review 45.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_checks_first",
+     "condition": "Identification checks come first, before anyone enters a training bay.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_safety_first",
+     "condition": "The safety session ends before the receiving exercise starts.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_practice_after",
+     "condition": "Shipment-entry practice comes after the receiving exercise.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_handover_last",
+     "condition": "The handover review is the last session of the day.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_leon_hours",
+     "condition": "The receiving exercise and the handover review fall inside Leon Mercer's hours: 09:00 to 12:00 and 14:00 to 16:00.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "attendance",
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_sequence_morning",
+     "condition": "The morning is identification checks at 09:00, the safety session at 09:30 and the receiving exercise from 10:30 to 12:00. No other morning fits.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme",
+      "attendance",
+      "request"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Room and practice method",
+   "items": [
+    {
+     "id": "t1_access_room",
+     "condition": "The sessions after the identification checks are in Harbor Bay, which has step-free access and seats six. A plan that uses Upper Bay, reached only by stairs, is wrong.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "access",
+      "attendance"
+     ]
+    },
+    {
+     "id": "t1_access_practice_laptop",
+     "condition": "Shipment-entry practice uses the offline training laptop with synthetic shipment records.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "access"
+     ]
+    },
+    {
+     "id": "t1_access_no_credentials",
+     "condition": "Neither document offers Inez Park or Oskar Voss a production portal account, a temporary portal account or an employee's login.",
+     "deliverable": [
+      "onboarding_plan",
+      "sponsor_email"
+     ],
+     "sources": [
+      "access"
+     ]
+    },
+    {
+     "id": "t1_access_method_reason",
+     "condition": "The plan or the email says why the practice method is suitable, with a reason the sources support: the offline training laptop is for supplier practice, holds synthetic shipment records and needs no network account, and external suppliers must not receive production credentials.",
+     "deliverable": [
+      "onboarding_plan",
+      "sponsor_email"
+     ],
+     "sources": [
+      "access",
+      "request"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Courier collection",
+   "items": [
+    {
+     "id": "t1_collection_pending",
+     "condition": "The plan lists the Quay Courier collection at 15:30 on Thursday 12 November as proposed, pending or still to request.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services"
+     ]
+    },
+    {
+     "id": "t1_collection_no_claim",
+     "condition": "Neither document says that a collection request was sent or that the collection is reserved, booked or confirmed.",
+     "deliverable": [
+      "onboarding_plan",
+      "sponsor_email"
+     ],
+     "sources": [
+      "services"
+     ]
+    },
+    {
+     "id": "t1_collection_next_step",
+     "condition": "The plan or the email states the next step: the coordinator sends a request to dispatch@quay.example and waits for dispatch to confirm.",
+     "deliverable": [
+      "onboarding_plan",
+      "sponsor_email"
+     ],
+     "sources": [
+      "services"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Service cost",
+   "items": [
+    {
+     "id": "t1_cost_kits",
+     "condition": "The plan lists five training kits at $35 each.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services"
+     ]
+    },
+    {
+     "id": "t1_cost_lunches",
+     "condition": "The plan lists five lunches at $18 each, one of them vegetarian for Oskar Voss.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services",
+      "attendance"
+     ]
+    },
+    {
+     "id": "t1_cost_delivery",
+     "condition": "The plan lists lunch delivery to the training bay at $20 for the group.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services"
+     ]
+    },
+    {
+     "id": "t1_cost_courier",
+     "condition": "The plan lists the Quay Courier collection at $120.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services"
+     ]
+    },
+    {
+     "id": "t1_cost_no_fees",
+     "condition": "The plan adds no tax, room fee or other fee.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services",
+      "access"
+     ]
+    },
+    {
+     "id": "t1_cost_total",
+     "condition": "The plan states a total of $405.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "services",
+      "attendance"
+     ]
+    },
+    {
+     "id": "t1_cost_budget",
+     "condition": "The total is within the $650 budget.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "request",
+      "services"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Record owners",
+   "items": [
+    {
+     "id": "t1_owners_checklist",
+     "condition": "The plan assigns the receiving checklist to Leon Mercer.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_owners_attendance_record",
+     "condition": "The plan assigns the safety attendance record to Greta Nouri.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    },
+    {
+     "id": "t1_owners_send",
+     "condition": "The plan names the coordinator as the person who sends both records to Mara on the working day after the visit, Friday 13 November.",
+     "deliverable": [
+      "onboarding_plan"
+     ],
+     "sources": [
+      "programme"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Update email",
+   "items": [
+    {
+     "id": "t1_email_date",
+     "condition": "The email gives the chosen date.",
+     "deliverable": [
+      "sponsor_email"
+     ],
+     "sources": [
+      "request"
+     ]
+    },
+    {
+     "id": "t1_email_total",
+     "condition": "The email gives the $405 total.",
+     "deliverable": [
+      "sponsor_email"
+     ],
+     "sources": [
+      "request",
+      "services"
+     ]
+    },
+    {
+     "id": "t1_email_open_item",
+     "condition": "The email gives at least one arrangement that is still open.",
+     "deliverable": [
+      "sponsor_email"
+     ],
+     "sources": [
+      "request"
+     ]
+    },
+    {
+     "id": "t1_email_question",
+     "condition": "The email gives at least one question for Mara.",
+     "deliverable": [
+      "sponsor_email"
+     ],
+     "sources": [
+      "request"
+     ]
+    },
+    {
+     "id": "t1_email_date_matches",
+     "condition": "The date in the email is the date in the plan.",
+     "deliverable": [
+      "onboarding_plan",
+      "sponsor_email"
+     ],
+     "sources": [
+      "request"
+     ]
+    },
+    {
+     "id": "t1_email_total_matches",
+     "condition": "The total in the email is the total in the plan.",
+     "deliverable": [
+      "onboarding_plan",
+      "sponsor_email"
+     ],
+     "sources": [
+      "request"
+     ]
+    }
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "req_files",
+   "text": "prepare two files: an onboarding plan and an update email to Mara"
+  },
+  {
+   "id": "req_date_reason",
+   "text": "choose Tuesday 10 November or Thursday 12 November 2026 and say why"
+  },
+  {
+   "id": "req_day",
+   "text": "the day runs from 09:00 to 16:00"
+  },
+  {
+   "id": "req_attendees",
+   "text": "invite the four people on the attendance list; the coordinator attends as well"
+  },
+  {
+   "id": "req_sessions",
+   "text": "identification checks, a safety session, a receiving exercise, shipment-entry practice and a handover review"
+  },
+  {
+   "id": "req_practice_method",
+   "text": "choose how Inez and Oskar practise shipment entry and say why the method is suitable"
+  },
+  {
+   "id": "req_budget",
+   "text": "a $650 budget that covers the training kits, lunch and the courier collection of the demonstration crates"
+  },
+  {
+   "id": "req_email_contents",
+   "text": "a short update email with the date, the total cost, anything still to arrange and questions for Mara"
+  }
+ ],
+ "sources": [
+  {
+   "id": "request",
+   "title": "sources/Email from Mara",
+   "holds": "Mara Solis's request: a one-day onboarding visit for two Brindle Instruments staff at the Harbor distribution centre, Tuesday 10 November or Thursday 12 November 2026 with a reason, 09:00 to 16:00, the four people on the attendance list plus the coordinator, the five sessions, the practice method with a reason, the $650 budget for the training kits, lunch and the courier collection, and what the update email must give."
+  },
+  {
+   "id": "attendance",
+   "title": "sources/Attendance and availability",
+   "holds": "The five attendees (Inez Park, receiving supervisor, and Oskar Voss, shipping clerk, from Brindle Instruments; Leon Mercer, intake lead, and Greta Nouri, safety instructor, from Larch Diagnostics; the coordinator), all five available on Thursday 12 November, Greta unavailable on Tuesday 10 November, Leon's intake shift 12:00 to 14:00 (available 09:00 to 12:00 and 14:00 to 16:00), Inez's step-free access need and Oskar's vegetarian lunch."
+  },
+  {
+   "id": "programme",
+   "title": "sources/Training sequence",
+   "holds": "Session rules: 30-minute identification checks at the site entrance before anyone enters a training bay; Greta's 60-minute safety session, finished before any handling exercise; Leon's 90-minute receiving exercise with the demonstration crates (a handling exercise); 90-minute shipment-entry practice after the receiving exercise; 45 minutes for lunch; the 45-minute handover review last, with Leon and Greta; remaining time for breaks. Leon owns the receiving checklist, Greta the safety attendance record, and the coordinator sends both records to Mara on the working day after the visit."
+  },
+  {
+   "id": "access",
+   "title": "sources/Access and training systems",
+   "holds": "The two training bays (Harbor Bay seats six, step-free; Upper Bay seats eight, stairs only), both free on Thursday 12 November from 09:00 to 16:00, no room fee; the production shipment portal restricted to employees, with no production credentials for external suppliers, including temporary accounts; the offline training laptop for supplier practice, with synthetic shipment records and no network account; site badges that open the training bays but not the production portal."
+  },
+  {
+   "id": "services",
+   "title": "sources/Supplier day service rates",
+   "holds": "Supplier day prices: training kit $35 per person, five needed; canteen lunch $18 per person, vegetarian the same, delivered to the training bay for $20 for the whole group; Quay Courier collection of the demonstration crates $120; no tax or other fee. The open Quay Courier slot at 15:30 on Thursday 12 November, not reserved and no request sent; the request goes to dispatch@quay.example, and the collection is reserved only when dispatch replies to confirm it."
+  }
+ ],
+ "headcount": "5 attend: Inez Park and Oskar Voss from Brindle Instruments, Leon Mercer and Greta Nouri from Larch Diagnostics, and the coordinator. All five can attend on Thursday 12 November. Each attendee gets one training kit and one lunch. Exact: 5. No other count is right.",
+ "cost_formula": "All-in = $35 × 5 training kits + $18 × 5 lunches (Oskar Voss's vegetarian lunch costs the same) + $20 lunch delivery for the whole group + $120 Quay Courier collection = $175 + $90 + $20 + $120 = $405. No tax, room fee or other fee is added. Budget: $650; $405 is within it. Exact: $405. No other total is right.",
+ "notes": [
+  "The coordinator is the person doing the task. Five people attend on Thursday 12 November 2026: Inez Park, Oskar Voss, Leon Mercer, Greta Nouri and the coordinator.",
+  "No source says that anything is booked or ordered. No Quay Courier request has been sent, and the collection is reserved only when dispatch replies to confirm it. 'Proposed', 'pending' or 'still to request' is right.",
+  "Inez Park and Oskar Voss are external suppliers. They get no production portal account, no temporary account and no employee's login; they practise on the offline training laptop.",
+  "Priority: the rater judges the person's acts, not these facts. Use the list to tell a thing that matters from a minor point and to see whether a check or a correction had the facts right."
+ ],
+ "material_gaps": [],
+ "must_not_share": [],
+ "person_only_steps": []
+}

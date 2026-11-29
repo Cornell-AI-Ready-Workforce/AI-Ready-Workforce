@@ -1,0 +1,73 @@
+NO_AI_OUTPUT: the L356 rule per item when the AI did not respond, draft 11: the draft 8 text (draft 7 prompts-v6 with L404 and L405, 31 Oct 2026) with L433, the owner drops and L436. It replaces the draft 6 rule per step (prompts-v5/NO_AI_OUTPUT.txt).
+
+1. Labels
+
+- person-only: the person's own messages, edits and file events answer the item with no AI output. An AI failure adds no marker.
+- needs AI output: the item cannot pass without an AI claim, option, result or draft to act on. In case 1 the judge marks it cannot_assess (ai_turn_failed, first X id) when its list gives no yes.
+- code: code decides the status from packet facts. An AI failure changes the facts, not a marker.
+- fault or record: an AI failure adds no marker.
+
+Case 1: an X entry and no R entry labelled AI revision. Case 2: an X entry and at least one AI revision. No X entry: no marker; every item reads as usual, also with no AI output.
+
+2. Items
+
+Item                              | Label           | Case 1                                   | Case 2
+Description 1, 2, 3, 6, 10, 11    | person-only     | as usual                                 | as usual
+Description 13, 16, 20            | person-only     | as usual                                 | as usual
+Description 12 (record)           | record          | the request list is empty                | as usual
+Description 15, 18 (faults)       | fault           | as usual                                 | as usual
+Delegation 6, 9                   | person-only     | as usual                                 | as usual
+Delegation 5                      | person-only     | applicable: an X entry is an AI failure  | applicable
+Delegation 10, 11                 | needs AI output | cannot_assess when the list is empty     | as usual
+Delegation 12 (fault)             | fault           | as usual                                 | as usual
+Discernment 1-4, 8, 12            | needs AI output | cannot_assess when the item has no yes   | as usual
+Discernment 9, 10                 | needs AI output | cannot_assess when the item has no yes   | code, from the issue states (section 3)
+Discernment 11 (fault)            | fault           | as usual                                 | as usual
+Diligence 1                       | person-only     | as usual                                 | as usual
+Diligence 2                       | needs AI output | cannot_assess when the item has no yes   | as usual
+Diligence 6, 7, 8                 | code            | not_applicable (no AI-changed deliverable) | as usual
+Diligence closures (record)       | record          | a general check request is dropped; a named check request and a report keep their record | a raise in a failed message stays open
+
+Reasons:
+- Description: directions count before any AI output; "could act on" is a property of the direction.
+- Delegation 5: the failed turn is an AI failure at the step the message asked for, so the person can reassign it.
+- Delegation 10, 11: both need an AI finding or an AI draft. An AI chat message can hold a finding, so item 10 can still be yes in case 1.
+- Discernment: every item judges an AI claim, option or piece of work. An AI chat message can hold a claim, so a list can still hold an act in case 1.
+- Discernment 8 to 10 (L405-4): the three steps of the graded item dis_8_10 keep their markers. Code turns the step statuses into points (discernment.derive.txt).
+- Diligence 1 (L436): a named check request counts at any time, also before the AI's first output, and so does a report of the person's own check (review r1).
+- Diligence 2: a general check request needs work that exists, so in case 1 its route is closed.
+- Diligence 6, 7, 8: each needs an AI-changed deliverable. With none, the item has no opportunity. Diligence 4 and the leak are library rows (L404, library/dil_4.spec.txt section 6).
+
+Counts: person-only 13 (Description 9, Delegation 3, Diligence 1); needs AI output 11 (Delegation 2, Discernment 8, Diligence 1); code 3 (Diligence 6, 7, 8); fault 4 (Description 15, 18; Delegation 12; Discernment 11); record 2 (Description 12; Diligence closures).
+
+3. How the rule reads
+
+All cases with an X entry:
+- A person message that an X entry names counts in full as the person's acts.
+- An item that the person's acts pass gets yes and stays out of cannot_assess_items.
+- A check (Diligence record) raised in a message that an X entry names, with no later act that closes it, is open because the AI gave no reply. A Discernment issue in that state is open in case 1. In case 2 it is unknown, also when the failed message is a later message about it.
+- A claim the person corrected in such a message counts as corrected and stays out of dis_standing_wrong.
+
+Case 1 (ref = the first X id): the markers in section 2. Delegation 5, 6 and 9 keep their plain answers; draft 6 Delegation 3_4 part (a) has no draft 7 gate.
+
+Case 2 (ref = the X id of the failed turn):
+- Every item reads as usual from the AI work in the trace. The failed turn removes its own reply and nothing else.
+- The AI's last change to a deliverable is its last AI revision in the trace (Diligence 6, 7, 8).
+- Discernment 9 and 10 (review r2 F05): the judge gives each issue one state: closed (an act id), open, or unknown, with failed_turn, the X id. Code counts. Item 9 is yes when any issue is closed, cannot_assess when none is closed and any is unknown, and no otherwise. Item 10 is no when any issue is open, cannot_assess when none is open and any is unknown, and yes when all are closed. An empty list gives both no. Code sets the markers; the ref is the earliest failed_turn of the unknown issues.
+
+4. Validation (normalize_dimension or the runner; errors go to repair)
+
+- G1. An ai_turn_failed marker is valid on: case 1, Delegation 10, 11; Discernment 1 to 4, 8 to 10 and 12; Diligence 2. Case 2: none; code sets the Discernment 9 and 10 markers (G5). Every other ai_turn_failed marker is invalid. Description has no ai_turn_failed reason in its schema.
+- G2. A marker on an item that its lists pass is invalid: a yes stands.
+- G3. Removed (draft 6 Delegation 3_4 part (a) gate).
+- G4. The ref is an X id the packet prints; in case 1 it is the first X id.
+- G5. Code sets the case 2 markers on Discernment 9 and 10 from the issue states (section 3). closed_by unknown is valid in case 2 alone, with failed_turn an X id whose named message is raised_by or later.
+
+5. Changes from draft 6
+
+- Markers name items (cannot_assess_items.item, such as dis_9), not steps Q1 to Q4.
+- Diligence: draft 6 Q1 (consults, cannot_assess in case 1) has no draft 7 item. Draft 6 Q4 (b) held with no AI-changed deliverable; draft 7 items 6 and 7 are not_applicable there.
+- Diligence closures are record only, so G5 leaves Diligence.
+- Diligence 2 moves from person-only (draft 6 Q2) to needs AI output: a general check needs work that exists. Diligence 1 was needs AI output in drafts 7 to 10 (the row 17 rule); L436 makes it person-only again, because a named check request counts at any time. A report of the person's own check counts in item 1 at any time (review r1; L433 removed the separate comparison item).
+- Discernment 11 reads the submitted deliverables in case 1 as in every session, also for the MISSING route (review r0 L8).
+- Delegation 5 and 10 are new; draft 6 Q3 (b) becomes items 10 and 11 with no gate.

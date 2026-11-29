@@ -1,0 +1,8 @@
+id: decision_email_template
+path: templates/decision_email.md
+candidate_visible: true
+artifact_type: html
+content_mode: output_html_v1
+deliverable: decision_email
+deliverable_label: Decision email
+ai_draft: true

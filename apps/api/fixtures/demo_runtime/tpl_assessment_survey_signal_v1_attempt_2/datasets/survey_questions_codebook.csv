@@ -1,0 +1,11 @@
+question_code,prompt,scale,scale_direction
+q_overall_satisfaction,Q1 Overall satisfaction,1-5,higher_is_better
+q_likelihood_recommend,Q2 Likelihood to recommend,0-10,higher_is_better
+q_comfort,Q3 Comfort,1-5,higher_is_better
+q_build_quality,Q4 Build quality,1-5,higher_is_better
+q_setup_easy,Q5 Easy setup,1-5,higher_is_better
+q_tracking_precise,Q6 Cursor tracks precisely and consistently,1-5,higher_is_better
+q_click_double_or_bounce,Q7 Single clicks registering as double clicks or buttons bouncing,1-5,higher_is_worse
+q_cursor_jump_or_stutter,"Q8 Cursor jumping, stuttering, or moving on its own",1-5,higher_is_worse
+q_connection_drop,Q9 Wireless connection dropping or lagging,1-5,higher_is_worse
+q_support_satisfaction,Q10 Support satisfaction,1-5,higher_is_better

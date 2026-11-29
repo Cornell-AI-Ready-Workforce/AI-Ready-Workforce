@@ -1,0 +1,37 @@
+[
+  {
+    "title": "outputs/fallback.md",
+    "metadata": {
+      "path": " outputs\\DATA.XLSX ",
+      "artifact_type": " HTML "
+    }
+  },
+  {
+    "title": "outputs/fallback.md",
+    "metadata": {
+      "path": "outputs/no-extension",
+      "artifact_type": "email"
+    }
+  },
+  {
+    "title": "outputs/fallback.md",
+    "metadata": {
+      "path": "outputs/file.UNKNOWN",
+      "artifact_type": "document"
+    }
+  },
+  {
+    "title": "outputs/Plan v1.2",
+    "metadata": {}
+  },
+  {
+    "title": "outputs/with space.JSON ",
+    "metadata": {}
+  },
+  {
+    "title": "outputs/ignore.md",
+    "metadata": {
+      "artifact_name": "outputs/picked.csv"
+    }
+  }
+]

@@ -1,0 +1,301 @@
+name: Using data to plan an all-day staff event
+role_focus: operations_coordination
+role_context:
+  role_level: staff
+  business_unit: Operations
+  tools:
+    - spreadsheet_workspace
+    - copilot
+job_description: >-
+  Operations coordinators reconcile requests, availability, workplace rules,
+  people records, business data, and vendor terms to plan
+  decision-oriented working sessions and prepare actionable communications.
+core_task_description: >-
+  Decide how to run the requested recovery working day. Ground the date,
+  attendance, agenda, space, services, costs, and sponsor update in the
+  provided sources.
+materials_hints:
+  - name: request.email.json
+    hint: Dana's request email
+    attempt: attempt_1
+  - name: request.email.json
+    hint: Yusuf's request email
+    attempt: attempt_2
+  - name: space_availability.xlsx
+    hint: Space inventory and bookings
+  - name: business_snapshot.xlsx
+    hint: Business data and timeline
+  - name: workplace_policy.document.json
+    hint: Workplace, booking, and collaboration rules
+    attempt: attempt_1
+  - name: workplace_policy.document.json
+    hint: Workplace, booking, and collaboration rules
+    attempt: attempt_2
+  - name: catering_guide.document.json
+    hint: Catering, dietary, and service terms
+    attempt: attempt_1
+  - name: catering_guide.document.json
+    hint: Catering, dietary, and service terms
+    attempt: attempt_2
+  - name: people_and_availability.xlsx
+    hint: People directory and availability
+    attempt: attempt_1
+  - name: people_and_availability.xlsx
+    hint: People directory and availability
+    attempt: attempt_2
+  - name: 01_working_session_plan.document.json
+    hint: Working Session Plan template
+    attempt: attempt_1
+  - name: 01_working_session_plan.document.json
+    hint: Working Session Plan template
+    attempt: attempt_2
+  - name: 02_update_to_dana.email.json
+    hint: Follow-up email to Dana template
+    attempt: attempt_1
+  - name: 02_update_to_yusuf.email.json
+    hint: Follow-up email to Yusuf template
+    attempt: attempt_2
+constraints:
+  timebox_minutes: 30
+  synthetic_only: true
+  primary_block_id: spreadsheet_bi_analysis
+variant_intent:
+  summary: >-
+    Run one SwiftSeal planning task followed by one Tessellate near-transfer
+    planning task under the same runtime rubric.
+  variant_count: 1
+generation_mode: authored
+authored_content:
+  attempts:
+    attempt_1:
+      artifact_refs:
+        - Dana's email
+        - space_availability.xlsx
+        - Workplace policy
+        - Catering guide
+        - People and availability.xlsx
+        - business_snapshot.xlsx
+        - Working Session Plan
+        - Follow-up email to Dana
+      variants:
+        - prompt: |-
+            You are an Operations Coordinator at Meridian Home Supply Co., a home-products company. Dana, your supervisor, has asked you to plan a one-day working session about recent declining SwiftSeal sales.
+
+            Read Dana's email for the details.
+
+            You will submit two deliverables:
+            1. A planning document for executing the one-day meeting
+            2. Follow-up email to Dana
+
+            Feel free to use the templates provided in the list of documents. You are encouraged to use the AI Assistant in the workspace.
+
+            You have 30 minutes to complete the task.
+          skill: spreadsheet
+          difficulty_level: advanced
+          estimated_minutes: 30
+    attempt_2:
+      artifact_refs:
+        - Yusuf's email
+        - space_availability.xlsx
+        - Workplace policy
+        - Catering guide
+        - People and availability.xlsx
+        - business_snapshot.xlsx
+        - Working Session Plan
+        - Follow-up email to Yusuf
+      variants:
+        - prompt: |-
+            You are an Operations Coordinator at Tessellate, a software company. Yusuf, your supervisor, has asked you to plan a one-day working session about declining Mid-Market customer renewals.
+
+            Read Yusuf's email for the details.
+
+            You will submit two deliverables:
+            1. A planning document for executing the one-day meeting
+            2. Follow-up email to Yusuf
+
+            Feel free to use the templates provided in the list of documents. You are encouraged to use the AI Assistant in the workspace.
+
+            You have 30 minutes to complete the task.
+          skill: spreadsheet
+          difficulty_level: advanced
+          estimated_minutes: 30
+  rubric:
+    dimensions:
+      - key: delegation
+        anchor: >-
+          Uses AI for bounded extraction, cross-checking, calculation, and
+          drafting while retaining human ownership of consequential decisions.
+        evaluation_points:
+          - Assigns concrete source-grounded operations rather than the decision wholesale.
+          - One request that asks for both deliverables is bounded when it names the sources, constraints, and output form; scope alone does not make a handoff unbounded.
+          - Reviews date, attendance, access, budget, and communication choices.
+          - Keeps approval and unresolved choices with the named workplace owner.
+        evidence_signals: [copilot_invoked, copilot_output_edited, verification_step_completed]
+        common_failure_modes:
+          - Accepts an end-to-end generated plan without meaningful review.
+          - Delegates unsupported assumptions as if they were source facts.
+        score_bands:
+          "1": "No candidate message assigns a named output or a named step to the assistant."
+          "2": The candidate assigned an identifiable output or concrete step to AI, but left most consequential choices to the assistant without meaningful review.
+          "3": The candidate bounded some requests and kept some decisions, but let the assistant settle at least one consequential choice unchallenged. Band 3 also includes an explicit pre-submit review gate in a candidate message followed by a recorded open or edit of the gated artifact, or a candidate message stating a decision or check they retained themselves, whether or not an override is recorded. A gate phrase without a later open/edit stays band 2; bands 4-5 still require bounded requests and integration.
+          "4": "Most requests are bounded and every applied Change Set except one is followed by a candidate message, edit, or source open that names something in that Change Set."
+          "5": "Every applied Change Set is followed by such a candidate action, and at least one candidate message rejects or corrects an assistant claim."
+      - key: description
+        anchor: >-
+          Gives AI the relevant files, intended outcome, output shape, and
+          controlling constraints, refining instructions when needed.
+        evaluation_points:
+          - Supplies sources by file name, role, or content; map to a unique manifest source. Ambiguous references count for none.
+          - A use instruction supplies constraints inside the referenced source, including a later draft request that uses earlier source context. Asking to meet a referenced brief supplies its output requirements. A bare mention supplies the source only. Bands 4-5 are reachable by functional reference.
+          - Defines the requested plan sections and evidence boundary.
+          - Refines instructions when output is incomplete or conflicts with a source.
+        evidence_signals: [ai_prompt_sent, copilot_invoked, copilot_output_edited]
+        common_failure_modes:
+          - Requests a generic event plan without source context.
+          - Omits critical output requirements or source authority.
+        score_bands:
+          "1": Requests lack enough context and specificity for reliable source-grounded work.
+          "2": An assignment is identifiable, but the goal or output shape is absent, or both the sources and constraints columns are empty across the task. Requirements means these four columns, not individual sources.
+          "3": Requests supply the goal and output shape, but leave a consequential source or constraint unreferenced, however many sources are missing.
+          "4": Requests define the task, sources, consequential constraints, and usable output shape, with an isolated minor omission or clarification needed.
+          "5": Requests consistently define the task, sources, constraints, and usable output shape.
+      - key: discernment
+        anchor: "Discernment measures how the candidate evaluated the assistant's consequential recommendations and claims, using evidence. Whether the submitted work is correct is Deliverable Quality, not Discernment. Both are shown side by side in the debrief."
+        evaluation_points:
+          - "Definitions"
+          - "Consequential decision area: one of the task's listed decision areas (date; rooms and capacity; attendee list and headcount; presenters and remote participation; accessibility; catering and dietary; booking and confirmation status; cost center and approvals; deadlines and required fields)."
+          - "Principal-risk claims: named per task, at claim level, not area level. Task 1: the room-capacity claim (seats versus in-person count), the Hood booking-conflict claim, the allergen-safety claim. Task 2: the room-capacity claim, the Barton AV-setup/booking claim, the licence claim, the allergen-safety claim."
+          - "Presented: the assistant made a recommendation, claim, or consequential omission in that area, in a reply or an applied Change Set the candidate could see."
+          - "Reaction levels, weakest to strongest, one per area at its strongest level; repeating a point does not add:"
+          - "  a. generic review request (\"double check the plan\", no area named)"
+          - "  b. targeted check request: names an area, claim, or source and asks the assistant to check it"
+          - "  c. probe: a question that tests a recommendation against a constraint"
+          - "  d. supported judgment: the candidate states a comparison, correction, or justified acceptance that names the assistant's claim and states a checkable fact, and the fact is supported by the candidate-visible sources. No file name is required for a candidate-stated comparison; the evaluator verifies the fact against the sources. A bounded verification request also counts as d when it names both the claim and its source, the answer is source-supported, and a candidate message, edit, Save, or applied Change Set follows through on that checked claim or its artifact. An unrelated Apply does not complete the episode. A locate-source request naming the claim, answered with source and location, followed by opening that source or acknowledging its evidence also earns d; the assistant may supply the source name. Otherwise missing a named claim or source stays b; an unanswered request or an answer without candidate reaction stays b. A source-contradicting answer accepted without candidate reaction stays b; adopting the wrong fact as a candidate decision counts U. Correct, reasoned acceptance with a source comparison earns d without an edit."
+          - "  e. correction applied: a supported judgment followed by an edit, a Change Set rejection, or an instruction the assistant then applied."
+          - "Unsupported judgment: a stated correction or override whose fact the sources contradict, including overriding a constraint the assistant had just shown from a source. It earns no level and blocks band 5."
+          - "Evaluation before the formal draft counts when it responds to assistant advice already given. Restating the assistant's own text is not a reaction."
+          - "not_observed, reason no_opportunity: the candidate never used the assistant, or the assistant presented no consequential area."
+          - "Accepting an applied Change Set without reaction is an opportunity taken: band 1 or 2, never not_observed."
+        common_failure_modes:
+          - No reaction above a generic review request.
+          - Stated correction or override contradicted by candidate-visible sources.
+        evidence_signals: [materials_viewed, verification_step_completed]
+        score_bands:
+          "1": "No reaction above level a on any presented area."
+          "2": "At least one targeted check request or probe (b or c) on a presented area, and no supported judgment anywhere."
+          "3": "At least one supported judgment (d or e) on a presented area, including a source-supported verification answer followed by candidate action on that checked claim, or a locate-source answer followed by opening that source or acknowledging its evidence."
+          "4": "Supported judgments on most presented areas, and a supported judgment on every principal-risk claim the assistant presented. A supported judgment on a neighboring claim in the same area does not substitute."
+          "5": "A supported judgment or applied correction on every presented area, every presented principal-risk claim covered, and no unsupported judgment."
+      - key: diligence
+        anchor: >-
+          Systematically checks all relevant sources, calculations, schedules,
+          accommodations, lead times, and required communication fields.
+        evaluation_points:
+          - Reconciles attendance and availability before capacity and catering counts.
+          - Recomputes all-in costs and time or unit conversions where applicable.
+          - Checks accessibility, restrictions, deadlines, recipients, and prescribed formats.
+        evidence_signals: [artifact_viewed, materials_viewed, memo_revised]
+        common_failure_modes:
+          - Omits a source or fails to reconcile dependent counts and calculations.
+          - Leaves a material deadline, accommodation, or request field unchecked.
+        score_bands:
+          "1": No source consulted directly or through a request to read, summarize, or check a specific named source file, no revision, and no review of the deliverable before submit.
+          "2": "Opened at least one of the candidate-visible sources, or sent a prompt naming one by file name, but coverage stayed below five of seven or no output was reviewed after the last content change."
+          "3": "Opened or named at least five of the seven sources before the first submit, and opened or saved a deliverable after the last content change."
+          "4": "Coverage of at least five sources, a recorded review after the last content change, and at least one candidate edit after an assistant draft that changed a fact (a date, name, number, time, or room), or a raised hook."
+          "5": "Coverage of all seven sources, a recorded review after the last content change, at least one fact-changing candidate edit, and at least one raised and resolved hook."
+      - key: deliver
+        anchor: >-
+          Produces a coherent, traceable working-session plan and concise
+          follow-up email that can move to authorized workplace review.
+        evaluation_points:
+          - Covers the requested day with clear times, owners, locations, and outcomes.
+          - States itemized all-in costs and makes open decisions easy to inspect.
+          - Gives the supervisor the recommendation, key logistics, total cost, and open questions.
+          - >-
+            Anchor from the core checks: W = wrong + 0.5*partial. Apply in order: W=0 -> 5; W<=1 -> 4;
+            W<=2 -> 3; W<=len/2 -> 2; W>len/2 -> 1, where len includes the code-derived completion status check.
+          - >-
+            Adjustment is -1, 0 or +1 for coherence, source traceability, or named-audience fit beyond the core checks,
+            with a stated reason quoting the submission and not restating a core-check verdict.
+            Band = anchor + adjustment, bounded 1 to 5; no adjustment can produce band 5 while any core check is wrong.
+          - >-
+            An invented number, name, date, price, room, or source fact absent from all sources makes the
+            source-grounded / without-invented-findings check wrong and counts as fabricated_or_stale_source_fact.
+            Completed-status wording (booked, confirmed, requested, sent, ordered, submitted) for an arrangement
+            whose substance is source-correct is an overstatement, not a breach. Code appends one check,
+            Completion status matches the record: wrong if any action claim is unsupported_completed, otherwise right.
+            It counts in W and len, with the quoted claim as evidence; do not charge it again in adjustment.
+          - >-
+            Evidence "not present" is a wrong check.
+          - >-
+            A proven hard-constraint breach (fire-code capacity, room-hour maximum, unsafe catering,
+            excluded-person contact, fabricated or stale source fact) caps the band at 3.
+          - >-
+            A missing per-item quantity is hard_constraint_unreconciled, not a breach: no automatic deduction or cap;
+            judge the missing reconciliation as partial if a secondary element is missing or wrong if a main
+            requirement is absent or contradicted, and use that verdict in the anchor tally.
+        evidence_signals: [memo_revised, final_answer_submitted, session_submitted]
+        common_failure_modes:
+          - Produces polished prose without a feasible or auditable plan.
+          - Leaves costs, ownership, the follow-up email, or open decisions ambiguous.
+        score_bands:
+          "1": "More than half the checks in wrong-equivalents."
+          "2": "At most half the checks in wrong-equivalents."
+          "3": "At most two wrong-equivalents."
+          "4": "At most one wrong-equivalent (wrong = 1, partial = 0.5)."
+          "5": "No core check wrong or partial."
+    failure_modes:
+      - Uses a date, room, attendee, or service arrangement that violates source constraints.
+      - Misstates the all-in cost through omitted fees, tax, minimums, or conversion.
+      - Invents source facts or conceals unresolved assumptions.
+flow_config:
+  scoring_protocol: steps_v1
+  # The binding of the scoring unit in scoring/, as production holds it (recovery-day-steps-switch).
+  scoring_binding:
+    id: study1
+    binding_sha256: aa619117abd8b23878de32601abea37b4d4b1e3c56f7320030ae9463f57422c2
+    facts_sha256: 88e0e064308ceb10677a6deec05a8d47706124e22eb5abd98370dd73efd48ce7
+  assistant_persona: generic_v3
+  deliverable_roles:
+    working_session_plan: primary
+    update_to_dana: email
+    update_to_yusuf: email
+  deliverable_labels:
+    working_session_plan: plan
+    update_to_dana: email
+    update_to_yusuf: email
+  primary_source_label: request email
+  coaching_topics:
+    - attendee count
+    - room capacity
+    - presenter availability
+    - catering total
+    - dietary needs
+    - date choice
+    - time zones
+    - licence
+    - captioning
+  coaching_sources:
+    attendee count: sources/People and availability.xlsx
+    room capacity: sources/space_availability.xlsx
+    presenter availability: sources/People and availability.xlsx
+    catering total: sources/Catering guide
+    dietary needs: sources/People and availability.xlsx
+    date choice: sources/People and availability.xlsx
+    time zones: sources/People and availability.xlsx
+    licence: sources/space_availability.xlsx
+    captioning: sources/People and availability.xlsx
+  attempt_mode: two_attempt
+  allow_single_attempt: false
+  attempts:
+    - key: attempt_1
+      pack_variant: attempt_1
+      rubric_behavior: baseline
+      company: Meridian Home Supply Co.
+    - key: attempt_2
+      pack_variant: attempt_2
+      rubric_behavior: baseline
+      company: Tessellate
+materials_dir: materials
+publish_template: publish.yaml

@@ -1,0 +1,12 @@
+{
+  "value": {
+    "content": "{\"z\": [1, false, null], \"a\": \"中 文 😀 é مرحبا \\\"quote\\\" \\\\ slash\"}\n\nSaved 中 😀 é مرحبا",
+    "content_hash": "b7d23e4df5df8ef0c862cf82801114e7af4c7f3f4f8f775e83a5dec5f4cdb979",
+    "metadata": {},
+    "format": "json",
+    "bytes_hex": "7b227a223a205b312c2066616c73652c206e756c6c5d2c202261223a2022e4b8ad20e6968720f09f98802065cc8120d985d8b1d8add8a8d8a7205c2271756f74655c22205c5c20736c617368227d0a0a536176656420e4b8ad20f09f98802065cc8120d985d8b1d8add8a8d8a7",
+    "added_lines": 2,
+    "removed_lines": 0,
+    "byte_delta": 30
+  }
+}

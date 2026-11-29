@@ -1,0 +1,172 @@
+{
+  "csv": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 13,
+        "end_utf16": 20,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "workbook_json": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 0,
+        "end_utf16": 6,
+        "quote_sha256": "371a286d5872a3730d644327581546ec3e658bbf1a3c7f7f0de2bc19905d4402"
+      }
+    ]
+  },
+  "invalid_deck": {
+    "segments": [
+      {
+        "text_node_id": "heading",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "thread": {
+    "segments": [
+      {
+        "text_node_id": "m-39200d1e8a8d-b-0001",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "deck": {
+    "segments": [
+      {
+        "text_node_id": "heading",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "csv_summary": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 15,
+        "end_utf16": 21,
+        "quote_sha256": "fb60d6170d061c59844513be8648b3954586d4efe2f9681c2686732e5dc90c91"
+      }
+    ]
+  },
+  "json_object": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 0,
+        "end_utf16": 6,
+        "quote_sha256": "371a286d5872a3730d644327581546ec3e658bbf1a3c7f7f0de2bc19905d4402"
+      }
+    ]
+  },
+  "document": {
+    "segments": [
+      {
+        "text_node_id": "unicode",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "table": {
+    "segments": [
+      {
+        "text_node_id": "cell-1-0",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "document_no_schema": {
+    "segments": [
+      {
+        "text_node_id": "unicode",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "json": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 30,
+        "end_utf16": 37,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "email": {
+    "segments": [
+      {
+        "text_node_id": "unicode",
+        "start_utf16": 0,
+        "end_utf16": 7,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "html": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 31,
+        "end_utf16": 38,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "base64": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 0,
+        "end_utf16": 6,
+        "quote_sha256": "371a286d5872a3730d644327581546ec3e658bbf1a3c7f7f0de2bc19905d4402"
+      }
+    ]
+  },
+  "workbook": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 33,
+        "end_utf16": 39,
+        "quote_sha256": "a8e3db17f2a0ec85003fc75733d40f698a13ca18866cf19345c59bfb136551d0"
+      }
+    ]
+  },
+  "md": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 2,
+        "end_utf16": 9,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  },
+  "txt": {
+    "segments": [
+      {
+        "text_node_id": "content",
+        "start_utf16": 2,
+        "end_utf16": 9,
+        "quote_sha256": "e584cb42f1a1b8942f49bd527cf092148fccc7c661492f91572c0030e8efca98"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+EXPORT_README = """# AI-Ready Workforce research export
+
+Schema 1.11. One zip per run. `manifest.json` lists each `records/*.jsonl` file with its row count and sha256, each session with its ids and event digest, and the exporter version. `schema/records.json` lists the columns and join keys of each record class. `schema/events.json` lists each event type with its producers, trust and scoring eligibility. Events are ordered by `stream_position` within a session. Content fields are null when retention purged them; the matching `*_sha256` or `*_hash` field stays. exporter.git_sha is null when the build sets no AIW_GIT_SHA. event_digest is sha256 over the session's events in stream_position order, each serialised as compact JSON (separators "," and ":", sorted keys, non-ASCII unescaped) of {stream_position, event_type, occurred_at, payload}, where occurred_at is Python isoformat in UTC with a +00:00 offset and fractional seconds only when non-zero, and the serialised events are concatenated with no separator.
+
+`submit_source` records `participant`, `timebox`, `autorevoke`, or `run_close`; it is null before submission. Raw sessions and submissions carry it; derived participant_context carries it. Historical submissions default to `participant`, except authoritative submission events identify timeout or run-close freezes. Historical timeout events cannot identify an autorevoke caller.
+
+`feedback_instances.copy_version` and `reaction_responses.copy_version` identify the authored feedback copy version, independently of the deployment release tag. New receipts use the code-owned copy version, initially `v0.1.13`. Exports preserve each recorded value, including legacy release tags and `unversioned`; existing receipts are not backfilled.
+
+`library_scenario_id`, `library_scenario_slug` and `library_version` identify assigned library content. A version is null when the frozen family version differs from the copy provenance. Unassigned families have all three fields null.
+
+A `scores` or `reports` row of a retired scoring protocol (any stored protocol other than `steps_v1`), or an `employer_analysis` or `interpretations` row of a session without a served `steps_v1` score, keeps its ids and provenance, has null score fields and `score_status` `scoring_protocol_retired`; other rows have a null `score_status`. A retired raw `sessions.feedback_instance_content` entry keeps only `score_status` and `version` or `scoring_protocol`.
+"""

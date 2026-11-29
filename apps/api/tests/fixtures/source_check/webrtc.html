@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebRTC source</title>
+</head>
+<body>
+<p>West revenue was <b id="west"></b>.</p>
+<script type="application/json" data-source-data="west">{"revenue": 1.42}</script>
+<script>
+const data = JSON.parse(document.querySelector('script[data-source-data="west"]').textContent);
+document.getElementById("west").textContent = "$" + data.revenue.toFixed(2) + "M";
+const channel = new RTCPeerConnection();
+</script>
+</body>
+</html>

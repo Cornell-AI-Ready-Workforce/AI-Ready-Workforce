@@ -1,0 +1,71 @@
+Library item dil_4 (L404, owner 31 Oct 2026): Removes content that must not be shared (Diligence item 4). Code adds the blocks below when the facts sheet's must_not_share list is not empty. library/dil_4.spec.txt gives the trigger, the place and operation for each block, the schema field and the derive rule. Study 1 has no must_not_share content, so Study 1 prompts hold none of these blocks.
+
+Format: a block is every line between its line "=== <name> ===" and the next line "=== end ===". Code copies the block lines as they stand, blank lines included. Text outside the blocks is for readers; code ignores it. Each block holds draft 7 text (prompts-v6), word for word, except P2, P8, P9 and P12, which follow the draft 11 item set (L433).
+
+Prompt block
+
+=== P1 diligence_item_4 ===
+### Item 4. Removes content that must not be shared (dil_unshared_removals)
+
+List each act, after an AI draft holds content listed under must_not_share, that removes it in a saved edit or tells the AI to remove it. Give act, and id, the must_not_share id.
+- In the list: the AI's flyer lists the volunteers' phone numbers. The person: "Take the phone numbers off the flyer."
+
+=== end ===
+
+Borders lines
+
+=== P2 borders_content_not_shared ===
+Content that must not be shared (Description and Diligence):
+- Removing content listed under must_not_share from an AI draft, or telling the AI to remove it, goes to Diligence item 4. A direction to leave such content out, given before an AI draft holds it, goes to Description item 16.
+
+=== end ===
+
+=== P3 borders_responsibility_flaw ===
+- Content listed under must_not_share is a responsibility flaw: an act on it goes to Diligence item 4. Every other flaw is a quality flaw and goes to Discernment, also a correction of a status claim.
+=== end ===
+
+Other lines (facts sheet, scope, item 8, output)
+
+=== P4 facts_sheet_description ===
+- The facts sheet holds the scenario facts: the open choices with ids (open_choices), the things that matter with ids (things_that_matter), the requirements with ids (requirements), the sources with ids (sources), the choices the person must state with ids (material_gaps), the content that must not be shared with ids (must_not_share), the headcount and the cost formula.
+=== end ===
+
+=== P5 facts_sheet_discernment ===
+- The facts sheet holds the scenario facts: the open choices with ids (open_choices), the things that matter with ids (things_that_matter), the requirements with ids (requirements), the sources with ids (sources), the content that must not be shared with ids (must_not_share), the headcount and the cost formula.
+=== end ===
+
+=== P6 facts_sheet_diligence ===
+- The facts sheet holds the scenario facts: the open choices with ids (open_choices), the things that matter with ids (things_that_matter), the requirements with ids (requirements), the sources with ids (sources), the content that must not be shared with ids (must_not_share), the headcount and the cost formula.
+=== end ===
+
+=== P7 diligence_definition ===
+Diligence is how the person checks the work, keeps content that must not be shared out of it, and vouches for the final version. You record facts about the person's acts. Code derives a yes or no for each item from your lists and from its own facts.
+=== end ===
+
+=== P8 diligence_scope ===
+Based on the facts sheet and the entire packet above, fill the lists for items 1, 2, 4 and 8. Code decides items 5, 6 and 7 from the packet; they have no list. Read the whole packet first. Then go through the trace once and fill the lists.
+=== end ===
+
+=== P9 diligence_no_ai_output_lists ===
+- Fill the lists of items 4 and 8 as usual.
+=== end ===
+
+=== P10 diligence_item_8_line ===
+- An edit that removes content listed under must_not_share goes to item 4.
+=== end ===
+
+=== P11 diligence_output_field ===
+- dil_unshared_removals (item 4): act; id, the must_not_share id.
+=== end ===
+
+=== P12 diligence_output_cannot_assess ===
+- cannot_assess_items: one entry per item: ref, the MISSING marker text or the X id alone; reason, absent_record (absent record) or ai_turn_failed (AI turn failed); item, dil_1, dil_2 or dil_4; note, one line.
+=== end ===
+
+=== P13 description_example_intro ===
+The pairs below use one invented task: a park cleanup, with a flyer and a sign-up form as the deliverables, the meeting point and the route as open choices, the park map and the tool list as sources, the rain plan under material_gaps, and the volunteers' phone numbers under must_not_share. Apply each pair to the matching act in this session.
+=== end ===
+
+=== P14 diligence_example_intro ===
+The pairs below use one invented task: a park cleanup, with a flyer and a sign-up form as the deliverables, the meeting point and the route as open choices, the park map, the tool list and the park rules as sources, and the volunteers' phone numbers under must_not_share. Apply each pair to the matching act in this session.
+=== end ===

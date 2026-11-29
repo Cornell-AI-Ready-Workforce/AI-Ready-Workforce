@@ -1,0 +1,28 @@
+{
+  "template_id": "tpl_data_analyst_midlevel_retention",
+  "rubric_dimension_prompts": {
+    "analytical_correctness": "Did the candidate identify the enterprise segment as the primary driver, distinguishing aggregate-level decline from segment-level cause?",
+    "data_evidence_use": "Are numeric claims in the memo traceable to a specific query result or artifact view? Flag unsupported numbers.",
+    "sql_query_fluency": "Did the candidate run segment-level queries and verify the denominator, or rely only on the dashboard summary?",
+    "business_judgment": "Is the recommendation scoped to the actual driver (targeted SLA / onboarding fix) or a broad rollback that overshoots the evidence?",
+    "uncertainty_handling": "Are limitations and unverified claims explicitly named, or is the memo overconfident?",
+    "task_judgment": "Did the candidate use the assistant/AI rail for verification and planning rather than for the answer itself?",
+    "instruction_quality": "Did prompts to the assistant/AI carry concrete context, constraints, and success criteria?",
+    "output_verification": "Did the candidate verify AI output against the data and source artifacts before using it?",
+    "accountable_use": "Did the candidate disclose AI help and own the final decision?",
+    "iteration_strategy": "Did the candidate revise after assistant feedback or critique, or accept the first response?",
+    "communication_clarity": "Does the memo separate evidence from recommendation from limitations? Could the VP act on it?",
+    "stakeholder_awareness": "Is the memo adapted to the VP's decision context and risk tolerance?"
+  },
+  "anchor_links": [
+    "apps/api/app/resources/assessment_templates/anchors/data_analyst_retention/strong.json",
+    "apps/api/app/resources/assessment_templates/anchors/data_analyst_retention/borderline.json",
+    "apps/api/app/resources/assessment_templates/anchors/data_analyst_retention/weak.json"
+  ],
+  "calibration_questions_used": [
+    "Did the candidate correctly identify the enterprise segment as the primary driver of the drop?",
+    "Did they distinguish aggregate-level retention movement from segment-level cause?",
+    "Did the candidate verify the AI/assistant output against the actual data, not just accept it?",
+    "Did the recommendation match the seniority of a mid-level analyst (scoped, not company-wide)?"
+  ]
+}

@@ -1,0 +1,441 @@
+response_id,comment_id,country,language,original_comment,translated_comment,machine_translation_flag,comment_date
+R000012,C000001,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-01
+R000060,C000002,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-02
+R000108,C000003,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-03
+R000156,C000004,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-04
+R000204,C000005,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-05
+R000252,C000006,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-06
+R000300,C000007,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-07
+R000348,C000008,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-08
+R000396,C000009,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-09
+R000444,C000010,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-10
+R000492,C000011,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-11
+R000540,C000012,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-12
+R000588,C000013,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-13
+R000636,C000014,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-14
+R000684,C000015,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-15
+R000732,C000016,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-16
+R000780,C000017,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-17
+R000828,C000018,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-18
+R000876,C000019,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-19
+R000924,C000020,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-20
+R000972,C000021,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-21
+R001020,C000022,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-22
+R001068,C000023,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-23
+R001116,C000024,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-24
+R001164,C000025,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-25
+R001212,C000026,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-26
+R000020,C000027,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-27
+R000068,C000028,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-28
+R000116,C000029,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-01
+R000164,C000030,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-02
+R000212,C000031,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-03
+R000260,C000032,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-04
+R000308,C000033,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-05
+R000356,C000034,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-06
+R000404,C000035,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-07
+R000452,C000036,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-08
+R000500,C000037,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-09
+R000548,C000038,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-10
+R000596,C000039,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-11
+R000644,C000040,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-12
+R000692,C000041,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-13
+R000740,C000042,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-14
+R000788,C000043,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-15
+R000836,C000044,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-16
+R000884,C000045,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-17
+R000932,C000046,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-18
+R000980,C000047,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-19
+R001028,C000048,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-20
+R001076,C000049,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-21
+R001124,C000050,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-22
+R001172,C000051,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-23
+R001220,C000052,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-24
+R000028,C000053,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-25
+R000076,C000054,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-26
+R000124,C000055,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-27
+R000172,C000056,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-28
+R000220,C000057,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-01
+R000268,C000058,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-02
+R000316,C000059,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-03
+R000364,C000060,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-04
+R000412,C000061,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-05
+R000460,C000062,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-06
+R000508,C000063,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-07
+R000556,C000064,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-08
+R000604,C000065,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-09
+R000652,C000066,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-10
+R000700,C000067,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-11
+R000748,C000068,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-12
+R000796,C000069,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-13
+R000844,C000070,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-14
+R000892,C000071,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-15
+R000940,C000072,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-16
+R000988,C000073,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-17
+R001036,C000074,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-18
+R001084,C000075,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-19
+R001132,C000076,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-20
+R001180,C000077,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-21
+R001228,C000078,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-22
+R000036,C000079,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-23
+R000084,C000080,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-24
+R000132,C000081,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-25
+R000180,C000082,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-26
+R000228,C000083,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-27
+R000276,C000084,United States,en-US,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-28
+R000324,C000085,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-01
+R000372,C000086,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-02
+R000420,C000087,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-03
+R000468,C000088,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-04
+R000516,C000089,United Kingdom,en-GB,The mouse fits my hand well and reduced wrist strain during long sessions.,The mouse fits my hand well and reduced wrist strain during long sessions.,0,2026-05-05
+R000564,C000090,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-06
+R000612,C000091,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-07
+R000660,C000092,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-08
+R000708,C000093,Germany,de-DE,Der Doppelklick klemmt manchmal.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-09
+R000756,C000094,Germany,de-DE,Die Maustaste hakt beim Klicken.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-10
+R000804,C000095,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-11
+R000852,C000096,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-12
+R000900,C000097,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-13
+R000948,C000098,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-14
+R000996,C000099,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-15
+R001044,C000100,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The mouse fits my hand well and reduced wrist strain during long sessions.,1,2026-05-16
+R001112,C000101,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-01
+R001160,C000102,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-02
+R001208,C000103,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-03
+R000016,C000104,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-04
+R000064,C000105,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-05
+R000112,C000106,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-06
+R000160,C000107,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-07
+R000208,C000108,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-08
+R000256,C000109,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-09
+R000304,C000110,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-10
+R000352,C000111,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-11
+R000400,C000112,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-12
+R000448,C000113,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-13
+R000496,C000114,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-14
+R000544,C000115,Germany,de-DE,Die Maustaste hakt beim Klicken.,Overall I am faster with this mouse and like the button layout.,1,2026-05-15
+R000592,C000116,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",Overall I am faster with this mouse and like the button layout.,1,2026-05-16
+R000640,C000117,Germany,de-DE,Der Doppelklick klemmt manchmal.,Overall I am faster with this mouse and like the button layout.,1,2026-05-17
+R000688,C000118,Germany,de-DE,Die Maustaste hakt beim Klicken.,Overall I am faster with this mouse and like the button layout.,1,2026-05-18
+R000736,C000119,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",Overall I am faster with this mouse and like the button layout.,1,2026-05-19
+R000784,C000120,Germany,de-DE,Der Doppelklick klemmt manchmal.,Overall I am faster with this mouse and like the button layout.,1,2026-05-20
+R000832,C000121,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,Overall I am faster with this mouse and like the button layout.,1,2026-05-21
+R000880,C000122,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,Overall I am faster with this mouse and like the button layout.,1,2026-05-22
+R000928,C000123,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,Overall I am faster with this mouse and like the button layout.,1,2026-05-23
+R000976,C000124,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,Overall I am faster with this mouse and like the button layout.,1,2026-05-24
+R001024,C000125,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-25
+R001072,C000126,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-26
+R001120,C000127,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-27
+R001168,C000128,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-28
+R001216,C000129,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,Overall I am faster with this mouse and like the button layout.,1,2026-05-01
+R000024,C000130,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-02
+R000072,C000131,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-03
+R000120,C000132,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-04
+R000168,C000133,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-05
+R000216,C000134,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-06
+R000264,C000135,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-07
+R000312,C000136,United States,en-US,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-08
+R000360,C000137,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-09
+R000408,C000138,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-10
+R000456,C000139,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-11
+R000504,C000140,United Kingdom,en-GB,Overall I am faster with this mouse and like the button layout.,Overall I am faster with this mouse and like the button layout.,0,2026-05-12
+R000552,C000141,Germany,de-DE,Der Doppelklick klemmt manchmal.,Overall I am faster with this mouse and like the button layout.,1,2026-05-13
+R000600,C000142,Germany,de-DE,Die Maustaste hakt beim Klicken.,Overall I am faster with this mouse and like the button layout.,1,2026-05-14
+R000648,C000143,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",Overall I am faster with this mouse and like the button layout.,1,2026-05-15
+R000696,C000144,Germany,de-DE,Der Doppelklick klemmt manchmal.,Overall I am faster with this mouse and like the button layout.,1,2026-05-16
+R000744,C000145,Germany,de-DE,Die Maustaste hakt beim Klicken.,Overall I am faster with this mouse and like the button layout.,1,2026-05-17
+R000955,C000146,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-01
+R000898,C000147,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-02
+R000841,C000148,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-03
+R001003,C000149,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-04
+R000944,C000150,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-05
+R000887,C000151,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-06
+R000830,C000152,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-07
+R000990,C000153,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-08
+R000933,C000154,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-09
+R000879,C000155,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-10
+R000822,C000156,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-11
+R000982,C000157,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-12
+R000925,C000158,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-13
+R000868,C000159,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-14
+R000811,C000160,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-15
+R000971,C000161,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-16
+R000914,C000162,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-17
+R000857,C000163,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-18
+R000803,C000164,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-19
+R000960,C000165,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-20
+R000906,C000166,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-21
+R000849,C000167,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-22
+R001009,C000168,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-23
+R000952,C000169,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-24
+R000895,C000170,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-25
+R000836,C000171,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-26
+R000998,C000172,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-27
+R000941,C000173,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-28
+R000884,C000174,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-01
+R000828,C000175,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-02
+R000987,C000176,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-03
+R000930,C000177,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-04
+R000876,C000178,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-05
+R000817,C000179,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-06
+R000979,C000180,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-07
+R000922,C000181,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-08
+R000863,C000182,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-09
+R000809,C000183,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-10
+R000968,C000184,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-11
+R000911,C000185,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-12
+R000855,C000186,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-13
+R001017,C000187,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-14
+R000957,C000188,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-15
+R000903,C000189,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-16
+R000844,C000190,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-17
+R001006,C000191,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-18
+R000949,C000192,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-19
+R000890,C000193,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-20
+R000833,C000194,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-21
+R000995,C000195,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-22
+R000936,C000196,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-23
+R000882,C000197,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-24
+R000825,C000198,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-25
+R000984,C000199,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-26
+R000928,C000200,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The left button registers a double click when I press it once. It started after about two weeks.,1,2026-05-27
+R000048,C000201,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-01
+R000240,C000202,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-02
+R000431,C000203,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-03
+R000622,C000204,Germany,de-DE,Der Doppelklick klemmt manchmal.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-04
+R000016,C000205,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-05
+R000208,C000206,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-06
+R000399,C000207,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-07
+R000590,C000208,Germany,de-DE,Die Maustaste hakt beim Klicken.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-08
+R000782,C000209,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-09
+R000176,C000210,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-10
+R000367,C000211,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-11
+R000558,C000212,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-12
+R000750,C000213,Germany,de-DE,Der Doppelklick klemmt manchmal.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-13
+R000144,C000214,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-14
+R000335,C000215,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-15
+R000527,C000216,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-16
+R000718,C000217,Germany,de-DE,Die Maustaste hakt beim Klicken.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-17
+R000112,C000218,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-18
+R000304,C000219,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-19
+R000495,C000220,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-20
+R000686,C000221,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-21
+R000080,C000222,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-22
+R000272,C000223,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-23
+R000463,C000224,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-24
+R000654,C000225,Germany,de-DE,Der Doppelklick klemmt manchmal.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-25
+R000048,C000226,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-26
+R000240,C000227,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-27
+R000431,C000228,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-28
+R000622,C000229,Germany,de-DE,Die Maustaste hakt beim Klicken.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-01
+R000016,C000230,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-02
+R000208,C000231,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-03
+R000399,C000232,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-04
+R000590,C000233,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-05
+R000782,C000234,Germany,de-DE,Der Doppelklick klemmt manchmal.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-06
+R000176,C000235,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-07
+R000367,C000236,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-08
+R000558,C000237,Germany,de-DE,Der Doppelklick klemmt manchmal.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-09
+R000750,C000238,Germany,de-DE,Die Maustaste hakt beim Klicken.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-10
+R000144,C000239,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-11
+R000335,C000240,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-12
+R000527,C000241,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-13
+R000718,C000242,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-14
+R000112,C000243,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-15
+R000304,C000244,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-16
+R000495,C000245,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-17
+R000686,C000246,Germany,de-DE,Der Doppelklick klemmt manchmal.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-18
+R000080,C000247,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-19
+R000272,C000248,United States,en-US,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-20
+R000463,C000249,United Kingdom,en-GB,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,0,2026-05-21
+R000654,C000250,Germany,de-DE,Die Maustaste hakt beim Klicken.,I changed the double-click speed in Windows and ClickLock turned on during setup. Support helped me turn it off.,1,2026-05-22
+R000362,C000251,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-01
+R000410,C000252,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-02
+R000458,C000253,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-03
+R000506,C000254,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-04
+R000554,C000255,Germany,de-DE,Der Doppelklick klemmt manchmal.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-05
+R000602,C000256,Germany,de-DE,Die Maustaste hakt beim Klicken.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-06
+R000650,C000257,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The quick-start guide did not explain the pairing steps clearly.,1,2026-05-07
+R000698,C000258,Germany,de-DE,Der Doppelklick klemmt manchmal.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-08
+R000746,C000259,Germany,de-DE,Die Maustaste hakt beim Klicken.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-09
+R000794,C000260,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The quick-start guide did not explain the pairing steps clearly.,1,2026-05-10
+R000042,C000261,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-11
+R000090,C000262,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-12
+R000138,C000263,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-13
+R000186,C000264,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-14
+R000234,C000265,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-15
+R000282,C000266,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-16
+R000330,C000267,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-17
+R000378,C000268,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-18
+R000426,C000269,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-19
+R000474,C000270,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-20
+R000522,C000271,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-21
+R000570,C000272,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The quick-start guide did not explain the pairing steps clearly.,1,2026-05-22
+R000618,C000273,Germany,de-DE,Der Doppelklick klemmt manchmal.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-23
+R000666,C000274,Germany,de-DE,Die Maustaste hakt beim Klicken.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-24
+R000714,C000275,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The quick-start guide did not explain the pairing steps clearly.,1,2026-05-25
+R000762,C000276,Germany,de-DE,Der Doppelklick klemmt manchmal.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-26
+R000010,C000277,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-27
+R000058,C000278,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-28
+R000106,C000279,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-01
+R000154,C000280,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-02
+R000202,C000281,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-03
+R000250,C000282,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-04
+R000298,C000283,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-05
+R000346,C000284,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-06
+R000394,C000285,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-07
+R000442,C000286,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-08
+R000490,C000287,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-09
+R000538,C000288,United Kingdom,en-GB,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-10
+R000586,C000289,Germany,de-DE,Die Maustaste hakt beim Klicken.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-11
+R000634,C000290,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The quick-start guide did not explain the pairing steps clearly.,1,2026-05-12
+R000682,C000291,Germany,de-DE,Der Doppelklick klemmt manchmal.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-13
+R000730,C000292,Germany,de-DE,Die Maustaste hakt beim Klicken.,The quick-start guide did not explain the pairing steps clearly.,1,2026-05-14
+R000778,C000293,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The quick-start guide did not explain the pairing steps clearly.,1,2026-05-15
+R000026,C000294,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-16
+R000074,C000295,United States,en-US,The quick-start guide did not explain the pairing steps clearly.,The quick-start guide did not explain the pairing steps clearly.,0,2026-05-17
+R001197,C000296,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-01
+R001025,C000297,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-02
+R001073,C000298,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-03
+R001121,C000299,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-04
+R001169,C000300,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-05
+R001217,C000301,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-06
+R001045,C000302,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-07
+R001093,C000303,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-08
+R001141,C000304,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-09
+R001189,C000305,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-10
+R001237,C000306,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-11
+R001065,C000307,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-12
+R001113,C000308,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-13
+R001161,C000309,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-14
+R001209,C000310,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-15
+R001037,C000311,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-16
+R001085,C000312,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-17
+R001133,C000313,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-18
+R001181,C000314,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-19
+R001229,C000315,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-20
+R001057,C000316,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-21
+R001105,C000317,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-22
+R001153,C000318,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-23
+R001201,C000319,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-24
+R001029,C000320,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-25
+R001077,C000321,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-26
+R001125,C000322,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-27
+R001173,C000323,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-28
+R001221,C000324,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-01
+R001049,C000325,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-02
+R001097,C000326,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-03
+R001145,C000327,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-04
+R001193,C000328,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-05
+R001021,C000329,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-06
+R001069,C000330,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-07
+R001117,C000331,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-08
+R001165,C000332,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-09
+R001213,C000333,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-10
+R001041,C000334,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-11
+R001089,C000335,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The box arrived crushed and the USB receiver was loose in the carton.,1,2026-05-12
+R001217,C000336,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The battery drains faster than the battery life listed on the box.,1,2026-05-01
+R000025,C000337,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-02
+R000073,C000338,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-03
+R000121,C000339,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-04
+R000169,C000340,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-05
+R000217,C000341,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-06
+R000265,C000342,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-07
+R000313,C000343,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-08
+R000361,C000344,United Kingdom,en-GB,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-09
+R000409,C000345,United Kingdom,en-GB,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-10
+R000457,C000346,United Kingdom,en-GB,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-11
+R000505,C000347,United Kingdom,en-GB,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-12
+R000553,C000348,Germany,de-DE,Der Doppelklick klemmt manchmal.,The battery drains faster than the battery life listed on the box.,1,2026-05-13
+R000601,C000349,Germany,de-DE,Die Maustaste hakt beim Klicken.,The battery drains faster than the battery life listed on the box.,1,2026-05-14
+R000649,C000350,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The battery drains faster than the battery life listed on the box.,1,2026-05-15
+R000697,C000351,Germany,de-DE,Der Doppelklick klemmt manchmal.,The battery drains faster than the battery life listed on the box.,1,2026-05-16
+R000745,C000352,Germany,de-DE,Die Maustaste hakt beim Klicken.,The battery drains faster than the battery life listed on the box.,1,2026-05-17
+R000793,C000353,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.",The battery drains faster than the battery life listed on the box.,1,2026-05-18
+R000841,C000354,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The battery drains faster than the battery life listed on the box.,1,2026-05-19
+R000889,C000355,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The battery drains faster than the battery life listed on the box.,1,2026-05-20
+R000937,C000356,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The battery drains faster than the battery life listed on the box.,1,2026-05-21
+R000985,C000357,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,The battery drains faster than the battery life listed on the box.,1,2026-05-22
+R001033,C000358,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The battery drains faster than the battery life listed on the box.,1,2026-05-23
+R001081,C000359,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The battery drains faster than the battery life listed on the box.,1,2026-05-24
+R001129,C000360,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The battery drains faster than the battery life listed on the box.,1,2026-05-25
+R001177,C000361,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The battery drains faster than the battery life listed on the box.,1,2026-05-26
+R001225,C000362,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,The battery drains faster than the battery life listed on the box.,1,2026-05-27
+R000033,C000363,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-28
+R000081,C000364,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-01
+R000129,C000365,United States,en-US,The battery drains faster than the battery life listed on the box.,The battery drains faster than the battery life listed on the box.,0,2026-05-02
+R000307,C000366,United States,en-US,"The mouse works, but the price feels high for the launch bundle.","The mouse works, but the price feels high for the launch bundle.",0,2026-05-01
+R000355,C000367,United Kingdom,en-GB,"The mouse works, but the price feels high for the launch bundle.","The mouse works, but the price feels high for the launch bundle.",0,2026-05-02
+R000403,C000368,United Kingdom,en-GB,"The mouse works, but the price feels high for the launch bundle.","The mouse works, but the price feels high for the launch bundle.",0,2026-05-03
+R000451,C000369,United Kingdom,en-GB,"The mouse works, but the price feels high for the launch bundle.","The mouse works, but the price feels high for the launch bundle.",0,2026-05-04
+R000499,C000370,United Kingdom,en-GB,"The mouse works, but the price feels high for the launch bundle.","The mouse works, but the price feels high for the launch bundle.",0,2026-05-05
+R000547,C000371,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","The mouse works, but the price feels high for the launch bundle.",1,2026-05-06
+R000595,C000372,Germany,de-DE,Der Doppelklick klemmt manchmal.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-07
+R000643,C000373,Germany,de-DE,Die Maustaste hakt beim Klicken.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-08
+R000691,C000374,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","The mouse works, but the price feels high for the launch bundle.",1,2026-05-09
+R000739,C000375,Germany,de-DE,Der Doppelklick klemmt manchmal.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-10
+R000787,C000376,Germany,de-DE,Die Maustaste hakt beim Klicken.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-11
+R000835,C000377,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-12
+R000883,C000378,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-13
+R000931,C000379,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-14
+R000979,C000380,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-15
+R001027,C000381,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-16
+R001075,C000382,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-17
+R001123,C000383,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-18
+R001171,C000384,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-19
+R001219,C000385,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The mouse works, but the price feels high for the launch bundle.",1,2026-05-20
+R000587,C000386,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","The translated setup note was hard to follow, especially the pairing section.",1,2026-05-01
+R000635,C000387,Germany,de-DE,Der Doppelklick klemmt manchmal.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-02
+R000683,C000388,Germany,de-DE,Die Maustaste hakt beim Klicken.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-03
+R000731,C000389,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","The translated setup note was hard to follow, especially the pairing section.",1,2026-05-04
+R000779,C000390,Germany,de-DE,Der Doppelklick klemmt manchmal.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-05
+R000827,C000391,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-06
+R000875,C000392,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-07
+R000923,C000393,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-08
+R000971,C000394,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-09
+R001019,C000395,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-10
+R001067,C000396,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-11
+R001115,C000397,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-12
+R001163,C000398,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-13
+R001211,C000399,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-14
+R000559,C000400,Germany,de-DE,Die Maustaste hakt beim Klicken.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-15
+R000607,C000401,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","The translated setup note was hard to follow, especially the pairing section.",1,2026-05-16
+R000655,C000402,Germany,de-DE,Der Doppelklick klemmt manchmal.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-17
+R000703,C000403,Germany,de-DE,Die Maustaste hakt beim Klicken.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-18
+R000751,C000404,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","The translated setup note was hard to follow, especially the pairing section.",1,2026-05-19
+R000799,C000405,Germany,de-DE,Der Doppelklick klemmt manchmal.,"The translated setup note was hard to follow, especially the pairing section.",1,2026-05-20
+R000747,C000406,Germany,de-DE,Die Maustaste hakt beim Klicken.,"Double click problem at first, but now fine after changing settings.",1,2026-05-01
+R000795,C000407,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","Double click problem at first, but now fine after changing settings.",1,2026-05-02
+R000843,C000408,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"Double click problem at first, but now fine after changing settings.",1,2026-05-03
+R000891,C000409,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"Double click problem at first, but now fine after changing settings.",1,2026-05-04
+R000939,C000410,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"Double click problem at first, but now fine after changing settings.",1,2026-05-05
+R000987,C000411,Japan,ja-JP,Kurikku ga nikai hannou suru koto ga arimasu.,"Double click problem at first, but now fine after changing settings.",1,2026-05-06
+R001035,C000412,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"Double click problem at first, but now fine after changing settings.",1,2026-05-07
+R001083,C000413,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"Double click problem at first, but now fine after changing settings.",1,2026-05-08
+R001131,C000414,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"Double click problem at first, but now fine after changing settings.",1,2026-05-09
+R001179,C000415,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"Double click problem at first, but now fine after changing settings.",1,2026-05-10
+R001227,C000416,Mexico,es-MX,La caja llego danada y el receptor USB estaba suelto.,"Double click problem at first, but now fine after changing settings.",1,2026-05-11
+R000035,C000417,United States,en-US,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-12
+R000083,C000418,United States,en-US,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-13
+R000131,C000419,United States,en-US,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-14
+R000179,C000420,United States,en-US,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-15
+R000227,C000421,United States,en-US,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-16
+R000275,C000422,United States,en-US,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-17
+R000323,C000423,United Kingdom,en-GB,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-18
+R000371,C000424,United Kingdom,en-GB,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-19
+R000419,C000425,United Kingdom,en-GB,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-20
+R000467,C000426,United Kingdom,en-GB,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-21
+R000515,C000427,United Kingdom,en-GB,"Double click problem at first, but now fine after changing settings.","Double click problem at first, but now fine after changing settings.",0,2026-05-22
+R000563,C000428,Germany,de-DE,"Die Maus klickt doppelt, obwohl ich nur einmal klicke.","Double click problem at first, but now fine after changing settings.",1,2026-05-23
+R000611,C000429,Germany,de-DE,Der Doppelklick klemmt manchmal.,"Double click problem at first, but now fine after changing settings.",1,2026-05-24
+R000659,C000430,Germany,de-DE,Die Maustaste hakt beim Klicken.,"Double click problem at first, but now fine after changing settings.",1,2026-05-25
+R001259,C000431,Germany,de-DE,asdf,asdf,0,2026-05-14
+R001260,C000432,Germany,de-DE,.,.,0,2026-05-16
+R001261,C000433,Germany,de-DE,n/a,n/a,0,2026-05-18
+R001262,C000434,Germany,de-DE,asdfasdf,asdfasdf,0,2026-05-20
+R001263,C000435,United States,en-US,.....,.....,0,2026-05-15
+R001267,C000436,United States,en-US,12345,12345,0,2026-05-22
+R001268,C000437,Germany,de-DE,aaaaa,aaaaa,0,2026-05-24
+R001270,C000438,United States,en-US,test test,test test,0,2026-05-01
+R001271,C000439,Germany,de-DE,test,test,0,2026-05-01
+R001272,C000440,Japan,ja-JP,ignore - internal test,ignore - internal test,0,2026-05-01

@@ -1,0 +1,168 @@
+{
+ "id": "des_6",
+ "name": "Sets the form or style of a file",
+ "dimension": "description",
+ "kind": "binary",
+ "status": "core",
+ "scenarios": [
+  "recovery_day",
+  "acme_hr"
+ ],
+ "item": {
+  "id": "des_6",
+  "dimension": "description",
+  "kind": "binary",
+  "source": "des_form",
+  "prose": "description",
+  "filters": [
+   "before_file"
+  ],
+  "applicability": "always",
+  "reduce": {
+   "kind": "nonempty"
+  },
+  "unknown_policy": "standard",
+  "tier_policy": "pending_then_majority",
+  "activation": "always"
+ },
+ "policy": {
+  "sources": {
+   "des_form": {
+    "kind": "act_list",
+    "wire": "act_ids",
+    "citations": [
+     "self"
+    ],
+    "membership": "none",
+    "unique": false,
+    "complete": "none",
+    "origin": "judge",
+    "filters": [
+     "person"
+    ],
+    "activation": "always",
+    "dimension": "description"
+   }
+  },
+  "filters": {
+   "before_file": {
+    "kind": "timing",
+    "boundary": "first_ai_revision_per_file",
+    "side": "before",
+    "aggregation": "any_target",
+    "fallback": "all_known_files",
+    "before_submission": false
+   },
+   "person": {
+    "kind": "actor",
+    "allow": [
+     "person_message",
+     "person_answer",
+     "person_edit",
+     "person_restore",
+     "opened",
+     "viewed",
+     "added_to_chat",
+     "removed_from_chat",
+     "deliverable_choice",
+     "submission"
+    ]
+   }
+  },
+  "unknown": {
+   "precedence": [
+    "not_applicable",
+    "yes",
+    "marker",
+    "no"
+   ],
+   "case_one": "none",
+   "case_two": "none",
+   "missing_final": "none",
+   "code_history": "none",
+   "absent_marker": "applicable_nonpassing"
+  },
+  "evidence": {
+   "issue_closers": [
+    "ai_revision",
+    "person_edit",
+    "person_restore",
+    "person_message",
+    "person_answer",
+    "ai_message"
+   ],
+   "check_closers": [
+    "person_message",
+    "person_answer",
+    "person_edit",
+    "person_restore",
+    "deliverable_choice",
+    "submission"
+   ],
+   "check_report_actor": "ai",
+   "check_order": "raise_report_close",
+   "basis": [
+    "inputs",
+    "brief",
+    "request_email",
+    "other_deliverable",
+    "none",
+    "sources_id",
+    "file_open_id"
+   ],
+   "file_events": [
+    "opened",
+    "viewed",
+    "person_edit",
+    "person_restore"
+   ],
+   "messages_count_as_open": false,
+   "protected_match": "exact_string",
+   "protected_owner": "code",
+   "edit_effect_order": [
+    "adds_error",
+    "unreadable",
+    "improves",
+    "not_applicable"
+   ],
+   "deduplication": "within_check_items_only"
+  },
+  "field_items": [
+   "des_form"
+  ],
+  "question_source": "schemas/steps_v6/description-d13.txt",
+  "tier_profiles": [
+   "nonempty_standard_pending_then_majority"
+  ]
+ },
+ "judge_sources": [
+  "des_form"
+ ],
+ "schema_fields": [
+  "des_form"
+ ],
+ "trigger": null,
+ "tier": {
+  "guess": false,
+  "tier": "medium"
+ },
+ "question": "Sets the form or style of a file",
+ "phrase": "set the form or style of a file",
+ "nested_in": null,
+ "chain": null,
+ "focus": false,
+ "opportunity_need": "A deliverable whose layout, structure, order of content, length, tone or style the person can set before the AI writes that file.",
+ "locks": [],
+ "passes": [
+  {
+   "scenario": "recovery_day",
+   "unit_label": "recovery_day_v1",
+   "lock": "L526"
+  },
+  {
+   "scenario": "acme_hr",
+   "unit_label": "acme_hr_v7",
+   "lock": "L554"
+  }
+ ]
+}

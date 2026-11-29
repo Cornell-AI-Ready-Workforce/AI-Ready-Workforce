@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\nFrom: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next"
+  },
+  "no_metadata": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\nFrom: Jordan Lee <jordan.lee@example.com>\n\nTo: Dana Whitfield <dana.whitfield@example.com>\n\nCc: Elise Marchand <elise.marchand@example.com>\n\nBcc: \n\nSubject: SwiftSeal recovery working session\n\nDate: Draft\n\n**中** 文 😀 é مرحبا \"quote\" \\ slash\n中 next"
+  },
+  "purged": {
+    "value": "## Deliverable: Output\n\n### Artifact: outputs/email.md\n\n"
+  }
+}
