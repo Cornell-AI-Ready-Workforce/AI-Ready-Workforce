@@ -1,6 +1,6 @@
 # Durable jobs
 
-Status: canonical | Last verified: 2026-11-21 (L708: reserved chat slots and shared tenant discovery; earlier 2026-11-12: a score job result read drops model confidence; slot progress renews no lease; dispatch treats an empty lease extremum as due; handler delivery-failure writes hold the job lock; terminal writes fenced on status, owner, and attempt; claims close superseded attempts; a one-shot closes older orphan attempts; superseded email attempts cannot fail a delivery; retained score failure log codes; steps call progress and liveness windows; one job per idempotency key; L539: seventeen job types, score job modules, retired summary jobs fail on claim; split from architecture.md)
+Status: canonical | Last verified: 2026-11-29 (L731: generation calls allow 270 s; earlier 2026-11-21: L708: reserved chat slots and shared tenant discovery; earlier 2026-11-12: a score job result read drops model confidence; slot progress renews no lease; dispatch treats an empty lease extremum as due; handler delivery-failure writes hold the job lock; terminal writes fenced on status, owner, and attempt; claims close superseded attempts; a one-shot closes older orphan attempts; superseded email attempts cannot fail a delivery; retained score failure log codes; steps call progress and liveness windows; one job per idempotency key; L539: seventeen job types, score job modules, retired summary jobs fail on claim; split from architecture.md)
 
 ## Claims, leases, and retries
 
@@ -57,7 +57,7 @@ Leases and ownership:
 - Lease renewal stops at `worker_job_max_runtime_seconds` (default 1,800 seconds). This cap applies to every job type, including research exports and timebox sweeps. It is independent of slot freshness and does not force a handler to exit. It sets a separate event that blocks new provider attempts and leaves the last lease to expire.
 - After the handler returns, the database ownership check still controls finalization. A completed handler can store its result after the cap if no worker reclaimed the job. A handler stopped by the cap records `job_runtime_exceeded` with sanitized detail and a terminal attempt row through the normal failure path. Superseded attempts cannot finalize.
 - Blocked provider attempts log `llm_call_skipped_ownership_lost` or `llm_call_skipped_runtime_exceeded`, outside the `llm_call_failed` alarm.
-- With default settings, LiteLLM provider calls allow up to 480 s; steps transport calls allow 600 s, bounded by the remaining job time.
+- With default settings, LiteLLM provider calls allow up to 480 s; steps transport calls allow 600 s, bounded by the remaining job time; each generation codesign call allows 270 s (L731).
 
 Retry budgets:
 

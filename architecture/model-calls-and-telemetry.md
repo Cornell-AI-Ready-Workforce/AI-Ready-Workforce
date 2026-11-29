@@ -1,6 +1,6 @@
 # Model calls and telemetry
 
-Status: canonical | Last verified: 2026-11-29 (L730: Gemini 4 Neon list-price estimates; Hydrogen prices both steps phases; earlier 2026-11-23: L714: host-network load driver and per-participant pools; L708: assistant Stop signal through Valkey; score replay on general worker slots; pending-age scan apart from claim discovery; earlier 2026-11-20: L704, L705: Gemini 4 Hydrogen list-price estimates; earlier 2026-11-15: load-test score replay: model-boundary steps call delays, phase report, structural floors, compare; call metrics: first_chunk_ms, first_output_ms, cached_tokens, reasoning_tokens and stage on llm_call_records, scorer provider.call span; item 34: Assistant prompt_pack_version pinned to prompt hash; L607: bounded assistant-turn POST wait and load settlement; owned async streams; resilient Stop polling and cleanup; parse-failure cause fields; direct chat keepalive; proxy and Responses bridge limits; L606: candidate chat output budget)
+Status: canonical | Last verified: 2026-11-29 (L730: Gemini 4 Neon list-price estimates; Hydrogen prices both steps phases; L731: 270 s generation call limit and 1,800 s command-line wait; earlier 2026-11-23: L714: host-network load driver and per-participant pools; L708: assistant Stop signal through Valkey; score replay on general worker slots; pending-age scan apart from claim discovery; earlier 2026-11-20: L704, L705: Gemini 4 Hydrogen list-price estimates; earlier 2026-11-15: load-test score replay: model-boundary steps call delays, phase report, structural floors, compare; call metrics: first_chunk_ms, first_output_ms, cached_tokens, reasoning_tokens and stage on llm_call_records, scorer provider.call span; item 34: Assistant prompt_pack_version pinned to prompt hash; L607: bounded assistant-turn POST wait and load settlement; owned async streams; resilient Stop polling and cleanup; parse-failure cause fields; direct chat keepalive; proxy and Responses bridge limits; L606: candidate chat output budget)
 
 ## Model calls
 
@@ -142,7 +142,10 @@ Scorer `request_params.reasoning_tokens` keeps the nested
 
 Generation retries have one owner: the durable job. Its provider HTTP call has
 no nested retry loop; the generation path has its own bounded timeout and
-attempt/backoff policy. Model synthesis failures can retry; deterministic
+attempt/backoff policy. Each serial codesign call has a 270 s limit by default
+(`generation_request_timeout_seconds`), so two serial calls stay under the 600 s slot freshness window (L731).
+The generation command-line tools wait up to 1,800 s for a generate job, which covers three job attempts and their retry delays.
+Model synthesis failures can retry; deterministic
 blueprint, context, and authored-content failures are permanent. Provider
 readiness exercises a bounded real request, not merely a catalog lookup.
 
