@@ -41,7 +41,7 @@ from test_score_results_columns import running_job
 from test_steps_records import BRIEF, NOW, _participant, _update, _workspace
 
 GIT_SHA, SERVED, PERSON = "3e601a4d0abc0123", "gemini-4-hydrogen-001", "synthetic-steps"
-CARD_ROUTE, CARD_SERVED = "nto.gemini-4-argon", "gemini-4-argon"
+CARD_ROUTE, CARD_SERVED = "nto.gemini-4-hydrogen", "gemini-4-hydrogen"
 FLOW = dict(scoring_protocol="steps_v1", scoring_binding=shipped_pins("study1"), primary_source_label="request email",
             deliverable_roles={"plan": "primary", "email": "email"}, deliverable_labels={"plan": "plan", "email": "email"})
 SOURCES = ("space_availability.xlsx", "Workplace policy", "Catering guide", "People and availability.xlsx",
@@ -181,6 +181,7 @@ def test_task1_job_serves_levels_and_cards_pinned_to_its_run(steps):
     assert debrief["bonus_reminder_variant"] == "improve"
     calls = _calls(pair["t1"])
     assert {row.purpose for row in calls} == {"steps_judge", "steps_cards"}
+    assert {row.model_id_called for row in calls} == {"nto.gemini-4-hydrogen"}
     assert {row.dimension for row in calls} == set(STEPS_KEYS)
     for row in calls:
         served = SERVED if row.purpose == "steps_judge" else CARD_SERVED

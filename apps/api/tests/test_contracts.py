@@ -283,3 +283,16 @@ def test_openapi_report_summary_extensions_exist(client):
 def test_dimension_score_observation_states_reject_contradictory_payloads(payload):
     with pytest.raises(ValueError):
         DimensionScoreOutput.model_validate(payload)
+
+
+def test_chat_openapi_addendum_contract():
+    from app.main import app
+    schema = app.openapi()
+    assert "/v1/sessions/{session_id}/feedback-chat" in schema["paths"]
+    models = schema["components"]["schemas"]
+    message = models["FeedbackChatMessage"]["properties"]
+    assert message["role"]["enum"] == ["candidate", "assistant"]
+    assert message["status"]["enum"] == ["pending", "delivered", "failed"]
+    assert "202" in schema["paths"]["/v1/sessions/{session_id}/feedback-chat/messages"]["post"]["responses"]
+    assert models["FeedbackChatRequest"]["properties"]["text"]["maxLength"] == 8000
+    assert "quoted_spans" in message

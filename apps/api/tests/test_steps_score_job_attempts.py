@@ -225,8 +225,6 @@ def test_each_call_is_priced_from_its_tokens_with_the_provider_catalog(steps, mo
     rows = _calls(pair["t1"])
     assert {row.purpose for row in rows} == {"steps_judge", "steps_cards"}
     for row in rows:
-        model, price = (("gemini/gemini-4-hydrogen", 0.0000525) if row.purpose == "steps_judge"
-                        else ("gemini/gemini-4-argon", 0.00014))
-        assert (row.cost_source, row.priced_model_id) == ("litellm_calculated", model)
+        assert (row.cost_source, row.priced_model_id) == ("litellm_calculated", "gemini/gemini-4-hydrogen")
         assert row.pricing_catalog_version.endswith("+aiw-l280")
-        assert float(row.cost_usd) == pytest.approx(price)
+        assert float(row.cost_usd) == pytest.approx(0.0000525)

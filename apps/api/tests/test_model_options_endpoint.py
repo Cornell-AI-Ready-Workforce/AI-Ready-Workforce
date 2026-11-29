@@ -9,6 +9,7 @@ GATEWAY_MODEL_PAYLOAD = {
         {"id": "gemini-3.8-flash"},
         {"id": "nto.gemini-4-argon"},
         {"id": "nto.gemini-4-hydrogen"},
+        {"id": "nto.gemini-4-neon"},
         {"id": "nto.gemini-live-2.5-flash-native-audio"},
     ]
 }
@@ -38,13 +39,15 @@ def test_model_options_endpoint_reports_supported_models_for_restricted_gateway(
     assert response.status_code == 200
     payload = response.json()
     assert payload["required_models"] == [
-        "gemini/gemini-3.8-flash", "gemini/gemini-4-hydrogen", "gemini/gemini-4-argon",
+        "gemini/gemini-4-neon", "gemini/gemini-4-hydrogen",
     ]
     assert payload["defaults_by_agent"]["assistant"] == "gemini/gemini-4-hydrogen"
-    assert len(payload["options"]) == 10
+    assert len(payload["options"]) == 11
     options_by_model = {option["model"]: option for option in payload["options"]}
     assert options_by_model["gemini/gemini-3.7-flash"]["available"] is True
     assert options_by_model["gemini/gemini-3.8-flash"]["available"] is True
+    assert options_by_model["gemini/gemini-4-argon"]["available"] is True
+    assert options_by_model["gemini/gemini-4-neon"]["resolved_model"] == "nto.gemini-4-neon"
     assert options_by_model["gemini/gemini-3.1-pro-preview"]["available"] is True
     for model_id in (
         "gpt-5.3-codex",

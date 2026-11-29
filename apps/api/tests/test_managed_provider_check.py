@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-import pytest
-
 from app.providers.model_catalog import (
     CatalogSnapshot,
     SUPPORTED_MODEL_IDS,
@@ -18,12 +16,12 @@ GATEWAY_MODEL_PAYLOAD = {
         {"id": "nto.gemini-3.1-pro-preview-customtools"},
         {"id": "nto.gemini-3.7-flash"},
         {"id": "gemini-3.8-flash"},
-        {"id": "nto.gemini-4-argon"},
+        {"id": "nto.gemini-4-neon"},
         {"id": "nto.gemini-4-hydrogen"},
         {"id": "nto.gemini-live-2.5-flash-native-audio"},
     ]
 }
-STEPS_ROUTES = {"nto.gemini-4-hydrogen", "nto.gemini-4-argon"}
+STEPS_ROUTE = "nto.gemini-4-hydrogen"
 
 
 class _FakeResponse:
@@ -46,14 +44,14 @@ def _catalog_snapshot() -> CatalogSnapshot:
     return CatalogSnapshot(
         required_models=required_model_ids(),
         supported_models=SUPPORTED_MODEL_IDS,
-        available_models=frozenset(SUPPORTED_MODEL_IDS) | STEPS_ROUTES,
+        available_models=frozenset(SUPPORTED_MODEL_IDS) | {STEPS_ROUTE},
         resolved_models_by_supported={model_id: model_id for model_id in SUPPORTED_MODEL_IDS},
         missing_required_models=(),
         defaults_by_agent={
-            "codesign": "gemini/gemini-3.8-flash",
+            "codesign": "gemini/gemini-4-neon",
             "assistant": "gemini/gemini-4-hydrogen",
-            "evaluator": "gemini/gemini-4-argon",
-            "feedback_chat": "gemini/gemini-4-argon",
+            "evaluator": "gemini/gemini-4-hydrogen",
+            "feedback_chat": "gemini/gemini-4-hydrogen",
         },
     )
 
@@ -94,23 +92,22 @@ def test_managed_provider_check_validates_catalog(monkeypatch) -> None:
 
     assert status.ok is True
     assert status.reason == "managed_provider_ready"
-    assert status.required_model_count == 3
-    assert status.available_model_count == len(SUPPORTED_MODEL_IDS) + len(STEPS_ROUTES)
+    assert status.required_model_count == 2
+    assert status.available_model_count == len(SUPPORTED_MODEL_IDS) + 1
     assert captured == {"base_url": "https://litellm.example/v1", "api_key": "sk-live"}
 
 
-@pytest.mark.parametrize("route", sorted(STEPS_ROUTES))
-def test_managed_provider_check_requires_exact_steps_routes(monkeypatch, route) -> None:
+def test_managed_provider_check_requires_exact_steps_route(monkeypatch) -> None:
     _clear_provider_env(monkeypatch)
     monkeypatch.setenv("AIW_LITELLM_BASE_URL", "https://litellm.example/v1")
     monkeypatch.setenv("AIW_LITELLM_API_KEY", "sk-live")
     catalog = _catalog_snapshot()
 
     status = validate_managed_provider(
-        fetch_catalog=lambda **_kwargs: replace(catalog, available_models=catalog.available_models - {route}),
+        fetch_catalog=lambda **_kwargs: replace(catalog, available_models=catalog.available_models - {STEPS_ROUTE}),
     )
 
-    assert not status.ok and status.reason == f"provider_litellm_required_route_missing:{route}"
+    assert not status.ok and status.reason == f"provider_litellm_required_route_missing:{STEPS_ROUTE}"
 
 
 def test_managed_provider_check_accepts_gateway_serving_required_default(monkeypatch) -> None:
@@ -128,7 +125,7 @@ def test_managed_provider_check_accepts_gateway_serving_required_default(monkeyp
     status = validate_managed_provider(fetch_catalog=fetch_catalog)
 
     assert status.ok is True
-    assert status.required_model_count == 3
+    assert status.required_model_count == 2
     assert status.available_model_count == 6
 
 

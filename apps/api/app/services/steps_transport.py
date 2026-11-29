@@ -52,7 +52,6 @@ from app.providers.llm_call_context import (
     current_llm_progress,
 )
 from app.providers.model_catalog import (
-    GEMINI_4_ARGON_ROUTE,
     GEMINI_4_HYDROGEN_ROUTE,
     get_model_catalog_snapshot,
 )
@@ -63,8 +62,8 @@ from app.services.steps_smoke_transport import SmokeStepsTransport
 
 STEPS_JUDGE_MODEL = "gemini/gemini-4-hydrogen"
 STEPS_JUDGE_ROUTE = GEMINI_4_HYDROGEN_ROUTE
-STEPS_CARD_MODEL = "gemini/gemini-4-argon"
-STEPS_CARD_ROUTE = GEMINI_4_ARGON_ROUTE
+STEPS_CARD_MODEL = "gemini/gemini-4-hydrogen"
+STEPS_CARD_ROUTE = GEMINI_4_HYDROGEN_ROUTE
 # The lab transport's per-call timeout (aiw_scoring.engine_litellm.TIMEOUT), copied
 # because apps/api imports only aiw_scoring.engine_api names.
 CALL_TIMEOUT_SECONDS = 600.0

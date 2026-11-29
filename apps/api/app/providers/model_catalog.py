@@ -38,14 +38,15 @@ SUPPORTED_MODEL_IDS: tuple[str, ...] = (
     "gemini/gemini-3.8-flash",
     "gemini/gemini-4-argon",
     "gemini/gemini-4-hydrogen",
+    "gemini/gemini-4-neon",
     "anthropic/claude-opus-4-6",
 )
 
 DEFAULT_MODEL_BY_AGENT: dict[str, str] = {
-    "codesign": "gemini/gemini-3.8-flash",
+    "codesign": "gemini/gemini-4-neon",
     "assistant": "gemini/gemini-4-hydrogen",
-    "evaluator": "gemini/gemini-4-argon",
-    "feedback_chat": "gemini/gemini-4-argon",
+    "evaluator": "gemini/gemini-4-hydrogen",
+    "feedback_chat": "gemini/gemini-4-hydrogen",
 }
 
 GEMINI_4_ARGON_ROUTE = "nto.gemini-4-argon"
@@ -61,6 +62,7 @@ MODEL_CAPABILITIES: dict[str, ModelCapabilities] = {
     "gemini/gemini-3.8-flash": ModelCapabilities(True, False, False, "edit_write", supports_temperature=False),
     "gemini/gemini-4-argon": ModelCapabilities(True, False, False, "edit_write", supports_temperature=False),
     "gemini/gemini-4-hydrogen": ModelCapabilities(True, False, False, "edit_write", supports_temperature=False),
+    "gemini/gemini-4-neon": ModelCapabilities(True, False, False, "edit_write", supports_temperature=False),
     "anthropic/claude-opus-4-6": ModelCapabilities(False, True, False, "edit_write"),
 }
 
@@ -159,6 +161,14 @@ MODEL_ID_ALIASES: dict[str, tuple[str, ...]] = {
         "vertex_ai/gemini-4-hydrogen",
         "google/gemini-4-hydrogen",
     ),
+    "gemini/gemini-4-neon": (
+        "gemini/gemini-4-neon",
+        "nto.gemini-4-neon",
+        "gemini-4-neon",
+        "google.gemini-4-neon",
+        "vertex_ai/gemini-4-neon",
+        "google/gemini-4-neon",
+    ),
     "anthropic/claude-opus-4-6": (
         "anthropic/claude-opus-4-6",
         "claude-opus-4-6",
@@ -179,6 +189,7 @@ MODEL_MATCH_TOKENS: dict[str, tuple[str, ...]] = {
     "gemini/gemini-3.8-flash": ("gemini", "3", "8", "flash"),
     "gemini/gemini-4-argon": ("gemini", "4", "argon"),
     "gemini/gemini-4-hydrogen": ("gemini", "4", "hydrogen"),
+    "gemini/gemini-4-neon": ("gemini", "4", "neon"),
     "anthropic/claude-opus-4-6": ("claude", "opus", "4", "6"),
 }
 
@@ -190,6 +201,7 @@ MODEL_EXCLUDED_TOKENS: dict[str, tuple[str, ...]] = {
     "gemini/gemini-3.8-flash": ("lite", "preview"),
     "gemini/gemini-4-argon": ("lite", "preview", "live", "audio", "image", "tts", "customtools"),
     "gemini/gemini-4-hydrogen": ("lite", "preview", "live", "audio", "image", "tts", "customtools"),
+    "gemini/gemini-4-neon": ("lite", "preview", "live", "audio", "image", "tts", "customtools"),
 }
 
 class _HTTPResponse(Protocol):

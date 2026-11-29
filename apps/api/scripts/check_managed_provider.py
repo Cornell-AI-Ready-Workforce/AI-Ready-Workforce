@@ -14,7 +14,6 @@ if str(API_DIR) not in sys.path:
     sys.path.insert(0, str(API_DIR))
 
 from app.providers.model_catalog import (
-    GEMINI_4_ARGON_ROUTE,
     GEMINI_4_HYDROGEN_ROUTE,
     CatalogSnapshot,
     fetch_model_catalog,
@@ -73,9 +72,10 @@ def validate_managed_provider(
     except RuntimeError as exc:
         return ManagedProviderStatus(False, str(exc))
 
-    for route in (GEMINI_4_HYDROGEN_ROUTE, GEMINI_4_ARGON_ROUTE):
-        if route not in catalog.available_models:
-            return ManagedProviderStatus(False, f"provider_litellm_required_route_missing:{route}")
+    if GEMINI_4_HYDROGEN_ROUTE not in catalog.available_models:
+        return ManagedProviderStatus(
+            False, f"provider_litellm_required_route_missing:{GEMINI_4_HYDROGEN_ROUTE}"
+        )
 
     return ManagedProviderStatus(
         True,

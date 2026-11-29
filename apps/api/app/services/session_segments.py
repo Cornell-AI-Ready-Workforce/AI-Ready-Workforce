@@ -137,7 +137,7 @@ def _span_bounds(text: str, span: str, cursor: int) -> tuple[int, int]:
         start = text.find(candidate, cursor)
         if start >= 0:
             return start, start + len(candidate)
-    # Argon can write a non-ASCII letter of a long span as a control or combining code point (L299 check).
+    # The model can emit a control or combining code point for a non-ASCII letter.
     # Each slip run matches one or two non-ASCII message characters; the span must have exactly one
     # (start, end) match in the message, at or after the cursor.
     runs = [(slip, "".join(chars)) for slip, chars in groupby(unicodedata.normalize("NFC", span), key=_slipped)]

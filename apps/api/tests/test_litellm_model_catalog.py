@@ -20,6 +20,7 @@ GEMINI_37_FLASH = "gemini/gemini-3.7-flash"
 GEMINI_38_FLASH = "gemini/gemini-3.8-flash"
 GEMINI_4_ARGON = "gemini/gemini-4-argon"
 GEMINI_4_HYDROGEN = "gemini/gemini-4-hydrogen"
+GEMINI_4_NEON = "gemini/gemini-4-neon"
 GATEWAY_MODEL_PAYLOAD = {
     "data": [
         {"id": "nto.gemini-3.1-pro-preview-customtools"},
@@ -27,6 +28,7 @@ GATEWAY_MODEL_PAYLOAD = {
         {"id": "gemini-3.8-flash"},
         {"id": "nto.gemini-4-argon"},
         {"id": "nto.gemini-4-hydrogen"},
+        {"id": "nto.gemini-4-neon"},
         {"id": "nto.gemini-live-2.5-flash-native-audio"},
     ]
 }
@@ -165,12 +167,12 @@ def test_fetch_model_catalog_returns_snapshot_when_required_models_present():
     )
 
     assert snapshot.defaults_by_agent == {
-        "codesign": GEMINI_38_FLASH,
+        "codesign": GEMINI_4_NEON,
         "assistant": GEMINI_4_HYDROGEN,
-        "evaluator": GEMINI_4_ARGON,
-        "feedback_chat": GEMINI_4_ARGON,
+        "evaluator": GEMINI_4_HYDROGEN,
+        "feedback_chat": GEMINI_4_HYDROGEN,
     }
-    assert snapshot.required_models == (GEMINI_38_FLASH, GEMINI_4_HYDROGEN, GEMINI_4_ARGON)
+    assert snapshot.required_models == (GEMINI_4_NEON, GEMINI_4_HYDROGEN)
     assert snapshot.supported_models == SUPPORTED_MODEL_IDS
     assert set(snapshot.available_models) >= set(SUPPORTED_MODEL_IDS)
     assert snapshot.resolved_models_by_supported == {
@@ -196,7 +198,7 @@ def test_fetch_model_catalog_rejects_gateway_missing_configured_default():
         )
 
     assert str(exc_info.value) == (
-        f"provider_litellm_required_models_missing:{GEMINI_38_FLASH},{GEMINI_4_ARGON},{GEMINI_4_HYDROGEN}"
+        f"provider_litellm_required_models_missing:{GEMINI_4_HYDROGEN},{GEMINI_4_NEON}"
     )
 
 
@@ -206,10 +208,9 @@ def test_required_models_include_distinct_configured_agent_defaults(monkeypatch)
 
     try:
         assert model_catalog.required_model_ids() == (
-            GEMINI_38_FLASH,
+            GEMINI_4_NEON,
             GEMINI_4_HYDROGEN,
             "anthropic/claude-opus-4-6",
-            GEMINI_4_ARGON,
         )
         with pytest.raises(RuntimeError) as exc_info:
             fetch_model_catalog(
@@ -259,6 +260,7 @@ def test_model_capabilities_preserve_each_supported_models_behavior() -> None:
         GEMINI_37_FLASH: (True, False, False, "edit_write"),
         GEMINI_4_ARGON: (True, False, False, "edit_write"),
         GEMINI_4_HYDROGEN: (True, False, False, "edit_write"),
+        GEMINI_4_NEON: (True, False, False, "edit_write"),
         "gemini/gemini-3.8-flash": (True, False, False, "edit_write"),
         "anthropic/claude-opus-4-6": (False, True, False, "edit_write"),
     }
@@ -266,16 +268,32 @@ def test_model_capabilities_preserve_each_supported_models_behavior() -> None:
     assert model_catalog.MODEL_CAPABILITIES[GEMINI_4_HYDROGEN] == model_catalog.MODEL_CAPABILITIES[GEMINI_4_ARGON]
 
 
-def test_default_model_for_agent_prefers_per_agent_env_override(monkeypatch) -> None:
-    monkeypatch.setenv("AIW_MODEL_CODESIGN", "chatgpt/gpt-5.2")
-    monkeypatch.setenv("AIW_MODEL_FEEDBACK_CHAT", "gpt-5.3-codex")
+def test_neon_catalog_resolves_gateway_alias_with_hydrogen_capabilities() -> None:
+    assert GEMINI_4_NEON in SUPPORTED_MODEL_IDS
+    assert model_catalog.MODEL_CAPABILITIES[GEMINI_4_NEON] == model_catalog.MODEL_CAPABILITIES[GEMINI_4_HYDROGEN]
+    assert model_catalog.MODEL_CAPABILITIES[GEMINI_4_NEON].supports_temperature is False
+    route = "nto.gemini-4-neon"
+    assert route in model_catalog.MODEL_ID_ALIASES[GEMINI_4_NEON]
+    assert resolve_required_model({route, "gemini-4-neon"}, GEMINI_4_NEON) == route
+
+
+@pytest.mark.parametrize(("agent", "expected"), [
+    ("codesign", GEMINI_4_NEON),
+    ("assistant", GEMINI_4_HYDROGEN),
+    ("evaluator", GEMINI_4_HYDROGEN),
+    ("feedback_chat", GEMINI_4_HYDROGEN),
+])
+def test_default_model_for_agent_prefers_per_agent_env_override(monkeypatch, agent, expected) -> None:
+    setting = f"AIW_MODEL_{agent.upper()}"
+    monkeypatch.delenv(setting, raising=False)
     model_catalog.get_settings.cache_clear()
 
     try:
-        assert model_catalog.default_model_for_agent("codesign") == "chatgpt/gpt-5.2"
-        assert model_catalog.default_model_for_agent("assistant") == GEMINI_4_HYDROGEN
-        assert model_catalog.default_model_for_agent("evaluator") == GEMINI_4_ARGON
-        assert model_catalog.default_model_for_agent("feedback_chat") == "gpt-5.3-codex"
+        assert model_catalog.DEFAULT_MODEL_BY_AGENT[agent] == expected
+        assert model_catalog.default_model_for_agent(agent) == expected
+        monkeypatch.setenv(setting, "  chatgpt/gpt-5.2  ")
+        model_catalog.get_settings.cache_clear()
+        assert model_catalog.default_model_for_agent(agent) == "chatgpt/gpt-5.2"
     finally:
         model_catalog.get_settings.cache_clear()
 
@@ -358,6 +376,7 @@ def test_fetch_model_catalog_resolves_provider_prefixed_model_ids():
             {"model_name": "gemini-3.8-flash"},
             {"model_name": "nto.gemini-4-argon"},
             {"model_name": "nto.gemini-4-hydrogen"},
+            {"model_name": "nto.gemini-4-neon"},
             {
                 "model_name": "anthropic.claude-4.6-opus",
                 "litellm_params": {"model": "bedrock/global.anthropic.claude-opus-4-6-v1"},
@@ -423,13 +442,11 @@ def test_resolve_required_model_token_matches_by_catalog_alias_order():
     assert resolved == "anthropic/claude-4.6-opus-live"
 
 
-def test_argon_alias_is_required_for_default_chat():
-    available = {"nto.gemini-4-argon", "gemini-4-argon"}
-    assert resolve_required_model(available, GEMINI_4_ARGON) == "nto.gemini-4-argon"
-    with pytest.raises(RuntimeError, match="^provider_litellm_required_models_missing:gemini/gemini-4-argon$"):
+def test_hydrogen_is_required_for_default_chat():
+    with pytest.raises(RuntimeError, match="^provider_litellm_required_models_missing:gemini/gemini-4-hydrogen$"):
         fetch_model_catalog(base_url="https://litellm.local", api_key="sk-test",
             http_get=lambda *_args, **_kwargs: _FakeResponse(200, {"data": [
-                {"id": "nto.gemini-3.8-flash"}, {"id": "nto.gemini-4-hydrogen"}]}))
+                {"id": "nto.gemini-4-neon"}, {"id": "nto.gemini-4-argon"}]}))
 
 
 def test_transcription_model_does_not_resolve_other_routes_when_missing():
@@ -472,6 +489,7 @@ def test_provider_uses_hydrogen_gateway_route_for_default_assistant(served):
     def completion(**kwargs):
         assert kwargs["model"] == "nto.gemini-4-hydrogen"
         assert "parallel_tool_calls" not in kwargs
+        assert kwargs["extra_body"] == {"reasoning_effort": "medium"}
         response = {"choices": [{"message": {"content": "ok"}}]}
         if served is not None:
             response["model"] = served
@@ -486,3 +504,24 @@ def test_provider_uses_hydrogen_gateway_route_for_default_assistant(served):
     output = provider.contextual_hint("Hint", context=EXCLUDED_SIM_LLM_CALL_CONTEXT)
 
     assert output.model_served == served
+
+
+def test_default_codesign_sends_neon_at_high_effort():
+    snapshot = fetch_model_catalog(
+        base_url="https://litellm.local",
+        api_key="sk-test",
+        http_get=lambda *_args, **_kwargs: _FakeResponse(200, GATEWAY_MODEL_PAYLOAD),
+    )
+
+    def completion(**kwargs):
+        assert kwargs["model"] == "nto.gemini-4-neon"
+        assert kwargs["extra_body"] == {"reasoning_effort": "high"}
+        return {"choices": [{"message": {"content": "generated"}}]}
+
+    provider = LiteLLMProvider(
+        agent_type="codesign",
+        completion_fn=completion,
+        available_models=snapshot.available_models,
+        resolved_models_by_supported=snapshot.resolved_models_by_supported,
+    )
+    assert provider.generate_variant("Fixture", context=EXCLUDED_SIM_LLM_CALL_CONTEXT).content == "generated"

@@ -249,7 +249,7 @@ def test_post_queues_reply_and_worker_delivers_once(client, admin_headers, monke
     assert result["status"] == "delivered"
     assert result["queue_wait_ms"] >= 3000 and result["model_ms"] == 125
     assert factories[0]["max_retries"] == 0 and factories[0]["request_timeout_seconds"] == 240
-    assert factories[0]["model_override"] == (chat_model or "gemini/gemini-4-argon")
+    assert factories[0]["model_override"] == (chat_model or "gemini/gemini-4-hydrogen")
     assert provider.calls[0][2]["reasoning_effort"] == "medium"
     event = session_repository.list_events(UUID(context["session_id"]))[-1]
     assert event["event_type"] == "feedback_chat_reply_delivered"
@@ -601,19 +601,6 @@ def test_chat_prompt_assembly_and_reader_allowlist():
     data = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
     assert all(key in data for key in ("messages", "sources", "final_files", "moves", "served_feedback"))
     assert "SERVED_TEXT" in prompt and "TASK_TWO_SECRET" not in prompt and "REVIEWER_SECRET" not in prompt
-
-
-def test_chat_openapi_addendum_contract():
-    from app.main import app
-    schema = app.openapi()
-    assert "/v1/sessions/{session_id}/feedback-chat" in schema["paths"]
-    models = schema["components"]["schemas"]
-    message = models["FeedbackChatMessage"]["properties"]
-    assert message["role"]["enum"] == ["candidate", "assistant"]
-    assert message["status"]["enum"] == ["pending", "delivered", "failed"]
-    assert "202" in schema["paths"]["/v1/sessions/{session_id}/feedback-chat/messages"]["post"]["responses"]
-    assert models["FeedbackChatRequest"]["properties"]["text"]["maxLength"] == 8000
-    assert "quoted_spans" in message
 
 
 def test_sheet_quote_uses_full_evidence_with_title_only_in_prompt(client, admin_headers, monkeypatch):

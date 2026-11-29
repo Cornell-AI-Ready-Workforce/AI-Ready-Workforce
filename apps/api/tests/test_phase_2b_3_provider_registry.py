@@ -55,7 +55,7 @@ def test_model_resolution_precedence_is_caller_tenant_env_then_catalog_default(
         json={"ai_policy": {}},
     )
     assert response.status_code == 200
-    assert get_evaluator_provider(tenant_id="tenant_a").model == "gemini/gemini-4-argon"
+    assert get_evaluator_provider(tenant_id="tenant_a").model == "gemini/gemini-4-hydrogen"
 
 
 def test_cache_invalidation_after_tenant_config_update(client, admin_headers) -> None:

@@ -30,7 +30,10 @@ from app.providers.llm_call_context import (
 )
 from app.providers.model_catalog import fetch_model_catalog, required_model_ids
 from app.services import steps_transport
-from app.services.steps_transport import ROUTE_MISMATCH, STEPS_JUDGE_ROUTE, StepsTransport, open_steps_transport
+from app.services.steps_transport import (
+    ROUTE_MISMATCH, STEPS_CARD_MODEL, STEPS_CARD_ROUTE, STEPS_JUDGE_MODEL, STEPS_JUDGE_ROUTE,
+    StepsTransport, open_steps_transport,
+)
 
 
 def own_connect(base_url, deadline):
@@ -206,14 +209,16 @@ def test_open_steps_transport_refuses_an_unknown_purpose(monkeypatch, litellm_se
 
 def test_open_steps_transport_requires_the_exact_card_route(monkeypatch, litellm_settings):
     context = replace(CONTEXT, purpose="steps_cards")
-    other = catalog(ROUTE)
-    assert other.resolved_models_by_supported["gemini/gemini-4-argon"] == "gemini/gemini-4-argon"
+    other = catalog("nto.gemini-4-argon")
+    assert other.resolved_models_by_supported["gemini/gemini-4-hydrogen"] == "gemini/gemini-4-hydrogen"
     monkeypatch.setattr(steps_transport, "get_model_catalog_snapshot", lambda: other)
     with pytest.raises(RuntimeError, match="^provider_model_unavailable$"):
         open_on_job_thread(time.monotonic() + 600, threading.Event(), context=context)
 
-    monkeypatch.setattr(steps_transport, "get_model_catalog_snapshot", lambda: catalog(ROUTE, "nto.gemini-4-argon"))
-    assert open_on_job_thread(time.monotonic() + 600, threading.Event(), context=context).route == "nto.gemini-4-argon"
+    monkeypatch.setattr(steps_transport, "get_model_catalog_snapshot", lambda: catalog(ROUTE))
+    assert open_on_job_thread(time.monotonic() + 600, threading.Event(), context=context).route == ROUTE
+    assert STEPS_CARD_ROUTE == STEPS_JUDGE_ROUTE == ROUTE
+    assert STEPS_CARD_MODEL == STEPS_JUDGE_MODEL == "gemini/gemini-4-hydrogen"
 
 
 def test_a_body_for_another_route_is_refused_without_a_request(gateways):

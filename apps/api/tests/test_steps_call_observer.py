@@ -37,6 +37,10 @@ def test_phase_logs_join_replies_and_failures_even_when_the_phase_raises(
         def post(body, headers, end, _start, _timing):
             nonlocal calls
             payload = json.loads(body)
+            assert (payload["model"], payload["reasoning_effort"]) == (
+                "nto.gemini-4-hydrogen",
+                "high" if context.purpose == "steps_judge" else "medium",
+            )
             dimension = (payload["response_format"]["json_schema"]["name"].removesuffix("_steps")
                          if context.purpose == "steps_judge" else
                          re.search(r'"dimension":\s*"([a-z]+)"', payload["messages"][1]["content"])[1])
@@ -52,7 +56,7 @@ def test_phase_logs_join_replies_and_failures_even_when_the_phase_raises(
                 failure = TransportError("TimeoutError", timeout=True)
                 return failure, failure
             answer = steps.answers[context.purpose](body)
-            envelope = dict(json.loads(answer.body), model="gemini-4-argon", unused=ERROR_ECHO,
+            envelope = dict(json.loads(answer.body), model="gemini-4-hydrogen", unused=ERROR_ECHO,
                             usage={"prompt_tokens": 10, "completion_tokens": 5})
             return Response(200, json.dumps(envelope).encode()), None
 
@@ -76,9 +80,9 @@ def test_phase_logs_join_replies_and_failures_even_when_the_phase_raises(
     rows = [json.loads(record.message) for record in caplog.records if record.message.startswith("{")]
     calls = [row for row in rows if row.get("event") == "steps_judge_call" and row["purpose"] == phase]
     labels = [row for row in rows if row.get("event") == "steps_call_context" and row["purpose"] == phase]
-    model, route = (("gemini/gemini-4-hydrogen", "nto.gemini-4-hydrogen") if phase == "steps_judge"
-                    else ("gemini/gemini-4-argon", "nto.gemini-4-argon"))
-    assert {(call["model"], call["route"]) for call in calls} == {(model, route)}
+    assert {(call["model"], call["route"]) for call in calls} == {
+        ("gemini/gemini-4-hydrogen", "nto.gemini-4-hydrogen"),
+    }
     assert any(row["status"] == 200 for row in calls)
     assert any(row["transport_error"] is not None for row in calls)
     for call in calls:
