@@ -13,10 +13,11 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from app.db.router import get_session_for_tenant
@@ -231,23 +232,34 @@ def record_score_version(
     return run_id
 
 
-def terminalize_orphan_score_runs(*, tenant_id: str, job_id: str) -> int:
-    """Fail any still-``running`` runs left by a crashed prior attempt of a job.
+def terminalize_orphan_score_runs(*, tenant_id: str, job_id: str, before_attempt: int | None = None) -> int:
+    """Fail running runs from earlier attempts or rows with no attempt number.
 
-    A worker can die after the ``running`` run commits but before completion
-    (bypassing the handler's except path); the lease reclaim then re-executes
-    the handler under a new attempt. Before creating the new run, terminalize
-    the orphan so it never leaks. Orphans are ``is_current=False``, so failing
-    them cannot displace the last successful current result.
+    A worker can die after committing its ``running`` run and before completing
+    it. The handler's exception path never runs, and reclaiming the lease runs
+    the handler again under a new attempt.
+
+    A worker can also stay alive after its lease expires. Limiting setup cleanup
+    to earlier attempts and runs with no attempt number protects the invoking
+    attempt's run and any later run. Orphans have ``is_current=False``, so failing
+    them leaves the last successful current result in place.
+
+    During setup, ``before_attempt`` is the invoking attempt. If retries are
+    exhausted, omit it to fail every running run for the job.
     """
-    with get_session_for_tenant(tenant_id) as db:
-        result = db.execute(
-            update(ScoreRunModel)
-            .where(ScoreRunModel.tenant_id == tenant_id)
-            .where(ScoreRunModel.job_id == job_id)
-            .where(ScoreRunModel.status == "running")
-            .values(status="failed")
+    statement = (
+        update(ScoreRunModel)
+        .where(ScoreRunModel.tenant_id == tenant_id)
+        .where(ScoreRunModel.job_id == job_id)
+        .where(ScoreRunModel.status == "running")
+        .values(status="failed")
+    )
+    if before_attempt is not None:
+        statement = statement.where(
+            or_(ScoreRunModel.job_attempt < before_attempt, ScoreRunModel.job_attempt.is_(None))
         )
+    with get_session_for_tenant(tenant_id) as db:
+        result = cast(CursorResult, db.execute(statement))
         db.commit()
         return int(result.rowcount or 0)
 

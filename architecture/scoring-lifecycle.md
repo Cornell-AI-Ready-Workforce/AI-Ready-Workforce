@@ -1,6 +1,6 @@
 # Scoring input and serving reads
 
-Status: canonical | Last verified: 2026-11-15 (L673: operator removal of unserved stored versions is the one delete path; public reports drop model confidence from any key of the served score, new interpretation breakdowns from objective_metrics, and stored copies are served as stored; score publication: staff surfaces read score available, candidate surfaces read feedback published, details in score-publication.md; the cohort report moved to cohort-report.md and the retired protocols to retired-protocols.md; the failed score-run write moves only a running run; item 32: submit and the debrief heal create the score job in the finalization transaction; the segment job enqueues after the commit and skips a void session; item 41: a retired session refuses submit, appeals and workspace writes; a malformed snapshot is not retired; the autorevoke skips a retired or malformed session; one named scoring protocol: any stored protocol other than steps_v1, or none, is retired; an unknown request value answers 422 scoring_protocol_retired; L541: scenario adoption and the tryout routes refuse a retired family).
+Status: canonical | Last verified: 2026-11-28 (setup cleanup closes only score runs of earlier attempts and runs with no attempt number; L673: operator removal of unserved stored versions is the one delete path; public reports drop model confidence from any key of the served score, new interpretation breakdowns from objective_metrics, and stored copies are served as stored; score publication: staff surfaces read score available, candidate surfaces read feedback published, details in score-publication.md; the cohort report moved to cohort-report.md and the retired protocols to retired-protocols.md; the failed score-run write moves only a running run; item 32: submit and the debrief heal create the score job in the finalization transaction; the segment job enqueues after the commit and skips a void session; item 41: a retired session refuses submit, appeals and workspace writes; a malformed snapshot is not retired; the autorevoke skips a retired or malformed session; one named scoring protocol: any stored protocol other than steps_v1, or none, is retired; an unknown request value answers 422 scoring_protocol_retired; L541: scenario adoption and the tryout routes refuse a retired family).
 
 ## Input and call flow
 
@@ -62,7 +62,11 @@ There is no staff score endpoint; submit starts the only score job. A stored job
 whose mode is not `live` fails setup with `steps_v1_<mode>_mode_unsupported`.
 
 Each score job attempt creates a `running` score run tied to its job attempt and
-input stream position. Score results have a required tenant-composite foreign
+input stream position. Before an attempt records its run, it fails the job's
+`running` runs from earlier attempts and those with no attempt number. It never
+closes the run of its own or a later attempt, so a worker whose lease expired
+cannot fail the live attempt's run. An exhausted score job fails every `running`
+run of the job. Score results have a required tenant-composite foreign
 key to a run. A new run appends a result; it never overwrites a prior
 result. The one path that deletes a run is the operator removal of stored versions that are not
 served ([Remove](score-switch.md#remove)). At most one completed run per session is current.

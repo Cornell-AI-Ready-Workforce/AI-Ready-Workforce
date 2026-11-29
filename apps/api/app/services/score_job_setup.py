@@ -156,7 +156,7 @@ def prepare_score_job(job: JobRunModel) -> tuple[ScoreJobInputs, ScoreAttempt]:
     # A crashed prior attempt of this job can leave a ``running`` orphan; fail it
     # before creating this attempt's run so it never leaks (its is_current is
     # already False, so this cannot displace the current result).
-    terminalize_orphan_score_runs(tenant_id=job.tenant_id, job_id=job.id)
+    terminalize_orphan_score_runs(tenant_id=job.tenant_id, job_id=job.id, before_attempt=job.attempt_count)
 
     resolved_rubric, assessment_template_id = _score_run_lineage(
         rubric=rubric,
