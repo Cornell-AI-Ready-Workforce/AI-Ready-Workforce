@@ -1,0 +1,7 @@
+/* Standard motion easing (DESIGN.md §3), used as `ease-(--ease-standard)`.
+ * Mirrors motion.easing.standard in design/tokens.ts; change them together.
+ * It lives here because app/globals.css may not grow (file-size baseline),
+ * and the root layout imports it for every route. */
+:root {
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}

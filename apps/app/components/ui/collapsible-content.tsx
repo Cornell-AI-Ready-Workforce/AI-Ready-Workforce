@@ -18,7 +18,7 @@ function CollapsibleContent({ className, ...props }: CollapsiblePrimitive.Panel.
     <CollapsiblePrimitive.Panel
       data-slot="collapsible-content"
       className={cn(
-        "pointer-events-none -m-1 h-(--collapsible-panel-height) overflow-hidden p-1 *:pointer-events-auto transition-[height,opacity] duration-(--transition-duration-quick) ease-[cubic-bezier(0.4,0,0.2,1)] data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+        "pointer-events-none -m-1 h-(--collapsible-panel-height) overflow-hidden p-1 *:pointer-events-auto transition-[height,opacity] duration-(--transition-duration-quick) ease-(--ease-standard) data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 motion-reduce:transition-none",
         className
       )}
       {...props}

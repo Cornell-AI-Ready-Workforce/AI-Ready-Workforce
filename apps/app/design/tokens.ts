@@ -8,7 +8,8 @@
 // CSS does not read this file. app/globals.css mirrors the color, radius,
 // shadow, overlay and motion values as --aiw-* variables, and the portal
 // register. app/(candidate)/candidate-surface.css mirrors the candidate
-// register's fonts and radii. Change them together.
+// register's fonts and radii. app/motion.css mirrors motion.easing.standard
+// as --ease-standard. Change them together.
 
 // ─────────────────────────────────────────────────────────────────
 // COLORS

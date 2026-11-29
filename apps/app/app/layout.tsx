@@ -5,6 +5,7 @@ import { WebVitals } from "@/components/web-vitals";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 import { portalMono, portalSans } from "./portal-fonts";
 import "./globals.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "AI-Ready Workforce",
