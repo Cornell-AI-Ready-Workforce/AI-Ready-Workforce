@@ -1,7 +1,7 @@
 import "server-only"
 
 import { createAiwClientFromEnv } from "@/lib/aiw/client"
-import { STAFF_READ_ROLES, type AuthTokenResponse, type CurrentUserSession, type StaffSessionRole } from "@/lib/aiw/types"
+import { type CurrentUserSession, type StaffSessionRole } from "@/lib/aiw/types"
 import { readStoredStaffToken, requireCurrentStaffSession } from "@/lib/staff-session"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
@@ -28,16 +28,4 @@ export async function requireStaffApiContext(allowedRoles?: StaffSessionRole[]):
     session,
     token,
   }
-}
-
-export async function issueCandidateTokenForCurrentOrg(
-  candidateId?: string,
-  expiresInSeconds?: number,
-): Promise<{ auth: AuthTokenResponse; context: StaffApiContext }> {
-  const context = await requireStaffApiContext(STAFF_READ_ROLES)
-  const auth = await context.client.issueToken("candidate", candidateId ?? context.client.config.candidateUserId, {
-    organizationId: context.session.organization_id,
-    expiresInSeconds,
-  })
-  return { auth, context }
 }

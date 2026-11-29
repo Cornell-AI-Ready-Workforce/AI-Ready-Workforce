@@ -39,14 +39,3 @@ export function documentArtifact(
     ...overrides,
   })
 }
-
-/** A two-block document_v1 plan: heading 1 and paragraph 2 ("Draft the plan"). */
-export function planArtifact(): CandidateWorkspaceArtifact {
-  return documentArtifact({
-    schema_version: "document_v1", presentation_type: "document", presentation: {},
-    blocks: [
-      { block_id: "heading-1", block_type: "heading", text: "Working Session Plan", attributes: { level: 1 }, marks: [] },
-      { block_id: "paragraph-1", block_type: "paragraph", text: "Draft the plan", attributes: {}, marks: [] },
-    ],
-  })
-}

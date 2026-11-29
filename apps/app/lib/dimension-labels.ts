@@ -44,14 +44,6 @@ const DIMENSION_DEFINITIONS: Record<string, string> = {
   deliver: "Producing a decision-ready artifact for the audience it names.",
 }
 
-export const FLUENCY_DIMENSION_KEYS = [
-  "delegation",
-  "description",
-  "discernment",
-  "diligence",
-  "deliver",
-  "adaptive_flexibility",
-] as const
 
 // Semantic aliases — same transform, named for the field they label so call
 // sites read clearly (a dimension key vs. an event-type key).
@@ -62,7 +54,6 @@ export function dimensionLabel(key: string): string {
 export function dimensionDefinition(key: string): string | null {
   return DIMENSION_DEFINITIONS[key.trim().toLowerCase()] ?? null
 }
-export const eventTypeLabel = humanizeKey
 
 // Coarse candidate/employer-facing score: 0-1 rendered as a whole number out
 // of 5 (PI round 2026-06-12: 0-100 read as overly precise). Math.round is

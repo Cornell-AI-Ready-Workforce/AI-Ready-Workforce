@@ -86,8 +86,6 @@ def build_launch_payload(token: str) -> dict[str, str]:
     return {"token": token}
 
 
-def build_events_payload(state: str) -> dict[str, list[dict[str, Any]]]:
-    return {"events": events_for_state(state)}
 
 
 def event_batches_for_state(state: str) -> list[dict[str, list[dict[str, Any]]]]:

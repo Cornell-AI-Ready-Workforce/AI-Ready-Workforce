@@ -26,9 +26,7 @@ export const STAFF_ROLE_LABELS: Readonly<Record<AiwStaffRole | OrgStaffRole, str
   hiring_specialist: "Hiring specialist",
 }
 
-export const ADMIN_ROLE: AiwStaffRole = "admin"
 export const STAFF_READ_ROLES: AiwStaffRole[] = ["admin", "hiring_manager", "hiring_specialist", "developer"]
-export const HIRING_ROLES: AiwStaffRole[] = ["admin", "hiring_manager", "hiring_specialist"]
 
 export type SessionMode = "practice" | "assessment" | "assessment_no_ai" | "assessment_ai_assisted"
 
@@ -301,17 +299,7 @@ export interface GeneratorConversation {
   updated_at: string
 }
 
-export interface GeneratorConversationListResponse {
-  items: GeneratorConversation[]
-}
 
-export interface GeneratorConversationTurnCreatePayload extends Record<string, unknown> {
-  content?: string
-  slot_key?: GeneratorConversationSlotKey | null
-  option_id?: string | null
-  use_default?: boolean
-  pasted_documents?: Array<{ raw_text: string }>
-}
 
 // WS6 employer intake (business-context pack). Mirrors
 // apps/api/app/schemas/intake.py::BusinessContextPack. role_context and
@@ -626,13 +614,6 @@ export interface AuthenticatedAssessmentLaunchResponse
 export type AIReadinessPracticeKey = "plan" | "prompt" | "probe" | "produce" | "present" | "partner"
 export type AIReadinessPracticeStatus = "observed" | "partial" | "not_observed"
 
-export interface AIReadinessPracticeEvidence {
-  practice: AIReadinessPracticeKey
-  label: string
-  status: AIReadinessPracticeStatus
-  evidence: string
-  next_step: string
-}
 
 export interface FluencyDimensionSection {
   key: string
@@ -994,11 +975,6 @@ export interface CandidateWorkspaceDictationTranscription {
   retention_state: "raw_audio_retained" | "raw_audio_not_retained"
 }
 
-export type CandidateWorkspaceMessageInteractionType =
-  | "ask"
-  | "question"
-  | "question_answer"
-  | "starting_suggestion"
 
 export interface CandidateWorkspaceQuestionAnswerMetadata {
   interaction_type: "question_answer"

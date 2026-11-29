@@ -27,17 +27,6 @@ function buildStaffCookieOptions(maxAge: number, overrides: StaffCookieOptionOve
   }
 }
 
-export function staffCookieSecureForRequest(request: Request): boolean {
-  const forwardedProto = request.headers
-    .get("x-forwarded-proto")
-    ?.split(",")[0]
-    ?.trim()
-    .toLowerCase()
-  if (forwardedProto) {
-    return forwardedProto === "https"
-  }
-  return new URL(request.url).protocol === "https:"
-}
 
 export async function readStoredStaffToken(): Promise<string | null> {
   const cookieStore = await cookies()

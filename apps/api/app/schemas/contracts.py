@@ -106,12 +106,6 @@ AIReadinessPracticeKey = Literal["plan", "prompt", "probe", "produce", "present"
 AIReadinessPracticeStatus = Literal["observed", "partial", "not_observed"]
 
 
-class AIReadinessPracticeEvidence(BaseModel):
-    practice: AIReadinessPracticeKey
-    label: str
-    status: AIReadinessPracticeStatus
-    evidence: str
-    next_step: str
 
 
 AssessmentRunStatus = Literal["draft", "active", "closed"]
@@ -1119,8 +1113,6 @@ class InterpretationView(BaseModel):
     scoring_version_lock: ScoringVersionLock
 
 
-class InterpretationViewListResponse(BaseModel):
-    items: list[InterpretationView] = Field(default_factory=list)
 
 
 class TaskQualitySignal(BaseModel):

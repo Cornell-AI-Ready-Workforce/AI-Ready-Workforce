@@ -31,13 +31,6 @@ def _wait_for_snapshot(browser: BrowserSession, texts: list[str], *, step: str, 
     raise RuntimeError(f"{step} did not produce a browser snapshot")
 
 
-def _click(browser: BrowserSession, snapshot: Any, label: str):
-    label_lower = label.lower()
-    for control in getattr(snapshot, "controls", ()):
-        if label_lower in control.name.lower() and not control.disabled:
-            _, next_snapshot = browser.act(["click", control.ref])
-            return next_snapshot
-    raise RuntimeError(f"click target not found: {label}")
 
 
 def _enabled_control_exact(

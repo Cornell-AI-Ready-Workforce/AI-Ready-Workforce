@@ -1378,27 +1378,8 @@ def _build_variants(
     return variants
 
 
-def fixture_variant_prompts(template_id: str | None, variant_count: int) -> list[str]:
-    """Candidate-visible variant prompts the current fixture template would generate.
-
-    Used to heal persisted assessment task families whose prompts predate a template
-    rewrite (families are reused by assessment_type, never rebuilt).
-    """
-    resolved = _resolve_template_id(template_id)
-    profile = _FIXTURE_PROFILES[resolved]
-    variants = _build_variants(
-        base_prompt=str(profile["task_prompt"]),
-        profile=profile,
-        variant_count=variant_count,
-    )
-    return [variant.prompt for variant in variants]
 
 
-def fixture_rubric_dimensions(template_id: str | None) -> list[RubricDimension]:
-    """Current rubric dimensions for a fixture profile, for callers that need to
-    reconcile persisted rubrics against the live profile (e.g. assessment self-heal)."""
-    profile = _FIXTURE_PROFILES[_resolve_template_id(template_id)]
-    return [RubricDimension.model_validate(item) for item in profile["rubric_dimensions"]]
 
 
 def generate_from_fixture(

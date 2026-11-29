@@ -9,7 +9,7 @@
  "apps/api/app/providers/litellm_provider.py": 53334,
  "apps/api/app/providers/smoke_provider.py": 38062,
  "apps/api/app/repositories/sql_store.py": 35989,
- "apps/api/app/schemas/contracts.py": 59190,
+ "apps/api/app/schemas/contracts.py": 58902,
  "apps/api/app/services/agent_bundle_ab.py": 34922,
  "apps/api/app/services/agent_bundle_ab_report.py": 35788,
  "apps/api/app/services/agent_bundle_ab_runner.py": 43385,
@@ -21,7 +21,7 @@
  "apps/api/app/services/case_blueprints.py": 32373,
  "apps/api/app/services/cohort_report.py": 25991,
  "apps/api/app/services/cowork_brief.py": 25090,
- "apps/api/app/services/demo_fixtures.py": 67990,
+ "apps/api/app/services/demo_fixtures.py": 66953,
  "apps/api/app/services/employer_read_models.py": 64534,
  "apps/api/app/services/feedback_assistant.py": 31686,
  "apps/api/app/services/feedback_chat.py": 49104,
@@ -140,7 +140,7 @@
  "apps/app/design/primitives.tsx": 32096,
  "apps/app/lib/aiw/cowork-workspace.ts": 26006,
  "apps/app/lib/aiw/operator-client.ts": 20018,
- "apps/app/lib/aiw/types.ts": 40036,
+ "apps/app/lib/aiw/types.ts": 39243,
  "apps/app/tests/support/evidence_readback.py": 24965,
  "deploy/aws/terraform/staging/alarms.tf": 20069
 }

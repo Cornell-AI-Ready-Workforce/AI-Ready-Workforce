@@ -69,29 +69,6 @@ def _wait_for_applied_changeset(
     raise RuntimeError("timed out waiting for a new applied Change Set")
 
 
-def _wait_for_artifact_groups(
-    session_id: str,
-    *,
-    timeout_seconds: float = 20.0,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    deadline = time.monotonic() + timeout_seconds
-    while time.monotonic() < deadline:
-        artifacts = workspace_service.list_artifacts(session_id)
-        sources = [
-            artifact
-            for artifact in artifacts
-            if artifact.get("status") in {"source", "read_only"}
-        ]
-        outputs = [
-            artifact
-            for artifact in artifacts
-            if artifact.get("status")
-            in {"active", "candidate_owned", "generated_evidence"}
-        ]
-        if sources and outputs:
-            return sources[0], outputs[0]
-        time.sleep(0.5)
-    raise RuntimeError("timed out waiting for seeded Source and Output artifacts")
 
 
 def _wait_for_selection_projection(

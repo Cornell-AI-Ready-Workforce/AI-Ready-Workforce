@@ -51,7 +51,6 @@ function markElement(draft: OutputDraft, id: string | null): number | null {
   return slide ? Number(slide) : null
 }
 
-export type OutputEditorHost = ReturnType<typeof useOutputEditorHost>
 
 export function useOutputEditorHost({
   artifact,
