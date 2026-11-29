@@ -91,6 +91,7 @@ def test_worker_liveness_default_outlives_generate_handler(
 
     settings = Settings()
 
+    assert settings.generation_request_timeout_seconds == 270.0
     assert settings.worker_heartbeat_file_stale_after_seconds == 600.0
     assert (
         settings.worker_heartbeat_file_stale_after_seconds

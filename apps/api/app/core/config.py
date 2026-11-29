@@ -251,7 +251,7 @@ class Settings(BaseSettings):
     # so raise the pool with this limit (L714).
     assistant_turn_thread_limit: int = Field(default=64, ge=1)
     assistant_turn_request_timeout_seconds: float = 480.0
-    generation_request_timeout_seconds: float = 180.0
+    generation_request_timeout_seconds: float = 270.0
     litellm_base_url: str | None = None
     litellm_api_key: str | None = None
     embedding_dimensions: int = 64

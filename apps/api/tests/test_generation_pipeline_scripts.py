@@ -180,17 +180,18 @@ def test_pipeline_client_polls_to_terminal_within_operator_deadline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     module = _load_script("generation_tooling")
+    args = _load_script("mint_variant")._parser().parse_args(["--manifest", "manifest.yaml"])
     client = module.PipelineClient(
         base_url="http://127.0.0.1:8881",
         token="staff-token",
     )
-    statuses = iter(
-        [
-            {"status": "running"},
-            {"status": "retrying"},
-            {"status": "completed"},
-        ]
-    )
+    attempt_seconds = 2 * 270.0
+    queue_seconds = 60.0
+    persistence_seconds = 60.0
+    # Ordinary job retries wait 2 s, then 4 s.
+    first_retry = queue_seconds + attempt_seconds
+    second_retry = first_retry + 2.0 + attempt_seconds
+    completed_at = second_retry + 4.0 + attempt_seconds + persistence_seconds
     elapsed = 0.0
 
     def fake_get(path: str, *, step: str) -> dict:
@@ -199,7 +200,11 @@ def test_pipeline_client_polls_to_terminal_within_operator_deadline(
             return {"status": "completed", "result": {"task_family": {"id": "family-1"}}}
         assert path == "/v1/jobs/job-1"
         assert step == "poll job job-1"
-        return next(statuses)
+        if elapsed < queue_seconds:
+            return {"status": "pending"}
+        if first_retry <= elapsed < first_retry + 2.0 or second_retry <= elapsed < second_retry + 4.0:
+            return {"status": "retrying"}
+        return {"status": "completed" if elapsed >= completed_at else "running"}
 
     def fake_monotonic() -> float:
         return elapsed
@@ -214,12 +219,13 @@ def test_pipeline_client_polls_to_terminal_within_operator_deadline(
 
     result = client.poll_job(
         "job-1",
-        deadline_seconds=360.0,
-        interval_seconds=1.0,
+        deadline_seconds=args.poll_deadline_seconds,
+        interval_seconds=args.poll_interval,
     )
 
+    assert args.poll_deadline_seconds == 1800.0
     assert result["result"]["task_family"]["id"] == "family-1"
-    assert elapsed == 2.0
+    assert elapsed == completed_at
 
 
 def test_pipeline_client_timeout_reports_deadline_and_last_status(
