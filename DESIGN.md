@@ -235,8 +235,9 @@ A state change moves one element. A segmented tab control has one shared
 selected background, the `TabsIndicator` (Base UI `Tabs.Indicator`), that
 moves to the active tab's position and width at 180 ms with the standard
 easing. A tab draws no background of its own and keeps only its label
-color change (muted when inactive, heading color when active). A collapsible panel (`CollapsibleContent`) animates its height
-from `--collapsible-panel-height` to 0 under `data-starting-style` and
+color change (muted when inactive, heading color when active). A
+collapsible panel (`CollapsibleContent`) animates its height from
+`--collapsible-panel-height` to 0 under `data-starting-style` and
 `data-ending-style`, with opacity, at 180 ms with the standard easing. Put a
 panel's borders, padding and margins on a child, so the panel's height
 reaches 0 with no jump. Under `prefers-reduced-motion: reduce`, the
