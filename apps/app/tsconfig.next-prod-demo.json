@@ -8,5 +8,5 @@
     "next-prod-demo/types/**/*.ts",
     "next-prod-demo/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "private-tests"]
 }
