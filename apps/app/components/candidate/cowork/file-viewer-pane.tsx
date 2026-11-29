@@ -302,16 +302,18 @@ export function FileViewerPane({
           className="pointer-events-none absolute inset-x-0 z-10 flex justify-center px-4"
           style={{ bottom: COWORK_UPDATED_NOTICE_INSET_PX }}
         >
+          {/* Pill inputs (DESIGN.md §4): py and h measure to the Load latest fill,
+              which sits inside its clear 1px border; the 38px visible height halves to 19. */}
           <div
             role="status"
-            className="pointer-events-auto flex items-center gap-3 rounded-full border border-[var(--color-accent)] bg-[var(--color-accent-soft)] py-1.5 pl-4 pr-1.5 text-[14px] text-[var(--color-accent)] shadow-[var(--shadow-ambient)]"
+            className="pill pointer-events-auto flex items-center border border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[14px] text-[var(--color-accent)] shadow-[var(--shadow-ambient)] [--pill-h:19px] [--pill-px:16px] [--pill-py:7px]"
           >
             <span>The assistant updated this file</span>
             <Button
               type="button"
               variant="primary"
               size="sm"
-              className="rounded-full"
+              className="pill [--pill-py:2px]"
               disabled={adapter.loadingLatest}
               onClick={() => void adapter.loadNewer()}
             >

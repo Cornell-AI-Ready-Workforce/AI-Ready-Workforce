@@ -1,0 +1,65 @@
+/* Squircle corners in the candidate register — progressive enhancement.
+ * Chrome/Edge 139+ honor corner-shape; unsupported browsers keep current
+ * corners. Rounded rects get a soft superellipse; pills/circles stay round. */
+@supports (corner-shape: squircle) {
+  [data-register="candidate"]
+    :is([class*="rounded-["], [class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-sm"]) {
+    corner-shape: superellipse(1.5);
+  }
+  [data-register="candidate"]
+    :is(.pill, .rounded-full, [class*="rounded-[99"], [class*="rounded-[var(--radius-pill)"]) {
+    corner-shape: round;
+  }
+}
+
+/* Pill geometry (DESIGN.md §4). A pill sets its inputs as arbitrary
+ * properties; the formula lives only here. Every input is measured from the
+ * visible edge of the shape: the inner edge of a visible border, or the fill
+ * edge when a transparent border clips the fill (Button's bg-clip-padding).
+ *   --pill-py   vertical space from the visible edge to the content
+ *   --pill-px   horizontal space from the visible edge to the text, before
+ *               the end compensation
+ *   --pill-h    half the visible one-line height; default py + half a line
+ *   --pill-out  distance from the border box to the visible edge: 1px for the
+ *               1px border, 0px when the fill runs under a transparent border
+ * Inputs do not inherit, so a pill nested in a pill falls back to defaults. */
+@property --pill-py { syntax: "*"; inherits: false; }
+@property --pill-px { syntax: "*"; inherits: false; }
+@property --pill-h { syntax: "*"; inherits: false; }
+@property --pill-out { syntax: "*"; inherits: false; }
+
+/* `&&` doubles the class: Tailwind sorts multi-property custom utilities
+ * before single-property ones, so without it Button's rounded-*, px-* and
+ * gap-* would win over the pill's own values. */
+@utility pill {
+  && {
+    /* The visible radius is the real one-line half-height, never 9999px. A
+     * wrapped pill keeps it, so it becomes a rounded rectangle instead of a
+     * taller stadium. */
+    --pill-r: var(--pill-h, calc(var(--pill-py, 4px) + 0.5lh));
+    /* Padding is set inside the 1px border; a 0px --pill-out moves it out. */
+    --pill-shift: calc(var(--pill-out, 1px) - 1px);
+    /* A text end moves in by the corner area the round end removes, averaged
+     * over the height: r · (1 − π/4) · r / h, and r = h here. */
+    --pill-edge: calc(var(--pill-r) * (1 - pi / 4));
+    /* Optical gap: the text box carries (1lh − 1cap) / 2 of empty space above
+     * the capitals, so the gap matches px less that space, never under py. */
+    --pill-gap: max(var(--pill-py, 4px), var(--pill-px, 12px) - (1lh - 1cap) / 2);
+    border-radius: calc(var(--pill-r) + var(--pill-out, 1px));
+    padding-block: calc(var(--pill-py, 4px) + var(--pill-shift));
+    padding-inline: calc(var(--pill-px, 12px) + var(--pill-edge) + var(--pill-shift));
+    gap: var(--pill-gap);
+  }
+  /* An edge icon is concentric: py from the visible edge on every side. */
+  &&:has(> [data-icon="inline-start"]) {
+    padding-inline-start: calc(var(--pill-py, 4px) + var(--pill-shift));
+  }
+  /* A nested pill at the end is concentric too. Its own 1px border sits
+   * outside its visible fill, so the padding beside it and the gap give that
+   * 1px back. */
+  &&:has(> .pill:last-child) {
+    padding-block: calc(var(--pill-py, 4px) + var(--pill-shift) - 1px);
+    padding-inline-end: calc(var(--pill-py, 4px) + var(--pill-shift) - 1px);
+    gap: calc(var(--pill-gap) - 1px);
+  }
+}

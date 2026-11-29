@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./corners.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -723,20 +724,6 @@
   --ops-accent-strong: #f2a888;
   --ops-accent-soft: rgba(235, 148, 112, 0.12);
   --ops-accent-border: rgba(235, 148, 112, 0.35);
-}
-
-/* Squircle corners in the candidate register — progressive enhancement.
- * Chrome/Edge 139+ honor corner-shape; unsupported browsers keep current
- * corners. Rounded rects get a soft superellipse; pills/circles stay round. */
-@supports (corner-shape: squircle) {
-  [data-register="candidate"]
-    :is([class*="rounded-["], [class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-sm"]) {
-    corner-shape: superellipse(1.5);
-  }
-  [data-register="candidate"]
-    :is(.rounded-full, [class*="rounded-[99"], [class*="rounded-[var(--radius-pill)"]) {
-    corner-shape: round;
-  }
 }
 
 @layer base {

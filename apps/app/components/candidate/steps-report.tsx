@@ -38,7 +38,7 @@ const lineClass = "text-[14px] leading-[1.5] text-[var(--color-label)]"
 const detailClass = "text-[14px] leading-[1.5] text-[var(--color-body)]"
 const chipClass = "h-auto border-[var(--color-border-default)] py-1 tabular-nums"
 const navLinkClass =
-  "rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-1 text-[11px] text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+  "pill border border-[var(--color-border-default)] bg-[var(--color-surface-card)] text-[11px] text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
 
 type CardsState = "ready" | "failed"
 

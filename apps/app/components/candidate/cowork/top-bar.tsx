@@ -69,16 +69,19 @@ const SessionTimer = memo(function SessionTimer({
   // The visible MM:SS ticks per second, so it stays out of the accessibility
   // tree; the polite region announces only on whole-minute changes. It takes
   // focus only from code: the time notice's Close moves focus here (L614).
+  // Pill inputs (DESIGN.md §4): the fill runs under the border, so the visible
+  // edge is the outer edge, and the timer carries the digits' font so the gap
+  // measures their line and capitals.
   return (
     <span
       ref={ref}
       tabIndex={-1}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[var(--color-body)] shadow-[var(--shadow-soft)] ${timerStateClasses}`}
+      className={`pill inline-flex h-8 items-center border font-mono text-[14px] font-medium leading-none text-[var(--color-body)] shadow-[var(--shadow-soft)] [--pill-out:0px] [--pill-px:11px] [--pill-py:calc(16px-0.5lh)] ${timerStateClasses}`}
     >
-      <Clock aria-hidden="true" className={`size-[14px] shrink-0 ${timerIconClasses}`} />
+      <Clock aria-hidden="true" data-icon="inline-start" className={`size-[14px] shrink-0 ${timerIconClasses}`} />
       <span
         aria-hidden="true"
-        className={`font-mono text-[14px] font-medium leading-none tabular-nums ${timerAccentClasses}`}
+        className={`tabular-nums ${timerAccentClasses}`}
       >
         {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
       </span>

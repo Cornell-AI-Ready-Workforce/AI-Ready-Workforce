@@ -322,7 +322,7 @@ function ChatChips({
           size="sm"
           disabled={disabled}
           onClick={() => onSend(chip)}
-          className="h-auto whitespace-normal rounded-full border-[var(--color-accent)] bg-[var(--color-surface-card)] py-1 text-left text-[13px]"
+          className="pill h-auto whitespace-normal border-[var(--color-accent)] bg-[var(--color-surface-card)] text-left text-[13px]"
         >
           {chip}
         </Button>
