@@ -174,7 +174,7 @@ export function TurnProgress(
     </span>
   )
   return (
-    <Collapsible className="mr-auto flex w-full max-w-[660px] flex-col gap-2">
+    <Collapsible className="mr-auto flex w-full max-w-[660px] flex-col">
       {rowCount > 0 ? (
         <CollapsibleTrigger className="group inline-flex items-center gap-1.5 self-start rounded-[var(--radius-control)] text-left text-[14px] leading-[1.45] text-[var(--color-body)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]">
           {label}
@@ -188,20 +188,20 @@ export function TurnProgress(
         <p className="self-start text-[14px] leading-[1.45] text-[var(--color-body)]">{label}</p>
       )}
       {rowCount > 0 ? (
-        <CollapsibleContent
-          aria-live="off"
-          className="rounded-[var(--radius-card)] border border-[var(--color-border-default)] px-3.5 py-2.5 text-[14px] leading-[1.45] text-[var(--color-body)]"
-        >
-          <ol className="flex flex-col tabular-nums">
-            {rows.map((step, index) => (
-              // A step has no id: its identity is its position, and the list only grows.
-              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
-              <TimelineRow key={index} current={step === current} last={index === rowCount - 1}>
-                {step.label}
-                {rowTime(step, ticker, ended)}
-              </TimelineRow>
-            ))}
-          </ol>
+        <CollapsibleContent aria-live="off">
+          {/* The gap, border and padding sit on this child so the panel's height animates to 0. */}
+          <div className="mt-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] px-3.5 py-2.5 text-[14px] leading-[1.45] text-[var(--color-body)]">
+            <ol className="flex flex-col tabular-nums">
+              {rows.map((step, index) => (
+                // A step has no id: its identity is its position, and the list only grows.
+                // react-doctor-disable-next-line react-doctor/no-array-index-as-key
+                <TimelineRow key={index} current={step === current} last={index === rowCount - 1}>
+                  {step.label}
+                  {rowTime(step, ticker, ended)}
+                </TimelineRow>
+              ))}
+            </ol>
+          </div>
         </CollapsibleContent>
       ) : null}
     </Collapsible>

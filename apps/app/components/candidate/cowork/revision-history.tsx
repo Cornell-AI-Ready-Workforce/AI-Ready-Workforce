@@ -182,10 +182,13 @@ export function RevisionHistory({
             ) : null}
             <Collapsible className="mt-2 text-[14px] text-[var(--color-body)]">
               <CollapsibleTrigger>Revision details</CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                <span>{revisionActor(revision)}</span>
-                <span>{revisionOrigin(revision)}</span>
-                <span>{lineDelta(revision, previous)}</span>
+              <CollapsibleContent>
+                {/* The margin and layout sit on this child so the panel's height animates to 0. */}
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                  <span>{revisionActor(revision)}</span>
+                  <span>{revisionOrigin(revision)}</span>
+                  <span>{lineDelta(revision, previous)}</span>
+                </div>
               </CollapsibleContent>
             </Collapsible>
             {revision.content_purged_at ? (
@@ -204,21 +207,22 @@ export function RevisionHistory({
                 <CollapsibleContent
                   role="region"
                   aria-label={`Revision ${revision.revision_number} changes`}
-                  className={previous ? "mt-3 grid gap-3 lg:grid-cols-2" : "mt-3"}
                 >
-                  {previous ? (
-                    <div>
-                      <h4 className="mb-1 font-medium text-[var(--color-body)]">Before</h4>
-                      {/* data-deck-scroll: a deck's Add to chat stays inside this scroll box. */}
-                      <div data-deck-scroll="" className="max-h-64 overflow-auto rounded-[var(--radius-control)] bg-[var(--color-surface-subtle)] p-3 text-[12px]">
-                        <RevisionBody artifactId={artifactId} revision={previous} document={previousDocument} onAddContext={onAddContext} compare />
+                  <div className={previous ? "mt-3 grid gap-3 lg:grid-cols-2" : "mt-3"}>
+                    {previous ? (
+                      <div>
+                        <h4 className="mb-1 font-medium text-[var(--color-body)]">Before</h4>
+                        {/* data-deck-scroll: a deck's Add to chat stays inside this scroll box. */}
+                        <div data-deck-scroll="" className="max-h-64 overflow-auto rounded-[var(--radius-control)] bg-[var(--color-surface-subtle)] p-3 text-[12px]">
+                          <RevisionBody artifactId={artifactId} revision={previous} document={previousDocument} onAddContext={onAddContext} compare />
+                        </div>
                       </div>
-                    </div>
-                  ) : null}
-                  <div>
-                    <h4 className="mb-1 font-medium text-[var(--color-body)]">{previous ? "After" : "Content"}</h4>
-                    <div data-deck-scroll={previous ? "" : undefined} className={previous ? "max-h-64 overflow-auto rounded-[var(--radius-control)] bg-[var(--color-surface-subtle)] p-3 text-[12px]" : "p-4 text-[15px]"}>
-                      <RevisionBody artifactId={artifactId} revision={revision} document={document} onAddContext={onAddContext} compare={Boolean(previous)} />
+                    ) : null}
+                    <div>
+                      <h4 className="mb-1 font-medium text-[var(--color-body)]">{previous ? "After" : "Content"}</h4>
+                      <div data-deck-scroll={previous ? "" : undefined} className={previous ? "max-h-64 overflow-auto rounded-[var(--radius-control)] bg-[var(--color-surface-subtle)] p-3 text-[12px]" : "p-4 text-[15px]"}>
+                        <RevisionBody artifactId={artifactId} revision={revision} document={document} onAddContext={onAddContext} compare={Boolean(previous)} />
+                      </div>
                     </div>
                   </div>
                 </CollapsibleContent>

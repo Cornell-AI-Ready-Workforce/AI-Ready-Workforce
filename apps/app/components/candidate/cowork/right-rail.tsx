@@ -182,7 +182,7 @@ function SourceFolderRows({ node, depth, onArtifactOpen }: { node: SourceFolder;
             className="group flex min-h-8 w-full items-center gap-2 rounded-[var(--radius-control)] px-2 text-left text-[14px] font-medium text-[var(--color-body)] hover:bg-[var(--color-accent-tint)]"
             style={{ paddingLeft: `${8 + depth * 12}px` }}
           >
-            <ChevronDownIcon className="size-3.5 shrink-0 transition-transform group-data-[panel-open]:rotate-180" aria-hidden="true" />
+            <ChevronDownIcon className="size-3.5 shrink-0 transition-transform group-data-[panel-open]:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
             <FolderIcon className="size-3.5 shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
             <span className="truncate">{folder.name}</span>
           </CollapsibleTrigger>

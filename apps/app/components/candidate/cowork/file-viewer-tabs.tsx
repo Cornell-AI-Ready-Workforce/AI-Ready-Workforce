@@ -3,7 +3,7 @@
 import type { RefObject } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { CandidateWorkspaceArtifactViewMode } from "@/lib/aiw/candidate-client"
 import type { CandidateWorkspaceArtifact } from "@/lib/aiw/types"
 
@@ -34,10 +34,14 @@ function isSourceSummaryArtifact(artifact: CandidateWorkspaceArtifact, content: 
 export const TITLE_BADGE_CLASS =
   "rounded-full bg-[var(--color-accent-tint)] px-2.5 py-[3px] text-[12px] font-medium text-[var(--color-accent)] shrink-0 whitespace-nowrap"
 
+// One selected background (the indicator) moves between the segments, so a
+// segment keeps its label color change and draws no active background itself.
 const SEGMENTED_LIST_CLASS =
-  "rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] p-[3px] group-data-horizontal/tabs:h-auto"
+  "relative isolate rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] p-[3px] group-data-horizontal/tabs:h-auto"
 const SEGMENT_CLASS =
-  "h-[30px] rounded-[var(--radius-control)] px-3.5 text-[14px] data-active:bg-[var(--color-surface-card)] data-active:shadow-[var(--shadow-soft)] dark:data-active:border-[var(--color-border-strong)] dark:data-active:bg-[var(--color-surface-card)]"
+  "h-[30px] rounded-[var(--radius-control)] px-3.5 text-[14px] data-active:bg-transparent dark:data-active:border-transparent dark:data-active:bg-transparent"
+const SEGMENT_INDICATOR_CLASS =
+  "rounded-[var(--radius-control)] border border-transparent bg-[var(--color-surface-card)] shadow-[var(--shadow-soft)] dark:border-[var(--color-border-strong)]"
 
 // Read-only markdown renders formatted; a "Source" toggle flips it to the raw
 // projection. Editable markdown renders its raw editor in Work, so the toggle
@@ -203,6 +207,7 @@ export function FileViewerTabs({
           <TabsList aria-label={`${title} modes`} className={SEGMENTED_LIST_CLASS}>
             <TabsTrigger value="preview" className={SEGMENT_CLASS}>{isEditableOutput && !deckLike ? "Work" : "Preview"}</TabsTrigger>
             {showHistory ? <TabsTrigger value="history" className={SEGMENT_CLASS}>History</TabsTrigger> : null}
+            <TabsIndicator className={SEGMENT_INDICATOR_CLASS} />
           </TabsList>
           <FileViewStatus
             artifact={artifact}
