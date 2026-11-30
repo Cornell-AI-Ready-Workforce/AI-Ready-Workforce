@@ -26,8 +26,6 @@ export const STAFF_ROLE_LABELS: Readonly<Record<AiwStaffRole | OrgStaffRole, str
   hiring_specialist: "Hiring specialist",
 }
 
-export const STAFF_READ_ROLES: AiwStaffRole[] = ["admin", "hiring_manager", "hiring_specialist", "developer"]
-
 export type SessionMode = "practice" | "assessment" | "assessment_no_ai" | "assessment_ai_assisted"
 
 // Derived from the OpenAPI schema; shape verified interchangeable with the
@@ -610,9 +608,6 @@ export interface AuthenticatedAssessmentLaunchResponse
     AuthTokenResponse {
   organization_slug: string | null
 }
-
-export type AIReadinessPracticeKey = "plan" | "prompt" | "probe" | "produce" | "present" | "partner"
-export type AIReadinessPracticeStatus = "observed" | "partial" | "not_observed"
 
 
 export interface FluencyDimensionSection {

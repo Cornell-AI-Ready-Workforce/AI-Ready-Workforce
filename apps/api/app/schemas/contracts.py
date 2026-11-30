@@ -100,12 +100,6 @@ class FluencyDimensionSection(BaseModel):
     improve: list[FeedbackLine] = Field(default_factory=list)
 
 
-AIReadinessPracticeKey = Literal["plan", "prompt", "probe", "produce", "present", "partner"]
-
-
-AIReadinessPracticeStatus = Literal["observed", "partial", "not_observed"]
-
-
 
 
 AssessmentRunStatus = Literal["draft", "active", "closed"]
