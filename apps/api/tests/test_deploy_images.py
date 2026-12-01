@@ -101,19 +101,25 @@ def test_api_and_app_dockerfiles_are_production_shaped():
         "uv sync --python /usr/bin/python3.14 --frozen --no-dev "
         "--no-install-workspace"
     ) in api_dockerfile
-    manifest_copy = api_dockerfile.index("COPY pyproject.toml uv.lock README.md ./")
-    dependency_sync = api_dockerfile.index("--no-install-workspace")
-    source_copy = api_dockerfile.index("COPY apps/api ./apps/api")
-    scoring_copy = api_dockerfile.index("COPY packages/aiw-scoring ./packages/aiw-scoring")
-    one_shot_copy = api_dockerfile.index(
-        "COPY deploy/aws/one-shots ./deploy/aws/one-shots"
-    )
-    project_sync = api_dockerfile.rindex(
+    builder, runtime = api_dockerfile.split("AS runtime", 1)
+    manifest_copy = builder.index("COPY pyproject.toml uv.lock ./")
+    dependency_sync = builder.index("--no-install-workspace")
+    scoring_copy = builder.index("COPY packages/aiw-scoring ./packages/aiw-scoring")
+    project_sync = builder.rindex(
         "uv sync --python /usr/bin/python3.14 --frozen --no-dev"
     )
-    assert manifest_copy < dependency_sync < source_copy < project_sync
-    assert source_copy < one_shot_copy < project_sync
-    assert dependency_sync < scoring_copy < project_sync
+    assert manifest_copy < dependency_sync < scoring_copy < project_sync
+    assert "COPY apps/api/app/__init__.py ./apps/api/app/" in builder
+    assert "COPY apps/api ./apps/api" not in builder
+    # Source copies follow the venv copy so a source change reuses the venv layer.
+    venv_copy = runtime.index("COPY --from=builder --chown=aiw:aiw /app/.venv ./.venv")
+    one_shot_copy = runtime.index(
+        "COPY --chown=aiw:aiw deploy/aws/one-shots ./deploy/aws/one-shots"
+    )
+    source_copy = runtime.index("COPY --chown=aiw:aiw apps/api ./apps/api")
+    assert venv_copy < one_shot_copy < source_copy
+    # Provenance changes on every build, so it follows every cached instruction.
+    assert runtime.index("ARG GIT_SHA") > source_copy
     assert "USER aiw" in api_dockerfile
     runtime_dockerfile = api_dockerfile.split("AS runtime", 1)[1]
     assert "mkdir -p /tmp" in runtime_dockerfile
@@ -131,7 +137,7 @@ def test_api_and_app_dockerfiles_are_production_shaped():
         r"^ARG NODE_IMAGE=public\.ecr\.aws/docker/library/node:26\.13\.1-bookworm-slim@sha256:[0-9a-f]{64}$",
         app_dockerfile, re.MULTILINE,
     )
-    assert app_dockerfile.count("FROM ${NODE_IMAGE}") == 2
+    assert app_dockerfile.count("FROM ${NODE_IMAGE} AS base") == 1
     assert re.search(
         r"^FROM gcr\.io/distroless/nodejs26-debian13:nonroot@sha256:[0-9a-f]{64} AS runner$",
         app_dockerfile, re.MULTILINE,

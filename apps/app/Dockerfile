@@ -1,21 +1,19 @@
 ARG NODE_IMAGE=public.ecr.aws/docker/library/node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 
-FROM ${NODE_IMAGE} AS deps
+FROM ${NODE_IMAGE} AS base
 
 RUN npm install --global npm@12.2.2
 
 WORKDIR /app
+
+FROM base AS deps
 
 COPY apps/app/package.json apps/app/package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci
 
-FROM ${NODE_IMAGE} AS builder
-
-RUN npm install --global npm@12.2.2
+FROM base AS builder
 
 ENV NEXT_TELEMETRY_DISABLED=1
-
-WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY apps/app ./

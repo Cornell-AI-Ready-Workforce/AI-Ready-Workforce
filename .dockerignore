@@ -32,6 +32,26 @@ apps/api/tests/research
 apps/api/scripts/rubric_lab
 apps/api/scripts/ws27
 apps/app/private-tests
+# Tests, test tooling and local build output: none reach an image, and each
+# change would otherwise rerun the dependency sync or the Next build.
+apps/api/tests
+apps/api/tests_tenancy_postgres
+apps/app/__tests__
+apps/app/tests
+apps/app/e2e
+apps/app/.e2e
+apps/app/test-results
+apps/app/.playwright-cli
+apps/app/scripts
+apps/app/next-prod-demo
+apps/app/*.tsbuildinfo
+apps/app/e2e.config.ts
+apps/app/playwright.config.ts
+apps/app/vitest.*
+apps/app/README.md
+apps/app/Dockerfile
+**/.agents
+**/.claude
 examples/assessments/*
 !examples/assessments/mint-manifests
 examples/assessments/mint-manifests/*
