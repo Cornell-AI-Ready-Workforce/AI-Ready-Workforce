@@ -37,6 +37,9 @@ const app = {
       AIW_TELEMETRY_OTLP_ENDPOINT: "http://127.0.0.1:4319",
       AIW_TELEMETRY_SAMPLE_RATIO: "1",
     },
+    // The runner passes no other host variable. A run on its own database sets
+    // both URLs; the test helpers (evidence-readback.ts) read QA_DATABASE_URL too.
+    inheritEnv: ["QA_DATABASE_URL", "QA_DATABASE_OWNER_URL"],
     reuseExisting: false,
     // Database start, migrations, the family publish and library seed,
     // then the first `next dev` compile of the app URL.
