@@ -1,5 +1,7 @@
 "use client"
 
+import type { RefObject } from "react"
+
 import { Button } from "@/components/ui/button"
 import { artifactBasename, ASSISTANT_NAME, type CoworkArtifact } from "@/lib/aiw/cowork-workspace"
 import type { CandidateWorkspaceDictationTranscription, WorkspaceDictationMode } from "@/lib/aiw/types"
@@ -15,20 +17,7 @@ import type { WorkspaceBackend } from "./use-workspace-backend"
 import type { WorkspaceContextState } from "./use-workspace-context"
 import { useFirstSendMotion } from "./use-first-send-motion"
 
-// The center conversation: the connection and error strips, the thread, and
-// the composer. An empty chat puts the assistant row and the composer in the
-// middle of the card instead of the thread (L734).
-export function ConversationPane({
-  api,
-  backend,
-  context,
-  turns,
-  controls,
-  artifactById,
-  openArtifact,
-  dictationMode,
-  startingPromptSuggestion,
-}: {
+type ConversationPaneProps = {
   api: CoworkWorkspaceApi | null
   backend: WorkspaceBackend
   context: WorkspaceContextState
@@ -38,53 +27,27 @@ export function ConversationPane({
   openArtifact: (artifactId: string, title: string) => void
   dictationMode: WorkspaceDictationMode
   startingPromptSuggestion: string | undefined
-}) {
+}
+
+type FirstSendMotion = ReturnType<typeof useFirstSendMotion>
+
+// The center conversation: the connection and error strips, the thread, and
+// the composer. An empty chat puts the assistant row and the composer in the
+// middle of the card instead of the thread (L734).
+export function ConversationPane({ openArtifact, ...shared }: ConversationPaneProps) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
-  const {
-    backendState,
-    workspaceLoading,
-    workspaceReconnecting,
-    workspaceConnectionLost,
-    backendStateFetching,
-    refetchBackendState,
-    backendActionError,
-    workspaceContextIsError,
-    workspaceMutable,
-  } = backend
-  const { pendingContextItems, addWorkspaceContext, removingContextId, removeWorkspaceContext } = context
-  const {
-    displayedItems,
-    activeFreeTextQuestion,
-    effectiveResponding,
-    visibleAssistantTransportFailure,
-    cancellableAssistantRequest,
-    savingDraftBeforeSend,
-    sendMessage,
-    observeTurnPaint,
-    attachedArtifactIds,
-    setAttachedArtifactIds,
-  } = turns
+  const { backend, context, turns, controls, artifactById } = shared
+  const { workspaceMutable } = backend
+  const { displayedItems, effectiveResponding, visibleAssistantTransportFailure, observeTurnPaint } = turns
   const {
     retryingAssistantTurnId,
-    stopPending,
-    queuedDraft,
     retryAssistantTransportFailure,
     retryAssistantFailure,
     answerQuestion,
-    sendComposerMessage,
-    changeQueuedDraft,
     drainQueuedDraft,
-    stopAssistantTurn,
     syncConversationScroll,
   } = controls
-  // The + list shows `source` files only: no outputs (L346), and no `read_only`
-  // file, which the backend refuses.
-  const sources = [...artifactById]
-    .flatMap(([artifactId, artifact]) =>
-      artifact.status === "source" ? [{ ...artifact, artifactId }] : [],
-    )
-    .sort((left, right) => artifactBasename(left.name).localeCompare(artifactBasename(right.name)))
   const { centred, rowLeaving, rowTop, rowRef, composerRef, threadRef, send } = useFirstSendMotion({
     empty: displayedItems.length === 0,
     available: workspaceMutable,
@@ -99,40 +62,7 @@ export function ConversationPane({
       data-chat-layout={centred ? "centred" : "bottom"}
       // Relative: the leaving assistant row is placed over the thread (L734).
       className="relative flex h-full min-w-0 flex-1 flex-col bg-[var(--color-surface-card)]">
-      {/* Over the centred state the strips take no space, so none moves the
-          composer; they stack in one group, so none covers another (L734). */}
-      <div className={cn(centred && "absolute inset-x-0 top-0")}>
-        {workspaceLoading ? <p role="status" className="border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-2 text-[14px] text-[var(--color-body)]">Loading your workspace…</p> : null}
-        {workspaceReconnecting ? (
-          <p role="status" className="flex items-center gap-2 border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-2 text-[14px] text-[var(--color-body)]">
-            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--color-muted)] motion-safe:animate-pulse" />
-            Reconnecting
-          </p>
-        ) : null}
-        {workspaceConnectionLost ? (
-          <div role="alert" className="flex items-center justify-between gap-3 border-b border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-5 py-2">
-            <p className="text-[14px] text-[var(--color-heading)]">Workspace connection lost</p>
-            {/* cancelRefetch defaults to true, which would abandon an in-flight
-                attempt and start a fresh request on every click; keep the running
-                one instead so Retry cannot be used to hammer a failing backend. */}
-            <Button
-              type="button"
-              variant="ghost"
-              aria-busy={backendStateFetching}
-              disabled={backendStateFetching}
-              onClick={() => void refetchBackendState({ cancelRefetch: false })}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : null}
-        {backendActionError ? (
-          <p role="alert" className="border-b border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-5 py-2 text-[14px] text-[var(--color-heading)]">{backendActionError}</p>
-        ) : null}
-        {workspaceContextIsError ? (
-          <p role="alert" className="border-b border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-5 py-2 text-[14px] text-[var(--color-heading)]">Chat context is unavailable. Reload the workspace and try again.</p>
-        ) : null}
-      </div>
+      <WorkspaceStrips backend={backend} centred={centred} />
       <div
         // A new callback on each render of this pane: the first-send steps
         // re-render only the pane, and the sync must run on the commit that
@@ -156,68 +86,161 @@ export function ConversationPane({
           retryingAssistantTurnId={retryingAssistantTurnId}
           artifactById={artifactById}
           onArtifactOpen={openArtifact}
-          onAddContext={addWorkspaceContext}
+          onAddContext={context.addWorkspaceContext}
         />
       </div>
-      {centred || rowLeaving ? (
-        <div
-          ref={rowRef}
-          // After the first send the row leaves the layout and fades out at the
-          // place it had; the same element stays, so its fade starts at once.
-          data-leaving={rowLeaving ? "" : undefined}
-          aria-hidden={rowLeaving || undefined}
-          style={rowLeaving ? { top: rowTop } : undefined}
-          className={rowLeaving ? "pointer-events-none absolute inset-x-0 flex justify-center" : "mx-auto mt-auto mb-4 flex"}
-        >
-          <AssistantHeader name={ASSISTANT_NAME} />
-        </div>
-      ) : null}
-      {workspaceMutable ? (
-        <div
-          ref={composerRef}
-          className={cn("mx-auto flex w-[calc(100%-80px)] max-w-[720px] flex-col", centred ? "mb-auto" : "mb-[22px]")}
-        >
-          <Composer
-            id="cowork-tour-composer"
-            onSend={(body) => send(() => sendComposerMessage(body))}
-            busy={effectiveResponding || savingDraftBeforeSend}
-            disabled={workspaceConnectionLost}
-            onStop={
-              effectiveResponding && cancellableAssistantRequest && api?.cancelAssistantTurn
-                ? stopAssistantTurn
-                : undefined
-            }
-            stopPending={stopPending}
-            queuedDraft={queuedDraft}
-            // Nothing queues behind a draft save: the drain would send it while the save runs.
-            onQueueChange={savingDraftBeforeSend ? undefined : changeQueuedDraft}
-            holdStatus={savingDraftBeforeSend ? "Saving revision…" : null}
-            placeholder={activeFreeTextQuestion?.body ?? (centred ? "How can I help?" : undefined)}
-            contextItems={pendingContextItems}
-            removingContextId={removingContextId}
-            onRemoveContext={removeWorkspaceContext}
-            attachments={{ sources, attachedIds: attachedArtifactIds, onChange: setAttachedArtifactIds }}
-            dictationMode={dictationMode}
-            startingPrompt={
-              startingPromptSuggestion
-                ? {
-                    text: startingPromptSuggestion,
-                    send: () => send(() => sendMessage(startingPromptSuggestion, { interaction_type: "starting_suggestion" })),
-                    // Until the state loads, also while a fetch waits offline.
-                    pending: Boolean(api) && !backendState,
-                  }
-                : undefined
-            }
-            hintBelow={centred}
-            onTranscribeDictation={
-              api?.transcribeWorkspaceDictation
-                ? (audio, durationMs): Promise<CandidateWorkspaceDictationTranscription> =>
-                    api.transcribeWorkspaceDictation!(audio, durationMs)
-                : undefined
-            }
-          />
-        </div>
-      ) : null}
+      {centred || rowLeaving ? <CentredAssistantRow rowRef={rowRef} leaving={rowLeaving} top={rowTop} /> : null}
+      {workspaceMutable ? <ConversationComposer {...shared} centred={centred} composerRef={composerRef} send={send} /> : null}
     </main>
+  )
+}
+
+// The connection and error strips. Over the centred state the strips take no
+// space, so none moves the composer; they stack in one group, so none covers
+// another (L734).
+function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; centred: boolean }) {
+  const {
+    workspaceLoading,
+    workspaceReconnecting,
+    workspaceConnectionLost,
+    backendStateFetching,
+    refetchBackendState,
+    backendActionError,
+    workspaceContextIsError,
+  } = backend
+  return (
+    <div className={cn(centred && "absolute inset-x-0 top-0")}>
+      {workspaceLoading ? <p role="status" className="border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-2 text-[14px] text-[var(--color-body)]">Loading your workspace…</p> : null}
+      {workspaceReconnecting ? (
+        <p role="status" className="flex items-center gap-2 border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-2 text-[14px] text-[var(--color-body)]">
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--color-muted)] motion-safe:animate-pulse" />
+          Reconnecting
+        </p>
+      ) : null}
+      {workspaceConnectionLost ? (
+        <div role="alert" className="flex items-center justify-between gap-3 border-b border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-5 py-2">
+          <p className="text-[14px] text-[var(--color-heading)]">Workspace connection lost</p>
+          {/* cancelRefetch defaults to true, which would abandon an in-flight
+              attempt and start a fresh request on every click; keep the running
+              one instead so Retry cannot be used to hammer a failing backend. */}
+          <Button
+            type="button"
+            variant="ghost"
+            aria-busy={backendStateFetching}
+            disabled={backendStateFetching}
+            onClick={() => void refetchBackendState({ cancelRefetch: false })}
+          >
+            Retry
+          </Button>
+        </div>
+      ) : null}
+      {backendActionError ? (
+        <p role="alert" className="border-b border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-5 py-2 text-[14px] text-[var(--color-heading)]">{backendActionError}</p>
+      ) : null}
+      {workspaceContextIsError ? (
+        <p role="alert" className="border-b border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-5 py-2 text-[14px] text-[var(--color-heading)]">Chat context is unavailable. Reload the workspace and try again.</p>
+      ) : null}
+    </div>
+  )
+}
+
+// The assistant row of an empty chat. After the first send the row leaves the
+// layout and fades out at the place it had; the same element stays, so its
+// fade starts at once.
+function CentredAssistantRow({ rowRef, leaving, top }: { rowRef: RefObject<HTMLDivElement | null>; leaving: boolean; top: number }) {
+  return (
+    <div
+      ref={rowRef}
+      data-leaving={leaving ? "" : undefined}
+      aria-hidden={leaving || undefined}
+      style={leaving ? { top } : undefined}
+      className={leaving ? "pointer-events-none absolute inset-x-0 flex justify-center" : "mx-auto mt-auto mb-4 flex"}
+    >
+      <AssistantHeader name={ASSISTANT_NAME} />
+    </div>
+  )
+}
+
+// The + list shows `source` files only: no outputs (L346), and no `read_only`
+// file, which the backend refuses.
+function attachableSources(artifactById: ReadonlyMap<string, CoworkArtifact>) {
+  return [...artifactById]
+    .flatMap(([artifactId, artifact]) =>
+      artifact.status === "source" ? [{ ...artifact, artifactId }] : [],
+    )
+    .sort((left, right) => artifactBasename(left.name).localeCompare(artifactBasename(right.name)))
+}
+
+// The composer: what it sends, stops, queues, attaches and transcribes.
+function ConversationComposer({
+  api,
+  backend,
+  context,
+  turns,
+  controls,
+  artifactById,
+  dictationMode,
+  startingPromptSuggestion,
+  centred,
+  composerRef,
+  send,
+}: Omit<ConversationPaneProps, "openArtifact"> & Pick<FirstSendMotion, "centred" | "composerRef" | "send">) {
+  const { backendState, workspaceConnectionLost } = backend
+  const { pendingContextItems, removingContextId, removeWorkspaceContext } = context
+  const {
+    activeFreeTextQuestion,
+    effectiveResponding,
+    cancellableAssistantRequest,
+    savingDraftBeforeSend,
+    sendMessage,
+    attachedArtifactIds,
+    setAttachedArtifactIds,
+  } = turns
+  const { stopPending, queuedDraft, sendComposerMessage, changeQueuedDraft, stopAssistantTurn } = controls
+  return (
+    <div
+      ref={composerRef}
+      className={cn("mx-auto flex w-[calc(100%-80px)] max-w-[720px] flex-col", centred ? "mb-auto" : "mb-[22px]")}
+    >
+      <Composer
+        id="cowork-tour-composer"
+        onSend={(body) => send(() => sendComposerMessage(body))}
+        busy={effectiveResponding || savingDraftBeforeSend}
+        disabled={workspaceConnectionLost}
+        onStop={
+          effectiveResponding && cancellableAssistantRequest && api?.cancelAssistantTurn
+            ? stopAssistantTurn
+            : undefined
+        }
+        stopPending={stopPending}
+        queuedDraft={queuedDraft}
+        // Nothing queues behind a draft save: the drain would send it while the save runs.
+        onQueueChange={savingDraftBeforeSend ? undefined : changeQueuedDraft}
+        holdStatus={savingDraftBeforeSend ? "Saving revision…" : null}
+        placeholder={activeFreeTextQuestion?.body ?? (centred ? "How can I help?" : undefined)}
+        contextItems={pendingContextItems}
+        removingContextId={removingContextId}
+        onRemoveContext={removeWorkspaceContext}
+        attachments={{ sources: attachableSources(artifactById), attachedIds: attachedArtifactIds, onChange: setAttachedArtifactIds }}
+        dictationMode={dictationMode}
+        startingPrompt={
+          startingPromptSuggestion
+            ? {
+                text: startingPromptSuggestion,
+                send: () => send(() => sendMessage(startingPromptSuggestion, { interaction_type: "starting_suggestion" })),
+                // Until the state loads, also while a fetch waits offline.
+                pending: Boolean(api) && !backendState,
+              }
+            : undefined
+        }
+        hintBelow={centred}
+        onTranscribeDictation={
+          api?.transcribeWorkspaceDictation
+            ? (audio, durationMs): Promise<CandidateWorkspaceDictationTranscription> =>
+                api.transcribeWorkspaceDictation!(audio, durationMs)
+            : undefined
+        }
+      />
+    </div>
   )
 }

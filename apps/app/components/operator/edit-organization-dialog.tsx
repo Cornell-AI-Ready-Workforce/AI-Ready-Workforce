@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { type ComponentProps, useState } from "react"
 
 import { DialogCancelButton, PortalDialog, PortalDialogForm } from "@/components/portal/portal-dialog"
 import { FieldError, PendingButton, PortalField, portalInputClassName } from "@/components/portal/portal-form"
@@ -53,6 +53,9 @@ const DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0
 const NO_RUN = "none"
 const ENTRY_KEYS = ["study_entry_run_id", "open_entry_run_id", "study_completion_redirect_url", "study_completion_code"] as const
 
+type EntryKey = (typeof ENTRY_KEYS)[number]
+type FormErrors = { name?: string; emailDomain?: string; redirectUrl?: string }
+
 /** "Edit organization" dialog on the ops organization page (mock-up 4, After B). */
 export function EditOrganizationDialog({ open, onOpenChange, ...formProps }: EditOrganizationDialogProps) {
   return (
@@ -70,6 +73,34 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
+// Only the changed organization fields; null when none changed.
+function organizationChange(initial: OrganizationFields, name: string, domain: string, status: OrganizationStatus): OrgUpdateRequest | null {
+  const change: OrgUpdateRequest = {
+    ...(name !== initial.name ? { name } : {}),
+    ...(domain !== (initial.emailDomain ?? "") ? { allowed_email_domain: domain } : {}),
+    ...(status !== initial.status ? { status } : {}),
+  }
+  return Object.keys(change).length > 0 ? change : null
+}
+
+// The entry a save would send (trimmed text, and null for an empty field), or
+// null when every value equals the loaded one. Qualtrics and Connect links
+// depend on a value that is already set, so changing one is a live change.
+function entryChange(loaded: OrgEntryConfig, current: OrgEntryConfig): { value: OrgEntryConfig; live: boolean } | null {
+  const value = Object.fromEntries(ENTRY_KEYS.map((key) => [key, current[key]?.trim() || null])) as OrgEntryConfig
+  const changedKeys = ENTRY_KEYS.filter((key) => value[key] !== loaded[key])
+  return changedKeys.length > 0 ? { value, live: changedKeys.some((key) => loaded[key] !== null) } : null
+}
+
+function fieldErrors(name: string, domain: string, changes: EditOrganizationChanges): FormErrors {
+  const errors: FormErrors = {}
+  if (!name) errors.name = "Enter a name."
+  if (changes.organization && "allowed_email_domain" in changes.organization && !DOMAIN.test(domain)) errors.emailDomain = "Enter a domain such as example.com."
+  const redirectUrl = changes.entry?.study_completion_redirect_url
+  if (redirectUrl && !isHttpUrl(redirectUrl)) errors.redirectUrl = "Enter a URL such as https://example.com/end."
+  return errors
+}
+
 function EditOrganizationForm({ initial, entry, pending = false, error, onSubmit }: Omit<EditOrganizationDialogProps, "open" | "onOpenChange">) {
   const [name, setName] = useState(initial.name)
   const [emailDomain, setEmailDomain] = useState(initial.emailDomain ?? "")
@@ -77,42 +108,28 @@ function EditOrganizationForm({ initial, entry, pending = false, error, onSubmit
   // Null until the operator edits an entry field, so a late load still fills the form.
   const [entryDraft, setEntryDraft] = useState<OrgEntryConfig | null>(null)
   const [confirmed, setConfirmed] = useState(false)
-  const [errors, setErrors] = useState<{ name?: string; emailDomain?: string; redirectUrl?: string }>({})
+  const [errors, setErrors] = useState<FormErrors>({})
 
   const loaded = entry.state === "ready" ? entry.value : null
   const current = entryDraft ?? loaded
-  // What a save would send: trimmed text, and null for an empty field.
-  const normalized = current && Object.fromEntries(
-    ENTRY_KEYS.map((key) => [key, current[key]?.trim() || null]),
-  ) as OrgEntryConfig | null
   const trimmedName = name.trim()
   const domain = emailDomain.trim().toLowerCase().replace(/^@/, "")
-  const organization: OrgUpdateRequest = {
-    ...(trimmedName !== initial.name ? { name: trimmedName } : {}),
-    ...(domain !== (initial.emailDomain ?? "") ? { allowed_email_domain: domain } : {}),
-    ...(status !== initial.status ? { status } : {}),
+  const entryUpdate = loaded && current ? entryChange(loaded, current) : null
+  const changes: EditOrganizationChanges = {
+    organization: organizationChange(initial, trimmedName, domain, status),
+    entry: entryUpdate?.value ?? null,
   }
-  const changedEntryKeys = loaded && normalized ? ENTRY_KEYS.filter((key) => normalized[key] !== loaded[key]) : []
-  // Qualtrics and Connect links depend on a value that is already set.
-  const liveEntryChange = changedEntryKeys.some((key) => loaded?.[key] !== null)
-  const changed = Object.keys(organization).length > 0 || changedEntryKeys.length > 0
+  const liveEntryChange = entryUpdate?.live ?? false
+  const saveBlocked = (!changes.organization && !changes.entry) || (liveEntryChange && !confirmed)
 
-  function setEntry(key: (typeof ENTRY_KEYS)[number], value: string | null) {
+  function setEntry(key: EntryKey, value: string | null) {
     if (current) setEntryDraft({ ...current, [key]: value })
   }
 
   function submit() {
-    const next: typeof errors = {}
-    if (!trimmedName) next.name = "Enter a name."
-    if ("allowed_email_domain" in organization && !DOMAIN.test(domain)) next.emailDomain = "Enter a domain such as example.com."
-    const redirectUrl = normalized?.study_completion_redirect_url
-    if (changedEntryKeys.length > 0 && redirectUrl && !isHttpUrl(redirectUrl)) next.redirectUrl = "Enter a URL such as https://example.com/end."
+    const next = fieldErrors(trimmedName, domain, changes)
     setErrors(next)
-    if (Object.keys(next).length > 0) return
-    onSubmit({
-      organization: Object.keys(organization).length > 0 ? organization : null,
-      entry: changedEntryKeys.length > 0 ? normalized : null,
-    })
+    if (Object.keys(next).length === 0) onSubmit(changes)
   }
 
   return (
@@ -123,93 +140,128 @@ function EditOrganizationForm({ initial, entry, pending = false, error, onSubmit
       footer={
         <>
           <DialogCancelButton />
-          <PendingButton variant="primary" size="portal" pending={pending} disabled={pending || !changed || (liveEntryChange && !confirmed)}>
+          <PendingButton variant="primary" size="portal" pending={pending} disabled={pending || saveBlocked}>
             Save
           </PendingButton>
         </>
       }
     >
       <PortalField label="Name" htmlFor="eo-name">
-        <Input
+        <InputWithError
           id="eo-name"
+          error={errors.name}
           autoComplete="off"
           value={name}
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={errors.name ? "eo-name-error" : undefined}
           className={portalInputClassName}
           onChange={(event) => setName(event.target.value)}
         />
-        {errors.name ? <FieldError id="eo-name-error">{errors.name}</FieldError> : null}
       </PortalField>
       <PortalField label="Allowed email domain" htmlFor="eo-domain">
-        <Input
+        <InputWithError
           id="eo-domain"
+          error={errors.emailDomain}
           autoComplete="off"
           spellCheck={false}
           value={emailDomain}
-          aria-invalid={errors.emailDomain ? true : undefined}
-          aria-describedby={errors.emailDomain ? "eo-domain-error" : undefined}
           className={cn(portalInputClassName, "font-mono")}
           onChange={(event) => setEmailDomain(event.target.value)}
         />
-        {errors.emailDomain ? <FieldError id="eo-domain-error">{errors.emailDomain}</FieldError> : null}
       </PortalField>
       <div className="flex min-w-0 flex-col items-start gap-1.5">
         <span className="text-portal-small font-medium text-[var(--color-label)]">Status</span>
         <SegmentedControl label="Status" options={STATUS_OPTIONS} value={status} onValueChange={setStatus} />
       </div>
-      <section aria-labelledby="eo-entry-heading" className="flex flex-col gap-[18px] border-t border-[var(--color-border-default)] pt-[18px]">
-        <h3 id="eo-entry-heading" className="m-0 text-portal-body font-semibold text-[var(--color-heading)]">
-          Entry
-        </h3>
-        {entry.state === "loading" ? (
-          <div role="status" className="flex justify-center py-6">
-            <Spinner aria-label="Loading entry settings" className="size-5" />
-          </div>
-        ) : entry.state === "error" ? (
-          <FieldError alert>{entry.message}</FieldError>
-        ) : current ? (
-          <>
-            <RunSelect id="eo-study-run" label="Study entry run" runs={entry.runs} value={current.study_entry_run_id}
-              onChange={(value) => setEntry("study_entry_run_id", value)} />
-            <RunSelect id="eo-open-run" label="Open entry run" runs={entry.runs} value={current.open_entry_run_id}
-              onChange={(value) => setEntry("open_entry_run_id", value)} />
-            <PortalField label="Completion redirect URL" htmlFor="eo-redirect">
-              <Input
-                id="eo-redirect"
-                type="url"
-                autoComplete="off"
-                spellCheck={false}
-                value={current.study_completion_redirect_url ?? ""}
-                aria-invalid={errors.redirectUrl ? true : undefined}
-                aria-describedby={errors.redirectUrl ? "eo-redirect-error" : undefined}
-                className={cn(portalInputClassName, "font-mono")}
-                onChange={(event) => setEntry("study_completion_redirect_url", event.target.value)}
-              />
-              {errors.redirectUrl ? <FieldError id="eo-redirect-error">{errors.redirectUrl}</FieldError> : null}
-            </PortalField>
-            <PortalField label="Completion code" htmlFor="eo-code">
-              <Input
-                id="eo-code"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={255}
-                value={current.study_completion_code ?? ""}
-                className={cn(portalInputClassName, "font-mono")}
-                onChange={(event) => setEntry("study_completion_code", event.target.value)}
-              />
-            </PortalField>
-            {liveEntryChange ? (
-              <label className="flex cursor-pointer items-start gap-2.5 text-portal-small text-[var(--color-label)]">
-                <Checkbox className="mt-0.5" checked={confirmed} onCheckedChange={(next) => setConfirmed(next === true)} />
-                Change the live entry. Qualtrics and Connect links use it.
-              </label>
-            ) : null}
-          </>
-        ) : null}
-      </section>
+      <EntrySection
+        entry={entry}
+        current={current}
+        redirectError={errors.redirectUrl}
+        liveEntryChange={liveEntryChange}
+        confirmed={confirmed}
+        onConfirmedChange={setConfirmed}
+        onEntryChange={setEntry}
+      />
       {error ? <FieldError alert>{error}</FieldError> : null}
     </PortalDialogForm>
+  )
+}
+
+// An input with its inline error. The error's id is the input's id plus "-error".
+function InputWithError({ id, error, ...props }: ComponentProps<typeof Input> & { id: string; error?: string }) {
+  const errorId = `${id}-error`
+  return (
+    <>
+      <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} {...props} />
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+    </>
+  )
+}
+
+type EntryFieldsProps = {
+  runs: { id: string; title: string }[]
+  /** The operator's draft, else the loaded entry. */
+  current: OrgEntryConfig
+  redirectError?: string
+  liveEntryChange: boolean
+  confirmed: boolean
+  onConfirmedChange: (confirmed: boolean) => void
+  onEntryChange: (key: EntryKey, value: string | null) => void
+}
+
+// The Entry section: the load state, or the entry fields once it is ready.
+function EntrySection({ entry, current, ...fieldProps }: Omit<EntryFieldsProps, "runs" | "current"> & { entry: EntryState; current: OrgEntryConfig | null }) {
+  return (
+    <section aria-labelledby="eo-entry-heading" className="flex flex-col gap-[18px] border-t border-[var(--color-border-default)] pt-[18px]">
+      <h3 id="eo-entry-heading" className="m-0 text-portal-body font-semibold text-[var(--color-heading)]">
+        Entry
+      </h3>
+      {entry.state === "loading" ? (
+        <div role="status" className="flex justify-center py-6">
+          <Spinner aria-label="Loading entry settings" className="size-5" />
+        </div>
+      ) : null}
+      {entry.state === "error" ? <FieldError alert>{entry.message}</FieldError> : null}
+      {entry.state === "ready" && current ? <EntryFields runs={entry.runs} current={current} {...fieldProps} /> : null}
+    </section>
+  )
+}
+
+function EntryFields({ runs, current, redirectError, liveEntryChange, confirmed, onConfirmedChange, onEntryChange }: EntryFieldsProps) {
+  return (
+    <>
+      <RunSelect id="eo-study-run" label="Study entry run" runs={runs} value={current.study_entry_run_id}
+        onChange={(value) => onEntryChange("study_entry_run_id", value)} />
+      <RunSelect id="eo-open-run" label="Open entry run" runs={runs} value={current.open_entry_run_id}
+        onChange={(value) => onEntryChange("open_entry_run_id", value)} />
+      <PortalField label="Completion redirect URL" htmlFor="eo-redirect">
+        <InputWithError
+          id="eo-redirect"
+          error={redirectError}
+          type="url"
+          autoComplete="off"
+          spellCheck={false}
+          value={current.study_completion_redirect_url ?? ""}
+          className={cn(portalInputClassName, "font-mono")}
+          onChange={(event) => onEntryChange("study_completion_redirect_url", event.target.value)}
+        />
+      </PortalField>
+      <PortalField label="Completion code" htmlFor="eo-code">
+        <Input
+          id="eo-code"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={255}
+          value={current.study_completion_code ?? ""}
+          className={cn(portalInputClassName, "font-mono")}
+          onChange={(event) => onEntryChange("study_completion_code", event.target.value)}
+        />
+      </PortalField>
+      {liveEntryChange ? (
+        <label className="flex cursor-pointer items-start gap-2.5 text-portal-small text-[var(--color-label)]">
+          <Checkbox className="mt-0.5" checked={confirmed} onCheckedChange={(next) => onConfirmedChange(next === true)} />
+          Change the live entry. Qualtrics and Connect links use it.
+        </label>
+      ) : null}
+    </>
   )
 }
 
