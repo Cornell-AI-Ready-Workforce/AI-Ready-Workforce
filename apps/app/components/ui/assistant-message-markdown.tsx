@@ -243,69 +243,82 @@ function MarkdownTable({ headers, rows }: { headers: string[]; rows: string[][] 
   )
 }
 
+// A table is a header row, a divider row of the same width, and the rows after
+// them that keep that width. `end` is the index of the first line after it.
+function readTable(lines: SourceLine[], index: number) {
+  const headers = tableCells(lines[index].text)
+  const divider = lines[index + 1]
+  if (!headers || !divider || !isTableDivider(divider.text, headers.length)) return null
+  const rows: string[][] = []
+  let end = index + 2
+  while (end < lines.length) {
+    const row = tableCells(lines[end].text)
+    if (!row || row.length !== headers.length) break
+    rows.push(row)
+    end += 1
+  }
+  return { headers, rows, end }
+}
+
+const LIST_ITEM_CLASSES = [
+  "ml-4 list-disc",
+  "ml-8 list-disc",
+  "ml-12 list-disc",
+  "ml-16 list-disc",
+] as const
+
+// One non-table line: a heading, a bullet, a blank spacer, or a paragraph.
+function markdownLine(line: string, offset: number) {
+  if (line.startsWith("### ")) {
+    return (
+      <h4 key={`h-${offset}`} className="text-[15px] font-semibold text-[var(--ops-text)]">
+        <InlineMarkdown text={line.slice(4)} />
+      </h4>
+    )
+  }
+  if (line.startsWith("## ")) {
+    return (
+      <h3 key={`h-${offset}`} className="text-[16px] font-semibold text-[var(--ops-text)]">
+        <InlineMarkdown text={line.slice(3)} />
+      </h3>
+    )
+  }
+  if (line.startsWith("# ")) {
+    return (
+      <h2 key={`h-${offset}`} className="text-[17px] font-semibold text-[var(--ops-text)]">
+        <InlineMarkdown text={line.slice(2)} />
+      </h2>
+    )
+  }
+  const bullet = line.match(/^(\s*)[-*–•] /)
+  if (bullet) {
+    const indentDepth = Math.min(Math.floor(bullet[1].length / 2), 3)
+    return (
+      <li key={`li-${offset}`} className={LIST_ITEM_CLASSES[indentDepth]}>
+        <InlineMarkdown text={line.slice(bullet[0].length)} />
+      </li>
+    )
+  }
+  if (line.trim().length === 0) return <div key={`blank-${offset}`} className="h-1" aria-hidden="true" />
+  return (
+    <p key={`p-${offset}`}>
+      <InlineMarkdown text={line} />
+    </p>
+  )
+}
+
 function TextSegment({ content }: { content: string }) {
   const lines = splitLinesWithOffsets(content)
   const elements = []
-  const listItemClasses = [
-    "ml-4 list-disc",
-    "ml-8 list-disc",
-    "ml-12 list-disc",
-    "ml-16 list-disc",
-  ] as const
 
   for (let index = 0; index < lines.length; index += 1) {
     const { text: line, offset } = lines[index]
-    const bullet = line.match(/^(\s*)[-*–•] /)
-    const headers = tableCells(line)
-    if (headers && lines[index + 1] && isTableDivider(lines[index + 1].text, headers.length)) {
-      const rows: string[][] = []
-      let rowIndex = index + 2
-      while (rowIndex < lines.length) {
-        const row = tableCells(lines[rowIndex].text)
-        if (!row || row.length !== headers.length) break
-        rows.push(row)
-        rowIndex += 1
-      }
-      elements.push(
-        <MarkdownTable key={`table-${offset}`} headers={headers} rows={rows} />,
-      )
-      index = rowIndex - 1
-      continue
-    }
-
-    if (line.startsWith("### ")) {
-      elements.push(
-            <h4 key={`h-${offset}`} className="text-[15px] font-semibold text-[var(--ops-text)]">
-              <InlineMarkdown text={line.slice(4)} />
-            </h4>,
-      )
-    } else if (line.startsWith("## ")) {
-      elements.push(
-            <h3 key={`h-${offset}`} className="text-[16px] font-semibold text-[var(--ops-text)]">
-              <InlineMarkdown text={line.slice(3)} />
-            </h3>,
-      )
-    } else if (line.startsWith("# ")) {
-      elements.push(
-            <h2 key={`h-${offset}`} className="text-[17px] font-semibold text-[var(--ops-text)]">
-              <InlineMarkdown text={line.slice(2)} />
-            </h2>,
-      )
-    } else if (bullet) {
-      const indentDepth = Math.min(Math.floor(bullet[1].length / 2), 3)
-      elements.push(
-            <li key={`li-${offset}`} className={listItemClasses[indentDepth]}>
-              <InlineMarkdown text={line.slice(bullet[0].length)} />
-            </li>,
-      )
-    } else if (line.trim().length === 0) {
-      elements.push(<div key={`blank-${offset}`} className="h-1" aria-hidden="true" />)
+    const table = readTable(lines, index)
+    if (table) {
+      elements.push(<MarkdownTable key={`table-${offset}`} headers={table.headers} rows={table.rows} />)
+      index = table.end - 1
     } else {
-      elements.push(
-          <p key={`p-${offset}`}>
-            <InlineMarkdown text={line} />
-          </p>,
-      )
+      elements.push(markdownLine(line, offset))
     }
   }
 

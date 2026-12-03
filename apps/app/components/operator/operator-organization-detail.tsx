@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { skipToken, useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { skipToken, useQuery, type UseQueryResult } from "@tanstack/react-query"
+import { useState, type ReactNode } from "react"
 
 import { OperatorRecentSessions } from "@/components/operator/operator-recent-sessions"
 import { PendingButton } from "@/components/portal/portal-form"
@@ -138,6 +138,50 @@ function QueryFailure({
         <Button variant="neutral" className="h-8 w-fit px-3 text-[14px]" onClick={onRetry}>
           Retry
         </Button>
+      </CardContent>
+    </Card>
+  )
+}
+
+function LoadingStatus({ label, padding }: { label: string; padding: "py-10" | "py-12" }) {
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      className={`flex items-center justify-center gap-2 rounded-[12px] border border-[var(--ops-border)] bg-[var(--ops-surface)] px-4 ${padding} text-[15px] text-[var(--ops-text-subtle)]`}
+    >
+      <Spinner aria-hidden="true" className="size-4" />
+      {label}
+    </div>
+  )
+}
+
+// One operator section read: loading, a failure with Retry, the read, or a mismatch.
+function QueryBody<T>({
+  query,
+  loading,
+  failure,
+  children,
+}: {
+  query: UseQueryResult<T>
+  loading: string
+  failure: string
+  children: (data: T) => ReactNode
+}) {
+  if (query.isPending) return <LoadingStatus label={loading} padding="py-10" />
+  if (query.isError) return <QueryFailure title={failure} error={query.error} onRetry={() => query.refetch()} />
+  if (!query.data) return <FailureCard code="operator_response_mismatch" detail="Operator data is incomplete." />
+  return children(query.data)
+}
+
+function OrganizationNotFound() {
+  return (
+    <Card role="alert" size="sm" className="rounded-[12px]">
+      <CardContent className="flex flex-col items-start gap-3 text-[15px]">
+        <p className="font-medium text-[var(--ops-text)]">Organization not found.</p>
+        <Link href="/operator" className={buttonVariants({ variant: "neutral", size: "sm" })}>
+          Back to organizations
+        </Link>
       </CardContent>
     </Card>
   )
@@ -492,32 +536,10 @@ export function OperatorOrganizationDetail({
     retry: false,
   })
 
-  if (organizationQuery.isPending) {
-    return (
-      <div
-        role="status"
-        aria-label="Loading organization…"
-        className="flex items-center justify-center gap-2 rounded-[12px] border border-[var(--ops-border)] bg-[var(--ops-surface)] px-4 py-12 text-[15px] text-[var(--ops-text-subtle)]"
-      >
-        <Spinner aria-hidden="true" className="size-4" />
-        Loading organization…
-      </div>
-    )
-  }
+  if (organizationQuery.isPending) return <LoadingStatus label="Loading organization…" padding="py-12" />
 
   if (organizationQuery.isError) {
-    if (isMissingOrganization(organizationQuery.error)) {
-      return (
-        <Card role="alert" size="sm" className="rounded-[12px]">
-          <CardContent className="flex flex-col items-start gap-3 text-[15px]">
-            <p className="font-medium text-[var(--ops-text)]">Organization not found.</p>
-            <Link href="/operator" className={buttonVariants({ variant: "neutral", size: "sm" })}>
-              Back to organizations
-            </Link>
-          </CardContent>
-        </Card>
-      )
-    }
+    if (isMissingOrganization(organizationQuery.error)) return <OrganizationNotFound />
     return (
       <QueryFailure
         title="Could not load organization."
@@ -559,31 +581,16 @@ export function OperatorOrganizationDetail({
         >
           Assessment runs
         </h2>
-        {assessmentRunsQuery.isPending ? (
-          <div
-            role="status"
-            aria-label="Loading assessment runs…"
-            className="flex items-center justify-center gap-2 rounded-[12px] border border-[var(--ops-border)] bg-[var(--ops-surface)] px-4 py-10 text-[15px] text-[var(--ops-text-subtle)]"
-          >
-            <Spinner aria-hidden="true" className="size-4" />
-            Loading assessment runs…
-          </div>
-        ) : assessmentRunsQuery.isError ? (
-          <QueryFailure
-            title="Could not load assessment runs."
-            error={assessmentRunsQuery.error}
-            onRetry={() => assessmentRunsQuery.refetch()}
-          />
-        ) : assessmentRunsQuery.data ? (
-          <AssessmentRuns
-            runs={assessmentRunsQuery.data.items}
-            token={token}
-            organizationId={organizationId}
-            onSessionExpired={onSessionExpired}
-          />
-        ) : (
-          <FailureCard code="operator_response_mismatch" detail="Operator data is incomplete." />
-        )}
+        <QueryBody query={assessmentRunsQuery} loading="Loading assessment runs…" failure="Could not load assessment runs.">
+          {(runs) => (
+            <AssessmentRuns
+              runs={runs.items}
+              token={token}
+              organizationId={organizationId}
+              onSessionExpired={onSessionExpired}
+            />
+          )}
+        </QueryBody>
       </section>
 
       {organization.status === "available" ? (
@@ -591,26 +598,9 @@ export function OperatorOrganizationDetail({
           <h2 id="operator-activity-heading" className="text-[16px] font-medium text-[var(--ops-text)]">
             Recent sessions
           </h2>
-          {activityQuery.isPending ? (
-            <div
-              role="status"
-              aria-label="Loading recent sessions…"
-              className="flex items-center justify-center gap-2 rounded-[12px] border border-[var(--ops-border)] bg-[var(--ops-surface)] px-4 py-10 text-[15px] text-[var(--ops-text-subtle)]"
-            >
-              <Spinner aria-hidden="true" className="size-4" />
-              Loading recent sessions…
-            </div>
-          ) : activityQuery.isError ? (
-            <QueryFailure
-              title="Could not load recent sessions."
-              error={activityQuery.error}
-              onRetry={() => activityQuery.refetch()}
-            />
-          ) : activityQuery.data ? (
-            <RecentActivity read={activityQuery.data} />
-          ) : (
-            <FailureCard code="operator_response_mismatch" detail="Operator data is incomplete." />
-          )}
+          <QueryBody query={activityQuery} loading="Loading recent sessions…" failure="Could not load recent sessions.">
+            {(read) => <RecentActivity read={read} />}
+          </QueryBody>
         </section>
       ) : null}
     </div>

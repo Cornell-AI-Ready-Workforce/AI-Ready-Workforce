@@ -1,13 +1,22 @@
 "use client"
 
-import { useCallback, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type Ref } from "react"
+import { useCallback, useImperativeHandle, useMemo, useSyncExternalStore, type Ref } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverArrow, PopoverBackdrop, PopoverClose, PopoverContent } from "@/components/ui/popover"
 import { useMountEffect } from "@/hooks/use-mount-effect"
 
-import { focusOutputBodyEnd } from "./output-body"
 import { parseSpotlight, readSpotlight, type Spotlight } from "./tour-spotlight"
+import {
+  primaryControl,
+  rememberTourSeen,
+  stepBody,
+  stepTargetId,
+  TOUR_STEPS,
+  useTourSteps,
+  type DoItStep,
+  type TourTerminationReason,
+} from "./tour-steps"
 
 // Attempt-1 onboarding coach marks (owner findings 2026-08-24). Shown once at the
 // start of attempt 1 only; the parent renders it only when the attempt is
@@ -26,50 +35,8 @@ import { parseSpotlight, readSpotlight, type Spotlight } from "./tour-spotlight"
 // work on the same output (L183), which the open step leaves on screen until the
 // candidate presses Next.
 
-type DoItStep = "open-file" | "edit-output"
-
-type TourStep = {
-  targetId: string
-  body: string
-  side: "top" | "bottom" | "left" | "right"
-  // Set when the candidate performs the step's action instead of watching it.
-  // Both need the demonstrated output; the step is dropped when it is unavailable.
-  doIt?: DoItStep
-  // A control in the anchor that the step rings (L592).
-  ring?: string
-}
-
-// Owner's wording (L592).
-export const COMPOSER_STEP_TEXT = "Work with the AI Assistant here. It reads only the files you attach with +."
-
-const TOUR_STEPS: readonly TourStep[] = [
-  { targetId: "cowork-tour-task", body: "Read the task and objective here.", side: "right" },
-  { targetId: "cowork-tour-files", body: "All the files you need are here.", side: "left" },
-  // Anchored on the output's own row, so {file} is that row's display name.
-  { targetId: "", body: "Click {file} to open it.", side: "left", doIt: "open-file" },
-  { targetId: "cowork-tour-preview", body: "You can make changes manually too! Try typing something.", side: "left", doIt: "edit-output" },
-  { targetId: "cowork-tour-composer", body: COMPOSER_STEP_TEXT, side: "top", ring: "[data-cowork-tour-attach]" },
-  { targetId: "cowork-tour-resize", body: "Drag the dividers to resize any panel.", side: "right" },
-  // Last step: one anchor over the Deliverables list and the Submit footer.
-  { targetId: "cowork-tour-deliverables", body: "Link a finished output to each deliverable, then Submit before the timer runs out.", side: "right" },
-]
-
-// The open step's anchor is a Files-panel row, so its id is only known at
-// runtime; every other step carries its own.
-function stepTargetId(index: number, fileRowId: string | null): string {
-  const step = TOUR_STEPS[index]
-  if (!step) return ""
-  return step.doIt === "open-file" ? fileRowId ?? "" : step.targetId
-}
-
-// A step the tour opens the file for before showing it. The open step is not
-// one: opening the file is the candidate's own action.
-function prepares(step: TourStep): boolean {
-  return step.doIt === "edit-output"
-}
-
-type PresentStep = { index: number; element: HTMLElement | null }
-export type CoworkTourTerminationReason = "completed" | "skipped" | "escaped"
+export { COMPOSER_STEP_TEXT } from "./tour-steps"
+export type CoworkTourTerminationReason = TourTerminationReason
 export type CoworkTourDoItStep = DoItStep
 /** Lets the workspace run the open step from the spotlighted row's own click. */
 export type CoworkTourHandle = { openFile: () => void }
@@ -253,43 +220,58 @@ function useSpotlightBox(
   return useMemo(() => parseSpotlight(serialized), [serialized])
 }
 
-function hasSeenTour(seenKey: string): boolean {
-  try {
-    return window.localStorage.getItem(seenKey) === "1"
-  } catch {
-    return false
-  }
-}
-
-function rememberTourSeen(seenKey: string): void {
-  try {
-    window.localStorage.setItem(seenKey, "1")
-  } catch {
-    // Best-effort: a blocked localStorage just means the tour may show again.
-  }
-}
-
-// An anchor is usable only if it is actually on screen: not under a hidden
-// ancestor (e.g. a collapsed Files pane), and laid out with real geometry.
-// Otherwise a discoverable-but-invisible anchor renders an unusable first step
-// and gets marked seen. The `[hidden]` check is reliable everywhere; the
-// geometry check (offsetParent + rect) is a browser signal, so it is skipped
-// when the environment performs no layout at all (jsdom), where a zero rect is
-// not evidence of hiding.
-function isAnchorDisplayed(element: HTMLElement): boolean {
-  if (element.closest("[hidden]")) return false
-  if (element.offsetParent !== null) return true
-  if (element.ownerDocument.documentElement.clientHeight === 0) return true
-  const rect = element.getBoundingClientRect()
-  return rect.width > 0 || rect.height > 0
-}
-
 // Records the seen-flag only once a visible tour popover has actually mounted, so
 // a step whose anchor never displays cannot permanently mark the tour seen before
 // it was usable.
 function TourSeenOnShow({ seenKey }: { seenKey: string }) {
   useMountEffect(() => rememberTourSeen(seenKey))
   return null
+}
+
+function TourBackdrop({ doIt, spotlight }: { doIt: boolean; spotlight: Spotlight }) {
+  const { spot: spotlightBox, ring: ringBox, corners } = spotlight
+  // The dim and its lit edge share one box and corners, so the edge never crosses it.
+  const spotlightStyle = {
+    left: spotlightBox.left,
+    top: spotlightBox.top,
+    width: spotlightBox.width,
+    height: spotlightBox.height,
+    ...corners,
+  }
+  return (
+    <PopoverBackdrop className={doIt ? "overflow-hidden pointer-events-none" : "overflow-hidden"}>
+      {/* The cut-out paints nothing itself; its spread shadow is the dim, so
+          the anchored element stays crisp while the rest of the workspace —
+          the timebox included — reads through at partial opacity. */}
+      <div
+        data-cowork-tour-spotlight
+        className="absolute rounded-[var(--radius-card)] opacity-45 shadow-[0_0_0_9999px_var(--color-heading)] transition-all duration-[180ms] ease-in-out motion-reduce:transition-none"
+        style={spotlightStyle}
+      />
+      {/* The dim carries 45% opacity, so the edge is a full-opacity sibling
+          on the same box, inset so it stays inside the cut-out. */}
+      <div
+        aria-hidden="true"
+        data-cowork-tour-ring
+        className="pointer-events-none absolute rounded-[var(--radius-card)] shadow-[inset_0_0_0_2px_var(--color-accent)] transition-all duration-[180ms] ease-in-out motion-reduce:transition-none"
+        style={spotlightStyle}
+      />
+      {ringBox ? (
+        <div aria-hidden="true" data-cowork-tour-control-ring className="pointer-events-none absolute rounded-full shadow-[0_0_0_2px_var(--color-accent)]" style={ringBox} />
+      ) : null}
+      {/* A do-it step's dim lets presses through, so these four take back
+          everything around the spotlight. They hang off the same box, so they
+          follow the anchor exactly as the cut-out does. */}
+      {doIt ? (
+        <>
+          <div aria-hidden="true" data-cowork-tour-shield="top" className="pointer-events-auto absolute inset-x-0 top-0" style={{ height: Math.max(0, spotlightBox.top) }} />
+          <div aria-hidden="true" data-cowork-tour-shield="bottom" className="pointer-events-auto absolute inset-x-0 bottom-0" style={{ top: spotlightBox.top + spotlightBox.height }} />
+          <div aria-hidden="true" data-cowork-tour-shield="left" className="pointer-events-auto absolute left-0" style={{ top: spotlightBox.top, height: spotlightBox.height, width: Math.max(0, spotlightBox.left) }} />
+          <div aria-hidden="true" data-cowork-tour-shield="right" className="pointer-events-auto absolute right-0" style={{ top: spotlightBox.top, height: spotlightBox.height, left: spotlightBox.left + spotlightBox.width }} />
+        </>
+      ) : null}
+    </PopoverBackdrop>
+  )
 }
 
 export function CoworkTour({
@@ -324,145 +306,15 @@ export function CoworkTour({
   outputAvailable?: boolean
   linkingRequired?: boolean
 }) {
-  // Lazy initializer reads localStorage on the client mount (no Effect). The
-  // popup is portaled and client-only, so an SSR/client difference produces no
-  // inline DOM to mismatch during hydration.
-  const [stepIndex, setStepIndex] = useState<number | null>(() => (hasSeenTour(seenKey) ? null : 0))
-  // Which step anchors are actually displayed, resolved to their elements. Read
-  // once after mount — the workspace anchors render in the same commit, so they
-  // are only observable after it. Steps whose anchor is absent OR hidden are
-  // skipped, so Base UI never renders an unpositioned/invisible popup that could
-  // still steal focus.
-  const [presentSteps, setPresentSteps] = useState<readonly PresentStep[]>([])
-  const [preparing, setPreparing] = useState(false)
-  const [prepareError, setPrepareError] = useState(false)
-  // The open step's file is on screen, which is what gives the step its Next.
-  const [fileOpened, setFileOpened] = useState(false)
-  const dismissed = useRef(false)
-  const restoreNextFocus = useRef(false)
-  const focusNext = useCallback((button: HTMLButtonElement | null) => {
-    if (button && !preparing && restoreNextFocus.current) {
-      restoreNextFocus.current = false
-      button.focus({ preventScroll: true })
-    }
-  }, [preparing])
-  useMountEffect(() => {
-    const steps = TOUR_STEPS.flatMap<PresentStep>((step, index) => {
-      if (step.doIt === "open-file" && !fileAvailable || step.doIt === "edit-output" && !outputAvailable) return []
-      const element = document.getElementById(stepTargetId(index, fileRowId))
-      if (prepares(step) && onPrepareFile) return [{ index, element: null }]
-      return element instanceof HTMLElement && isAnchorDisplayed(element) ? [{ index, element }] : []
-    })
-    setPresentSteps(steps)
-    dismissed.current = false
-    const first = steps[0]
-    if (stepIndex !== null && first) onDoItStep?.(TOUR_STEPS[first.index].doIt ?? null)
-    return () => {
-      dismissed.current = true
-      onDoItStep?.(null)
-    }
-  })
-
-  const remaining = stepIndex === null ? [] : presentSteps.filter((entry) => entry.index >= stepIndex)
-  const active = remaining[0] ?? null
-  const nextIndex = remaining[1]?.index ?? null
-  const { spot: spotlightBox, ring: ringBox, corners } = useSpotlightBox(active?.element ?? null, active?.index ?? -1, fileRowId)
-  // The dim and its lit edge share one box and corners, so the edge never crosses it.
-  const spotlightStyle = {
-    left: spotlightBox.left,
-    top: spotlightBox.top,
-    width: spotlightBox.width,
-    height: spotlightBox.height,
-    ...corners,
-  }
-
-  const dismiss = (reason: CoworkTourTerminationReason) => {
-    dismissed.current = true
-    rememberTourSeen(seenKey)
-    setStepIndex(null)
-    onDoItStep?.(null)
-    onTerminate?.(reason)
-  }
-  const advance = async () => {
-    if (nextIndex === null) {
-      dismiss("completed")
-      return
-    }
-    const next = TOUR_STEPS[nextIndex]
-    if (prepares(next) && onPrepareFile) {
-      restoreNextFocus.current = true
-      setPreparing(true)
-      setPrepareError(false)
-      const ready = await onPrepareFile().catch(() => false)
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
-      if (dismissed.current) return
-      const element = ready ? document.getElementById(stepTargetId(nextIndex, fileRowId)) : null
-      if (!(element instanceof HTMLElement) || !isAnchorDisplayed(element)) {
-        setPrepareError(true)
-        setPreparing(false)
-        return
-      }
-      element.scrollIntoView({ block: "nearest", inline: "nearest" })
-      // The edit step is the candidate's to type in, so the caret starts there
-      // rather than on the step's own control.
-      if (next.doIt === "edit-output") {
-        restoreNextFocus.current = false
-        focusOutputBodyEnd(element)
-      }
-      setPresentSteps((steps) => steps.map((entry) => entry.index === nextIndex ? { index: nextIndex, element } : entry))
-      setPreparing(false)
-    }
-    const upcoming = presentSteps.find((entry) => entry.index === nextIndex)?.element
-    upcoming?.scrollIntoView({ block: "nearest", inline: "nearest" })
-    setStepIndex(nextIndex)
-    onDoItStep?.(next.doIt ?? null)
-    // The open step has no control of its own until the file is open, so the
-    // control the candidate just pressed goes away and the popup's own fallback
-    // puts the keyboard on Skip — one press from ending the tour. Take it back to
-    // the row the step asks them to open, the way the edit step takes it to the
-    // editor. After the commit, so it lands second.
-    if (next.doIt === "open-file") {
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
-      if (dismissed.current) return
-      upcoming?.focus({ preventScroll: true })
-    }
-  }
-  // The open step's action: the click the workspace routes here from the
-  // spotlighted row, and the Retry the step shows if that open fails. The step
-  // does not move on by itself: the file stays on screen until the candidate
-  // presses the Next it now shows, which takes the keyboard.
-  const openFileStep = async () => {
-    if (preparing) return
-    if (onPrepareFile) {
-      setPreparing(true)
-      setPrepareError(false)
-      const opened = await onPrepareFile().catch(() => false)
-      if (dismissed.current) return
-      if (!opened) {
-        setPrepareError(true)
-        setPreparing(false)
-        return
-      }
-      setPreparing(false)
-    }
-    restoreNextFocus.current = true
-    setFileOpened(true)
-  }
+  const { active, isLast, position, total, preparing, prepareError, fileOpened, focusNext, dismiss, advance, openFileStep } =
+    useTourSteps({ seenKey, onTerminate, onPrepareFile, fileRowId, onDoItStep, fileAvailable, outputAvailable })
+  const spotlight = useSpotlightBox(active?.element ?? null, active?.index ?? -1, fileRowId)
   useImperativeHandle(ref, () => ({ openFile: () => void openFileStep() }))
 
   if (active === null) return null
   const step = TOUR_STEPS[active.index]
   const doIt = step.doIt ?? null
-  const isLast = nextIndex === null
-  const position = presentSteps.length - remaining.length + 1
-  // The open step carries no control of its own until its file is open: the
-  // candidate opens it from the spotlighted row, and Next appears once it is on
-  // screen. A failed open is the exception — Retry takes the empty slot.
-  const opensFile = doIt === "open-file" && !fileOpened
-  const showsPrimary = !opensFile || prepareError
-  const primaryLabel = prepareError ? "Retry" : isLast ? "Done" : "Next"
-  // The edit step holds Next until the candidate has typed something.
-  const primaryDisabled = preparing || (doIt === "edit-output" && !draftDirty)
+  const primary = primaryControl({ doIt, isLast, fileOpened, preparing, prepareError, draftDirty })
 
   return (
     <Popover
@@ -483,38 +335,7 @@ export function CoworkTour({
         if (!open && details.reason === "close-press") dismiss("skipped")
       }}
     >
-      <PopoverBackdrop className={doIt ? "overflow-hidden pointer-events-none" : "overflow-hidden"}>
-        {/* The cut-out paints nothing itself; its spread shadow is the dim, so
-            the anchored element stays crisp while the rest of the workspace —
-            the timebox included — reads through at partial opacity. */}
-        <div
-          data-cowork-tour-spotlight
-          className="absolute rounded-[var(--radius-card)] opacity-45 shadow-[0_0_0_9999px_var(--color-heading)] transition-all duration-[180ms] ease-in-out motion-reduce:transition-none"
-          style={spotlightStyle}
-        />
-        {/* The dim carries 45% opacity, so the edge is a full-opacity sibling
-            on the same box, inset so it stays inside the cut-out. */}
-        <div
-          aria-hidden="true"
-          data-cowork-tour-ring
-          className="pointer-events-none absolute rounded-[var(--radius-card)] shadow-[inset_0_0_0_2px_var(--color-accent)] transition-all duration-[180ms] ease-in-out motion-reduce:transition-none"
-          style={spotlightStyle}
-        />
-        {ringBox ? (
-          <div aria-hidden="true" data-cowork-tour-control-ring className="pointer-events-none absolute rounded-full shadow-[0_0_0_2px_var(--color-accent)]" style={ringBox} />
-        ) : null}
-        {/* A do-it step's dim lets presses through, so these four take back
-            everything around the spotlight. They hang off the same box, so they
-            follow the anchor exactly as the cut-out does. */}
-        {doIt ? (
-          <>
-            <div aria-hidden="true" data-cowork-tour-shield="top" className="pointer-events-auto absolute inset-x-0 top-0" style={{ height: Math.max(0, spotlightBox.top) }} />
-            <div aria-hidden="true" data-cowork-tour-shield="bottom" className="pointer-events-auto absolute inset-x-0 bottom-0" style={{ top: spotlightBox.top + spotlightBox.height }} />
-            <div aria-hidden="true" data-cowork-tour-shield="left" className="pointer-events-auto absolute left-0" style={{ top: spotlightBox.top, height: spotlightBox.height, width: Math.max(0, spotlightBox.left) }} />
-            <div aria-hidden="true" data-cowork-tour-shield="right" className="pointer-events-auto absolute right-0" style={{ top: spotlightBox.top, height: spotlightBox.height, left: spotlightBox.left + spotlightBox.width }} />
-          </>
-        ) : null}
-      </PopoverBackdrop>
+      <TourBackdrop doIt={doIt !== null} spotlight={spotlight} />
       <PopoverContent
         // The resolved element, never a getter: Base UI wraps a function anchor
         // in a stable callback, so its positioner would stay pinned to whichever
@@ -528,7 +349,7 @@ export function CoworkTour({
       >
         <PopoverArrow />
         <TourSeenOnShow seenKey={seenKey} />
-        <p className="text-[15px] leading-[1.45] text-[var(--color-heading)]">{step.targetId === "cowork-tour-deliverables" && !linkingRequired ? "Your deliverables are listed here. Submit before the timer runs out." : step.body.replace("{file}", fileName)}</p>
+        <p className="text-[15px] leading-[1.45] text-[var(--color-heading)]">{stepBody(step, fileName, linkingRequired)}</p>
         {prepareError ? <p role="alert" className="text-[14px] text-[var(--color-ruby)]">The file could not be opened. Retry or skip the tour.</p> : null}
         {preparing ? <span role="status" className="text-[14px] text-[var(--color-body)]">Opening file…</span> : null}
         <div className="flex items-center justify-between gap-2">
@@ -537,21 +358,21 @@ export function CoworkTour({
           <PopoverClose render={<Button type="button" variant="quiet" size="sm" />}>Skip tour</PopoverClose>
           <div className="flex items-center gap-2">
             <span className="text-[12px] tabular-nums text-[var(--color-muted)]">
-              {position} of {presentSteps.length}
+              {position} of {total}
             </span>
-            {showsPrimary ? (
+            {primary ? (
               <Button
                 ref={focusNext}
                 type="button"
                 variant="dark"
                 size="sm"
-                disabled={primaryDisabled}
+                disabled={primary.disabled}
                 onClick={() => {
-                  if (opensFile) void openFileStep()
+                  if (primary.opensFile) void openFileStep()
                   else void advance()
                 }}
               >
-                {primaryLabel}
+                {primary.label}
               </Button>
             ) : null}
           </div>

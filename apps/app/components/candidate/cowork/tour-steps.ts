@@ -1,0 +1,270 @@
+"use client"
+
+import { useCallback, useRef, useState } from "react"
+
+import { useMountEffect } from "@/hooks/use-mount-effect"
+
+import { focusOutputBodyEnd } from "./output-body"
+
+// The attempt-1 tour's steps and the state that moves through them. Split from
+// cowork-tour.tsx, which renders the live step and may not grow (file-size
+// baseline).
+
+export type DoItStep = "open-file" | "edit-output"
+
+export type TourStep = {
+  targetId: string
+  body: string
+  side: "top" | "bottom" | "left" | "right"
+  // Set when the candidate performs the step's action instead of watching it.
+  // Both need the demonstrated output; the step is dropped when it is unavailable.
+  doIt?: DoItStep
+  // A control in the anchor that the step rings (L592).
+  ring?: string
+}
+
+// Owner's wording (L592).
+export const COMPOSER_STEP_TEXT = "Work with the AI Assistant here. It reads only the files you attach with +."
+
+export const TOUR_STEPS: readonly TourStep[] = [
+  { targetId: "cowork-tour-task", body: "Read the task and objective here.", side: "right" },
+  { targetId: "cowork-tour-files", body: "All the files you need are here.", side: "left" },
+  // Anchored on the output's own row, so {file} is that row's display name.
+  { targetId: "", body: "Click {file} to open it.", side: "left", doIt: "open-file" },
+  { targetId: "cowork-tour-preview", body: "You can make changes manually too! Try typing something.", side: "left", doIt: "edit-output" },
+  { targetId: "cowork-tour-composer", body: COMPOSER_STEP_TEXT, side: "top", ring: "[data-cowork-tour-attach]" },
+  { targetId: "cowork-tour-resize", body: "Drag the dividers to resize any panel.", side: "right" },
+  // Last step: one anchor over the Deliverables list and the Submit footer.
+  { targetId: "cowork-tour-deliverables", body: "Link a finished output to each deliverable, then Submit before the timer runs out.", side: "right" },
+]
+
+// The open step's anchor is a Files-panel row, so its id is only known at
+// runtime; every other step carries its own.
+export function stepTargetId(index: number, fileRowId: string | null): string {
+  const step = TOUR_STEPS[index]
+  if (!step) return ""
+  return step.doIt === "open-file" ? fileRowId ?? "" : step.targetId
+}
+
+// The live step's text. With nothing left to link, the last step only points
+// at the deliverables.
+export function stepBody(step: TourStep, fileName: string, linkingRequired: boolean): string {
+  return step.targetId === "cowork-tour-deliverables" && !linkingRequired ? "Your deliverables are listed here. Submit before the timer runs out." : step.body.replace("{file}", fileName)
+}
+
+// The step's own control. The open step carries none until its file is open:
+// the candidate opens it from the spotlighted row, and Next appears once it is
+// on screen. A failed open is the exception — Retry takes the empty slot. The
+// edit step holds Next until the candidate has typed something.
+export function primaryControl({
+  doIt,
+  isLast,
+  fileOpened,
+  preparing,
+  prepareError,
+  draftDirty,
+}: {
+  doIt: DoItStep | null
+  isLast: boolean
+  fileOpened: boolean
+  preparing: boolean
+  prepareError: boolean
+  draftDirty: boolean
+}) {
+  const opensFile = doIt === "open-file" && !fileOpened
+  if (opensFile && !prepareError) return null
+  return {
+    opensFile,
+    label: prepareError ? "Retry" : isLast ? "Done" : "Next",
+    disabled: preparing || (doIt === "edit-output" && !draftDirty),
+  }
+}
+
+// A step the tour opens the file for before showing it. The open step is not
+// one: opening the file is the candidate's own action.
+function prepares(step: TourStep): boolean {
+  return step.doIt === "edit-output"
+}
+
+type PresentStep = { index: number; element: HTMLElement | null }
+export type TourTerminationReason = "completed" | "skipped" | "escaped"
+
+function hasSeenTour(seenKey: string): boolean {
+  try {
+    return window.localStorage.getItem(seenKey) === "1"
+  } catch {
+    return false
+  }
+}
+
+export function rememberTourSeen(seenKey: string): void {
+  try {
+    window.localStorage.setItem(seenKey, "1")
+  } catch {
+    // Best-effort: a blocked localStorage just means the tour may show again.
+  }
+}
+
+// An anchor is usable only if it is actually on screen: not under a hidden
+// ancestor (e.g. a collapsed Files pane), and laid out with real geometry.
+// Otherwise a discoverable-but-invisible anchor renders an unusable first step
+// and gets marked seen. The `[hidden]` check is reliable everywhere; the
+// geometry check (offsetParent + rect) is a browser signal, so it is skipped
+// when the environment performs no layout at all (jsdom), where a zero rect is
+// not evidence of hiding.
+function isAnchorDisplayed(element: HTMLElement): boolean {
+  if (element.closest("[hidden]")) return false
+  if (element.offsetParent !== null) return true
+  if (element.ownerDocument.documentElement.clientHeight === 0) return true
+  const rect = element.getBoundingClientRect()
+  return rect.width > 0 || rect.height > 0
+}
+
+// Which step is live, and the handlers that move the tour on or end it.
+export function useTourSteps({
+  seenKey,
+  onTerminate,
+  onPrepareFile,
+  fileRowId,
+  onDoItStep,
+  fileAvailable,
+  outputAvailable,
+}: {
+  seenKey: string
+  onTerminate?: (reason: TourTerminationReason) => void
+  onPrepareFile?: () => Promise<boolean>
+  fileRowId: string | null
+  onDoItStep?: (step: DoItStep | null) => void
+  fileAvailable: boolean
+  outputAvailable: boolean
+}) {
+  // Lazy initializer reads localStorage on the client mount (no Effect). The
+  // popup is portaled and client-only, so an SSR/client difference produces no
+  // inline DOM to mismatch during hydration.
+  const [stepIndex, setStepIndex] = useState<number | null>(() => (hasSeenTour(seenKey) ? null : 0))
+  // Which step anchors are actually displayed, resolved to their elements. Read
+  // once after mount — the workspace anchors render in the same commit, so they
+  // are only observable after it. Steps whose anchor is absent OR hidden are
+  // skipped, so Base UI never renders an unpositioned/invisible popup that could
+  // still steal focus.
+  const [presentSteps, setPresentSteps] = useState<readonly PresentStep[]>([])
+  const [preparing, setPreparing] = useState(false)
+  const [prepareError, setPrepareError] = useState(false)
+  // The open step's file is on screen, which is what gives the step its Next.
+  const [fileOpened, setFileOpened] = useState(false)
+  const dismissed = useRef(false)
+  const restoreNextFocus = useRef(false)
+  const focusNext = useCallback((button: HTMLButtonElement | null) => {
+    if (button && !preparing && restoreNextFocus.current) {
+      restoreNextFocus.current = false
+      button.focus({ preventScroll: true })
+    }
+  }, [preparing])
+  useMountEffect(() => {
+    const steps = TOUR_STEPS.flatMap<PresentStep>((step, index) => {
+      if (step.doIt === "open-file" && !fileAvailable || step.doIt === "edit-output" && !outputAvailable) return []
+      const element = document.getElementById(stepTargetId(index, fileRowId))
+      if (prepares(step) && onPrepareFile) return [{ index, element: null }]
+      return element instanceof HTMLElement && isAnchorDisplayed(element) ? [{ index, element }] : []
+    })
+    setPresentSteps(steps)
+    dismissed.current = false
+    const first = steps[0]
+    if (stepIndex !== null && first) onDoItStep?.(TOUR_STEPS[first.index].doIt ?? null)
+    return () => {
+      dismissed.current = true
+      onDoItStep?.(null)
+    }
+  })
+
+  const remaining = stepIndex === null ? [] : presentSteps.filter((entry) => entry.index >= stepIndex)
+  const active = remaining[0] ?? null
+  const nextIndex = remaining[1]?.index ?? null
+
+  const dismiss = (reason: TourTerminationReason) => {
+    dismissed.current = true
+    rememberTourSeen(seenKey)
+    setStepIndex(null)
+    onDoItStep?.(null)
+    onTerminate?.(reason)
+  }
+  const advance = async () => {
+    if (nextIndex === null) {
+      dismiss("completed")
+      return
+    }
+    const next = TOUR_STEPS[nextIndex]
+    if (prepares(next) && onPrepareFile) {
+      restoreNextFocus.current = true
+      setPreparing(true)
+      setPrepareError(false)
+      const ready = await onPrepareFile().catch(() => false)
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
+      if (dismissed.current) return
+      const element = ready ? document.getElementById(stepTargetId(nextIndex, fileRowId)) : null
+      if (!(element instanceof HTMLElement) || !isAnchorDisplayed(element)) {
+        setPrepareError(true)
+        setPreparing(false)
+        return
+      }
+      element.scrollIntoView({ block: "nearest", inline: "nearest" })
+      // The edit step is the candidate's to type in, so the caret starts there
+      // rather than on the step's own control.
+      if (next.doIt === "edit-output") {
+        restoreNextFocus.current = false
+        focusOutputBodyEnd(element)
+      }
+      setPresentSteps((steps) => steps.map((entry) => entry.index === nextIndex ? { index: nextIndex, element } : entry))
+      setPreparing(false)
+    }
+    const upcoming = presentSteps.find((entry) => entry.index === nextIndex)?.element
+    upcoming?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    setStepIndex(nextIndex)
+    onDoItStep?.(next.doIt ?? null)
+    // The open step has no control of its own until the file is open, so the
+    // control the candidate just pressed goes away and the popup's own fallback
+    // puts the keyboard on Skip — one press from ending the tour. Take it back to
+    // the row the step asks them to open, the way the edit step takes it to the
+    // editor. After the commit, so it lands second.
+    if (next.doIt === "open-file") {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
+      if (dismissed.current) return
+      upcoming?.focus({ preventScroll: true })
+    }
+  }
+  // The open step's action: the click the workspace routes here from the
+  // spotlighted row, and the Retry the step shows if that open fails. The step
+  // does not move on by itself: the file stays on screen until the candidate
+  // presses the Next it now shows, which takes the keyboard.
+  const openFileStep = async () => {
+    if (preparing) return
+    if (onPrepareFile) {
+      setPreparing(true)
+      setPrepareError(false)
+      const opened = await onPrepareFile().catch(() => false)
+      if (dismissed.current) return
+      if (!opened) {
+        setPrepareError(true)
+        setPreparing(false)
+        return
+      }
+      setPreparing(false)
+    }
+    restoreNextFocus.current = true
+    setFileOpened(true)
+  }
+
+  return {
+    active,
+    isLast: nextIndex === null,
+    position: presentSteps.length - remaining.length + 1,
+    total: presentSteps.length,
+    preparing,
+    prepareError,
+    fileOpened,
+    focusNext,
+    dismiss,
+    advance,
+    openFileStep,
+  }
+}

@@ -15,11 +15,9 @@ import { FeedbackRetired, FeedbackUnavailable } from "@/components/candidate/fee
 import { FeedbackUsefulnessQuestion } from "@/components/candidate/feedback-usefulness-question"
 import { stepsChatFor } from "@/components/candidate/card-report"
 import { StepsReportLayout, StepsReportSections, StepsReportTop } from "@/components/candidate/steps-report"
-import { WAIT_COPY } from "@/components/candidate/feedback-wait-copy"
-import { ScoreWaitCard } from "@/components/candidate/scoring-stepper"
+import { FeedbackWait } from "@/components/candidate/feedback-wait"
 import { REACTION_FAILED_ERROR, TerminalReactionStep } from "@/components/candidate/terminal-reaction-step"
 import { useScoreWait } from "@/components/candidate/use-score-wait"
-import { selfAssessmentWait } from "@/components/candidate/wait-phase"
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { SelfReflectionForm, REFLECTION_LEAD, type ReflectionFormState } from "@/components/candidate/self-reflection-form"
@@ -221,6 +219,126 @@ function BetweenTaskHandoff({
   )
 }
 
+// Dual-attempt comparison rows: the union of dimensions scored in either
+// attempt. The chart omits each missing side rather than zero-filling it.
+// Values stay 0–1 here; the chart converts each to the 1–5 scale.
+function AttemptComparison({ debrief }: { debrief: Debrief }) {
+  const sections = debrief.fluency_sections
+  const comparisonDimensions = sections.flatMap((section) =>
+    section.prior_attempt_score != null || section.score != null
+      ? [
+          {
+            key: section.key,
+            label: section.label,
+            attempt1: section.prior_attempt_score ?? null,
+            attempt2: section.score,
+          },
+        ]
+      : [],
+  )
+  const hasPriorAttemptScore = sections.some((section) => section.prior_attempt_score != null)
+  if (!hasPriorAttemptScore || comparisonDimensions.length === 0) return null
+  return <AttemptComparisonChart dimensions={comparisonDimensions} feedbackCondition={debrief.feedback_condition} />
+}
+
+// Completion / panel-return surface stays the LAST section on the page (owner
+// placement, 2026-08-25): the completion action follows the whole report and
+// the terminal confirmation. A valid redirect is the only completion action shown.
+function CompletionAction({ redirectUrl, code }: { redirectUrl: string | null; code: Debrief["completion_code"] }) {
+  if (redirectUrl) {
+    return (
+      <a href={redirectUrl} target="_self" className={`w-fit ${buttonVariants({ variant: "primary" })}`}>
+        Finish the survey
+      </a>
+    )
+  }
+  if (!code) return null
+  return (
+    <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-4">
+      <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
+        Completion code
+      </span>
+      <p className="text-[15px] leading-[1.5] text-[var(--color-body)]">
+        Go back to the survey tab and answer the final questions. That&apos;s what confirms you
+        finished.
+      </p>
+      <code
+        aria-label="Completion code"
+        className="w-fit rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-2 font-mono text-[22px] font-semibold tracking-[0.12em] tabular-nums text-[var(--color-heading)]"
+      >
+        {code}
+      </code>
+      <p className="text-[14px] leading-[1.5] text-[var(--color-muted)]">
+        If the survey tab is gone, paste this code into the study page instead.
+      </p>
+    </div>
+  )
+}
+
+// What follows the report: the Task 2 hand-off on Task 1, else the required
+// reaction, the terminal confirmation and the completion action.
+function ReportNextStep({
+  debrief,
+  timeLimitMinutes,
+  onChatEnded,
+}: {
+  debrief: Debrief
+  timeLimitMinutes: number | null
+  onChatEnded: () => void
+}) {
+  const router = useRouter()
+  // Authoritative reaction truth from the (possibly just-refreshed) server props:
+  // the backend recorded the reaction and minted the completion payload /
+  // next-attempt link off the back of it. Terminal surfaces render ONLY from this —
+  // never the optimistic local flag — so a slow or failed refresh can never tell a
+  // paid participant to leave before their completion code exists.
+  const reactionRecordedAuthoritative = debrief.feedback_reaction_recorded === true
+  const isBaselineEvidence = debrief.attempt_role === "baseline_evidence"
+  // Paid-panel return link back to the recruitment platform. Only render it as an
+  // anchor when it is an http(s) URL — never a javascript:/data: href from the
+  // debrief payload.
+  const completionRedirectUrl =
+    debrief.completion_redirect_url && /^https?:\/\//i.test(debrief.completion_redirect_url)
+      ? debrief.completion_redirect_url
+      : null
+
+  function handleReactionRecorded(): void {
+    // The refreshed debrief (backend-unlocked completion code/redirect +
+    // feedback_reaction_recorded) drives every terminal reveal. Reuses the
+    // existing router.refresh path — no new polling.
+    onChatEnded()
+    router.refresh()
+  }
+
+  return (
+    <>
+      {isBaselineEvidence ? (
+        <BetweenTaskHandoff debrief={debrief} timeLimitMinutes={timeLimitMinutes} onTask2Launched={onChatEnded} />
+      ) : reactionRecordedAuthoritative ? null : (
+        <TerminalReactionStep sessionId={debrief.session_id} onRecorded={handleReactionRecorded} />
+      )}
+
+      {isBaselineEvidence || !reactionRecordedAuthoritative ? null : (
+        // Terminal confirmation for the final (or single) sitting. Gated on the
+        // AUTHORITATIVE refreshed record, never the optimistic local flag: "You're
+        // all set / close this tab" must not appear while the completion code is
+        // still being fetched, or a paid participant could leave before it exists
+        // (D88 intent: no path past feedback).
+        <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
+          <h2 className="text-[20px] font-medium text-[var(--color-heading)]">
+            {completionRedirectUrl ? SURVEY_EXIT_HEADING : TERMINAL_HEADING}
+          </h2>
+          <p className="max-w-prose text-[16px] leading-[1.55] text-[var(--color-body)]">
+            {completionRedirectUrl ? SURVEY_EXIT_BODY : TERMINAL_BODY}
+          </p>
+        </div>
+      )}
+
+      {reactionRecordedAuthoritative ? <CompletionAction redirectUrl={completionRedirectUrl} code={debrief.completion_code} /> : null}
+    </>
+  )
+}
+
 // `timeLimitMinutes` is the Task 1 session's time limit for the hand-off
 // sentence; absent or null, the sentence states no time. `sessionId` is the
 // route's session: the pending snapshot has no debrief to carry it.
@@ -237,7 +355,6 @@ export function SessionFeedbackView({
   timeLimitMinutes?: number | null
   filmName?: string | null
 }) {
-  const router = useRouter()
   // One score-wait owner (cap, phase, #395 retries), shared with /reflection.
   const wait = useScoreWait({
     snapshot: loadedSnapshot,
@@ -261,24 +378,8 @@ export function SessionFeedbackView({
 
   if (snapshot.state === "retired") return <FeedbackRetired page="feedback" />
 
-  // `self_assessment`: grading ended before the self-assessment was saved. The
-  // same card keeps a choice in progress; nothing polls until the save.
   if (snapshot.state === "pending" || snapshot.state === "self_assessment") {
-    const ready = snapshot.state === "self_assessment"
-    // Null is no read (the #395 retry stand-in), so the card neither asks nor reports a failure.
-    const selfAssessment = snapshot.selfAssessment === null ? null : selfAssessmentWait(snapshot.selfAssessment)
-    return (
-      <ScoreWaitCard
-        copy={WAIT_COPY}
-        sessionId={sessionId}
-        stage={snapshot.scoringStage}
-        phase={wait.phase}
-        timedOut={!ready && wait.timedOut}
-        onRefresh={wait.restart}
-        selfAssessment={ready ? "ready" : selfAssessment}
-        filmName={wait.filmName}
-      />
-    )
+    return <FeedbackWait snapshot={snapshot} sessionId={sessionId} wait={wait} />
   }
 
   if (snapshot.state !== "ready" || !snapshot.debrief) {
@@ -286,40 +387,11 @@ export function SessionFeedbackView({
   }
 
   const debrief = snapshot.debrief
-  // Authoritative reaction truth from the (possibly just-refreshed) server props:
-  // the backend recorded the reaction and minted the completion payload /
-  // next-attempt link off the back of it. Terminal surfaces render ONLY from this —
-  // never the optimistic local flag — so a slow or failed refresh can never tell a
-  // paid participant to leave before their completion code exists.
-  const reactionRecordedAuthoritative = debrief.feedback_reaction_recorded === true
   const attempt = attemptNumber(debrief.attempt_role)
   const isBaselineEvidence = debrief.attempt_role === "baseline_evidence"
   const showBonusReminder = isBaselineEvidence && debrief.improvement_bonus
   const stepsChat = stepsChatFor(debrief, chatEnded)
-  // Paid-panel return link back to the recruitment platform. Only render it as an
-  // anchor when it is an http(s) URL — never a javascript:/data: href from the
-  // debrief payload. A valid redirect is the only completion action shown.
-  const completionRedirectUrl =
-    debrief.completion_redirect_url && /^https?:\/\//i.test(debrief.completion_redirect_url)
-      ? debrief.completion_redirect_url
-      : null
-  // Dual-attempt comparison rows: the union of dimensions scored in either
-  // attempt. The chart omits each missing side rather than zero-filling it.
-  // Values stay 0–1 here; the chart converts each to the 1–5 scale.
   const sections = debrief.fluency_sections
-  const comparisonDimensions = sections.flatMap((section) =>
-    section.prior_attempt_score != null || section.score != null
-      ? [
-          {
-            key: section.key,
-            label: section.label,
-            attempt1: section.prior_attempt_score ?? null,
-            attempt2: section.score,
-          },
-        ]
-      : [],
-  )
-  const hasPriorAttemptScore = sections.some((section) => section.prior_attempt_score != null)
 
   // C7 trigger: the report root's callback ref runs when the rendered feedback
   // commits to the DOM, so no Effect is needed. Pending and withheld states never
@@ -333,26 +405,13 @@ export function SessionFeedbackView({
     })
   }
 
-  function handleReactionRecorded(): void {
-    // The refreshed debrief (backend-unlocked completion code/redirect +
-    // feedback_reaction_recorded) drives every terminal reveal. Reuses the
-    // existing router.refresh path — no new polling.
-    setChatEnded(true)
-    router.refresh()
-  }
-
   return (
     <main className="min-h-dvh bg-canvas text-heading">
       <StepsReportLayout chat={stepsChat}>
       <section ref={reportFeedbackDisplayed} className="flex min-w-0 flex-col gap-4">
         <StepsReportTop debrief={debrief} task={attempt} overviewId={OVERVIEW_ANCHOR_ID} showBonusReminder={showBonusReminder} />
 
-        {hasPriorAttemptScore && comparisonDimensions.length > 0 ? (
-          <AttemptComparisonChart
-            dimensions={comparisonDimensions}
-            feedbackCondition={debrief.feedback_condition}
-          />
-        ) : null}
+        <AttemptComparison debrief={debrief} />
 
         <StepsReportSections
           debrief={debrief}
@@ -360,59 +419,7 @@ export function SessionFeedbackView({
           anchors={{ overview: [OVERVIEW_ANCHOR_ID, OVERVIEW_LABEL], reflection: isBaselineEvidence ? "report-reflection" : null, section: sectionAnchorId }}
         />
 
-        {isBaselineEvidence ? (
-          <BetweenTaskHandoff debrief={debrief} timeLimitMinutes={wait.shown.timeLimitMinutes} onTask2Launched={() => setChatEnded(true)} />
-        ) : reactionRecordedAuthoritative ? null : (
-          <TerminalReactionStep sessionId={debrief.session_id} onRecorded={handleReactionRecorded} />
-        )}
-
-        {isBaselineEvidence || !reactionRecordedAuthoritative ? null : (
-          // Terminal confirmation for the final (or single) sitting. Gated on the
-          // AUTHORITATIVE refreshed record, never the optimistic local flag: "You're
-          // all set / close this tab" must not appear while the completion code is
-          // still being fetched, or a paid participant could leave before it exists
-          // (D88 intent: no path past feedback).
-          <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
-            <h2 className="text-[20px] font-medium text-[var(--color-heading)]">
-              {completionRedirectUrl ? SURVEY_EXIT_HEADING : TERMINAL_HEADING}
-            </h2>
-            <p className="max-w-prose text-[16px] leading-[1.55] text-[var(--color-body)]">
-              {completionRedirectUrl ? SURVEY_EXIT_BODY : TERMINAL_BODY}
-            </p>
-          </div>
-        )}
-
-        {/* Completion / panel-return surface stays the LAST section on the page
-            (owner placement, 2026-08-25): the completion action follows the whole
-            report and the terminal confirmation. */}
-        {reactionRecordedAuthoritative && completionRedirectUrl ? (
-          <a
-            href={completionRedirectUrl}
-            target="_self"
-            className={`w-fit ${buttonVariants({ variant: "primary" })}`}
-          >
-            Finish the survey
-          </a>
-        ) : reactionRecordedAuthoritative && debrief.completion_code ? (
-          <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-4">
-            <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
-              Completion code
-            </span>
-            <p className="text-[15px] leading-[1.5] text-[var(--color-body)]">
-              Go back to the survey tab and answer the final questions. That&apos;s what confirms you
-              finished.
-            </p>
-            <code
-              aria-label="Completion code"
-              className="w-fit rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-2 font-mono text-[22px] font-semibold tracking-[0.12em] tabular-nums text-[var(--color-heading)]"
-            >
-              {debrief.completion_code}
-            </code>
-            <p className="text-[14px] leading-[1.5] text-[var(--color-muted)]">
-              If the survey tab is gone, paste this code into the study page instead.
-            </p>
-          </div>
-        ) : null}
+        <ReportNextStep debrief={debrief} timeLimitMinutes={wait.shown.timeLimitMinutes} onChatEnded={() => setChatEnded(true)} />
       </section>
       </StepsReportLayout>
     </main>
