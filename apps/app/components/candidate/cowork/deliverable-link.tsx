@@ -157,7 +157,7 @@ export function DeliverableLinkDialog({
   })
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-5">
+      <DialogContent className="gap-5" closeDisabled={submitting}>
         <LinkDialogBody
           key={`${deliverable.key}:${deliverable.selectedArtifactId ?? ""}`}
           deliverable={deliverable}
