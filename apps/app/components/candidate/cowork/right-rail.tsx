@@ -15,6 +15,7 @@ import {
 import { SOURCE_DRAG_TYPE } from "./attach-sources"
 import { Eyebrow } from "./bits"
 import { FileTypeIcon } from "./ext-chip"
+import { preloadFileViewerPane } from "./load-file-viewer-pane"
 
 function StepCircle({ step, index }: { step: CoworkProgressStep; index: number }) {
   if (step.state === "done") {
@@ -115,6 +116,8 @@ function ArtifactRow({
         onClick={(event) => {
           if (artifactId) onArtifactOpen?.(artifactId, artifact.name, event.currentTarget)
         }}
+        onPointerEnter={preloadFileViewerPane}
+        onFocus={preloadFileViewerPane}
         // A source dragged onto the composer is attached to the next message (L346).
         draggable={Boolean(attachableId)}
         onDragStart={(event) => {

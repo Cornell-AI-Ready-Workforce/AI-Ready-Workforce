@@ -20,6 +20,7 @@ import {
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
 import type { RefetchBackendState } from "./cowork-workspace-backend"
 import type { FileViewerPaneHandle } from "./file-viewer-pane"
+import { loadFileViewerPane } from "./load-file-viewer-pane"
 import type { ArtifactViewState } from "./use-open-artifact-reads"
 
 // The attempt-1 onboarding tour's state: the file it points at, whether it
@@ -167,6 +168,8 @@ export function WorkspaceTour({
       outputAvailable={Boolean(directEditEnabled && api?.getWorkspaceArtifact && tourOutputArtifact)}
       linkingRequired={liveSnapshot.task.deliverables.some((slot) => slot.selectedArtifactId === null) || outputs.filter((artifact) => artifact.status === "active" || artifact.status === "candidate_owned").length > liveSnapshot.task.deliverables.length}
       onPrepareFile={async () => {
+        // The edit step types into the viewer as soon as this resolves.
+        await loadFileViewerPane()
         const artifact = tourOutputArtifact
         const tourArtifact = backendState?.artifacts.items.find((item) => item.artifact_id === artifact?.artifactId)
         if (!artifact?.artifactId || !tourArtifact?.latest_revision) return false

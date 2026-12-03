@@ -11,6 +11,7 @@ import type {
 import { AssistantHeader } from "./assistant-header"
 import { changeSetDomId } from "./dom-ids"
 import { FileTypeIcon } from "./ext-chip"
+import { preloadFileViewerPane } from "./load-file-viewer-pane"
 import { Prose } from "@/components/ui/prose"
 
 // L115 wording (owner pick, 4 Oct 2026)
@@ -119,6 +120,8 @@ export function InlineChangeSetCard({
                 variant="neutral"
                 aria-label={CARD_COPY.openFile(label)}
                 onClick={(event) => onArtifactOpen(changed.artifact_id, title, event.currentTarget)}
+                onPointerEnter={preloadFileViewerPane}
+                onFocus={preloadFileViewerPane}
                 className="h-auto w-[280px] max-w-full justify-start gap-3 whitespace-normal rounded-[var(--radius-panel)] border-[var(--color-border-default)] px-3 py-2.5 text-left font-normal shadow-[var(--shadow-soft)]"
               >
                 {receipt}

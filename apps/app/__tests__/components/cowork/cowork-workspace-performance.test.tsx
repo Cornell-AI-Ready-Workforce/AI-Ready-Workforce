@@ -234,7 +234,7 @@ describe("Cowork Workspace — file open measurement", () => {
     const api = renderFiles([polledFile("artifact-plan", "plan.md")])
 
     fireEvent.click(await screen.findByRole("button", { name: "Open plan.md" }))
-    expect(screen.getByTestId("cowork-file-viewer")).toHaveTextContent("Polled body")
+    expect(await screen.findByTestId("cowork-file-viewer")).toHaveTextContent("Polled body")
     await afterNextPaint()
 
     const traceParent = traceOf(vi.mocked(api.getWorkspaceArtifact!).mock.calls[0])

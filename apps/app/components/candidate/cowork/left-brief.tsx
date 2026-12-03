@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 
 import { Eyebrow } from "./bits"
 import { DeliverableSlot } from "./deliverable-link"
+import { preloadFileViewerPane } from "./load-file-viewer-pane"
 
 // Left brief (Cowork Workspace — Build Spec, §"Left brief"). 288px canvas
 // surface, three stacked sections (Task · Objective · Deliverables) with a
@@ -50,6 +51,8 @@ export function LeftBrief({
           onArtifactOpen(primarySource.artifactId, task.primarySource.label)
         }
       }}
+      onPointerEnter={preloadFileViewerPane}
+      onFocus={preloadFileViewerPane}
       className="inline h-auto whitespace-normal border-transparent p-0 text-left font-medium text-[var(--color-accent)] underline underline-offset-4 hover:bg-transparent disabled:cursor-not-allowed disabled:text-[var(--color-muted)]"
     >
       {task.primarySource.label}

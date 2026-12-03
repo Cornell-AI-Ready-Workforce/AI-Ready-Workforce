@@ -1,6 +1,6 @@
 "use client"
 
-import type { RefObject } from "react"
+import { type RefObject, Suspense } from "react"
 
 import {
   isCandidateSessionTimeExpired,
@@ -14,7 +14,7 @@ import type { AddWorkspaceContext } from "./context-selection"
 import type { CoworkTourDoItStep } from "./cowork-tour"
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
 import type { RefetchBackendState } from "./cowork-workspace-backend"
-import { FileViewerPane } from "./file-viewer-pane"
+import { FileViewerPane, OpeningFileStatus } from "./lazy-file-viewer-pane"
 import { newerArtifact, type OpenArtifactReadsState } from "./use-open-artifact-reads"
 
 // A view-mode change the server did not record after one retry.
@@ -150,9 +150,12 @@ export function ActiveFilePane({
         }
       : undefined
   return (
+    // The boundary sits outside the measured node: on a first open the node
+    // mounts only once the viewer code has loaded.
+    <Suspense fallback={<OpeningFileStatus />}>
     <div ref={endFileMeasurement} id="cowork-tour-preview" data-telemetry-target="editor" className="h-full min-h-0">
     {artifactView.loading ? (
-      <p role="status" className="p-4 text-[15px] text-[var(--color-body)]">Opening file…</p>
+      <OpeningFileStatus />
     ) : (
       <FileViewerPane
         key={artifactView.openId}
@@ -216,5 +219,6 @@ export function ActiveFilePane({
       />
     )}
     </div>
+    </Suspense>
   )
 }
