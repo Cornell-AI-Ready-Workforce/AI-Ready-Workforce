@@ -1,7 +1,7 @@
-"""Bound the operator entry count, the dashboard entry times and the staff job list.
+"""Index tenant entry, job, spend, employee link and upload batch reads.
 
 Production builds each index with its one-shot in deploy/aws/one-shots/query-indexes-*.sql, then
-query-indexes.sql checks both and advances alembic_version. This migration runs the same
+query-indexes.sql checks all five and advances alembic_version. This migration runs the same
 statements in one transaction for development, test and isolated databases.
 """
 from alembic import op
@@ -11,7 +11,7 @@ down_revision = "20261113_0001_call_metrics"
 branch_labels = None
 depends_on = None
 
-# INCLUDE holds the entry filter columns, so the entry reads never visit the heap.
+# INCLUDE holds the entry filter columns, so PostgreSQL can use an index-only scan.
 INDEX_SQL = {
     "ix_event_logs_session_started": (
         "CREATE INDEX CONCURRENTLY ix_event_logs_session_started ON public.event_logs "
@@ -21,8 +21,19 @@ INDEX_SQL = {
     "ix_job_runs_tenant_created": (
         "CREATE INDEX CONCURRENTLY ix_job_runs_tenant_created ON public.job_runs (tenant_id, created_at);"
     ),
+    "ix_llm_call_records_tenant_created_at": (
+        "CREATE INDEX CONCURRENTLY ix_llm_call_records_tenant_created_at ON public.llm_call_records "
+        "(tenant_id, created_at);"
+    ),
+    "ix_employee_links_tenant_batch_row": (
+        "CREATE INDEX CONCURRENTLY ix_employee_links_tenant_batch_row ON public.employee_links "
+        "(tenant_id, batch_id, row_number);"
+    ),
+    "ix_employee_upload_batches_tenant_scenario": (
+        "CREATE INDEX CONCURRENTLY ix_employee_upload_batches_tenant_scenario ON public.employee_upload_batches "
+        "(tenant_id, scenario_id);"
+    ),
 }
-TABLES = {"ix_event_logs_session_started": "event_logs", "ix_job_runs_tenant_created": "job_runs"}
 
 
 def upgrade():
@@ -32,5 +43,5 @@ def upgrade():
 
 
 def downgrade():
-    for name, table in TABLES.items():
-        op.drop_index(name, table_name=table)
+    for name in reversed(INDEX_SQL):
+        op.drop_index(name)

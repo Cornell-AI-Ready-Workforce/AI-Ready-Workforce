@@ -166,21 +166,19 @@ class SQLRowMap:
             return [self._serialize_row(row) for row in rows]
 
     def get_many(self, keys: Iterable[Any]) -> list[dict[str, Any]]:
+        keys = list(keys)
+        if not keys:
+            return []
+        with self._session_factory() as db:
+            return self.get_many_in_session(db, keys)
+
+    def get_many_in_session(self, db, keys: Iterable[Any]) -> list[dict[str, Any]]:
         storage_keys = {_to_storage_key(key) for key in keys}
         if not storage_keys:
             return []
-        model_key_attr = getattr(self._model_cls, self._key_attr)
-        with self._session_factory() as db:
-            rows = (
-                db.execute(
-                    select(self._model_cls).where(
-                        model_key_attr.in_(storage_keys)
-                    )
-                )
-                .scalars()
-                .all()
-            )
-            return [self._serialize_row(row) for row in rows]
+        column = getattr(self._model_cls, self._key_attr)
+        rows = db.scalars(select(self._model_cls).where(column.in_(storage_keys)))
+        return [self._serialize_row(row) for row in rows]
 
     def values_for_tenant(self, tenant_id: str, *, limit: int | None = None) -> list[dict[str, Any]]:
         if not self._has_tenant_id:

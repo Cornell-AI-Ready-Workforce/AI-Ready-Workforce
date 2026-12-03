@@ -71,17 +71,16 @@ class SQLWorkspaceMessagesMixin:
                 raise CandidateWorkspaceMessageConflictError(
                     "candidate_workspace_message_interaction_invalid"
                 )
+            context = CandidateWorkspaceContextItemModel
+            locked = {}
+            if ordered_context_ids:
+                rows = db.scalars(select(context).where(
+                    context.tenant_id == tenant_id, context.session_id == session_key,
+                    context.context_item_id.in_(ordered_context_ids),
+                ).order_by(context.context_item_id).with_for_update())
+                locked = {row.context_item_id: row for row in rows}
             for context_item_id in ordered_context_ids:
-                context_row = db.execute(
-                    select(CandidateWorkspaceContextItemModel)
-                    .where(
-                        CandidateWorkspaceContextItemModel.tenant_id == tenant_id,
-                        CandidateWorkspaceContextItemModel.session_id == session_key,
-                        CandidateWorkspaceContextItemModel.context_item_id
-                        == context_item_id,
-                    )
-                    .with_for_update()
-                ).scalar_one_or_none()
+                context_row = locked.get(context_item_id)
                 if (
                     context_row is None
                     or context_row.removed_at is not None

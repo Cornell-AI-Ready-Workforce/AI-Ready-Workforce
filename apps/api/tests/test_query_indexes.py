@@ -18,8 +18,13 @@ __all__ = ["plane"]
 
 ONE_SHOTS = Path(__file__).resolve().parents[3] / "deploy/aws/one-shots"
 PREDECESSOR = "20261113_0001_call_metrics"
-FILES = {"ix_event_logs_session_started": "query-indexes-event-logs.sql",
-         "ix_job_runs_tenant_created": "query-indexes-job-runs.sql"}
+FILES = {
+    "ix_event_logs_session_started": "query-indexes-event-logs.sql",
+    "ix_job_runs_tenant_created": "query-indexes-job-runs.sql",
+    "ix_llm_call_records_tenant_created_at": "query-indexes-llm-call-records.sql",
+    "ix_employee_links_tenant_batch_row": "query-indexes-employee-links.sql",
+    "ix_employee_upload_batches_tenant_scenario": "query-indexes-employee-upload-batches.sql",
+}
 
 
 def _migration():
@@ -52,7 +57,7 @@ def test_index_files_hold_the_migration_statements():
         assert statements == [migration.INDEX_SQL[name]]
 
 
-def test_alembic_builds_and_drops_both_indexes(plane):
+def test_alembic_builds_and_drops_all_indexes(plane):
     command.upgrade(plane.cfg, "20261202_0001_query_indexes")
     with plane.engine.connect() as conn:
         assert [row[:2] for row in _state(conn)] == [(name, True) for name in sorted(FILES)]
@@ -82,7 +87,7 @@ def test_one_shots_build_check_retry_and_reverse(client):
             _apply("query-indexes.sql")
         _apply("query-indexes-drop-invalid.sql")
         with engine.connect() as conn:
-            assert [row[0] for row in _state(conn)] == ["ix_event_logs_session_started"]
+            assert [row[0] for row in _state(conn)] == sorted(FILES.keys() - {"ix_job_runs_tenant_created"})
         _apply("query-indexes-job-runs.sql")
         _apply("query-indexes.sql")
         with engine.connect() as conn:

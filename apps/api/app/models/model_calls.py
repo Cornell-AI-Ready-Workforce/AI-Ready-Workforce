@@ -25,6 +25,7 @@ from app.models.columns import _utc_now
 class LLMCallRecordModel(Base):
     __tablename__ = "llm_call_records"
     __table_args__ = (
+        Index("ix_llm_call_records_tenant_created_at", "tenant_id", "created_at"),
         Index("ix_llm_call_records_session_turn", "session_id", "assistant_turn_id"),
         Index("ix_llm_call_records_tenant_session_agent", "tenant_id", "session_id", "agent_type"),
         Index("ix_llm_call_records_tenant_job", "tenant_id", "job_id"),

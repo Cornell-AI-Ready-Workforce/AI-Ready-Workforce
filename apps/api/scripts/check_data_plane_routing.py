@@ -39,6 +39,7 @@ ALLOWED_SHARED_SESSIONLOCAL: dict[str, str] = {
     "app/services/org_directory.py": "shared identity-plane org-invite token rotation",
     "app/services/org_invite_revoke.py": "shared identity-plane org-invite revoke (IDENTITY org_invites; moved from org_directory.py)",
     "app/repositories/org_study_completion.py": "GLOBAL_SHARED organization completion settings; isolated operational sessions still read the shared registry",
+    "app/services/org_staff_list.py": "IDENTITY memberships and users remain in the shared plane; setup tokens use the routed session",
     "app/services/org_portal.py": "GLOBAL_SHARED registries and IDENTITY staff; shared-only writes check/lock tier in the same session; other tenant reads are routed",
     "app/db/platform_operator_audit.py": "GLOBAL_SHARED platform-operator audit ledger",
     "app/services/platform_operator_reads.py": "GLOBAL_SHARED organization metadata and IDENTITY staff counts; this file also holds routed tenant sessions",

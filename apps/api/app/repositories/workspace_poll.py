@@ -111,7 +111,9 @@ def read_workspace_artifact_lineage(db, session_id: str, *, tenant_id: str) -> t
         artifact.artifact_id, artifact.session_id, artifact.latest_revision_id, artifact.status, artifact.title,
     ).where(
         artifact.tenant_id == tenant_id, artifact.session_id == session_id,
-    ).order_by(artifact.created_at)).mappings()
+    ).order_by(artifact.created_at)).mappings().all()
+    if not artifacts:
+        return [], {}
     revisions = db.execute(select(
         revision.revision_id, revision.artifact_id, revision.session_id,
         revision.revision_number, revision.parent_revision_id,

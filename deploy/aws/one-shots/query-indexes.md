@@ -2,25 +2,25 @@
 
 Last verified: 2026-12-02
 
-Two indexes bound tenant-wide reads. `ix_event_logs_session_started` serves the
-first `session_started` time per session in the operator organization reads and
-the employer dashboard. `ix_job_runs_tenant_created` serves the newest-first job
-list (`GET /v1/jobs`). Apply after `llm-call-metrics.sql`. The previous image
-reads the same columns, so the API and worker roll may come before or after.
+Start at `20261113_0001_call_metrics`. Run the files below in order with
+`deploy/aws/release_fast_lane.sh schema-one-shot-<filename without .sql> <sha>`.
+Each build runs one CREATE INDEX CONCURRENTLY outside a transaction. Reads
+and writes continue. An open transaction can delay a build.
 
-| File | Requires | Effect |
-| --- | --- | --- |
-| `query-indexes-event-logs.sql` | none | Builds `ix_event_logs_session_started` with `CREATE INDEX CONCURRENTLY`. Reads and writes continue. The build waits for open transactions on `event_logs` to end. |
-| `query-indexes-job-runs.sql` | none | Builds `ix_job_runs_tenant_created` the same way, on `job_runs`. |
-| `query-indexes-drop-invalid.sql` | `20261113_0001_call_metrics` | Drops each of the two indexes that a failed or canceled build left INVALID, under a 5-second lock timeout. A valid index stays. |
-| `query-indexes.sql` | `20261113_0001_call_metrics` | Refuses a missing or INVALID index, then sets `alembic_version` to `20261202_0001_query_indexes`. The commented reverse drops both indexes. |
+| Step | File | Query |
+| ---: | --- | --- |
+| 1 | `query-indexes-event-logs.sql` | First trusted session entry for operator counts and the employer dashboard. |
+| 2 | `query-indexes-job-runs.sql` | Newest jobs for a tenant. |
+| 3 | `query-indexes-llm-call-records.sql` | Model spend for a tenant and date range. |
+| 4 | `query-indexes-employee-links.sql` | Employee links for one upload in row order. |
+| 5 | `query-indexes-employee-upload-batches.sql` | Link totals for one scenario. |
+| 6 | `query-indexes.sql` | Checks all five indexes and advances to `20261202_0001_query_indexes`. |
 
-```sh
-deploy/aws/release_fast_lane.sh schema-one-shot-query-indexes-event-logs <sha>
-deploy/aws/release_fast_lane.sh schema-one-shot-query-indexes-job-runs <sha>
-deploy/aws/release_fast_lane.sh schema-one-shot-query-indexes <sha>
-```
+If a build fails, run `query-indexes-drop-invalid.sql`, then repeat that build.
+The retry drops only invalid indexes from this release. It uses a five-second
+lock timeout. After all builds succeed, run step 6. Its commented reverse
+drops the five indexes and restores the predecessor revision.
 
-If a build fails, run `schema-one-shot-query-indexes-drop-invalid <sha>`, then
-that build again. The Alembic migration builds both indexes without
-`CONCURRENTLY` for development, test and isolated databases.
+The previous application version reads the same columns. The application
+roll can run before or after the indexes. The ordinary Alembic migration
+builds the same indexes in one transaction for development and test databases.

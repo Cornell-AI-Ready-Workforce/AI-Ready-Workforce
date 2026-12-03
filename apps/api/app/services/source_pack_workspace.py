@@ -6,6 +6,9 @@ from typing import Any
 
 from app.schemas.source_packs import SourcePack, SourcePackMaterial
 from app.schemas.task_families import TaskFamily
+from app.db.router import get_session_for_current_tenant
+from app.projections.workspace_artifact_progress import artifact_origin
+from app.repositories.workspace_poll import read_workspace_artifact_lineage
 from app.core.workspace_errors import WorkspaceConflictError
 from app.services.candidate_workspace import workspace_service
 from app.content.material_retirement import refuse_retired_material
@@ -265,14 +268,14 @@ def seed_generated_source_pack_workspace(
 ) -> list[dict[str, Any]]:
     _require_candidate_deliverable_drafts(seed_plan.materials)
     existing_artifacts: dict[str, dict[str, Any]] = {}
-    for artifact in workspace_service.list_artifacts(str(session_id)):
+    with get_session_for_current_tenant() as db:
+        if db.get_bind().dialect.name == "postgresql":
+            db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        artifacts, revisions = read_workspace_artifact_lineage(db, str(session_id), tenant_id=seed_plan.pack.tenant_id)
+    for artifact in artifacts:
         try:
-            origin_revision = artifact["latest_revision"]
-            while origin_revision.get("revision_number") != 1:
-                origin_revision = workspace_service.get_revision(
-                    str(origin_revision["parent_revision_id"])
-                )
-        except WorkspaceConflictError as exc:
+            origin_revision = artifact_origin(artifact, revisions.get(artifact["latest_revision_id"]), revisions.__getitem__)
+        except (KeyError, WorkspaceConflictError) as exc:
             raise SourcePackWorkspaceSeedError(
                 f"source_pack_workspace_lineage_broken:{artifact['artifact_id']}"
             ) from exc

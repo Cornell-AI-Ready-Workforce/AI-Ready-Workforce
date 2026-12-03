@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 
 from app.repositories.organization_lookup import _slugify
 from app.schemas.identity import DevBootstrapOrgResponse, DevOrganizationListResponse, DevOrganizationSummary
+from app.services.team_member_reads import members_by_organization
 from app.services.org_directory import (
     ensure_membership,
     ensure_organization,
@@ -13,15 +14,11 @@ from app.services.org_directory import (
 
 
 def list_organizations_with_members() -> DevOrganizationListResponse:
-    return DevOrganizationListResponse(
-        items=[
-            DevOrganizationSummary(
-                organization=organization,
-                members=list_team_members(organization.organization_id),
-            )
-            for organization in list_organizations()
-        ]
-    )
+    organizations = list_organizations()
+    members = members_by_organization(organizations)
+    return DevOrganizationListResponse(items=[
+        DevOrganizationSummary(organization=org, members=members[org.organization_id]) for org in organizations
+    ])
 
 
 def bootstrap_org(

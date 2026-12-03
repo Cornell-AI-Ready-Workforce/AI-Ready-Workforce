@@ -16,6 +16,7 @@ from app.content.formats import resolve_format
 from app.repositories.sql_store_domains.workspace_content import (
     _candidate_workspace_artifact_path,
     _canonical_workspace_write,
+    _locked_artifact_revisions,
     _revision_format,
 )
 from app.repositories.sql_store_domains.workspace_errors import CandidateWorkspaceApplyError
@@ -88,25 +89,7 @@ class SQLWorkspaceStagingMixin:
                 raise CandidateWorkspaceApplyError("staged_output_integrity_changed")
             if expected_path in reserved_create_paths:
                 raise CandidateWorkspaceApplyError("artifact_path_exists")
-            existing_artifacts = (
-                db.execute(
-                    select(CandidateWorkspaceArtifactModel)
-                    .where(
-                        CandidateWorkspaceArtifactModel.tenant_id == changeset.tenant_id,
-                        CandidateWorkspaceArtifactModel.session_id == changeset.session_id,
-                    )
-                    .with_for_update()
-                )
-                .scalars()
-                .all()
-            )
-            for existing_artifact in existing_artifacts:
-                existing_revision = db.execute(
-                    select(CandidateWorkspaceArtifactRevisionModel).where(
-                        CandidateWorkspaceArtifactRevisionModel.revision_id == existing_artifact.latest_revision_id,
-                        CandidateWorkspaceArtifactRevisionModel.tenant_id == changeset.tenant_id,
-                    )
-                ).scalar_one_or_none()
+            for existing_artifact, existing_revision in _locked_artifact_revisions(db, changeset.tenant_id, changeset.session_id):
                 if (
                     _candidate_workspace_artifact_path(
                         existing_artifact,

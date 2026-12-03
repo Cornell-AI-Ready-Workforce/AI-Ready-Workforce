@@ -9,10 +9,11 @@ from sqlalchemy import select
 
 from app.db.session import SessionLocal
 from app.models.identity import MembershipModel
+from app.services.team_member_reads import team_member
+from app.repositories.store import store
 from app.schemas.identity import TeamMember
 from app.services.org_directory import (
     _require_staff_role,
-    _team_member_from_membership,
     get_membership,
     get_organization,
 )
@@ -72,6 +73,5 @@ def update_team_member(
             member.is_active = is_active
         member.role = new_role
         member.updated_at = datetime.now(timezone.utc)
-    return _team_member_from_membership(
-        get_membership(organization_id, membership_id), org_slug=get_organization(organization_id).slug
-    )
+    membership = get_membership(organization_id, membership_id)
+    return team_member(membership, store.users.get(membership["user_id"]), get_organization(organization_id).slug)

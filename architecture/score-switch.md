@@ -1,6 +1,6 @@
 # Serving a stored score version
 
-Status: canonical | Last verified: 2026-11-27 (the census one-shot holds production ids and is not in the public tree; L673-L675: `recovery_day_v3` import, promote, reverse and remove routes, `score_promotions`, original dates, bonus basis, research export rows, serving census)
+Status: canonical | Last verified: 2026-12-02 (the census one-shot holds production ids and is not in the public tree; L673-L675: `recovery_day_v3` import, promote, reverse and remove routes, `score_promotions`, original dates, bonus basis, research export rows, serving census)
 
 A stored score version becomes the serving score of a session in a separate operator step.
 The import stores a version and never serves it ([Score versions](scoring.md#score-versions)).
@@ -154,5 +154,5 @@ record, the reports and view rows, and every old-protocol copy.
 `score-switch-census-read.sql` is a read-only one-shot for the Study 1 family. It holds
 production ids, so it is not in the public tree; a maintainer checkout adds it to
 `deploy/aws/one-shots/`. It prints counts by served protocol, frozen protocol
-and stored version label, accepts `20261115_0001_score_promotions` or
-`20261113_0001_call_metrics` and ends with `ROLLBACK`.
+and stored version label, accepts `20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` and ends with `ROLLBACK`.

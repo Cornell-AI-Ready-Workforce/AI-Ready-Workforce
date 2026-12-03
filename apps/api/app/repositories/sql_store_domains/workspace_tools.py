@@ -194,14 +194,16 @@ class SQLWorkspaceToolsMixin:
             )
             + 1
         )
+        events = list(events)
+        if not events:
+            return
+        records = db.scalars(select(EventLogModel).where(
+            EventLogModel.tenant_id == tenant_id, EventLogModel.session_id == session_id,
+            EventLogModel.producer_event_id.in_([e.producer_event_id for e in events]),
+        ))
+        by_producer = {row.producer_event_id: row for row in records}
         for event in events:
-            existing = db.execute(
-                select(EventLogModel).where(
-                    EventLogModel.tenant_id == tenant_id,
-                    EventLogModel.session_id == session_id,
-                    EventLogModel.producer_event_id == event.producer_event_id,
-                )
-            ).scalar_one_or_none()
+            existing = by_producer.get(event.producer_event_id)
             if existing is not None:
                 if (
                     existing.event_type == event.event_type
@@ -211,24 +213,24 @@ class SQLWorkspaceToolsMixin:
                 raise EventStreamConflict(
                     event.producer_event_id, session_id=session_id
                 )
-            db.add(
-                EventLogModel(
-                    id=str(uuid4()),
-                    tenant_id=tenant_id,
-                    session_id=session_id,
-                    event_type=event.event_type,
-                    payload=deepcopy(event.payload),
-                    created_at=event.occurred_at,
-                    stream_position=next_position,
-                    occurred_at=event.occurred_at,
-                    schema_version=event.schema_version,
-                    event_schema_version=event.event_schema_version,
-                    actor=event.actor.value,
-                    producer=event.producer,
-                    trust_class=event.trust_class.value,
-                    producer_event_id=event.producer_event_id,
-                )
+            row = EventLogModel(
+                id=str(uuid4()),
+                tenant_id=tenant_id,
+                session_id=session_id,
+                event_type=event.event_type,
+                payload=deepcopy(event.payload),
+                created_at=event.occurred_at,
+                stream_position=next_position,
+                occurred_at=event.occurred_at,
+                schema_version=event.schema_version,
+                event_schema_version=event.event_schema_version,
+                actor=event.actor.value,
+                producer=event.producer,
+                trust_class=event.trust_class.value,
+                producer_event_id=event.producer_event_id,
             )
+            db.add(row)
+            by_producer[event.producer_event_id] = row
             next_position += 1
 
     def fail_candidate_workspace_changeset_tool_invocation(

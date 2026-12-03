@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy import select
+from sqlalchemy.orm import load_only
+
 from app.content.deck_html_rules import DeckHTMLValidationError
 from app.content.formats import FormatError, canonical_write, format_spec, resolve_format
 from app.content.formats.refusals import assistant_write_code
@@ -27,6 +30,24 @@ def _revision_format(artifact_type: object, title: object, content: Any, metadat
     """The durable format of a revision row about to be written."""
     return resolve_format({"artifact_type": artifact_type, "title": title},
                           {"content": content, "metadata": metadata}).format_id
+
+
+def _locked_artifact_revisions(db, tenant_id, session_id):
+    artifact = CandidateWorkspaceArtifactModel
+    revision = CandidateWorkspaceArtifactRevisionModel
+    artifacts = db.scalars(select(artifact).where(
+        artifact.tenant_id == tenant_id, artifact.session_id == session_id,
+    ).order_by(artifact.artifact_id).with_for_update()).all()
+    if not artifacts:
+        return
+    # Read the revision pointers after acquiring the artifact locks. Content is needed only on a staged path collision.
+    revisions = db.scalars(select(revision).where(
+        revision.tenant_id == tenant_id, revision.session_id == session_id,
+        revision.revision_id.in_([a.latest_revision_id for a in artifacts]),
+    ).options(load_only(revision.revision_id, revision.metadata_json, revision.format)))
+    by_id = {row.revision_id: row for row in revisions}
+    for row in artifacts:
+        yield row, by_id.get(row.latest_revision_id)
 
 
 def _candidate_workspace_artifact_path(

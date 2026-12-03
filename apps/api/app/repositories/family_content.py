@@ -42,3 +42,17 @@ def load_family_content(store, db, family_id: UUID, *, tenant_id: str, for_updat
         if payload is not None:
             rubrics[rubric_id] = payload
     return FamilyContent(family=family, case=case, packs=packs, rubrics=rubrics)
+
+
+def load_catalog_content(store, db, family_ids, tenant_id):
+    """Catalog cards use case titles and rubric dimensions; packs are needed only for copying."""
+    families = {str(row["id"]): TaskFamily.model_validate(row)
+                for row in store.task_families.get_many_in_session(db, family_ids) if row["tenant_id"] == tenant_id}
+    cases = {case.id: case for row in store.cases.get_many_in_session(db, (f.case_id for f in families.values()))
+             if (case := CaseSpec.model_validate(row)).tenant_id == tenant_id}
+    rubric_ids = {family.rubric_id for family in families.values()}
+    rubric_ids.update(attempt.rubric_id for family in families.values() for attempt in family.flow_config.attempts)
+    rubrics = {UUID(str(row["id"])): row for row in store.rubrics.get_many_in_session(db, rubric_ids - {None})}
+    for key in family_ids:
+        family = families[key]
+        yield FamilyContent(family, cases[family.case_id], {}, rubrics)

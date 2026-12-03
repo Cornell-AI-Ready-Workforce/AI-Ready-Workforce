@@ -42,6 +42,11 @@ class SQLWorkspaceShellMixin:
                 )
             tenant_id = invocation.tenant_id
             session_id = invocation.session_id
+            output_ids = [output["staged_output_id"] for output in staged_outputs]
+            model = CandidateWorkspaceStagedOutputModel
+            existing_outputs = {row.staged_output_id: row for row in db.scalars(
+                select(model).where(model.staged_output_id.in_(output_ids))
+            )} if output_ids else {}
             if invocation.status == "completed":
                 if (
                     invocation.result != result
@@ -51,12 +56,7 @@ class SQLWorkspaceShellMixin:
                         "assistant_turn_state_malformed"
                     )
                 for expected in staged_outputs:
-                    staged = db.execute(
-                        select(CandidateWorkspaceStagedOutputModel).where(
-                            CandidateWorkspaceStagedOutputModel.staged_output_id
-                            == expected["staged_output_id"]
-                        )
-                    ).scalar_one_or_none()
+                    staged = existing_outputs.get(expected["staged_output_id"])
                     if staged is None or any(
                         actual != expected_value
                         for actual, expected_value in (
@@ -79,6 +79,8 @@ class SQLWorkspaceShellMixin:
                     "assistant_turn_state_malformed"
                 )
 
+            if len(set(output_ids)) != len(output_ids):
+                raise CandidateWorkspaceToolEffectError("assistant_turn_state_malformed")
             now = _now()
             for expected in staged_outputs:
                 if (
@@ -88,13 +90,7 @@ class SQLWorkspaceShellMixin:
                     raise CandidateWorkspaceToolEffectError(
                         "assistant_turn_state_malformed"
                     )
-                existing = db.execute(
-                    select(CandidateWorkspaceStagedOutputModel).where(
-                        CandidateWorkspaceStagedOutputModel.staged_output_id
-                        == expected["staged_output_id"]
-                    )
-                ).scalar_one_or_none()
-                if existing is not None:
+                if expected["staged_output_id"] in existing_outputs:
                     raise CandidateWorkspaceToolEffectError(
                         "assistant_turn_state_malformed"
                     )

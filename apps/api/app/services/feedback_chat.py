@@ -461,14 +461,14 @@ def _message_payload(message):
 
 
 def _expire_pending(db, session_id, tenant_id, *, all_pending=False):
-    rows = db.scalars(select(FeedbackChatMessageModel).where(FeedbackChatMessageModel.tenant_id == tenant_id,
-        FeedbackChatMessageModel.session_id == str(session_id), FeedbackChatMessageModel.status == "pending")).all()
+    message, job = FeedbackChatMessageModel, JobRunModel
+    terminal = select(job.id).where(job.tenant_id == tenant_id, job.job_type == "feedback_chat_reply",
+        job.target_id == str(session_id), job.idempotency_key == message.id,
+        job.status.in_(("completed", "failed_permanent"))).exists()
+    rows = db.execute(select(message, terminal).where(message.tenant_id == tenant_id,
+        message.session_id == str(session_id), message.status == "pending")).all()
     cutoff = datetime.now(timezone.utc) - timedelta(seconds=CHAT_PENDING_LEASE_SECONDS)
-    for row in rows:
-        terminal_job = db.scalar(select(JobRunModel.id).where(JobRunModel.tenant_id == tenant_id,
-            JobRunModel.job_type == "feedback_chat_reply", JobRunModel.target_id == str(session_id),
-            JobRunModel.idempotency_key == row.id,
-            JobRunModel.status.in_(("completed", "failed_permanent"))).limit(1))
+    for row, terminal_job in rows:
         failure_code = "closed" if all_pending else "job_failed" if terminal_job else "timeout" if row.created_at < cutoff else None
         if failure_code:
             row.status = "failed"

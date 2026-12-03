@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.core.principal_context import PrincipalContext, with_principal
@@ -20,19 +20,19 @@ from app.models.instruments import (
 from app.models.assessments import (
     ScenarioRegistrationModel,
     ScenarioAssignmentModel,
-    EmployeeUploadBatchModel,
     AssessmentRunModel,
 )
-from app.repositories.family_content import load_family_content
+from app.repositories.family_content import load_family_content, load_catalog_content
 from app.schemas.audit import AuditLog
 from app.services.assessment_launch_insert import require_launchable_family
 from app.schemas.contracts import AssessmentRunPolicy
-from app.schemas.scenarios import (AssignedScenario, AssignedScenarioListResponse, ScenarioRead,
+from app.schemas.scenarios import (ScenarioRead,
     ScenarioTask, ScenarioOrganization, ScenarioListResponse)
 from app.services.org_portal import operator_target, registered_organization, shared_portal_session
 from app.db.platform_operator_audit import append_operator_audit_in_session
 from app.repositories.store import store
 from app.services.assessment_runs_assignment import run_arm_refusal
+from app.services.scenario_assignment_reads import _arm, assigned_dto, link_totals, list_assignments as list_assignments
 from app.services.scenario_copies import _copy_content, _require_publication, record_copy
 from app.services.scenario_locks import lock_library_family as _lock_library_family
 
@@ -121,21 +121,29 @@ def _scenario(content, registration):
         total_minutes=minutes * len(tasks) if minutes is not None else None, tasks=tasks, organizations=[])
 
 
-def list_scenarios(operator, *, organization_id=None):
+def list_scenarios(operator, *, organization_id=None, scenario_id=None):
     with SessionLocal() as db:
         library_id = library_organization(db).id
         orgs = [(o.id, o.name, o.slug) for o in db.scalars(select(OrganizationModel).where(OrganizationModel.is_scenario_library.is_(False)))]
         if organization_id is not None and organization_id not in {o[0] for o in orgs}:
             raise HTTPException(404, 'Organization not found')
-        registrations = {r.id: r for r in db.scalars(select(ScenarioRegistrationModel))}
+        registration_query = select(ScenarioRegistrationModel)
+        if scenario_id is not None:
+            registration_query = registration_query.where(ScenarioRegistrationModel.id == scenario_id)
+        registrations = {r.id: r for r in db.scalars(registration_query)}
     with operator_target(operator, library_id), get_session_for_current_tenant() as db:
         db.connection(execution_options={'isolation_level': 'REPEATABLE READ'})
         items = []
-        for family_id in db.scalars(select(TaskFamilyModel.id).where(TaskFamilyModel.tenant_id == library_id).order_by(TaskFamilyModel.id)):
-            registration = registrations.get(family_id)
-            if organization_id and (registration is None or (registration.availability == 'restricted' and registration.organization_id != organization_id)):
-                continue
-            content = load_family_content(store, db, UUID(family_id), tenant_id=library_id)
+        query = select(TaskFamilyModel.id).where(TaskFamilyModel.tenant_id == library_id)
+        if scenario_id is not None:
+            query = query.where(TaskFamilyModel.id == scenario_id)
+        if organization_id:
+            eligible = [r.id for r in registrations.values()
+                        if r.availability != 'restricted' or r.organization_id == organization_id]
+            query = query.where(TaskFamilyModel.id.in_(eligible))
+        family_ids = db.scalars(query.order_by(TaskFamilyModel.id)).all()
+        for content in load_catalog_content(store, db, family_ids, library_id):
+            registration = registrations.get(str(content.family.id))
             item = _scenario(content, registration)
             # A retired scenario leaves every organization's Add scenario options.
             if organization_id and item.status == 'retired':
@@ -148,44 +156,27 @@ def list_scenarios(operator, *, organization_id=None):
         if organization_id and org_id != organization_id:
             continue
         with operator_target(operator, org_id), get_session_for_current_tenant() as db:
-            seen = set()
-            for assignment in db.scalars(select(ScenarioAssignmentModel).where(ScenarioAssignmentModel.tenant_id == org_id)):
-                item = by_id.get(assignment.scenario_id)
-                if item:
-                    count = db.scalar(select(func.coalesce(func.sum(EmployeeUploadBatchModel.links_issued), 0)).where(EmployeeUploadBatchModel.tenant_id == org_id, EmployeeUploadBatchModel.scenario_id == item.id))
-                    if assignment.scenario_id not in seen and (assignment.removed_at is None or count):
-                        item.organizations.append(ScenarioOrganization(organization_id=org_id, name=name, slug=slug, links_issued=count))
-                        seen.add(assignment.scenario_id)
-                    if organization_id and assignment.removed_at is None:
-                        item.already_assigned = True
+            assignment = ScenarioAssignmentModel
+            assigned = db.execute(select(assignment.scenario_id, assignment.removed_at)
+                .where(assignment.tenant_id == org_id, assignment.scenario_id.in_(by_id)))
+            active = {}
+            for key, removed in assigned:
+                active[key] = active.get(key, False) or removed is None
+            counts = dict(db.execute(link_totals(org_id, active)).all()) if active else {}
+            for key, is_active in active.items():
+                count = counts.get(key, 0)
+                if is_active or count:
+                    by_id[key].organizations.append(ScenarioOrganization(organization_id=org_id, name=name, slug=slug, links_issued=count))
+                if organization_id and is_active:
+                    by_id[key].already_assigned = True
     return ScenarioListResponse(items=items)
 
 
 def read_scenario(operator, scenario_id):
-    item = next((s for s in list_scenarios(operator).items if s.id == scenario_id), None)
+    item = next((s for s in list_scenarios(operator, scenario_id=scenario_id).items if s.id == scenario_id), None)
     if item is None:
         raise HTTPException(404, 'Scenario not found')
     return item
-
-
-def _arm(db, run_id):
-    policy = AssessmentRunPolicy.model_validate(db.get(AssessmentRunModel, run_id).policy or {})
-    fixed = policy.condition_assignment == 'fixed'
-    return policy.condition_assignment, policy.feedback_condition if fixed else None
-
-
-def assigned_dto(db, assignment):
-    result = AssignedScenario.model_validate(assignment)
-    result.links_issued = db.scalar(select(func.coalesce(func.sum(EmployeeUploadBatchModel.links_issued), 0)).where(
-        EmployeeUploadBatchModel.tenant_id == assignment.tenant_id, EmployeeUploadBatchModel.scenario_id == assignment.scenario_id))
-    result.condition_assignment, result.feedback_condition = _arm(db, assignment.run_id)
-    return result
-
-
-def list_assignments(db, tenant_id):
-    rows = db.scalars(select(ScenarioAssignmentModel).where(ScenarioAssignmentModel.tenant_id == tenant_id,
-        ScenarioAssignmentModel.removed_at.is_(None)).order_by(ScenarioAssignmentModel.assigned_at, ScenarioAssignmentModel.id))
-    return AssignedScenarioListResponse(items=[assigned_dto(db, row) for row in rows])
 
 
 def assign_scenario(operator, tenant_id, scenario_id, idempotency_key, arm, *, mode='pinned', dry_run=False, db=None):

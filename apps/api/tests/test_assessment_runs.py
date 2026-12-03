@@ -518,16 +518,9 @@ def test_assessment_launch_rejects_broken_source_lineage_and_voids_failed_sessio
         session.id for session in session_repository.list_sessions("tenant_a")
     }
 
-    def list_artifacts_with_broken_lineage(_session_id: str) -> list[dict]:
-        return [
-            {
-                "artifact_id": "artifact-broken-lineage",
-                "latest_revision": {
-                    "revision_number": 2,
-                    "parent_revision_id": "revision-missing",
-                },
-            }
-        ]
+    def broken_lineage(db, session_id, *, tenant_id):
+        artifact = {"artifact_id": "artifact-broken-lineage", "session_id": session_id, "latest_revision_id": "latest"}
+        return [artifact], {"latest": {"revision_number": 2, "parent_revision_id": "revision-missing"}}
 
     if after_seed:
         from app.services import assessment_runs as ar
@@ -538,7 +531,7 @@ def test_assessment_launch_rejects_broken_source_lineage_and_voids_failed_sessio
             raise SourcePackWorkspaceSeedError('source_pack_workspace_lineage_broken:artifact-broken-lineage')
         monkeypatch.setattr(ar, 'seed_generated_source_pack_workspace', fail_after_seed)
     else:
-        monkeypatch.setattr(workspace_service, 'list_artifacts', list_artifacts_with_broken_lineage)
+        monkeypatch.setattr("app.services.source_pack_workspace.read_workspace_artifact_lineage", broken_lineage)
 
     launched = client.post("/v1/assessment-launch", json={"token": token})
 

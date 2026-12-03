@@ -4,7 +4,7 @@ from sqlalchemy import text
 
 from tests.library_org_read_fixtures import LibrarySeed
 
-from tests.recovery_day_sql_scope import FAMILY, TENANT
+from tests.recovery_day_sql_scope import FAMILY, TENANT as TENANT
 FILE = "recovery-day-open-pairs-read.sql"
 PREFIX = "recovery-day-open-pairs-read: "
 REVISION = "20261202_0001_query_indexes"

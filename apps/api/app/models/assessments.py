@@ -223,6 +223,7 @@ class ScenarioRevisionModel(Base):
 class EmployeeUploadBatchModel(Base):
     __tablename__ = "employee_upload_batches"
     __table_args__ = (
+        Index("ix_employee_upload_batches_tenant_scenario", "tenant_id", "scenario_id"),
         UniqueConstraint("tenant_id", "id", name="uq_employee_batches_tenant_id_id"),
         UniqueConstraint("tenant_id", "idempotency_key", name="uq_employee_batch_retry"),
         ForeignKeyConstraint(["tenant_id", "assignment_id"], ["scenario_assignments.tenant_id", "scenario_assignments.id"], name="fk_employee_batch_assignment"),
@@ -247,6 +248,7 @@ class EmployeeUploadBatchModel(Base):
 class EmployeeLinkModel(Base):
     __tablename__ = "employee_links"
     __table_args__ = (
+        Index("ix_employee_links_tenant_batch_row", "tenant_id", "batch_id", "row_number"),
         UniqueConstraint("tenant_id", "email", name="uq_employee_email_first_batch"),
         ForeignKeyConstraint(["tenant_id", "participant_id"], ["assessment_participants.tenant_id", "assessment_participants.id"], name="fk_employee_link_participant"),
         ForeignKeyConstraint(["tenant_id", "batch_id"], ["employee_upload_batches.tenant_id", "employee_upload_batches.id"], name="fk_employee_link_batch"),

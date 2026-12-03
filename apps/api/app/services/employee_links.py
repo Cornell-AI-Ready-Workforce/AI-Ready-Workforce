@@ -141,7 +141,8 @@ def upload_employees(operator, tenant_id, *, scenario_id, file_name, content, id
         family = _published_task_family(UUID(run.task_family_id), tenant_id=tenant_id, db=db)
         # Before the batch row, so a CSV whose rows are all skipped commits no batch either.
         require_launchable_family(family)
-        existing = set(db.scalars(select(EmployeeLinkModel.email).where(EmployeeLinkModel.tenant_id == tenant_id)))
+        existing = set(db.scalars(select(EmployeeLinkModel.email).where(
+            EmployeeLinkModel.tenant_id == tenant_id, EmployeeLinkModel.email.in_(set(emails)))))
         accepted = []
         duplicate_count = other_domain_count = 0
         for email in emails:

@@ -68,7 +68,10 @@ def unfiltered_reads(source: str) -> list[tuple[int, str]]:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             if node.func.attr in {"values", "items", "keys", "__iter__"}:
                 name = table(node.func.value)
-            elif node.func.attr == "values_where" and not node.keywords:
+            elif node.func.attr == "values_where" and not node.keywords and not any(
+                isinstance(arg, ast.Call) and isinstance(arg.func, ast.Attribute)
+                and arg.func.attr == "in_" for arg in node.args
+            ):
                 name = table(node.func.value)
         elif isinstance(node, (ast.For, ast.comprehension)):
             name = table(node.iter)
@@ -112,6 +115,7 @@ def test_guard_rejects_new_growing_table_reads(source):
 
 
 def test_guard_allows_filtered_and_bounded_reads():
+    assert not unfiltered_reads("store.memberships.values_where(MembershipModel.organization_id.in_(orgs))")
     assert not unfiltered_reads('store.job_runs.values_where(target_id="session")')
     for name, reason in BOUNDED_TABLES.items():
         assert reason

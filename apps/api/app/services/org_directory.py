@@ -16,6 +16,7 @@ from app.core.principal_context import (
     get_current_principal,
     with_principal,
 )
+from app.services.team_member_reads import members_by_organization
 from app.db.session import SessionLocal
 from app.models.identity import (
     MembershipModel,
@@ -318,13 +319,6 @@ def ensure_user(user_id: str, *, email: str, display_name: str | None = None, is
     return payload
 
 
-def _memberships_for_org(organization_id: str) -> list[dict[str, object]]:
-    return sorted(
-        [payload for payload in store.memberships.values_where(organization_id=organization_id) if payload["organization_id"] == organization_id],
-        key=lambda item: (item["created_at"], item["id"]),
-    )
-
-
 def _invite_payload(
     *,
     invite_id: str,
@@ -357,34 +351,8 @@ def _invite_payload(
     }
 
 
-def _team_member_from_membership(payload: dict[str, object], *, org_slug: str) -> TeamMember:
-    return _team_member(payload, store.users.get(payload["user_id"]), org_slug=org_slug)
-
-
-def _team_member(payload: dict[str, object], user_payload: dict[str, object] | None, *, org_slug: str) -> TeamMember:
-    if user_payload is None:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Membership user missing")
-    return TeamMember.model_validate(
-        {
-            "membership_id": payload["id"],
-            "organization_id": payload["organization_id"],
-            "org_slug": org_slug,
-            "user_id": payload["user_id"],
-            "email": user_payload["email"],
-            "display_name": user_payload["display_name"],
-            "role": payload["role"],
-            "is_active": payload["is_active"],
-            "created_at": payload["created_at"],
-            "updated_at": payload["updated_at"],
-        }
-    )
-
-
 def list_team_members(organization_id: str) -> list[TeamMember]:
-    org = get_organization(organization_id)
-    memberships = _memberships_for_org(organization_id)
-    users = {row["id"]: row for row in store.users.get_many(payload["user_id"] for payload in memberships)}
-    return [_team_member(payload, users.get(payload["user_id"]), org_slug=org.slug) for payload in memberships]
+    return members_by_organization([get_organization(organization_id)])[organization_id]
 
 
 def get_membership(organization_id: str, membership_id: str) -> dict[str, object]:
@@ -395,10 +363,8 @@ def get_membership(organization_id: str, membership_id: str) -> dict[str, object
 
 
 def get_active_membership(organization_id: str, user_id: str) -> dict[str, object] | None:
-    for payload in _memberships_for_org(organization_id):
-        if payload["user_id"] == user_id and payload["is_active"] is True:
-            return payload
-    return None
+    rows = store.memberships.values_where(organization_id=organization_id, user_id=user_id, is_active=True)
+    return min(rows, key=lambda row: (row["created_at"], row["id"]), default=None)
 
 
 def ensure_membership(*, organization_id: str, user_id: str, role: str, is_active: bool = True) -> dict[str, object]:
