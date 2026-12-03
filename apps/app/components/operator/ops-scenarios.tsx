@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { EyeIcon } from "lucide-react"
 
 import { AddScenarioDialog, type ScenarioArm } from "@/components/operator/add-scenario-dialog"
-import { previewEmployeeCsv } from "@/components/operator/employee-csv"
+import { readPicked, type PickedFile } from "@/components/operator/employee-csv"
 import { OperatorLoading, OperatorReadError, useOperatorQuery } from "@/components/operator/operator-query"
 import type { ActiveOperatorSession } from "@/components/operator/operator-session-gate"
 import {
@@ -21,7 +21,7 @@ import {
 } from "@/components/operator/scenario-availability-panel"
 import { ScenarioDetail, ScenarioLibrary, type ScenarioSummary } from "@/components/operator/scenario-library"
 import type { PickerScenario } from "@/components/operator/scenario-picker"
-import { UploadCsvDialog, type UploadCsvFile } from "@/components/operator/upload-csv-dialog"
+import { UploadCsvDialog } from "@/components/operator/upload-csv-dialog"
 import { DialogCancelButton, PortalDialog, PortalDialogForm } from "@/components/portal/portal-dialog"
 import { formatDate } from "@/components/portal/portal-format"
 import { FieldError, PendingButton } from "@/components/portal/portal-form"
@@ -361,21 +361,6 @@ function withoutId(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
   return next
 }
 
-type PickedFile = UploadCsvFile & { file: File; error: string | null }
-
-async function readPicked(file: File, emailDomain: string | null): Promise<PickedFile> {
-  let text: string
-  try {
-    text = await file.text()
-  } catch {
-    return { file, name: file.name, rows: 0, skipped: 0, error: "The file could not be read." }
-  }
-  const preview = previewEmployeeCsv(text, emailDomain)
-  return "error" in preview
-    ? { file, name: file.name, rows: 0, skipped: 0, error: preview.error }
-    : { file, name: file.name, ...preview, error: null }
-}
-
 /**
  * Assigned scenarios (with Add scenario and Remove), then `staff`, then
  * Employees (Upload CSV, links.csv), in the mock's order.
@@ -435,13 +420,30 @@ export function OrgScenarioSections({
     }
   }
 
-  async function onPick(file: File) {
+  const reading = useRef<File | null>(null)
+  const [readingFile, setReadingFile] = useState(false)
+
+  function closeUpload() {
+    reading.current = null
+    uploadAttempt.current = null
+    setReadingFile(false)
+    setPicked(null)
     setUpload({ pending: false, error: null })
-    setPicked(await readPicked(file, emailDomain))
+  }
+
+  async function onPick(file: File) {
+    reading.current = file
+    setReadingFile(true)
+    setUpload({ pending: false, error: null })
+    const preview = await readPicked(file, emailDomain)
+    if (reading.current !== file) return
+    reading.current = null
+    setReadingFile(false)
+    setPicked(preview)
   }
 
   async function onUpload(scenarioId: string) {
-    if (!picked) return
+    if (!picked || reading.current) return
     if (picked.error) {
       setUpload({ pending: false, error: picked.error })
       return
@@ -457,8 +459,7 @@ export function OrgScenarioSections({
     try {
       await uploadOperatorEmployees(session.token, organizationId, { scenarioId, file: picked.file }, current.key)
       invalidate()
-      setPicked(null)
-      setUpload({ pending: false, error: null })
+      closeUpload()
     } catch (error) {
       if (isReusedKey(error)) uploadAttempt.current = null
       setUpload({ pending: false, error: isReusedKey(error) ? "Upload failed. Try again." : fail(error) })
@@ -560,7 +561,7 @@ export function OrgScenarioSections({
       <UploadCsvDialog
         open={picked !== null}
         onOpenChange={(open) => {
-          if (!open) setPicked(null)
+          if (!open) closeUpload()
         }}
         file={picked ?? { name: "", rows: 0, skipped: 0 }}
         scenarios={assignedItems.map((scenario) => ({
@@ -572,6 +573,7 @@ export function OrgScenarioSections({
         }))}
         pending={upload.pending}
         error={upload.error ?? picked?.error ?? undefined}
+        readingFile={readingFile}
         onReplaceFile={(file) => void onPick(file)}
         onSubmit={(scenarioId) => void onUpload(scenarioId)}
       />

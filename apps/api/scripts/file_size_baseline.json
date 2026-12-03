@@ -136,7 +136,7 @@
  "apps/app/components/candidate/feedback-chat.tsx": 24066,
  "apps/app/components/candidate/session-feedback-view.tsx": 20211,
  "apps/app/components/operator/operator-organization-detail.tsx": 21483,
- "apps/app/components/operator/ops-scenarios.tsx": 22993,
+ "apps/app/components/operator/ops-scenarios.tsx": 22894,
  "apps/app/design/primitives.tsx": 32096,
  "apps/app/lib/aiw/cowork-workspace.ts": 26006,
  "apps/app/lib/aiw/operator-client.ts": 20018,

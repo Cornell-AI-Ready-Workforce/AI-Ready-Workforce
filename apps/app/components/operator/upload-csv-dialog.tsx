@@ -26,6 +26,8 @@ export interface UploadCsvDialogProps {
   scenarios: PickerScenario[]
   /** Link creation is running. */
   pending?: boolean
+  /** A picked replacement file is still being read. */
+  readingFile?: boolean
   /** Parse or server failure detail. */
   error?: string
   onReplaceFile: (file: File) => void
@@ -45,6 +47,7 @@ function UploadCsvForm({
   file,
   scenarios,
   pending = false,
+  readingFile = false,
   error,
   onReplaceFile,
   onSubmit,
@@ -71,7 +74,7 @@ function UploadCsvForm({
         ) : (
           <>
             <DialogCancelButton />
-            <Button type="submit" variant="primary" size="portal">
+            <Button type="submit" variant="primary" size="portal" disabled={readingFile}>
               Create links
             </Button>
           </>
