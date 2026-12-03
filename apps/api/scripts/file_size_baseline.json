@@ -126,7 +126,7 @@
  "apps/app/__tests__/components/cowork/deck-editor.test.tsx": 32730,
  "apps/app/__tests__/components/cowork/file-viewer-pane.test.tsx": 97340,
  "apps/app/__tests__/components/operator/ops-scenarios.test.tsx": 33013,
- "apps/app/app/api/operator/_lib/proxy.ts": 35221,
+ "apps/app/app/api/operator/_lib/proxy.ts": 30935,
  "apps/app/app/dev/design-system/page.tsx": 21634,
  "apps/app/app/globals.css": 28503,
  "apps/app/components/candidate/cowork/deck-editor.ts": 25211,

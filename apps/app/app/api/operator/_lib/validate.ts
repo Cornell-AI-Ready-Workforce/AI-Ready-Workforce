@@ -1,4 +1,6 @@
-// Shape checks shared by the operator BFF response parsers (proxy.ts).
+// Shape checks shared by the operator BFF response parsers.
+
+import type { OperatorTenantReadError } from "@/lib/aiw/types"
 
 export type JsonRecord = Record<string, unknown>
 
@@ -24,4 +26,11 @@ export function parseNullable<T>(value: unknown, parse: (candidate: unknown) => 
     return null
   }
   return parse(value) ?? false
+}
+
+export function parseReadError(value: unknown): OperatorTenantReadError | null {
+  if (!isRecord(value) || typeof value.code !== "string" || typeof value.detail !== "string") {
+    return null
+  }
+  return { code: value.code, detail: value.detail }
 }
