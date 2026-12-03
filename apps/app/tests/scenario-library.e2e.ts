@@ -1,5 +1,6 @@
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
+import { operatorToken as sharedOperatorToken } from "./support/operator-api"
 
 // Operator flow for the internal scenario library: browse, open, assign to a
 // fresh organization, see the run, remove. Needs an operator allowlist on the
@@ -29,17 +30,11 @@ async function libraryScenarios(token: string): Promise<LibraryScenario[] | { sk
   return (await response.json()).items
 }
 
+// The worker's shared token (operator-api.ts): each test's portal sign-in is
+// its only operator-token request.
 async function operatorToken(): Promise<{ token: string } | { skip: string }> {
   if (!EMAIL || !PASSWORD) return { skip: "AIW_E2E_OPERATOR_EMAIL and AIW_E2E_OPERATOR_PASSWORD are not set" }
-  const response = await fetch(`${API_URL}/v1/auth/operator-token`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-  })
-  // The API returns 404 when no operator allowlist or password is configured.
-  if (response.status === 404) return { skip: "operator sign-in is disabled on this API (no operator allowlist)" }
-  expect(response.status).toBe(201)
-  return { token: (await response.json()).access_token }
+  return { token: await sharedOperatorToken() }
 }
 
 async function libraryFixture(token: string, letter: "A" | "B" | "C"): Promise<LibraryScenario | { skip: string }> {

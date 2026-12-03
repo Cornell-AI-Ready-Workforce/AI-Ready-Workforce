@@ -33,6 +33,7 @@ The default suite uses smoke responses.
 It ends with a WebKit run of the journeys tagged `cross-browser` on its own stack start.
 Install WebKit once per machine with `npx @e2e-dev/web install webkit` from `apps/app`; without it the run fails before any stack starts.
 `npm run test:e2e:webkit` from `apps/app` runs the WebKit step alone.
+The npm commands need the `make e2e` operator credentials, `AIW_E2E_OPERATOR_EMAIL` and `AIW_E2E_OPERATOR_PASSWORD`: each worker issues one operator token and every seed and operator API call reuses it.
 `npm run test:e2e -- <journey file> [flags]` passes the files and flags to both runs; the WebKit step runs only the named files tagged `cross-browser`, and none when no named file has that tag.
 The deck journey checks persisted evidence, research exports, and operational traces.
 The live prompt journey requires LiteLLM and real scoring:

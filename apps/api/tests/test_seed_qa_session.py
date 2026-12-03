@@ -69,6 +69,21 @@ def test_document_bootstrap_does_not_reuse_an_unrelated_family(monkeypatch, tmp_
     assert "Created" in messages[0] and "exists" in messages[1]
 
 
+def test_a_passed_operator_token_replaces_the_operator_sign_in(monkeypatch):
+    def no_sign_in(*args, **kwargs):
+        raise AssertionError("the seed requested an operator token")
+
+    monkeypatch.setattr(seed, "operator_client", no_sign_in)
+    monkeypatch.setenv("AIW_QA_OPERATOR_TOKEN", "shared-run-token")
+    assert seed.seed_operator("http://local.test").headers == {"Authorization": "Bearer shared-run-token"}
+
+    monkeypatch.delenv("AIW_QA_OPERATOR_TOKEN")
+    signed_in = Mock()
+    monkeypatch.setattr(seed, "operator_client", signed_in)
+    assert seed.seed_operator("http://local.test") is signed_in.return_value
+    signed_in.assert_called_once_with("http://local.test")
+
+
 def test_a_missing_manifest_fails_before_any_api_call(monkeypatch, tmp_path):
     def no_api(*args, **kwargs):
         raise AssertionError("the seed called the API")

@@ -27,12 +27,34 @@ async function call(path: string, init: { token?: string; method?: string; heade
 
 const json = (body: unknown) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
 
-export async function operatorToken(): Promise<string> {
+type IssuedToken = { token: string; expiresAt: number }
+const TOKEN_KEY = Symbol.for("aiw.e2e.operatorToken")
+const REISSUE_BEFORE_MS = 5 * 60_000
+const tokenCache = globalThis as { [TOKEN_KEY]?: Promise<IssuedToken> }
+
+async function issueOperatorToken(): Promise<IssuedToken> {
   const text = await call("/v1/auth/operator-token", {
     method: "POST",
     ...json({ email: operatorCredential("AIW_E2E_OPERATOR_EMAIL"), password: operatorCredential("AIW_E2E_OPERATOR_PASSWORD") }),
   })
-  return JSON.parse(text).access_token as string
+  const issued = JSON.parse(text) as { access_token: string; expires_at: string }
+  return { token: issued.access_token, expiresAt: Date.parse(issued.expires_at) }
+}
+
+// The API allows 20 operator-token requests per minute from one address
+// (rate_limit.py AUTH_TOKEN_RATE_LIMIT), and the portal sign-in tests share
+// that budget. So a worker issues one token and reuses it for every helper call
+// and seed until 5 minutes before it expires. The cache sits on globalThis
+// because the runner loads a test file again after a failure.
+export async function operatorToken(): Promise<string> {
+  const cached = tokenCache[TOKEN_KEY]
+  if (cached) {
+    const issued = await cached.catch(() => undefined)
+    if (issued && issued.expiresAt - Date.now() > REISSUE_BEFORE_MS) return issued.token
+  }
+  const next = issueOperatorToken()
+  tokenCache[TOKEN_KEY] = next
+  return (await next).token
 }
 
 // A fresh organization with password staff sign-in and the email domain `<slug>.example`.

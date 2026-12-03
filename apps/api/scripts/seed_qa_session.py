@@ -11,7 +11,8 @@ The script reads ``apps/api/.env.local`` or ``apps/api/.env`` without printing
 secret values. The API must already be running; the frontend is needed only
 when opening the returned URL. The manifest's folder is imported and assigned
 as a library bundle, which needs AIW_PLATFORM_OPERATOR_EMAILS and
-AIW_PLATFORM_OPERATOR_PASSWORD. A family reused from before the scoring unit rule needs a database reset.
+AIW_PLATFORM_OPERATOR_PASSWORD, or an operator token in AIW_QA_OPERATOR_TOKEN. A family reused from before the
+scoring unit rule needs a database reset.
 """
 
 from __future__ import annotations
@@ -366,13 +367,20 @@ def _prepare_submitted_session(
     return score_job_id
 
 
+def seed_operator(base_url: str) -> PipelineClient:
+    """The e2e runner passes its shared operator token in AIW_QA_OPERATOR_TOKEN, so a seed adds no request to
+    the API's limit of 20 operator sign-ins per minute. Without it, the seed signs in as the operator."""
+    token = os.getenv("AIW_QA_OPERATOR_TOKEN")
+    return PipelineClient(base_url=base_url, token=token) if token else operator_client(base_url)
+
+
 def seed_qa_session(args: argparse.Namespace, *, progress) -> dict[str, str]:
     manifest = qa_manifest(args).resolve()
     if not manifest.is_file():
         raise ValueError(_missing_manifest_message(manifest))
     client = client_from_args(args)
     client.get("/health", step="check local API health")
-    assigned = seed_bundle(operator_client(args.base_url), manifest, str(args.tenant_id), admin=client)
+    assigned = seed_bundle(seed_operator(args.base_url), manifest, str(args.tenant_id), admin=client)
     family_id = str(assigned["task_family_id"])
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     participant_key = f"qa-local-{timestamp}"

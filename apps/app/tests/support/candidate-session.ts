@@ -3,10 +3,13 @@ import { fileURLToPath } from "node:url"
 import path from "node:path"
 import type { Browser } from "@e2e-dev/web"
 import { expect, type App, type Screen } from "e2e"
+import { operatorToken } from "./operator-api"
 
 // Seeds one candidate session through apps/api/scripts/seed_qa_session.py. The
-// script reads the bootstrap token from apps/api/.env.local itself, so no secret
-// passes through test code. Open the session within 180 s.
+// script reads the bootstrap token from apps/api/.env.local itself. It imports
+// the seed with this worker's shared operator token (operator-api.ts), passed as
+// AIW_QA_OPERATOR_TOKEN, so a seed adds no operator sign-in. Open the session
+// within 180 s.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const SEED_SCRIPT = path.join(REPO_ROOT, "apps/api/scripts/seed_qa_session.py")
 
@@ -18,18 +21,19 @@ export type SeededSession = { sessionId: string; launchPath: string }
 
 // appBaseUrl is the runner target (the `app.baseUrl` fixture), so the seeded
 // link has the same origin as the app the runner drives.
-export function seedCandidateSession(
+export async function seedCandidateSession(
   appBaseUrl: string | undefined,
   state: SeedState,
   feedbackCondition: FeedbackCondition = "ai_feedback",
   // Without a manifest the seeder uses the Recovery Day v3 pack (HTML formats, L697).
   manifest?: string,
 ): Promise<SeededSession> {
-  if (!appBaseUrl) return Promise.reject(new Error("The runner target declares no app URL. Set APP_URL."))
+  if (!appBaseUrl) throw new Error("The runner target declares no app URL. Set APP_URL.")
   const args = [SEED_SCRIPT, "--state", state, "--feedback-condition", feedbackCondition, "--app-base-url", appBaseUrl, "--json"]
   if (manifest) args.push("--manifest", path.join(REPO_ROOT, manifest))
+  const env = { ...process.env, AIW_QA_OPERATOR_TOKEN: await operatorToken() }
   return new Promise((resolve, reject) => {
-    execFile("uv", ["run", "--no-sync", "python", ...args], { cwd: REPO_ROOT, timeout: 170_000 }, (error, stdout, stderr) => {
+    execFile("uv", ["run", "--no-sync", "python", ...args], { cwd: REPO_ROOT, env, timeout: 170_000 }, (error, stdout, stderr) => {
       if (error) {
         const reason = stderr.trim().split("\n").at(-1) ?? error.message
         reject(new Error(`seed failed: ${reason}`))
