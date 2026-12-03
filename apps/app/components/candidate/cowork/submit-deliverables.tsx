@@ -142,8 +142,7 @@ export function SubmitDeliverables({
 }) {
   const [phase, setPhase] = useState<SubmitPhase>("idle")
   const [error, setError] = useState<{ validationKey: string; message: string } | null>(null)
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [fallbackOpen, setFallbackOpen] = useState(false)
+  const [dialog, setDialog] = useState<"confirm" | "link" | null>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const isSubmitting = phase === "submitting"
   // A link from the Submit path is in flight too: every control stays inert.
@@ -158,14 +157,18 @@ export function SubmitDeliverables({
   // Only the last unlinked slot's confirm submits; an earlier one only links.
   const confirmSubmits = unlinked.length === 1
 
+  const closeDialog = (nextPhase: "idle" | "submitted") => {
+    setDialog(null)
+    setError(null)
+    setPhase(nextPhase)
+  }
+
   const applyResult = (result: CoworkSubmitResult, submittedValidationKey: string) => {
     if (result.ok) {
       if (result.redirectUrl && typeof window !== "undefined") {
         window.location.assign(result.redirectUrl)
       }
-      setConfirmOpen(false)
-      setFallbackOpen(false)
-      setPhase("submitted")
+      closeDialog("submitted")
       return
     }
     setError({ validationKey: submittedValidationKey, message: result.error ?? "Submit failed." })
@@ -185,16 +188,14 @@ export function SubmitDeliverables({
     if (result.ok && result.redirectUrl) handOffAssessmentResults(submittedAt, result.redirectUrl)
     if (result.deliverableUnlinked) {
       // The parent re-read the slots: link the first unlinked one, no error.
-      setConfirmOpen(false)
-      setFallbackOpen(true)
+      setDialog("link")
       setPhase("idle")
       return
     }
     if (!result.ok) {
       // The confirmation shows the error with every slot's file; the linking
       // dialog unmounts once its slot is linked.
-      setFallbackOpen(false)
-      setConfirmOpen(true)
+      setDialog("confirm")
     }
     applyResult(result, result.validationKey ?? submittedValidationKey)
   }
@@ -203,8 +204,7 @@ export function SubmitDeliverables({
     if (inFlight || phase === "submitted") return
     // No submit request while a slot is unlinked.
     if (firstUnlinked) {
-      setConfirmOpen(false)
-      setFallbackOpen(true)
+      setDialog("link")
       return
     }
     setPhase("submitting")
@@ -234,22 +234,30 @@ export function SubmitDeliverables({
     // that slot; the submit runs only from the last slot's confirm.
     const stillUnlinked = linked.deliverables.some((deliverable) => deliverable.selectedArtifactId == null)
     if (!confirmSubmits || stillUnlinked) {
-      setFallbackOpen(stillUnlinked)
-      setPhase("idle")
+      if (stillUnlinked) {
+        setDialog("link")
+        setPhase("idle")
+      } else {
+        closeDialog("idle")
+      }
       return
     }
     setPhase("submitting")
     await submit(linked.validationKey)
   }
 
+  const dismiss = (open: boolean) => {
+    if (!open && !inFlight) closeDialog("idle")
+  }
+
   const handleSubmitClick = () => {
     if (loading || inFlight || locked) return
     if (firstUnlinked) {
       setError(null)
-      setFallbackOpen(true)
+      setDialog("link")
       return
     }
-    setConfirmOpen(true)
+    setDialog("confirm")
   }
 
   if (phase === "submitted") {
@@ -271,10 +279,8 @@ export function SubmitDeliverables({
       />
       {firstUnlinked ? (
         <DeliverableLinkDialog
-          open={fallbackOpen}
-          onOpenChange={(open) => {
-            if (!inFlight) setFallbackOpen(open)
-          }}
+          open={dialog === "link"}
+          onOpenChange={dismiss}
           deliverable={firstUnlinked}
           outputs={outputs}
           confirmLabel={confirmSubmits ? (inFlight ? "Submitting…" : "Submit") : "Link"}
@@ -285,10 +291,8 @@ export function SubmitDeliverables({
         />
       ) : null}
       <AlertDialog
-        open={confirmOpen}
-        onOpenChange={(open) => {
-          if (!isSubmitting) setConfirmOpen(open)
-        }}
+        open={dialog === "confirm"}
+        onOpenChange={dismiss}
       >
         <AlertDialogContent initialFocus={cancelRef}>
           <AlertDialogHeader>
