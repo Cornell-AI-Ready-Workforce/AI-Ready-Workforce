@@ -29,9 +29,9 @@ import type {
 
 import type { AddWorkspaceContext } from "./context-selection"
 import { fileDraftSaves } from "./file-draft-saves"
-import { draftAdapter } from "./formats/draft-adapter"
+import { draftAdapter, type DraftAdapter } from "./formats/draft-adapter"
 import { FileViewerTabs, FileViewStatus, TITLE_BADGE_CLASS } from "./file-viewer-tabs"
-import { EDITABLE_ARTIFACT_STATUSES, RESTORE_COPY, useFileDraft, type SaveInput } from "./use-file-draft"
+import { EDITABLE_ARTIFACT_STATUSES, type FileDraft, RESTORE_COPY, useFileDraft, type SaveInput } from "./use-file-draft"
 import { useTabSwitchTiming } from "./use-tab-switch-timing"
 
 // The floating "assistant updated" notice is pinned this many pixels above the
@@ -45,6 +45,83 @@ function artifactStatusLabel(status: string): string {
   if (status === "source" || status === "read_only") return "Source"
   if (EDITABLE_ARTIFACT_STATUSES.has(status) || status === "generated_evidence") return "Output"
   return "Unclassified"
+}
+
+type FileViewerMode = "preview" | "source" | "history"
+
+// The views the open file offers and the one it shows. Source files are
+// read-only and unmodifiable (owner decision 2026-08-25), so History belongs
+// only to output artifacts — never to a source. "Source" here is exactly the
+// status the header badge labels "Source".
+function fileViewerModes(artifact: CandidateWorkspaceArtifact | null, mode: FileViewerMode, canEdit: boolean, canEditLegacy: boolean) {
+  const isSource = artifact !== null && (artifact.status === "source" || artifact.status === "read_only")
+  const showHistory = artifact !== null && !isSource
+  const isEditableOutput = canEdit && !isSource
+  const activeMode: FileViewerMode =
+    (mode === "source" && (!canEditLegacy || isEditableOutput)) || (mode === "history" && !showHistory) ? "preview" : mode
+  return { isSource, showHistory, isEditableOutput, activeMode }
+}
+
+// A newer revision arrived that the open draft is not based on, from a turn or
+// a poll. The pill offers "Load latest"; it hides once the draft is clean, the
+// base has caught up (loaded/returned-to), or the conflict view is showing.
+function newerRevisionWaiting(adapter: DraftAdapter, artifact: CandidateWorkspaceArtifact | null): boolean {
+  if (!adapter.dirty || adapter.conflictOpen || adapter.baseRevisionNumber === null) return false
+  return (artifact?.latest_revision?.revision_number ?? -1) > adapter.baseRevisionNumber
+}
+
+function RefreshFailedAlert({ refreshState, onRetry }: { refreshState: "failed" | "retrying"; onRetry?: () => void }) {
+  const retrying = refreshState === "retrying"
+  return (
+    <div role="alert" className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-4 py-2 text-[14px] text-[var(--color-heading)]">
+      <span>{RESTORE_COPY.refreshFailed}</span>
+      {onRetry ? (
+        <Button type="button" variant="neutral" size="sm" disabled={retrying} onClick={onRetry}>
+          {retrying ? (
+            <>
+              <Spinner aria-hidden="true" className="size-3" />
+              Retrying…
+            </>
+          ) : "Retry"}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+// The discard prompt over unsaved changes: closing the file, or restoring an
+// earlier revision over the draft.
+function DiscardDraftDialog({ draft, onClose }: { draft: FileDraft; onClose: () => void }) {
+  const { discardPrompt, setDiscardPrompt, runRestore, pinDraftBase } = draft
+  return (
+    <AlertDialog
+      open={discardPrompt !== null}
+      onOpenChange={(open) => {
+        if (!open) setDiscardPrompt(null)
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+          <AlertDialogDescription>Your unsaved draft will be lost.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep editing</AlertDialogCancel>
+          <AlertDialogAction variant="dark" onClick={() => {
+            const prompt = discardPrompt
+            setDiscardPrompt(null)
+            if (prompt?.kind === "restore") {
+              // The draft goes only when the restore lands; a failed restore keeps it.
+              void runRestore(prompt.revisionId)
+              return
+            }
+            pinDraftBase(null)
+            onClose()
+          }}>{discardPrompt?.kind === "restore" ? RESTORE_COPY.confirmOverDraft : "Discard changes and close"}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
 }
 
 /**
@@ -124,7 +201,7 @@ export function FileViewerPane({
   tourDemo?: boolean
 }) {
   "use no memo"
-  const [mode, setMode] = useState(initialMode)
+  const [mode, setMode] = useState<FileViewerMode>(initialMode)
   const [markdownSource, setMarkdownSource] = useState(false)
   const textEditorRef = useRef<HTMLTextAreaElement | null>(null)
   const draft = useFileDraft({
@@ -141,9 +218,7 @@ export function FileViewerPane({
   })
   const {
     artifact,
-    discardPrompt,
     setDiscardPrompt,
-    pinDraftBase,
     host,
     dirty,
     saving,
@@ -151,30 +226,15 @@ export function FileViewerPane({
     plainMarkdownEditable,
     canEdit,
     latestRevision,
-    runRestore,
     cancelLegacyDraft,
   } = draft
   const title = artifactBasename(artifact?.title ?? requestedTitle)
-  // Source files are read-only and unmodifiable (owner decision 2026-08-25), so
-  // History belongs only to output artifacts — never to a source. "Source" here
-  // is exactly the status the header badge labels "Source".
-  const isSource = artifact !== null && (artifact.status === "source" || artifact.status === "read_only")
-  const showHistory = artifact !== null && !isSource
-  const isEditableOutput = canEdit && !isSource
-  const activeMode =
-    (mode === "source" && (!canEditLegacy || isEditableOutput)) || (mode === "history" && !showHistory) ? "preview" : mode
+  const { isSource, showHistory, isEditableOutput, activeMode } = fileViewerModes(artifact, mode, canEdit, canEditLegacy)
   const { switchTab, endTabSwitch } = useTabSwitchTiming(activeMode, setMode)
   const titleId = "cowork-file-viewer-title"
-  // A newer revision arrived that the open draft is not based on, from a turn or
-  // a poll. The pill offers "Load latest"; it hides once the draft is clean, the
-  // base has caught up (loaded/returned-to), or the conflict view is showing.
   const saves = fileDraftSaves(draft, { onSave, onReadLatestArtifact, onDirtyChange, onArtifactUpdated })
   const adapter = draftAdapter(draft, saves)
-  const newerRevisionAvailable =
-    adapter.baseRevisionNumber !== null &&
-    (artifact?.latest_revision?.revision_number ?? -1) > adapter.baseRevisionNumber
-  const showUpdatedNotice =
-    newerRevisionAvailable && dirty && isEditableOutput && activeMode === "preview" && !adapter.conflictOpen
+  const showUpdatedNotice = isEditableOutput && activeMode === "preview" && newerRevisionWaiting(adapter, artifact)
 
   const requestClose = () => {
     // The tour's edit step is anchored on this pane, so closing it would pull
@@ -242,14 +302,15 @@ export function FileViewerPane({
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="truncate text-[16px] font-semibold text-[var(--color-heading)]">{title}</h2>
         </div>
-        {artifact && !isSource ? (
-          <span className={TITLE_BADGE_CLASS}>
-            {artifactStatusLabel(artifact.status)}
-          </span>
-        ) : null}
-        {artifact && isSource ? (
-          <FileViewStatus artifact={artifact} draft={draft} activeMode={activeMode} recordView={recordView} markdownSource={markdownSource}
-            setMarkdownSource={setMarkdownSource} isSource submitted={submitted} tourDemo={tourDemo} />
+        {artifact ? (
+          isSource ? (
+            <FileViewStatus artifact={artifact} draft={draft} activeMode={activeMode} recordView={recordView} markdownSource={markdownSource}
+              setMarkdownSource={setMarkdownSource} isSource submitted={submitted} tourDemo={tourDemo} />
+          ) : (
+            <span className={TITLE_BADGE_CLASS}>
+              {artifactStatusLabel(artifact.status)}
+            </span>
+          )
         ) : null}
       </header>
       {loading ? <p role="status" className="p-4 text-[15px] text-[var(--color-body)]">Opening file…</p> : null}
@@ -258,21 +319,7 @@ export function FileViewerPane({
           Couldn&apos;t open this file: {error}
         </p>
       ) : null}
-      {refreshState ? (
-        <div role="alert" className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-4 py-2 text-[14px] text-[var(--color-heading)]">
-          <span>{RESTORE_COPY.refreshFailed}</span>
-          {onRetryRefresh ? (
-            <Button type="button" variant="neutral" size="sm" disabled={refreshState === "retrying"} onClick={onRetryRefresh}>
-              {refreshState === "retrying" ? (
-                <>
-                  <Spinner aria-hidden="true" className="size-3" />
-                  Retrying…
-                </>
-              ) : "Retry"}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+      {refreshState ? <RefreshFailedAlert refreshState={refreshState} onRetry={onRetryRefresh} /> : null}
       {artifact ? (
         <FileViewerTabs
           artifact={artifact}
@@ -324,33 +371,7 @@ export function FileViewerPane({
           </div>
         </div>
       ) : null}
-      <AlertDialog
-        open={discardPrompt !== null}
-        onOpenChange={(open) => {
-          if (!open) setDiscardPrompt(null)
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
-            <AlertDialogDescription>Your unsaved draft will be lost.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction variant="dark" onClick={() => {
-              const prompt = discardPrompt
-              setDiscardPrompt(null)
-              if (prompt?.kind === "restore") {
-                // The draft goes only when the restore lands; a failed restore keeps it.
-                void runRestore(prompt.revisionId)
-                return
-              }
-              pinDraftBase(null)
-              onClose()
-            }}>{discardPrompt?.kind === "restore" ? RESTORE_COPY.confirmOverDraft : "Discard changes and close"}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DiscardDraftDialog draft={draft} onClose={onClose} />
     </section>
   )
 }

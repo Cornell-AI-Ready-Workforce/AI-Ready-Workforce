@@ -270,15 +270,6 @@ function OutputPage({
     select(slide + step)
   }
 
-  const bubble = toolbar.bubble
-  const action = !toolbar.addToChat
-    ? null
-    : toolbar.prepared
-      ? <ContextSelectionAction key="add" inline source={contextSource!} selection={toolbar.prepared} onAdd={onAddContext!} onAdded={toolbar.unpin} />
-      // The measuring copy's stand-in: the same button, never shown or used.
-      : <Button key="add" type="button" variant="dark" size="sm">Add to chat</Button>
-  const notesElement = Array.from(draft.main.children[slide - 1]?.children ?? []).find((child) => child.matches("aside[data-notes]")) ?? null
-
   const page = (
     // Clicks, keys, typing and paste inside the page arrive here.
     // react-doctor-disable-next-line react-doctor/no-static-element-interactions
@@ -321,33 +312,66 @@ function OutputPage({
             </p>
           ) : null}
           {inlineNotesToggle ? <div className="flex"><NotesToggle view={view} /></div> : null}
-          {view.notesOpen && notesElement ? (
-            <section aria-label="Notes" className="flex flex-col gap-1.5 border-t border-[var(--color-border-default)] pt-3">
-              <Eyebrow>Notes</Eyebrow>
-              {editable ? (
-                <Textarea
-                  aria-label="Notes"
-                  value={view.notes ?? ""}
-                  onChange={(event) => {
-                    recordUndo(draft, `notes:${slide}`)
-                    notesText(event.target.value, notesElement)
-                    touchOutput(draft)
-                    edited()
-                  }}
-                  className="min-h-20 text-[15px] leading-[1.55]"
-                />
-              ) : (
-                <p className="whitespace-pre-wrap text-[15px] leading-[1.55] text-[var(--color-label)]">{view.notes}</p>
-              )}
-            </section>
-          ) : null}
+          <SlideNotes view={view} draft={draft} editable={editable} />
         </>
       ) : page}
       {footer}
-      {bubble && !toolbar.size ? (
+      <PageToolbar toolbar={toolbar} editing={editing} editable={editable} contextSource={contextSource} onAddContext={onAddContext} />
+    </div>
+  )
+}
+
+// The current slide's speaker notes, when they are open: the notes editor on
+// an editable page, else the text.
+function SlideNotes({ view, draft, editable }: { view: OutputView; draft: OutputDraft; editable: boolean }) {
+  const { slide, edited } = view
+  const notesElement = Array.from(draft.main.children[slide - 1]?.children ?? []).find((child) => child.matches("aside[data-notes]")) ?? null
+  if (!view.notesOpen || !notesElement) return null
+  return (
+    <section aria-label="Notes" className="flex flex-col gap-1.5 border-t border-[var(--color-border-default)] pt-3">
+      <Eyebrow>Notes</Eyebrow>
+      {editable ? (
+        <Textarea
+          aria-label="Notes"
+          value={view.notes ?? ""}
+          onChange={(event) => {
+            recordUndo(draft, `notes:${slide}`)
+            notesText(event.target.value, notesElement)
+            touchOutput(draft)
+            edited()
+          }}
+          className="min-h-20 text-[15px] leading-[1.55]"
+        />
+      ) : (
+        <p className="whitespace-pre-wrap text-[15px] leading-[1.55] text-[var(--color-label)]">{view.notes}</p>
+      )}
+    </section>
+  )
+}
+
+// The selection bubble: a hidden measuring copy until the toolbar has a size,
+// then the placed toolbar.
+function PageToolbar({ toolbar, editing, editable, contextSource, onAddContext }: {
+  toolbar: ReturnType<typeof useOutputBubble>
+  editing: ReturnType<typeof useOutputEditing>
+  editable: boolean
+  contextSource: ContextSelectionSource | null
+  onAddContext?: AddWorkspaceContext
+}) {
+  const { bubble } = toolbar
+  if (!bubble) return null
+  const action = !toolbar.addToChat
+    ? null
+    : toolbar.prepared
+      ? <ContextSelectionAction key="add" inline source={contextSource!} selection={toolbar.prepared} onAdd={onAddContext!} onAdded={toolbar.unpin} />
+      // The measuring copy's stand-in: the same button, never shown or used.
+      : <Button key="add" type="button" variant="dark" size="sm">Add to chat</Button>
+  return (
+    <>
+      {!toolbar.size ? (
         <OutputToolbar key="measure" bubble={bubble} editable={editable} action={action} onAction={() => {}} position={{ left: 0, top: 0 }} measuring onMeasure={toolbar.measure} />
       ) : null}
-      {bubble && toolbar.place ? (
+      {toolbar.place ? (
         <OutputToolbar
           key="toolbar"
           bubble={bubble}
@@ -359,6 +383,6 @@ function OutputPage({
           onEscape={editable ? editing.resume : undefined}
         />
       ) : null}
-    </div>
+    </>
   )
 }

@@ -29,6 +29,26 @@ function isSourceSummaryArtifact(artifact: CandidateWorkspaceArtifact, content: 
   )
 }
 
+// What Add to chat selects from: the saved revision, in the format's anchor. A
+// deck, an output and a source build their own identity in their editors; a
+// malformed document has no blocks to select.
+function artifactContextSource(artifact: CandidateWorkspaceArtifact, draft: FileDraft): ContextSelectionSource | null {
+  const anchor = formatSpec(artifact.format).anchor
+  const revision = artifact.latest_revision
+  if (!revision || anchor === null) return null
+  return {
+    sourceKind: "artifact_revision",
+    sourceId: artifact.artifact_id,
+    sourceRevisionId: revision.revision_id,
+    sourceContentHash: revision.content_hash,
+    ...(anchor === "text_node" && draft.savedDocument
+      ? { selectionMode: "document" as const }
+      : anchor === "quote"
+        ? { selectionMode: "quote" as const }
+        : { selectionMode: "plain" as const, sourceText: draft.savedContent, textNodeId: "content" as const }),
+  }
+}
+
 // The title-row badge: "Output" for an output, the read-only label for a source.
 // A pine-tint pill in the sans font (L609).
 export const TITLE_BADGE_CLASS =
@@ -173,22 +193,7 @@ export function FileViewerTabs({
   // The editors that fill the pane and keep their Save row at its foot.
   const editorLayout = canEditLegacy || (draftKind === "output" && !deckLike)
   const markdownToggles = markdownTogglesOffered(draft, tourDemo)
-  // The format's anchor. A deck, an output and a source build their own
-  // identity in their editors; a malformed document has no blocks to select.
-  const anchor = formatSpec(artifact.format).anchor
-  const contextSource: ContextSelectionSource | null = artifact?.latest_revision && onAddContext && anchor !== null
-    ? {
-        sourceKind: "artifact_revision",
-        sourceId: artifact.artifact_id,
-        sourceRevisionId: artifact.latest_revision.revision_id,
-        sourceContentHash: artifact.latest_revision.content_hash,
-        ...(anchor === "text_node" && savedDocument
-          ? { selectionMode: "document" as const }
-          : anchor === "quote"
-            ? { selectionMode: "quote" as const }
-            : { selectionMode: "plain" as const, sourceText: savedContent, textNodeId: "content" as const }),
-      }
-    : null
+  const contextSource = onAddContext ? artifactContextSource(artifact, draft) : null
   return (
     <Tabs value={activeMode} onValueChange={(value) => {
       const nextMode = String(value) as "preview" | "source" | "history"

@@ -84,6 +84,67 @@ export type RevisionRestoreControl = {
   onRestore: (revisionId: string) => void
 }
 
+type RestoreState =
+  | { revisionId: string; state: "running" }
+  | { revisionId: string; state: "failed"; message: string }
+  | null
+
+// The open file's renderer and draft kind, and whether the candidate can save
+// it and type into its text draft. The format registry names the draft
+// adapter; the server's read_only says whether the candidate can save now.
+function fileEditing(
+  artifact: CandidateWorkspaceArtifact | null,
+  editable: boolean,
+  onSave: ((input: SaveInput) => Promise<CandidateWorkspaceArtifactRevisionCreateResponse>) | undefined,
+) {
+  const renderer = artifact ? selectWorkspaceArtifactRenderer(artifact) : null
+  const draftKind = artifact ? formatSpec(artifact.format).draft : null
+  const savable = Boolean(editable && onSave && artifact?.latest_revision && !artifact.read_only)
+  const canEditLegacy = savable && draftKind === "text" && typeof artifact?.latest_revision?.content === "string"
+  return {
+    renderer,
+    draftKind,
+    savable,
+    savedDocument: renderer?.kind === "semantic_html" ? renderer.document : null,
+    declaredDocument: renderer?.kind === "invalid_semantic_document",
+    canEditLegacy,
+    // L148: an editable Markdown text Output opens formatted in Work; its Edit
+    // switch shows the Markdown text in the editor.
+    plainMarkdownEditable: canEditLegacy && artifact !== null && isMarkdownTextOutput(artifact),
+  }
+}
+
+// History's restore control for each revision. The server refuses a restore
+// of the retired document_v1 (L697), on the file or on the revision, so none
+// is offered. Other formats that take no candidate save (tsv, xml, yaml) keep it.
+function historyRestoreControl({
+  artifact,
+  restore,
+  sessionOpen,
+  writable,
+  saving,
+}: {
+  artifact: CandidateWorkspaceArtifact | null
+  restore: RestoreState
+  sessionOpen: boolean
+  writable: boolean
+  saving: boolean
+}): Omit<RevisionRestoreControl, "onRestore"> | undefined {
+  const latestRevision = artifact?.latest_revision
+  if (!sessionOpen || !latestRevision || artifact?.format === "document_v1") return undefined
+  return {
+    isOffered: (revision) =>
+      revision.revision_id !== latestRevision.revision_id && !revision.content_purged_at && revision.format !== "document_v1",
+    // A running restore keeps its control through isOffered; the
+    // running control is disabled either way.
+    isRefused: (revision) =>
+      !writable || revision.content_hash === latestRevision.content_hash,
+    runningRevisionId: restore?.state === "running" ? restore.revisionId : null,
+    failure: restore?.state === "failed" ? { revisionId: restore.revisionId, message: restore.message } : null,
+    disabled: restore?.state === "running" || saving,
+  }
+}
+
 // The open file's saved content and its draft: the draft edits, the deck host,
 // what the candidate may edit, and the restore of an earlier revision.
 export function useFileDraft({
@@ -126,9 +187,7 @@ export function useFileDraft({
   const [discardPrompt, setDiscardPrompt] = useState<
     { kind: "close" } | { kind: "restore"; revisionId: string } | null
   >(null)
-  const [restore, setRestore] = useState<
-    { revisionId: string; state: "running" } | { revisionId: string; state: "failed"; message: string } | null
-  >(null)
+  const [restore, setRestore] = useState<RestoreState>(null)
   const clientSaveId = useRef<string | null>(null)
   // A retry of the same restore on the same base replays by its client save id.
   const restoreRequest = useRef<{ revisionId: string; baseRevisionId: string; clientSaveId: string } | null>(null)
@@ -142,13 +201,15 @@ export function useFileDraft({
   }
   const artifact = newestArtifact(savedArtifact, initialArtifact)
   const savedContent = artifactContentText(artifact?.latest_revision?.content)
-  const renderer = artifact ? selectWorkspaceArtifactRenderer(artifact) : null
-  // The format registry names the draft adapter; the server's read_only says
-  // whether the candidate can save now.
-  const draftKind = artifact ? formatSpec(artifact.format).draft : null
-  const savable = Boolean(editable && onSave && artifact?.latest_revision && !artifact.read_only)
-  const savedDocument = renderer?.kind === "semantic_html" ? renderer.document : null
-  const declaredDocument = renderer?.kind === "invalid_semantic_document"
+  const {
+    renderer,
+    draftKind,
+    savable,
+    savedDocument,
+    declaredDocument,
+    canEditLegacy,
+    plainMarkdownEditable,
+  } = fileEditing(artifact, editable, onSave)
   const isDeck = draftKind === "deck"
 
   // Shared by Save and Restore (and a deck's Save and Load latest): each answers
@@ -213,15 +274,10 @@ export function useFileDraft({
   const dirty = host ? host.dirty : draftDirty
   const saving = saveState === "saving" || deckHost.saving || outputHost.saving
   const visibleRevisions = mergeRevisions(revisions, initialRevisions, artifact?.latest_revision)
-  const canEditLegacy = savable && draftKind === "text" && typeof artifact?.latest_revision?.content === "string"
-  // L148: an editable Markdown text Output opens formatted in Work; its Edit
-  // switch shows the Markdown text in the editor.
-  const plainMarkdownEditable = canEditLegacy && artifact !== null && isMarkdownTextOutput(artifact)
   // A deck's Preview and an output's Work are their editors.
   const canEdit = canEditLegacy || Boolean(host?.canEdit)
   const latestRevision = artifact?.latest_revision ?? null
 
-  // Absent onRestore means the session has ended: History then offers no restore.
   const restoreWritable = Boolean(artifact && EDITABLE_ARTIFACT_STATUSES.has(artifact.status) && !tourDemo)
 
   const runRestore = async (revisionId: string) => {
@@ -290,21 +346,17 @@ export function useFileDraft({
     void runRestore(revisionId)
   }
 
-  // History's restore control for each revision. The server refuses a restore
-  // of the retired document_v1 (L697), on the file or on the revision, so none
-  // is offered. Other formats that take no candidate save (tsv, xml, yaml) keep it.
-  const historyRestore: RevisionRestoreControl | undefined = onRestore && latestRevision && artifact?.format !== "document_v1" ? {
-    isOffered: (revision) =>
-      revision.revision_id !== latestRevision.revision_id && !revision.content_purged_at && revision.format !== "document_v1",
-    // A running restore keeps its control through isOffered; the
-    // running control is disabled either way.
-    isRefused: (revision) =>
-      !restoreWritable || revision.content_hash === latestRevision.content_hash,
-    runningRevisionId: restoreRunning ? restore.revisionId : null,
-    failure: restore?.state === "failed" ? { revisionId: restore.revisionId, message: restore.message } : null,
-    disabled: restoreRunning || saving,
-    onRestore: requestRestore,
-  } : undefined
+  const historyRestoreData = historyRestoreControl({
+    artifact,
+    restore,
+    // Absent onRestore means the session has ended: History then offers no restore.
+    sessionOpen: Boolean(onRestore),
+    writable: restoreWritable,
+    saving,
+  })
+  const historyRestore: RevisionRestoreControl | undefined = historyRestoreData
+    ? { ...historyRestoreData, onRestore: requestRestore }
+    : undefined
 
   const applyLegacyDraft = (nextValue: string) => {
     setDraft(nextValue)
