@@ -25,12 +25,16 @@ class SchemaOneShotError(RuntimeError):
     pass
 
 
+class _Result(Protocol):
+    def fetchall(self) -> list[tuple]: ...
+
+
 class _Connection(Protocol):
     def __enter__(self) -> "_Connection": ...
 
     def __exit__(self, exc_type, exc, traceback) -> bool | None: ...
 
-    def execute(self, statement: str, *, prepare: bool) -> object: ...
+    def execute(self, statement: str, *, prepare: bool) -> _Result: ...
 
     def add_notice_handler(self, callback: Callable[[psycopg.errors.Diagnostic], None]) -> None: ...
 
@@ -68,6 +72,20 @@ def _print_notice(diagnostic: psycopg.errors.Diagnostic) -> None:
     print(f"schema-one-shot: NOTICE {diagnostic.message_primary}")
 
 
+def _apply_index_drops(connection: _Connection, statement: str) -> None:
+    # These two reviewed scripts also run in psql. \g ends the preflight and
+    # \gexec dispatches each selected DROP independently on the autocommit connection.
+    # psql needs ON_ERROR_STOP. psycopg already raises on the first failed statement.
+    statement = statement.removeprefix("\\set ON_ERROR_STOP on\n")
+    guard, remaining = statement.split("\n\\g\n")
+    query, finish = remaining.split("\n\\gexec\n")
+    connection.execute(guard, prepare=False)
+    for (drop,) in connection.execute(query, prepare=False).fetchall():
+        connection.execute(drop, prepare=False)
+    if finish.strip():
+        connection.execute(finish, prepare=False)
+
+
 def apply_schema_one_shot(
     *,
     database_url: str,
@@ -88,7 +106,10 @@ def apply_schema_one_shot(
     with connect(_psycopg_url(database_url), autocommit=True) as connection:
         # A reviewed file reports counts through RAISE NOTICE; the task log shows them.
         connection.add_notice_handler(_print_notice)
-        connection.execute(statement, prepare=False)
+        if filename in {"query-indexes-drop-invalid.sql", "query-indexes-reverse.sql"}:
+            _apply_index_drops(connection, statement)
+        else:
+            connection.execute(statement, prepare=False)
 
     return SchemaOneShotReceipt(
         filename=filename,

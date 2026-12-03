@@ -23,7 +23,7 @@ class EventLogModel(Base):
     __tablename__ = "event_logs"
     __table_args__ = (
         Index("ix_event_logs_session_type_position", "session_id", "event_type", "stream_position"),
-        # Entry reads filter on the INCLUDE columns and never visit the heap.
+        # INCLUDE covers the entry filters. An index-only scan checks the heap on pages not marked all-visible.
         Index(
             "ix_event_logs_session_started",
             "tenant_id",

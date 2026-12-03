@@ -1,8 +1,9 @@
 """The query-index one-shots match the migration, and the entry reads can use their index."""
 import importlib.util
-import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
+from time import monotonic, sleep
 
 from alembic import command
 import psycopg
@@ -35,10 +36,6 @@ def _migration():
     return module
 
 
-def _apply(filename):
-    apply_schema_one_shot(database_url=os.environ["AIW_DATABASE_URL"], filename=filename)
-
-
 def _state(conn):
     query = text("SELECT c.relname, i.indisvalid, pg_get_indexdef(i.indexrelid) FROM pg_index AS i "
                  "JOIN pg_class AS c ON c.oid = i.indexrelid WHERE c.relname IN :names ORDER BY 1")
@@ -66,48 +63,97 @@ def test_alembic_builds_and_drops_all_indexes(plane):
         assert _state(conn) == []
 
 
-def test_one_shots_build_check_retry_and_reverse(client):
-    engine = SessionLocal.kw["bind"]
-    with engine.begin() as conn:
+JOB_INDEX = "ix_job_runs_tenant_created"
+
+
+def _wait_until_blocked(observer, blocker_pid):
+    deadline = monotonic() + 5
+    while monotonic() < deadline:
+        blocked = observer.execute(
+            "SELECT 1 FROM pg_stat_activity WHERE datname = current_database() "
+            "AND %s = ANY(pg_blocking_pids(pid))", (blocker_pid,)
+        ).fetchone()
+        if blocked:
+            return
+        sleep(0.02)
+    pytest.fail("Index operation did not wait for the test transaction")
+
+
+def _cancel_job_build(apply, plain_url, recovery_file):
+    with ThreadPoolExecutor(max_workers=1) as pool, psycopg.connect(plain_url) as writer, \
+            psycopg.connect(plain_url, autocommit=True) as observer:
+        writer.execute("LOCK TABLE job_runs IN ROW EXCLUSIVE MODE")
+        building = pool.submit(apply, FILES[JOB_INDEX])
+        _wait_until_blocked(observer, writer.info.backend_pid)
+        with pytest.raises(psycopg.Error, match="a build is active"):
+            apply(recovery_file)
+        apply("query-indexes-cancel.sql")
+        with pytest.raises(psycopg.errors.QueryCanceled):
+            building.result(timeout=5)
+        assert observer.execute(
+            "SELECT indisvalid FROM pg_index WHERE indexrelid = to_regclass(%s)", (JOB_INDEX,)
+        ).fetchone() == (False,)
+
+
+def _drop_while_serving(apply, plain_url, filename):
+    with ThreadPoolExecutor(max_workers=1) as pool, psycopg.connect(plain_url) as reader, \
+            psycopg.connect(plain_url, autocommit=True) as probe:
+        reader.execute("LOCK TABLE job_runs IN ACCESS SHARE MODE")
+        dropping = pool.submit(apply, filename)
+        _wait_until_blocked(probe, reader.info.backend_pid)
+        # A queued ACCESS EXCLUSIVE drop would block both statements behind it.
+        probe.execute("SET lock_timeout = '500ms'")
+        probe.execute("SELECT id FROM job_runs LIMIT 1")
+        probe.execute("UPDATE job_runs SET id = id WHERE false")
+        if filename == "query-indexes-reverse.sql":
+            # Earlier drops already committed while the job index is waiting.
+            assert probe.execute("SELECT to_regclass('public.ix_event_logs_session_started')").fetchone() == (None,)
+            probe.execute("UPDATE event_logs SET id = id WHERE false")
+        reader.rollback()
+        dropping.result(timeout=5)
+
+
+def test_one_shots_build_check_retry_and_reverse(plane):
+    def apply(filename):
+        apply_schema_one_shot(database_url=plane.url, filename=filename)
+
+    command.upgrade(plane.cfg, "head")
+    with plane.engine.connect() as conn:
         expected = _state(conn)
-        assert [row[:2] for row in expected] == [(name, True) for name in sorted(FILES)]
-        original = _version(conn)
-        for name in FILES:
-            conn.execute(text(f"DROP INDEX {name}"))
-        conn.execute(text("UPDATE alembic_version SET version_num = :v"), {"v": PREDECESSOR})
-    try:
-        with pytest.raises(psycopg.Error, match="ix_event_logs_session_started is missing or INVALID"):
-            _apply("query-indexes.sql")
-        for filename in FILES.values():
-            _apply(filename)
-        with engine.begin() as conn:
-            conn.execute(text("UPDATE pg_index SET indisvalid = false "
-                              "WHERE indexrelid = to_regclass('public.ix_job_runs_tenant_created')"))
-        with pytest.raises(psycopg.Error, match="ix_job_runs_tenant_created is missing or INVALID"):
-            _apply("query-indexes.sql")
-        _apply("query-indexes-drop-invalid.sql")
-        with engine.connect() as conn:
-            assert [row[0] for row in _state(conn)] == sorted(FILES.keys() - {"ix_job_runs_tenant_created"})
-        _apply("query-indexes-job-runs.sql")
-        _apply("query-indexes.sql")
-        with engine.connect() as conn:
-            assert _state(conn) == expected
-            assert _version(conn) == "20261202_0001_query_indexes"
+    command.downgrade(plane.cfg, PREDECESSOR)
+    with pytest.raises(psycopg.Error, match="alembic_version was not 20261202_0001_query_indexes"):
+        apply("query-indexes-reverse.sql")
+    with pytest.raises(psycopg.Error, match="ix_event_logs_session_started is missing or INVALID"):
+        apply("query-indexes.sql")
+    for name, filename in FILES.items():
+        if name != JOB_INDEX:
+            apply(filename)
+
+    plain_url = plane.url.replace("postgresql+psycopg://", "postgresql://", 1)
+    _cancel_job_build(apply, plain_url, "query-indexes-drop-invalid.sql")
+    with pytest.raises(psycopg.Error, match=f"{JOB_INDEX} is missing or INVALID"):
+        apply("query-indexes.sql")
+    _drop_while_serving(apply, plain_url, "query-indexes-drop-invalid.sql")
+    with plane.engine.connect() as conn:
+        assert _state(conn) == [row for row in expected if row[0] != JOB_INDEX]
+    apply(FILES[JOB_INDEX])
+    apply("query-indexes.sql")
+    with plane.engine.connect() as conn:
+        assert _state(conn) == expected
+        assert _version(conn) == "20261202_0001_query_indexes"
+    for filename in ("query-indexes.sql", "query-indexes-drop-invalid.sql"):
         with pytest.raises(psycopg.Error, match=f"alembic_version was not {PREDECESSOR}"):
-            _apply("query-indexes.sql")
-        with pytest.raises(psycopg.Error, match=f"alembic_version was not {PREDECESSOR}"):
-            _apply("query-indexes-drop-invalid.sql")
-        reverse = (ONE_SHOTS / "query-indexes.sql").read_text().split("-- Reverse", 1)[1].splitlines()[1:]
-        with engine.connect() as conn:
-            conn.exec_driver_sql("\n".join(line.removeprefix("-- ") for line in reverse))
-            conn.commit()
-            assert _state(conn) == []
-            assert _version(conn) == PREDECESSOR
-        for filename in (*FILES.values(), "query-indexes.sql"):
-            _apply(filename)
-    finally:
-        with engine.begin() as conn:
-            conn.execute(text("UPDATE alembic_version SET version_num = :v"), {"v": original})
+            apply(filename)
+
+    with psycopg.connect(plain_url, autocommit=True) as conn:
+        conn.execute("DROP INDEX CONCURRENTLY public.ix_job_runs_tenant_created")
+    _cancel_job_build(apply, plain_url, "query-indexes-reverse.sql")
+    _drop_while_serving(apply, plain_url, "query-indexes-reverse.sql")
+    with plane.engine.connect() as conn:
+        assert _state(conn) == []
+        assert _version(conn) == PREDECESSOR
+    for filename in (*FILES.values(), "query-indexes.sql"):
+        apply(filename)
 
 
 def _generic(statement):
