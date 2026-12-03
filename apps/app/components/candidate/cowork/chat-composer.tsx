@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { useMountEffect } from "@/hooks/use-mount-effect"
 
 import { stripWorkspaceFolderPrefix } from "@/lib/aiw/cowork-workspace"
+import { cn } from "@/lib/utils"
 import type {
   CandidateWorkspaceContextItem,
   CandidateWorkspaceDictationTranscription,
@@ -33,16 +34,22 @@ const STARTING_HINT_DELAY_MS = 120_000
 
 // Pinned composer (L609: two rows, which replaced the L354 pill).
 
+// The suggested prompt and its own send for Try it. While `pending` (the
+// workspace state has not loaded) the hint only keeps its space.
+type StartingPrompt = { text: string; send: () => Promise<boolean> | void; pending?: boolean }
+
 function StartingPromptHint({
   prompt,
   disabled,
-  onTry,
-  onDismiss,
+  below,
+  suppressed,
+  onSuppress,
 }: {
-  prompt: string
+  prompt: StartingPrompt
   disabled: boolean
-  onTry: () => void
-  onDismiss: () => void
+  below: boolean
+  suppressed: boolean
+  onSuppress: () => void
 }) {
   const [visible, setVisible] = useState(false)
 
@@ -51,18 +58,26 @@ function StartingPromptHint({
     return () => window.clearTimeout(timeoutId)
   })
 
-  if (!visible) return null
+  const shown = visible && !suppressed && !prompt.pending
+  // Under the composer the strip keeps its space while it is hidden, so opening
+  // it moves nothing (L734).
+  if (!shown && !below) return null
 
   return (
     <div
       aria-live="polite"
-      className="mb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2 rounded-[var(--radius-control)] border border-[var(--color-accent-soft)] bg-[var(--color-accent-tint)] py-2 pl-3 pr-1.5 shadow-[var(--shadow-soft)]"
+      inert={!shown}
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2 rounded-[var(--radius-control)] border border-[var(--color-accent-soft)] bg-[var(--color-accent-tint)] py-2 pl-3 pr-1.5 shadow-[var(--shadow-soft)]",
+        below ? "mt-2" : "order-first mb-2",
+        !shown && "invisible",
+      )}
     >
       <div className="min-w-0 leading-[1.3]">
         <p className="text-[13px] font-semibold text-[var(--color-heading)]">
           Need something to start with?
         </p>
-        <p className="mt-1 whitespace-normal text-[13px] leading-[1.5] text-[var(--color-label)]">{prompt}</p>
+        <p className="mt-1 whitespace-normal text-[13px] leading-[1.5] text-[var(--color-label)]">{prompt.text}</p>
       </div>
       <Button
         type="button"
@@ -70,7 +85,11 @@ function StartingPromptHint({
         disabled={disabled}
         onClick={() => {
           setVisible(false)
-          onTry()
+          onSuppress()
+          // Try it is an ordinary send, so it obeys the same gate as the
+          // composer's own Send: a lost connection sends nothing.
+          if (disabled) return
+          void prompt.send()
         }}
         className="h-7 px-3 text-[12px]"
       >
@@ -80,12 +99,21 @@ function StartingPromptHint({
         label="Dismiss starting suggestion"
         onClick={() => {
           setVisible(false)
-          onDismiss()
+          onSuppress()
         }}
         icon={<XIcon className="size-3.5" aria-hidden="true" />}
       />
     </div>
   )
+}
+
+function StartingHintSlot({
+  prompt,
+  ...hint
+}: { prompt: StartingPrompt | undefined } & Omit<Parameters<typeof StartingPromptHint>[0], "prompt">) {
+  if (!prompt) return null
+  // The hint mounts again when the load ends, so its two-minute timer starts then.
+  return <StartingPromptHint key={String(prompt.pending)} prompt={prompt} {...hint} />
 }
 
 // The tray (attached sources, then Add to chat chips), the Queued badge, and
@@ -226,6 +254,7 @@ export function Composer({
   onQueueChange,
   holdStatus = null,
   attachments,
+  hintBelow = false,
 }: {
   id?: string
   // Resolves false when the send failed before the message was persisted, so the
@@ -248,7 +277,7 @@ export function Composer({
   // The suggested prompt and its own send for Try it. The send is separate
   // from onSend because the workspace marks that message as its own
   // suggestion, not the candidate's prompt.
-  startingPrompt?: { text: string; send: () => Promise<boolean> | void }
+  startingPrompt?: StartingPrompt
   // Stops the running turn. Present only while one can be stopped; the primary
   // action stays Send otherwise.
   onStop?: () => void
@@ -263,6 +292,9 @@ export function Composer({
   holdStatus?: string | null
   // The + source list, the tray, and the drop from Files (L346, L531).
   attachments?: ComposerAttachments
+  // The starting hint opens under the composer instead of above it: the empty
+  // chat's centred composer (L734).
+  hintBelow?: boolean
 }) {
   const [value, setValue] = useState("")
   const [dictationBusy, setDictationBusy] = useState(false)
@@ -317,111 +349,116 @@ export function Composer({
     })
   }
 
+  const hint = (
+    <StartingHintSlot
+      prompt={startingPrompt}
+      disabled={disabled}
+      below={hintBelow}
+      suppressed={startingHintSuppressed}
+      onSuppress={() => setStartingHintSuppressed(true)}
+    />
+  )
+
   return (
-    <div id={id}>
-      {startingPrompt && !startingHintSuppressed ? (
-        <StartingPromptHint
-          prompt={startingPrompt.text}
-          disabled={disabled}
-          onTry={() => {
-            setStartingHintSuppressed(true)
-            // Try it is an ordinary send, so it obeys the same gate as the
-            // composer's own Send: a lost connection sends nothing.
-            if (disabled) return
-            void startingPrompt.send()
-          }}
-          onDismiss={() => setStartingHintSuppressed(true)}
-        />
-      ) : null}
-      {/* L609: a rounded box of two rows, the draft across the full width on
-          top and the controls under it. */}
-      <form
-        className="relative rounded-[var(--radius-composer)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] shadow-[var(--shadow-ambient)] has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-[var(--color-accent)] has-[[role=listbox]:focus]:ring-2 has-[[role=listbox]:focus]:ring-[var(--color-accent)]"
-        action={submit}
-        {...formHandlers}
-      >
-      <SourceListBox
-        attachments={attachments}
-        open={listOpen}
-        listId={listId}
-        boxRef={boxRef}
-        plusRef={plusRef}
-        onDismiss={() => setListOpen(false)}
-      >
-        <RowsAboveDraft
-          files={listOpen ? [] : trayFiles}
-          onRemoveFile={removeFile}
-          onOpenList={() => setListOpen(true)}
-          contextItems={contextItems}
-          removingContextId={removingContextId}
-          onRemoveContext={onRemoveContext}
-          queuedDraft={queuedDraft}
-          onQueueChange={onQueueChange}
-          holdStatus={holdStatus}
-        />
-      </SourceListBox>
-      {/* The draft, then + and the mic at the left and Send at the right. */}
-      <div className="flex flex-col gap-1.5 p-2">
-        <Textarea
-          ref={textareaRef}
-          data-telemetry-target="composer"
-          name="message"
-          rows={1}
-          value={draft}
-          onChange={(e) =>
-            queuedDraft !== null
-              ? onQueueChange?.(e.target.value.trim() ? e.target.value : null)
-              : updateValue(e.target.value)
-          }
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault()
-              e.currentTarget.form?.requestSubmit()
-            } else if (e.key === "Escape") {
-              e.currentTarget.blur()
-            }
-          }}
-          placeholder={placeholder ?? "Ask AI Assistant"}
-          aria-label="Ask the AI Assistant"
-          disabled={dictationBusy || disabled}
-          className="max-h-40 min-h-9 w-full resize-none border-0 bg-transparent px-2.5 pt-2 pb-1.5 text-[16px] leading-[1.5] text-[var(--color-label)] shadow-none outline-none placeholder:text-[var(--color-muted)] focus-visible:border-0 focus-visible:ring-0"
-        />
-        <div className="flex items-center gap-1.5">
-          <AttachButton
-            attachments={attachments}
-            open={listOpen}
-            disabled={disabled}
-            listId={listId}
-            buttonRef={plusRef}
-            onToggle={() => setListOpen((open) => !open)}
+    // The tour anchor is the draft box, with the hint when it sits above it.
+    // Under the centred composer the hint and its kept space sit outside the
+    // anchor, so the tour lights the draft box only (L734). The hint mounts
+    // again when it changes place; the chat leaves the centred state only
+    // with a message, which removes the hint.
+    <div className="flex flex-col">
+      <div id={id} className="flex flex-col">
+        {/* L609: a rounded box of two rows, the draft across the full width on
+            top and the controls under it. */}
+        <form
+          className="relative rounded-[var(--radius-composer)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] shadow-[var(--shadow-ambient)] has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-[var(--color-accent)] has-[[role=listbox]:focus]:ring-2 has-[[role=listbox]:focus]:ring-[var(--color-accent)]"
+          action={submit}
+          {...formHandlers}
+        >
+        <SourceListBox
+          attachments={attachments}
+          open={listOpen}
+          listId={listId}
+          boxRef={boxRef}
+          plusRef={plusRef}
+          onDismiss={() => setListOpen(false)}
+        >
+          <RowsAboveDraft
+            files={listOpen ? [] : trayFiles}
+            onRemoveFile={removeFile}
+            onOpenList={() => setListOpen(true)}
+            contextItems={contextItems}
+            removingContextId={removingContextId}
+            onRemoveContext={onRemoveContext}
+            queuedDraft={queuedDraft}
+            onQueueChange={onQueueChange}
+            holdStatus={holdStatus}
           />
-          {dictationMode !== "off" && onTranscribeDictation ? (
-            // As tall as Send, so each dictation state centres on it.
-            <div className="flex min-h-9 shrink-0 items-center">
-              <InlineDictation
-                key={dictationGeneration}
-                mode={dictationMode}
-                value={value}
-                disabled={busy || disabled}
-                onValueChange={updateValue}
-                onBusyChange={setDictationBusy}
-                onTranscribe={onTranscribeDictation}
+        </SourceListBox>
+        {/* The draft, then + and the mic at the left and Send at the right. */}
+        <div className="flex flex-col gap-1.5 p-2">
+          <Textarea
+            ref={textareaRef}
+            data-telemetry-target="composer"
+            name="message"
+            rows={1}
+            value={draft}
+            onChange={(e) =>
+              queuedDraft !== null
+                ? onQueueChange?.(e.target.value.trim() ? e.target.value : null)
+                : updateValue(e.target.value)
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault()
+                e.currentTarget.form?.requestSubmit()
+              } else if (e.key === "Escape") {
+                e.currentTarget.blur()
+              }
+            }}
+            placeholder={placeholder ?? "Ask AI Assistant"}
+            aria-label="Ask the AI Assistant"
+            disabled={dictationBusy || disabled}
+            className="max-h-40 min-h-9 w-full resize-none border-0 bg-transparent px-2.5 pt-2 pb-1.5 text-[16px] leading-[1.5] text-[var(--color-label)] shadow-none outline-none placeholder:text-[var(--color-muted)] focus-visible:border-0 focus-visible:ring-0"
+          />
+          <div className="flex items-center gap-1.5">
+            <AttachButton
+              attachments={attachments}
+              open={listOpen}
+              disabled={disabled}
+              listId={listId}
+              buttonRef={plusRef}
+              onToggle={() => setListOpen((open) => !open)}
+            />
+            {dictationMode !== "off" && onTranscribeDictation ? (
+              // As tall as Send, so each dictation state centres on it.
+              <div className="flex min-h-9 shrink-0 items-center">
+                <InlineDictation
+                  key={dictationGeneration}
+                  mode={dictationMode}
+                  value={value}
+                  disabled={busy || disabled}
+                  onValueChange={updateValue}
+                  onBusyChange={setDictationBusy}
+                  onTranscribe={onTranscribeDictation}
+                />
+              </div>
+            ) : null}
+            <div className="ml-auto">
+              <SendOrStopButton
+                busy={busy}
+                onStop={onStop}
+                stopPending={stopPending}
+                disabled={disabled}
+                sendDisabled={!draft.trim() || busy || dictationBusy || contextBusy || disabled}
               />
             </div>
-          ) : null}
-          <div className="ml-auto">
-            <SendOrStopButton
-              busy={busy}
-              onStop={onStop}
-              stopPending={stopPending}
-              disabled={disabled}
-              sendDisabled={!draft.trim() || busy || dictationBusy || contextBusy || disabled}
-            />
           </div>
         </div>
+        {dropOver ? <DropOverlay /> : null}
+        </form>
+        {hintBelow ? null : hint}
       </div>
-      {dropOver ? <DropOverlay /> : null}
-      </form>
+      {hintBelow ? hint : null}
     </div>
   )
 }

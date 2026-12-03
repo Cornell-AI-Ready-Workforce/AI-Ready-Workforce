@@ -401,10 +401,12 @@ export function useConversationTurns({
               ? backendErrorMessage(error)
               : candidateErrorMessage(error, MESSAGE_SEND_FAILED_MESSAGE),
           )
-          // Return the unsent draft to the composer the instant a pre-persist
-          // POST fails — before the recovery refetch, which can hang offline.
+          // Return the unsent draft to the composer and drop its bubble the
+          // instant a pre-persist POST fails — before the recovery refetch,
+          // which can hang offline.
           if (!messagePersisted) {
             resolvePersisted(false)
+            setMessageState((previous) => withoutLocalMessage(previous, snapshot, localId))
             if (sentAttachmentIds.length > 0) {
               setAttachedArtifactIds((current) => {
                 const kept = new Set(current)
@@ -417,9 +419,6 @@ export function useConversationTurns({
           } catch {
             // The persisted-message error remains visible; cleanup continues below.
           }
-        }
-        if (!messagePersisted) {
-          setMessageState((previous) => withoutLocalMessage(previous, snapshot, localId))
         }
       }
       if (timing) timing.settled = timingOutcome

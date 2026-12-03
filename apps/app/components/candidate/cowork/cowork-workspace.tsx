@@ -201,10 +201,9 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
   const candidateHasSentPrompt = [...liveSnapshot.messages, ...messages].some(
     (message) => message.role === "user",
   )
-  const startingPromptSuggestion =
-    (!api || backendState) && !candidateHasSentPrompt
-      ? STARTING_PROMPT_SUGGESTION
-      : undefined
+  // Known while the workspace loads, so the centred composer keeps the hint's
+  // space from the start; the pane holds the hint back until the load ends (L734).
+  const startingPromptSuggestion = !candidateHasSentPrompt ? STARTING_PROMPT_SUGGESTION : undefined
   const deliverableContractError =
     backendState && !deliverableContractMatches(snapshot.task.deliverables, liveSnapshot.task.deliverables)
       ? "Workspace deliverables do not match the task brief."
