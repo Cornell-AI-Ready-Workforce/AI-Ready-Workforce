@@ -124,7 +124,24 @@ test(
     await browser.reload()
     await expect(screen.getByRole("region", "Candidate workspace")).toBeVisible({ timeout: 60_000 })
     await expect(row).toContainText(revision)
-    await expect(tour).not.toBeVisible()
+    const seenKey = `aiw:cowork-tour-seen:${seeded.sessionId}`
+    expect(await browser.evaluate((key: string) => window.localStorage.getItem(key), seenKey)).toBe("1")
+    // A negated matcher passes on its first read, but the tour mounts after
+    // its anchors resolve and can re-arm 1000 ms later (cowork-tour.tsx
+    // ZERO_RATIO_REARM_MS). The tour must stay hidden on every read for 2 s
+    // after the workspace shows; one visible read fails the check.
+    const workspaceAt = Date.now()
+    let shown = false
+    await expect
+      .poll(
+        async () => {
+          shown ||= await tour.isVisible()
+          if (shown) return "shown"
+          return Date.now() - workspaceAt > 2_000 ? "stayed hidden" : "waiting"
+        },
+        { intervals: [100], timeout: 10_000 },
+      )
+      .toBe("stayed hidden")
   },
 )
 
