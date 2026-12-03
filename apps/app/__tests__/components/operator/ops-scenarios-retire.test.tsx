@@ -125,6 +125,7 @@ describe("retire", () => {
     const dialog = await screen.findByRole("dialog", { name: "Retire scenario" })
     await user.click(within(dialog).getByRole("button", { name: "Retire" }))
     expect(within(dialog).getByRole("button", { name: "Retire" })).toHaveAttribute("aria-busy", "true")
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled()
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe("/api/operator/scenarios/fam-smoke/retire")
     expect(init?.method).toBe("POST")

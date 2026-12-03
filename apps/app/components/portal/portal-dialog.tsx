@@ -1,10 +1,14 @@
 "use client"
 
-import { type FormEvent, type ReactNode } from "react"
+import { createContext, type FormEvent, type ReactNode, use } from "react"
 import { XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog"
+
+// The dialog's lock, so Cancel in a caller's footer is disabled whenever the
+// dialog refuses to close, without each caller passing the lock a second time.
+const PortalDialogLockedContext = createContext(false)
 
 /**
  * Portal dialog (WS23 mock): 580 px wide and top-aligned, capped at the
@@ -34,7 +38,7 @@ export function PortalDialog({
         showCloseButton={false}
         className="top-14 flex max-h-[calc(100dvh-7rem)] max-w-[calc(100%-2rem)] translate-y-0 flex-col gap-0 p-0 shadow-[var(--shadow-ambient)] sm:max-w-[580px] max-[760px]:top-6 max-[760px]:max-h-[calc(100dvh-3rem)]"
       >
-        {children}
+        <PortalDialogLockedContext value={locked}>{children}</PortalDialogLockedContext>
       </DialogContent>
     </Dialog>
   )
@@ -82,7 +86,8 @@ export function PortalDialogForm({
   )
 }
 
-/** Cancel button that closes the dialog. */
+/** Cancel button that closes the dialog; disabled while the dialog is locked. */
 export function DialogCancelButton() {
-  return <DialogClose render={<Button variant="neutral" size="portal" />}>Cancel</DialogClose>
+  const locked = use(PortalDialogLockedContext)
+  return <DialogClose disabled={locked} render={<Button variant="neutral" size="portal" />}>Cancel</DialogClose>
 }
