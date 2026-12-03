@@ -193,15 +193,18 @@ export function dataId(element: Element): string {
  * on the server, so a deleted saved element still stands here; a new element
  * deleted again is left out. Null marks a new element with nowhere to go.
  */
-function placedOrder(saved: Element, draftIds: ReadonlySet<string>, inserted: readonly Insertion[]): { order: string[]; lost: Set<string> } {
-  const order = Array.from(saved.querySelectorAll(PLACED), dataId)
+function placedOrder(savedIds: ReadonlySet<string>, draftIds: ReadonlySet<string>, inserted: readonly Insertion[]): { order: string[]; lost: Set<string> } {
+  const order = [...savedIds]
+  const placedIds = new Set(savedIds)
   const lost = new Set<string>()
   for (const { id, after } of inserted) {
     const index = order.indexOf(after)
-    if (index < 0 || order.includes(id)) lost.add(id)
-    else order.splice(index + 1, 0, id)
+    if (index < 0 || placedIds.has(id)) lost.add(id)
+    else {
+      order.splice(index + 1, 0, id)
+      placedIds.add(id)
+    }
   }
-  const savedIds = new Set(Array.from(saved.querySelectorAll(PLACED), dataId))
   return { order: order.filter((id) => savedIds.has(id) || draftIds.has(id)), lost }
 }
 
@@ -218,14 +221,15 @@ export function planOperations(saved: Element, draft: Element, inserted: readonl
   for (const element of draft.querySelectorAll(OUTPUT_TEXT_ELEMENTS)) {
     const id = dataId(element)
     const before = savedText.get(id)
-    if (!before) continue
+    if (!before || element.isEqualNode(before)) continue
     const html = inlineHtml(element, marks)
     if (html !== inlineHtml(before, marks)) edits.push({ kind: "set_text", id, expected_text: flattenDeckText(before), html })
     const font = fontOp(id, before, element)
     if (font) edits.push(font)
   }
-  const savedPlaced = new Set(Array.from(saved.querySelectorAll(PLACED), dataId))
-  const { order, lost } = placedOrder(saved, draftIds, inserted)
+  const savedElements = saved.querySelectorAll(PLACED)
+  const savedPlaced = new Set(Array.from(savedElements, dataId))
+  const { order, lost } = placedOrder(savedPlaced, draftIds, inserted)
   const inserts: OutputOp[] = []
   order.forEach((id, index) => {
     if (savedPlaced.has(id)) return
@@ -241,9 +245,10 @@ export function planOperations(saved: Element, draft: Element, inserted: readonl
       ? { kind: "insert_row", after_id: anchor, id, cells: Array.from(element.children, (cell) => ({ id: dataId(cell), html: inlineHtml(cell, marks) })) }
       : { kind: "insert_sibling", after_id: anchor, id, html: inlineHtml(element, marks) })
   })
-  const unplaced = Array.from(draft.querySelectorAll(PLACED), dataId).filter((id) => !savedPlaced.has(id) && (lost.has(id) || !order.includes(id)))
+  const orderedIds = new Set(order)
+  const unplaced = Array.from(draft.querySelectorAll(PLACED), dataId).filter((id) => !savedPlaced.has(id) && (lost.has(id) || !orderedIds.has(id)))
   const deletes: OutputOp[] = []
-  for (const element of saved.querySelectorAll(PLACED)) {
+  for (const element of savedElements) {
     const id = dataId(element)
     if (!draftIds.has(id)) deletes.push(element.localName === "tr" ? { kind: "delete_row", id } : { kind: "delete_element", id })
   }
