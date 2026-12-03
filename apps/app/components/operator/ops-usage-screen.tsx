@@ -1,19 +1,16 @@
 "use client"
 
-import { OperatorSessionGate } from "@/components/operator/operator-session-gate"
+import type { ActiveOperatorSession } from "@/components/operator/operator-session-gate"
 import { OpsPortalShell } from "@/components/operator/ops-portal-shell"
 import { OpsUsage } from "@/components/operator/ops-usage"
 
-// The operator usage screen.
+// The operator usage screen, which ops-portal.tsx loads once the operator is
+// signed in.
 
-export function OpsUsageScreen() {
+export function UsageContent({ session }: { session: ActiveOperatorSession }) {
   return (
-    <OperatorSessionGate>
-      {(session) => (
-        <OpsPortalShell key={session.expiresAt} session={session} section="usage">
-          <OpsUsage session={session} />
-        </OpsPortalShell>
-      )}
-    </OperatorSessionGate>
+    <OpsPortalShell session={session} section="usage">
+      <OpsUsage session={session} />
+    </OpsPortalShell>
   )
 }

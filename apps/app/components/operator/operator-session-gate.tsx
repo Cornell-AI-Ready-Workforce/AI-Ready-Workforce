@@ -48,6 +48,18 @@ function SessionEnded({
   )
 }
 
+/** The full-page loading state while the session or the console code loads. */
+export function OperatorConsoleLoading() {
+  return (
+    <main
+      role="status"
+      className="flex min-h-screen items-center justify-center bg-[var(--ops-page-bg)]"
+    >
+      <Spinner aria-label="Loading operator console" className="size-5" />
+    </main>
+  )
+}
+
 export interface ActiveOperatorSession {
   token: string
   expiresAt: string
@@ -60,7 +72,14 @@ export interface ActiveOperatorSession {
  * Operator session boundary: hydrates the sessionStorage token once, shows
  * sign-in or session-ended states, and purges operator queries on every exit.
  */
-export function OperatorSessionGate({ children }: { children: (session: ActiveOperatorSession) => ReactNode }) {
+export function OperatorSessionGate({
+  children,
+  onSignInIntent,
+}: {
+  children: (session: ActiveOperatorSession) => ReactNode
+  /** Runs when the pointer or focus enters the sign-in form. */
+  onSignInIntent?: () => void
+}) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<GateSession>({ status: "hydrating" })
 
@@ -84,16 +103,7 @@ export function OperatorSessionGate({ children }: { children: (session: ActiveOp
     setSession({ status })
   }
 
-  if (session.status === "hydrating") {
-    return (
-      <main
-        role="status"
-        className="flex min-h-screen items-center justify-center bg-[var(--ops-page-bg)]"
-      >
-        <Spinner aria-label="Loading operator console" className="size-5" />
-      </main>
-    )
-  }
+  if (session.status === "hydrating") return <OperatorConsoleLoading />
 
   if (session.status === "expired" || session.status === "invalid") {
     return (
@@ -111,6 +121,7 @@ export function OperatorSessionGate({ children }: { children: (session: ActiveOp
   if (session.status === "signed_out") {
     return (
       <OperatorSignIn
+        onIntent={onSignInIntent}
         onSignedIn={(minted: AuthTokenResponse) => {
           storeOperatorSession(minted)
           purgeOperatorData()

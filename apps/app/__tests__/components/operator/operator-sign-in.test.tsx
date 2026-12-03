@@ -72,4 +72,14 @@ describe("OperatorSignIn", () => {
     expect(status).toHaveAttribute("aria-live", "polite")
     expect(status).toHaveAttribute("aria-atomic", "true")
   })
+
+  // The console's code starts downloading before the operator signs in.
+  it("reports intent when focus enters the form", async () => {
+    const onIntent = vi.fn()
+    render(<OperatorSignIn onSignedIn={vi.fn()} onIntent={onIntent} />)
+
+    await userEvent.setup().click(screen.getByLabelText("Email"))
+
+    expect(onIntent).toHaveBeenCalled()
+  })
 })

@@ -1,7 +1,7 @@
 import { connection } from "next/server"
 import { headers } from "next/headers"
 
-import { OpsOrganizationsScreen } from "@/components/operator/ops-organizations-screen"
+import { OpsOrganizationsScreen } from "@/components/operator/ops-portal"
 import { buildOrgHostBase } from "@/lib/org-host"
 
 export const instant = false

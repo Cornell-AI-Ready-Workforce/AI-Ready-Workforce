@@ -13,8 +13,11 @@ import type { AuthTokenResponse } from "@/lib/aiw/types"
 
 export function OperatorSignIn({
   onSignedIn,
+  onIntent,
 }: {
   onSignedIn: (session: AuthTokenResponse) => void
+  /** Runs when the pointer or focus enters the form. */
+  onIntent?: () => void
 }) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -67,7 +70,7 @@ export function OperatorSignIn({
             Sign in
           </h1>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onPointerEnter={onIntent} onFocus={onIntent} onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="operator-email">Email</Label>
               <Input

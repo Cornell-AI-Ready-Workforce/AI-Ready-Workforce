@@ -9,7 +9,7 @@ import {
   type CreateOrganizationInput,
 } from "@/components/operator/create-organization-dialog"
 import { OperatorLoading, OperatorReadError, useOperatorQuery } from "@/components/operator/operator-query"
-import { OperatorSessionGate, type ActiveOperatorSession } from "@/components/operator/operator-session-gate"
+import type { ActiveOperatorSession } from "@/components/operator/operator-session-gate"
 import { OpsOrganizations, type OpsOrganizationRow } from "@/components/operator/ops-organizations"
 import { detailHref, orgHost } from "@/components/operator/ops-portal-links"
 import { OpsPortalShell, PageAlert } from "@/components/operator/ops-portal-shell"
@@ -25,7 +25,8 @@ import {
 import { describeOperatorTenantStatus, unknownStatus } from "@/lib/aiw/status-display"
 import type { OperatorTenantRead } from "@/lib/aiw/types"
 
-// The operator organizations list (/operator) with the create dialog.
+// The operator organizations list (/operator) with the create dialog, which
+// ops-portal.tsx loads once the operator is signed in.
 
 const PAGE_SIZE = Math.min(50, OPERATOR_ORG_MAX_LIMIT)
 const RESPONSE_MISMATCH = { code: "operator_response_mismatch", detail: "Operator data is incomplete." }
@@ -186,14 +187,10 @@ function OrganizationsBody({ session, orgHostBase }: { session: ActiveOperatorSe
 }
 
 /** `orgHostBase` is the server-resolved host that org hosts sit under. */
-export function OpsOrganizationsScreen({ orgHostBase }: { orgHostBase: string }) {
+export function OrganizationsContent({ session, orgHostBase }: { session: ActiveOperatorSession; orgHostBase: string }) {
   return (
-    <OperatorSessionGate>
-      {(session) => (
-        <OpsPortalShell key={session.expiresAt} session={session} section="organizations">
-          <OrganizationsBody session={session} orgHostBase={orgHostBase} />
-        </OpsPortalShell>
-      )}
-    </OperatorSessionGate>
+    <OpsPortalShell session={session} section="organizations">
+      <OrganizationsBody session={session} orgHostBase={orgHostBase} />
+    </OpsPortalShell>
   )
 }
