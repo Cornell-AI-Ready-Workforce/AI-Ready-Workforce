@@ -336,15 +336,13 @@ def _link_invite_identity(
             except IntegrityError:
                 db.rollback()
             else:
-                previous = db.execute(
+                previous = db.scalar(
                     select(AuditLogModel)
                     .where(AuditLogModel.tenant_id == tenant_id)
-                    .order_by(
-                        AuditLogModel.created_at.desc(),
-                        AuditLogModel.id.desc(),
-                    )
+                    .order_by(AuditLogModel.created_at.desc(), AuditLogModel.id.desc())
+                    .limit(1)
                     .with_for_update()
-                ).scalars().first()
+                )
                 previous_hash = (
                     previous.entry_hash if previous is not None else "GENESIS"
                 )

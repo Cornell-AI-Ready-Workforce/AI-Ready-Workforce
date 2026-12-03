@@ -36,7 +36,7 @@
  "apps/api/app/services/session_executor.py": 30194,
  "apps/api/app/services/simulation_runtime.py": 21101,
  "apps/api/app/services/source_packs.py": 40380,
- "apps/api/app/services/sso/oidc.py": 26570,
+ "apps/api/app/services/sso/oidc.py": 26510,
  "apps/api/app/services/submission_reviews.py": 35928,
  "apps/api/scripts/build_audit_packet.py": 22142,
  "apps/api/scripts/derive_aws_service_release_env.py": 27502,
