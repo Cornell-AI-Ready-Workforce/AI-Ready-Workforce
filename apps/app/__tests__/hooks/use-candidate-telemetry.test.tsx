@@ -54,7 +54,7 @@ it("coalesces focus flapping and cancels pending focus work when the attempt sto
   expect(api.ingestEvents).toHaveBeenCalledTimes(1)
 })
 
-// CoworkWorkspace is uncompiled ("use no memo") and builds a new CandidateApiClient on every render.
+// Replace the client on each render to exercise the pending timer across equivalent clients.
 function WorkspaceHarness({ sessionId = "session-1" }: { sessionId?: string }) {
   const api = new CandidateApiClient(sessionId)
   useCandidateTelemetry({ api, sessionId, running: true, deadline: new Date(start + 1800000).toISOString(), timeLimitMinutes: 30 })

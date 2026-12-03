@@ -249,14 +249,15 @@ export function useOpenArtifactReads({
   }
 
   // One read of the open file under an attempt. A failure of the latest
-  // attempt's read shows its error; the error clears once every read of the
-  // latest attempt has succeeded.
+  // attempt's read shows its error (in the pane unless onFail is given); the
+  // error clears once every read of the latest attempt has succeeded. onFail
+  // has no default value: React Compiler cannot lower an arrow function as a
+  // parameter default.
   const attemptRead = <T,>(
     attempt: OpenAttempt,
     read: Promise<T>,
     onRead: (value: T) => void,
-    onFail: (message: string) => void = (message) =>
-      setArtifactView((current) => (current.openId === attempt.openId ? { ...current, error: message } : current)),
+    onFail?: (message: string) => void,
   ): Promise<T | null> => {
     attempt.pending += 1
     return read.then(
@@ -273,7 +274,9 @@ export function useOpenArtifactReads({
         if (openAttemptRef.current !== attempt) return null
         attempt.pending -= 1
         attempt.failed = true
-        onFail(backendErrorMessage(error))
+        const message = backendErrorMessage(error)
+        if (onFail) onFail(message)
+        else setArtifactView((current) => (current.openId === attempt.openId ? { ...current, error: message } : current))
         return null
       },
     )

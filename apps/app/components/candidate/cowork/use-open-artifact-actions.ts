@@ -183,6 +183,14 @@ export function useOpenArtifactActions({
     performArtifactOpen(artifactId, title)
   }
 
+  // The discard prompt's confirm: the draft is dropped and the file the
+  // candidate asked for opens.
+  const discardDraftAndOpen = () => {
+    const request = pendingArtifactOpen
+    setPendingArtifactOpen(null)
+    if (request) performArtifactOpen(request.artifactId, request.title)
+  }
+
   const closeArtifact = () => {
     // Close only the open preview and return the files panel to its file-list
     // (no-file-open) state — the panel stays open. Panel collapse is the top-bar
@@ -205,5 +213,13 @@ export function useOpenArtifactActions({
     }, 0)
   }
 
-  return { pendingArtifactOpen, setPendingArtifactOpen, fileCloseButtonRef, performArtifactOpen, openArtifact, closeArtifact }
+  return {
+    pendingArtifactOpen,
+    setPendingArtifactOpen,
+    fileCloseButtonRef,
+    performArtifactOpen,
+    openArtifact,
+    discardDraftAndOpen,
+    closeArtifact,
+  }
 }

@@ -17,7 +17,7 @@ export function useCandidateTelemetry({ api, sessionId, running, deadline, timeL
   const active = running && Number.isFinite(startMs)
   const lastPaste = useRef<{ signature: string; at: number } | null>(null)
   const hasApi = Boolean(api)
-  // CoworkWorkspace builds a new api client on every render. The Effect re-runs
+  // Callers can replace the API client during a session. The Effect re-runs
   // (and cancels a pending focus change) only when the session changes; an
   // Effect Event reads the latest client. A timer can fire after a session
   // switch commits and before the old cleanup, so the Event drops an event

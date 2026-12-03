@@ -66,6 +66,8 @@ export function useWorkspaceContext({
     if (!api?.removeWorkspaceContext || removingContextId) return
     setRemovingContextId(contextItemId)
     setBackendActionError(null)
+    // The reset is mirrored on both paths instead of a finally clause, which
+    // React Compiler cannot lower.
     try {
       await api.removeWorkspaceContext(contextItemId)
       queryClient.setQueryData<CandidateWorkspaceContextItemListResponse>(
@@ -76,10 +78,10 @@ export function useWorkspaceContext({
           ),
         }),
       )
+      setRemovingContextId(null)
     } catch (error) {
       if (isCandidateSessionTimeExpired(error)) routeForwardOnTimeExpiry()
       setBackendActionError("Couldn’t remove that chat context. Try again.")
-    } finally {
       setRemovingContextId(null)
     }
   }

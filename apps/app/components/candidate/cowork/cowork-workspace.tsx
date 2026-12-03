@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
 import {
@@ -12,10 +13,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 import type { CoworkWorkspaceSnapshot } from "@/lib/aiw/cowork-workspace"
 import { CandidateApiClient } from "@/lib/aiw/candidate-client"
-import { cn } from "@/lib/utils"
 import type { FeedbackCondition, WorkspaceDictationMode } from "@/lib/aiw/types"
 
 import { ActiveFilePane } from "./active-file-pane"
@@ -23,7 +22,7 @@ import { ConversationPane } from "./conversation-pane"
 import type { CoworkTourTerminationReason } from "./cowork-tour"
 import { CoworkWorkspaceBlocked } from "./cowork-workspace-blocked"
 import { LeftBrief } from "./left-brief"
-import { OUTPUT_STATUSES, RightRail } from "./right-rail"
+import { RightRail } from "./right-rail"
 import { SubmitDeliverables, SubmittedSessionFooter, type CoworkSubmitResult } from "./submit-deliverables"
 import { TimeUpDialog, useTimeUpDialog } from "./time-up-dialog"
 import { TopBar } from "./top-bar"
@@ -39,6 +38,8 @@ import { useOpenArtifactReads } from "./use-open-artifact-reads"
 import { useWorkspaceBackend } from "./use-workspace-backend"
 import { useWorkspaceContext } from "./use-workspace-context"
 import { useWorkspacePanels } from "./use-workspace-panels"
+import { OUTPUT_STATUSES } from "./workspace-artifact-renderer"
+import { WorkspacePanelLayout } from "./workspace-panel-layout"
 import { useWorkspaceTour, WorkspaceTour } from "./workspace-tour"
 
 export const STARTING_PROMPT_SUGGESTION =
@@ -70,26 +71,40 @@ function scrollToTarget(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" })
 }
 
-// Panel sizes while a file is open. A deck opens the file pane at half the
-// workspace; the candidate drags the handles for more.
-const OPEN_FILE_PANEL_SIZES = {
-  file: { task: "16%", conversation: "33%", activeFile: "38%" },
-  deck: { task: "14%", conversation: "23%", activeFile: "50%" },
-} as const
+// The prompt before another file replaces an open draft that has changes.
+function DiscardDraftDialog({ open, onKeep, onDiscard }: {
+  open: boolean
+  onKeep: () => void
+  onDiscard: () => void
+}) {
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onKeep()
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Your unsaved draft will be lost before the other file opens.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep editing</AlertDialogCancel>
+          <AlertDialogAction variant="dark" onClick={onDiscard}>
+            Discard changes and open file
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
 
-// L609: the conversation and the open file float as soft cards on the canvas.
-// Panels with this class also carry data-cowork-tour-card: the tour lights a
-// card it spotlights on the card's own box and corners.
-const CARD_PANEL_CLASS = "min-w-0 rounded-[var(--radius-panel)] bg-[var(--color-surface-card)] shadow-[var(--shadow-soft)]"
-
-const TASK_PANE_RESIZE_LABEL = "Resize task and conversation"
-const FILE_PANE_RESIZE_LABEL = "Resize conversation and files"
-const ACTIVE_FILE_RESIZE_LABEL = "Resize file navigator and active file"
-
-// "use no memo" keeps this component and the hooks and panes that carry it
-// uncompiled, so callback refs such as drainQueuedDraft change identity on every
-// render. The other split-out hooks and panes stay uncompiled because React
-// Compiler cannot handle their syntax.
+// ConversationPane attaches fresh callback refs on each render to drain queued
+// drafts and sync the scroll position at commit. The file measurement ref can
+// stay stable until opening or closing a file changes the artifact view.
 export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directEditEnabled = false, dictationMode = "off", feedbackCondition, onSubmit, attemptOneTourSeenKey = null, onAttemptOneTourTerminate, timeLimitMinutes, measureLoad = false }: {
   snapshot: CoworkWorkspaceSnapshot
   sessionId?: string
@@ -111,11 +126,18 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
 }) {
   "use no memo"
   const panels = useWorkspacePanels()
-  const { panelOpen, setPanelOpen, filesButtonRef, taskPanelRef, filesPanelRef, activeFilePanelRef, resizeFilesPreservingConversation } = panels
-  const api = providedApi ?? (sessionId ? new CandidateApiClient(sessionId) : null)
+  const { panelOpen, setPanelOpen, filesButtonRef, filesPanelRef, resizeFilesPreservingConversation } = panels
+  // The default client holds only its session id, and TanStack Query matches
+  // keys by value, so one identity per input keeps the compiled hooks' memos
+  // without changing which session or cache entry they read.
+  const api = useMemo(
+    () => providedApi ?? (sessionId ? new CandidateApiClient(sessionId) : null),
+    [providedApi, sessionId],
+  )
   const queryClient = useQueryClient()
-  const workspaceQueryKey = ["candidate", sessionId ?? snapshot.task.id, "cowork-workspace"] as const
-  const contextQueryKey = ["candidate", sessionId ?? snapshot.task.id, "cowork-workspace-context"] as const
+  const queryScope = sessionId ?? snapshot.task.id
+  const workspaceQueryKey = useMemo(() => ["candidate", queryScope, "cowork-workspace"] as const, [queryScope])
+  const contextQueryKey = useMemo(() => ["candidate", queryScope, "cowork-workspace-context"] as const, [queryScope])
   const openFile = useOpenArtifactReads({ api, queryClient, workspaceQueryKey })
   const { artifactView } = openFile
   const backend = useWorkspaceBackend({
@@ -196,7 +218,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
   const timeUp = useTimeUpDialog({ progress: backendState?.progress, workspaceMutable, onSubmit })
   const { deliverableSelection, handleSubmitWithExpiry, selectDeliverable, linkDeliverable } =
     useDeliverableSelection({ api, snapshot, onSubmit: timeUp.onSubmit, refetchBackendState, routeForwardOnTimeExpiry })
-  const { pendingArtifactOpen, setPendingArtifactOpen, fileCloseButtonRef, performArtifactOpen, openArtifact, closeArtifact } =
+  const { pendingArtifactOpen, setPendingArtifactOpen, fileCloseButtonRef, performArtifactOpen, openArtifact, discardDraftAndOpen, closeArtifact } =
     useOpenArtifactActions({ api, backendState, openFile, panels, tour })
   const candidateHasSentPrompt = [...liveSnapshot.messages, ...messages].some(
     (message) => message.role === "user",
@@ -261,28 +283,6 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         )
       : <SubmittedSessionFooter sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} />
     : undefined
-  const conversationPane = (
-    <ConversationPane
-      api={api}
-      backend={backend}
-      context={context}
-      turns={turns}
-      controls={controls}
-      artifactById={artifactById}
-      openArtifact={openArtifact}
-      dictationMode={dictationMode}
-      startingPromptSuggestion={startingPromptSuggestion}
-    />
-  )
-  const navigatorPane = (
-    <RightRail
-      steps={liveSnapshot.progress.steps}
-      artifacts={liveSnapshot.artifacts}
-      onStepClick={scrollToTarget}
-      onArtifactOpen={openArtifact}
-    />
-  )
-  const openFileSizes = OPEN_FILE_PANEL_SIZES[artifactView.deck ? "deck" : "file"]
   return (
     <section
       ref={endLoadOnWorkspace}
@@ -299,9 +299,11 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         onTogglePanel={toggleFiles}
         filesButtonRef={filesButtonRef}
       />
-      <div className="min-h-0 flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="Workspace panels">
-      <ResizablePanelGroup orientation="horizontal" className={cn("h-full pr-2 pb-2", artifactView.active ? "min-w-[1100px]" : "min-w-[768px]")}>
-        <ResizablePanel id="task" panelRef={taskPanelRef} defaultSize={artifactView.active ? openFileSizes.task : "18%"} minSize={220} className="min-w-0">
+      <WorkspacePanelLayout
+        panels={panels}
+        fileOpen={artifactView.active}
+        deckOpen={artifactView.deck}
+        brief={
           <LeftBrief
             task={liveSnapshot.task}
             footer={submitFooter}
@@ -314,109 +316,52 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
               workspaceMutable && api?.selectWorkspaceDeliverable ? selectDeliverable : undefined
             }
           />
-        </ResizablePanel>
-        <ResizableHandle
-          withHandle
-          id="cowork-tour-resize"
-          aria-label={TASK_PANE_RESIZE_LABEL}
-          title="Double-click to reset widths"
-          onDoubleClick={() => taskPanelRef.current?.resize(artifactView.active ? openFileSizes.task : "18%")}
-          className="w-2 bg-transparent after:w-2 after:bg-transparent hover:after:bg-[var(--color-border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-        />
-        <ResizablePanel id="conversation" defaultSize={artifactView.active ? openFileSizes.conversation : "60%"} minSize={320} className={CARD_PANEL_CLASS} data-cowork-tour-card>
-          {conversationPane}
-        </ResizablePanel>
-        <ResizableHandle
-          withHandle
-          aria-label={FILE_PANE_RESIZE_LABEL}
-          title="Double-click to reset widths"
-          onDoubleClick={() => filesPanelRef.current?.resize(artifactView.active ? "13%" : "22%")}
-          // L609: with Files collapsed this gap would double the 8 px card
-          // gap and inset; the 8 px drag area stays over the edge.
-          className={cn("w-2 bg-transparent after:w-2 after:bg-transparent hover:after:bg-[var(--color-border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]", !panelOpen && "w-0 [&>div]:hidden")}
-        />
-        <ResizablePanel
-          id="files"
-          panelRef={filesPanelRef}
-          collapsible
-          collapsedSize="0%"
-          defaultSize={artifactView.active ? "13%" : "22%"}
-          minSize={192}
-          className="min-w-0"
-          // Keep panelOpen the single source of truth: a separator drag or
-          // keyboard resize below minSize collapses this panel without going
-          // through the TopBar toggle, so mirror the collapsed/expanded state
-          // back into panelOpen. This keeps the toggle label, the hidden
-          // wiring, and the tour mount gate in sync with the real pane size.
-          onResize={(size) => setPanelOpen(size.asPercentage > 0)}
-        >
-          <div hidden={!panelOpen} className="h-full min-h-0 min-w-0">{navigatorPane}</div>
-        </ResizablePanel>
-        {artifactView.active ? (
-          <>
-            <ResizableHandle
-              withHandle
-              aria-label={ACTIVE_FILE_RESIZE_LABEL}
-              title="Double-click to reset widths"
-              onDoubleClick={() => {
-                filesPanelRef.current?.resize("13%")
-                activeFilePanelRef.current?.resize(openFileSizes.activeFile)
-              }}
-              className="w-2 bg-transparent after:w-2 after:bg-transparent hover:after:bg-[var(--color-border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-            />
-            {/* The panel library remembers a layout per set of panel ids, so a
-                deck's own id gives it its own layout: the first deck opens at
-                half the workspace, and a later one where the candidate left it. */}
-            <ResizablePanel id={artifactView.deck ? "active-deck" : "active-file"} panelRef={activeFilePanelRef} defaultSize={openFileSizes.activeFile} minSize={320} className={CARD_PANEL_CLASS} data-cowork-tour-card>
-              <ActiveFilePane
-                api={api}
-                backendState={backendState}
-                openFile={openFile}
-                fileCloseButtonRef={fileCloseButtonRef}
-                closeArtifact={closeArtifact}
-                workspaceMutable={workspaceMutable}
-                directEditEnabled={directEditEnabled}
-                tourDoItStep={tour.tourDoItStep}
-                setTourDraftDirty={tour.setTourDraftDirty}
-                tourShouldMount={tour.tourShouldMount}
-                refetchBackendState={refetchBackendState}
-                routeForwardOnTimeExpiry={routeForwardOnTimeExpiry}
-                setBackendActionError={setBackendActionError}
-                addWorkspaceContext={context.addWorkspaceContext}
-              />
-            </ResizablePanel>
-          </>
-        ) : null}
-      </ResizablePanelGroup>
-      </div>
-      <AlertDialog
+        }
+        conversation={
+          <ConversationPane
+            api={api}
+            backend={backend}
+            context={context}
+            turns={turns}
+            controls={controls}
+            artifactById={artifactById}
+            openArtifact={openArtifact}
+            dictationMode={dictationMode}
+            startingPromptSuggestion={startingPromptSuggestion}
+          />
+        }
+        navigator={
+          <RightRail
+            steps={liveSnapshot.progress.steps}
+            artifacts={liveSnapshot.artifacts}
+            onStepClick={scrollToTarget}
+            onArtifactOpen={openArtifact}
+          />
+        }
+        activeFile={
+          <ActiveFilePane
+            api={api}
+            backendState={backendState}
+            openFile={openFile}
+            fileCloseButtonRef={fileCloseButtonRef}
+            closeArtifact={closeArtifact}
+            workspaceMutable={workspaceMutable}
+            directEditEnabled={directEditEnabled}
+            tourDoItStep={tour.tourDoItStep}
+            setTourDraftDirty={tour.setTourDraftDirty}
+            tourShouldMount={tour.tourShouldMount}
+            refetchBackendState={refetchBackendState}
+            routeForwardOnTimeExpiry={routeForwardOnTimeExpiry}
+            setBackendActionError={setBackendActionError}
+            addWorkspaceContext={context.addWorkspaceContext}
+          />
+        }
+      />
+      <DiscardDraftDialog
         open={pendingArtifactOpen !== null}
-        onOpenChange={(open) => {
-          if (!open) setPendingArtifactOpen(null)
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Your unsaved draft will be lost before the other file opens.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction
-              variant="dark"
-              onClick={() => {
-                const request = pendingArtifactOpen
-                setPendingArtifactOpen(null)
-                if (request) performArtifactOpen(request.artifactId, request.title)
-              }}
-            >
-              Discard changes and open file
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onKeep={() => setPendingArtifactOpen(null)}
+        onDiscard={discardDraftAndOpen}
+      />
       <TimeUpDialog timeUp={timeUp} sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} />
       {/* Defer the tour until the Files pane is open: it snapshots its visible
           anchors once at mount, and two of them live in the Files pane, so

@@ -16,6 +16,7 @@ import { SOURCE_DRAG_TYPE } from "./attach-sources"
 import { Eyebrow } from "./bits"
 import { FileTypeIcon } from "./ext-chip"
 import { preloadFileViewerPane } from "./load-file-viewer-pane"
+import { OUTPUT_STATUSES } from "./workspace-artifact-renderer"
 
 function StepCircle({ step, index }: { step: CoworkProgressStep; index: number }) {
   if (step.state === "done") {
@@ -241,7 +242,6 @@ function FileSection({
   )
 }
 
-export const OUTPUT_STATUSES = new Set(["active", "candidate_owned", "generated_evidence"])
 const SOURCE_STATUSES = new Set(["source", "read_only"])
 
 export function RightRail({

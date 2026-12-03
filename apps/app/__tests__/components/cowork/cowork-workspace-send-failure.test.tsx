@@ -5,6 +5,7 @@
  * has already started a new draft — and the strip reads a candidate-safe
  * sentence, never a `TypeError: Failed to fetch` or any other raw `Error.message`.
  * A CandidateApiError (server-provided, sanitized) still passes through.
+ * A failed chat-context removal keeps the chip and lets the candidate retry it.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -14,7 +15,7 @@ import { renderWithQuery as render } from "@/__tests__/render-with-query"
 import { buildCoworkApi, buildCoworkSnapshot } from "@/__tests__/factories/cowork-workspace"
 import { CoworkWorkspace, type CoworkWorkspaceApi } from "@/components/candidate/cowork/cowork-workspace"
 import { CandidateApiError } from "@/lib/aiw/candidate-client"
-import type { CandidateWorkspaceMessage } from "@/lib/aiw/types"
+import type { CandidateWorkspaceContextItem, CandidateWorkspaceMessage } from "@/lib/aiw/types"
 
 vi.mock("@/components/ui/resizable", () => import("@/__tests__/mocks/resizable"))
 
@@ -158,5 +159,60 @@ describe("Cowork Workspace — a send that fails before persistence", () => {
     // The recovery refetch was dispatched and is still pending — proving the
     // restore did not block on it.
     expect(getWorkspaceConversation.mock.calls.length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe("Cowork Workspace — a chat-context removal that fails", () => {
+  // The same pending item as cowork-workspace.test.tsx; that file is on the
+  // size baseline and cannot grow to share it.
+  const CONTEXT_ITEM: CandidateWorkspaceContextItem = {
+    context_item_id: "11111111-1111-4111-8111-111111111111",
+    tenant_id: "tenant-a",
+    session_id: "session-1",
+    created_by_subject: "candidate-1",
+    source_kind: "assistant_message",
+    source_id: "msg-2",
+    source_revision_id: null,
+    source_content_hash: "1".repeat(64),
+    segments: [{ text_node_id: "message-body", start_utf16: 0, end_utf16: 9, quote_sha256: "2".repeat(64) }],
+    source_label: "AI Assistant response",
+    resolved_quote: "Persisted",
+    created_at: "2026-07-05T10:00:06Z",
+    removed_at: null,
+    consumed_by_request_message_id: null,
+  }
+  const REMOVE_FAILED = "Couldn’t remove that chat context. Try again."
+  const removeButton = () =>
+    screen.getByRole("button", { name: "Remove context from AI Assistant response: Persisted" })
+
+  it("keeps the chip, clears the pending removal, and removes it on retry", async () => {
+    const firstRemoval = deferred<CandidateWorkspaceContextItem>()
+    const removeWorkspaceContext = vi.fn()
+      .mockReturnValueOnce(firstRemoval.promise)
+      .mockResolvedValueOnce(CONTEXT_ITEM)
+    renderWorkspace({
+      listWorkspaceContext: vi.fn().mockResolvedValue({ items: [CONTEXT_ITEM] }),
+      addWorkspaceContext: vi.fn(),
+      removeWorkspaceContext,
+    })
+    await screen.findByText("“Persisted”")
+
+    fireEvent.click(removeButton())
+    await waitFor(() => expect(removeButton()).toBeDisabled())
+    await act(async () => {
+      firstRemoval.reject(new TypeError("Failed to fetch"))
+    })
+
+    expect(await screen.findByText(REMOVE_FAILED)).toBeInTheDocument()
+    expect(screen.queryByText("Failed to fetch")).toBeNull()
+    expect(screen.getByText("“Persisted”")).toBeInTheDocument()
+    expect(removeButton()).toBeEnabled()
+
+    fireEvent.click(removeButton())
+
+    await waitFor(() => expect(screen.queryByText("“Persisted”")).toBeNull())
+    expect(removeWorkspaceContext).toHaveBeenCalledTimes(2)
+    expect(removeWorkspaceContext).toHaveBeenLastCalledWith(CONTEXT_ITEM.context_item_id)
+    expect(screen.queryByText(REMOVE_FAILED)).toBeNull()
   })
 })

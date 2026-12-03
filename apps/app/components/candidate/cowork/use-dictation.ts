@@ -32,6 +32,13 @@ function recordingMimeType(): string | undefined {
   return MIME_CANDIDATES.find((candidate) => MediaRecorder.isTypeSupported(candidate))
 }
 
+// Outside the hook because React Compiler cannot lower the options conditional
+// inside the setup try. A throw still reaches that try's catch.
+function createRecorder(stream: MediaStream): MediaRecorder {
+  const mimeType = recordingMimeType()
+  return new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+}
+
 // Infallible: neither enumerating the tracks nor stopping one may throw out of
 // here, or it would skip the ref cleanup and error transition that follow it in
 // the setup catch. (Spec-wise MediaStreamTrack.stop() does not throw; this is
@@ -77,6 +84,34 @@ function detachRecorder(recorder: MediaRecorder | null): void {
     recorder.onstop = null
   } catch {
     // best-effort
+  }
+}
+
+// The trimmed transcript, or "" when the request fails or returns no speech:
+// both end in the same retryable error. A failure is returned, not thrown,
+// because React Compiler cannot lower a throw inside try/catch.
+async function transcribedText(
+  onTranscribe: (audio: Blob, durationMs: number) => Promise<CandidateWorkspaceDictationTranscription>,
+  audio: Blob,
+  durationMs: number,
+): Promise<string> {
+  try {
+    const result = await onTranscribe(audio, durationMs)
+    return result.transcript.trim()
+  } catch {
+    return ""
+  }
+}
+
+// False when the editing callback throws. That throw ends in the same retryable
+// transcription error, as it did when the callback ran inside the try; it is
+// caught here because React Compiler cannot lower that try.
+function appliedDraft(onValueChange: (value: string) => void, draft: string): boolean {
+  try {
+    onValueChange(draft)
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -176,20 +211,16 @@ export function useDictation({
       return
     }
     transition("transcribing")
-    try {
-      const result = await onTranscribe(audio, durationMs)
-      if (isStale()) return
-      const transcript = result.transcript.trim()
-      if (!transcript) throw new Error("empty transcript")
-      const original = originalDraftRef.current.trimEnd()
-      onValueChange(original ? `${original}\n${transcript}` : transcript)
-      setError(null)
-      transition("ready")
-    } catch {
-      if (isStale()) return
+    const transcript = await transcribedText(onTranscribe, audio, durationMs)
+    if (isStale()) return
+    const original = originalDraftRef.current.trimEnd()
+    if (!transcript || !appliedDraft(onValueChange, original ? `${original}\n${transcript}` : transcript)) {
       setError("Couldn’t transcribe that recording. Try again or keep typing.")
       transition("error")
+      return
     }
+    setError(null)
+    transition("ready")
   }
 
   const start = async () => {
@@ -252,8 +283,7 @@ export function useDictation({
     // retryable error, never silently strand the "requesting" state.
     let recorder: MediaRecorder | null = null
     try {
-      const mimeType = recordingMimeType()
-      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+      recorder = createRecorder(stream)
       recorder.ondataavailable = (event) => {
         if (!isStale() && event.data.size > 0) chunksRef.current.push(event.data)
       }
@@ -350,8 +380,11 @@ export function useDictation({
       if (status) apply(status.state)
     }
     try {
+      // Separate guards: React Compiler cannot lower optional chaining inside
+      // try/catch, and the navigator.permissions getter must stay inside the try.
       const permissions = navigator.permissions
-      if (!permissions?.query) return
+      if (!permissions) return
+      if (!permissions.query) return
       void permissions
         .query({ name: "microphone" })
         .then((result) => {

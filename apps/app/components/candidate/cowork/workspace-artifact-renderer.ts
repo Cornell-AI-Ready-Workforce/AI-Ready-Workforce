@@ -3,8 +3,10 @@ import type {
   CandidateWorkspaceDocumentV1,
 } from "@/lib/aiw/types"
 
-import { OUTPUT_STATUSES } from "./right-rail"
 import { workspaceDocument } from "./workspace-document"
+
+// The statuses that make a file an Output, as opposed to a Source.
+export const OUTPUT_STATUSES = new Set(["active", "candidate_owned", "generated_evidence"])
 
 export type WorkspaceArtifactRendererDecision =
   | { kind: "semantic_html"; document: CandidateWorkspaceDocumentV1 }

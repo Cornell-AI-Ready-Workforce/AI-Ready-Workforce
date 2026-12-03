@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useRef, useState, useSyncExternalStore } from "react"
 import { onlineManager, useQuery, type QueryClient, type QueryKey } from "@tanstack/react-query"
 import { useCandidateTelemetry } from "@/hooks/use-candidate-telemetry"
 import { useMountEffect } from "@/hooks/use-mount-effect"
@@ -187,11 +187,14 @@ export function useWorkspaceBackend({
   // session is being frozen server-side. Set the terminal flag synchronously so the
   // surface flips read-only to the submitted footer ("View your feedback") right
   // away, then re-read (best-effort) to enrich the frozen state. The flip never
-  // depends on the re-read succeeding.
-  const routeForwardOnTimeExpiry = () => {
+  // depends on the re-read succeeding. This hook is not compiled, so useCallback
+  // keeps one identity for the compiled consumers (useWorkspaceContext memoizes
+  // removeWorkspaceContext on it). The setter is stable, and refetch is bound once
+  // per QueryObserver, which keeps its instance across a change of query key.
+  const routeForwardOnTimeExpiry = useCallback(() => {
     setAttemptExpired(true)
     void refetchBackendState()
-  }
+  }, [refetchBackendState])
 
   return {
     backendActionError,
