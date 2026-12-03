@@ -180,12 +180,16 @@ function ScenarioActions({ session, scenario }: { session: ActiveOperatorSession
     }
   }
 
+  function changeRetireOpen(open: boolean) {
+    setRetire({ pending: false, error: null })
+    setConfirmRetire(open)
+  }
+
   async function onRetire() {
     setRetire({ pending: true, error: null })
     try {
       await retireOperatorScenario(session.token, scenario.id)
-      setRetire({ pending: false, error: null })
-      setConfirmRetire(false)
+      changeRetireOpen(false)
       // Retired scenarios leave every organization's Add scenario options.
       void queryClient.invalidateQueries({ queryKey: [...OPERATOR_QUERY_KEY, "scenario"] })
       void queryClient.invalidateQueries({ queryKey: [...OPERATOR_QUERY_KEY, "scenarios"] })
@@ -207,16 +211,13 @@ function ScenarioActions({ session, scenario }: { session: ActiveOperatorSession
           type="button"
           variant="neutral"
           size="portal"
-          onClick={() => {
-            setRetire({ pending: false, error: null })
-            setConfirmRetire(true)
-          }}
+          onClick={() => changeRetireOpen(true)}
         >
           Retire
         </Button>
       ) : null}
       {preview.error ? <FieldError alert>{preview.error}</FieldError> : null}
-      <PortalDialog open={confirmRetire} onOpenChange={setConfirmRetire} locked={retire.pending}>
+      <PortalDialog open={confirmRetire} onOpenChange={changeRetireOpen} locked={retire.pending}>
         <PortalDialogForm
           title="Retire scenario"
           locked={retire.pending}
@@ -319,6 +320,7 @@ function AddScenario({
     try {
       await assignOperatorScenario(session.token, organizationId, scenarioId, arm, current.key)
       onAdded()
+      onClose()
     } catch (error) {
       if (error instanceof OperatorApiError && error.status === 401) session.onSessionExpired()
       if (isReusedKey(error)) attempt.current = null
@@ -552,10 +554,7 @@ export function OrgScenarioSections({
           session={session}
           organizationId={organizationId}
           onClose={() => setAdding(false)}
-          onAdded={() => {
-            invalidate()
-            setAdding(false)
-          }}
+          onAdded={invalidate}
         />
       ) : null}
       <UploadCsvDialog
