@@ -330,6 +330,12 @@ function OrganizationEditor({
     { enabled: open },
   )
 
+  // Every close, a saved edit's included, clears the save state.
+  function changeOpen(next: boolean) {
+    if (!next) setSave({ pending: false, error: null })
+    onOpenChange(next)
+  }
+
   async function onSubmit(changes: EditOrganizationChanges) {
     setSave({ pending: true, error: null })
     try {
@@ -338,8 +344,7 @@ function OrganizationEditor({
       if (changes.organization) await updateOperatorOrganization(session.token, organizationId, changes.organization)
       if (changes.entry) await replaceOperatorOrganizationEntry(session.token, organizationId, changes.entry)
       await Promise.all([onSaved(), changes.entry ? entry.refetch() : null])
-      setSave({ pending: false, error: null })
-      onOpenChange(false)
+      changeOpen(false)
     } catch (error) {
       if (error instanceof OperatorApiError && error.status === 401) session.onSessionExpired()
       setSave({ pending: false, error: operatorErrorMessage(error) })
@@ -350,10 +355,7 @@ function OrganizationEditor({
   return (
     <EditOrganizationDialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) setSave({ pending: false, error: null })
-        onOpenChange(next)
-      }}
+      onOpenChange={changeOpen}
       initial={initial}
       entry={
         entry.isError || runs.isError
