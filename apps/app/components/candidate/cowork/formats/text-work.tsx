@@ -111,6 +111,8 @@ function ContextPreview({
   contextSource: ContextSelectionSource | null
   onAddContext?: AddWorkspaceContext
 }) {
+  // Not compiled; see FileViewerPane.
+  "use no memo"
   const preview = <ArtifactPreview artifact={artifact} content={content} markdownSource={markdownSource} />
   return contextSource && onAddContext ? (
     <ContextSelectionSurface source={contextSource} onAdd={onAddContext}>
@@ -136,6 +138,8 @@ function ConflictView({
   onKeepDraft: () => void
   onLoadLatest?: () => Promise<void>
 }) {
+  // Not compiled; see FileViewerPane.
+  "use no memo"
   return (
     <div role="alert" className="min-h-0 overflow-auto rounded-[var(--radius-card)] border border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] p-4">
       <div className="grid gap-3 lg:grid-cols-2">
@@ -180,6 +184,8 @@ function TextSaveRow({
   onSave: () => void
   onDiscard: () => void
 }) {
+  // Not compiled; see FileViewerPane.
+  "use no memo"
   const saving = saveState === "saving"
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">

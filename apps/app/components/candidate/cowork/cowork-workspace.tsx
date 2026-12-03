@@ -102,9 +102,12 @@ function DiscardDraftDialog({ open, onKeep, onDiscard }: {
   )
 }
 
-// ConversationPane attaches fresh callback refs on each render to drain queued
-// drafts and sync the scroll position at commit. The file measurement ref can
-// stay stable until opening or closing a file changes the artifact view.
+// Not compiled ("use no memo"): ConversationPane's inline callback refs
+// (drainQueuedDraft, syncConversationScroll) must run on every commit.
+// Compiling the pane or this parent would stop queued drafts draining and stop
+// the scroll syncing. The compiled file measurement ref changes identity when
+// the artifact view's openId, loading, artifact or error changes, including
+// when the detail read lands.
 export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directEditEnabled = false, dictationMode = "off", feedbackCondition, onSubmit, attemptOneTourSeenKey = null, onAttemptOneTourTerminate, timeLimitMinutes, measureLoad = false }: {
   snapshot: CoworkWorkspaceSnapshot
   sessionId?: string

@@ -99,6 +99,8 @@ export function ConversationPane({ openArtifact, ...shared }: ConversationPanePr
 // space, so none moves the composer; they stack in one group, so none covers
 // another (L734).
 function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; centred: boolean }) {
+  // Not compiled; see CoworkWorkspace.
+  "use no memo"
   const {
     workspaceLoading,
     workspaceReconnecting,
@@ -148,6 +150,8 @@ function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; cent
 // layout and fades out at the place it had; the same element stays, so its
 // fade starts at once.
 function CentredAssistantRow({ rowRef, leaving, top }: { rowRef: RefObject<HTMLDivElement | null>; leaving: boolean; top: number }) {
+  // Not compiled; see CoworkWorkspace.
+  "use no memo"
   return (
     <div
       ref={rowRef}
@@ -185,6 +189,8 @@ function ConversationComposer({
   composerRef,
   send,
 }: Omit<ConversationPaneProps, "openArtifact"> & Pick<FirstSendMotion, "centred" | "composerRef" | "send">) {
+  // Not compiled; see CoworkWorkspace.
+  "use no memo"
   const { backendState, workspaceConnectionLost } = backend
   const { pendingContextItems, removingContextId, removeWorkspaceContext } = context
   const {
