@@ -10,8 +10,8 @@ import {
 
 // Operations portal (WS23) on the platform host. Each route's screen loads
 // only after sign-in, so the signed-out page ships the sign-in form alone, and
-// each route loads only its own screen. Hover or focus on the sign-in form
-// starts the download. Operator JWTs live in sessionStorage, so every call
+// each route loads only its own screen. An active stored session, or hover or
+// focus on the sign-in form, starts the download. Operator JWTs live in sessionStorage, so every call
 // runs client side through the operator BFF routes.
 
 const loadOrganizations = () => import("@/components/operator/ops-organizations-screen")
@@ -33,7 +33,7 @@ function OpsPortal({
   children: (session: ActiveOperatorSession) => ReactNode
 }) {
   return (
-    <OperatorSessionGate onSignInIntent={() => void load()}>
+    <OperatorSessionGate preloadScreen={() => void load()}>
       {(session) => (
         <Suspense key={session.expiresAt} fallback={<OperatorConsoleLoading />}>
           {children(session)}

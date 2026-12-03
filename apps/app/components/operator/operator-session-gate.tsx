@@ -74,18 +74,23 @@ export interface ActiveOperatorSession {
  */
 export function OperatorSessionGate({
   children,
-  onSignInIntent,
+  preloadScreen,
 }: {
   children: (session: ActiveOperatorSession) => ReactNode
-  /** Runs when the pointer or focus enters the sign-in form. */
-  onSignInIntent?: () => void
+  /**
+   * Starts the signed-in screen's download: when the stored session is
+   * active, and when the pointer or focus enters the sign-in form.
+   */
+  preloadScreen?: () => void
 }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<GateSession>({ status: "hydrating" })
 
   useMountEffect(() => {
     const stored = readStoredOperatorSession()
-    if (stored.status !== "active") {
+    if (stored.status === "active") {
+      preloadScreen?.()
+    } else {
       void queryClient.cancelQueries({ queryKey: OPERATOR_QUERY_KEY })
       queryClient.removeQueries({ queryKey: OPERATOR_QUERY_KEY })
     }
@@ -121,7 +126,7 @@ export function OperatorSessionGate({
   if (session.status === "signed_out") {
     return (
       <OperatorSignIn
-        onIntent={onSignInIntent}
+        onIntent={preloadScreen}
         onSignedIn={(minted: AuthTokenResponse) => {
           storeOperatorSession(minted)
           purgeOperatorData()
