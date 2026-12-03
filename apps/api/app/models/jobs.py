@@ -81,6 +81,7 @@ class JobRunModel(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_job_runs_tenant_id_id"),
         Index("ix_job_runs_tenant_target_job", "tenant_id", "target_type", "target_id", "job_type"),
+        Index("ix_job_runs_tenant_created", "tenant_id", "created_at"),
         # One job per key, in the scope that submit_job reads: the scope names the tenant and job type.
         Index(
             "uq_job_runs_idempotency",

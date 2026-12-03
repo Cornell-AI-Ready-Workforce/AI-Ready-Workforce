@@ -26,9 +26,12 @@ from app.schemas.org_portal import (
 from app.schemas.score_protocols import is_retired_protocol
 from app.services.cohort_report import band_counts, display_dimension_score
 from fastapi import HTTPException
+from sqlalchemy import literal
 
 DIMENSIONS = DimensionKey.__args__
 PRIMARY = DIMENSIONS[:4]
+# Generic plans need the literal event type to match ix_event_logs_session_started.
+SESSION_STARTED = literal("session_started", literal_execute=True)
 
 
 def employee_population(db, tenant_id):
@@ -68,7 +71,7 @@ def employee_population(db, tenant_id):
     session_ids = [row.session_id for row in attempts if row.session_id]
     sessions = session_gates(db, tenant_id, session_ids)
     entries = dict(db.execute(select(EventLogModel.session_id, func.min(EventLogModel.created_at)).where(
-        EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids), EventLogModel.event_type == 'session_started',
+        EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids), EventLogModel.event_type == SESSION_STARTED,
         EventLogModel.producer == 'session_lifecycle', EventLogModel.actor == 'system',
         EventLogModel.trust_class == 'server_authoritative').group_by(EventLogModel.session_id)).all())
     results = list(db.scalars(select(ScoreResultModel).join(ScoreRunModel,

@@ -11,6 +11,7 @@ from sqlalchemy import (
     JSON,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +23,15 @@ class EventLogModel(Base):
     __tablename__ = "event_logs"
     __table_args__ = (
         Index("ix_event_logs_session_type_position", "session_id", "event_type", "stream_position"),
+        # Entry reads filter on the INCLUDE columns and never visit the heap.
+        Index(
+            "ix_event_logs_session_started",
+            "tenant_id",
+            "session_id",
+            "created_at",
+            postgresql_include=["producer", "actor", "trust_class"],
+            postgresql_where=text("event_type = 'session_started'"),
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "session_id"],
             ["sessions.tenant_id", "sessions.id"],

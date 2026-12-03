@@ -1,6 +1,6 @@
 # Schema one-shots
 
-Last verified: 2026-11-15 (score-promotions before call metrics)
+Last verified: 2026-12-02 (query indexes)
 
 Apply reviewed SQL with the [release migrations task](../README.md#day-two-service-releases):
 `deploy/aws/release_fast_lane.sh schema-one-shot-<name> <sha>`.
@@ -10,6 +10,8 @@ Then apply [score promotions](score-promotions.md)
 `schema-one-shot-llm-call-metrics`. Apply these before rolling API and worker.
 
 [Revision format](revision-format.md) (`20261102_0001_revision_format`): the rollout, the format switch and the rollback.
+
+[Query indexes](query-indexes.md) follow call metrics.
 
 ## Hot JSON columns (`20261104_0001_hot_json_columns`)
 

@@ -47,6 +47,7 @@ from app.schemas.operator import (
 )
 from app.schemas.score_protocols import retired_protocol_clause
 from app.services import employer_read_models
+from app.services.org_dashboard import SESSION_STARTED
 from app.services.org_directory import (
     OrganizationMissingError,
     get_organization,
@@ -72,7 +73,7 @@ def read_operator_participant_counts(db, tenant_id: str) -> dict:
     # These entry and completion rules intentionally match employee_population.
     participant, run, session, event = AssessmentParticipantModel, AssessmentRunModel, SessionModel, EventLogModel
     entries = select(event.session_id, func.min(event.created_at).label("entered_at")).where(
-        event.tenant_id == tenant_id, event.event_type == "session_started",
+        event.tenant_id == tenant_id, event.event_type == SESSION_STARTED,
         event.producer == "session_lifecycle", event.actor == "system", event.trust_class == "server_authoritative",
     ).group_by(event.session_id).subquery()
     rows = db.execute(select(
