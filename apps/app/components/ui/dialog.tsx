@@ -3,12 +3,14 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
+import { useRouteDismissal } from "@/hooks/use-route-dismissal"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({ actionsRef, ...props }: DialogPrimitive.Root.Props) {
+  const actions = useRouteDismissal(props.open, actionsRef)
+  return <DialogPrimitive.Root data-slot="dialog" actionsRef={actions} {...props} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

@@ -3,10 +3,14 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
+import { useRouteDismissal } from "@/hooks/use-route-dismissal"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+function Select<Value, Multiple extends boolean | undefined = false>({ actionsRef, ...props }: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const actions = useRouteDismissal(props.open, actionsRef)
+  return <SelectPrimitive.Root<Value, Multiple> actionsRef={actions} {...props} />
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

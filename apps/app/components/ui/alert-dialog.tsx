@@ -3,11 +3,13 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 
+import { useRouteDismissal } from "@/hooks/use-route-dismissal"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
-function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
+function AlertDialog({ actionsRef, ...props }: AlertDialogPrimitive.Root.Props) {
+  const actions = useRouteDismissal(props.open, actionsRef)
+  return <AlertDialogPrimitive.Root data-slot="alert-dialog" actionsRef={actions} {...props} />
 }
 
 function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
