@@ -78,22 +78,38 @@ export function OperatorSessionGate({
 }: {
   children: (session: ActiveOperatorSession) => ReactNode
   /**
-   * Starts the signed-in screen's download: when the stored session is
-   * active, and when the pointer or focus enters the sign-in form.
+   * Downloads the signed-in screen's code. It starts when the pointer or focus
+   * enters the sign-in form, and the gate waits for it before each active
+   * session shows.
    */
-  preloadScreen?: () => void
+  preloadScreen?: () => Promise<unknown>
 }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<GateSession>({ status: "hydrating" })
 
+  // The loading state covers the screen download, so the screen renders with
+  // no Suspense fallback (a lazy render that suspends holds its fallback for
+  // React's 300 ms reveal throttle). A failed download shows the session
+  // anyway: the screen's lazy load retries and reports the failure.
+  function showActive(active: Extract<GateSession, { status: "active" }>): void {
+    if (!preloadScreen) {
+      setSession(active)
+      return
+    }
+    setSession({ status: "hydrating" })
+    void preloadScreen()
+      .catch(() => undefined)
+      .then(() => setSession(active))
+  }
+
   useMountEffect(() => {
     const stored = readStoredOperatorSession()
     if (stored.status === "active") {
-      preloadScreen?.()
-    } else {
-      void queryClient.cancelQueries({ queryKey: OPERATOR_QUERY_KEY })
-      queryClient.removeQueries({ queryKey: OPERATOR_QUERY_KEY })
+      showActive(stored)
+      return
     }
+    void queryClient.cancelQueries({ queryKey: OPERATOR_QUERY_KEY })
+    queryClient.removeQueries({ queryKey: OPERATOR_QUERY_KEY })
     setSession(stored)
   })
 
@@ -126,11 +142,11 @@ export function OperatorSessionGate({
   if (session.status === "signed_out") {
     return (
       <OperatorSignIn
-        onIntent={preloadScreen}
+        onIntent={preloadScreen ? () => void preloadScreen() : undefined}
         onSignedIn={(minted: AuthTokenResponse) => {
           storeOperatorSession(minted)
           purgeOperatorData()
-          setSession({
+          showActive({
             status: "active",
             token: minted.access_token,
             expiresAt: minted.expires_at,

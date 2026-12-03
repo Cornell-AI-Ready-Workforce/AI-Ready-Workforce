@@ -1,19 +1,13 @@
-type FileViewerModule = typeof import("./file-viewer-pane")
+import { keepLoaded } from "@/lib/loaded-or-lazy"
 
-let loaded: FileViewerModule | null = null
+// The open-file viewer module. A plain module, so the controls that prefetch
+// on hover and focus do not import the lazy component.
+export const fileViewerPaneModule = keepLoaded(() => import("./file-viewer-pane"))
 
-// Starts the open-file viewer download. A plain module, so the controls that
-// prefetch on hover and focus do not import the lazy component.
-export async function loadFileViewerPane(): Promise<FileViewerModule> {
-  loaded = await import("./file-viewer-pane")
-  return loaded
-}
-
-/** The viewer module once a download has finished, else null. */
-export function loadedFileViewerPane(): FileViewerModule | null {
-  return loaded
+export function loadFileViewerPane() {
+  return fileViewerPaneModule.load()
 }
 
 export function preloadFileViewerPane(): void {
-  void loadFileViewerPane()
+  void fileViewerPaneModule.load()
 }
