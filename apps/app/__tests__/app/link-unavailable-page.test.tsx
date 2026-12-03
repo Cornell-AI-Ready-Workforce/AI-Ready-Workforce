@@ -10,6 +10,13 @@ async function renderPage(reason: string | undefined) {
 }
 
 describe("link unavailable page", () => {
+  it("says the session couldn't be found for an unknown token", async () => {
+    await renderPage("not_found")
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("This session couldn’t be found")
+    expect(screen.getByText("We couldn’t open a session from this link. Contact your facilitator for a new invitation.")).toBeInTheDocument()
+  })
+
   it("says the assessment can't start yet for a refused launch", async () => {
     await renderPage("not_ready")
 
