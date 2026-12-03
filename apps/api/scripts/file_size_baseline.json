@@ -130,7 +130,7 @@
  "apps/app/app/dev/design-system/page.tsx": 21634,
  "apps/app/app/globals.css": 28503,
  "apps/app/components/candidate/cowork/deck-editor.ts": 25211,
- "apps/app/components/candidate/cowork/deck-preview.tsx": 32674,
+ "apps/app/components/candidate/cowork/deck-preview.tsx": 30090,
  "apps/app/components/candidate/cowork/deck-sanitize.ts": 41169,
  "apps/app/components/candidate/feedback-chat.tsx": 24066,
  "apps/app/components/operator/operator-organization-detail.tsx": 20857,
