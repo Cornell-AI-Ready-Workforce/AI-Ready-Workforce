@@ -84,7 +84,6 @@ function StartingPromptHint({
         variant="dark"
         disabled={disabled}
         onClick={() => {
-          setVisible(false)
           onSuppress()
           // Try it is an ordinary send, so it obeys the same gate as the
           // composer's own Send: a lost connection sends nothing.
@@ -97,10 +96,7 @@ function StartingPromptHint({
       </Button>
       <IconButton
         label="Dismiss starting suggestion"
-        onClick={() => {
-          setVisible(false)
-          onSuppress()
-        }}
+        onClick={onSuppress}
         icon={<XIcon className="size-3.5" aria-hidden="true" />}
       />
     </div>
