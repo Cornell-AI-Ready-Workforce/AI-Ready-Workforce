@@ -9,12 +9,13 @@ import {
 } from "@/lib/aiw/candidate-client"
 import type { CoworkWorkspaceBackendState } from "@/lib/aiw/cowork-workspace"
 import { startPerformanceMeasurement } from "@/lib/aiw/performance"
+import { Spinner } from "@/components/ui/spinner"
 
 import type { AddWorkspaceContext } from "./context-selection"
 import type { CoworkTourDoItStep } from "./cowork-tour"
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
 import type { RefetchBackendState } from "./cowork-workspace-backend"
-import { FileViewerPane, OpeningFileStatus } from "./lazy-file-viewer-pane"
+import { FileViewerPane } from "./lazy-file-viewer-pane"
 import { newerArtifact, type OpenArtifactReadsState } from "./use-open-artifact-reads"
 
 // A view-mode change the server did not record after one retry.
@@ -151,11 +152,12 @@ export function ActiveFilePane({
       : undefined
   return (
     // The boundary sits outside the measured node: on a first open the node
-    // mounts only once the viewer code has loaded.
-    <Suspense fallback={<OpeningFileStatus />}>
+    // mounts only once the viewer code has loaded. "Opening file…" is kept for
+    // a running detail read; a file the workspace holds opens on a spinner.
+    <Suspense fallback={<Spinner className="m-4" />}>
     <div ref={endFileMeasurement} id="cowork-tour-preview" data-telemetry-target="editor" className="h-full min-h-0">
     {artifactView.loading ? (
-      <OpeningFileStatus />
+      <p role="status" className="p-4 text-[15px] text-[var(--color-body)]">Opening file…</p>
     ) : (
       <FileViewerPane
         key={artifactView.openId}
