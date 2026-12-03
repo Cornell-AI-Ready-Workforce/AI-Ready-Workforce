@@ -1,6 +1,7 @@
 # Unit pin census
 
-Requires exactly `20261113_0001_call_metrics`. The transaction takes one
+Requires `20261113_0001_call_metrics` or
+`20261202_0001_query_indexes`. The transaction takes one
 repeatable-read snapshot, keeps row-level security on, and ends in `ROLLBACK`.
 It reads tenant by tenant from the lifecycle census registry. The statement
 timeout is 300 seconds. The lock timeout is 5 seconds.

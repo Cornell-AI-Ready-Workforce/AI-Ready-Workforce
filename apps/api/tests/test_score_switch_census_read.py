@@ -9,7 +9,7 @@ from tests.recovery_day_sql_scope import SYNTHETIC_ONE_SHOTS
 
 __all__ = ["plane"]
 FILE = "score-switch-census-read.sql"
-ACCEPTED = ("20261115_0001_score_promotions", "20261113_0001_call_metrics")
+ACCEPTED = ("20261115_0001_score_promotions", "20261113_0001_call_metrics", "20261202_0001_query_indexes")
 
 
 @pytest.mark.parametrize("revision", ACCEPTED)

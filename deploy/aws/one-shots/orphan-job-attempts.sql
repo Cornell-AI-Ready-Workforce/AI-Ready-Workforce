@@ -6,8 +6,8 @@
 -- attempt running; nothing closed it once the later attempt ended the job. A second run changes nothing.
 -- Accepts 20261110_0003_assignment_modes,
 -- 20261111_0001_judge_checkpoints,
--- 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics.
+-- 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
 -- Keeps alembic_version. Tenant by tenant under forced row level security, as lifecycle-census-read.sql reads; it does
 -- not lift FORCE ROW LEVEL SECURITY. Limit: a tenant that no source below names is not reached and not counted.
 -- job_dispatch_summary holds a row for each tenant that ever inserted a job.
@@ -27,13 +27,15 @@ DO $$ BEGIN
                 '20261110_0003_assignment_modes',
                 '20261111_0001_judge_checkpoints',
                 '20261115_0001_score_promotions',
-                '20261113_0001_call_metrics'
+                '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'OJA01', MESSAGE = 'alembic_version was not one of '
             || '20261110_0003_assignment_modes, '
             || '20261111_0001_judge_checkpoints, '
             || '20261115_0001_score_promotions, '
-            || '20261113_0001_call_metrics before this one-shot';
+            || '20261113_0001_call_metrics, '
+            || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     -- The same handler as the main block below: a DO block cannot share one.

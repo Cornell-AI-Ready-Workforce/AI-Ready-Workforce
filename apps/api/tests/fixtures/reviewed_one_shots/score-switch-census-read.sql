@@ -1,5 +1,6 @@
 -- Study 1 serving census. Counts and fixed labels only. No production run is authorized.
--- Accepts 20261115_0001_score_promotions or 20261113_0001_call_metrics.
+-- Accepts 20261115_0001_score_promotions, 20261113_0001_call_metrics, or
+-- 20261202_0001_query_indexes.
 -- Uses the same tenant and family as recovery-day-steps-switch.sql. Forced RLS stays enabled.
 BEGIN;
 SET TRANSACTION READ ONLY;
@@ -14,7 +15,8 @@ DECLARE
     n bigint;
 BEGIN
     IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
-                '20261115_0001_score_promotions', '20261113_0001_call_metrics'
+                '20261115_0001_score_promotions', '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION 'score_switch_census_head_mismatch';
     END IF;

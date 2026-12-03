@@ -16,8 +16,8 @@ from tests.recovery_day_sql_scope import one_shot_test_path
 __all__ = ["plane"]
 FILE = "library-org-read.sql"
 PREFIX = "library-org-read: "
-REVISION = "20261113_0001_call_metrics"
-ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", REVISION)
+REVISION = "20261202_0001_query_indexes"
+ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics", REVISION)
 STATUSES = ("active", "scored", "submitted", "void", "other")
 NOTICE = re.compile(
     r"library-org-read: (?:library organizations|assessment runs|non-preview participants|"

@@ -7,8 +7,8 @@ from tests.library_org_read_fixtures import LibrarySeed
 from tests.recovery_day_sql_scope import FAMILY, TENANT
 FILE = "recovery-day-open-pairs-read.sql"
 PREFIX = "recovery-day-open-pairs-read: "
-REVISION = "20261113_0001_call_metrics"
-ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", REVISION)
+REVISION = "20261202_0001_query_indexes"
+ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics", REVISION)
 LABELS = (
     "scoring_config recovery_day_v1",
     "scoring_config recovery_day_v2",

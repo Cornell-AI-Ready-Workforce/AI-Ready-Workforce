@@ -15,7 +15,8 @@ __all__ = ["plane"]
 FILE = "score-publication-read.sql"
 SECRET = "publication-secret"
 P = "score-publication-read: "
-ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics")
+ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics",
+            "20261202_0001_query_indexes")
 # A stored \u0000 escape makes PostgreSQL JSON functions fail and quote the value in the error context.
 NUL = SECRET + "\u0000"
 # Stored statuses outside the declared sets: each must print as other, its text absent.

@@ -5,8 +5,8 @@ Last verified: 2026-11-15
 `orphan-job-attempts.sql` closes each `job_attempts` row that is still
 `running` while its `job_runs` row is `completed` or `failed_permanent`.
 It requires `20261110_0003_assignment_modes`,
-`20261111_0001_judge_checkpoints`, `20261115_0001_score_promotions` or
-`20261113_0001_call_metrics` and does not change `alembic_version`.
+`20261111_0001_judge_checkpoints`, `20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` and does not change `alembic_version`.
 
 ## Cause
 
@@ -62,7 +62,7 @@ changes nothing; run it again. The worker can keep its current count.
 ## Run
 
 Before the run, check that `apps/api/alembic/versions` at the release sha has
-head `20261113_0001_call_metrics`. If the release holds a later
+head `20261202_0001_query_indexes`. If the release holds a later
 migration, the stage refuses and changes nothing; the version guard then
 needs a new commit.
 

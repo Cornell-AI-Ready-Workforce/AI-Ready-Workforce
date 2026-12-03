@@ -1,5 +1,6 @@
 -- Retirement census (#523): read-only, counts only, under forced RLS. Run only on the owner's word.
--- Accepts 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, or 20261113_0001_call_metrics. Ends in ROLLBACK.
+-- Accepts 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, 20261113_0001_call_metrics,
+-- or 20261202_0001_query_indexes. Ends in ROLLBACK.
 -- C1: frozen candidate-visible deck with a Python-truthy deliverable and no output slot, by status and preview.
 -- C1b: any frozen candidate-visible deck material, including seeded decks without a deliverable or with output slots.
 -- Either the session marker or a linked participant marker makes a session a preview.
@@ -23,13 +24,15 @@ DO $$ BEGIN
     IF (SELECT count(*) <> 1
             OR count(*) FILTER (WHERE version_num IN (
                 '20261111_0001_judge_checkpoints',
-                '20261115_0001_score_promotions', '20261113_0001_call_metrics'
+                '20261115_0001_score_promotions', '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1
             FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'RCR01',
             MESSAGE = 'alembic_version was not one of '
                 || '20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, '
-                || '20261113_0001_call_metrics before this one-shot';
+                || '20261113_0001_call_metrics, '
+                || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     -- Both DO blocks need their own handler, as in library-org-read.sql.

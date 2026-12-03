@@ -27,7 +27,8 @@ match the package bytes.
    `deploy/aws/release_fast_lane.sh schema-one-shot-recovery-day-open-pairs-read <sha>`.
    The image of `<sha>` must contain `recovery-day-open-pairs-read.sql`.
    The read accepts `20261111_0001_judge_checkpoints`,
-   `20261115_0001_score_promotions` or `20261113_0001_call_metrics`.
+   `20261115_0001_score_promotions`,
+   `20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
    Read the line `pairs_at_risk_launchable` in the task log. It counts the
    Task 1 sessions whose Task 2 can still launch. Go to step 3 when it is 0. If
    it is not 0, report the count to the owner and wait. The counts are valid

@@ -14,8 +14,8 @@ from scripts.apply_schema_one_shot import ONE_SHOTS_DIR
 SECRET = "census_secret"
 PREFIX = "latency-census-read: "
 SCORING_PREFIX = "scoring-latency-census-read: "
-HEAD = "20261113_0001_call_metrics"
-ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", HEAD)
+HEAD = "20261202_0001_query_indexes"
+ACCEPTED = ("20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics", HEAD)
 
 
 class LatencySeed(Seed):

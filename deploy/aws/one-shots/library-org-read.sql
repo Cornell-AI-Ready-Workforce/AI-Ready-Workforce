@@ -1,7 +1,7 @@
 -- Library organization read: counts only, under forced row level security. No row content reaches NOTICE.
 -- Accepts 20261111_0001_judge_checkpoints,
--- 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics.
+-- 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
 -- A session is a preview if its own marker or a linked participant marker is set.
 -- Between-task Task 1 requires attempt_index = 1 and has role baseline_evidence in the platform. A single-attempt
 -- participant has index NULL and role single and is never between tasks. assessment_runs_attempts.py creates Task 2
@@ -23,12 +23,14 @@ DO $$ BEGIN
     IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
                 '20261111_0001_judge_checkpoints',
                 '20261115_0001_score_promotions',
-                '20261113_0001_call_metrics'
+                '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'LOR01', MESSAGE = 'alembic_version was not one of '
             || '20261111_0001_judge_checkpoints, '
             || '20261115_0001_score_promotions, '
-            || '20261113_0001_call_metrics before this one-shot';
+            || '20261113_0001_call_metrics, '
+            || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     -- The main block below repeats these branches: a DO block cannot share a handler.

@@ -10,8 +10,8 @@
 -- message and no row text.
 -- Run: deploy/aws/release_fast_lane.sh schema-one-shot-lifecycle-census-read <sha>, at alembic_version
 -- 20261110_0002_job_idempotency (after the phase 0 one-shots), 20261110_0003_assignment_modes,
--- 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics. The output is the
+-- 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes. The output is the
 -- lifecycle-census-read: NOTICE lines in the task log.
 BEGIN;
 SET TRANSACTION READ ONLY;
@@ -25,14 +25,16 @@ DO $$ BEGIN
                 '20261110_0003_assignment_modes',
                 '20261111_0001_judge_checkpoints',
                 '20261115_0001_score_promotions',
-                '20261113_0001_call_metrics'
+                '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING MESSAGE = 'alembic_version was not one of '
             || '20261110_0002_job_idempotency, '
             || '20261110_0003_assignment_modes, '
             || '20261111_0001_judge_checkpoints, '
             || '20261115_0001_score_promotions, '
-            || '20261113_0001_call_metrics before this one-shot';
+            || '20261113_0001_call_metrics, '
+            || '20261202_0001_query_indexes before this one-shot';
     END IF;
 END $$;
 

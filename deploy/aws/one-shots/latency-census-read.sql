@@ -14,8 +14,8 @@
 -- Invalid response bodies and tool results are counted. Any other
 -- JSON data error stops the read with a fixed message and no row text; missing schema also has a fixed message.
 -- Run: deploy/aws/release_fast_lane.sh schema-one-shot-latency-census-read <sha>
--- Accepts 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics.
+-- Accepts 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
 BEGIN;
 SET TRANSACTION READ ONLY;
 -- ACCESS SHARE only; give up instead of waiting behind a schema lock.
@@ -27,13 +27,15 @@ DO $$ BEGIN
     IF (SELECT count(*) <> 1
             OR count(*) FILTER (WHERE version_num IN (
                 '20261111_0001_judge_checkpoints',
-                '20261115_0001_score_promotions', '20261113_0001_call_metrics'
+                '20261115_0001_score_promotions', '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1
             FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'LCR01',
             MESSAGE = 'alembic_version was not one of '
                 || '20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, '
-                || '20261113_0001_call_metrics before this one-shot';
+                || '20261113_0001_call_metrics, '
+                || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     WHEN SQLSTATE 'LCR01' THEN

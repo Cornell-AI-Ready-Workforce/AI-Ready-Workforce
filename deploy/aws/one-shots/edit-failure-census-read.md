@@ -1,6 +1,6 @@
 # Edit failure census read
 
-Requires exactly `20261113_0001_call_metrics`. Read only; ends in `ROLLBACK`.
+Requires `20261113_0001_call_metrics` or `20261202_0001_query_indexes`. Read only; ends in `ROLLBACK`.
 No migration or application behavior changes.
 
 ```sh

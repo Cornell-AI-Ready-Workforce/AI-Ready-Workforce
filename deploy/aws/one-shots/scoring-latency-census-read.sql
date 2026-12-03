@@ -15,8 +15,8 @@
 -- Each census file repeats its transaction, guard and tenant loop so operators can run either read independently.
 -- All sections use [window_start, window_end), in UTC. Groups under five valid values print the count only.
 -- Run: deploy/aws/release_fast_lane.sh schema-one-shot-scoring-latency-census-read <sha>
--- Accepts 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics.
+-- Accepts 20261111_0001_judge_checkpoints, 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
 BEGIN;
 SET TRANSACTION READ ONLY;
 -- ACCESS SHARE only; give up instead of waiting behind a schema lock.
@@ -28,13 +28,15 @@ DO $$ BEGIN
     IF (SELECT count(*) <> 1
             OR count(*) FILTER (WHERE version_num IN (
                 '20261111_0001_judge_checkpoints',
-                '20261115_0001_score_promotions', '20261113_0001_call_metrics'
+                '20261115_0001_score_promotions', '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1
             FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'SLR01',
             MESSAGE = 'alembic_version was not one of '
                 || '20261111_0001_judge_checkpoints, 20261115_0001_score_promotions, '
-                || '20261113_0001_call_metrics before this one-shot';
+                || '20261113_0001_call_metrics, '
+                || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     WHEN SQLSTATE 'SLR01' THEN

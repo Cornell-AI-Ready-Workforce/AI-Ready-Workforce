@@ -8,7 +8,7 @@ from rubric_backfill_fixtures import notices, plane as plane
 from scripts.apply_schema_one_shot import ONE_SHOTS_DIR
 
 FILE = "unit-pin-census-read.sql"
-HEAD = "20261113_0001_call_metrics"
+HEAD = "20261202_0001_query_indexes"
 
 
 def test_unit_pin_census_has_no_writes_and_masks_printable_fields():

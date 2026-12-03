@@ -13,11 +13,12 @@ QUOTED_PASSWORD = "p'a\\ ss"
 QUOTED_URL = make_conninfo(dbname=f"postgresql://owner:{QUOTED_PASSWORD}@db/test")
 
 
-def test_repo_has_one_head_after_score_promotions() -> None:
-    assert check_migration_head.repo_heads() == {"20261113_0001_call_metrics"}
+def test_repo_has_one_head_after_query_indexes() -> None:
+    assert check_migration_head.repo_heads() == {"20261202_0001_query_indexes"}
     scripts = ScriptDirectory(str(check_migration_head.API_DIR / "alembic"))
     revisions = scripts.iterate_revisions("head", "20261111_0001_judge_checkpoints")
     assert [(revision.revision, revision.down_revision) for revision in revisions] == [
+        ("20261202_0001_query_indexes", "20261113_0001_call_metrics"),
         ("20261113_0001_call_metrics", "20261115_0001_score_promotions"),
         ("20261115_0001_score_promotions", "20261111_0001_judge_checkpoints"),
     ]

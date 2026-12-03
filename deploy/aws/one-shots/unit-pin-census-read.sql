@@ -10,10 +10,12 @@ SET LOCAL search_path = pg_catalog, public;
 SET LOCAL row_security = on;
 
 DO $$ BEGIN
-    IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN ('20261113_0001_call_metrics')) <> 1
-            FROM alembic_version) THEN
+    IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
+                '20261113_0001_call_metrics', '20261202_0001_query_indexes'
+            )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'UPC01',
-            MESSAGE = 'alembic_version was not one of 20261113_0001_call_metrics before this one-shot';
+            MESSAGE = 'alembic_version was not one of 20261113_0001_call_metrics, '
+                || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     WHEN SQLSTATE 'UPC01' THEN

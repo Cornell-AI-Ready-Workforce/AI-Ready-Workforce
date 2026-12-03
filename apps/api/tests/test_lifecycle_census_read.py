@@ -23,7 +23,8 @@ JOBS = "completed, failed_permanent, pending, retrying, running"
 ATTEMPTS = "completed, failed, interrupted, running"
 # Later additive migrations preserve the census tables and read policies.
 ACCEPTED = ("20261110_0002_job_idempotency", "20261110_0003_assignment_modes",
-            "20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics")
+            "20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics",
+            "20261202_0001_query_indexes")
 EXPECTED = [
     # _seed analyzes sessions only; the other tables have no planner estimate.
     P + "sessions 14 (planner estimate 14); status active 1, ready 1, scored 1, submitted 9, unprintable 1, void 1",

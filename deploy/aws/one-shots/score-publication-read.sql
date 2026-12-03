@@ -2,8 +2,8 @@
 -- score run while no feedback_instance_served event exists (a score available, its feedback unpublished), and the
 -- failed_permanent score jobs. The owner decides from these counts whether the publication repair is built.
 -- Accepts 20261111_0001_judge_checkpoints,
--- 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics.
+-- 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
 -- NOTICE lines hold counts and SQL literals only: the bucket names below, a CASE literal for each declared session and
 -- job status, and other for any status outside them. No id, no row content, no stored value.
 -- Tenant tables are read tenant by tenant under forced row level security, as lifecycle-census-read.sql reads; it does
@@ -26,12 +26,14 @@ DO $$ BEGIN
     IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
                 '20261111_0001_judge_checkpoints',
                 '20261115_0001_score_promotions',
-                '20261113_0001_call_metrics'
+                '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'SPR01', MESSAGE = 'alembic_version was not one of '
             || '20261111_0001_judge_checkpoints, '
             || '20261115_0001_score_promotions, '
-            || '20261113_0001_call_metrics before this one-shot';
+            || '20261113_0001_call_metrics, '
+            || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     -- The main block below repeats these branches: a DO block cannot share a handler.

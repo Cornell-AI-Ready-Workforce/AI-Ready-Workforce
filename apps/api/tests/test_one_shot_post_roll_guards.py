@@ -31,9 +31,9 @@ POST_ROLL = (('revision-format-backfill.sql', 1, 1, ASSIGNMENT_MODES),
              ('recovery-day-open-pairs-read.sql', 1, 7, None),
              ('latency-census-read.sql', 1, 7, None),
              ('scoring-latency-census-read.sql', 1, 7, None),
-             ('edit-failure-census-read.sql', 1, CHAIN.index(CALL_METRICS), CALL_METRICS),
-             ('assistant-cache-census-read.sql', 1, CHAIN.index(CALL_METRICS), CALL_METRICS),
-             ('unit-pin-census-read.sql', 1, CHAIN.index(CALL_METRICS), CALL_METRICS))
+             ('edit-failure-census-read.sql', 1, CHAIN.index(CALL_METRICS), None),
+             ('assistant-cache-census-read.sql', 1, CHAIN.index(CALL_METRICS), None),
+             ('unit-pin-census-read.sql', 1, CHAIN.index(CALL_METRICS), None))
 GUARD = re.compile(r'DO \$\$ BEGIN\n {4}IF \(SELECT count\(\*\).*?FROM alembic_version\) THEN\n.*?END \$\$;', re.S)
 
 

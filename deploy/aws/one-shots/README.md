@@ -264,8 +264,9 @@ in order:
 `20261110_0002_job_idempotency`,
 `20261110_0003_assignment_modes`,
 `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or
-`20261113_0001_call_metrics`.
+`20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or
+`20261202_0001_query_indexes`.
 
 `rubric-global-read.sql` is read only. Accepts
 `20261107_0001_thought_heading`,
@@ -273,71 +274,23 @@ in order:
 `20261110_0002_job_idempotency`,
 `20261110_0003_assignment_modes`,
 `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or
-`20261113_0001_call_metrics`.
+`20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or
+`20261202_0001_query_indexes`.
 
-[`latency-census-read.sql`](latency-census-read.sql): assistant turns, calls and
-tools. Read only; ends in `ROLLBACK`. Accepts `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or `20261113_0001_call_metrics`. Run:
-
-```sh
-deploy/aws/release_fast_lane.sh schema-one-shot-latency-census-read <sha>
-```
-
-Tool outcomes add `recovered_error` for completed receipts with `result.ok=false`.
-Error labels use `error_code`, else `result.error_code`, through the fixed set.
-Tool results that cannot convert to JSONB have `result_invalid` counts by tool.
-Their result keys are skipped; the read retains the stored status and counts an unknown error as `other`.
-`failed_before_last` includes both terminal and recoverable failures before the
-last mutation. `cached_field_present` counts JSON numbers, including zero;
-`cached_field_null` counts explicit nulls. Missing keys, strings and booleans
-count in `cached_tokens_missing`. Argument sizes count stored JSON bytes.
-
-Assistant `reasoning_tokens` measurements read the stored response body.
-`reasoning_tokens_zero` counts calls whose body reasoning value is numeric zero.
-The body value can be LiteLLM's: a synthesized zero or a nonzero estimate cannot
-be distinguished from a provider-reported value. The `reasoning_tokens` column
-added in revision `20261113_0001_call_metrics` is the reliable source for later
-rows; this census continues to read the body.
-
-[`scoring-latency-census-read.sql`](scoring-latency-census-read.sql): scorer
-calls, score jobs and feedback replies. Read only; ends in `ROLLBACK`. Accepts
-`20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or `20261113_0001_call_metrics`. Run:
-
-```sh
-deploy/aws/release_fast_lane.sh schema-one-shot-scoring-latency-census-read <sha>
-```
-
-Scorer HTTP counts and calls per run exclude calls whose reply named no model:
-`_record_calls` did not store them. Those judge/card calls appear only in
-`steps_judge_call` log lines. Feedback call counts include all purposes linked
-to both the reply id and its session.
-
-First-claim wait uses the earliest attempt 1 per job across all history, then
-keeps claims inside the window. Eligibility is job creation time, as score
-submission sets it. Retry wait cannot be recovered after claims replace the
-timestamps; `queue_wait_retry_unavailable` counts those attempts. Pending age
-uses `coalesce(next_attempt_at, created_at)`, as `AIW/JobQueue/OldestPendingAge`
-does. Attempts use `started_at` as creation time.
-
-Each census captures its own last-30-day window in UTC under forced RLS.
-NOTICE prefixes match the filename without `.sql`. Lines report window bounds,
-then `tenant=<tenant> section=<section> group=<group> metric=<metric> n=<count>`,
-then the registered tenant count. At least five valid measurements add p50,
-p90, p95 and max to three decimals. Times are milliseconds; throughput is
-completion tokens per second. Missing measurements have `_missing` counts.
-The SQL headers list JSON reads, index costs and fixed error behavior.
+[Latency censuses](latency-census-read.md): assistant and scorer timing, read only.
 
 [Orphans](orphan-job-attempts.md): post-roll data repair. Accepts
 `20261110_0003_assignment_modes`,
 `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or
-`20261113_0001_call_metrics`.
+`20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or
+`20261202_0001_query_indexes`.
 
 [Score publication read](score-publication-read.md): read only. Accepts
 `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or `20261113_0001_call_metrics`.
+`20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
 
 [Library organization read](library-org-read.md).
 
@@ -347,7 +300,8 @@ stored `moves_*` job codes, `lab_import` runs by status, and non-preview served 
 Reports snapshots excluded by the `\u0000` guard and numeric planner estimates (-1 means never analyzed).
 Fixed labels and counts only; totals cover registered tenants under forced RLS.
 Accepts `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or `20261113_0001_call_metrics`.
+`20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
 
 `recovery-day-open-pairs-read.sql` (private overlay): read only.
 It runs before step 3 of the private Recovery Day v3 unit swap runbook.
@@ -358,14 +312,16 @@ sessions with no launched Task 2 (`pairs_at_risk`). Act on
 are valid only while the output shows `scoring_config recovery_day_v1 1` and
 `scoring_binding recovery_day_v1 1`.
 Accepts `20261111_0001_judge_checkpoints`,
-`20261115_0001_score_promotions` or `20261113_0001_call_metrics`.
+`20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
 
 [Call metrics](llm-call-metrics.md): `llm-call-metrics.sql` requires exactly
 `20261115_0001_score_promotions` and advances to `20261113_0001_call_metrics`.
 Run it after score promotions and before rolling API and worker.
 
 `score-switch-census-read.sql` (private overlay): read only;
-accepts `20261115_0001_score_promotions` or `20261113_0001_call_metrics`.
+accepts `20261115_0001_score_promotions`,
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
 It prints serving counts and ends in `ROLLBACK`.
 
 [Edit failure census](edit-failure-census-read.md).

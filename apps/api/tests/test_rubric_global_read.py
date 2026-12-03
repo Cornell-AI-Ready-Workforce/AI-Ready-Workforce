@@ -40,6 +40,7 @@ def _expected(rubrics, families):
 
 @pytest.mark.parametrize("post_roll_revision", (
     "20261111_0001_judge_checkpoints", "20261115_0001_score_promotions", "20261113_0001_call_metrics",
+    "20261202_0001_query_indexes",
 ))
 def test_global_read_lists_each_reference_per_tenant_and_changes_nothing(capsys, plane, post_roll_revision):
     with plane.engine.begin() as conn:

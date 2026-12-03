@@ -20,7 +20,7 @@ FILE = "orphan-job-attempts.sql"
 SECRET = "orphan-secret"
 P = "orphan-job-attempts: "
 ACCEPTED = ("20261110_0003_assignment_modes", "20261111_0001_judge_checkpoints",
-            "20261115_0001_score_promotions", "20261113_0001_call_metrics")
+            "20261115_0001_score_promotions", "20261113_0001_call_metrics", "20261202_0001_query_indexes")
 CLOSED = ("interrupted", "lease_expired")
 AFTER = P + "after: running attempts on completed or failed_permanent jobs {} in the {} registered tenants"
 ATTEMPTS = text("SELECT id, status, error_code, error_detail, started_at, completed_at FROM job_attempts ORDER BY id")

@@ -1,7 +1,7 @@
 -- Recovery Day open pairs read: counts only, under forced row level security. No row content reaches NOTICE.
 -- Accepts 20261111_0001_judge_checkpoints,
--- 20261115_0001_score_promotions, or
--- 20261113_0001_call_metrics.
+-- 20261115_0001_score_promotions,
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
 -- Keep library-org-read.sql's between-task rule: participant attempt_index = 1, neither preview marker set,
 -- and no linked non-preview Task 2 session in any status. source_session_id links attempts, not group ids.
 -- The platform gives Task 1 role baseline_evidence; the model selects by index without a role filter.
@@ -26,12 +26,14 @@ DO $$ BEGIN
     IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
                 '20261111_0001_judge_checkpoints',
                 '20261115_0001_score_promotions',
-                '20261113_0001_call_metrics'
+                '20261113_0001_call_metrics',
+                '20261202_0001_query_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'LOR01', MESSAGE = 'alembic_version was not one of '
             || '20261111_0001_judge_checkpoints, '
             || '20261115_0001_score_promotions, '
-            || '20261113_0001_call_metrics before this one-shot';
+            || '20261113_0001_call_metrics, '
+            || '20261202_0001_query_indexes before this one-shot';
     END IF;
 EXCEPTION
     -- The main block below repeats these branches: a DO block cannot share a handler.
