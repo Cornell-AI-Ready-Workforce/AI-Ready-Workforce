@@ -3,8 +3,8 @@ import { expect } from "e2e"
 import { createOrganization, employeeLink, libraryScenarioId, operatorToken, orgOrigin } from "./support/operator-api"
 
 // The ways in from a link: the employee personal link (/l/<token>) on an org
-// host, the study front door (/) and the fixed copy of the link-unavailable and
-// try-out unavailable pages. The operator API arranges each organization,
+// host, the study front door (/), and the link-unavailable and try-out
+// unavailable pages. The operator API arranges each organization,
 // its scenario (E2E library fixture A, imported by the qa-stack bootstrap) and
 // the employee upload that issues the link. Smoke provider; no model calls.
 const slug = (name: string) => `${name}-${Date.now().toString(36)}`
@@ -37,17 +37,12 @@ test("an unknown personal link on an org host shows that the link is not valid",
   await expect(screen.getByRole("button", "Start")).toHaveCount(0)
 })
 
-test("the link-unavailable page shows the fixed copy for each reason", async ({ app, screen }) => {
-  const pages = [
-    ["?reason=not_found", "This session couldn’t be found", "We couldn’t open a session from this link. Contact your facilitator for a new invitation."],
-    ["?reason=not_ready", "This assessment can’t start yet", "Contact your facilitator."],
-    ["", "This link has expired or been used", "Contact your facilitator for a new invitation."],
-  ] as const
-  for (const [query, heading, body] of pages) {
-    await app.open(`/link-unavailable${query}`)
-    await expect(screen.getByRole("heading", { level: 1 })).toHaveText(heading)
-    await expect(screen.getByText(body, { exact: true })).toBeVisible()
-  }
+// One open per page proves the route renders; the copy for each reason is
+// covered by the page tests in __tests__/app.
+test("the link-unavailable page renders", async ({ app, screen }) => {
+  await app.open("/link-unavailable?reason=not_ready")
+
+  await expect(screen.getByRole("heading", { level: 1 })).toHaveText("This assessment can’t start yet")
 })
 
 test("the study front door without all three Connect ids shows Invalid assessment link", async ({ app, screen }) => {
@@ -56,16 +51,8 @@ test("the study front door without all three Connect ids shows Invalid assessmen
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Invalid assessment link")
 })
 
-test("the try-out unavailable page shows the heading for each reason, and an unknown reason reads as a failed connection", async ({ app, screen }) => {
-  const pages = [
-    ["missing_fields", "Invalid assessment link"],
-    ["closed", "This assessment has ended"],
-    ["rate_limited", "Too many attempts"],
-    ["unavailable", "Connection failed"],
-    ["not-a-reason", "Connection failed"],
-  ] as const
-  for (const [reason, heading] of pages) {
-    await app.open(`/tryout/unavailable?reason=${reason}`)
-    await expect(screen.getByRole("heading", { level: 1 })).toHaveText(heading)
-  }
+test("the try-out unavailable page renders", async ({ app, screen }) => {
+  await app.open("/tryout/unavailable?reason=closed")
+
+  await expect(screen.getByRole("heading", { level: 1 })).toHaveText("This assessment has ended")
 })

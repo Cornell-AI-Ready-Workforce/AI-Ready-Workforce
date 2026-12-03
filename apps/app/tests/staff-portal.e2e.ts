@@ -32,26 +32,15 @@ describe("staff portal", { serial: true }, () => {
     await expect(browser).toHaveURL(`${origin}/sign-in`)
   })
 
-  test("the setup link refuses a short password and a mismatch, then saves and opens the dashboard", async ({ app, screen, browser }) => {
+  // The client-side refusals (short password, mismatch, another domain) are
+  // covered by __tests__/components/portal/staff-sign-in.test.tsx.
+  test("the setup link saves a password and opens the dashboard", async ({ app, screen, browser }) => {
     await app.open(setupUrl)
     await expect(screen.getByRole("heading", "Set your password")).toBeVisible()
     await expect(screen.getByLabel("Work email")).toHaveValue(email)
-    const password = screen.getByLabel("New password")
-    const confirm = screen.getByLabel("Confirm password")
-    const save = screen.getByRole("button", "Save password")
-
-    await password.fill("too-short")
-    await confirm.fill("too-short")
-    await save.click()
-    await expect(screen.getByText("Use at least 15 characters.")).toBeVisible()
-
-    await password.fill(PASSWORD)
-    await confirm.fill(`${PASSWORD}x`)
-    await save.click()
-    await expect(screen.getByText("Passwords do not match.")).toBeVisible()
-
-    await confirm.fill(PASSWORD)
-    await save.click()
+    await screen.getByLabel("New password").fill(PASSWORD)
+    await screen.getByLabel("Confirm password").fill(PASSWORD)
+    await screen.getByRole("button", "Save password").click()
 
     await expect(screen.getByRole("heading", "Dashboard")).toBeVisible({ timeout: 30_000 })
     await expect(browser).toHaveURL(`${origin}/dashboard`)
@@ -108,16 +97,11 @@ describe("staff portal", { serial: true }, () => {
     await expect(screen.getByRole("button", "Forgot password?")).toHaveCount(0)
   })
 
-  test("sign-in refuses another domain and a wrong password, then signs in", async ({ app, screen, browser }) => {
+  test("sign-in refuses a wrong password, then signs in", async ({ app, screen, browser }) => {
     await app.open(`${origin}/sign-in`)
     const emailField = screen.getByLabel("Work email")
     const passwordField = screen.getByLabel("Password")
     const signIn = screen.getByRole("button", "Sign in")
-
-    await emailField.fill("admin@other.example")
-    await passwordField.fill(PASSWORD)
-    await signIn.click()
-    await expect(screen.getByText(`Use your @${domain} email.`)).toBeVisible()
 
     await emailField.fill(email)
     await passwordField.fill(`${PASSWORD}x`)
