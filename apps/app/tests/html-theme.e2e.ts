@@ -5,8 +5,11 @@ import { DASHBOARD, DECK, MEMO, openFile, openHtmlSession, themeHex, themeTokens
 // H10: outputs and sources take their colours from the app's token values for
 // the current theme; stored HTML carries none. Each test seeds its own session.
 
-// Computed colours on the open output page: its page, body text, accent
-// heading, table rule and the first drawn chart series.
+// Computed colours on the open output page: its page, body text, section
+// heading, header logo, table rule and the first drawn chart series. The
+// sample's look has no house style, so its section headings keep the body text
+// colour (architecture/document-looks.md § House style) and the logo carries
+// the accent.
 const memoColours = (browser: Browser) =>
   browser.evaluate(() => {
     const host = document.querySelector<HTMLElement>('[data-testid="output-page"]')!
@@ -15,7 +18,8 @@ const memoColours = (browser: Browser) =>
     return {
       page: getComputedStyle(host).backgroundColor,
       text: style('p[data-id="m-p-sum"]').color,
-      accent: style('h2[data-id="m-h-sum"]').color,
+      heading: style('h2[data-id="m-h-sum"]').color,
+      accent: style("main[data-doc] > header figure > svg").fill,
       rule: style('td[data-id="m-a-r1c1"]').borderBottomColor,
       chart: style(".aiw-chart-fill-1").fill,
     }
@@ -40,6 +44,7 @@ test("the light and dark themes draw documents, charts and sources with their to
     await expect.poll(() => memoColours(browser)).toEqual({
       page: tokens["--doc-bg"],
       text: tokens["--doc-fg"],
+      heading: tokens["--doc-fg"],
       accent: tokens["--doc-accent"],
       rule: tokens["--doc-rule"],
       chart: tokens["--chart-1"],

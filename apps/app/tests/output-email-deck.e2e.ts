@@ -6,7 +6,7 @@ import { append, chartLabels, DECK, EMAIL, latestRevision, openFile, openHtmlSes
 // Each test seeds its own post-tour session. No model calls.
 const CC = "jordan.park@northwind.example"
 const SLIDE1_NOTES = "Open with the headline: three regions on or near plan, West under."
-const LONG_BULLET = " The two accounts are Ridgeline Supply and Coastal Outfitters; both paused in the first week of August and neither has a restart date yet.".repeat(5)
+const LONG_BULLET = " The two accounts are Ridgeline Supply and Coastal Outfitters; both paused in the first week of August and neither has a restart date yet.".repeat(10)
 
 // The email header of each page in a region (the Work tab; a History
 // revision's Before and After), as the page shows it: the mail look's drawn
