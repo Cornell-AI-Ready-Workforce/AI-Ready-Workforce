@@ -214,15 +214,14 @@ def workspace_content_for_material(material: SourcePackMaterial) -> str | dict[s
         ) from exc
 
 
-def _missing_deliverable_selections(
+def _seed_deliverable_selections(
     session_id: str,
     materials: tuple[SourcePackMaterial, ...],
     artifacts_by_material_id: dict[str, dict[str, Any]],
-    events: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
+) -> None:
     selected_keys = {
         str(payload["deliverable_key"])
-        for event in events
+        for event in session_repository.list_events(session_id)
         if event.get("event_type") == WORKSPACE_DELIVERABLE_SELECTION_EVENT
         and isinstance((payload := event.get("payload")), dict)
         and isinstance(payload.get("deliverable_key"), str)
@@ -255,13 +254,19 @@ def _missing_deliverable_selections(
             }
         )
         selected_keys.add(deliverable_key)
-    return events
+    if events:
+        session_repository.append_events(
+            session_id,
+            events,
+            producer="candidate_workspace_system",
+        )
 
 
-def _seed_artifacts_by_material(
+def seed_generated_source_pack_workspace(
     session_id: str,
     seed_plan: SourcePackWorkspaceSeedPlan,
-) -> dict[str, dict[str, Any]]:
+) -> list[dict[str, Any]]:
+    _require_candidate_deliverable_drafts(seed_plan.materials)
     existing_artifacts: dict[str, dict[str, Any]] = {}
     with get_session_for_current_tenant() as db:
         if db.get_bind().dialect.name == "postgresql":
@@ -282,29 +287,6 @@ def _seed_artifacts_by_material(
         material_id = metadata.get("material_id")
         if isinstance(material_id, str) and material_id:
             existing_artifacts[material_id] = artifact
-    return existing_artifacts
-
-
-def has_complete_workspace_seed(
-    session_id: str,
-    seed_plan: SourcePackWorkspaceSeedPlan,
-    *,
-    events: list[dict[str, Any]],
-) -> bool:
-    artifacts = _seed_artifacts_by_material(session_id, seed_plan)
-    return all(
-        (artifact := artifacts.get(material.id)) is not None
-        and bool(material.metadata.get("ai_draft")) == (artifact.get("status") == "active")
-        for material in seed_plan.materials
-    ) and not _missing_deliverable_selections(session_id, seed_plan.materials, artifacts, events)
-
-
-def seed_generated_source_pack_workspace(
-    session_id: str,
-    seed_plan: SourcePackWorkspaceSeedPlan,
-) -> list[dict[str, Any]]:
-    _require_candidate_deliverable_drafts(seed_plan.materials)
-    existing_artifacts = _seed_artifacts_by_material(session_id, seed_plan)
     seeded: list[dict[str, Any]] = []
     for material in seed_plan.materials:
         title = _material_workspace_title(material)
@@ -348,9 +330,9 @@ def seed_generated_source_pack_workspace(
         )
         seeded.append(artifact)
         existing_artifacts[material.id] = artifact
-    events = _missing_deliverable_selections(
-        session_id, seed_plan.materials, existing_artifacts, session_repository.list_events(session_id),
+    _seed_deliverable_selections(
+        str(session_id),
+        seed_plan.materials,
+        existing_artifacts,
     )
-    if events:
-        session_repository.append_events(session_id, events, producer="candidate_workspace_system")
     return seeded

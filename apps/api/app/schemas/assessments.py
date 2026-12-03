@@ -184,22 +184,10 @@ class StudyEntryResponse(BaseModel):
     start_url: str
 
 
-OPEN_VISITOR_ID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-OPEN_ENTRY_VIEW_VERSION_PATTERN = r"^[0-9a-f]{64}$"
-
-
 class OpenEntryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     org_slug: str | None = Field(default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=63)
-    visitor_id: str = Field(pattern=OPEN_VISITOR_ID_PATTERN)
-    view_version: str | None = Field(default=None, pattern=OPEN_ENTRY_VIEW_VERSION_PATTERN)
-
-
-class OpenEntryView(BaseModel):
-    mode: Literal["begin", "continue"]
-    time_limit_minutes: int | None
-    second_task: bool
-    version: str
-    resume_key: str | None = None
-    resume_surface: Literal["launch", "feedback"] | None = None
+    visitor_id: str = Field(
+        pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    )

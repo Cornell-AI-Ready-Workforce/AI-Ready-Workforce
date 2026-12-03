@@ -2,7 +2,6 @@ import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
 
 import { setAssessmentSessionCookies } from "@/lib/aiw/assessment-session-cookie-writer"
-import { acknowledgeAssessmentPreflight } from "@/lib/aiw/assessment-preflight"
 import { createAiwClientFromEnv } from "@/lib/aiw/client"
 import {
   assessmentSessionCookieNames,
@@ -35,8 +34,30 @@ async function relayPreflightAcknowledgement({
   session: CandidateSession
   accessToken: string
 }): Promise<Response | null> {
+  if (session.policy.preflight_acknowledged === true) {
+    return null
+  }
+
+  const assessmentType =
+    typeof session.policy.assessment_type === "string"
+      ? session.policy.assessment_type
+      : null
   try {
-    await acknowledgeAssessmentPreflight(client, session, accessToken)
+    await client.ingestEvents(accessToken, session.id, [
+      {
+        event_type: "candidate_preflight_acknowledged",
+        payload: {
+          acknowledged_items: [
+            "task_expectations",
+            "ai_policy",
+            "feedback_visibility",
+          ],
+          surface: "cowork_workspace",
+          ...(assessmentType ? { assessment_type: assessmentType } : {}),
+        },
+      },
+      { event_type: "preflight_completed", payload: { source: "entry_launch" } },
+    ])
   } catch (error) {
     if (error instanceof AiwApiError) {
       return NextResponse.json(

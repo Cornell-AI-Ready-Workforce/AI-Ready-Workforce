@@ -80,109 +80,6 @@ def test_open_entry_resumes_same_visitor(client, open_entry_configured):
     assert len(list(store.assessment_participants.values())) == 1
 
 
-def test_open_entry_view_and_start_have_distinct_operator_counts(client, operator_headers, open_entry_configured, monkeypatch):
-    from datetime import datetime, timedelta, timezone
-
-    from app.repositories import session_clock
-    from app.repositories.runtime import session_repository
-    from retired_rows import freeze_retired_protocol
-
-    operator = "/v1/operator/organizations/tenant_a"
-    family_id = UUID(store.assessment_runs[UUID(open_entry_configured)]["task_family_id"])
-    family = store.task_families[family_id]
-    family["governance_policy"]["duration_minutes"] = 20
-    store.task_families[family_id] = family
-
-    def counts():
-        response = client.get(operator, headers=operator_headers)
-        assert response.status_code == 200, response.text
-        org = response.json()
-        return org["entered_count"], org["completed_count"], org["usage"]["sessions"]
-
-    before = counts()
-    view = client.get(ENTRY)
-    assert view.status_code == 200, view.text
-    assert view.json() == {"mode": "begin", "time_limit_minutes": 20, "second_task": False,
-                           "version": view.json()["version"], "resume_key": None, "resume_surface": None}
-    assert not list(store.assessment_participants.values())
-    assert counts() == before == (0, 0, 0)
-
-    family["governance_policy"]["duration_minutes"] = 25
-    store.task_families[family_id] = family
-    stale = client.post(ENTRY, json={"visitor_id": VISITOR_ID, "view_version": view.json()["version"]})
-    assert stale.status_code == 409
-    assert stale.json()["detail"] == "open_entry_view_changed"
-    assert not list(store.assessment_participants.values())
-    refreshed = client.get(ENTRY)
-    assert refreshed.json()["time_limit_minutes"] == 25
-    view = refreshed
-
-    started = client.post(ENTRY, json={"visitor_id": VISITOR_ID, "view_version": view.json()["version"]})
-    assert started.status_code == 201, started.text
-    token = started.json()["start_url"].split("token=", 1)[1]
-    launch = client.post("/v1/assessment-launch", json={"token": token})
-    assert launch.status_code == 201, launch.text
-    assert counts() == (0, 0, 1)
-
-    access = {"Authorization": f"Bearer {launch.json()['access_token']}"}
-    session = launch.json()["session_id"]
-    preflight = client.post(f"/v1/sessions/{session}/events", headers=access, json={"events": [
-        {"event_type": "candidate_preflight_acknowledged", "payload": {
-            "acknowledged_items": ["task_expectations", "ai_policy", "feedback_visibility"],
-            "surface": "cowork_workspace",
-        }},
-        {"event_type": "preflight_completed", "payload": {"source": "entry_launch"}},
-    ]})
-    assert preflight.status_code == 202, preflight.text
-    assert counts() == (1, 0, 1)
-    existing = client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID})
-    assert existing.json()["mode"] == "begin"
-    assert existing.json()["resume_surface"] == "launch"
-    assert counts() == (1, 0, 1)
-
-    # Seeded selections and inherited bootstrap events are not candidate work.
-    seed = next(event for event in session_repository.list_events(UUID(session))
-                if event["event_type"] == "workspace_deliverable_selection_changed")
-    assert seed["payload"]["actor_type"] == "system"
-    session_repository.append_events(UUID(session), [{
-        "event_type": "session_started", "payload": {"source": "attempt_1_inheritance"},
-    }], producer="session_lifecycle")
-    assert any(event["payload"].get("source") == "attempt_1_inheritance"
-               for event in session_repository.list_events(UUID(session)))
-    assert client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID}).json()["mode"] == "begin"
-
-    session_repository.append_events(UUID(session), [{
-        "event_type": seed["event_type"], "payload": {**seed["payload"], "actor_type": "candidate"},
-    }], producer="candidate_workspace")
-    assert client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID}).json()["mode"] == "continue"
-
-    future = datetime.now(timezone.utc) + timedelta(hours=1)
-    monkeypatch.setattr(session_clock, "_now", lambda: future)
-    due = client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID})
-    assert due.json()["mode"] == "continue"
-    assert due.json()["resume_key"] is None
-    assert session_repository.get_session(UUID(session)).status == "active"
-    assert counts() == (1, 0, 1)
-
-    monkeypatch.setattr(session_clock, "_now", lambda: future - timedelta(hours=1))
-    participant_id = UUID(launch.json()["participant_id"])
-    participant = store.assessment_participants[participant_id]
-    store.assessment_participants[participant_id] = {
-        **participant, "launch_expires_at": (future - timedelta(days=1)).isoformat(),
-    }
-    expired_link = client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID})
-    assert expired_link.status_code == 410
-    assert not store.assessment_participants[participant_id]["revoked_at"]
-    store.assessment_participants[participant_id] = participant
-
-    freeze_retired_protocol(UUID(session), protocol="moves_v1")
-    retired = client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID})
-    assert retired.json()["resume_key"] is None
-    refusal = client.post("/v1/assessment-launch", json={"token": token})
-    assert refusal.status_code == 409
-    assert refusal.json()["error_code"] == "scoring_protocol_retired"
-
-
 @pytest.mark.parametrize(
     "external_ref",
     [{"visitor_id": str(uuid4())}, {"visitor_id": VISITOR_ID, "extra": "value"}],
@@ -320,11 +217,6 @@ def test_open_entry_restarts_expired_task2_and_keeps_finished_task1(client, admi
     assert run_attempts._ensure_next_assessment_attempt(participant, session_id=session_id, tenant_id="tenant_a")[0]
     future = run_common._parse_datetime(participant["launched_at"]) + timedelta(hours=24)
     freeze_run_time(monkeypatch, lambda: future)
-    passive = client.get(ENTRY, headers={"x-aiw-open-visitor": VISITOR_ID})
-    assert passive.status_code == 200, passive.text
-    assert passive.json()["mode"] == "begin"
-    assert not store.assessment_participants[participant_id]["revoked_at"]
-    assert all(not row["revoked_at"] for row in store.assessment_participants.values())
     again = client.post(ENTRY, json={"visitor_id": VISITOR_ID})
     assert again.status_code == 201, again.text
     fresh = client.post("/v1/assessment-launch", json={"token": again.json()["start_url"].split("token=", 1)[1]})

@@ -8130,6 +8130,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /v1/assessment-open-entry:
+    post:
+      tags:
+      - assessment_runs
+      summary: Open Entry
+      operationId: open_entry_v1_assessment_open_entry_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenEntryRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyEntryResponse'
+        '200':
+          description: Repeat arrival resumed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyEntryResponse'
+        '404':
+          description: Unknown link or mismatched visitor id
+        '409':
+          description: Assessment run is closed
+        '429':
+          description: Rate limited
+        '503':
+          description: Open entry is not configured
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /v1/assessment-launch:
     post:
       tags:
@@ -8343,93 +8382,6 @@ paths:
           description: Session not found for this candidate
         '409':
           description: Feedback not shown yet, or reaction already recorded
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-  /v1/assessment-open-entry:
-    get:
-      tags:
-      - assessment_runs
-      summary: Open Entry View
-      operationId: open_entry_view_v1_assessment_open_entry_get
-      parameters:
-      - name: x-aiw-open-visitor
-        in: header
-        required: false
-        schema:
-          anyOf:
-          - type: string
-            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
-          - type: 'null'
-          title: X-Aiw-Open-Visitor
-      - name: x-aiw-org-slug
-        in: header
-        required: false
-        schema:
-          anyOf:
-          - type: string
-            maxLength: 63
-            pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
-          - type: 'null'
-          title: X-Aiw-Org-Slug
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpenEntryView'
-        '404':
-          description: Unknown organization or visitor
-        '409':
-          description: Assessment run is closed or unavailable
-        '410':
-          description: Assessment link expired
-        '429':
-          description: Rate limited
-        '503':
-          description: Open entry is not configured
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-    post:
-      tags:
-      - assessment_runs
-      summary: Open Entry
-      operationId: open_entry_v1_assessment_open_entry_post
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OpenEntryRequest'
-      responses:
-        '201':
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StudyEntryResponse'
-        '200':
-          description: Repeat arrival resumed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StudyEntryResponse'
-        '404':
-          description: Unknown link or mismatched visitor id
-        '409':
-          description: Assessment run is closed or the entry view changed
-        '429':
-          description: Rate limited
-        '503':
-          description: Open entry is not configured
         '422':
           description: Validation Error
           content:
@@ -19061,56 +19013,11 @@ components:
           type: string
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
           title: Visitor Id
-        view_version:
-          anyOf:
-          - type: string
-            pattern: ^[0-9a-f]{64}$
-          - type: 'null'
-          title: View Version
       additionalProperties: false
       type: object
       required:
       - visitor_id
       title: OpenEntryRequest
-    OpenEntryView:
-      properties:
-        mode:
-          type: string
-          enum:
-          - begin
-          - continue
-          title: Mode
-        time_limit_minutes:
-          anyOf:
-          - type: integer
-          - type: 'null'
-          title: Time Limit Minutes
-        second_task:
-          type: boolean
-          title: Second Task
-        version:
-          type: string
-          title: Version
-        resume_key:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Resume Key
-        resume_surface:
-          anyOf:
-          - type: string
-            enum:
-            - launch
-            - feedback
-          - type: 'null'
-          title: Resume Surface
-      type: object
-      required:
-      - mode
-      - time_limit_minutes
-      - second_task
-      - version
-      title: OpenEntryView
     OperatorApiKeyCreateRequest:
       properties:
         label:
