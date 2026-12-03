@@ -50,14 +50,20 @@ export async function append(element: Locator, text: string) {
 }
 
 // A drag from the element's left edge to its right edge selects its one line of text.
+// The points are whole pixels, as a mouse at 1x zoom sends them. Chromium hit-tests
+// a press at its fractional point but starts the drag from the floored point; when
+// the two fall on different sides of a character's midpoint, the drag ends collapsed.
 export async function selectLine(browser: Browser, element: Locator) {
   await element.scrollIntoView()
   const box = await element.boundingBox()
   if (!box) throw new Error("the element has no box on the page")
-  await browser.mouse.move(box.x + 2, box.y + box.height / 2)
+  const left = Math.ceil(box.x) + 2
+  const right = Math.floor(box.x + box.width) - 2
+  const y = Math.round(box.y + box.height / 2)
+  await browser.mouse.move(left, y)
   await browser.mouse.down()
-  await browser.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await browser.mouse.move(box.x + box.width - 2, box.y + box.height / 2)
+  await browser.mouse.move(Math.round((left + right) / 2), y)
+  await browser.mouse.move(right, y)
   await browser.mouse.up()
 }
 
