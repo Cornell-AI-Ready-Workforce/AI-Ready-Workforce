@@ -1,6 +1,6 @@
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
-import { operatorToken as sharedOperatorToken } from "./support/operator-api"
+import { operatorToken } from "./support/operator-api"
 
 // Operator flow for the internal scenario library: browse, open, assign to a
 // fresh organization, see the run, remove. Needs an operator allowlist on the
@@ -30,13 +30,6 @@ async function libraryScenarios(token: string): Promise<LibraryScenario[] | { sk
   return (await response.json()).items
 }
 
-// The worker's shared token (operator-api.ts): each test's portal sign-in is
-// its only operator-token request.
-async function operatorToken(): Promise<{ token: string } | { skip: string }> {
-  if (!EMAIL || !PASSWORD) return { skip: "AIW_E2E_OPERATOR_EMAIL and AIW_E2E_OPERATOR_PASSWORD are not set" }
-  return { token: await sharedOperatorToken() }
-}
-
 async function libraryFixture(token: string, letter: "A" | "B" | "C"): Promise<LibraryScenario | { skip: string }> {
   const items = await libraryScenarios(token)
   if ("skip" in items) return items
@@ -56,9 +49,7 @@ async function firstOrganizationName(token: string): Promise<string> {
 }
 
 test("an operator assigns a library scenario to a new organization and removes it", { timeout: 180_000 }, async ({ app, screen }) => {
-  const auth = await operatorToken()
-  test.skip("skip" in auth, "skip" in auth ? auth.skip : undefined)
-  const scenario = await libraryFixture((auth as { token: string }).token, "A")
+  const scenario = await libraryFixture(await operatorToken(), "A")
   test.skip("skip" in scenario, "skip" in scenario ? scenario.skip : undefined)
   const { slug: scenarioSlug, name: scenarioName } = scenario as LibraryScenario
 
@@ -113,9 +104,7 @@ test("an operator assigns a library scenario to a new organization and removes i
 })
 
 test("an operator edits a library scenario's registration from its side panel", { timeout: 120_000 }, async ({ app, browser, screen }) => {
-  const auth = await operatorToken()
-  test.skip("skip" in auth, "skip" in auth ? auth.skip : undefined)
-  const { token } = auth as { token: string }
+  const token = await operatorToken()
   const fixture = await libraryFixture(token, "B")
   test.skip("skip" in fixture, "skip" in fixture ? fixture.skip : undefined)
   const { name, availability } = fixture as LibraryScenario
@@ -148,9 +137,7 @@ test("an operator edits a library scenario's registration from its side panel", 
 })
 
 test("an operator retires a published scenario and it shows Retired", { timeout: 120_000 }, async ({ app, screen }) => {
-  const auth = await operatorToken()
-  test.skip("skip" in auth, "skip" in auth ? auth.skip : undefined)
-  const fixture = await libraryFixture((auth as { token: string }).token, "C")
+  const fixture = await libraryFixture(await operatorToken(), "C")
   test.skip("skip" in fixture, "skip" in fixture ? fixture.skip : undefined)
   const { name, status } = fixture as LibraryScenario
   // Retire is permanent; the qa-stack start rebuilds the library.
