@@ -106,6 +106,6 @@ export async function rateSelfAssessment(screen: Screen, timeout = 180_000) {
   await expect.poll(async () => {
     await choice.click()
     return choice.isChecked()
-  }, { timeout: 30_000, interval: 1000 }).toBe(true)
+  }, { timeout: 30_000, intervals: [1000] }).toBe(true)
   await screen.getByRole("button", /^(Save self-assessment|See my feedback)$/).click()
 }

@@ -85,7 +85,7 @@ test(
     await expect
       .poll(() => browser.evaluate(() => performance.now() - (window as unknown as { e2eTourWatch: { start: number } }).e2eTourWatch.start), {
         timeout: 75_000,
-        interval: 1_000,
+        intervals: [1_000],
       })
       .toBeGreaterThanOrEqual(65_000)
     expect(await browser.evaluate(() => (window as unknown as { e2eTourWatch: { changed: boolean } }).e2eTourWatch.changed)).toBe(false)

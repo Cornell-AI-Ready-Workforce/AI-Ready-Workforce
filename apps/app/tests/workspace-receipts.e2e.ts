@@ -36,7 +36,7 @@ test("a change receipt is 280 px wide with a one-line title and opens its file",
     await composer.fill(text)
     await screen.getByRole("button", "Send message").click()
     await expect.poll(turnState, { timeout: 30_000 }).not.toBe("idle")
-    await expect.poll(turnState, { timeout: 240_000, interval: 2_000 }).not.toBe("busy")
+    await expect.poll(turnState, { timeout: 240_000, intervals: [2_000] }).not.toBe("busy")
   }
   await askAndWait(`In ${fileName}, add this exact line at the end: "${MARKER}" Make the edit now without asking me anything.`)
   if ((await turnState()) !== "receipt") await askAndWait(`Yes. Add the line "${MARKER}" to the end of ${fileName} now.`)

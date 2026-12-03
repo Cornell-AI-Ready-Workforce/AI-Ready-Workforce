@@ -33,7 +33,7 @@ for (const arm of ARMS) {
     await expect.poll(async () => {
       await begin.click()
       return gaps.isVisible()
-    }, { timeout: 30_000, interval: 1000 }).toBe(true)
+    }, { timeout: 30_000, intervals: [1000] }).toBe(true)
     await expect(gaps.getByRole("listitem")).toHaveText([DID_WELL_GAP, IMPROVE_NEXT_GAP, QUESTION_GAP])
     await expect(screen.getByText("Required.")).toHaveCount(2)
     // The question's inline error and its list item.

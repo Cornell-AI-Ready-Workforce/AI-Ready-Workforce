@@ -59,7 +59,7 @@ export async function checkPerformanceTrace(traceParents: string[], forbiddenVal
     if (!response.ok) throw new Error(`The OTLP collector answered ${response.status}.`)
     receipt = await response.json() as PerformanceReceipt
     return receipt.ready || receipt.privacyViolations.length > 0
-  }, { timeout: 45_000, interval: 500, message: "The collector received each action's linked browser, Next and API spans." }).toBe(true)
+  }, { timeout: 45_000, intervals: [500], message: "The collector received each action's linked browser, Next and API spans." }).toBe(true)
   expect(receipt?.privacyViolations, "Performance exports exclude the session id and candidate content.").toEqual([])
   expect(receipt?.missing, "Every span of each traced action arrived.").toEqual([])
 }

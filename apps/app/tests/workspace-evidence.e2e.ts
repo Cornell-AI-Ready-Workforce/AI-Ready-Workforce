@@ -44,7 +44,7 @@ async function settledTurn(browser: Browser, response: WebResponse) {
   // The server bounds a model call at 480 s; the poll covers that call and the turn's other steps.
   await expect.poll(async () => (await readConversation()).active_turn?.assistant_turn_id ?? null, {
     timeout: 600_000,
-    interval: 2_000,
+    intervals: [2_000],
     message: "The 202 turn ends on the server.",
   }).not.toBe(running.turn_id)
   const { items } = await readConversation()

@@ -67,7 +67,7 @@ test(
       sends = await intakeSends(browser)
       const okOperations = new Set(measurementsOf(sends).filter((m) => m.outcome === "ok").map((m) => m.operation))
       return sends.some((send) => send.status === null) ? OPERATIONS : OPERATIONS.filter((operation) => !okOperations.has(operation))
-    }, { timeout: 30_000, interval: 500, message: "The page sent an ok sample of every workspace operation." }).toEqual([])
+    }, { timeout: 30_000, intervals: [500], message: "The page sent an ok sample of every workspace operation." }).toEqual([])
 
     const measurements = measurementsOf(sends)
     await mkdir(EVIDENCE_DIR, { recursive: true })

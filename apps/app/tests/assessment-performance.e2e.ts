@@ -61,7 +61,7 @@ async function waitForOk(browser: Browser, operations: string[], message: string
   await expect.poll(async () => {
     const sent = measurementsOf(await intakeSends(browser))
     return operations.filter((operation) => !sent.some((m) => m.operation === operation && m.outcome === "ok"))
-  }, { timeout: 30_000, interval: 500, message }).toEqual([])
+  }, { timeout: 30_000, intervals: [500], message }).toEqual([])
 }
 
 async function saveEvidence(name: string, sends: IntakeSend[]) {
