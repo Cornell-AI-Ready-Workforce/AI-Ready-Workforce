@@ -33,8 +33,6 @@ from app.schemas.org_portal import (
     OrgCreateResponse,
     OrgPublicResponse,
     OrgStaffCreateResponse,
-    OrgStaffListResponse,
-    OrgStaffMember,
     OrgUpdateResponse,
     RESERVED_SLUGS,
     StaffSetupLinkResponse,
@@ -44,6 +42,7 @@ from app.repositories.store import store
 from app.core.staff_identity import WS23_ROLES
 from app.core.portal_access import organization_config
 from app.db.tenant_config import require_shared_tier
+from app.services.org_staff_list import member_dto
 
 
 
@@ -317,40 +316,6 @@ def member_in_org(db, organization_id, membership_id, *, lock=False):
     return member
 
 
-def _member_dto(db, member, email, now):
-    valid = db.scalar(
-        select(StaffSetupTokenModel.id).where(
-            StaffSetupTokenModel.tenant_id == member.organization_id,
-            StaffSetupTokenModel.membership_id == member.id,
-            StaffSetupTokenModel.consumed_at.is_(None),
-            StaffSetupTokenModel.revoked_at.is_(None),
-            StaffSetupTokenModel.expires_at > now,
-        )
-    )
-    state = (
-        "disabled" if not member.is_active else "active" if member.password_hash else "pending" if valid else "expired"
-    )
-    return OrgStaffMember(
-        membership_id=member.id, email=email, role=member.role, status=state, last_signed_in_at=member.last_signed_in_at
-    )
-
-
-def staff_identities(organization_id):
-    # Identities remain authoritative in the shared plane after tenant migration.
-    with SessionLocal() as identity_db:
-        return identity_db.execute(
-            select(MembershipModel, UserModel.email)
-            .join(UserModel, UserModel.id == MembershipModel.user_id)
-            .where(MembershipModel.organization_id == organization_id, MembershipModel.role.in_(WS23_ROLES))
-            .order_by(MembershipModel.created_at, MembershipModel.id)
-        ).all()
-
-
-def list_staff(db, organization_id, *, identities):
-    now = datetime.now(timezone.utc)
-    return OrgStaffListResponse(items=[_member_dto(db, member, email, now) for member, email in identities])
-
-
 def _revoke_links(db, member, now):
     db.execute(
         update(StaffSetupTokenModel)
@@ -521,4 +486,5 @@ def disable_staff(organization_id, membership_id, actor):
         refuse_last_admin_removal(member, active_admins)
         end_member_access(db, member)
         _audit(db, actor, organization_id, "staff_disable", member.id)
-        return _member_dto(db, member, db.get(UserModel, member.user_id).email, datetime.now(timezone.utc))
+        # A disabled member's status does not depend on its setup links.
+        return member_dto(member, db.get(UserModel, member.user_id).email, False)

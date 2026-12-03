@@ -29,7 +29,7 @@
  "apps/api/app/services/generator_conversation.py": 20468,
  "apps/api/app/services/jobs.py": 46865,
  "apps/api/app/services/memory.py": 30278,
- "apps/api/app/services/org_directory.py": 29327,
+ "apps/api/app/services/org_directory.py": 27857,
  "apps/api/app/services/platform_templates.py": 64486,
  "apps/api/app/services/research_exports.py": 49593,
  "apps/api/app/services/scoring.py": 29491,

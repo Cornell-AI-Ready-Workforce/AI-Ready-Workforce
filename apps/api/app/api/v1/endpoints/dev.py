@@ -18,11 +18,8 @@ from app.schemas.identity import (
     DevLoginAsResponse,
 )
 from app.services.dev_org_cleanup import DevOrgCleanupError, cleanup_dev_organizations
-from app.services.org_directory import (
-    bootstrap_org,
-    issue_dev_login,
-    list_organizations_with_members,
-)
+from app.services.dev_organizations import bootstrap_org, list_organizations_with_members
+from app.services.org_directory import issue_dev_login
 
 def _require_dev_portal_enabled() -> None:
     """Phase 2B.2 — block all /v1/dev/* routes when the dev portal is off.

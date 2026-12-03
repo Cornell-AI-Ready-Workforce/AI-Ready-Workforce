@@ -28,10 +28,7 @@ from app.models.organizations import (
 )
 from app.schemas.identity import (
     CurrentUserSession,
-    DevBootstrapOrgResponse,
     DevLoginAsResponse,
-    DevOrganizationListResponse,
-    DevOrganizationSummary,
     OrganizationRecord,
     PendingInvite,
     TeamInviteCreateResponse,
@@ -297,18 +294,6 @@ def list_organizations(
     )
 
 
-def list_organizations_with_members() -> DevOrganizationListResponse:
-    return DevOrganizationListResponse(
-        items=[
-            DevOrganizationSummary(
-                organization=organization,
-                members=list_team_members(organization.organization_id),
-            )
-            for organization in list_organizations()
-        ]
-    )
-
-
 def _user_payload(*, user_id: str, email: str, display_name: str, is_active: bool = True) -> dict[str, object]:
     existing = store.users.get(user_id)
     created_at = existing["created_at"] if existing is not None else _now().isoformat()
@@ -373,7 +358,10 @@ def _invite_payload(
 
 
 def _team_member_from_membership(payload: dict[str, object], *, org_slug: str) -> TeamMember:
-    user_payload = store.users.get(payload["user_id"])
+    return _team_member(payload, store.users.get(payload["user_id"]), org_slug=org_slug)
+
+
+def _team_member(payload: dict[str, object], user_payload: dict[str, object] | None, *, org_slug: str) -> TeamMember:
     if user_payload is None:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Membership user missing")
     return TeamMember.model_validate(
@@ -394,7 +382,9 @@ def _team_member_from_membership(payload: dict[str, object], *, org_slug: str) -
 
 def list_team_members(organization_id: str) -> list[TeamMember]:
     org = get_organization(organization_id)
-    return [_team_member_from_membership(payload, org_slug=org.slug) for payload in _memberships_for_org(organization_id)]
+    memberships = _memberships_for_org(organization_id)
+    users = {row["id"]: row for row in store.users.get_many(payload["user_id"] for payload in memberships)}
+    return [_team_member(payload, users.get(payload["user_id"]), org_slug=org.slug) for payload in memberships]
 
 
 def get_membership(organization_id: str, membership_id: str) -> dict[str, object]:
@@ -465,39 +455,6 @@ def build_current_user_session(
         role=role,
         session_mode=session_mode,
     )
-
-
-def bootstrap_org(
-    *,
-    name: str,
-    slug: str,
-    admin_email: str,
-    hiring_manager_email: str,
-    hiring_specialist_email: str,
-) -> DevBootstrapOrgResponse:
-    resolved_slug = _slugify(slug)
-    existing = get_organization_by_slug(resolved_slug)
-    if existing is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Organization slug already exists")
-
-    organization_id = f"org_{resolved_slug}"
-    organization = ensure_organization(organization_id, slug=resolved_slug, name=name)
-
-    admin_user_id = f"{resolved_slug}_admin"
-    hiring_manager_user_id = f"{resolved_slug}_hiring_manager"
-    hiring_specialist_user_id = f"{resolved_slug}_hiring_specialist"
-    ensure_user(admin_user_id, email=admin_email)
-    ensure_user(hiring_manager_user_id, email=hiring_manager_email)
-    ensure_user(hiring_specialist_user_id, email=hiring_specialist_email)
-    ensure_membership(organization_id=organization.organization_id, user_id=admin_user_id, role="admin")
-    ensure_membership(organization_id=organization.organization_id, user_id=hiring_manager_user_id, role="hiring_manager")
-    ensure_membership(
-        organization_id=organization.organization_id,
-        user_id=hiring_specialist_user_id,
-        role="hiring_specialist",
-    )
-
-    return DevBootstrapOrgResponse(organization=organization, members=list_team_members(organization.organization_id))
 
 
 def issue_dev_login(*, org_slug: str, user_id: str) -> DevLoginAsResponse:

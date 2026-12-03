@@ -33,7 +33,7 @@ from app.schemas.org_portal import (
     EmployeeLinkInspectRequest,
 )
 from app.schemas.common import ErrorResponse
-from app.services import org_portal, staff_auth
+from app.services import org_portal, org_staff_list, staff_auth
 from app.db.platform_operator_audit import append_platform_operator_audit
 from app.core.staff_identity import WS23_ROLES
 
@@ -196,9 +196,9 @@ def complete_setup(
 
 @router.get("/v1/org-portal/staff")
 def staff_list(user: Staff) -> OrgStaffListResponse:
-    identities = org_portal.staff_identities(user.organization_id)
+    identities = org_staff_list.staff_identities(user.organization_id)
     with get_session_for_current_tenant() as db:
-        return org_portal.list_staff(db, user.organization_id, identities=identities)
+        return org_staff_list.list_staff(db, user.organization_id, identities=identities)
 
 
 @router.post("/v1/org-portal/staff", status_code=201)
@@ -218,9 +218,9 @@ def staff_disable(membership_id: str, user: Admin) -> OrgStaffMember:
 
 @router.get("/v1/operator/organizations/{organization_id}/staff")
 def operator_staff_list(organization_id: str, operator: Operator) -> OrgStaffListResponse:
-    identities = org_portal.staff_identities(organization_id)
+    identities = org_staff_list.staff_identities(organization_id)
     with org_portal.operator_target(operator, organization_id), get_session_for_current_tenant() as db:
-        result = org_portal.list_staff(db, organization_id, identities=identities)
+        result = org_staff_list.list_staff(db, organization_id, identities=identities)
     append_platform_operator_audit(
         actor_subject=operator.subject,
         action="organization_staff_read",
@@ -290,9 +290,9 @@ def exit_portal(organization_id: str, operator: Operator) -> None:
 
 @router.get("/v1/operator/organizations/{organization_id}/portal-view/staff")
 def view_staff(organization_id: str, operator: Operator) -> OrgStaffListResponse:
-    identities = org_portal.staff_identities(organization_id)
+    identities = org_staff_list.staff_identities(organization_id)
     with org_portal.portal_view_session(operator, organization_id, "team") as db:
-        return org_portal.list_staff(db, organization_id, identities=identities)
+        return org_staff_list.list_staff(db, organization_id, identities=identities)
 
 
 @router.api_route(
