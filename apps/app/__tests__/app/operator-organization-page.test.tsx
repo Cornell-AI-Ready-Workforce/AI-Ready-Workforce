@@ -8,7 +8,8 @@ import OperatorOrganizationPage from "@/app/(operator)/operator/organizations/[i
 import OperatorOrganizationResearchPage from "@/app/(operator)/operator/organizations/[id]/research/page"
 import OperatorPage from "@/app/(operator)/operator/page"
 import { OperatorConsole } from "@/components/operator/operator-console"
-import { OpsOrganizationScreen, OpsOrganizationsScreen } from "@/components/operator/ops-portal"
+import { OpsOrganizationScreen } from "@/components/operator/ops-portal"
+import { OpsOrganizationsScreen } from "@/components/operator/ops-organizations-screen"
 
 const params = Promise.resolve({ id: "org_ilr" })
 

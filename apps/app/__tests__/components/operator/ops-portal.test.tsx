@@ -28,7 +28,8 @@ vi.mock("@/lib/aiw/operator-client", async (importActual) => ({
   ...client,
 }))
 
-import { OpsOrganizationScreen, OpsOrganizationsScreen } from "@/components/operator/ops-portal"
+import { OpsOrganizationScreen } from "@/components/operator/ops-portal"
+import { OpsOrganizationsScreen } from "@/components/operator/ops-organizations-screen"
 import { OperatorApiError } from "@/lib/aiw/operator-client"
 
 const ACME = {

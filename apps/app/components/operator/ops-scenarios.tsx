@@ -13,6 +13,7 @@ import {
   EmployeesSection,
   type UploadBatchRow,
 } from "@/components/operator/ops-organization-detail"
+import { detailHref, SCENARIOS_HREF } from "@/components/operator/ops-portal-links"
 import { writeErrorMessage } from "@/components/operator/ops-write-errors"
 import {
   ScenarioAvailabilityPanel,
@@ -52,10 +53,7 @@ import type { ScenarioRead } from "@/lib/aiw/types"
 // WS23 scenario library pages and the org detail's assigned-scenarios and
 // employees sections, wired to the operator BFF routes.
 
-export const SCENARIOS_HREF = "/operator/scenarios"
-
 const scenarioHref = (scenarioId: string) => `${SCENARIOS_HREF}/${encodeURIComponent(scenarioId)}`
-const organizationHref = (organizationId: string) => `/operator/organizations/${encodeURIComponent(organizationId)}`
 
 // Open decisions the round-3 mock pins to specific library scenarios (by
 // Scenario ID). The mock's Recovery Day v3 note described the mock's own
@@ -139,7 +137,7 @@ export function ScenarioDetailBody({
         id: org.organization_id,
         name: org.name,
         host: `${org.slug}.${orgHostBase}`,
-        href: organizationHref(org.organization_id),
+        href: detailHref(org.organization_id),
         linksIssued: org.links_issued,
       }))}
       actions={<ScenarioActions session={session} scenario={data} />}

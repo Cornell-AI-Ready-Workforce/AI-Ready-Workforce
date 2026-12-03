@@ -32,7 +32,7 @@ vi.mock("@/lib/aiw/operator-client", async (importActual) => ({
   ...client,
 }))
 
-import { OpsUsageScreen } from "@/components/operator/ops-portal"
+import { OpsUsageScreen } from "@/components/operator/ops-usage-screen"
 import { OperatorApiError } from "@/lib/aiw/operator-client"
 import type { OperatorSpendResponse } from "@/lib/aiw/types"
 

@@ -1,6 +1,6 @@
 import { connection } from "next/server"
 
-import { OpsUsageScreen } from "@/components/operator/ops-portal"
+import { OpsUsageScreen } from "@/components/operator/ops-usage-screen"
 
 export const instant = false
 

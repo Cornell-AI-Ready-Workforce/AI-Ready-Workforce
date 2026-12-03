@@ -242,8 +242,8 @@ function exportFailure(error: unknown): ExportFailure {
     : { code: null, detail: errorDetail(error) }
 }
 
-// Saves the zip through a temporary object URL. ops-portal.tsx and
-// ops-scenarios.tsx inline the same anchor steps for their own downloads.
+// Saves the zip through a temporary object URL. The org list and
+// scenario screens inline the same anchor steps for their own downloads.
 async function saveResearchExport(scope: ExportScope, job: ResearchExportJob, signal: AbortSignal) {
   const file = await downloadOperatorResearchExport(
     scope.token,
