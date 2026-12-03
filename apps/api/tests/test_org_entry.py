@@ -62,6 +62,13 @@ def test_org_entry_scope_resume_and_platform_default(client, operator_headers, o
     configure(client, operator_headers, **{f"{kind}_entry_run_id": org_run})
     payload = CONNECT_IDS if kind == "study" else {"visitor_id": str(uuid4())}
     path = f"/v1/assessment-{kind}-entry"
+    if kind == "open":
+        view = client.get(path, headers={"x-aiw-org-slug": "tenant-a"})
+        assert view.status_code == 200, view.text
+        changed = client.post(path, json={**payload, "view_version": view.json()["version"]})
+        assert changed.status_code == 409
+        assert changed.json()["detail"] == "open_entry_view_changed"
+        assert not list(store.assessment_participants.values())
     org_entry = client.post(path, json={**payload, "org_slug": "tenant-a"})
     assert org_entry.status_code == 201, org_entry.text
     resumed = client.post(path, json={**payload, "org_slug": "tenant-a"})

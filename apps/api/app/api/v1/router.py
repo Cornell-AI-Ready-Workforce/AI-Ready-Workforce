@@ -25,6 +25,7 @@ from app.api.v1.endpoints import (
     fairness,
     generator_conversations,
     assessment_runs,
+    assessment_open_entry,
     jobs,
     memory,
     meta,
@@ -81,6 +82,7 @@ api_router.include_router(deliverables.router)
 api_router.include_router(evidence_packets.router)
 api_router.include_router(oral_responses.router)
 api_router.include_router(assessment_runs.router)
+api_router.include_router(assessment_open_entry.router)
 api_router.include_router(assistant.router)
 api_router.include_router(reports.router)
 api_router.include_router(appeals.router)

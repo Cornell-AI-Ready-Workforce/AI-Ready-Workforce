@@ -68,11 +68,25 @@ def test_org_entry_ownership_under_runtime_role(migrated_database_url, runtime_r
                 assert launch.status_code == 201, launch.text
                 assert launch.json()["organization_id"] == tenant
                 assert launch.json()["run_id"] == run
+                if kind == "open" and tenant == tenants[1]:
+                    state = launch.json()
+                    preflight = client.post("/v1/sessions/" + state["session_id"] + "/events",
+                        headers={"Authorization": "Bearer " + state["access_token"]},
+                        json={"events": [{"event_type": "candidate_preflight_acknowledged", "payload": {}}]})
+                    assert preflight.status_code == 202, preflight.text
             # B's known token must not resume through A after directory corruption.
             with owner.begin() as db:
                 db.execute(text("UPDATE organizations SET " + field + "=:run WHERE id=:tenant"), {"run": runs[1], "tenant": tenants[0]})
             denied = client.post(path, json={**payload, "org_slug": slugs[0]})
             assert denied.status_code == 404, denied.text
+            if kind == "open":
+                view_headers = {"x-aiw-org-slug": slugs[0], "x-aiw-open-visitor": payload["visitor_id"]}
+                denied_view = client.get(path, headers=view_headers)
+                assert denied_view.status_code == 404, denied_view.text
+                valid_view = client.get(path, headers={**view_headers, "x-aiw-org-slug": slugs[1]})
+                assert valid_view.status_code == 200, valid_view.text
+                assert valid_view.json()["mode"] == "begin"
+                assert valid_view.json()["resume_surface"] == "launch"
             with runtime.begin() as db:
                 db.execute(text("SELECT set_config('app.current_tenant_id', :tenant, true)"), {"tenant": tenants[0]})
                 assert db.execute(text("SELECT count(*) FROM assessment_participants WHERE run_id=:run"), {"run": runs[1]}).scalar_one() == 0

@@ -4,12 +4,14 @@ import hmac
 import json
 from typing import Any
 from uuid import UUID
+from hashlib import sha256
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
+from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
 from app.core.principal_context import PrincipalContext, with_principal
 from app.db.router import (
     get_session_for_current_tenant,
@@ -20,6 +22,7 @@ from app.models.assessments import (
 
 from app.schemas.assessments import (
     AssessmentParticipant,
+    OpenEntryView,
 )
 from app.services.assessment_launch_tokens import (
     derive_open_entry_launch_token,
@@ -38,10 +41,19 @@ from app.services.assessment_runs_access import (
     assessment_participant_expired,
 )
 from app.services.assessment_reentry import require_launch_accessible
-from app.services.assessment_runs_protocol import _task_family_for_run
+from app.services.assessment_runs_protocol import _run_attempt_keys, _task_family_for_run
+from app.services.assessment_preflight import (
+    ASSESSMENT_PREFLIGHT_BOOTSTRAP_EVENTS,
+    has_candidate_preflight_acknowledgement,
+)
+from app.repositories.runtime import session_repository
+from app.repositories.session_clock import session_time_expired
+from app.repositories.session_reads import skips_finalization
 from app.core.assessment_runs_common import (
     ASSESSMENT_AUTOREVOKE_ACTOR_ID,
     ASSESSMENT_AUTOREVOKE_REASON,
+    _now,
+    _parse_datetime,
 )
 from app.services.assessment_runs_lifecycle import (
     create_assessment_participant,
@@ -53,6 +65,12 @@ from app.services.assessment_runs_records import (
 from app.services.assessment_runs_tokens import (
     _hash_token,
     _new_launch_token,
+)
+from app.services.source_pack_workspace import (
+    SourcePackWorkspaceSeedError,
+    WORKSPACE_DELIVERABLE_SELECTION_EVENT,
+    frozen_instrument_workspace_seed_plan,
+    has_complete_workspace_seed,
 )
 
 
@@ -188,15 +206,134 @@ def enter_study_participant(
     return participant, True
 
 
-def enter_open_participant(*, visitor_id: str, org_slug: str | None = None) -> tuple[AssessmentParticipant, bool]:
-    """Find or create an open visitor on the server-configured tenant and run."""
-    settings = get_settings()
+def _open_entry_run(org_slug: str | None) -> tuple[str, UUID]:
     from app.services.tryout import open_entry_target
     from app.services.org_portal import org_entry_target
 
     tenant_id, run_id_raw = (org_entry_target(org_slug, 'open') if org_slug is not None
-                             else open_entry_target(settings.open_entry_org_slug))
-    run_id = UUID(run_id_raw)
+                             else open_entry_target(get_settings().open_entry_org_slug))
+    return tenant_id, UUID(run_id_raw)
+
+
+def _open_entry_version(run: dict[str, Any], duration: int | None) -> str:
+    selection = [run["id"], run["task_family_id"], run["attempt_keys"], duration]
+    return hash_assessment_launch_token(f"open-entry-view:v1:{json.dumps(selection)}")
+
+
+def _match_open_visitor(payload: dict[str, Any], *, visitor_id: str, tenant_id: str, run_id: UUID) -> None:
+    stored = (payload.get("launch_metadata") or {}).get("external_ref") or {}
+    presented = {"visitor_id": visitor_id}
+    if (
+        not hmac.compare_digest(json.dumps(stored, sort_keys=True).encode(), json.dumps(presented).encode())
+        or payload["organization_id"] != tenant_id
+        or payload["run_id"] != str(run_id)
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="assessment link not found")
+
+
+def _open_visit_session(visitor_id: str, tenant_id: str, run_id: UUID):
+    token = derive_open_entry_launch_token(run_id=run_id, visitor_id=visitor_id)
+    try:
+        root = _find_participant_by_token(token)
+    except HTTPException as exc:
+        if exc.status_code != status.HTTP_404_NOT_FOUND:
+            raise
+        return None
+    _match_open_visitor(root, visitor_id=visitor_id, tenant_id=tenant_id, run_id=run_id)
+    candidate_id = str((root.get("launch_metadata") or {}).get("candidate_id") or "")
+    current = _resolve_current_attempt_participant(root, tenant_id=tenant_id, candidate_id=candidate_id)
+    for attempt in {root["id"]: root, current["id"]: current}.values():
+        if attempt.get("revoked_at"):
+            return None
+        if assessment_participant_expired(attempt, include_void=True):
+            session_id = attempt.get("session_id")
+            pending = session_repository.get_session(UUID(session_id)) if session_id else None
+            # Explicit entry finalizes a due attempt before deciding whether the journey expires.
+            if pending is None or pending.status == "void" or not session_time_expired(pending):
+                return None
+    expires_at = _parse_datetime(current.get("launch_expires_at"))
+    if expires_at is None or expires_at <= _now():
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail="assessment link expired")
+    session_id = current.get("session_id") or root.get("session_id")
+    session = session_repository.get_session(UUID(session_id)) if session_id else None
+    if session is not None:
+        if session.tenant_id != tenant_id or session.candidate_id != candidate_id:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="assessment session is unavailable for this participant")
+        return session, current
+    return None
+
+
+# Matches the candidate launch page's current-attempt event predicate. The read
+# here works before candidate authentication, when the page cannot read events.
+_NON_ACTIVITY_EVENTS = ASSESSMENT_PREFLIGHT_BOOTSTRAP_EVENTS | {
+    "session_started", "session_timebox_started", "session_timebox_tour_deferred", "cowork_tour_terminated",
+}
+
+
+def _has_candidate_work(events: list[dict[str, Any]]) -> bool:
+    return any(
+        (event.get("payload") or {}).get("actor_type") != "system"
+        if event["event_type"] == WORKSPACE_DELIVERABLE_SELECTION_EVENT
+        else event["event_type"] not in _NON_ACTIVITY_EVENTS
+        for event in events
+    )
+
+
+def inspect_open_entry(*, visitor_id: str | None, org_slug: str | None) -> OpenEntryView:
+    """Read the existing launch form's presentation before any participant is issued."""
+    tenant_id, run_id = _open_entry_run(org_slug)
+    principal = PrincipalContext(
+        tenant_id=tenant_id, user_id="open_entry", actor_type="candidate_launch", roles=("candidate",),
+        shared_tier_only=True,
+    )
+    with with_principal(principal):
+        run = _get_run_payload(run_id, tenant_id=tenant_id)
+        family = _task_family_for_run(run, tenant_id=tenant_id)
+        run_duration = family.governance_policy.get("duration_minutes")
+        version = _open_entry_version(run, run_duration)
+        visit = _open_visit_session(visitor_id, tenant_id, run_id) if visitor_id else None
+        mode = "begin"
+        resume_key = resume_surface = None
+        if visit is not None:
+            session, current = visit
+            current_session = current.get("session_id") is not None
+            events = session_repository.list_events(session.id) if current_session else []
+            if has_candidate_preflight_acknowledgement(session.id, events=events):
+                if _has_candidate_work(events):
+                    mode = "continue"
+                needs_finalization = session.status not in {"submitted", "scored"} and session_time_expired(session)
+                needs_protocol_check = (session.status in CANDIDATE_MUTABLE_SESSION_STATUSES
+                                        and skips_finalization(session.instrument_snapshot))
+                can_reopen = not needs_finalization and not needs_protocol_check
+                if can_reopen:
+                    try:
+                        plan = frozen_instrument_workspace_seed_plan(session.instrument_snapshot, tenant_id=tenant_id)
+                        can_reopen = has_complete_workspace_seed(str(session.id), plan, events=events)
+                    except SourcePackWorkspaceSeedError:
+                        can_reopen = False
+                if can_reopen:
+                    resume_key = sha256(str(session.id).encode()).hexdigest()
+                    resume_surface = ("feedback" if current.get("attempt_role") == "final_memo"
+                                      and current.get("submitted_at") else "launch")
+            duration = session.policy.get("time_limit_minutes")
+            second_task = current.get("attempt_role") == "baseline_evidence"
+        else:
+            if run["status"] == "closed":
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="assessment run is closed")
+            require_launchable_family(family)
+            duration = run_duration
+            second_task = len(_run_attempt_keys(run)) > 1
+        if duration is not None and (type(duration) is not int or duration < 1):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Assessment family governance duration is invalid.")
+        return OpenEntryView(mode=mode, time_limit_minutes=duration, second_task=second_task, version=version,
+                             resume_key=resume_key, resume_surface=resume_surface)
+
+
+def enter_open_participant(
+    *, visitor_id: str, org_slug: str | None = None, view_version: str | None = None,
+) -> tuple[AssessmentParticipant, bool]:
+    """Find or create an open visitor on the server-configured tenant and run."""
+    tenant_id, run_id = _open_entry_run(org_slug)
     token = derive_open_entry_launch_token(run_id=run_id, visitor_id=visitor_id)
     start_url = f"/assessment/start?token={token}"
     presented_ref = {"visitor_id": visitor_id}
@@ -208,20 +345,15 @@ def enter_open_participant(*, visitor_id: str, org_slug: str | None = None) -> t
         roles=("candidate",),
         shared_tier_only=True,
     )
+    if view_version is not None:
+        with with_principal(principal):
+            run = _get_run_payload(run_id, tenant_id=tenant_id)
+            family = _task_family_for_run(run, tenant_id=tenant_id)
+        if not hmac.compare_digest(view_version, _open_entry_version(run, family.governance_policy.get("duration_minutes"))):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="open_entry_view_changed")
 
     def _resume_if_ref_matches(payload: dict[str, Any]) -> AssessmentParticipant:
-        stored_ref = (payload.get("launch_metadata") or {}).get("external_ref") or {}
-        stored = json.dumps(stored_ref, sort_keys=True).encode("utf-8")
-        presented = json.dumps(presented_ref, sort_keys=True).encode("utf-8")
-        if (
-            not hmac.compare_digest(stored, presented)
-            or payload["organization_id"] != tenant_id
-            or payload["run_id"] != str(run_id)
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="assessment link not found",
-            )
+        _match_open_visitor(payload, visitor_id=visitor_id, tenant_id=tenant_id, run_id=run_id)
         return _participant_from_payload(payload, start_url=start_url)
 
     try:

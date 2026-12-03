@@ -24,7 +24,7 @@ import {
 } from "@/lib/aiw/types"
 import { AiwTransportError } from "@/lib/aiw/transport-error"
 
-type SessionDetail = SessionRecord & Pick<components["schemas"]["SessionDetail"], "scenario_slug">
+type SessionDetail = SessionRecord & Pick<components["schemas"]["SessionDetail"], "scenario_slug" | "task_prompt">
 
 function requiredEnv(name: string): string {
   const value = process.env[name]
@@ -181,13 +181,30 @@ export class AiwApiClient {
   }
 
   async openEntry(
-    payload: { visitorId: string; orgSlug?: string },
+    payload: { visitorId: string; orgSlug?: string; viewVersion?: string },
     forwardedFor?: string,
   ): Promise<StudyEntryResponse> {
     return this.request<StudyEntryResponse>("/v1/assessment-open-entry", {
       method: "POST",
       forwardedFor,
-      body: { visitor_id: payload.visitorId, ...(payload.orgSlug ? { org_slug: payload.orgSlug } : {}) },
+      body: {
+        visitor_id: payload.visitorId,
+        ...(payload.orgSlug ? { org_slug: payload.orgSlug } : {}),
+        ...(payload.viewVersion ? { view_version: payload.viewVersion } : {}),
+      },
+    })
+  }
+
+  async getOpenEntryView(
+    { visitorId, orgSlug }: { visitorId: string | null; orgSlug: string | null },
+    forwardedFor?: string,
+  ): Promise<components["schemas"]["OpenEntryView"]> {
+    return this.request("/v1/assessment-open-entry", {
+      forwardedFor,
+      headers: {
+        ...(visitorId ? { "x-aiw-open-visitor": visitorId } : {}),
+        ...(orgSlug ? { "x-aiw-org-slug": orgSlug } : {}),
+      },
     })
   }
 

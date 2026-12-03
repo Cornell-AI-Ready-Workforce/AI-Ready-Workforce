@@ -1,7 +1,7 @@
 {
  ".github/workflows/deploy-staging.yml": 46074,
  "Makefile": 28810,
- "apps/api/app/api/v1/endpoints/assessment_runs.py": 27397,
+ "apps/api/app/api/v1/endpoints/assessment_runs.py": 26353,
  "apps/api/app/api/v1/endpoints/candidate_workspace.py": 28458,
  "apps/api/app/api/v1/endpoints/sessions.py": 31944,
  "apps/api/app/events/registry.py": 21208,

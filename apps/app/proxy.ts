@@ -4,6 +4,7 @@ import { NOT_FOUND_REWRITE_PATH, renderStatusPage } from "@/lib/error-page-html"
 import { isEmployerPath, orgBaseDomain, resolveAiwHost } from "@/lib/org-host"
 import { portalFeatureForPath } from "@/lib/portal-features"
 import { getStaffSignInUrl } from "@/lib/staff-sign-in"
+import { TRYOUT_VISITOR_COOKIE, TRYOUT_VISITOR_HEADER, TRYOUT_VISITOR_PATTERN, tryoutVisitorCookieOptions } from "@/lib/aiw/tryout-visitor"
 
 let cachedAppDomain: string | undefined
 let cachedApp: { url: string; operatorAliases: string[]; aliases: string[] } | null = null
@@ -65,6 +66,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   }
   const requestHeaders = new Headers(request.headers)
   requestHeaders.delete("x-aiw-org-slug")
+  requestHeaders.delete(TRYOUT_VISITOR_HEADER)
   requestHeaders.set("x-aiw-pathname", pathname)
 
   if (host.kind === "unknown") {
@@ -185,11 +187,19 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     }
   }
 
-  return NextResponse.next({
+  const storedVisitor = request.cookies.get(TRYOUT_VISITOR_COOKIE)?.value
+  let visitor: string | null = null
+  if (pathname === "/tryout" && request.method === "GET") {
+    visitor = storedVisitor && TRYOUT_VISITOR_PATTERN.test(storedVisitor) ? storedVisitor : crypto.randomUUID()
+    if (visitor !== storedVisitor) requestHeaders.set(TRYOUT_VISITOR_HEADER, visitor)
+  }
+  const response = NextResponse.next({
     request: {
       headers: requestHeaders,
     },
   })
+  if (visitor) response.cookies.set(TRYOUT_VISITOR_COOKIE, visitor, tryoutVisitorCookieOptions())
+  return response
 }
 
 export const config = {

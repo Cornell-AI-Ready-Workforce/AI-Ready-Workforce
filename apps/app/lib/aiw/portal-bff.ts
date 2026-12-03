@@ -66,7 +66,7 @@ export function sameOrigin(request: Request): boolean {
   return request.headers.get("origin") === `${protocol}//${host}`
 }
 
-async function boundedBody(request: Request, limit: number, tooLargeCode?: string): Promise<Uint8Array<ArrayBuffer> | Response> {
+export async function boundedBody(request: Request, limit: number, tooLargeCode?: string): Promise<Uint8Array<ArrayBuffer> | Response> {
   const reader = request.body?.getReader()
   if (!reader) return new Uint8Array(0)
   let size = 0

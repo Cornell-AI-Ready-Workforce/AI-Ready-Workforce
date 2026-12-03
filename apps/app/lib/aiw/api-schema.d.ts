@@ -190,7 +190,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Open Entry View */
+        get: operations["open_entry_view_v1_assessment_open_entry_get"];
         put?: never;
         /** Open Entry */
         post: operations["open_entry_v1_assessment_open_entry_post"];
@@ -9130,8 +9131,28 @@ export interface components {
         OpenEntryRequest: {
             /** Org Slug */
             org_slug?: string | null;
+            /** View Version */
+            view_version?: string | null;
             /** Visitor Id */
             visitor_id: string;
+        };
+        /** OpenEntryView */
+        OpenEntryView: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "begin" | "continue";
+            /** Resume Key */
+            resume_key?: string | null;
+            /** Resume Surface */
+            resume_surface?: ("launch" | "feedback") | null;
+            /** Second Task */
+            second_task: boolean;
+            /** Time Limit Minutes */
+            time_limit_minutes: number | null;
+            /** Version */
+            version: string;
         };
         /** OperatorApiKeyCreated */
         OperatorApiKeyCreated: {
@@ -13364,6 +13385,73 @@ export interface operations {
             };
         };
     };
+    open_entry_view_v1_assessment_open_entry_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-aiw-open-visitor"?: string | null;
+                "x-aiw-org-slug"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenEntryView"];
+                };
+            };
+            /** @description Unknown organization or visitor */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Assessment run is closed or unavailable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Assessment link expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Open entry is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     open_entry_v1_assessment_open_entry_post: {
         parameters: {
             query?: never;
@@ -13402,7 +13490,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Assessment run is closed */
+            /** @description Assessment run is closed or the entry view changed */
             409: {
                 headers: {
                     [name: string]: unknown;

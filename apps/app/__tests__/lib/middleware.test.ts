@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 
 import { NOT_FOUND_REWRITE_PATH, renderStatusPage } from "@/lib/error-page-html"
+import { TRYOUT_VISITOR_COOKIE, TRYOUT_VISITOR_HEADER } from "@/lib/aiw/tryout-visitor"
 import { proxy } from "@/proxy"
 
 function makeRequest(url: string): NextRequest {
@@ -30,6 +31,17 @@ afterEach(() => {
 })
 
 describe("proxy org routing", () => {
+  it("binds a fresh tryout view to the browser's scoped visitor cookie", async () => {
+    const response = await proxy(new NextRequest("https://localhost/tryout", {
+      headers: { [TRYOUT_VISITOR_HEADER]: "ignored" },
+    }))
+    const visitor = response.cookies.get(TRYOUT_VISITOR_COOKIE)
+    expect(visitor).toMatchObject({ httpOnly: true, path: "/tryout", sameSite: "lax", maxAge: 2592000 })
+    expect(visitor?.value).toMatch(/^[0-9a-f-]{36}$/)
+    expect(response.headers.get(`x-middleware-request-${TRYOUT_VISITOR_HEADER}`)).toBe(visitor?.value)
+    expect(response.headers.get(TRYOUT_VISITOR_HEADER)).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+  })
   it("starts the staff check before the tenant lookup resolves without adding success calls", async () => {
     const deadlines = vi.spyOn(AbortSignal, "timeout")
     const tenant = Promise.withResolvers<Response>()

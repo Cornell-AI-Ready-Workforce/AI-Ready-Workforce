@@ -1,6 +1,6 @@
 # Frontend, validation, and deployment
 
-Status: canonical | Last verified: 2026-11-28 (GitHub-hosted CI runners only; only the staging deploy job in the GitHub environment `staging`; CodeBuild runner resources exist only when bootstrap enables them; eight tenancy shards; serialized worker database bootstrap; affected tenancy checks and local evidence reuse; L604: organization-routed tryout; one score-wait owner for `/feedback` and `/reflection`; scan quiet period and ordered final reads; L598: main push cancellation, tested-ancestor CI planning, and release-commit deploy gates)
+Status: canonical | Last verified: 2026-12-03 (public tryout previews and explicit start; GitHub-hosted CI runners only; only the staging deploy job in the GitHub environment `staging`; CodeBuild runner resources exist only when bootstrap enables them; eight tenancy shards; serialized worker database bootstrap; affected tenancy checks and local evidence reuse; L604: organization-routed tryout; one score-wait owner for `/feedback` and `/reflection`; scan quiet period and ordered final reads; L598: main push cancellation, tested-ancestor CI planning, and release-commit deploy gates)
 
 ## Frontend boundaries
 
@@ -157,4 +157,5 @@ The platform `/tryout` resolves `AIW_OPEN_ENTRY_ORG_SLUG` through the organizati
 The API task template sets the slug to `tryout`. `AIW_OPEN_ENTRY_TENANT_ID` and `AIW_OPEN_ENTRY_RUN_ID` are removed.
 Missing configuration or a run outside that organization returns an explicit unavailable response. There is no default run.
 Operators use `aiw_ops tryout set` and `tryout show`; changing the selected scenario after setup requires no deployment.
+A visit to `/tryout` reads the current assessment introduction and its time limit without creating a participant or session. The introduction posts to `/tryout/start` on the same origin. This action resolves the selected run again, opens the participant's session, and records the existing preflight acknowledgment before sending the participant to the workspace. An active session with a valid session cookie can return through its existing launch page. When re-entry needs finalization or renewal, the participant continues through `/tryout/start`.
 The study entry configuration remains independent. Production organization creation and rollout remain manual.
