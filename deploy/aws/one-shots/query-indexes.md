@@ -1,6 +1,6 @@
 # Query indexes
 
-Last verified: 2026-12-03 UTC
+Last verified: 2026-12-02
 
 On the shared database, start at `20261113_0001_call_metrics`. Run the files below in order with
 `deploy/aws/release_fast_lane.sh schema-one-shot-<filename without .sql> <sha>`.

@@ -81,6 +81,7 @@ def _apply_index_drops(connection: _Connection, statement: str) -> None:
     query, finish = remaining.split("\n\\gexec\n")
     connection.execute(guard, prepare=False)
     for (drop,) in connection.execute(query, prepare=False).fetchall():
+        print(f"schema-one-shot: {drop}")
         connection.execute(drop, prepare=False)
     if finish.strip():
         connection.execute(finish, prepare=False)
