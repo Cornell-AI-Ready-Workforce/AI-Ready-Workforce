@@ -70,7 +70,9 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
-          uv run --no-project python apps/api/scripts/check_repo_rules.py --base "${BASE:-HEAD^}"
+          # A push run on main cannot repair a commit message, and a failure would keep every later run red.
+          # The hooks and the pull request run check the messages.
+          uv run --no-project python apps/api/scripts/check_repo_rules.py --base "${BASE:-HEAD^}" ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '--no-messages' || '' }}
 
   backend-checks:
     needs: workflow-checks

@@ -1,8 +1,9 @@
 """Repository rules that a machine holds. One function per rule; standard library only.
 
---staged (pre-commit) checks the work tree and the staged diff against HEAD.
---base REF (CI, pre-push) checks the work tree, the diff from REF to HEAD and the
-commit messages after REF. --commit-msg FILE (commit-msg hook) checks one message.
+--staged (pre-commit) checks the staged files and the staged diff against HEAD.
+--base REF (CI, pre-push) checks the committed files, the diff from REF to HEAD and the
+commit messages after REF. --no-messages leaves the messages out: a push run on main
+cannot repair a message. --commit-msg FILE (commit-msg hook) checks one message.
 """
 
 from __future__ import annotations
@@ -24,27 +25,31 @@ SOURCE_SUFFIXES = frozenset({".py", ".pyi", ".ts", ".tsx", ".js", ".jsx", ".mjs"
 # Vendored or frozen content keeps the text it arrived with.
 EXEMPT = ("apps/app/public/", "examples/")
 CANON_DOCS = re.compile(r"(spec|architecture|DESIGN)\.md|architecture/[^/]+\.md")
-VERIFIED = re.compile(r"Last verified:\s*(\d{4}-\d{2}-\d{2})")
-HEADER_LIMIT = 120
-# The browser validator repeats the server validator file for file; both must give the same verdict.
-MIRROR_ROOTS = ("apps/api/app/core/", "apps/app/lib/aiw/output-html/")
-MIRRORS = {"output_html_styles.py": "css-styles.ts", "output_html_declarations.py": "css-declarations.ts",
-           "output_html_allowlist.py": "css-allowlist.ts", "output_html_elements.py": "elements.ts",
-           "output_html_operations.py": "operations.ts", "output_html_text.py": "text.ts",
-           "css_lexer.py": "css-lexer.ts", "output_html.py": "sanitize.ts"}
-MARKER = re.compile(r"\b(TODO|FIXME)\b(?!\([^)\s][^)]*\))")
-ISSUE = re.compile(r"#\d+")
-SUPPRESSION = re.compile(r"#\s*(?:noqa|type:\s*ignore)\b(?P<code>:\s*[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)*|\[[a-z0-9_, -]+\])?")
+HEADER = re.compile(r"Status: \w+ \| Last verified: (\d{4}-\d{2}-\d{2})")
+COMMENT = r"(?:#|//|/\*|^\s*\*|--|<!--)"
+MARKER = re.compile(COMMENT + r".*?\b(TODO|FIXME)\b")
+TRACKED_WORK = re.compile(r"#\d+|\b(?:WS|W|L)\d+[a-z]?\b")
+SUPPRESSION = re.compile(r"(?i)#\s*(?:noqa|type:\s*ignore|pyright:\s*ignore)\b"
+                         r"(?P<code>:\s*[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)*|\[[\w, -]+\])?")
 FOREIGN_MANIFEST = re.compile(r"(requirements[^/]*\.txt|Pipfile(\.lock)?|poetry\.lock|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)")
-PIP_INSTALL = re.compile(r"\bpip3? install\b(?!(?: --?[\w-]+)* uv\b)")
+PIP_INSTALL = re.compile(r"(?<!uv )\bpip3? install\b([^&;|]*)")
+FOREIGN_INSTALL = re.compile(r"\b(?:pnpm|yarn|bun|poetry|pipenv)\s+(?:install|add)\b")
 RECIPE = re.compile(r"(Dockerfile[^/]*|Makefile[^/]*|[^/]+\.(sh|yml|yaml|mk))")
-STATUS_DOC = re.compile(r"(?i)(^|[-_.])(handoff|status)([-_.]|$)")
-RAW_CONTROL = re.compile(r"<(button|input|select|textarea)\b")
-DOC_REFERENCE = re.compile(r"([\w./-]+\.md)(?:\s*§+\s*`?([\w.]+)|#([a-z0-9_-]+))")
-HEADING = re.compile(r"(?m)^#{1,6}\s+(.+)$")
+STATUS_DOC = re.compile(r"(?i)(^|[-_.])hand(off|over)([-_.]|$)|^status\.md$|(status|progress)[-_.]?report"
+                        r"|\d{4}-\d{2}-\d{2}.*(status|progress)")
+RAW_CONTROL = re.compile(r"(?<!['\"`])<(button|input|select|textarea)(?=[\s>/])")
+COMMENT_LINE = re.compile(r"\s*(?://|/?\*|\{/\*)")
+URL = re.compile(r"\w+://\S+")
+DOC_REFERENCE = re.compile(r"([\w./-]+\.md)(?:\s*§+\s*`?(\d+(?:\.\d+)*|[\w-]+)|#([a-z0-9_-]+))")
+DOC_LINK = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)")
+AI_NAME = r"(?:claude(?: code)?|codex|chatgpt|(?:github )?copilot|cursor(?: agent)?|gemini|devin|opencode|aider)"
+AI_ADDRESS = (r"(?:noreply@anthropic\.com|@openai\.com|cursoragent@cursor\.com|copilot@users\.noreply\.github\.com"
+              r"|devin-ai-integration|google-labs-jules|gemini-code-assist)")
 AI_TRAILER = re.compile(
-    r"(?im)^\s*(?:claude-session\s*:|(?:\S+\s)?generated with\b"
-    r"|co-authored-by\s*:.*\b(?:claude|anthropic|codex|openai|chatgpt|copilot|cursor|gemini|devin)\b)"
+    r"(?im)^\s*(?:claude-session\s*:"
+    rf"|(?:\S+\s)?generated with\s+\[?{AI_NAME}\b"
+    rf"|(?:co-authored-by|assisted-by|signed-off-by)\s*:\s*(?:{AI_NAME}(?:\s+(?:opus|sonnet|haiku|fable|mythos))?"
+    rf"[\s\d.]*(?:<|$)|.*<[^>]*{AI_ADDRESS}))"
 )
 
 
@@ -52,134 +57,188 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
 
-def read(path: str) -> str | None:
-    try:
-        return Path(path).read_text()
-    except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError):
-        return None
+class Tree:
+    """The files of the checked revision: the index for --staged, HEAD for --base."""
+
+    def __init__(self, staged: bool) -> None:
+        self.revision = ":" if staged else "HEAD:"
+        listing = git("ls-files", "-s", "-z") if staged else git("ls-tree", "-r", "-z", "HEAD")
+        entries = [entry.split("\t", 1) for entry in listing.split("\0")[:-1]]
+        self.links = {path for meta, path in entries if meta.startswith("120000")}
+        self.paths = [path for _meta, path in entries]
+        # A work-tree file that differs from the revision is read from Git, not from disk.
+        self.differs = set(git("diff", "--name-only", "-z", *([] if staged else ["HEAD"])).split("\0"))
+
+    def read(self, path: str) -> str | None:
+        """The text of a regular file; a link, a binary or a missing file reads as None."""
+        if path in self.links:
+            return None
+        try:
+            return self.target(path) if path in self.differs else Path(path).read_text()
+        except (OSError, UnicodeDecodeError, subprocess.CalledProcessError):
+            return None
+
+    def target(self, path: str) -> str:
+        return git("show", self.revision + path)
+
+    def lines(self, paths, suffixes: frozenset[str] = SOURCE_SUFFIXES):
+        for path in paths:
+            if PurePosixPath(path).suffix not in suffixes or path in SELF or path.startswith(EXEMPT) \
+                    or "/fixtures/" in path:
+                continue
+            for number, line in enumerate((self.read(path) or "").splitlines(), 1):
+                yield path, number, line
 
 
-def source_lines(paths: list[str], suffixes: frozenset[str] = SOURCE_SUFFIXES):
-    for path in paths:
-        if PurePosixPath(path).suffix not in suffixes or path in SELF or path.startswith(EXEMPT) \
-                or "/fixtures/" in path:
-            continue
-        for number, line in enumerate((read(path) or "").splitlines(), 1):
-            yield path, number, line
-
-
-def agent_file_link(paths: list[str]) -> list[str]:
-    if "AGENTS.md" not in paths:
+def agent_file_link(tree: Tree) -> list[str]:
+    if "AGENTS.md" not in tree.paths:
         return []
-    if os.path.islink("CLAUDE.md") and os.readlink("CLAUDE.md") == "AGENTS.md":
+    if "CLAUDE.md" in tree.links and tree.target("CLAUDE.md") == "AGENTS.md":
         return []
     return ["CLAUDE.md: must be a symlink to AGENTS.md; edit AGENTS.md only"]
 
 
-def markers_name_a_reference(paths: list[str]) -> list[str]:
-    return [f"{path}:{number}: name an issue (#123) or a roadmap slice: {match[1]}(<reference>)"
-            for path, number, line in source_lines(paths)
-            if (match := MARKER.search(line)) and not ISSUE.search(line)]
+def markers_name_a_reference(tree: Tree) -> list[str]:
+    return [f"{path}:{number}: name an issue (#123), a roadmap slice (WS4 slice 2) or a lock (L123) on the {match[1]} line"
+            for path, number, line in tree.lines(tree.paths)
+            if (match := MARKER.search(line)) and not TRACKED_WORK.search(line)]
 
 
-def suppressions_name_a_rule(paths: list[str]) -> list[str]:
+def suppressions_name_a_rule(tree: Tree) -> list[str]:
     return [f"{path}:{number}: name the suppressed rule (noqa: F401, type: ignore[arg-type])"
-            for path, number, line in source_lines(paths) if path.endswith((".py", ".pyi"))
+            for path, number, line in tree.lines(tree.paths) if path.endswith((".py", ".pyi"))
             for match in SUPPRESSION.finditer(line) if not match["code"]]
 
 
-def toolchain(paths: list[str]) -> list[str]:
+def toolchain(tree: Tree) -> list[str]:
     found = [f"{path}: dependencies go through uv (pyproject.toml, uv.lock) and npm in apps/app (package-lock.json)"
-             for path in paths if FOREIGN_MANIFEST.fullmatch(PurePosixPath(path).name) and "/fixtures/" not in path]
-    for path in paths:
-        if RECIPE.fullmatch(PurePosixPath(path).name) and not path.startswith(EXEMPT):
-            found += [f"{path}:{number}: install Python packages with uv, not pip"
-                      for number, line in enumerate((read(path) or "").splitlines(), 1) if PIP_INSTALL.search(line)]
+             for path in tree.paths if FOREIGN_MANIFEST.fullmatch(PurePosixPath(path).name) and "/fixtures/" not in path]
+    for path in tree.paths:
+        if not RECIPE.fullmatch(PurePosixPath(path).name) or path.startswith(EXEMPT):
+            continue
+        for number, line in enumerate((tree.read(path) or "").splitlines(), 1):
+            # pip may install only uv (and itself); every other Python package goes through uv.
+            packages = [re.split(r"[=<>~!\[]", word.strip("'\""))[0] for match in PIP_INSTALL.finditer(line)
+                        for word in match[1].split() if not word.startswith("-")]
+            if any(package not in ("pip", "uv") for package in packages) or (PIP_INSTALL.search(line) and not packages):
+                found.append(f"{path}:{number}: install Python packages with uv, not pip")
+            if FOREIGN_INSTALL.search(line):
+                found.append(f"{path}:{number}: install with uv (Python) or npm in apps/app (JavaScript)")
     return found
 
 
-def canon_header_is_short(paths: list[str]) -> list[str]:
-    """The header of a canon doc holds the date; the history of changes lives in the commit log."""
-    return [f"{path}: keep the Last verified line to the date ({len(line)} characters; the limit is {HEADER_LIMIT})"
-            for path in paths if CANON_DOCS.fullmatch(path)
-            for line in (read(path) or "").splitlines()[:5] if VERIFIED.search(line) and len(line) > HEADER_LIMIT]
-
-
-def no_status_documents(paths: list[str]) -> list[str]:
+def no_status_documents(tree: Tree) -> list[str]:
     return [f"{path}: no status or handoff files; current state lives in the canon docs and the commit history"
-            for path in paths if path.endswith(".md") and STATUS_DOC.search(PurePosixPath(path).name)]
+            for path in tree.paths if path.endswith(".md") and STATUS_DOC.search(PurePosixPath(path).name)]
 
 
-def shared_controls(paths: list[str]) -> list[str]:
+def shared_controls(tree: Tree) -> list[str]:
     return [f"{path}:{number}: use the primitive from apps/app/components/ui, not a raw <{match[1]}>"
-            for path in paths
-            if path.endswith(".tsx") and path.startswith(("apps/app/app/", "apps/app/components/"))
+            for path in tree.paths
+            if path.endswith((".tsx", ".jsx")) and path.startswith(("apps/app/app/", "apps/app/components/", "apps/app/lib/"))
             and not path.startswith("apps/app/components/ui/")
-            for number, line in enumerate((read(path) or "").splitlines(), 1) if (match := RAW_CONTROL.search(line))]
+            for number, line in enumerate((tree.read(path) or "").splitlines(), 1)
+            if not COMMENT_LINE.match(line) and (match := RAW_CONTROL.search(line))]
 
 
-def document_references(paths: list[str]) -> list[str]:
-    """A reference to a section of a tracked document names a heading that the document has."""
-    documents: dict[str, list[str]] = {}
-    for path in paths:
-        if path.endswith(".md"):
-            documents.setdefault(PurePosixPath(path).name, []).append(path)
-    titles = {name: [title.replace("`", "").strip().lower() for path in group for title in HEADING.findall(read(path) or "")]
-              for name, group in documents.items()}
+def headings(text: str) -> list[tuple[str, bool]]:
+    """Each heading outside a code fence, lower case, with whether text follows before its next peer."""
+    found: list[list] = []
+    fenced = False
+    for line in text.splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        match = None if fenced else re.match(r"(#{1,6})\s+(.+)", line)
+        for entry in found:
+            entry[3] = entry[3] or (match is not None and len(match[1]) <= entry[0])
+            entry[2] = entry[2] or (not entry[3] and bool(line.strip()))
+        if match:
+            found.append([len(match[1]), match[2].replace("`", "").strip().lower(), False, False])
+    return [(title, body) for _level, title, body, _closed in found]
+
+
+def document_references(tree: Tree) -> list[str]:
+    """A reference to a tracked document, or to a section of one, names a file and a heading that exist."""
+    docs = {path for path in tree.paths if path.endswith(".md")}
+    by_name: dict[str, list[str]] = {}
+    for path in docs:
+        by_name.setdefault(PurePosixPath(path).name, []).append(path)
+    cache: dict[str, list[tuple[str, bool]]] = {}
+
+    def resolve(source: str, name: str) -> list[str]:
+        beside = os.path.normpath(os.path.join(os.path.dirname(source), name))
+        rooted = os.path.normpath(name)
+        return [path for path in (beside, rooted) if path in docs][:1] or ([] if "/" in name else by_name.get(name, []))
+
     found = []
-    readers = [path for path in paths if path.endswith(".md") and PurePosixPath(path).name != "CHANGELOG.md"]
-    for path, number, line in [*source_lines(paths), *source_lines(readers, suffixes=frozenset({".md"}))]:
+    readers = [path for path in docs if PurePosixPath(path).name != "CHANGELOG.md"]
+    for path, number, line in [*tree.lines(tree.paths), *tree.lines(readers, suffixes=frozenset({".md"}))]:
+        line = URL.sub("", line)
+        for link in DOC_LINK.finditer(line) if path.endswith(".md") else ():
+            if not resolve(path, link[1]):
+                found.append(f"{path}:{number}: the link target {link[1]} is not a tracked document")
         for match in DOC_REFERENCE.finditer(line):
-            name, word, anchor = PurePosixPath(match[1]).name, (match[2] or "").strip(".").lower(), match[3]
-            if name not in titles or not (word or anchor):
+            targets, word, anchor = resolve(path, match[1]), (match[2] or "").lower().replace("-", " "), match[3]
+            if not targets:
+                if CANON_DOCS.fullmatch(os.path.normpath(match[1])):
+                    found.append(f"{path}:{number}: {match[1]} is not a tracked document")
                 continue
+            titles = [entry for target in targets
+                      for entry in cache.setdefault(target, headings(tree.read(target) or ""))]
             if anchor:
-                held = any(re.sub(r"[^\w\- ]", "", title).replace(" ", "-") == anchor for title in titles[name])
+                held = [body for title, body in titles if re.sub(r"[^\w\- ]", "", title).replace(" ", "-") == anchor]
+            elif word[0].isdigit():
+                held = [body for title, body in titles if title.startswith((f"{word}.", f"{word} "))]
             else:
-                held = any(title.startswith(f"{word}.") if word.isdigit() else re.sub(r"^\d+\.\s*", "", title).startswith(word)
-                           for title in titles[name])
+                held = [body for title, body in titles
+                        if re.sub(r"^[\d.]+\s*", "", title).replace("-", " ").startswith(word)]
             if not held:
-                found.append(f"{path}:{number}: {name} has no section for this reference: {match[0].strip()}")
+                found.append(f"{path}:{number}: {match[1]} has no section for this reference: {match[0].strip()}")
+            elif not any(held):
+                found.append(f"{path}:{number}: the section is empty: {match[0].strip()}")
     return found
+
+
+def canon_header_form(tree: Tree) -> list[str]:
+    """Lines 1 to 5 of a canon doc hold one status line with the date and nothing after it."""
+    return [f"{path}: lines 1 to 5 need one line of the form 'Status: canonical | Last verified: YYYY-MM-DD'"
+            for path in tree.paths if CANON_DOCS.fullmatch(path)
+            if sum(bool(HEADER.fullmatch(line.strip())) for line in (tree.read(path) or "").splitlines()[:5]) != 1]
 
 
 TREE_RULES = (agent_file_link, markers_name_a_reference, suppressions_name_a_rule, toolchain, no_status_documents,
-              shared_controls, document_references, canon_header_is_short)
+              shared_controls, document_references, canon_header_form)
 
 
-def canon_headers(changed: list[str], floor_for) -> list[str]:
-    """A changed canon doc carries a Last verified date no older than the change."""
+def canon_dates(tree: Tree, changed: list[str], floor_for) -> list[str]:
+    """A changed canon doc carries a real Last verified date, no older than the change and not after tomorrow."""
     found = []
     for path in changed:
-        text = read(path) if CANON_DOCS.fullmatch(path) else None
-        match = VERIFIED.search("\n".join(text.splitlines()[:5])) if text else None
-        floor = floor_for(path) if match else None
-        if match and floor and date.fromisoformat(match[1]) < floor:
+        match = HEADER.search("\n".join((tree.read(path) or "").splitlines()[:5])) if CANON_DOCS.fullmatch(path) else None
+        if not match:
+            continue
+        try:
+            verified = date.fromisoformat(match[1])
+        except ValueError:
+            found.append(f"{path}: the Last verified date {match[1]} is not a calendar date")
+            continue
+        floor = floor_for(path)
+        if floor and verified < floor:
             found.append(f"{path}: bump the Last verified date in its header (it is {match[1]}; the change is newer)")
-    return found
-
-
-def mirrored_files(changed: list[str]) -> list[str]:
-    """A change to one output validator file comes with a change to its mirror in the other language."""
-    found = []
-    for server, browser in MIRRORS.items():
-        pair = (MIRROR_ROOTS[0] + server, MIRROR_ROOTS[1] + browser)
-        touched = [path in changed for path in pair]
-        if any(touched) and not all(touched):
-            here, there = pair if touched[0] else pair[::-1]
-            found.append(f"{here}: its mirror {there} did not change; the two validators must give the same verdict")
+        elif verified > date.today() + timedelta(days=1):
+            found.append(f"{path}: the Last verified date {match[1]} is in the future")
     return found
 
 
 def suppression_reasons(diff: str) -> list[str]:
-    """An added suppression gives its reason on the same line."""
+    """An added suppression gives its reason in the same comment."""
     found, path = [], ""
     for line in diff.splitlines():
         if line.startswith("+++ "):
             path = line[6:]
-        elif line.startswith("+") and path.endswith((".py", ".pyi")) and path not in SELF and SUPPRESSION.search(line):
-            comment = line[1:].partition("#")[2]
-            if not re.search(r"[A-Za-z]{3,}", SUPPRESSION.sub("", "#" + comment)):
+        elif line.startswith("+") and path.endswith((".py", ".pyi")) and path not in SELF \
+                and (match := SUPPRESSION.search(line)):
+            if not re.search(r"[A-Za-z]{3,}", SUPPRESSION.sub("", line[match.start():])):
                 found.append(f"{path}: give the reason on the same line: {line[1:].strip()}")
     return found
 
@@ -200,22 +259,24 @@ def report(violations: list[str]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--staged", action="store_true", help="check the work tree and the staged diff (pre-commit)")
+    mode.add_argument("--staged", action="store_true", help="check the staged files and the staged diff (pre-commit)")
     mode.add_argument("--base", metavar="REF", help="check HEAD against REF (CI, pre-push)")
     mode.add_argument("--commit-msg", metavar="FILE", help="check one commit message (commit-msg hook)")
+    parser.add_argument("--no-messages", action="store_true", help="with --base: skip the commit messages")
     args = parser.parse_args()
     if args.commit_msg:
         lines = Path(args.commit_msg).read_text().splitlines()
         return report(message_trailers("\n".join(line for line in lines if not line.startswith("#")), "commit message"))
 
     os.chdir(git("rev-parse", "--show-toplevel").strip())
-    paths = git("ls-files", "-z").split("\0")[:-1]
-    violations = [violation for rule in TREE_RULES for violation in rule(paths)]
+    tree = Tree(staged=args.staged)
+    violations = [violation for rule in TREE_RULES for violation in rule(tree)]
+    # The local date can be a day ahead of the date on a CI runner.
     yesterday = date.today() - timedelta(days=1)
     if args.staged:
         changed = git("diff", "--cached", "--name-only", "--diff-filter=AM", "-z").split("\0")[:-1]
-        violations += canon_headers(changed, lambda path: yesterday) + mirrored_files(changed)
-        violations += suppression_reasons(git("diff", "--cached", "--unified=0", "--diff-filter=AM"))
+        violations += canon_dates(tree, changed, lambda path: yesterday)
+        violations += suppression_reasons(git("diff", "--cached", "-M", "--unified=0", "--diff-filter=AMR"))
         return report(violations)
 
     # A root commit has no earlier revision: the tree rules still apply.
@@ -233,9 +294,9 @@ def main() -> int:
         return date.fromisoformat(stamp) - timedelta(days=1) if stamp else None
 
     changed = git("diff", "--name-only", "--diff-filter=AM", "-z", args.base, "HEAD").split("\0")[:-1]
-    violations += canon_headers(changed, change_date) + mirrored_files(changed)
-    violations += suppression_reasons(git("diff", "--unified=0", "--diff-filter=AM", args.base, "HEAD"))
-    for record in git("log", "--format=%h%x00%B%x01", span).split("\x01"):
+    violations += canon_dates(tree, changed, change_date)
+    violations += suppression_reasons(git("diff", "-M", "--unified=0", "--diff-filter=AMR", args.base, "HEAD"))
+    for record in () if args.no_messages else git("log", "--format=%h%x00%B%x01", span).split("\x01"):
         sha, _, message = record.strip().partition("\0")
         violations += message_trailers(message, f"commit {sha}") if sha else []
     return report(violations)

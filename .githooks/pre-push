@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# The api-ci lint, type and API-type gates, run locally before a push.
+# The repository rules for the commits to push (their messages too), then the api-ci lint, type and API-type gates.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+# A worktree cut before the rule script existed has no copy of it.
+if [[ -f apps/api/scripts/check_repo_rules.py ]]; then
+  uv run --no-project python apps/api/scripts/check_repo_rules.py --base origin/main
+fi
 uv run ruff check apps/api/app apps/api/scripts
 uv run mypy
 [[ -d apps/app/node_modules ]] || { echo "pre-push: run npm ci in apps/app first" >&2; exit 1; }
