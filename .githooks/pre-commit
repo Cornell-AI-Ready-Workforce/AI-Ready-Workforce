@@ -6,4 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 mise exec -- gitleaks version >/dev/null || { echo "pre-commit: gitleaks is not installed (run mise install --locked)" >&2; exit 1; }
 mise exec -- gitleaks git --pre-commit --staged --redact --config .gitleaks.toml --no-banner .
 mise exec -- uv run python apps/api/scripts/check_file_size.py --staged
-mise exec -- uv run --no-project python apps/api/scripts/check_repo_rules.py --staged
+# A worktree cut before the rule script existed has no copy of it; api-ci runs the rules for its branch.
+if [[ -f apps/api/scripts/check_repo_rules.py ]]; then
+  mise exec -- uv run --no-project python apps/api/scripts/check_repo_rules.py --staged
+fi
