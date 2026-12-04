@@ -2,7 +2,7 @@ import { type Browser, test } from "@e2e-dev/web"
 import { expect } from "e2e"
 import { artifactIdOf, latestRevision, MEMO, openFile, openHtmlSession, serveSourceBody, VP_EMAIL } from "./support/html-formats"
 
-// L628 (DESIGN.md § Documents, architecture/workspace-formats.md): a document
+// L628 (DESIGN.md § Files, editing, and selection, architecture/workspace-formats.md): a document
 // wider than its pane carries data-wide, and only then draws the 8 px
 // sideways scroll bar. Two measurers set it: measureWidth in the source
 // frame's bridge script and watchPageWidth on a document Output's page. Each

@@ -12,7 +12,7 @@ from app.content.output_html_rules import RULES, OutputHTMLValidationError
 from app.core.output_html import parse_output
 
 GENERIC_REFUSAL: str = RULES["refusals"]["generic"]
-# DESIGN.md § output_html_v1 editing (H27). Only rules a candidate can trigger by typing,
+# DESIGN.md § Files, editing, and selection (H27). Only rules a candidate can trigger by typing,
 # pasting, a toolbar action, a save beside a parallel revision or a scoped Assistant request
 # have their own message; every other rule (css_*, svg_*, color_literal, slide_*, notes_*,
 # structure, span and size rules, attribute_size) gets the generic message (owner decision).

@@ -56,6 +56,8 @@ def repo(tmp_path: Path) -> Path:
     ("STATUS.md", "state\n", "STATUS.md: no status or handoff files"),
     ("apps/app/components/portal/row.tsx", "<button onClick={go}>Go</button>\n",
      "apps/app/components/portal/row.tsx:1: use the primitive from apps/app/components/ui, not a raw <button>"),
+    ("app/job.py", "# see spec.md § Retired rules\n", "app/job.py:1: spec.md has no section for this reference"),
+    ("guide.md", "[spec](spec.md#retired-rules)\n", "guide.md:1: spec.md has no section for this reference"),
 ])
 def test_tree_rule_names_the_file_and_the_fix(repo, path, text, expected):
     _write(repo, path, text)
@@ -72,6 +74,8 @@ def test_allowed_forms_pass(repo):
     _write(repo, "apps/app/components/ui/button.tsx", "<button {...props} />\n")
     _write(repo, "apps/api/tests/fixtures/pack/requirements.txt", "data\n")
     _write(repo, "apps/app/components/portal/status-badge.tsx", "export const a = 1\n")
+    _write(repo, "guide.md", "# Guide\n\n## 4. Parts and states\n\n[spec](spec.md#spec), private.md § Elsewhere\n")
+    _write(repo, "app/view.py", "# spec.md § Spec, guide.md §4 and guide.md § Parts\n")
     result = _check(repo, "--staged")
     assert result.returncode == 0, result.stderr
 

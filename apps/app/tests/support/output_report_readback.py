@@ -1,8 +1,7 @@
 """Check the employer report of one browser-submitted session with output_html_v1 deliverables.
 
 Each submitted output deliverable must carry, as `content_markdown`, the
-Markdown projection of its stored revision (architecture/output-html-v1.md
-§ Text projection), with no HTML view. Prints counts only: content and tokens
+Markdown projection of its stored revision, with no HTML view. Prints counts only: content and tokens
 do not cross the process boundary.
 """
 from __future__ import annotations

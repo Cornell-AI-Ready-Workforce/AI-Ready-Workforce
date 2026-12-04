@@ -282,7 +282,7 @@ function OutputPage({
       onInput={editing.onInput}
       onPaste={editing.onPaste}
       onDrop={editing.onDrop}
-      // Trusted containment from the outer scope (architecture/output-html-v1.md § Rendering).
+      // Trusted containment from the outer scope (architecture/output-html-v1.md § Styles).
       className={deck
         ? "absolute left-0 top-0 h-[540px] w-[960px] origin-top-left overflow-hidden isolate [contain:layout_paint] [transform:scale(var(--slide-scale))]"
         : "block min-h-[28rem] w-full flex-1 overflow-auto isolate [contain:layout_paint] rounded-[var(--radius-box)] border border-[var(--color-border-default)]"}

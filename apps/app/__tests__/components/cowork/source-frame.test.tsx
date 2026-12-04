@@ -20,7 +20,7 @@ ${META}
 const OTHER = BODY.replace("$1.42M", "$1.40M")
 const FAILED = "This source didn’t open, please reload."
 
-// architecture/output-html-v1.md § Tokens (H10).
+// architecture/output-html-v1.md § Styles (H10).
 const TOKENS = [
   "--doc-bg", "--doc-fg", "--doc-muted", "--doc-rule", "--doc-surface", "--doc-accent", "--doc-accent-fill",
   "--doc-on-accent", "--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6",

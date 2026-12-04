@@ -1,6 +1,6 @@
 /**
  * The Output editor's caret after a paste and its Tab key in a table
- * (DESIGN.md § Output editor). jsdom has no layout: the host's box, the
+ * (DESIGN.md § Files, editing, and selection). jsdom has no layout: the host's box, the
  * caret's line box and the measurer's sizes are stand-ins for the ones a
  * browser gives, and the visible-browser look checks the real scroll.
  */

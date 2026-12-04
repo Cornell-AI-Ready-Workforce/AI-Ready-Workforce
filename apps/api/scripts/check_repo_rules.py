@@ -33,6 +33,8 @@ PIP_INSTALL = re.compile(r"\bpip3? install\b(?!(?: --?[\w-]+)* uv\b)")
 RECIPE = re.compile(r"(Dockerfile[^/]*|Makefile[^/]*|[^/]+\.(sh|yml|yaml|mk))")
 STATUS_DOC = re.compile(r"(?i)(^|[-_.])(handoff|status)([-_.]|$)")
 RAW_CONTROL = re.compile(r"<(button|input|select|textarea)\b")
+DOC_REFERENCE = re.compile(r"([\w./-]+\.md)(?:\s*§+\s*`?([\w.]+)|#([a-z0-9_-]+))")
+HEADING = re.compile(r"(?m)^#{1,6}\s+(.+)$")
 AI_TRAILER = re.compile(
     r"(?im)^\s*(?:claude-session\s*:|(?:\S+\s)?generated with\b"
     r"|co-authored-by\s*:.*\b(?:claude|anthropic|codex|openai|chatgpt|copilot|cursor|gemini|devin)\b)"
@@ -50,9 +52,9 @@ def read(path: str) -> str | None:
         return None
 
 
-def source_lines(paths: list[str]):
+def source_lines(paths: list[str], suffixes: frozenset[str] = SOURCE_SUFFIXES):
     for path in paths:
-        if PurePosixPath(path).suffix not in SOURCE_SUFFIXES or path in SELF or path.startswith(EXEMPT) \
+        if PurePosixPath(path).suffix not in suffixes or path in SELF or path.startswith(EXEMPT) \
                 or "/fixtures/" in path:
             continue
         for number, line in enumerate((read(path) or "").splitlines(), 1):
@@ -102,8 +104,33 @@ def shared_controls(paths: list[str]) -> list[str]:
             for number, line in enumerate((read(path) or "").splitlines(), 1) if (match := RAW_CONTROL.search(line))]
 
 
+def document_references(paths: list[str]) -> list[str]:
+    """A reference to a section of a tracked document names a heading that the document has."""
+    documents: dict[str, list[str]] = {}
+    for path in paths:
+        if path.endswith(".md"):
+            documents.setdefault(PurePosixPath(path).name, []).append(path)
+    titles = {name: [title.replace("`", "").strip().lower() for path in group for title in HEADING.findall(read(path) or "")]
+              for name, group in documents.items()}
+    found = []
+    readers = [path for path in paths if path.endswith(".md") and PurePosixPath(path).name != "CHANGELOG.md"]
+    for path, number, line in [*source_lines(paths), *source_lines(readers, suffixes=frozenset({".md"}))]:
+        for match in DOC_REFERENCE.finditer(line):
+            name, word, anchor = PurePosixPath(match[1]).name, (match[2] or "").strip(".").lower(), match[3]
+            if name not in titles or not (word or anchor):
+                continue
+            if anchor:
+                held = any(re.sub(r"[^\w\- ]", "", title).replace(" ", "-") == anchor for title in titles[name])
+            else:
+                held = any(title.startswith(f"{word}.") if word.isdigit() else re.sub(r"^\d+\.\s*", "", title).startswith(word)
+                           for title in titles[name])
+            if not held:
+                found.append(f"{path}:{number}: {name} has no section for this reference: {match[0].strip()}")
+    return found
+
+
 TREE_RULES = (agent_file_link, markers_name_a_reference, suppressions_name_a_rule, toolchain, no_status_documents,
-              shared_controls)
+              shared_controls, document_references)
 
 
 def canon_headers(changed: list[str], floor_for) -> list[str]:

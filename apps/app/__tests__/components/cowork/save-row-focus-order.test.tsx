@@ -1,5 +1,5 @@
 /**
- * The Save row's focus order (DESIGN.md § Output editor): after the editing
+ * The Save row's focus order (DESIGN.md § Files, editing, and selection): after the editing
  * surface, Tab reaches Save first and Cancel second, so Enter after a stray
  * Tab saves and never discards. On screen Cancel stays left of Save. jsdom has
  * no layout: the row's reversed flex direction stands in for the screen order.

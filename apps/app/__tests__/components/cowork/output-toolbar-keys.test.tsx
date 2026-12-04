@@ -1,6 +1,6 @@
 /**
  * The Output editor's selection toolbar from the keyboard (DESIGN.md §
- * Output editor): Alt+F10 focuses it from any cell or selection, it acts on
+ * Files, editing, and selection): Alt+F10 focuses it from any cell or selection, it acts on
  * that cell's row or that selection, and Escape returns to the page. jsdom
  * keeps no selection inside a shadow root and has no layout, so the
  * browser's composed range and the boxes are stood in for.

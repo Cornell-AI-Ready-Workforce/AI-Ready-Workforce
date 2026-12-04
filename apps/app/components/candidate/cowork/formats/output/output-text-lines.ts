@@ -1,6 +1,5 @@
 // The lines History counts for an output revision's line delta, from its
-// output_text_v1 projection (architecture/output-html-v1.md § Text
-// projection): the title, the email fields, then the body in document order,
+// output_text_v1 projection: the title, the email fields, then the body in document order,
 // into lists, tables, charts and slides. A table row is one line.
 
 const TEXT_KEYS = new Set(["title", "text", "caption", "notes"])

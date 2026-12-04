@@ -5,7 +5,7 @@ import type { ResolvedTheme } from "@/lib/theme"
 import type { DocLook } from "@/lib/aiw/cowork-session"
 import { RULE_TABLE } from "@/lib/aiw/output-html/rule-table"
 
-// The H10 document tokens (architecture/output-html-v1.md § Tokens). Stored
+// The H10 document tokens (architecture/output-html-v1.md § Styles). Stored
 // HTML names the tokens only; the app owns the values for each theme. The
 // values live in the shared rule table, where the server's contrast check
 // reads them; DESIGN.md records them. Source frames and the output renderer
