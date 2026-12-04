@@ -9,7 +9,7 @@ from app.core.token_secrets import validate_jwt_signing_keys
 def _fetch_secret_string(secret_id: str) -> str:
     settings = get_settings()
     try:
-        import boto3  # type: ignore
+        import boto3  # type: ignore[import-untyped]
     except ImportError as exc:
         raise RuntimeError("secrets_manager_sdk_missing") from exc
 

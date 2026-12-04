@@ -116,6 +116,7 @@ def verify(workflow, root=ROOT):
     expected_commands["light"] -= {
         normalize("uv lock --check"),
         normalize("uv run python apps/api/scripts/check_file_size.py --base origin/main"),
+        normalize("uv run python apps/api/scripts/check_repo_rules.py --base origin/main"),
     }
     assert matched == expected_commands, f"Prepush commands differ from api-ci: {expected_commands!r} != {matched!r}"
 

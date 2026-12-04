@@ -4,7 +4,7 @@
 
 Follow the [Quick start](README.md#quick-start). It installs the pinned toolchain and the dependencies, turns on the Git hooks, and starts a local stack with the `smoke` model provider. The smoke provider needs no model gateway or API key.
 
-The pre-commit hook scans the staged diff for secrets and checks file sizes. The pre-push hook runs the backend lint and type checks, the frontend lint, and the API type check.
+The pre-commit hook scans the staged diff for secrets and checks file sizes and the repository rules (`apps/api/scripts/check_repo_rules.py`). The commit-msg hook rejects AI attribution lines. The pre-push hook runs the backend lint and type checks, the frontend lint, and the API type check.
 
 ## Rules
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Secret scan of the staged diff with the repo's gitleaks config (same as the secret-scan CI job),
-# then the agent-authored file size cap (same as the api-ci file size gate).
+# then the agent-authored file size cap and the repository rules (same as the api-ci gates).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 mise exec -- gitleaks version >/dev/null || { echo "pre-commit: gitleaks is not installed (run mise install --locked)" >&2; exit 1; }
 mise exec -- gitleaks git --pre-commit --staged --redact --config .gitleaks.toml --no-banner .
 mise exec -- uv run python apps/api/scripts/check_file_size.py --staged
+mise exec -- uv run --no-project python apps/api/scripts/check_repo_rules.py --staged

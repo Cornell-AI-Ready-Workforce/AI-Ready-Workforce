@@ -57,8 +57,9 @@ def light_steps(root: Path) -> list[Step]:
             raise ValueError(f"Unmapped backend-checks step: {name} ({command})")
         directory = step.get("working-directory", job.get("defaults", {}).get("run", {}).get("working-directory", "."))
         steps.append(Step(command, root / directory, {key: str(value) for key, value in env.items()}))
-    steps.append(Step("uv run python apps/api/scripts/check_file_size.py --base origin/main", root,
-                      {**workflow.get("env", {}), **job.get("env", {})}))
+    for gate in ("check_file_size", "check_repo_rules"):
+        steps.append(Step(f"uv run python apps/api/scripts/{gate}.py --base origin/main", root,
+                          {**workflow.get("env", {}), **job.get("env", {})}))
     return steps
 
 

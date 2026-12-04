@@ -66,6 +66,11 @@ jobs:
           BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           uv run --no-project python apps/api/scripts/check_file_size.py --base "${BASE:-HEAD^}"
+      - name: Repository rules
+        env:
+          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          uv run --no-project python apps/api/scripts/check_repo_rules.py --base "${BASE:-HEAD^}"
 
   backend-checks:
     needs: workflow-checks
