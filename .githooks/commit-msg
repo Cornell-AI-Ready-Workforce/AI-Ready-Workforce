@@ -2,4 +2,7 @@
 # Repository rules for the commit message (no AI attribution or session lines).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-mise exec -- uv run --no-project python apps/api/scripts/check_repo_rules.py --commit-msg "$1"
+# A worktree cut before the rule script existed has no copy of it.
+if [[ -f apps/api/scripts/check_repo_rules.py ]]; then
+  mise exec -- uv run --no-project python apps/api/scripts/check_repo_rules.py --commit-msg "$1"
+fi
