@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   experimental: {
+    // `next dev` would write its own upgrade block into apps/app/AGENTS.md.
+    agentUpgrade: false,
     turbopackFileSystemCacheForBuild: true,
     instantInsights: {
       validationLevel: "manual-warning",
