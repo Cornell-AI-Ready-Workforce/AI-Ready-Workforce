@@ -46,7 +46,7 @@ def candidate_visible_pack_materials(pack: SourcePack) -> list[SourcePackMateria
     """Return candidate-facing pack content only.
 
     A material without an explicit boolean ``candidate_visible`` flag is an
-    error, never a silent default (AGENTS.md § Build invariants).
+    error, never a silent default.
     """
     visible: list[SourcePackMaterial] = []
     for material in pack.materials:

@@ -4,7 +4,7 @@
  * Checks: representative values of every enum resolve to a fixed semantic tone
  * (neutral/warn/success/error/unavailable/running) with a plain label — never the raw
  * backend string — and every unrecognized value takes the honest unknown
- * fallback (WS17 L2/L3 + AGENTS.md no-silent-default rule).
+ * fallback (WS17 L2/L3: no silent default).
  */
 
 import { describe, expect, it } from "vitest"

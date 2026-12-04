@@ -6,17 +6,6 @@ the rest, and a failed check names the fix. Use judgment where the rules are
 silent — don't invent constraints — and scale verification to the stakes of
 the change.
 
-## Context routing
-
-- Read order in `README.md`: product work → `spec.md`; system behavior →
-  `architecture.md` (overview and topic index), then the owning topic doc in
-  `architecture/`; UI work → `DESIGN.md` (read it before any UI work).
-- Before any Next.js work, read the version-matched documentation under
-  `apps/app/node_modules/next/dist/docs/`. Training data may be outdated.
-- Live code, tests, and the canon docs are the source of truth. Plans and
-  technical recommendations cite primary sources (official docs/specs/repos)
-  first; if sources are missing or ambiguous, say so and list assumptions.
-
 ## Non-negotiables
 
 - Never log raw candidate PII.
@@ -45,6 +34,8 @@ the change.
   "write a test that reproduces it, then make it pass".
 - When implementation forces a deviation from the agreed plan or spec, record
   it and flag it loudly in your report — never silently adapt.
+- Tests, comments, UI copy, and worker-job design follow
+  `docs/CODING_STANDARDS.md`; the `reviewer` agent checks changes against it.
 
 ## Toolchain
 
@@ -57,56 +48,6 @@ the change.
   `pyproject.toml` or `apps/app/package.json` covers the need.
 - Never stop `aiw-demo-postgres` (the compose `postgres` service on :5433);
   check `docker ps` for what was already running before you stop anything.
-
-## Build invariants
-
-- Pre-release platform, no backward compatibility: local sessions, generated
-  artifacts, and fixture state are disposable unless the user says otherwise.
-  Prefer breaking simplifications and replace-in-place migrations over
-  adapters, dual writes, or transitional layers. Production pilot data is
-  not disposable: production database migrations, exported data formats, and
-  the Qualtrics/Connect entry links are contracts, so judge compatibility for
-  each one separately.
-- Tests, comments, UI copy, and worker-job design follow
-  `docs/CODING_STANDARDS.md`; the `reviewer` agent checks changes against it.
-- Mark genuine product uncertainty inline with a `?` indicator; don't invent
-  product decisions. Every async operation (generate, score, export) shows a
-  job-running state.
-- No fallback routes and no silent/default behavior hiding integration or
-  runtime errors. Return explicit failure responses with actionable,
-  appropriately sanitized detail.
-
-## Verification
-
-- Default to affected checks. Run the full suites once at a delivery
-  checkpoint, the final batch before pushing main or deploying:
-  `make prepush`.
-- Before running checks, name the changed behavior, the selected tests, and
-  the affected consumers. Trace imports, callers, and contracts; filename
-  similarity alone is not enough. If the impact cannot be bounded, run the
-  full affected suite.
-- Backend: run named pytest files or nodes without xdist; each xdist worker
-  creates and migrates its own database.
-- Frontend, from `apps/app`: `npm run test -- path/to/test-file`, or
-  `npm exec vitest related -- path/to/source-file --run` for a source file
-  with several consumers. Run a test by path when it reads a changed file from
-  disk. Add `./node_modules/.bin/tsc --noEmit` for typed surfaces and
-  `npm run react-doctor -- --scope changed` for React changes.
-- Run the relevant `apps/api/scripts/check_*.py` scripts for API, schema, or
-  registry changes. Run a frontend build when routing, build configuration,
-  or server/client boundaries change.
-- Reuse passed checks while their inputs remain unchanged.
-- Report commands, results, and any deferred checks. Skips or unavailable
-  dependencies are not passes.
-
-## Delivery and canon
-
-- Deliver each change as a pull request, as `CONTRIBUTING.md` describes.
-  Reviewer-relevant context goes in the commit body.
-- If a change alters product direction, architecture, a system invariant,
-  or the UI contract, update the owning canon doc (`spec.md` /
-  `architecture.md` or its `architecture/` topic doc / `DESIGN.md`)
-  in the same commit.
 
 ## Runtime hygiene
 

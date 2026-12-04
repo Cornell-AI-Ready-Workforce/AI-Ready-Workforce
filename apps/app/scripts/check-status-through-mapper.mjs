@@ -4,7 +4,7 @@
 // `lib/aiw/status-display.ts` (+ the <StatusBadge> primitive), which owns the
 // fixed semantic tones and the plain labels. Backend status strings are NEVER
 // rendered verbatim (WS17 L3), and an unrecognized value takes the mapper's
-// honest fallback rather than a silent default (AGENTS.md).
+// honest fallback rather than a silent default.
 //
 // This guard flags the raw-status-render anti-patterns that bypass the mapper:
 //   1. humanizeKey(<expr>.<statusField>)      — humanizing a status for display

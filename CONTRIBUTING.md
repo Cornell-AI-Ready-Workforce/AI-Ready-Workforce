@@ -8,7 +8,7 @@ The pre-commit hook scans the staged diff for secrets and checks file sizes and 
 
 ## Rules
 
-[AGENTS.md](AGENTS.md) holds the repository rules for code, tests, and verification. UI changes also follow [DESIGN.md](DESIGN.md). API changes follow the [API change policy](contracts/api/change_policy.md).
+[AGENTS.md](AGENTS.md) holds the repository rules that the checks cannot hold. UI changes also follow [DESIGN.md](DESIGN.md). API changes follow the [API change policy](contracts/api/change_policy.md).
 
 - Never commit secrets or real candidate data. Use synthetic data in tests, fixtures, examples, and issues.
 - Keep each new file at or under 20,000 bytes. Split a file instead of raising the limit.

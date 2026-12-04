@@ -5,8 +5,8 @@ Status: canonical | Last verified: 2026-12-03
 ## Frontend boundaries
 
 Shared visual values and primitives are specified in [DESIGN.md](../DESIGN.md).
-[Agent rules](../AGENTS.md) define version-matched Next.js documentation,
-React Effect restrictions, affected-check selection, and headed browser QA.
+`apps/app/scripts/check-no-direct-use-effect.mjs` holds the React Effect
+allowlist. [DESIGN.md](../DESIGN.md) §10 holds the headed browser check.
 
 ## Test boundaries
 

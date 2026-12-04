@@ -56,7 +56,7 @@ function present(entry: Entry): StatusDisplay {
 }
 
 /**
- * Honest fallback for an unrecognized status value (WS17 L3 + AGENTS.md: no
+ * Honest fallback for an unrecognized status value (WS17 L3: no
  * silent default hiding integration errors). Renders a neutral, `?`-marked
  * "Unknown" chip that discloses the raw value in its accessible name.
  */
