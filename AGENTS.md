@@ -26,6 +26,7 @@ the change.
   (a file marked not to be touched, withheld access, a safety guardrail)
   stays in place: report it and find another way to finish.
 - If a simpler approach exists, say so. Push back when warranted.
+- Match existing style.
 - No speculative features, abstractions, compatibility layers, configurability,
   or error handling for impossible scenarios. Introduce an abstraction at the
   second real use case, not the first. When you duplicate code on purpose, add
@@ -36,6 +37,43 @@ the change.
   it and flag it loudly in your report — never silently adapt.
 - Tests, comments, UI copy, and worker-job design follow
   `docs/CODING_STANDARDS.md`; the `reviewer` agent checks changes against it.
+- UI work: read `DESIGN.md` first. Next.js work: read the version-matched
+  docs under `apps/app/node_modules/next/dist/docs/` first; training data may
+  be outdated.
+- Plans and technical recommendations cite primary sources (official docs,
+  specs, repositories). Read an installed library's docs and type definitions
+  before concluding that it lacks a feature.
+
+## Build invariants
+
+- Pre-release platform: local sessions, generated artifacts, and fixture
+  state are disposable, so prefer a breaking simplification over an adapter
+  or a dual write. Production pilot data is not disposable: production
+  database migrations, exported data formats, and the Qualtrics/Connect
+  entry links are contracts; judge compatibility for each one.
+- No fallback routes and no silent default that hides an integration or
+  runtime error. Return an explicit failure with actionable, sanitized detail.
+- Mark genuine product uncertainty inline with `?`; don't invent product
+  decisions. Every async operation (generate, score, export) shows a
+  job-running state that names the action.
+- If a change alters product direction, architecture, a system invariant, or
+  the UI contract, update the owning canon doc (`spec.md`, `architecture.md`
+  or its `architecture/` topic doc, `DESIGN.md`) in the same commit.
+
+## Verification
+
+- Run the affected checks and name them in your report: trace imports,
+  callers, and contracts to choose them. A skipped or unavailable check is
+  not a pass.
+- Backend: name pytest files or nodes, without xdist (each xdist worker
+  migrates its own database).
+- Frontend, from `apps/app`: `npm exec vitest related -- <file> --run`,
+  `./node_modules/.bin/tsc --noEmit` for typed surfaces, and
+  `npm run react-doctor -- --scope changed` for React changes. Run by path a
+  test that reads a changed file from disk; the selection flags miss it.
+- `make prepush` runs the full suites once on the final batch before a push.
+  On a stack branch, only the PR based on `main` runs full `api-ci`, so run
+  the affected checks locally before you push.
 
 ## Toolchain
 
