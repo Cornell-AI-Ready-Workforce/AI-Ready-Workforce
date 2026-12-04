@@ -35,19 +35,21 @@ FOREIGN_MANIFEST = re.compile(r"(requirements[^/]*\.txt|Pipfile(\.lock)?|poetry\
 PIP_INSTALL = re.compile(r"(?<!uv )\bpip3? install\b([^&;|]*)")
 FOREIGN_INSTALL = re.compile(r"\b(?:pnpm|yarn|bun|poetry|pipenv)\s+(?:install|add)\b")
 RECIPE = re.compile(r"(Dockerfile[^/]*|Makefile[^/]*|[^/]+\.(sh|yml|yaml|mk))")
-STATUS_DOC = re.compile(r"(?i)(^|[-_.])hand(off|over)([-_.]|$)|^status\.md$|(status|progress)[-_.]?report"
+STATUS_DOC = re.compile(r"(?i)(^|[-_.])hand(off|over)([-_.]|$)|(^|[-_])status\.md$|(status|progress)[-_.]?report"
                         r"|\d{4}-\d{2}-\d{2}.*(status|progress)")
-RAW_CONTROL = re.compile(r"(?<!['\"`])<(button|input|select|textarea)(?=[\s>/])")
+RAW_CONTROL = re.compile(r"(?<!['\"`])<(button|input|select|textarea)(?=[\s>/]|$)")
 COMMENT_LINE = re.compile(r"\s*(?://|/?\*|\{/\*)")
 URL = re.compile(r"\w+://\S+")
 DOC_REFERENCE = re.compile(r"([\w./-]+\.md)(?:\s*§+\s*`?(\d+(?:\.\d+)*|[\w-]+)|#([a-z0-9_-]+))")
+CANON_PATH = re.compile(r"(?<![\w./-])((?:\.\./)*(?:(?:spec|architecture|DESIGN)\.md|architecture/[\w-]+\.md))")
 DOC_LINK = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)")
 AI_NAME = r"(?:claude(?: code)?|codex|chatgpt|(?:github )?copilot|cursor(?: agent)?|gemini|devin|opencode|aider)"
 AI_ADDRESS = (r"(?:noreply@anthropic\.com|@openai\.com|cursoragent@cursor\.com|copilot@users\.noreply\.github\.com"
-              r"|devin-ai-integration|google-labs-jules|gemini-code-assist)")
+              r"|devin-ai-integration|google-labs-jules|gemini-code-assist"
+              r"|(?:claude|codex|chatgpt|copilot|cursor|gemini|devin)[\w-]*\[bot\]@users\.noreply\.github\.com)")
 AI_TRAILER = re.compile(
     r"(?im)^\s*(?:claude-session\s*:"
-    rf"|(?:\S+\s)?generated with\s+\[?{AI_NAME}\b"
+    rf"|(?:\S+\s)?generated with\s+\[?(?:openai\s+)?{AI_NAME}\b"
     rf"|(?:co-authored-by|assisted-by|signed-off-by)\s*:\s*(?:{AI_NAME}(?:\s+(?:opus|sonnet|haiku|fable|mythos))?"
     rf"[\s\d.]*(?:<|$)|.*<[^>]*{AI_ADDRESS}))"
 )
@@ -119,7 +121,7 @@ def toolchain(tree: Tree) -> list[str]:
         for number, line in enumerate((tree.read(path) or "").splitlines(), 1):
             # pip may install only uv (and itself); every other Python package goes through uv.
             packages = [re.split(r"[=<>~!\[]", word.strip("'\""))[0] for match in PIP_INSTALL.finditer(line)
-                        for word in match[1].split() if not word.startswith("-")]
+                        for word in match[1].split() if not word.startswith("-") and word != "\\" and "://" not in word]
             if any(package not in ("pip", "uv") for package in packages) or (PIP_INSTALL.search(line) and not packages):
                 found.append(f"{path}:{number}: install Python packages with uv, not pip")
             if FOREIGN_INSTALL.search(line):
@@ -167,7 +169,7 @@ def document_references(tree: Tree) -> list[str]:
 
     def resolve(source: str, name: str) -> list[str]:
         beside = os.path.normpath(os.path.join(os.path.dirname(source), name))
-        rooted = os.path.normpath(name)
+        rooted = os.path.normpath(name.lstrip("/"))
         return [path for path in (beside, rooted) if path in docs][:1] or ([] if "/" in name else by_name.get(name, []))
 
     found = []
@@ -177,11 +179,12 @@ def document_references(tree: Tree) -> list[str]:
         for link in DOC_LINK.finditer(line) if path.endswith(".md") else ():
             if not resolve(path, link[1]):
                 found.append(f"{path}:{number}: the link target {link[1]} is not a tracked document")
+        for canon in CANON_PATH.finditer(line):
+            if not resolve(path, canon[1]):
+                found.append(f"{path}:{number}: {canon[1]} is not a tracked document")
         for match in DOC_REFERENCE.finditer(line):
             targets, word, anchor = resolve(path, match[1]), (match[2] or "").lower().replace("-", " "), match[3]
             if not targets:
-                if CANON_DOCS.fullmatch(os.path.normpath(match[1])):
-                    found.append(f"{path}:{number}: {match[1]} is not a tracked document")
                 continue
             titles = [entry for target in targets
                       for entry in cache.setdefault(target, headings(tree.read(target) or ""))]
