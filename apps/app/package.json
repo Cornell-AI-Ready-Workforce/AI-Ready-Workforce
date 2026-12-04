@@ -23,7 +23,8 @@
     "test:instant": "playwright test e2e/instant-navigation.pw.ts",
     "test:e2e": "node tests/support/run-e2e.mjs",
     "test:e2e:webkit": "node tests/support/require-webkit.mjs && E2E_CROSS_BROWSER=1 e2e run --workers 1 --target webkit --tag cross-browser --exclude-tag live tests/",
-    "e2e:headed": "e2e run --headed --workers 1 --exclude-tag live tests/"
+    "e2e:headed": "e2e run --headed --workers 1 --exclude-tag live tests/",
+    "test:e2e:live": "AIW_QA_FAMILY_MANIFEST=examples/assessments/mint-manifests/deck-smoke/manifest.yaml AIW_PLATFORM_OPERATOR_EMAILS='[\"ops-qa@cornell.edu\"]' AIW_PLATFORM_OPERATOR_PASSWORD=local-ops-qa-password AIW_MODEL_PROVIDER=litellm e2e run tests/workspace-evidence.e2e.ts --workers 1 --retries 0 --no-cache"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

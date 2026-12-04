@@ -1,4 +1,4 @@
-// Effect policy (single source of truth — AGENTS.md § Build invariants points here).
+// Effect policy (single source of truth; the lint failure points here).
 //
 // No ad-hoc `useEffect`. Do not use Effects for ordinary React data flow:
 // derive render values inline; run user-caused work in event handlers or
@@ -156,7 +156,7 @@ export function main() {
   const usage = scanDirectUseEffectUsage()
   const violations = compareUsageToBaseline(usage)
   if (violations.length > 0) {
-    console.error(`Direct useEffect guard failed:\n${violations.join("\n")}`)
+    console.error(`Direct useEffect guard failed (policy: the header of scripts/check-no-direct-use-effect.mjs):\n${violations.join("\n")}`)
     return 1
   }
   const calls = Object.values(usage).reduce((sum, count) => sum + count, 0)
