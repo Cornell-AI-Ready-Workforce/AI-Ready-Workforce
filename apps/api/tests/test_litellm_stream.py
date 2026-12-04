@@ -158,12 +158,24 @@ def test_truncated_stream_fails_without_retry(streamed, monkeypatch, caplog):
     requests = serve_sse(monkeypatch, EVENTS[:finish])
     caplog.set_level(logging.INFO, logger="aiw.llm")
 
-    with pytest.raises(RuntimeError, match="provider_litellm_stream_incomplete"):
+    # LiteLLM raises this for an OpenAI chat stream that ends with no finish reason.
+    with pytest.raises(ServiceUnavailableError, match="Stream ended before a finish_reason was received"):
         provider.workspace_turn("Hi", tools=TOOLS, context=CONTEXT, retry_policy=QuickRetryPolicy())
 
     assert len(requests) == 1 and recorded == {}
     events = [json.loads(record.getMessage())["event"] for record in caplog.records if record.name == "aiw.llm"]
     assert "llm_call_failed" in events
+
+
+def test_stream_that_ends_as_complete_with_no_finish_reason_fails(streamed):
+    provider, recorded, calls, outcomes = streamed
+    # A wrapper that LiteLLM does not fail: it ends without an error after the content delta.
+    outcomes.append(FakeStream(chunks_for({"choices": [{"message": {"content": "Done."}}]})[:1]))
+
+    with pytest.raises(RuntimeError, match="provider_litellm_stream_incomplete"):
+        provider.workspace_turn("Hi", tools=TOOLS, context=CONTEXT, retry_policy=QuickRetryPolicy())
+
+    assert len(calls) == 1 and recorded == {}
 
 
 def test_stream_keys_leave_the_fingerprint_unchanged(streamed):

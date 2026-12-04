@@ -264,13 +264,16 @@ def stream_completion(
     response = stream_chunk_builder(chunks, messages=kwargs["messages"])
     if response is None:
         raise RuntimeError("provider_litellm_stream_empty")
-    # LiteLLM adds a "stop" finish chunk when the upstream sent none, so a cut stream would rebuild as complete.
+    # LiteLLM fails an OpenAI chat stream that ends with no finish reason. On any other stream it adds a
+    # "stop" finish chunk when the upstream sent none, so a cut stream would rebuild as complete.
     if stream.received_finish_reason is None:
         raise RuntimeError("provider_litellm_stream_incomplete")
     # Keep only the first chunk's hidden params (the gateway headers). The builder adds its own catalog
-    # response_cost, which cost capture would record as provider_reported. On a stream the duration header
-    # times only the gateway's wait for response headers, so the record keeps no gateway duration.
+    # response_cost, which cost capture would record as provider_reported, and it returns the first
+    # chunk's dict, so drop that key. On a stream the duration header times only the gateway's wait for
+    # response headers, so the record keeps no gateway duration.
     hidden = dict(chunks[0]._hidden_params)
+    hidden.pop("response_cost", None)
     hidden["additional_headers"] = {
         key: value for key, value in (hidden.get("additional_headers") or {}).items()
         if key.lower().removeprefix("llm_provider-") != _DURATION_HEADER

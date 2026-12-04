@@ -3,4 +3,4 @@ def output_limit(model: str, budget: int) -> int:
     from litellm.utils import get_bundled_model_cost_map
 
     limit = get_bundled_model_cost_map().get(model, {}).get("max_output_tokens")
-    return budget if limit is None else min(budget, limit)
+    return min(budget, limit) if isinstance(limit, int) else budget
