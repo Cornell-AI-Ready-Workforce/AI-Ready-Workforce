@@ -1,6 +1,6 @@
 # Architecture
 
-Status: canonical | Last verified: 2026-12-02 (entry plan selection and heap visibility; query indexes for session entry times and the job list; literal partial-index predicates; batched team and staff lists; the Recovery Day pack is the tracked worked example and the QA seeding default; L708: assistant Stop signal through Valkey; narrow workspace progress read; L673-L675: score switch topic indexed; L664-L672: Discernment candidates table topic indexed; L618 Track 4b: judged unit item topic; L618: library push topic indexed; cohort report, score publication and retired protocol topic docs split from scoring lifecycle; score publication named in the scoring lifecycle row; W4 item 24: scoring steps versions 2 to 5 and the panel comparison tools removed; W4 item 7: import contracts hold apps/api to engine_api and the scoring package off app; W4 item 23: an import contract keeps the scoring lab modules out of the engine_api closure; L616: progress validators have no grace expiry; score-wait retries on feedback and reflection; scoring topic index split into units, lifecycle and live steps; L537: scoring topic row names scenario scoring units; L539: moves and legacy scorer code removed, topic index rows updated; workspace format registry; source_html_v1 core topic doc; source_html_v1 wiring; output_html_v1 topic doc and wiring; hot JSON columns)
+Status: canonical | Last verified: 2026-12-03
 
 ## System overview
 
@@ -27,45 +27,17 @@ flowchart LR
 [README.md](README.md) owns local setup and development commands. This document
 describes repository behavior, not the health or release state of a deployment.
 
-The database router caches only tenant isolation tiers, for 30 seconds in each process.
-A configuration write invalidates the cache of its own process; other processes refresh within the TTL.
-A tier cutover requires stopped candidate traffic and worker jobs; the migration tool enforces a cache drain before it reports success.
-
-Workspace progress, conversation, artifact, assessment debrief, scoring-job, and
-self-assessment polls support private conditional GETs.
-[polling.py](apps/api/app/api/polling.py) owns the validator inputs;
-[test_workspace_polling.py](apps/api/tests/test_workspace_polling.py) and
-[test_post_submit_polling.py](apps/api/tests/test_post_submit_polling.py) pin them:
-
-- Strong ETags combine tenant, principal, route, build, and the PostgreSQL row versions of every input row, without loading response bodies. PostgreSQL hashes each table's row versions before it returns fixed-size digests. Retention purges and in-place updates to projection inputs, such as tool invocations, invalidate validators without a new event.
-- Authorization precedes every conditional response. An unchanged authorized read returns a bodyless 304; wildcard validators take the ordinary read path.
 - Workspace conditional reads authorize with session identity, status, and policy. Unchanged reads skip snapshot validation; body reads retain it. Revocation and freeze guards still run.
-- Progress validators bind the timebox state and the expiry times of minute, tour-cap, and interrupted-freeze transitions. An unexpired progress ETag returns 304 before events load. An expired validator runs the clock and lazy-finalization rules first. An expired session with mutable status gets an immediately expired validator, so every poll retries finalization until the status changes.
-- Post-submit validators cover sessions, selected participant fields, and session events, including self-assessment saves. Scoring-job and debrief validators also cover report, score-result, score-run, assessment-run, and scoring-job rows. Scoring-job validators cover publication after completion, preferred-job selection, and changes to older preferred jobs referenced by pending reflection snapshots. Debrief validators also cover workspace messages, summary jobs, organization completion settings, and configured survey exits.
-- Organization completion settings come from the shared registry through `org_study_completion`. Shared-tier polls reuse their database session for this read; isolated-data polls use a separate shared-registry session.
 - Debrief reads without a report skip version aggregation and use the ordinary readiness path without an ETag.
-- A post-submit body keeps its initial fingerprint, so a later input change invalidates the next conditional poll. Missing initial versions produce unique validators without a second version read.
 - Workspace projections select LLM record identity and timestamps only, never request parameters or raw response bodies. Artifact polls join each artifact to its latest revision in one tenant-scoped query.
 - A changed progress poll loads only events and Change Sets from the stream. An authorized early 304 returns before this read; the late 304 check follows it. After a candidate poll runs finalization, it re-reads the version and reloads the session and stream only when the version changed. Cowork progress reads artifact fields and revision lineage in bulk without body columns, walks parent links in memory, and compares seed bodies inside PostgreSQL. The statement count of a changed progress poll does not grow with revisions, messages, or parent links.
-- The candidate HTTP proxy forwards `If-None-Match`, `ETag`, and `Cache-Control`, including bodyless 304 responses. Candidate proxy GETs forward caller cancellation and enforce a 15-second deadline with sanitized 504 responses; long POSTs keep their own behavior.
-- Feedback and reflection polls skip page refreshes on 304 and keep their polling caps. Changed responses and failed reads refresh the page; retryable feedback and reflection errors (a 5xx or a transport failure) refresh without a conditional probe.
 
-Growing-table reads stay bounded.
-[test_store_read_guard.py](apps/api/tests/test_store_read_guard.py) rejects whole-table reads,
-with reasoned exceptions for organization configuration, database routing
-configuration, and retained worker heartbeats:
-
-- Per-session, per-run, and per-target reads filter in SQL. Forced RLS already limits reads to the authenticated tenant, so a tenant-only filter does not bound a read.
 - Counts, medians, statistics, and grouped attempt progress aggregate in SQL. SQL score conversions and medians keep the Python rounding and summation boundaries.
 - Candidate and report indexes select reportable session IDs in SQL, so bind-parameter counts do not depend on tenant size.
 - Single-session participant identity reads keep only that attempt group, including revoked source attempts.
-- Assistant cancellation checks use one principal-scoped SQL statement with existence checks and a scalar failure code. They keep malformed-marker validation and orphan/closed failures without loading the session event list. A streamed model call runs this statement every 5 seconds and reads the turn's Stop key in Valkey every 0.5 seconds.
 - Audit appends select one timestamp-ordered row, then follow legacy successor links. Memory retrieval filters eligible entries and chunks before Python ranking. Full-list responses stay proportional to their returned rows.
 - Study entry indexes a generated external-reference key, because JSON extraction cannot narrow that read ahead of forced RLS. The generated key stays out of mapped payloads, exported records, and export schemas.
-- Migration `20261018_0004_participant_reads` (follows `20261018_0003_staff_reads`) and the guarded one-shot `deploy/aws/one-shots/participant-reads.sql` build the event index first, rewrite `assessment_participants`, then build both participant indexes.
 - A read that filters on the predicate of a partial index binds that value as a literal (`literal_execute=True`). psycopg prepares a repeated statement, and a generic plan cannot match a bound value to the index predicate. The job claim and the session entry reads (`SESSION_STARTED` in `org_dashboard.py`) follow this rule.
-- Operator and employer dashboard entry reads can use `ix_event_logs_session_started` for the first session-start time. Its INCLUDE columns cover the filters. PostgreSQL can choose another plan based on cost. An index-only scan checks heap visibility for pages without the all-visible flag. The job list reads `ix_job_runs_tenant_created` newest first. Tenant/date, tenant/batch/row and tenant/scenario indexes serve spend windows, upload downloads and link totals. Migration `20261202_0001_query_indexes` builds all five; production builds them with `CREATE INDEX CONCURRENTLY` through `deploy/aws/one-shots/query-indexes-*.sql`.
-- Team and staff lists read their users and setup links in one query each. Their statement count does not grow with members.
 
 Staff read models batch serving reports, score jobs, reviews, and participant identities:
 
@@ -95,42 +67,6 @@ Staff read models batch serving reports, score jobs, reviews, and participant id
 | [Assessment example](examples/assessments/mint-manifests/generator-smoke) | Public synthetic support assessment used by demo seeding and QA. |
 | [Packaged resources](apps/api/app/resources) | Runtime-owned templates and assessment resources. |
 | [Deployment](deploy) | Containers and deployment configuration. |
-
-Models and schemas use domain modules. Score and report models live in
-`models/score_reports.py`, and `models/entities.py` re-exports them. Feedback models
-remain in `models/entities.py`. Their schemas, employer views, and export schemas remain in
-`schemas/contracts.py`; `schemas/staff_reads.py` holds the serving score summaries. `models/__init__.py` registers every table module before
-SQLAlchemy resolves mappers. Alembic imports those modules explicitly.
-
-`repositories/sql_store.py` composes mixins from `repositories/sql_store_domains/`.
-It retains score finalization, serving reports, and export reads. The mixins keep
-workspace transactions and persistence helpers under their domain owners.
-
-Backend import contracts in `.importlinter` forbid direct imports from kernel packages into services, API, workers, or simulation.
-Services cannot import the API layer. Type-checking imports are excluded.
-`aiw_scoring.engine_api` and every package module it imports never import the lab modules: the snapshot reader, rerun, local run, score-version build, run journal and lab transport.
-`app` imports `aiw_scoring` only through `aiw_scoring.engine_api`, and `aiw_scoring` imports nothing from `app`.
-Existing exceptions form a shrink-only baseline; unmatched exceptions fail.
-Database modules own LLM accounting, analytics outbox persistence, platform-operator audit persistence, and tenant isolation checks.
-Core modules own analytics configuration, safe analytics emission, portal feature checks, staff identity verification, and workspace errors.
-`repositories/store.py` owns the configured SQLStore; `repositories/runtime.py` owns its repository instances.
-Repository modules also own audit appends, organization lookups, tenant configuration reads, feedback-content retention, and the session clock.
-Content modules own deck rules, document compilation and editing, and workspace identity.
-Core retains assessment constants and deck modules that read the template.
-`schemas/documents.py` owns document validation.
-`providers/tenant_ai_policy.py` resolves tenant model policy. `services/candidate_session_access.py` owns candidate session guards.
-The API and worker entry points supply the job-error sanitizer to exception logging.
-`make import-contracts` runs these checks locally and in `backend-checks`.
-
-Runtime code and platform tests do not require internal research or rollout
-notes. Test inputs live in [backend fixtures](apps/api/tests/fixtures); runtime
-inputs belong in packaged resources or authored manifests. Optional internal
-documentation has its own `make test-docs` gate. Pilot packs other than the
-Recovery Day worked example, and their corpus tests, are private local inputs,
-excluded from Git, runtime images, and default platform checks. The Recovery Day
-pack is tracked, but the runtime images do not carry it. Local agent
-configuration in `.agents/`, `.claude/`, and `.codex/` is excluded too. Demo
-seeding uses the public support example; QA seeding uses the Recovery Day pack.
 
 ## Topics
 

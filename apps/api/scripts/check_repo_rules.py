@@ -25,6 +25,7 @@ SOURCE_SUFFIXES = frozenset({".py", ".pyi", ".ts", ".tsx", ".js", ".jsx", ".mjs"
 EXEMPT = ("apps/app/public/", "examples/")
 CANON_DOCS = re.compile(r"(spec|architecture|DESIGN)\.md|architecture/[^/]+\.md")
 VERIFIED = re.compile(r"Last verified:\s*(\d{4}-\d{2}-\d{2})")
+HEADER_LIMIT = 120
 MARKER = re.compile(r"\b(TODO|FIXME)\b(?!\([^)\s][^)]*\))")
 ISSUE = re.compile(r"#\d+")
 SUPPRESSION = re.compile(r"#\s*(?:noqa|type:\s*ignore)\b(?P<code>:\s*[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)*|\[[a-z0-9_, -]+\])?")
@@ -91,6 +92,13 @@ def toolchain(paths: list[str]) -> list[str]:
     return found
 
 
+def canon_header_is_short(paths: list[str]) -> list[str]:
+    """The header of a canon doc holds the date; the history of changes lives in the commit log."""
+    return [f"{path}: keep the Last verified line to the date ({len(line)} characters; the limit is {HEADER_LIMIT})"
+            for path in paths if CANON_DOCS.fullmatch(path)
+            for line in (read(path) or "").splitlines()[:5] if VERIFIED.search(line) and len(line) > HEADER_LIMIT]
+
+
 def no_status_documents(paths: list[str]) -> list[str]:
     return [f"{path}: no status or handoff files; current state lives in the canon docs and the commit history"
             for path in paths if path.endswith(".md") and STATUS_DOC.search(PurePosixPath(path).name)]
@@ -130,7 +138,7 @@ def document_references(paths: list[str]) -> list[str]:
 
 
 TREE_RULES = (agent_file_link, markers_name_a_reference, suppressions_name_a_rule, toolchain, no_status_documents,
-              shared_controls, document_references)
+              shared_controls, document_references, canon_header_is_short)
 
 
 def canon_headers(changed: list[str], floor_for) -> list[str]:

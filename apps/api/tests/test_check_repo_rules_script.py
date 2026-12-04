@@ -58,6 +58,8 @@ def repo(tmp_path: Path) -> Path:
      "apps/app/components/portal/row.tsx:1: use the primitive from apps/app/components/ui, not a raw <button>"),
     ("app/job.py", "# see spec.md § Retired rules\n", "app/job.py:1: spec.md has no section for this reference"),
     ("guide.md", "[spec](spec.md#retired-rules)\n", "guide.md:1: spec.md has no section for this reference"),
+    ("DESIGN.md", f"# UI\n\nStatus: canonical | Last verified: {date.today()} ({'L1: a change; ' * 12})\n",
+     "DESIGN.md: keep the Last verified line to the date"),
 ])
 def test_tree_rule_names_the_file_and_the_fix(repo, path, text, expected):
     _write(repo, path, text)
