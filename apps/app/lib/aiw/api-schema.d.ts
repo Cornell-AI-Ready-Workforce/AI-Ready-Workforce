@@ -5137,7 +5137,10 @@ export interface components {
         };
         /** Body_employee_upload_v1_operator_organizations__organization_id__employee_uploads_post */
         Body_employee_upload_v1_operator_organizations__organization_id__employee_uploads_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Scenario Id
@@ -5149,7 +5152,10 @@ export interface components {
         Body_post_workspace_dictation_v1_sessions__session_id__workspace_dictation_transcribe_post: {
             /** Duration Ms */
             duration_ms: number;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_oral_response_v1_sessions__session_id__oral_responses_post */
@@ -5158,7 +5164,10 @@ export interface components {
             clip_type: string;
             /** Duration Ms */
             duration_ms: number;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Question Id */
             question_id?: string | null;

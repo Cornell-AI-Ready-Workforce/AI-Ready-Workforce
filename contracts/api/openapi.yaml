@@ -11929,6 +11929,7 @@ components:
           title: Scenario Id
         file:
           type: string
+          format: binary
           contentMediaType: application/octet-stream
           title: File
       type: object
@@ -11943,6 +11944,7 @@ components:
           title: Duration Ms
         file:
           type: string
+          format: binary
           contentMediaType: application/octet-stream
           title: File
       type: object
@@ -11965,6 +11967,7 @@ components:
           title: Question Id
         file:
           type: string
+          format: binary
           contentMediaType: application/octet-stream
           title: File
       type: object
