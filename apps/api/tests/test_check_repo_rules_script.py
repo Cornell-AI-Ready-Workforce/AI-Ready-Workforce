@@ -110,6 +110,20 @@ def test_added_suppression_needs_a_reason_and_existing_ones_stay(repo):
     assert "app/new.py: give the reason on the same line: import os  # noqa: F401" in result.stderr
 
 
+def test_one_side_of_a_validator_pair_fails_and_both_sides_pass(repo):
+    _write(repo, "apps/api/app/core/output_html_styles.py", "x = 1\n")
+    result = _check(repo, "--staged")
+    assert result.returncode == 1
+    assert ("apps/api/app/core/output_html_styles.py: its mirror apps/app/lib/aiw/output-html/css-styles.ts "
+            "did not change") in result.stderr
+    _write(repo, "apps/app/lib/aiw/output-html/css-styles.ts", "export const x = 1\n")
+    assert _check(repo, "--staged").returncode == 0
+    _git(repo, "commit", "-qm", "both sides")
+    _write(repo, "apps/app/lib/aiw/output-html/css-styles.ts", "export const x = 2\n")
+    _git(repo, "commit", "-qm", "browser side only")
+    assert "css-styles.ts: its mirror apps/api/app/core/output_html_styles.py" in _check(repo, "--base", "HEAD^").stderr
+
+
 @pytest.mark.parametrize("line", [
     "Co-Authored-By: Claude <noreply@anthropic.com>",
     "Claude-Session: 0123",

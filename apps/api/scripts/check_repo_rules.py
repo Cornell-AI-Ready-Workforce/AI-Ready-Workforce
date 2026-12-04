@@ -26,6 +26,12 @@ EXEMPT = ("apps/app/public/", "examples/")
 CANON_DOCS = re.compile(r"(spec|architecture|DESIGN)\.md|architecture/[^/]+\.md")
 VERIFIED = re.compile(r"Last verified:\s*(\d{4}-\d{2}-\d{2})")
 HEADER_LIMIT = 120
+# The browser validator repeats the server validator file for file; both must give the same verdict.
+MIRROR_ROOTS = ("apps/api/app/core/", "apps/app/lib/aiw/output-html/")
+MIRRORS = {"output_html_styles.py": "css-styles.ts", "output_html_declarations.py": "css-declarations.ts",
+           "output_html_allowlist.py": "css-allowlist.ts", "output_html_elements.py": "elements.ts",
+           "output_html_operations.py": "operations.ts", "output_html_text.py": "text.ts",
+           "css_lexer.py": "css-lexer.ts", "output_html.py": "sanitize.ts"}
 MARKER = re.compile(r"\b(TODO|FIXME)\b(?!\([^)\s][^)]*\))")
 ISSUE = re.compile(r"#\d+")
 SUPPRESSION = re.compile(r"#\s*(?:noqa|type:\s*ignore)\b(?P<code>:\s*[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)*|\[[a-z0-9_, -]+\])?")
@@ -153,6 +159,18 @@ def canon_headers(changed: list[str], floor_for) -> list[str]:
     return found
 
 
+def mirrored_files(changed: list[str]) -> list[str]:
+    """A change to one output validator file comes with a change to its mirror in the other language."""
+    found = []
+    for server, browser in MIRRORS.items():
+        pair = (MIRROR_ROOTS[0] + server, MIRROR_ROOTS[1] + browser)
+        touched = [path in changed for path in pair]
+        if any(touched) and not all(touched):
+            here, there = pair if touched[0] else pair[::-1]
+            found.append(f"{here}: its mirror {there} did not change; the two validators must give the same verdict")
+    return found
+
+
 def suppression_reasons(diff: str) -> list[str]:
     """An added suppression gives its reason on the same line."""
     found, path = [], ""
@@ -196,7 +214,7 @@ def main() -> int:
     yesterday = date.today() - timedelta(days=1)
     if args.staged:
         changed = git("diff", "--cached", "--name-only", "--diff-filter=AM", "-z").split("\0")[:-1]
-        violations += canon_headers(changed, lambda path: yesterday)
+        violations += canon_headers(changed, lambda path: yesterday) + mirrored_files(changed)
         violations += suppression_reasons(git("diff", "--cached", "--unified=0", "--diff-filter=AM"))
         return report(violations)
 
@@ -215,7 +233,7 @@ def main() -> int:
         return date.fromisoformat(stamp) - timedelta(days=1) if stamp else None
 
     changed = git("diff", "--name-only", "--diff-filter=AM", "-z", args.base, "HEAD").split("\0")[:-1]
-    violations += canon_headers(changed, change_date)
+    violations += canon_headers(changed, change_date) + mirrored_files(changed)
     violations += suppression_reasons(git("diff", "--unified=0", "--diff-filter=AM", args.base, "HEAD"))
     for record in git("log", "--format=%h%x00%B%x01", span).split("\x01"):
         sha, _, message = record.strip().partition("\0")
