@@ -26,6 +26,9 @@ SOURCE_SUFFIXES = {
 REFERENCE = re.compile(r"[@\w./*${}-]+")
 QUOTED = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`")
 REVIEWED_REFERENCES: dict[str, tuple[set[str] | None, str]] = {
+    "apps/api/scripts/check_repo_rules.py": ({
+        "apps/api/tests/test_check_repo_rules_script.py",
+    }, "The check skips its own test by name; that test holds each violation as text."),
     "apps/api/scripts/ci_test_durations.json": (
         None, "Generated pytest identifier inventory, consumed only by CI sharding.",
     ),
