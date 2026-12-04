@@ -63,6 +63,39 @@ code exchange. Of two callbacks with one state, one passes and the other gets
 
 ### Roles and row-level security
 
+The runtime role has no superuser, `BYPASSRLS`, DDL, or ownership of tenant-owned
+tables. Owner credentials are reserved for migration/provisioning tasks.
+Long-running API and worker processes reject privileged runtime credentials
+through the [startup probe](../apps/api/app/core/startup_probe.py).
+
+At transaction start, [database sessions](../apps/api/app/db/session.py) set
+`app.current_tenant_id` using transaction-local `set_config(..., true)` from the
+verified principal context. A platform operator alone cannot seed that setting.
+Every tenant-owned table uses forced row-level security (RLS); a missing tenant
+setting fails closed. Composite keys preserve tenant identity across references.
+
+Two unauthenticated lookup paths have narrow database policies:
+
+- Launch exchange can select only the exact HMAC-matched participant through
+  `app.assessment_launch_token_hash`.
+- Verified Resend webhook correlation can select only the matching delivery
+  through `app.resend_provider_message_id`.
+
+Each resolves and establishes the tenant principal before ordinary writes.
+Rubrics are tenant-owned rows (`owner_tenant_id`): saving one requires an owner,
+tenant migration and export copy them with the tenant, and the isolated-tier
+cleanup plan includes them. A rubric with `owner_tenant_id` NULL is global: every
+tenant session reads it, and no tenant session inserts, updates, or deletes it.
+The `rubrics` INSERT, UPDATE, and DELETE policies require `owner_tenant_id` to
+equal `app.current_tenant_id`. Family activation (400 `activation_rubric_global`)
+and scenario push (409 `scenario_rubric_global`) refuse a family whose rubric is
+global, before any write. Rubric ID, version, owner, and content are frozen
+into the session instrument.
+
+Migration-owner tasks provision the runtime role and run the current [Alembic migrations](../apps/api/alembic). Deployment must use
+[the migration-head check](../apps/api/scripts/check_migration_head.py); runtime
+processes do not silently migrate or repair a database. [The live policy test](../apps/api/tests_tenancy_postgres/test_live_rls_state_at_head.py) pins each table's policies at the migration head.
+
 ### Routing and bootstrap
 
 | Isolation tier | Data placement |

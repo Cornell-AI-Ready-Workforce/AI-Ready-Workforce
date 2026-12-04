@@ -30,3 +30,10 @@ historical analytics completion events stay historical telemetry.
 ## Telemetry and dictation
 
 Code: `apps/api/app/services/workspace_dictation.py`, `apps/api/app/events/envelope.py`.
+
+## Assistant persona
+
+The `generic_v3` instruction blocks ([assistant_generic_v3.py](../apps/api/app/services/assistant_generic_v3.py)):
+
+- They name no deliverable type: the Files block refers to "the file the user will submit for each slot" (L179).
+- The workspace-actions block does not tell the assistant when to act or when to ask, with one exception: a document changes only on the person's request for a change. A decision or an answer in chat, including one that answers the assistant's question, gets a one-sentence confirmation and no file change.

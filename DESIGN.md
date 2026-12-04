@@ -29,7 +29,12 @@ only the authorized reviewer layer.
 
 ### Workroom and document registers
 
-All registers support light and dark
+The default workroom register uses Pine warm paper. Document surfaces use
+`data-register="candidate"` on a layout ancestor for warmer paper, larger radii,
+and heavier headings. It applies to candidate documents and employer reading
+surfaces, not scanning consoles. Pine accent (except in the portal register),
+status semantics, spacing, density rules, and AI-surface rules do not vary by
+register. All registers support light and dark
 themes. System preference is the default with a manual override. Candidate
 assessment surfaces expose the sun/moon control only in the active workspace top
 bar; entry, feedback, completion, and error surfaces use the resolved theme
@@ -46,6 +51,13 @@ without that control.
   `chart-bar` and the rest in `border-strong`.
 - The stat strip has top and bottom rules and no fill.
 
+Categorical charts use `chart-cat-1` to `chart-cat-5` in fixed order; colour
+follows the series, never its rank, and any further series uses
+`chart-cat-other`. Each adjacent pair passes the dataviz palette validator
+(CVD ΔE ≥ 8, normal-vision ΔE ≥ 15) and 3:1 against canvas and card in its
+theme. Non-adjacent pairs can be close, so a legend and a per-day tooltip
+always name each series.
+
 ## 2. Hard constraints
 
 ### Visual rules
@@ -58,7 +70,7 @@ without that control.
 - No left-accent-border cards. Use a tint or badge for status. Diff-line markers
   are evidence annotations, not decorative card accents.
 - No oversized radii on dense UI or shadows on buttons. Use token radii and
-  named shadow levels (candidate radius tokens: §3). The candidate report's
+  named shadow levels (candidate radius tokens: `registers.candidate.radius`). The candidate report's
   wrapping section links are an approved pill exception; they have no false
   active state. The workspace's change receipts and active Output tab segment
   carry the soft shadow (L609).
@@ -79,7 +91,9 @@ without that control.
 ## 3. Layout, type, and motion
 
 Tokens own exact values; do not copy a second palette or type scale into a
-feature. The main conventions are:
+feature. Motion uses token durations and easing only: no spring, bounce or
+overshoot; one moving element per state change; every transition has a
+reduced-motion presentation.
 
 Use tints instead of large solid status fills. Changing numbers can tween and
 new rows can fade with a 4 px movement; respect reduced motion. Resizable-panel
@@ -118,8 +132,9 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
 
 ### Feedback chat drawer
 
-- Begin Task 2 never waits on the chat. The drawer and the talk buttons go away
-  once Task 2 launches.
+- Begin Task 2 never waits on the chat. The drawer and the talk buttons (the
+  **Let’s talk about this** button on each dimension card) go away once Task 2
+  launches.
 - On a single sitting the usefulness question and its Submit stay under the
   report. Submit closes the chat: the drawer and the talk buttons go away, and
   the end screen follows (L576).
@@ -130,11 +145,14 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
   `⇧` where appropriate.
 - Esc closes the active overlay. Workspace file closing applies only when no
   modal owns Esc. Never discard a dirty draft through an implicit close.
+- Focus rings stay visible: 2 px Pine with a 2 px offset. Removing an outline
+  requires an equivalent replacement.
 - Async controls expose pending and failed states. A failed request must not
   look like a successful transition or disappear without an actionable error.
 
 ## 6. Accessibility floor
 
+- Body contrast is at least 4.5:1; large text and UI affordances at least 3:1.
 - Interactive elements use native buttons/links or appropriate roles and
   keyboard focus. Icon-only controls need accessible names.
 - Status carries a label or icon as well as color.
@@ -200,6 +218,8 @@ The Files & activity navigator contains Progress, Outputs, and Sources. Hide
 Progress until the assistant writes a change, then show one completed row per
 AI change using its summary and durable identity. Old pending, discarded, stale,
 or failed sets do not add rows. Do not add a fixed checklist or Planning row.
+
+Non-deck HTML uses the sandboxed renderer; Markdown never enables raw HTML.
 
 A deck Output has exactly **Preview · History**. Preview is the editor and
 exposes **Add to chat**. The file type label reads **Deck**.
@@ -309,7 +329,8 @@ in both themes (WCAG AA).
 ### Panels and deliverables
 
 For a deck, the file pane opens at half the workspace width.
-The candidate drags the handles for more space.
+The candidate drags the handles for more space. Separators use the shared
+accessible primitive and do not emit evaluation telemetry.
 
 **Submit** is 36 px tall with a 10 px radius. It is terminal and never gated on
 content, but it needs every slot linked. Do not add readiness counters, content

@@ -18,13 +18,21 @@ Leases and ownership:
 
 - With default settings, LiteLLM provider calls allow up to 480 s; steps transport calls allow 600 s, bounded by the remaining job time; each generation codesign call allows 270 s (L731).
 
-Retry budgets:
+Retired scoring protocol:
 
 - A stored `candidate_debrief_summary` job fails on its next claim with `validation_error` and `scoring_protocol_retired:<protocol>`, the protocol of the session's served retired row or else `legacy`. It does not retry.
 
 Failure diagnostics use `job_error_detail()` for job attempts, email
-deliveries, analytics delivery errors, service experiment budget errors, and error-detail logs:
+deliveries, analytics delivery errors, service experiment budget errors, and error-detail logs.
 
 Shutdown:
 
 - Each released job emits a structured `job_released_on_shutdown` event.
+
+## Outbound email
+
+`AIW_EMAIL_PROVIDER` has no default and selects exactly one of Resend or SES.
+Resend uses its provider idempotency key. SESv2 lacks an equivalent request
+token, so a provider-accepted send followed by an ambiguous local commit keeps a
+narrow duplicate-send risk. Local attempt fencing cannot remove that provider
+limitation.

@@ -6,10 +6,13 @@ Status: canonical | Last verified: 2026-12-03
 session's opt-in and retention policy:
 
 - Embedded opted-in event bodies stay append-only; clearing referenced stores is not a promise to rewrite events. Whole-session deletion is a separate operation. Dictation does not add a participant-facing withdrawal endpoint.
+- The purge sets the `text` of each `feedback_chat_messages` row of the session to an empty string; the proof reports the count as `feedback_chat_messages_purged`.
+- A purge run with a failed session returns 500 `raw_content_purge_incomplete` with `purge_run_id` and `failed_session_ids`. A failed id that has a `raw_content_purged` receipt with the same `purge_run_id` committed its purge and failed its after-commit verification: its content is cleared, it was not verified, and later runs skip it.
 
 Research exports:
 
 - Derived exports keep their separate loader and privacy contract.
+- L544: `llm_call_records` and `feedback_chat_messages` stay raw in `candidate-data.zip` and in the raw research export as research records. They keep the scorer's model responses and chat text about a retired score.
 
 Research export schema versions (current: 1.11):
 
@@ -18,3 +21,5 @@ Research export schema versions (current: 1.11):
 - 1.4: the Adaptive Flexibility level, level status, explanation, and `adaptive_labels`, the code label of each Task-1-missed move (L317).
 - 1.5: `submit_source` in raw sessions, raw submissions, and derived participant context.
 - 1.6: never shipped; no released export carries it.
+- 1.7: `format` in raw artifact revisions. Raw `workspace_context_items.segments` can hold a source quote segment `{quote, quote_sha256, quote_verified}`, and its `context_added_to_chat` event carries `quote_verified`.
+- 1.11 (L599/L600): records and manifest entries with `family_version` also carry `library_scenario_id`, `library_scenario_slug` and `library_version`. Content one-shots must bump `family_version`; otherwise exports label later sessions with the earlier library version. Run-level analyses must split by library revision or frozen scoring-unit label.

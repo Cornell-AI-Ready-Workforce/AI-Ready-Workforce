@@ -32,6 +32,7 @@ describes repository behavior, not the health or release state of a deployment.
 - Workspace projections select LLM record identity and timestamps only, never request parameters or raw response bodies. Artifact polls join each artifact to its latest revision in one tenant-scoped query.
 - A changed progress poll loads only events and Change Sets from the stream. An authorized early 304 returns before this read; the late 304 check follows it. After a candidate poll runs finalization, it re-reads the version and reloads the session and stream only when the version changed. Cowork progress reads artifact fields and revision lineage in bulk without body columns, walks parent links in memory, and compares seed bodies inside PostgreSQL. The statement count of a changed progress poll does not grow with revisions, messages, or parent links.
 
+- Per-session, per-run, and per-target reads filter in SQL. Forced RLS already limits reads to the authenticated tenant, so a tenant-only filter does not bound a read.
 - Counts, medians, statistics, and grouped attempt progress aggregate in SQL. SQL score conversions and medians keep the Python rounding and summation boundaries.
 - Candidate and report indexes select reportable session IDs in SQL, so bind-parameter counts do not depend on tenant size.
 - Single-session participant identity reads keep only that attempt group, including revoked source attempts.

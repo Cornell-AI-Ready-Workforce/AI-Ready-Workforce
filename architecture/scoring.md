@@ -10,6 +10,9 @@ Status: canonical | Last verified: 2026-12-03
 
 ## Binary-rubric scoring package
 
+Draft 13 and the L630 engine keep revision `draft_13` and the same items, tiers, level rule and binding, so receipts tell them
+apart by `rubric_sha256`.
+
 ### Old-hash table
 
 Owner decision L720 removed unpublished Study 1 results from four package files. Stored scoring
@@ -20,9 +23,11 @@ units pin three of them by sha256, directly or through a base chain:
 per-item counts and share, so its hash and the rubrics' pin of it changed. The derive text lost
 one measured count.
 
-- Only `_pin` reads the table. A new entry needs an owner decision.
+- Only `_pin` (`aiw_scoring.rubric`) reads the old-hash table in [pin_hashes.py](../packages/aiw-scoring/src/aiw_scoring/pin_hashes.py). A new entry needs an owner decision.
 
 ## Rubric library
+
+`del_5` is `held` (L627): the flow's selection stage does not offer a held entry.
 
 [Judged unit items](scoring-judged-item.md).
 

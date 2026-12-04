@@ -90,6 +90,8 @@ meaning (L572).
 
 Entry records the generic preflight acknowledgement and completion events. Task 2 inherits acknowledgement from its validated Task 1 session. New sessions do not populate `policy.role_context`; export columns and cohort breakdowns keep their contract and receive empty role values.
 
+After each task, the person rates their own work before the report opens (L308). The rating is a required whole number from 1 to 5; a comment of up to 2,500 characters is optional. The step applies to both tasks, every arm, every family and the open-entry path, with no flag. Until the rating is saved, the server keeps the report closed and the control arm's Task 1 overall score hidden. Each task's rating is saved once and never reaches scoring or a model input. A report opened before L308 stays open without a rating.
+
 ### Between-task conditions
 
 The feedback condition and `improvement_bonus` flag are frozen at launch and
@@ -102,6 +104,13 @@ inherited by Task 2. Later run-policy changes affect later launches only.
 | `ai_feedback_chat` | The `ai_feedback` material plus a chat with the **Feedback assistant** about the served Task 1 report or the report of a single sitting (L574). The chat panel is open when the report loads, and the person cannot hide it. The chat offers three fixed prompts (**What can I try to score better next time?**, **Why did I lose points on [dimension]?**, **Help me understand this feedback**), and each dimension card has a button that sends **Let’s talk about my feedback for [dimension]**. On a single sitting the first prompt is **What can I do better next time I work with AI?** (L576). The chat closes when Task 2 begins; on a single sitting it closes when the person submits the usefulness answer. The Feedback assistant explains the served scores in the person's own words, never changes or disputes a score, never writes the reflection, and never helps with a later task: such a question gets one fixed sentence (L90, L206). When the person contests a move label, or a source contradicts a fact, the chat flags the case to the research team; no score changes. A failed reply shows a retry; a closed chat says so. The person can send 40 messages; then the chat says so and takes no more. |
 
 When the person asks how sure the feedback is, the Feedback assistant says in one sentence that the feedback gives no certainty rating, then answers the rest (L276). It states the order of events only from the scorer's facts: what the person did with each final document after the AI's last change, and which messages came before the AI's first output (L283).
+
+All arms use two reflection boxes: **What you did well** and **What to improve
+next**. Each requires 100–2,500 characters after trimming. Both then ask **How
+useful was the feedback and reflection activity on this page?** with the ordered
+choices **Not at all**, **Slightly**, **Moderately**, **Very**, and **Extremely**.
+There is no additional free-text reaction. A single sitting has no reflection
+boxes; its report is a terminal report.
 
 One **Begin Task 2** action records the reflection and usefulness answer, then launches Task 2. It requires valid answers and a selected option. Treatment receives its scored report first; control waits for the Task 1 score only when the bonus flag is enabled. Reloads reuse recorded answers; score readiness never launches the next task automatically. The bonus flag defaults off. With the flag enabled, both arms show the approved reminder and control shows its rounded overall score. On a `steps_v1` family, control shows its rounded overall score with the flag on or off; the wait for the score applies only with the flag on.
 
