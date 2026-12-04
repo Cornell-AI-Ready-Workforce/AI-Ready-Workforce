@@ -27,7 +27,7 @@ in the repository layer.
 
 ## Approved byte changes
 
-A change to any golden under `apps/api/tests/fixtures/format_characterization/` is a byte change: it needs the owner's review of the diff, and a change to scored text also needs a new `SCORER_VERSION`. Regenerating with `AIW_REGENERATE_GOLDENS=1` approves nothing.
+A change to any golden under `apps/api/tests/fixtures/format_characterization/` is a byte change and needs the owner's review of the diff. Regenerating with `AIW_REGENERATE_GOLDENS=1` approves nothing.
 
 Tests: `apps/api/tests/test_format_characterization_*.py`, goldens in `apps/api/tests/fixtures/format_characterization/`.
 

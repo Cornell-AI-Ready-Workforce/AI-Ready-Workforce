@@ -8,7 +8,7 @@ import { RULE_TABLE } from "@/lib/aiw/output-html/rule-table"
 // The H10 document tokens (architecture/output-html-v1.md § Styles). Stored
 // HTML names the tokens only; the app owns the values for each theme. The
 // values live in the shared rule table, where the server's contrast check
-// reads them; DESIGN.md records them. Source frames and the output renderer
+// reads them; DESIGN.md holds the contrast floors. Source frames and the output renderer
 // share this module.
 const DOC_THEME_TOKENS = RULE_TABLE.theme satisfies Record<ResolvedTheme, Record<`--${string}`, string>>
 

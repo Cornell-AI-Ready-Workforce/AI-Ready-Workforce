@@ -22,4 +22,7 @@ Research export schema versions (current: 1.11):
 - 1.5: `submit_source` in raw sessions, raw submissions, and derived participant context.
 - 1.6: never shipped; no released export carries it.
 - 1.7: `format` in raw artifact revisions. Raw `workspace_context_items.segments` can hold a source quote segment `{quote, quote_sha256, quote_verified}`, and its `context_added_to_chat` event carries `quote_verified`.
+- 1.8: every derived `scores` row carries `served` and `run_mode`.
+- 1.9: raw `llm_calls` rows carry `thought_heading` (L530).
+- 1.10 (L539): `scores`, `reports`, `employer_analysis` and `interpretations` rows add `score_status`: `scoring_protocol_retired` for a row of a retired or missing score, null otherwise.
 - 1.11 (L599/L600): records and manifest entries with `family_version` also carry `library_scenario_id`, `library_scenario_slug` and `library_version`. Content one-shots must bump `family_version`; otherwise exports label later sessions with the earlier library version. Run-level analyses must split by library revision or frozen scoring-unit label.

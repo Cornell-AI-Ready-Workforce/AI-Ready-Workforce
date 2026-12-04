@@ -63,14 +63,16 @@ the change.
 ## Verification
 
 - Run the affected checks and name them in your report: trace imports,
-  callers, and contracts to choose them. A skipped or unavailable check is
-  not a pass.
+  callers, and contracts to choose them. Name each deferred check. A skipped
+  or unavailable check is not a pass.
 - Backend: name pytest files or nodes, without xdist (each xdist worker
   migrates its own database).
 - Frontend, from `apps/app`: `npm exec vitest related -- <file> --run`,
   `./node_modules/.bin/tsc --noEmit` for typed surfaces, and
   `npm run react-doctor -- --scope changed` for React changes. Run by path a
-  test that reads a changed file from disk; the selection flags miss it.
+  test that reads a changed file from disk; the selection flags miss it. Run
+  a frontend build when routing, build configuration, or a server/client
+  boundary changes.
 - `make prepush` runs the full suites once on the final batch before a push.
   On a stack branch, only the PR based on `main` runs full `api-ci`, so run
   the affected checks locally before you push.

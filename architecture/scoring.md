@@ -27,7 +27,7 @@ one measured count.
 
 ## Rubric library
 
-`del_5` is `held` (L627): the flow's selection stage does not offer a held entry.
+`del_5` is `held` (L627): rubric selection for a scenario does not offer a held entry. No code enforces this.
 
 [Judged unit items](scoring-judged-item.md).
 

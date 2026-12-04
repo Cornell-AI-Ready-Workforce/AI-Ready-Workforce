@@ -104,6 +104,12 @@ mean pixels.
 
 ### Buttons, badges, and cards
 
+The pill utility in `apps/app/app/corners.css` sets pill geometry from its
+inputs: `--pill-py`, `--pill-px`, `--pill-h` and `--pill-out`. Each pill
+control also keeps plain `rounded-full`, padding and gap classes as the
+fallback. Do not hand-pad a pill control beyond that fallback: change its
+spacing through the inputs.
+
 Icon-only circles do not take the utility. Pill labels, such as the title-row
 Output and Source labels, do not take it yet.
 

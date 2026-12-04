@@ -35,5 +35,5 @@ Code: `apps/api/app/services/workspace_dictation.py`, `apps/api/app/events/envel
 
 The `generic_v3` instruction blocks ([assistant_generic_v3.py](../apps/api/app/services/assistant_generic_v3.py)):
 
-- They name no deliverable type: the Files block refers to "the file the user will submit for each slot" (L179).
-- The workspace-actions block does not tell the assistant when to act or when to ask, with one exception: a document changes only on the person's request for a change. A decision or an answer in chat, including one that answers the assistant's question, gets a one-sentence confirmation and no file change.
+- They name no deliverable type, except the rule that a plain text file linked to an email slot is submitted as written: the Files and slots block refers to "the file the user will submit for each slot" (L179).
+- The workspace-actions block offers the question card for any decision the person has to make. It does not tell the assistant when to act or when to ask, with one exception: a document changes only on the person's request for a change. A decision or an answer in chat, including one that answers the assistant's question, gets a one-sentence confirmation and no file change.

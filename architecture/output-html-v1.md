@@ -27,9 +27,9 @@ text and is hidden from assistive technology.
 
 ## Styles (H13, H26)
 
-The light and dark values are in `DESIGN.md` § Files, editing, and selection
-and in
+The light and dark values are in
 [doc-theme-tokens.ts](../apps/app/components/candidate/cowork/doc-theme-tokens.ts).
+`DESIGN.md` § Files, editing, and selection holds the contrast floors.
 A family supplies validated colors and an optional font in `flow_config.look`.
 The snapshot freezes it; the backend emits `policy.cowork_brief.look`.
 [Document looks](document-looks.md) defines validation, the frozen named alias,
