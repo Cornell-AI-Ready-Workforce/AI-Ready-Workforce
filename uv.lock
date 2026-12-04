@@ -15,7 +15,6 @@ members = [
     "ai-ready-workforce",
     "aiw-scoring",
 ]
-overrides = [{ name = "filelock", specifier = ">=4.2.4,<5" }]
 
 [[package]]
 name = "ai-ready-workforce"

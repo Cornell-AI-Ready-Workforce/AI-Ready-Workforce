@@ -21,8 +21,10 @@ DUMMY_PASSWORD_HASH = "$argon2id$v=19$m=65536,t=3,p=1$d3MyMy1kdW1teS1zYWx0ISE$x9
 
 
 def hash_password(password: str) -> str:
-    # One lane: OpenSSL's multi-lane Argon2id deadlocks when request threads
-    # derive or verify concurrently on Linux (cryptography 50 / OpenSSL 4.0).
+    # One lane, the same as DUMMY_PASSWORD_HASH, so a login for an unknown account
+    # costs what a real one costs. More lanes also deadlock on cryptography 50
+    # (OpenSSL 4.0) when request threads derive or verify concurrently on Linux;
+    # 51.0.0 fixes the deadlock.
     return Argon2id(
         salt=secrets.token_bytes(16), length=32, iterations=3, lanes=1, memory_cost=65536
     ).derive_phc_encoded(password.encode("utf-8"))

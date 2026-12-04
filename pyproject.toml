@@ -51,11 +51,6 @@ dev = [
   "import-linter>=2.16",
 ]
 
-[tool.uv]
-# LiteLLM caps filelock below 4; 4.2.4 contains the CVE-2026-112940 fix.
-# Remove when LiteLLM allows filelock 4; real lock and LiteLLM checks cover this exception.
-override-dependencies = ["filelock>=4.2.4,<5"]
-
 [tool.uv.workspace]
 members = ["packages/aiw-scoring"]
 
