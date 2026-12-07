@@ -104,7 +104,7 @@ def test_github_workflow_actions_are_pinned_and_node_version_is_explicit():
     axe_steps = samples_a11y["jobs"]["axe"]["steps"]
     assert re.fullmatch(r"actions/checkout@[0-9a-f]{40}", axe_steps[0]["uses"])
     assert re.fullmatch(r"actions/setup-node@[0-9a-f]{40}", axe_steps[1]["uses"])
-    assert axe_steps[1]["with"]["node-version"] == "26.13.1"
+    assert axe_steps[1]["with"]["node-version"] == "26.14.0"
 
 
 def test_api_ci_test_job_pins_database_url_for_contract_scripts():

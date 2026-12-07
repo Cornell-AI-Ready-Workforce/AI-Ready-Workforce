@@ -1,4 +1,4 @@
-ARG AL2023_IMAGE=public.ecr.aws/amazonlinux/amazonlinux@sha256:5c6ed3b38335b2aa424a045f1e564c8c508409ead0ff3f8bf5e62c31b94082cb
+ARG AL2023_IMAGE=public.ecr.aws/amazonlinux/amazonlinux@sha256:3e7b0ffe7af430d7af252a12ecb419209afb008e3a3552fab7474ae3e513bbda
 
 FROM ${AL2023_IMAGE} AS builder
 

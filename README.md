@@ -250,7 +250,7 @@ Coverage includes unexecuted production files. Backend reports cover application
 
 ### Dependency toolchain
 
-`mise.toml` and `mise.lock` select Python 3.14.8, Node 26.13.1, npm 12.2.2, uv 0.13.5, and Terraform 1.16.4. The API image uses Amazon Linux's Python 3.14 package; the session image pins the official Python 3.14.8 image.
+`mise.toml` and `mise.lock` select Python 3.14.8, Node 26.14.0, npm 12.2.2, uv 0.13.5, and Terraform 1.16.4. The API image uses Amazon Linux's Python 3.14 package; the session image pins the official Python 3.14.8 image.
 
 The explicit `npm run typecheck` uses native TypeScript 7.0.2. The package named `typescript` remains the TypeScript 6.0.2 API alias for OpenAPI generation and Next's build resolver. Both checks remain required. Typed routes need a separate change to the existing dynamic navigation contracts.
 
