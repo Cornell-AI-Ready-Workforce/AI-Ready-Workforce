@@ -1,6 +1,6 @@
 # Product specification
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-07
 
 ## Product scope
 
@@ -33,6 +33,8 @@ upload owns an email across the organization; duplicate and other-domain rows
 are skipped. Repeated downloads return the same 14-day personal links. Opening
 a link validates it without starting a session; Start requires its organization
 host. Expired, revoked, closed-run, and wrong-host links are invalid.
+
+Each visit to a `/tryout` link starts a new attempt on that host's open-entry scenario. The link does not resume an earlier attempt (L737).
 
 Dashboards include only eligible employee-link invitations and require all assigned attempts for completion. Study and tryout participants are excluded. Current completed scores appear in the completion cohort. Dashboard outcomes show Task 1, Task 2, and the average within-person change among people with both tasks scored. A one-task scenario filter shows Task 1 only (L570). Means use one decimal. Adaptive Flexibility is nonnumeric. Scenario filters separate library scenarios, and one filter covers every assigned version (L581); all-employee views spanning scenarios show scenario names instead of combined score, dimension, or weekly-score numbers. Counts, batch splits, time, and status remain available.
 
