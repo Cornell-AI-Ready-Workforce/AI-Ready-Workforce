@@ -47,7 +47,6 @@ terraform.tfvars
 *.auto.tfvars
 !*.tfvars.example
 !.terraform.lock.hcl
-/deploy/aws/terraform/bootstrap/roles-anywhere/ca.pem
 /deploy/aws/operations.md
 
 # Machine-specific authentication and local worktrees.

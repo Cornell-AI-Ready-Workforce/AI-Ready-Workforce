@@ -308,8 +308,8 @@ def test_ship_expired_login_preserves_authmux_error_and_hint(lane, when):
     result = lane.run()
     assert result.returncode != 0
     assert "authmux: offline credentials expired" in result.stdout
-    assert "aiw-agent requires an unlocked Roles Anywhere Keychain and a valid device certificate" in result.stdout
-    assert "authmux aws --context aiw-admin" in result.stdout
+    assert "AWS browser login is missing or expired" in result.stdout
+    assert "Run authmux aws in a separate terminal" in result.stdout
     assert not any("register-task-definition" in call for call in lane.calls())
 
 

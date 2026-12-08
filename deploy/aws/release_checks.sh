@@ -8,7 +8,7 @@ require_aws_login() {
       } ;;
     login|push|scan|render|register|roll|roll-api-worker|roll-app|reissue|scale-worker-[1-9])
       aws sts get-caller-identity >/dev/null || {
-        echo "AWS authentication failed: aiw-agent requires an unlocked Roles Anywhere Keychain and a valid device certificate. For the cu-aiw admin profile, run authmux aws --context aiw-admin in a separate terminal." >&2; exit 1;
+        echo "AWS authentication failed: the AWS browser login is missing or expired. Run authmux aws in a separate terminal, then run this stage again." >&2; exit 1;
       } ;;
   esac
 }

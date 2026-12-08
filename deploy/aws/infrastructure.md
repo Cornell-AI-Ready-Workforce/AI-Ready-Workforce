@@ -75,80 +75,14 @@ terraform fmt -check -recursive deploy/aws/terraform
 Use the repository-pinned Terraform through Mise when it is not already on
 `PATH`.
 
-## Certificate access for coding agents
+## AWS access for coding agents
 
-`aiw-agent-operator` uses IAM Roles Anywhere in the account set by `AIW_AWS_ACCOUNT_ID` in `deploy/aws/.env`.
-Its trust policy requires the installation's CA and an exact subject CN from
-`agent_device_names`. For example, the device name `enrollment-mac` uses CN `aiw-agent-enrollment-mac`.
-Sessions last one hour. The role can publish and inspect the two ECR repositories,
-register the API, app, worker, and synthetic staff bootstrap families, run staff
-reissue tasks, and update the three staging services. It can read staging logs,
-alarms, metrics, Inspector findings, and the synthetic staff token handoff.
-It cannot manage IAM, write Terraform state or Secrets Manager values, delete
-RDS, or administer KMS. `iam:PassRole` covers five runtime, app, and synthetic staff
-roles; it excludes both first-boot roles. The agent cannot register or run migrations.
-ECS task roles retain their own permissions; the staff reissue task writes its
-token through its existing task role.
-Accepted A2 exception: `ecs:RegisterTaskDefinition` uses `Resource = "*"`; required tags and family-scoped tag-on-create authorization restrict registration.
-
-Keep the repository binding on authmux context `aiw`. Set its AWS `profile` to
-`aiw-agent` and `expected_account` to the value of `AIW_AWS_ACCOUNT_ID` in the owner's authmux config.
-Add context `aiw-admin` with AWS profile `cu-aiw` and the same expected account.
-Use `authmux exec --context aiw-admin -- terraform ...` for Terraform and IAM
-work. Renew that browser session with `authmux aws --context aiw-admin` in a
-separate terminal. Certificate access needs no browser login.
+Agents and the release scripts call AWS through authmux context `aiw`. The context
+uses the administrator's AWS browser login and the account set by
+`AIW_AWS_ACCOUNT_ID` in `deploy/aws/.env`. Renew an expired session with
+`authmux aws` in a separate terminal. Context `aiw-admin` names the same login.
+Use `authmux exec --context aiw-admin -- terraform ...` for Terraform and IAM work.
 The fast lane routes every `schema-one-shot-*` AWS call through `--context aiw-admin`.
-
-Enroll on the macOS enrollment machine:
-
-1. Install `brew install rolesanywhere-credential-helper`.
-2. Run `deploy/aws/roles-anywhere/setup_device.sh ca` once. Back up
-   `~/.config/aiw-rolesanywhere/ca.key` securely; AES-256 encryption protects it and
-   its mode is `0600`. OpenSSL prompts for the encryption passphrase, then prompts
-   again to sign the CA certificate. Keep the key on the enrollment machine.
-   For an existing CA, place or link its encrypted key and certificate at
-   `~/.config/aiw-rolesanywhere/ca.key` and `~/.config/aiw-rolesanywhere/ca.pem`.
-   Set `agent_ca_certificate_path` in private bootstrap settings to the public
-   certificate path on the administrator's machine. Keep the certificate outside the checkout.
-3. Have the administrator apply bootstrap through `aiw-admin` after reviewing
-   the public CA. This creates the trust anchor, profile, role, and ARN outputs.
-4. Run `deploy/aws/roles-anywhere/setup_device.sh device <name>` for each name in `agent_device_names`.
-   Names contain 1–32 lowercase letters, digits, or hyphens. OpenSSL prompts for
-   the CA passphrase when signing. Let `security` prompt for the dedicated Keychain password.
-   The script imports a non-exportable identity into `aiw-rolesanywhere.keychain-db`,
-   grants access to the helper's resolved binary, and removes the plaintext device key and PKCS#12 file.
-   The dedicated Keychain has no auto-lock timeout so unattended credential requests do not trigger password prompts.
-   Keep this Keychain unlocked for agent access; unlock it after login or reboot
-   with `security unlock-keychain ~/Library/Keychains/aiw-rolesanywhere.keychain-db`.
-5. Run `deploy/aws/roles-anywhere/setup_device.sh profile` where the applied
-   bootstrap state is available. Add its printed block to `~/.aws/config` yourself.
-   The script never edits AWS or authmux configuration.
-
-The CA lasts five years; device certificates last one year. Renew before expiry
-with a new device name, then print and replace the profile's serial selector.
-Enrolling or revoking a device requires changing `agent_device_names` and applying
-bootstrap through `aiw-admin`. Remove a revoked name to stop new sessions for its CN.
-After a Homebrew helper upgrade, enroll a new device name to re-grant access with
-the new resolved binary. Replace the Terraform name and printed profile, then
-remove the old Keychain identity.
-Enrollment refuses a CA with less than one year remaining. Enroll and import on
-each agent Mac; CA-key distribution requires a separate secure enrollment process.
-`AIW_RA_SKIP_KEYCHAIN=1` is for temporary tests only and leaves no usable identity.
-`AIW_RA_TEST_CA_PASSPHRASE_FILE` is test-only; it supplies a temporary file to OpenSSL
-instead of prompting. Production enrollment uses interactive passphrase prompts.
-The AWS CLI invokes `credential_process` for each command; `aws_signing_helper
-serve` is an alternative for a persistent local credential endpoint.
-
-For revocation, an administrator disables the trust anchor or deletes the role.
-This stops new sessions; existing sessions can last up to one hour. Reissue the
-CA, replace the public certificate through Terraform, and enroll every device
-again before enabling access. Preserve the old CA backup until rotation is
-complete. Do not reuse a compromised CA or device key.
-
-The [AWS trust model](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/trust-model.html)
-defines certificate conditions. The
-[credential helper guide](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html)
-defines Keychain import and certificate selectors.
 
 ## Workload template inventory
 

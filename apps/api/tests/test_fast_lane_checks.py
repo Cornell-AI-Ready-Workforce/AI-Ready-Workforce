@@ -254,11 +254,12 @@ authmux() {
     assert result.returncode == 1, result.stdout + result.stderr
     if stage.startswith("schema-one-shot-"):
         assert "Schema one-shots require --context aiw-admin" in result.stderr
+        assert "authmux aws --context aiw-admin" in result.stderr
         expected_call = "exec --context aiw-admin -- aws sts get-caller-identity"
     else:
-        assert "aiw-agent requires an unlocked Roles Anywhere Keychain and a valid device certificate" in result.stderr
+        assert "AWS browser login is missing or expired" in result.stderr
+        assert "Run authmux aws in a separate terminal" in result.stderr
         expected_call = "exec -- aws sts get-caller-identity"
-    assert "authmux aws --context aiw-admin" in result.stderr
     assert "authmux: repository context missing" in result.stderr
     assert (tmp_path / "aws-calls").read_text().splitlines() == [
         expected_call,
