@@ -57,6 +57,7 @@ FIELDS = dict(
 )
 SIGNATURES = dict(
     recovery_day_v2_pins="() -> dict[str, str]",
+    render_prompt="(rules: str, data, task: str) -> str",
     card_assets_digest="() -> str",
     checkpoint_digest="(value: object) -> str",
     project_dimension="(dimension: str, cell: dict, *, rubric, prepared, facts) -> dict",

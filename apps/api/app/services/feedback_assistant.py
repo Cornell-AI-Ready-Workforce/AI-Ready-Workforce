@@ -11,7 +11,7 @@ from functools import lru_cache
 import logging
 from time import perf_counter
 
-from aiw_scoring.cards_b_prompts import render_prompt
+from aiw_scoring.engine_api import render_prompt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings

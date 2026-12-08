@@ -27,6 +27,8 @@ gives the acts behind the steps dil_6 and dil_7 that the feedback chat shows as
 final_review. source_title gives the title that matches a workspace source file to a facts
 source.
 library_choice_for builds the library snapshot pin and chosen item hashes for a compiled unit.
+render_prompt joins the rules, the evidence as compact JSON and the task into one prompt; the
+feedback assistant calls it, so its evidence has the same format as the card writer's.
 """
 
 from aiw_scoring.binding_resolution import (
@@ -35,7 +37,7 @@ from aiw_scoring.binding_resolution import (
     resolve_binding,
 )
 from aiw_scoring.cards_b import CardsPayload, write_cards
-from aiw_scoring.cards_b_prompts import CardsError, label_lists, step_questions
+from aiw_scoring.cards_b_prompts import CardsError, label_lists, render_prompt, step_questions
 from aiw_scoring.engine_final_reads import final_reads
 from aiw_scoring.engine_packet import SessionRecords, Task1Context
 from aiw_scoring.engine_runner import Response, Transport, TransportError
@@ -100,6 +102,7 @@ __all__ = (
     'prepare_session',
     'project_dimension',
     'recovery_day_v2_pins',
+    'render_prompt',
     'resolve_binding',
     'restore_dimension',
     'score_session',
