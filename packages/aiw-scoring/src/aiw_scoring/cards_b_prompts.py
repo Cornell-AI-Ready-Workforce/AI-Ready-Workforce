@@ -135,7 +135,7 @@ def render_prompt(rules: str, data, task: str) -> str:
     return (
         rules
         + "\n## Evidence\n"
-        + json.dumps(data, ensure_ascii=False, default=str)
+        + json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str)
         + "\n## Task\n"
         + task
     )

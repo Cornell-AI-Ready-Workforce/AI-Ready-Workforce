@@ -11,6 +11,7 @@ from functools import lru_cache
 import logging
 from time import perf_counter
 
+from aiw_scoring.cards_b_prompts import render_prompt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings
@@ -185,10 +186,6 @@ TIP_CHECK_PROMPT = "\n".join(("## Rules", TIP_CHECK_RULES, "## Definitions", EVI
                               "## Examples", TIP_CHECK_EXAMPLES, "## Output", TIP_CHECK_OUTPUT_DESCRIPTION))
 TIP_REPAIR_PROMPT = "\n".join(("## Rules", TIP_REPAIR_RULES, WRITING_STANDARD, "## Definitions", EVIDENCE_DEFINITIONS,
                                "## Examples", TIP_REPAIR_EXAMPLES, "## Output", TIP_REPAIR_OUTPUT_DESCRIPTION))
-
-
-def render_prompt(rules, data, task):
-    return rules + "\n## Evidence\n" + json.dumps(data, ensure_ascii=False, default=str) + "\n## Task\n" + task
 
 
 def _plan_item_texts(item):
