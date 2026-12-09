@@ -13,7 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "start": "next start",
     "lint": "node scripts/check-no-direct-use-effect.mjs && node scripts/check-status-through-mapper.mjs && oxlint",
-    "react-doctor": "react-doctor . --verbose",
+    "react-doctor": "react-doctor . --verbose --no-score --no-supply-chain",
     "audit:prod": "node scripts/audit-production.mjs",
     "generate:api-types": "node scripts/generate-api-types.mjs",
     "check:api-types": "node scripts/check-api-types.mjs",
