@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
-from contextlib import nullcontext
 from sqlalchemy import case, func, select, text, update
 
 from app.core.principal_context import PrincipalContext, get_current_principal, with_principal
@@ -64,9 +64,11 @@ def _token(value: int | None) -> int:
     return value if isinstance(value, int) and value >= 0 else 0
 
 
-def _tenant_principal_scope(tenant_id: str):
+def _tenant_principal_scope(tenant_id: str) -> AbstractContextManager[None]:
     principal = get_current_principal()
-    if principal is not None and principal.tenant_id == tenant_id:
+    if principal is not None:
+        if not isinstance(principal, PrincipalContext) or principal.tenant_id != tenant_id:
+            raise ValueError("Model call recording requires a principal for the call's tenant")
         return nullcontext()
     return with_principal(
         PrincipalContext(
