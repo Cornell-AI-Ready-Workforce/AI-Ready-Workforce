@@ -20,25 +20,39 @@ def verify_audit_chain(entries: list[dict[str, Any]]) -> AuditVerificationResult
     if not entries:
         return AuditVerificationResult(valid=True, checked_entries=0)
 
-    by_prev_hash: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+    by_prev_hash: dict[str, list[int]] = {}
     for idx, row in enumerate(entries):
-        by_prev_hash.setdefault(str(row.get("prev_hash") or ""), []).append((idx, row))
+        by_prev_hash.setdefault(str(row.get("prev_hash") or ""), []).append(idx)
 
     expected_prev_hash = "GENESIS"
     checked_entries = 0
     for _ in entries:
-        candidates = by_prev_hash.get(expected_prev_hash, [])
-        if len(candidates) != 1:
+        candidates = by_prev_hash.pop(expected_prev_hash, [])
+        if not candidates:
+            remaining = [idx for group in by_prev_hash.values() for idx in group]
+            entry_hashes = {row.get("entry_hash") for row in entries}
+            broken = next(
+                (idx for idx in remaining if entries[idx].get("prev_hash") not in entry_hashes),
+                None,
+            )
             return AuditVerificationResult(
                 valid=False,
                 checked_entries=checked_entries + 1,
                 error_code="audit_chain_invalid",
-                error_detail="prev_hash_mismatch",
-                failed_index=candidates[0][0] if candidates else None,
+                error_detail="prev_hash_mismatch" if broken is not None else "unreachable_from_genesis",
+                failed_index=broken if broken is not None else remaining[0],
+            )
+        if len(candidates) > 1:
+            return AuditVerificationResult(
+                valid=False,
+                checked_entries=checked_entries + 1,
+                error_code="audit_chain_invalid",
+                error_detail="duplicate_prev_hash",
+                failed_index=candidates[0],
             )
 
-        idx, row = candidates[0]
-        row_prev_hash = str(row.get("prev_hash") or "")
+        idx = candidates[0]
+        row = entries[idx]
         row_entry_hash = str(row.get("entry_hash") or "")
 
         created_at_raw = row.get("created_at")
@@ -67,14 +81,6 @@ def verify_audit_chain(entries: list[dict[str, Any]]) -> AuditVerificationResult
             created_at=created_at,
         )
 
-        if row_prev_hash != expected_prev_hash:
-            return AuditVerificationResult(
-                valid=False,
-                checked_entries=checked_entries + 1,
-                error_code="audit_chain_invalid",
-                error_detail="prev_hash_mismatch",
-                failed_index=idx,
-            )
         if row_entry_hash != recomputed:
             return AuditVerificationResult(
                 valid=False,

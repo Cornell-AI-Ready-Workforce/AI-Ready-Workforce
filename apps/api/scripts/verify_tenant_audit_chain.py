@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Phase 2A.7 — verify a tenant's audit-log hash chain end-to-end.
 
-Walks ``audit_logs`` for a single tenant ordered by ``created_at`` and
+Walks ``audit_logs`` for a single tenant by hash links from ``GENESIS`` and
 asserts:
 
 * The first entry's ``prev_hash`` is ``GENESIS``.
