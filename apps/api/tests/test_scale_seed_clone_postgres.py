@@ -13,6 +13,7 @@ from app.providers import registry
 from app.services import steps_checkpoint_store
 from scale_seed_fixture import synthetic_manifest
 from scripts import scale_workload as workload
+from scripts.check_migration_head import repo_heads
 from scripts.scale_seed_clone import clone_history, clone_ids, identity_inputs, remap, snapshot_templates
 from scripts.seed_scale import seed_optional_history, summarize_seed
 
@@ -79,7 +80,7 @@ def cloned_history(client, monkeypatch, tmp_path):
 def test_bulk_clone_constraints_and_dispatch_at_head(cloned_history):
     histories, _tables = cloned_history
     with engine.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "20261202_0001_query_indexes"
+        assert set(conn.scalars(text("SELECT version_num FROM alembic_version"))) == repo_heads()
         for tenant, history in histories.items():
             assert conn.execute(text("SELECT count(*) FROM sessions WHERE tenant_id=:tenant"), dict(tenant=tenant)).scalar_one() == 6
             assert tuple(conn.execute(text("SELECT pending_count, running_count FROM job_dispatch_summary WHERE tenant_id=:tenant"),

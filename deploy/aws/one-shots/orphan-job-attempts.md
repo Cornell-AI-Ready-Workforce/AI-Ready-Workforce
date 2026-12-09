@@ -6,7 +6,7 @@ Last verified: 2026-11-15
 `running` while its `job_runs` row is `completed` or `failed_permanent`.
 It requires `20261110_0003_assignment_modes`,
 `20261111_0001_judge_checkpoints`, `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes` and does not change `alembic_version`.
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes`, `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules` and `20261209_0003_dispatch_summary`. It does not change `alembic_version`.
 
 ## Cause
 
@@ -61,10 +61,8 @@ changes nothing; run it again. The worker can keep its current count.
 
 ## Run
 
-Before the run, check that `apps/api/alembic/versions` at the release sha has
-head `20261202_0001_query_indexes`. If the release holds a later
-migration, the stage refuses and changes nothing; the version guard then
-needs a new commit.
+Before the run, check that the database is at a revision listed above.
+The script refuses any other revision before it changes anything.
 
 Run it after the roll of the release that contains this file:
 
@@ -135,3 +133,6 @@ it as a live claim.
   `after:` line counts only the registered tenants.
 - An isolated data plane runs this file only when an operator applies it
   there; `migrate_all_isolated.py` does not run it.
+
+The attempt index does not prevent one running attempt on a final job.
+The repair can still close that attempt on the new revisions.

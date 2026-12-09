@@ -866,12 +866,11 @@ def test_deliverable_selection_projection_rejects_non_candidate_event_actor(
     [
         ("submitted", 409),
         ("scored", 409),
+        ("completed", 409),
         ("void", 410),
-        ("expired", 409),
-        ("future_terminal", 409),
     ],
 )
-def test_candidate_event_ingest_rejects_closed_or_unknown_session_mutation(
+def test_candidate_event_ingest_rejects_closed_session_mutation(
     client,
     reviewer_headers,
     candidate_headers,

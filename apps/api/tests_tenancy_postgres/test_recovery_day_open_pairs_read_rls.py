@@ -28,7 +28,7 @@ def test_forced_rls_binds_only_the_study_tenant_and_keeps_both_activity_clocks(
         for status, age, journey_age in (("active", "23 hours", "23 hours 59 minutes 59 seconds"),
                                         ("scored", "1 day", "24 hours"),
                                         ("submitted", "7 days", "24 hours 1 second"),
-                                        ("stored-status-seed", "7 days 1 second", "1 hour")):
+                                        ("ready", "7 days 1 second", "1 hour")):
             participant, source = seed.participant(status)
             sources.append(source)
             conn.execute(text("""UPDATE sessions SET updated_at = now() - CAST(:age AS interval),

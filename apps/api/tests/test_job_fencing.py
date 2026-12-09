@@ -74,14 +74,15 @@ def test_released_attempt_cannot_write_a_terminal_state(client, monkeypatch, out
     assert _attempts(job_id) == [(1, "interrupted", None, True)]
 
 
-def test_release_interrupts_every_unfinished_attempt(client):
+def test_release_closes_a_superseded_attempt_as_an_expired_lease(client):
     now = datetime.now(timezone.utc)
     job_id = _add_job(status="running", attempt_count=2, lease_owner="stopped-worker", lease_expires_at=now)
     with SessionLocal() as db:
-        for attempt_no in (1, 2):
-            # Attempt 1 is a superseded attempt that an earlier claim left running.
+        # A historical claim left attempt 1 running, but attempt 2 already ended.
+        for attempt_no, status in ((1, "running"), (2, "failed")):
             db.add(JobAttemptModel(id=str(uuid4()), tenant_id="tenant_a", job_id=job_id,
-                                   attempt_no=attempt_no, status="running", started_at=now))
+                                   attempt_no=attempt_no, status=status, started_at=now,
+                                   completed_at=now if status == "failed" else None))
         db.commit()
 
     assert jobs.release_worker_jobs(tenant_id="tenant_a", worker_id="stopped-worker") == 1
@@ -93,5 +94,5 @@ def test_release_interrupts_every_unfinished_attempt(client):
         assert db.get(JobRunModel, job_id).max_attempts == 5  # Both shutdown releases were refunded.
     # The superseded attempt closes as a lost lease, so it does not use up a shutdown refund.
     assert _attempts(job_id) == [
-        (1, "interrupted", "lease_expired", True), (2, "interrupted", None, True), (3, "interrupted", None, True),
+        (1, "interrupted", "lease_expired", True), (2, "failed", None, True), (3, "interrupted", None, True),
     ]

@@ -3,7 +3,7 @@
 [`latency-census-read.sql`](latency-census-read.sql): assistant turns, calls and
 tools. Read only; ends in `ROLLBACK`. Accepts `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`. Run:
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`. Run:
 
 ```sh
 deploy/aws/release_fast_lane.sh schema-one-shot-latency-census-read <sha>
@@ -29,7 +29,7 @@ rows; this census continues to read the body.
 calls, score jobs and feedback replies. Read only; ends in `ROLLBACK`. Accepts
 `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`. Run:
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`. Run:
 
 ```sh
 deploy/aws/release_fast_lane.sh schema-one-shot-scoring-latency-census-read <sha>

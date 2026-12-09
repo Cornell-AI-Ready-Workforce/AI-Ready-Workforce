@@ -192,7 +192,7 @@ def create_frozen_session(
     candidate_id="candidate_1",
     task_prompt="Complete the assessment task.",
     policy=None,
-    status="created",
+    status="active",
     final_response=None,
     assessment_template_id=None,
     allowed_tools=None,

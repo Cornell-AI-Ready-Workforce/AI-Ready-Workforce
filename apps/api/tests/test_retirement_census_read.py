@@ -8,6 +8,7 @@ from uuid import uuid4
 from alembic import command
 import psycopg
 import pytest
+from tests.job_rollout_fixtures import revision_refusal
 from sqlalchemy import text
 
 from app.services.job_error_codes import _JOB_ERROR_CODES
@@ -235,8 +236,7 @@ def test_revision_refusal_precedes_census_reads(capsys, plane, versions):
     with pytest.raises(psycopg.Error) as raised:
         notices(capsys, plane, FILE)
     assert raised.value.sqlstate == "RCR01"
-    assert raised.value.diag.message_primary == (
-        f"alembic_version was not one of {', '.join(REVISIONS)} before this one-shot")
+    assert raised.value.diag.message_primary == revision_refusal(REVISIONS)
     assert "NOTICE" not in capsys.readouterr().out
 
 

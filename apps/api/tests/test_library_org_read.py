@@ -6,6 +6,7 @@ import re
 from alembic import command
 import psycopg
 import pytest
+from tests.job_rollout_fixtures import revision_refusal
 from sqlalchemy import text
 
 from tests.library_org_read_fixtures import EMAIL, ROW_VALUE, LibrarySeed
@@ -97,7 +98,7 @@ def test_read_only_transaction_rejects_a_write(capsys, plane, tmp_path, filename
 
 @pytest.mark.parametrize("filename", [FILE, "recovery-day-open-pairs-read.sql"])
 def test_refuses_another_revision_before_any_notice(capsys, plane, filename):
-    with pytest.raises(psycopg.Error, match=f"alembic_version was not one of {', '.join(ACCEPTED)} before"):
+    with pytest.raises(psycopg.Error, match=revision_refusal(ACCEPTED)):
         notices(capsys, plane, filename, one_shots_dir=one_shot_test_path(filename).parent)
     assert "NOTICE" not in capsys.readouterr().out
 

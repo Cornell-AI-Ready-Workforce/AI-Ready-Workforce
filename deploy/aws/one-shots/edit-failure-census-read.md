@@ -1,6 +1,6 @@
 # Edit failure census read
 
-Requires `20261113_0001_call_metrics` or `20261202_0001_query_indexes`. Read only; ends in `ROLLBACK`.
+Requires `20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`. Read only; ends in `ROLLBACK`.
 No migration or application behavior changes.
 
 ```sh

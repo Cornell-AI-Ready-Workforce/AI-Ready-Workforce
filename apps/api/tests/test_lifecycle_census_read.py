@@ -7,6 +7,7 @@ from uuid import uuid4
 from alembic import command
 import psycopg
 import pytest
+from tests.job_rollout_fixtures import revision_refusal
 from sqlalchemy import text
 
 from rubric_backfill_fixtures import Seed, digests, notices, plane
@@ -168,7 +169,7 @@ def test_census_counts_each_registered_tenant_prints_no_content_and_changes_noth
 
 
 def test_census_matches_between_a_role_under_forced_rls_and_a_superuser(plane):
-    command.upgrade(plane.cfg, "head")
+    command.upgrade(plane.cfg, ACCEPTED[-1])
     body = (ONE_SHOTS_DIR / FILE).read_text().split("BEGIN;\n", 1)[1].rsplit("ROLLBACK;", 1)[0]
     role = "census_" + uuid4().hex[:12]
     received: list[str] = []
@@ -216,6 +217,6 @@ def test_census_sql_has_no_write_and_ends_in_rollback():
 
 def test_census_refuses_another_version_before_any_read(capsys, plane):
     capsys.readouterr()
-    with pytest.raises(psycopg.Error, match=f"alembic_version was not one of {', '.join(ACCEPTED)} before"):
+    with pytest.raises(psycopg.Error, match=revision_refusal(ACCEPTED)):
         notices(capsys, plane, FILE)
     assert "NOTICE" not in capsys.readouterr().out

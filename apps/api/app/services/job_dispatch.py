@@ -93,13 +93,7 @@ def list_tenants_with_pending_jobs(*, limit: int | None = 32) -> list[str]:
                         JobDispatchSummaryModel.pending_count > 0,
                         and_(
                             JobDispatchSummaryModel.running_count > 0,
-                            # A NULL extremum with running jobs is the trigger's race (A-J3): it computes
-                            # extrema before the summary lock, so treat the tenant as due.
-                            # TODO(W2a A-J3): the dispatch summary trigger must compute extrema under the summary lock
-                            or_(
-                                JobDispatchSummaryModel.earliest_lease_expires_at.is_(None),
-                                JobDispatchSummaryModel.earliest_lease_expires_at <= now,
-                            ),
+                            JobDispatchSummaryModel.earliest_lease_expires_at <= now,
                         ),
                     )
                 )

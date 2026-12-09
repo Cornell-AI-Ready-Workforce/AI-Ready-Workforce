@@ -11,11 +11,17 @@ SET LOCAL row_security = on;
 
 DO $$ BEGIN
     IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
-                '20261113_0001_call_metrics', '20261202_0001_query_indexes'
+                '20261113_0001_call_metrics', '20261202_0001_query_indexes',
+                '20261209_0001_job_status_checks',
+                '20261209_0002_job_attempt_rules',
+                '20261209_0003_dispatch_summary'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'UPC01',
             MESSAGE = 'alembic_version was not one of 20261113_0001_call_metrics, '
-                || '20261202_0001_query_indexes before this one-shot';
+                || '20261202_0001_query_indexes, '
+                || '20261209_0001_job_status_checks, '
+                || '20261209_0002_job_attempt_rules, '
+                || '20261209_0003_dispatch_summary before this one-shot';
     END IF;
 EXCEPTION
     WHEN SQLSTATE 'UPC01' THEN

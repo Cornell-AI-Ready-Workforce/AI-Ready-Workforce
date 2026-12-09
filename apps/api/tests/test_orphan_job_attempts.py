@@ -9,6 +9,7 @@ from uuid import uuid4
 from alembic import command
 import psycopg
 import pytest
+from tests.job_rollout_fixtures import revision_refusal
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
@@ -113,7 +114,7 @@ def test_closes_running_attempts_of_finished_jobs_and_a_second_run_changes_nothi
 
 
 def test_refuses_a_running_attempt_of_a_job_with_an_unknown_status_and_changes_nothing(capsys, plane):
-    command.upgrade(plane.cfg, "head")
+    command.upgrade(plane.cfg, ACCEPTED[-1])
     with plane.engine.begin() as conn:
         seed = JobSeed(conn)
         seed.org("tenant_a")
@@ -135,7 +136,7 @@ def test_refuses_a_running_attempt_of_a_job_with_an_unknown_status_and_changes_n
 
 def test_refuses_another_version_and_prints_no_notice(capsys, plane):
     capsys.readouterr()
-    with pytest.raises(psycopg.Error, match=f"alembic_version was not one of {', '.join(ACCEPTED)} before"):
+    with pytest.raises(psycopg.Error, match=revision_refusal(ACCEPTED)):
         notices(capsys, plane, FILE)
     assert "NOTICE" not in capsys.readouterr().out
 
@@ -197,7 +198,7 @@ def _wait_until_blocked_by(plane, holder_pid: int, one_shot: Thread, errors: lis
 
 
 def test_a_job_that_ends_after_the_lock_statement_waits_for_a_second_run(capsys, plane):
-    command.upgrade(plane.cfg, "head")
+    command.upgrade(plane.cfg, ACCEPTED[-1])
     with plane.engine.begin() as conn:
         seed = JobSeed(conn)
         seed.org("tenant_a")

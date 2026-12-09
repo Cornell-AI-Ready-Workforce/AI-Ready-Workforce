@@ -116,7 +116,7 @@ def _seed_two_attempt_assessment_identity(
             "id": uuid4(),
             "candidate_id": "assessment_revoked_internal",
             "final_response": None,
-            "status": "created",
+            "status": "active",
             "created_at": now - timedelta(minutes=1),
             "updated_at": now - timedelta(minutes=1),
         },

@@ -19,6 +19,10 @@ from app.core.owner_database_url import owner_database_url
 ROOT_DIR = Path(__file__).resolve().parents[3]
 ONE_SHOTS_DIR = ROOT_DIR / "deploy" / "aws" / "one-shots"
 _FILENAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\.sql$")
+_JOB_ATTEMPT_BUILD_INDEXES = {
+    "job-attempt-index-number.sql": "uq_job_attempts_tenant_job_number",
+    "job-attempt-index-running.sql": "uq_job_attempts_one_running",
+}
 
 
 class SchemaOneShotError(RuntimeError):
@@ -73,7 +77,7 @@ def _print_notice(diagnostic: psycopg.errors.Diagnostic) -> None:
 
 
 def _apply_index_drops(connection: _Connection, statement: str) -> None:
-    # These two reviewed scripts also run in psql. \g ends the preflight and
+    # These reviewed scripts also run in psql. \g ends the preflight and
     # \gexec dispatches each selected DROP independently on the autocommit connection.
     # psql needs ON_ERROR_STOP. psycopg already raises on the first failed statement.
     statement = statement.removeprefix("\\set ON_ERROR_STOP on\n")
@@ -107,8 +111,17 @@ def apply_schema_one_shot(
     with connect(_psycopg_url(database_url), autocommit=True) as connection:
         # A reviewed file reports counts through RAISE NOTICE; the task log shows them.
         connection.add_notice_handler(_print_notice)
-        if filename in {"query-indexes-drop-invalid.sql", "query-indexes-reverse.sql"}:
+        if filename in {
+            "query-indexes-drop-invalid.sql", "query-indexes-reverse.sql",
+            "job-attempt-index-drop-invalid.sql", "job-attempt-rules-reverse.sql",
+        }:
             _apply_index_drops(connection, statement)
+        elif filename in _JOB_ATTEMPT_BUILD_INDEXES:
+            preflight = _one_shot_path("job-attempt-index-preflight.sql", one_shots_dir=one_shots_dir)
+            connection.execute(preflight.read_text(encoding="utf-8"), prepare=False)
+            connection.execute("SET lock_timeout = '5s'", prepare=False)
+            connection.execute("SET statement_timeout = '60s'", prepare=False)
+            connection.execute(statement, prepare=False)
         else:
             connection.execute(statement, prepare=False)
 
@@ -128,10 +141,21 @@ def main() -> int:
         default=owner_database_url() or os.getenv("AIW_DATABASE_URL", ""),
     )
     args = parser.parse_args()
-    receipt = apply_schema_one_shot(
-        database_url=str(args.database_url),
-        filename=str(args.filename),
-    )
+    try:
+        receipt = apply_schema_one_shot(
+            database_url=str(args.database_url),
+            filename=str(args.filename),
+        )
+    except psycopg.Error as exc:
+        # Census and unique-build errors can carry stored values in the server detail.
+        if args.filename == "job-session-census-read.sql":
+            raise SchemaOneShotError(f"job-session-census: failed SQLSTATE {exc.sqlstate or 'unknown'}") from None
+        if index := _JOB_ATTEMPT_BUILD_INDEXES.get(args.filename):
+            message = f"file={args.filename} failed SQLSTATE {exc.sqlstate or 'unknown'} index={index}"
+            if (primary := exc.diag.message_primary) is not None:
+                message += f": {primary}"
+            raise SchemaOneShotError(message) from None
+        raise
     print(
         "schema-one-shot: OK "
         f"file={receipt.filename} sha256={receipt.sha256}"

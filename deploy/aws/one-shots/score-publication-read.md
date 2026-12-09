@@ -12,7 +12,7 @@ jobs. The owner uses the counts to decide whether the publication repair
 
 It requires `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`
 and does not change `alembic_version`.
 
 ## Counts
@@ -159,7 +159,7 @@ A `required` session whose job is active (`pending`, `running` or
 
 - `alembic_version` is not one of `20261111_0001_judge_checkpoints`,
   `20261115_0001_score_promotions`, `20261113_0001_call_metrics`,
-  `20261202_0001_query_indexes`. No NOTICE line prints.
+  `20261202_0001_query_indexes` or one of the three job revisions listed above. No NOTICE line prints.
 - Any other database error, such as the lock timeout, the statement timeout
   or a cancel. The task log holds one fixed line with the SQLSTATE and no row
   content. All NOTICE lines print after the tenant loop, so a failure in the

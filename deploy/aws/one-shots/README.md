@@ -13,6 +13,29 @@ Then apply [score promotions](score-promotions.md)
 
 [Query indexes](query-indexes.md) follow call metrics.
 
+## Job lifecycle rules
+
+Run on the reviewed release SHA before rolling API and worker:
+
+1. [Census](job-session-census-read.md), `schema-one-shot-job-session-census-read`.
+   Resolve any coverage gap and repair invalid statuses before installing checks.
+   A nonzero duplicate-number or multiple-running-attempt count stops the attempt rules.
+   Give the counts to the owner for a repair decision. Status installation and
+   validation can still proceed when the status checks are clear.
+2. [Install status checks](job-status-checks.md), `schema-one-shot-job-status-checks`.
+3. Validate, `schema-one-shot-job-status-validate`.
+4. [Attempt rules](job-attempt-rules.md). Build with
+   `schema-one-shot-job-attempt-index-number` and `schema-one-shot-job-attempt-index-running`,
+   then use `schema-one-shot-job-attempt-rules` to confirm validity and advance the revision.
+5. [Install and repair the dispatch summary](job-dispatch-summary-lock.md),
+   `schema-one-shot-job-dispatch-summary-lock`. This one-shot requires
+   `20261209_0002_job_attempt_rules`. It cannot run at the status revision even
+   though the dispatch function does not use the indexes.
+6. Roll API and worker. Acknowledge `job-dispatch-summary-lock.sql` when the rollout requires a schema acknowledgment.
+
+The three runbooks list recovery and reverse steps. Restore the previous
+dispatcher before reversing the trigger.
+
 ## Hot JSON columns (`20261104_0001_hot_json_columns`)
 
 Eight one-shots add typed copies of hot JSON keys: the frozen case ID, title and
@@ -260,13 +283,15 @@ in order:
 6. The roll, or `deploy-staging.yml` with `schema_ack=job-idempotency.sql`
 7. `scale-worker-<n>`
 
+The lifecycle and diagnostic reads and the orphan repair accept `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`.
+
 `lifecycle-census-read.sql` is read only. Accepts
 `20261110_0002_job_idempotency`,
 `20261110_0003_assignment_modes`,
 `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
 `20261113_0001_call_metrics` or
-`20261202_0001_query_indexes`.
+`20261202_0001_query_indexes` or a job database revision.
 
 `rubric-global-read.sql` is read only. Accepts
 `20261107_0001_thought_heading`,
@@ -276,7 +301,7 @@ in order:
 `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
 `20261113_0001_call_metrics` or
-`20261202_0001_query_indexes`.
+`20261202_0001_query_indexes` or a job database revision.
 
 [Latency censuses](latency-census-read.md): assistant and scorer timing, read only.
 
@@ -285,12 +310,12 @@ in order:
 `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
 `20261113_0001_call_metrics` or
-`20261202_0001_query_indexes`.
+`20261202_0001_query_indexes` or a job database revision.
 
 [Score publication read](score-publication-read.md): read only. Accepts
 `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or a job database revision.
 
 [Library organization read](library-org-read.md).
 
@@ -301,9 +326,9 @@ Reports snapshots excluded by the `\u0000` guard and numeric planner estimates (
 Fixed labels and counts only; totals cover registered tenants under forced RLS.
 Accepts `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or a job database revision.
 
-`recovery-day-open-pairs-read.sql` (private overlay): read only.
+`recovery-day-open-pairs-read.sql` (private overlay): read only. Apply the same guard changes as the reviewed fixture before using it on a job database revision.
 It runs before step 3 of the private Recovery Day v3 unit swap runbook.
 Output lines start `recovery-day-open-pairs-read:`. Counts the family's unit
 label, its binding reference, Task 1 sessions by status, and the non-void Task 1
@@ -313,15 +338,15 @@ are valid only while the output shows `scoring_config recovery_day_v1 1` and
 `scoring_binding recovery_day_v1 1`.
 Accepts `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or a job database revision.
 
 [Call metrics](llm-call-metrics.md): `llm-call-metrics.sql` requires exactly
 `20261115_0001_score_promotions` and advances to `20261113_0001_call_metrics`.
 Run it after score promotions and before rolling API and worker.
 
-`score-switch-census-read.sql` (private overlay): read only;
+`score-switch-census-read.sql` (private overlay): read only. Apply the same guard changes as the reviewed fixture before using it on a job database revision. It
 accepts `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`.
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or a job database revision.
 It prints serving counts and ends in `ROLLBACK`.
 
 [Edit failure census](edit-failure-census-read.md).

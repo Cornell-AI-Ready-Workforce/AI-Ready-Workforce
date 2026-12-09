@@ -793,16 +793,15 @@ def test_candidate_workspace_write_routes_reject_submitted_session(
         ] == before_revision_id
 
 
-def test_candidate_workspace_message_rejects_closed_or_unknown_session_statuses(
+def test_candidate_workspace_message_rejects_closed_session_statuses(
     client,
     candidate_headers,
 ):
     for terminal_status, expected_status in (
         ("submitted", 409),
         ("scored", 409),
+        ("completed", 409),
         ("void", 410),
-        ("expired", 409),
-        ("future_terminal", 409),
     ):
         session_id = _session()
         _set_session_status(session_id, terminal_status)

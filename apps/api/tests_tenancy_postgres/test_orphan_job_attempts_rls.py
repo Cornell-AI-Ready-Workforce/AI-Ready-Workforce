@@ -68,11 +68,11 @@ def test_one_shot_matches_under_forced_rls_and_leaves_a_tenant_no_registry_names
             orphan_a = _job(conn, tenant_a, "completed", ["running", "completed"])[0]
             open_a = _job(conn, tenant_a, "running", ["running"])[0]
             # tenant_b has jobs only: job_dispatch_summary names it.
-            orphans_b = _job(conn, tenant_b, "failed_permanent", ["running", "running", "failed"])[:2]
+            orphan_b = _job(conn, tenant_b, "failed_permanent", ["running", "failed"])[0]
             # The documented limit: a tenant that no registry names is not reached and not counted.
             orphan_outside = _job(conn, outside, "completed", ["running", "completed"])[0]
             conn.execute(text("DELETE FROM job_dispatch_summary WHERE tenant_id = :t"), {"t": outside})
-            ids = [orphan_a, open_a, *orphans_b, orphan_outside]
+            ids = [orphan_a, open_a, orphan_b, orphan_outside]
 
             as_superuser = _run(conn, body, ids)
             conn.exec_driver_sql(f'SET LOCAL ROLE "{runtime_role}"')
@@ -83,7 +83,7 @@ def test_one_shot_matches_under_forced_rls_and_leaves_a_tenant_no_registry_names
     assert as_runtime == as_superuser
     lines, states = as_runtime
     closed = ("interrupted", "lease_expired")
-    assert states == {orphan_a: closed, orphans_b[0]: closed, orphans_b[1]: closed, open_a: ("running", None),
+    assert states == {orphan_a: closed, orphan_b: closed, open_a: ("running", None),
                       orphan_outside: ("running", None)}
     assert lines[-1].startswith("orphan-job-attempts: after: running attempts on completed or failed_permanent jobs 0 in the ")
     assert not [line for line in lines if any(value in line for value in (tenant_a, tenant_b, outside, *ids))]

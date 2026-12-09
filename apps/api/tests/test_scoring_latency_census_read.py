@@ -7,6 +7,7 @@ import json
 from alembic import command
 import psycopg
 import pytest
+from tests.job_rollout_fixtures import revision_refusal
 
 from latency_census_fixtures import (
     ACCEPTED,
@@ -234,7 +235,7 @@ def test_missing_schema_has_a_fixed_error(capsys, plane, schema_change):
 
 
 def test_wrong_revision_stops_before_notices(capsys, plane):
-    message = "alembic_version was not one of " + ", ".join(ACCEPTED) + " before this one-shot"
+    message = revision_refusal(ACCEPTED)
     with pytest.raises(psycopg.Error, match=message):
         notices(capsys, plane, FILE)
     assert "NOTICE" not in capsys.readouterr().out

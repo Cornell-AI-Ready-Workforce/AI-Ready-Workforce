@@ -177,8 +177,8 @@ def test_a_void_that_its_transition_refuses_raises(client) -> None:
             session_repository.save_session(_stored(session).model_copy(update={"status": "void"}))
 
 
-def test_a_revoke_voids_a_row_in_an_unknown_status(client) -> None:
-    session = create_frozen_session(candidate_id="unknown_status", status="created", final_response="raw")
+def test_a_revoke_voids_a_legacy_completed_session(client) -> None:
+    session = create_frozen_session(candidate_id="legacy_completed", status="completed", final_response="raw")
     participant = {"id": str(uuid4()), "session_id": str(session.id), "revoked_by_user_id": "staff_1"}
 
     with get_session_for_tenant(session.tenant_id) as db:

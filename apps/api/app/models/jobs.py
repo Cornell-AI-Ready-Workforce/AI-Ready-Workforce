@@ -4,6 +4,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     Float,
     ForeignKeyConstraint,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    column,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -79,6 +81,7 @@ class IdempotencyCacheModel(Base):
 class JobRunModel(Base):
     __tablename__ = "job_runs"
     __table_args__ = (
+        CheckConstraint(column("status").in_([status.value for status in JobRunStatus]), name="ck_job_runs_status"),
         UniqueConstraint("tenant_id", "id", name="uq_job_runs_tenant_id_id"),
         Index("ix_job_runs_tenant_target_job", "tenant_id", "target_type", "target_id", "job_type"),
         Index("ix_job_runs_tenant_created", "tenant_id", "created_at"),
@@ -161,6 +164,18 @@ class JobRunModel(Base):
 class JobAttemptModel(Base):
     __tablename__ = "job_attempts"
     __table_args__ = (
+        CheckConstraint(
+            column("status").in_([status.value for status in JobAttemptStatus]), name="ck_job_attempts_status",
+        ),
+        Index("uq_job_attempts_tenant_job_number", "tenant_id", "job_id", "attempt_no", unique=True),
+        Index(
+            "uq_job_attempts_one_running",
+            "tenant_id",
+            "job_id",
+            unique=True,
+            postgresql_where=text(f"status = '{JobAttemptStatus.RUNNING}'"),
+            sqlite_where=text(f"status = '{JobAttemptStatus.RUNNING}'"),
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "job_id"],
             ["job_runs.tenant_id", "job_runs.id"],

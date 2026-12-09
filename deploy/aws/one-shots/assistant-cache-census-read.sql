@@ -13,7 +13,7 @@
 -- Unexpected JSON/database errors stop with fixed SQLSTATE text, never SQLERRM or row detail.
 -- The transaction shell is repeated so each reviewed production read runs independently.
 -- Run: deploy/aws/release_fast_lane.sh schema-one-shot-assistant-cache-census-read <sha>
--- Accepts 20261113_0001_call_metrics or 20261202_0001_query_indexes. No production write is performed.
+-- Accepts 20261113_0001_call_metrics or 20261202_0001_query_indexes and the job constraint and dispatch revisions. No production write is performed.
 BEGIN;
 SET TRANSACTION READ ONLY;
 SET LOCAL statement_timeout = '300s';
@@ -22,11 +22,17 @@ SET LOCAL TIME ZONE 'UTC';
 
 DO $$ BEGIN
     IF (SELECT count(*) <> 1 OR count(*) FILTER (WHERE version_num IN (
-                '20261113_0001_call_metrics', '20261202_0001_query_indexes'
+                '20261113_0001_call_metrics', '20261202_0001_query_indexes',
+                '20261209_0001_job_status_checks',
+                '20261209_0002_job_attempt_rules',
+                '20261209_0003_dispatch_summary'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'ACR01',
             MESSAGE = 'alembic_version was not one of 20261113_0001_call_metrics, '
-                || '20261202_0001_query_indexes before this one-shot';
+                || '20261202_0001_query_indexes, '
+                || '20261209_0001_job_status_checks, '
+                || '20261209_0002_job_attempt_rules, '
+                || '20261209_0003_dispatch_summary before this one-shot';
     END IF;
 EXCEPTION
     WHEN SQLSTATE 'ACR01' THEN

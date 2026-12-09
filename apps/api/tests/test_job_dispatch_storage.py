@@ -128,8 +128,8 @@ def test_postgres_tenant_summary_failure_propagates(
         jobs.process_jobs_once(worker_id="postgres-dispatch-test")
 
 
-def test_running_summary_without_a_lease_extremum_stays_due(client) -> None:
-    # The summary trigger can commit running_count > 0 with a NULL earliest lease (A-J3 race).
+def test_running_summary_without_a_lease_extremum_is_not_due(client) -> None:
+    # The claim query requires an expired lease to reclaim a running job.
     tenant = f"tenant_summary_{uuid4().hex[:8]}"
     with engine.begin() as conn:
         conn.execute(text(
@@ -137,7 +137,7 @@ def test_running_summary_without_a_lease_extremum_stays_due(client) -> None:
             " VALUES (:t, 0, 1, now())"
         ), {"t": tenant})
     try:
-        assert tenant in job_dispatch.list_tenants_with_pending_jobs(limit=None)
+        assert tenant not in job_dispatch.list_tenants_with_pending_jobs(limit=None)
     finally:
         with engine.begin() as conn:
             conn.execute(text("DELETE FROM job_dispatch_summary WHERE tenant_id = :t"), {"t": tenant})

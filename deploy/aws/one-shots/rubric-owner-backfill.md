@@ -13,7 +13,7 @@ the rubric write policies and the job idempotency stages.
 It runs at `20261107_0001_thought_heading`, `20261110_0001_rubric_writes`,
 `20261110_0002_job_idempotency`, `20261110_0003_assignment_modes`,
 `20261111_0001_judge_checkpoints`, `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes`. It is one read-only transaction that ends
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`. It is one read-only transaction that ends
 in `ROLLBACK`, so it changes nothing.
 
 ```sh

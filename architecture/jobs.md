@@ -1,6 +1,6 @@
 # Durable jobs
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-09
 
 ## Claims, leases, and retries
 
@@ -13,6 +13,19 @@ The [job catalog](../apps/api/app/services/job_catalog.py) registers seventeen
 handler, steps, progress, read policies, and callbacks at named execution positions:
 
 - The core runner in `jobs.py` owns dispatch, leases, retries, ownership checks, and job reads and writes. `job_claim.py` owns the claim transaction: the ready-job select, the lease update, and the attempt row. [Job lifecycle](../apps/api/app/services/job_lifecycle.py) owns the return to `pending`, operator requeue, the closing of attempts that lost their lease, and the attempt check for scope writes. `job_types.py` defines the adapter contract and documents failure ordering and transaction ownership.
+
+Stored lifecycle states:
+
+- Job runs accept `pending`, `running`, `retrying`, `completed`, and `failed_permanent`.
+- Job attempts accept `running`, `completed`, `failed`, and `interrupted`. Attempt
+  numbers are unique per tenant and job. At most one attempt per job can be
+  running. A reclaim closes the old attempt before it inserts the new one.
+- Sessions accept `active`, `ready`, `in_progress`, `submitted`, `scored`,
+  `void`, and the legacy `completed`. Score-run status inputs are not a closed set.
+- The worker dispatch trigger locks the tenant summary row before it reads the
+  pending and running extrema. At READ COMMITTED these reads see job writes that
+  committed during the wait. Dispatch uses the earliest stored lease expiry to
+  find due running work.
 
 Leases and ownership:
 

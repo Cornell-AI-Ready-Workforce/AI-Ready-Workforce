@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    column,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -22,9 +24,20 @@ from app.db.base import Base
 from app.models.columns import _utc_now
 
 
+class SessionStatus(StrEnum):
+    ACTIVE = "active"
+    READY = "ready"
+    IN_PROGRESS = "in_progress"
+    SUBMITTED = "submitted"
+    SCORED = "scored"
+    VOID = "void"
+    COMPLETED = "completed"
+
+
 class SessionModel(Base):
     __tablename__ = "sessions"
     __table_args__ = (
+        CheckConstraint(column("status").in_([status.value for status in SessionStatus]), name="ck_sessions_status"),
         # Phase 2A.8: composite UNIQUE so child tables (event_logs,
         # score_results, reports, export_runs, deliverables, and oral_responses)
         # can declare

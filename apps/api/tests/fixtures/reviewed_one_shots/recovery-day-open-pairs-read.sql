@@ -1,7 +1,7 @@
 -- Recovery Day open pairs read: counts only, under forced row level security. No row content reaches NOTICE.
 -- Accepts 20261111_0001_judge_checkpoints,
 -- 20261115_0001_score_promotions,
--- 20261113_0001_call_metrics, or 20261202_0001_query_indexes.
+-- 20261113_0001_call_metrics, or 20261202_0001_query_indexes and the job constraint and dispatch revisions.
 -- Keep library-org-read.sql's between-task rule: participant attempt_index = 1, neither preview marker set,
 -- and no linked non-preview Task 2 session in any status. source_session_id links attempts, not group ids.
 -- The platform gives Task 1 role baseline_evidence; the model selects by index without a role filter.
@@ -27,13 +27,19 @@ DO $$ BEGIN
                 '20261111_0001_judge_checkpoints',
                 '20261115_0001_score_promotions',
                 '20261113_0001_call_metrics',
-                '20261202_0001_query_indexes'
+                '20261202_0001_query_indexes',
+                '20261209_0001_job_status_checks',
+                '20261209_0002_job_attempt_rules',
+                '20261209_0003_dispatch_summary'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'LOR01', MESSAGE = 'alembic_version was not one of '
             || '20261111_0001_judge_checkpoints, '
             || '20261115_0001_score_promotions, '
             || '20261113_0001_call_metrics, '
-            || '20261202_0001_query_indexes before this one-shot';
+            || '20261202_0001_query_indexes, '
+            || '20261209_0001_job_status_checks, '
+            || '20261209_0002_job_attempt_rules, '
+            || '20261209_0003_dispatch_summary before this one-shot';
     END IF;
 EXCEPTION
     -- The main block below repeats these branches: a DO block cannot share a handler.

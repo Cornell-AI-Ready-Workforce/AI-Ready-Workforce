@@ -12,6 +12,7 @@ from sqlalchemy import bindparam, event, text
 
 from app.db.session import SessionLocal
 from app.services.platform_operator_reads import read_operator_participant_counts
+from helpers import create_frozen_session
 from rubric_backfill_fixtures import plane
 from scripts.apply_schema_one_shot import apply_schema_one_shot
 
@@ -165,6 +166,20 @@ def _generic(statement):
 def test_operator_entry_read_sends_a_literal_event_type_that_the_partial_index_matches(client):
     statements = []
     engine = SessionLocal.kw["bind"]
+    session = create_frozen_session(tenant_id="tenant_a")
+    with engine.begin() as conn:
+        # Make entry events sparse, independent of statistics left by earlier tests in this database.
+        conn.execute(text("""
+            INSERT INTO event_logs (
+                id, tenant_id, session_id, event_type, payload, created_at, stream_position, occurred_at,
+                schema_version, actor, producer, trust_class, producer_event_id
+            )
+            SELECT gen_random_uuid()::text, 'tenant_a', :session,
+                CASE WHEN n = 1 THEN 'session_started' ELSE 'candidate_action' END, '{}'::json,
+                now(), n, now(), '1', 'system', 'session_lifecycle', 'server_authoritative', n::text
+            FROM generate_series(1, 2000) AS event_number(n)
+        """), {"session": str(session.id)})
+        conn.exec_driver_sql("ANALYZE event_logs")
 
     def record(conn, cursor, statement, parameters, context, executemany):
         if "FROM event_logs" in statement:

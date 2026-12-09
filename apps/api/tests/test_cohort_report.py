@@ -417,7 +417,7 @@ def test_adaptive_feedback_pair_is_not_an_aggregation_input() -> None:
 
 
 def test_read_model_maps_session_lifecycle_and_exposes_export_rows(client) -> None:
-    _seed_cohort_session(status="created", unit="Operations", role="Analyst")
+    _seed_cohort_session(status="ready", unit="Operations", role="Analyst")
     _seed_cohort_session(status="active")
     _seed_cohort_session(status="submitted")
     scored_session_id = _seed_cohort_session(
@@ -475,7 +475,7 @@ def test_multiple_attempt_sessions_do_not_change_participant_based_invited_count
 ) -> None:
     started_group = str(uuid4())
     _seed_cohort_session(
-        status="created",
+        status="ready",
         attempt_group_id=started_group,
         attempt_index=1,
         attempt_role="baseline_evidence",

@@ -12,7 +12,14 @@ from test_hot_json_migration import transactions
 
 REVISIONS = ScriptDirectory(str(API_DIR / 'alembic')).iterate_revisions(
     'head', '20261102_0001_scenario_revs', inclusive=True)
-CHAIN = tuple(reversed([revision.revision for revision in REVISIONS]))
+MIGRATION_CHAIN = tuple(reversed([revision.revision for revision in REVISIONS]))
+# Diagnostics ship with support for all three revisions before the first can become head.
+JOB_DATABASE_REVISIONS = (
+    '20261209_0001_job_status_checks',
+    '20261209_0002_job_attempt_rules',
+    '20261209_0003_dispatch_summary',
+)
+CHAIN = MIGRATION_CHAIN + tuple(revision for revision in JOB_DATABASE_REVISIONS if revision not in MIGRATION_CHAIN)
 ASSIGNMENT_MODES = '20261110_0003_assignment_modes'
 JUDGE_CHECKPOINTS = '20261111_0001_judge_checkpoints'
 CALL_METRICS = '20261113_0001_call_metrics'

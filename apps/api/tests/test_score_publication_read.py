@@ -6,6 +6,7 @@ import re
 from alembic import command
 import psycopg
 import pytest
+from tests.job_rollout_fixtures import revision_refusal
 from sqlalchemy import text
 
 from rubric_backfill_fixtures import Seed, digests, notices, plane
@@ -173,7 +174,7 @@ def test_the_sql_has_no_write_and_ends_in_rollback():
 
 def test_refuses_another_version_before_any_read(capsys, plane):
     capsys.readouterr()
-    with pytest.raises(psycopg.Error, match=f"alembic_version was not one of {', '.join(ACCEPTED)} before"):
+    with pytest.raises(psycopg.Error, match=revision_refusal(ACCEPTED)):
         notices(capsys, plane, FILE)
     assert "NOTICE" not in capsys.readouterr().out
 
