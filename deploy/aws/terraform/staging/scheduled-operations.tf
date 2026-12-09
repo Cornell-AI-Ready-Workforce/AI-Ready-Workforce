@@ -1,4 +1,10 @@
 locals {
+  audit_schedule_input = <<-JSON
+    {"containerOverrides":[{"name":"audit-verify","environment":[
+      {"name":"AIW_AUDIT_SCHEDULED_TIME","value":"<aws.scheduler.scheduled-time>"}
+    ]}]}
+  JSON
+
   schedule_dlqs = {
     audit = {
       name       = "aiw-audit-schedule-dlq"
@@ -196,6 +202,7 @@ resource "aws_scheduler_schedule" "operation" {
   target {
     arn      = aws_ecs_cluster.main.arn
     role_arn = aws_iam_role.eventbridge_scheduler.arn
+    input    = each.key == "audit" ? local.audit_schedule_input : null
 
     ecs_parameters {
       task_definition_arn     = each.value.task_definition_arn

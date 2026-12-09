@@ -255,9 +255,10 @@ output "service_health_alarm_arns" {
 }
 
 output "scheduled_operation_alarm_arns" {
-  description = "Job-queue and schedule-DLQ CloudWatch alarm ARNs."
+  description = "Job-queue, schedule-DLQ, and enabled nightly audit verification alarm ARNs."
   value = merge(
     { for name, alarm in aws_cloudwatch_metric_alarm.job_queue : name => alarm.arn },
     { for name, alarm in aws_cloudwatch_metric_alarm.schedule_dlq : name => alarm.arn },
+    { for alarm in aws_cloudwatch_metric_alarm.audit_verify_missing : "audit_verify_missing" => alarm.arn },
   )
 }

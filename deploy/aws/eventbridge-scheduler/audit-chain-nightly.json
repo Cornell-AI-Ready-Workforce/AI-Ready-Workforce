@@ -11,6 +11,7 @@
   "Target": {
     "Arn": "${AIW_ECS_CLUSTER_ARN}",
     "RoleArn": "${AIW_EVENTBRIDGE_SCHEDULER_ROLE_ARN}",
+    "Input": "{\"containerOverrides\":[{\"name\":\"audit-verify\",\"environment\":[{\"name\":\"AIW_AUDIT_SCHEDULED_TIME\",\"value\":\"<aws.scheduler.scheduled-time>\"}]}]}",
     "EcsParameters": {
       "TaskDefinitionArn": "${AIW_AUDIT_VERIFY_TASK_DEFINITION_ARN}",
       "LaunchType": "FARGATE",

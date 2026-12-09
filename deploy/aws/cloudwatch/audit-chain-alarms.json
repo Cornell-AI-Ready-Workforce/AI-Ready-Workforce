@@ -1,0 +1,31 @@
+{
+  "alarms": [
+    {
+      "AlarmName": "aiw-staging-audit-verify-missing",
+      "AlarmDescription": "Nightly audit verification did not succeed in the last 26 hours",
+      "ComparisonOperator": "LessThanThreshold",
+      "Threshold": 1,
+      "EvaluationPeriods": 26,
+      "DatapointsToAlarm": 26,
+      "TreatMissingData": "breaching",
+      "AlarmActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"],
+      "OKActions": ["${AIW_PILOT_ALERTS_TOPIC_ARN}"],
+      "Metrics": [
+        {
+          "Id": "heartbeat",
+          "Expression": "FILL(success, 0)",
+          "ReturnData": true
+        },
+        {
+          "Id": "success",
+          "ReturnData": false,
+          "MetricStat": {
+            "Metric": {"Namespace": "AIW/Operations", "MetricName": "AuditVerifySuccess"},
+            "Period": 3600,
+            "Stat": "Sum"
+          }
+        }
+      ]
+    }
+  ]
+}

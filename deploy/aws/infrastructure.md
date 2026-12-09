@@ -119,8 +119,32 @@ The fast lane routes every `schema-one-shot-*` AWS call through `--context aiw-a
   owns the corresponding durable role, KMS key, queues, and alarms. Both
   coupled schedules remain absent for this profile; Gate F runs the audit
   verifier manually and never invokes the inert analytics task.
+- When scheduled operations are enabled, the nightly audit task logs a
+  heartbeat only after the verifier exits zero on the scheduled UTC date.
+  The staging alerts topic receives an alarm after 26 hours without a
+  heartbeat. Manual checks do not clear that alarm. The separate
+  schedule-DLQ alarm still reports launch requests that exhaust retries.
 - `production-readiness.json` records the rendered foundation outputs and
   external endpoint checks required by the workload templates.
+
+**Enable the nightly audit alarm**
+
+1. Register a new `aiw-dedicated-audit-verify` revision from
+   `deploy/aws/ecs/task-definitions/audit-verify.json`. A revision registered
+   before this change never prints the success marker, so the alarm never clears.
+2. Set `audit_task_definition_arn` to the exact ARN of that revision.
+3. Set `analytics_delivery_task_definition_arn` to its exact revision ARN.
+   Set `scheduled_operations_enabled = true` and apply staging Terraform.
+   The new alarm sends one ALARM notification on its first evaluation.
+   It stays in ALARM until the first scheduled run at 07:00 UTC succeeds.
+   Expect to wait up to about one day for that run.
+4. After the first scheduled run, confirm the operations log group contains
+   `AIW_AUDIT_CHAIN_NIGHTLY_OK` and the alarm moves to OK. This run is the
+   proof. AWS does not confirm whether the Scheduler ECS RunTask target
+   applies `Input` as container overrides or replaces
+   `<aws.scheduler.scheduled-time>` for that target.
+   [Scheduler target API](https://docs.aws.amazon.com/scheduler/latest/APIReference/API_Target.html)
+   [Scheduler context attributes](https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-schedule-context-attributes.html)
 
 The API task uses 1024 CPU units and 2048 MiB of memory: it runs a single
 uvicorn process, so one full vCPU per task is the ceiling that process can use

@@ -40,8 +40,8 @@
       },
       "command": [
         "bash",
-        "-lc",
-        "python apps/api/scripts/verify_tenant_audit_chain.py --tenant-id \"$AIW_DEDICATED_TENANT_ID\""
+        "-lec",
+        "python apps/api/scripts/verify_tenant_audit_chain.py --tenant-id \"$AIW_DEDICATED_TENANT_ID\"\nif [[ \"$AIW_AUDIT_SCHEDULED_TIME\" == \"$(date -u +%F)\"T* ]]; then echo AIW_AUDIT_CHAIN_NIGHTLY_OK; fi"
       ],
       "environment": [
         {
