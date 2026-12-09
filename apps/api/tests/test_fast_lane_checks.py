@@ -317,6 +317,7 @@ def test_fast_lane_partial_render_blocks_plan_and_register_until_retry(tmp_path)
     bash_env = tmp_path / "bash-env"
     # Stub all external AWS calls and fail the renderer after its first new file.
     bash_env.write_text(r'''
+gh() { echo "unexpected gh: $*" >&2; return 99; }
 authmux() {
   [[ "$*" != "exec -- aws sts get-caller-identity" ]] || return 0
   [[ "$1 $2 $3 $4" == "exec -- aws ecs" ]] || return 90
@@ -363,8 +364,10 @@ uv() {
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("stage", ["reissue", "schema-one-shot-test"])
-def test_manual_release_tags_untagged_prior_revision(tmp_path, stage):
+@pytest.mark.parametrize(("stage", "ci_status"), [
+    ("reissue", "failure"), ("schema-one-shot-test", "success"), ("schema-one-shot-test", "failure"),
+])
+def test_manual_release_tags_untagged_prior_revision(tmp_path, stage, ci_status):
     deploy = tmp_path / "deploy/aws"
     deploy.mkdir(parents=True)
     (deploy / ".env").touch()
@@ -372,7 +375,18 @@ def test_manual_release_tags_untagged_prior_revision(tmp_path, stage):
     (deploy / "one-shots/test.sql").write_text("SELECT 1;\n")
     result = subprocess.run(["bash", "-c", r'''
 set -euo pipefail
+uv() {
+  [[ "$*" == "run python apps/api/scripts/release_gate_sha.py --release-sha $SHA" ]] || return 99
+  printf '{"gate_sha":"%s","reason":"fixture"}\n' "$SHA"
+}
+gh() {
+  printf '%s\n' "$6" >>"$WORK/ci-calls"
+  local status=success
+  if [[ "$6" == api-ci.yml ]]; then status="$CI_STATUS"; fi
+  printf '[{"status":"completed","conclusion":"%s"}]\n' "$status"
+}
 aws() {
+  printf '%s %s\n' "$1" "$2" >>"$WORK/aws-calls"
   case "$1 $2" in
     "ecs describe-task-definition")
       response='{"taskDefinition":{"family":"test","containerDefinitions":[{"name":"migrations","image":"old"}]},"tags":[]}'
@@ -388,14 +402,25 @@ aws() {
     *) return 98 ;;
   esac
 }
+source "$RELEASE_CHECKS"
 source "$MANUAL_STAGES"
 '''], cwd=tmp_path, env={**os.environ, "STAGE": stage, "WORK": str(tmp_path),
+      "CI_STATUS": ci_status, "RELEASE_CHECKS": str(ROOT / "deploy/aws/release_checks.sh"),
       "MANUAL_STAGES": str(ROOT / "deploy/aws/release_manual_stages.sh"),
       "AWS_REGION": "us-east-1", "CLUSTER": "aiw-staging", "REGISTRY": "test",
       "SHA": "a" * 40, "AIW_PRIVATE_SUBNET_ID_1": "subnet-1", "AIW_PRIVATE_SUBNET_ID_2": "subnet-2",
       "AIW_API_SECURITY_GROUP_ID": "sg-test", "AIW_SYNTHETIC_STAFF_TOKEN_SECRET_ARN": "arn:test"},
       capture_output=True, text=True, timeout=10)
-    assert result.returncode == 0, result.stdout + result.stderr
-    registered = json.loads((tmp_path / "registered.json").read_text())
-    assert registered["tags"] == [{"key": "project", "value": "aiw"},
-                                  {"key": "environment", "value": "staging"}]
+    if stage != "reissue" and ci_status == "failure":
+        assert result.returncode != 0, result.stdout
+        assert "both workflows need a completed successful push run" in result.stderr
+        assert not (tmp_path / "aws-calls").exists()
+    else:
+        assert result.returncode == 0, result.stdout + result.stderr
+        registered = json.loads((tmp_path / "registered.json").read_text())
+        assert registered["tags"] == [{"key": "project", "value": "aiw"},
+                                      {"key": "environment", "value": "staging"}]
+    if stage == "reissue":
+        assert not (tmp_path / "ci-calls").exists()
+    else:
+        assert (tmp_path / "ci-calls").read_text().splitlines() == ["api-ci.yml", "secret-scan.yml"]

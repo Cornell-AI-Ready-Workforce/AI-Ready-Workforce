@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Manual ARM fast lane — local lane (build → push → scan → render → plan → gate → register → roll → verify).
-# Usage: deploy/aws/release_fast_lane.sh <stage> [<full-sha>|<signed-annotated-v-tag>]   stages: ship build push scan render plan gate register roll roll-api-worker roll-app reissue verify
+# Usage: deploy/aws/release_fast_lane.sh <stage> [<full-sha>|<signed-annotated-v-tag>]   stages: ship build push scan render plan gate register roll roll-api-worker roll-app restore reissue verify
+# The register, roll, and schema one-shot stages require green CI.
+# Before a roll, selected live revisions must match the render capture or this release.
+# Restore uses the first prior revision in the release ledger. It stops if the capture is missing or differs from the ledger.
+# Restore does not run across schema changes.
 # Without a revision, build uses HEAD and later stages use CURRENT. Tags require the operator's git signature-verification setup.
 # Run from the repo root so the Claude Code allow rule `Bash(deploy/aws/release_fast_lane.sh:*)` matches. Work dir: ~/.cache/aiw-release/<sha>/; current release: ~/.cache/aiw-release/CURRENT.
 set -euo pipefail
 if [[ "$(uname)" == Darwin && -z "${AIW_FAST_LANE_CAFFEINATED:-}" ]]; then AIW_FAST_LANE_CAFFEINATED=1 exec caffeinate -i "${BASH_SOURCE[0]}" "$@"; fi
-(( $# == 1 || $# == 2 )) || { echo "usage: deploy/aws/release_fast_lane.sh <stage> [<full-sha>|<signed-annotated-v-tag>] (ship build push scan render plan gate register roll roll-api-worker roll-app reissue verify)" >&2; exit 2; }
+(( $# == 1 || $# == 2 )) || { echo "usage: deploy/aws/release_fast_lane.sh <stage> [<full-sha>|<signed-annotated-v-tag>] (ship build push scan render plan gate register roll roll-api-worker roll-app restore reissue verify)" >&2; exit 2; }
 STAGE="$1"
 [[ "$STAGE" != ship || ( $# == 2 && "$2" =~ ^[0-9a-f]{40}$ ) ]] || { echo "ship requires a full sha" >&2; exit 2; }
 aws() {
@@ -14,7 +18,6 @@ aws() {
     *) authmux exec -- aws "$@" ;;
   esac
 }
-source "$(dirname "${BASH_SOURCE[0]}")/release_checks.sh"
 REPO="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"; cd "$REPO"
 fast_lane_env_file="${AIW_FAST_LANE_ENV_FILE:-deploy/aws/.env}"
 [[ "$fast_lane_env_file" == */* ]] || fast_lane_env_file="./$fast_lane_env_file"
@@ -35,7 +38,10 @@ if [[ "$STAGE" == render || "$STAGE" == ship ]]; then
   ses_identity_domain="${AIW_SES_IDENTITY_DOMAIN:-}"
   [[ -n "${ses_identity_domain//[[:space:]]/}" ]] || { echo "Set AIW_SES_IDENTITY_DOMAIN in $fast_lane_env_file" >&2; exit 1; }
 fi
-require_aws_login "$STAGE"
+if [[ "$STAGE" != gate ]]; then
+  source deploy/aws/release_checks.sh
+  require_aws_login "$STAGE"
+fi
 CURRENT="$HOME/.cache/aiw-release/CURRENT"
 if (( $# == 2 )); then
   SHA="$2"
@@ -128,6 +134,26 @@ plan_release() {
   if [[ -f "$WORK/env-deviations.tsv" ]]; then cat "$WORK/env-deviations.tsv" >>"$WORK/plan.tsv"; fi
   cat "$WORK/plan.tsv"
 }
+
+register_services() {
+  local c action resp arn
+  : >"$WORK/new-task-definitions.tsv"
+  for c in api worker app; do
+    action="$(awk -F'\t' -v s="aiw-dedicated-$c" '$1==s{print $2}' "$WORK/plan.tsv")"
+    [[ "$action" == roll || "$action" == skip ]] || { echo "invalid plan for aiw-dedicated-$c" >&2; exit 1; }
+    [[ "$action" == roll ]] || continue
+    resp="$(aws ecs register-task-definition --region "$AWS_REGION" \
+      --cli-input-json "file://$WORK/rendered/ecs/task-definitions/$c.json" --output json)"
+    arn="$(jq -er --arg f "aiw-dedicated-$c" '.taskDefinition | select(.family==$f) | .taskDefinitionArn' <<<"$resp")"
+    [[ "$arn" =~ ^arn:aws:ecs:${AWS_REGION}:${AWS_ACCOUNT_ID}:task-definition/aiw-dedicated-$c:[1-9][0-9]*$ ]] || {
+      echo "bad arn $arn" >&2; exit 1;
+    }
+    printf '%s\t%s\n' "aiw-dedicated-$c" "$arn" >>"$WORK/new-task-definitions.tsv"
+  done
+  cat "$WORK/new-task-definitions.tsv"
+  echo "register OK"
+}
+
 roll_services() {
   local s action deployed arn prior
   local -a rolled=()
@@ -140,6 +166,7 @@ roll_services() {
     arn="$(awk -F'\t' -v s="$s" '$1==s{print $2}' "$WORK/new-task-definitions.tsv")"
     [[ -n "$arn" ]] || { echo "missing registered task definition for $s" >&2; exit 1; }
     prior="$(awk -F'\t' -v s="$s" '$1==s{print $2}' "$WORK/prior-task-definitions.tsv")"
+    # Record the attempt before ECS replies so a lost reply does not lose the prior revision.
     printf '%s\t%s\n' "$s" "$prior" >>"$WORK/mutation-ledger.tsv"
     aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" --service "$s" --task-definition "$arn" --output json >/dev/null
     echo "updated $s -> $arn"
@@ -150,22 +177,25 @@ roll_services() {
   fi
 }
 
+roll_release() {
+  local roll_app_after_api
+  roll_app_after_api="$(jq -er '.roll_app_after_api | if type == "boolean" then tostring else error("invalid roll_app_after_api") end' "$WORK/plan.json")"
+  if [[ "$roll_app_after_api" == true ]]; then
+    roll_services aiw-dedicated-api aiw-dedicated-worker
+    roll_services aiw-dedicated-app
+  else
+    roll_services aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app
+  fi
+  echo "roll OK"
+}
+
 case "$STAGE" in
 ship)
   source deploy/aws/release_ship.sh
   ship_release;;
 gate)
-  gate_json="$(uv run python apps/api/scripts/release_gate_sha.py --release-sha "$SHA")"
-  gate_sha="$(jq -er '.gate_sha' <<<"$gate_json")"
-  echo "gate sha $gate_sha ($(jq -r '.reason' <<<"$gate_json"))"
-  gate_status=0
-  for workflow in api-ci.yml secret-scan.yml; do
-    runs="$(gh run list --commit "$gate_sha" --workflow "$workflow" --event push --json conclusion,status)"
-    echo "$workflow $runs"
-    jq -e 'any(.[]; .status == "completed" and .conclusion == "success")' <<<"$runs" >/dev/null || gate_status=1
-  done
-  [[ "$gate_status" == 0 ]] || { echo "both workflows need a completed successful push run for $gate_sha" >&2; exit 1; }
-  echo "gate OK";;
+  source deploy/aws/release_checks.sh
+  require_release_ci "$SHA";;
 build)
   [[ "$(git rev-parse HEAD)" == "$SHA" ]] || { echo "HEAD != $SHA" >&2; exit 1; }
   [[ -z "$(git status --porcelain)" ]] || { echo "dirty tree" >&2; exit 1; }
@@ -224,31 +254,25 @@ plan)
   require_render; plan_release; echo "plan OK";;
 register)
   require_plan
-  : >"$WORK/new-task-definitions.tsv"
-  for c in api worker app; do
-    action="$(awk -F'\t' -v s="aiw-dedicated-$c" '$1==s{print $2}' "$WORK/plan.tsv")"; [[ "$action" == roll || "$action" == skip ]] || { echo "invalid plan for aiw-dedicated-$c" >&2; exit 1; }
-    [[ "$action" == roll ]] || continue
-    resp="$(aws ecs register-task-definition --region "$AWS_REGION" --cli-input-json "file://$WORK/rendered/ecs/task-definitions/$c.json" --output json)"
-    arn="$(jq -er --arg f "aiw-dedicated-$c" '.taskDefinition | select(.family==$f) | .taskDefinitionArn' <<<"$resp")"
-    [[ "$arn" =~ ^arn:aws:ecs:${AWS_REGION}:${AWS_ACCOUNT_ID}:task-definition/aiw-dedicated-$c:[1-9][0-9]*$ ]] || { echo "bad arn $arn" >&2; exit 1; }
-    printf '%s\t%s\n' "aiw-dedicated-$c" "$arn" >>"$WORK/new-task-definitions.tsv"; done; cat "$WORK/new-task-definitions.tsv"; echo "register OK";;
-roll|roll-api-worker|roll-app)
+  require_release_ci "$SHA"
+  register_services;;
+roll)
   require_plan
-  if [[ "$STAGE" == roll ]]; then
-    roll_app_after_api="$(jq -er '.roll_app_after_api | if type == "boolean" then tostring else error("invalid roll_app_after_api") end' "$WORK/plan.json")"
-    if [[ "$roll_app_after_api" == true ]]; then
-      roll_services aiw-dedicated-api aiw-dedicated-worker
-      roll_services aiw-dedicated-app
-    else
-      roll_services aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app
-    fi
-  elif [[ "$STAGE" == roll-api-worker ]]; then
+  require_release_ci "$SHA"
+  assert_roll_capture aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app
+  roll_release;;
+roll-api-worker|roll-app)
+  require_plan
+  require_release_ci "$SHA"
+  if [[ "$STAGE" == roll-api-worker ]]; then
+    assert_roll_capture aiw-dedicated-api aiw-dedicated-worker
     roll_services aiw-dedicated-api aiw-dedicated-worker
   else
+    assert_roll_capture aiw-dedicated-app
     roll_services aiw-dedicated-app
   fi
   echo "$STAGE OK";;
-reissue|schema-one-shot-*|scale-worker-[1-9])
+restore|reissue|schema-one-shot-*|scale-worker-[1-9])
   source deploy/aws/release_manual_stages.sh;;
 verify)
   verify_release "$SHA" "$WORK/plan.json";;

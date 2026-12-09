@@ -39,8 +39,10 @@ def test_fast_lane_renders_and_plans_declared_environment_deviations(tmp_path, m
     ]}
     (tmp_path / "services.json").write_text(json.dumps(services))
     bash_env = tmp_path / "bash-env"
-    # Replace only external AWS reads; execute the real deriver, renderer, and planner.
-    bash_env.write_text((ROOT / "apps/api/tests/fixtures/fast_lane/render_reads.sh").read_text())
+    # Run the real deriver, renderer, and planner against stubbed AWS reads.
+    bash_env.write_text((ROOT / "apps/api/tests/fixtures/fast_lane/render_reads.sh").read_text() + '''
+gh() { echo "unexpected gh: $*" >&2; return 99; }
+''')
     for path in paths.values():
         path.write_text(path.read_text().replace("mail.aiw.test", "mail.fixture.test"))
     work = tmp_path / "work"

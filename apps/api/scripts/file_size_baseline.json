@@ -63,7 +63,7 @@
  "apps/api/tests/test_cohort_report.py": 44693,
  "apps/api/tests/test_db_scale_gate.py": 28765,
  "apps/api/tests/test_deck_html.py": 31682,
- "apps/api/tests/test_deploy_staging_workflow.py": 56398,
+ "apps/api/tests/test_deploy_staging_workflow.py": 53758,
  "apps/api/tests/test_email_delivery_pipeline.py": 58910,
  "apps/api/tests/test_employer_read_models.py": 43443,
  "apps/api/tests/test_evaluator_conformance_gate.py": 24559,

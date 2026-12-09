@@ -1,6 +1,80 @@
 #!/usr/bin/env bash
 # Explicit manual stages; ship never dispatches these.
+restore_services() {
+  local revisions="$1" service prior
+  shift
+  for service in "$@"; do
+    prior="$(awk -F'\t' -v s="$service" '$1==s{print $2}' "$revisions")"
+    aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" \
+      --service "$service" --task-definition "$prior" --output json >/dev/null
+    echo "restoring $service -> $prior"
+  done
+  wait_for_rollout "$AWS_REGION" "$CLUSTER" "$revisions" "$@"
+}
+
+restore_release() {
+  local ledger="$WORK/mutation-ledger.tsv" revisions="$WORK/restore-task-definitions.tsv"
+  local capture="$WORK/prior-task-definitions.tsv" captured
+  local registrations="$WORK/new-task-definitions.tsv" after_api live service prior registered current
+  local restore_app=false
+  local -a services=() pending=()
+  [[ -s "$ledger" && -s "$registrations" && -s "$WORK/plan.json" ]] || {
+    echo "restore needs the original mutation ledger, registrations, and plan; use the original work directory or restore by hand" >&2
+    return 1
+  }
+  awk -F'\t' '!seen[$1]++' "$ledger" >"$revisions"
+  while IFS=$'\t' read -r service prior; do
+    if [[ ! "$service" =~ ^aiw-dedicated-(api|worker|app)$ ||
+          ! "$prior" =~ ^arn:aws:ecs:${AWS_REGION}:${AWS_ACCOUNT_ID}:task-definition/$service:[1-9][0-9]*$ ]]; then
+      echo "invalid prior revision in the mutation ledger; use the original ledger or restore by hand" >&2
+      return 1
+    fi
+    captured=""
+    if [[ -f "$capture" ]]; then
+      captured="$(awk -F'\t' -v s="$service" '$1==s{print $2}' "$capture")"
+    fi
+    if [[ "$prior" != "$captured" ]]; then
+      printf '%s ledger prior revision %s does not match captured prior revision %s; restore by hand\n' \
+        "$service" "$prior" "${captured:-missing}" >&2
+      return 1
+    fi
+    services+=("$service")
+  done <"$revisions"
+  release_schema_guard restore
+  after_api="$(jq -er '.roll_app_after_api | if type == "boolean" then tostring else error("invalid roll_app_after_api") end' "$WORK/plan.json")" || {
+    echo "cannot read rollout order; use the original plan or restore by hand" >&2; return 1;
+  }
+
+  live="$(read_release_services "${services[@]}")" || {
+    echo "cannot read live service revisions; check the ECS service state before retrying restore" >&2; return 1;
+  }
+  while IFS=$'\t' read -r service prior; do
+    registered="$(awk -F'\t' -v s="$service" '$1==s{print $2}' "$registrations")"
+    [[ "$registered" =~ ^arn:aws:ecs:${AWS_REGION}:${AWS_ACCOUNT_ID}:task-definition/$service:[1-9][0-9]*$ ]] || {
+      echo "missing or invalid registered revision for $service; use the original registrations or restore by hand" >&2
+      return 1
+    }
+    current="$(jq -r --arg service "$service" '.services[] | select(.serviceName == $service) | .taskDefinition' <<<"$live")"
+    if [[ "$current" == "$prior" ]]; then
+      echo "$service already at prior revision $prior; skipping"
+    elif [[ "$current" != "$registered" ]]; then
+      echo "$service is at $current, not release revision $registered or prior revision $prior; restore by hand" >&2
+      return 1
+    elif [[ "$after_api" == true && "$service" == aiw-dedicated-app ]]; then
+      restore_app=true
+    else
+      pending+=("$service")
+    fi
+  done <"$revisions"
+
+  if [[ "$restore_app" == true ]]; then restore_services "$revisions" aiw-dedicated-app; fi
+  if (( ${#pending[@]} )); then restore_services "$revisions" "${pending[@]}"; fi
+  echo "restore OK"
+}
+
 case "$STAGE" in
+restore)
+  restore_release;;
 reissue)
   # Register a synthetic-staff-bootstrap taskdef on the new api image and run --action reissue (token lands in Secrets Manager; never printed).
   set -a; source "${fast_lane_env_file:-deploy/aws/.env}"; set +a
@@ -14,6 +88,7 @@ reissue)
   aws ecs describe-tasks --region "$AWS_REGION" --cluster "$CLUSTER" --tasks "$task" --output json | jq -r '.tasks[0] | [.lastStatus, .stopCode, (.containers[0].exitCode|tostring), (.stoppedReason // "")] | @tsv'
   aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "$AIW_SYNTHETIC_STAFF_TOKEN_SECRET_ARN" --query SecretString --output text >"$WORK/staff.token" && chmod 600 "$WORK/staff.token" && echo "token saved to $WORK/staff.token ($(wc -c <"$WORK/staff.token") bytes)";;
 schema-one-shot-*)
+  require_release_ci "$SHA"
   # Reviewed one-shot: a migrations taskdef on the new api image runs apply_schema_one_shot.py <name>.sql (owner: RDS master secret). Run after register, before roll-api-worker; some run after a roll (see README).
   name="${STAGE##schema-one-shot-}"; [[ -f "deploy/aws/one-shots/$name.sql" ]] || { echo "no deploy/aws/one-shots/$name.sql" >&2; exit 1; }
   set -a; source "${fast_lane_env_file:-deploy/aws/.env}"; set +a

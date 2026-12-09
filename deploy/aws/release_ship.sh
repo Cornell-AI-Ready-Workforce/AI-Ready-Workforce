@@ -52,37 +52,13 @@ ship_gate_expired() {
   echo "CI gate timeout after 25 minutes for gate sha $1; api-ci and secret-scan need successful push runs" >&2
 }
 
-ship_schema_guard() {
-  local deployed paths
-  deployed="$(jq -er '.deployed_api_sha | select(test("^[0-9a-f]{40}$"))' "$WORK/plan.json")" || {
-    echo "cannot check schema paths: deployed API sha is unknown; run the remaining stages by hand" >&2; return 3;
-  }
-  git merge-base --is-ancestor "$deployed" "$SHA" || {
-    echo "cannot check schema paths: deployed API is not an ancestor; run the remaining stages by hand" >&2; return 3;
-  }
-  paths="$(git diff --name-only "$deployed" "$SHA" -- apps/api/alembic apps/api/app/models deploy/aws/one-shots)"
-  if [[ -n "$paths" ]]; then
-    printf 'schema stop: changed paths\n%s\n' "$paths" >&2
-    echo "run the reviewed one-shots and remaining stages by hand; ship never runs a one-shot" >&2
-    return 3
-  fi
-}
-
 ship_read_services() {
   require_aws_login render
-  aws ecs describe-services --region "$AWS_REGION" --cluster "$CLUSTER" \
-    --services aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app --output json >"$WORK/ship-live-services.json" || return 1
-  jq -e '(.failures | length) == 0
-    and ([.services[].serviceName] | sort) == ["aiw-dedicated-api", "aiw-dedicated-app", "aiw-dedicated-worker"]
-    and all(.services[]; [.deployments[] | select(.status == "PRIMARY")] | length == 1)
-  ' "$WORK/ship-live-services.json" >/dev/null
+  read_release_services aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app >"$WORK/ship-live-services.json"
 }
 
 ship_matches_revisions() {
-  local expected
-  expected="$(jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries' <"$1")" || return 1
-  jq -e --argjson expected "$expected" 'all(.services[]; .taskDefinition == $expected[.serviceName])' \
-    "$WORK/ship-live-services.json" >/dev/null
+  release_matches_revisions "$(<"$WORK/ship-live-services.json")" "$1" >/dev/null
 }
 
 ship_assert_capture() {
@@ -220,9 +196,16 @@ ship_stage() {
   case "$stage" in
     render) rm -f "$WORK/done/plan" "$WORK/done/register" "$WORK/done/roll" ;;
     plan) rm -f "$WORK/done/register" "$WORK/done/roll" ;;
-    register|roll) ship_assert_capture ;;
   esac
-  ship_command "$stage"
+  case "$stage" in
+    register|roll)
+      ship_assert_capture
+      require_aws_login "$stage"
+      echo "release ${SHA:0:12} ($stage)"
+      require_plan
+      if [[ "$stage" == register ]]; then register_services; else roll_release; fi ;;
+    *) ship_command "$stage" ;;
+  esac
   ship_stamp "$stage"
 }
 
@@ -231,7 +214,7 @@ ship_release() {
   ship_log login require_aws_login login
   local stage
   for stage in build push scan render plan; do ship_log "$stage" ship_stage "$stage"; done
-  ship_log schema ship_schema_guard
+  ship_log schema release_schema_guard ship
   ship_log gate ship_wait_gate
   for stage in register roll; do ship_log "$stage" ship_stage "$stage"; done
   ship_log verify ship_command verify

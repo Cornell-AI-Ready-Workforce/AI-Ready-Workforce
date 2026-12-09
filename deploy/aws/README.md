@@ -171,9 +171,25 @@ available as separate stages and use the same PRIMARY poll. `scale-worker-<n>`
 batch is open, 1 between batches; rolls keep whatever count is set. It refuses a dirty
 tree or a `HEAD` that differs from the SHA, and it never runs migrations. Run
 `plan` after `render`; unchanged units are skipped. Build, push, and scan may
-start before CI concludes; run `gate` successfully before `register` or `roll`.
+start before CI concludes. `register`, all roll stages, and `schema-one-shot-<name>`
+require the same green push runs as `gate`. Before any update, a roll checks
+every service targeted by the stage. Each live revision must match the
+revision captured at render or the revision registered for this release. If
+another revision is live, run `render` and `plan` again.
 Each `render` removes prior rendered task definitions, registered task-definition ARNs, and its completion marker.
 `plan`, `register`, and `roll` require the marker written after a successful render.
+
+`restore <full-sha>` uses the same AWS login as `roll` and does not check CI.
+Run it with the original release work directory before rendering or registering
+again. It checks all ledger services before any update and waits for the prior
+revisions to finish rolling out. It uses the first prior revision for each
+service and skips services already at that revision. Each first prior revision
+must match the capture for that service. If the capture is missing or a
+revision differs, restore stops. Restore by hand.
+If the plan put the app after the API and worker, restore completes the app
+first. A live revision from
+another release or a schema change stops restore. For a schema change, earlier
+code may not run on the new schema. Restore by hand.
 
 `deploy/aws/release_fast_lane.sh ship <full-sha>` runs login, build, push,
 scan, render, plan, gate, register, roll, and verify. The gate polls every

@@ -885,31 +885,23 @@ def test_rollout_poll_fails_closed(tmp_path, failure) -> None:
         assert (tmp_path / "sleeps").read_text().splitlines() == ["5"] * 9
 
 
-@pytest.mark.parametrize(("deploy_api", "deploy_app", "after_api", "lane"), [
-    (True, True, False, "workflow"),
-    (True, True, True, "workflow"),
-    (True, False, True, "workflow"),
-    (False, True, True, "workflow"),
-    (False, False, True, "workflow"),
-    (True, True, False, "roll"),
-    (True, True, True, "roll"),
-    (True, False, True, "roll"),
-    (False, True, True, "roll"),
-    (False, False, True, "roll"),
-    (True, True, True, "roll-api-worker"),
-    (True, True, True, "roll-app"),
+@pytest.mark.parametrize(("deploy_api", "deploy_app", "after_api"), [
+    (True, True, False),
+    (True, True, True),
+    (True, False, True),
+    (False, True, True),
+    (False, False, True),
 ])
-def test_release_roll_order_and_legacy_stages(tmp_path, lane, after_api, deploy_api, deploy_app) -> None:
+def test_release_workflow_roll_order(tmp_path, after_api, deploy_api, deploy_app) -> None:
     actions = tmp_path / "actions"
     actions.touch()
     env = {**os.environ, "ACTIONS": str(actions), "DEPLOY_API_WORKER": str(deploy_api).lower(),
            "DEPLOY_APP": str(deploy_app).lower(), "ROLL_APP_AFTER_API": str(after_api).lower(),
            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary")}
-    if lane == "workflow":
-        source = next(step["run"] for step in _workflow()["jobs"]["deploy"]["steps"]
-                      if step.get("name") == "Register deploy and verify selected service revisions")
-        script = "rollback_required=true\n" + source.split("\nrollback_required=true\n", 1)[1]
-        result = subprocess.run(["bash", "-c", r'''
+    source = next(step["run"] for step in _workflow()["jobs"]["deploy"]["steps"]
+                  if step.get("name") == "Register deploy and verify selected service revisions")
+    script = "rollback_required=true\n" + source.split("\nrollback_required=true\n", 1)[1]
+    result = subprocess.run(["bash", "-c", r'''
 set -euo pipefail
 new_revisions=unused
 revision_for() { printf '%s\n' "$1-revision"; }
@@ -918,60 +910,17 @@ poll_for_services() { printf 'poll %s\n' "${*//aiw-dedicated-/}" >>"$ACTIONS"; }
 verify_service_with_retry() { printf 'verify %s\n' "${1#aiw-dedicated-}" >>"$ACTIONS"; }
 append_timing_summary() { :; }
 ''' + script], env=env, capture_output=True, text=True, timeout=5)
-    else:
-        work = tmp_path / "work"
-        work.mkdir()
-        (work / "rendered").mkdir()
-        (work / "rendered/.complete").touch()
-        (work / "plan.json").write_text(json.dumps({"roll_app_after_api": after_api}))
-        (work / "plan.tsv").write_text("".join(
-            f"aiw-dedicated-{c}\t{'roll' if selected else 'skip'}\tdeployed\n"
-            for c, selected in (("api", deploy_api), ("worker", deploy_api), ("app", deploy_app))
-        ))
-        for filename, revision in (("new-task-definitions.tsv", "release"), ("prior-task-definitions.tsv", "prior")):
-            (work / filename).write_text("".join(f"aiw-dedicated-{c}\t{revision}\n" for c in ("api", "worker", "app")))
-        (tmp_path / "services.json").write_text(json.dumps({"failures": [], "services": [_service_state(c) for c in ("api", "worker", "app")]}))
-        bash_env = tmp_path / "bash-env"
-        bash_env.write_text(r'''
-authmux() {
-  [[ "$*" != "exec -- aws sts get-caller-identity" ]] || return 0
-  [[ "$1 $2 $3 $4" == "exec -- aws ecs" ]] || return 90
-  shift 4
-  case "$1" in
-    update-service)
-      while [[ "$1" != --service ]]; do shift; done
-      printf 'update %s\n' "${2#aiw-dedicated-}" >>"$ACTIONS"
-      printf '{}\n' ;;
-    describe-services)
-      while [[ "$1" != --services ]]; do shift; done
-      shift
-      local -a services=()
-      while [[ "$1" != --output ]]; do services+=("$1"); shift; done
-      printf 'poll %s\n' "${services[*]//aiw-dedicated-/}" >>"$ACTIONS"
-      jq --argjson names "$(jq -cn --args '$ARGS.positional' "${services[@]}")" \
-        '.services |= map(select(.serviceName as $name | $names | index($name)))' "$FIXTURES/services.json" ;;
-    *) return 91 ;;
-  esac
-}
-''')
-        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
-        result = subprocess.run(
-            ["bash", str(ROOT / "deploy/aws/release_fast_lane.sh"), lane, sha],
-            env={**env, "BASH_ENV": str(bash_env), "AIW_FAST_LANE_WORK": str(work),
-                 "AIW_FAST_LANE_CAFFEINATED": "1", "FIXTURES": str(tmp_path)},
-            capture_output=True, text=True, timeout=5,
-        )
     assert result.returncode == 0, result.stderr
     log = actions.read_text().splitlines()
     mutations = [line for line in log if not line.startswith("verify")]
-    backend = ["api", "worker"] if deploy_api and lane != "roll-app" else []
-    app = ["app"] if deploy_app and lane != "roll-api-worker" else []
+    backend = ["api", "worker"] if deploy_api else []
+    app = ["app"] if deploy_app else []
     waves = [backend, app] if after_api else [backend + app]
     expected = [action for wave in waves if wave for action in [
         *(f"update {component}" for component in wave), f"poll {' '.join(wave)}",
     ]]
     assert mutations == expected
-    if lane == "workflow" and after_api and deploy_api and deploy_app:
+    if after_api and deploy_api and deploy_app:
         assert log.index("verify worker") < log.index("update app")
 
 

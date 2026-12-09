@@ -6,11 +6,91 @@ require_aws_login() {
       aws sts get-caller-identity >/dev/null || {
         echo "Schema one-shots require --context aiw-admin (cu-aiw). Run authmux aws --context aiw-admin in a separate terminal." >&2; exit 1;
       } ;;
-    login|push|scan|render|register|roll|roll-api-worker|roll-app|reissue|scale-worker-[1-9])
+    login|push|scan|render|register|roll|roll-api-worker|roll-app|restore|reissue|scale-worker-[1-9])
       aws sts get-caller-identity >/dev/null || {
         echo "AWS authentication failed: the AWS browser login is missing or expired. Run authmux aws in a separate terminal, then run this stage again." >&2; exit 1;
       } ;;
   esac
+}
+
+require_release_ci() {
+  local gate_json gate_sha gate_status=0 workflow runs
+  gate_json="$(uv run python apps/api/scripts/release_gate_sha.py --release-sha "$1")"
+  gate_sha="$(jq -er '.gate_sha' <<<"$gate_json")"
+  echo "gate sha $gate_sha ($(jq -r '.reason' <<<"$gate_json"))"
+  for workflow in api-ci.yml secret-scan.yml; do
+    runs="$(gh run list --commit "$gate_sha" --workflow "$workflow" --event push --json conclusion,status)"
+    echo "$workflow $runs"
+    jq -e 'any(.[]; .status == "completed" and .conclusion == "success")' <<<"$runs" >/dev/null || gate_status=1
+  done
+  [[ "$gate_status" == 0 ]] || { echo "both workflows need a completed successful push run for $gate_sha" >&2; return 1; }
+  echo "gate OK"
+}
+
+read_release_services() {
+  local requested response
+  requested="$(jq -cn --args '$ARGS.positional' "$@")" || return 1
+  response="$(aws ecs describe-services --region "$AWS_REGION" --cluster "$CLUSTER" \
+    --services "$@" --output json)" || return 1
+  jq -e --argjson requested "$requested" '(.failures | length) == 0
+    and ([.services[].serviceName] | sort) == ($requested | sort)
+    and all(.services[]; [.deployments[] | select(.status == "PRIMARY")] | length == 1)
+  ' <<<"$response" >/dev/null || return 1
+  printf '%s\n' "$response"
+}
+
+release_matches_revisions() {
+  local expected alternate mismatches
+  expected="$(jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries' <"$2")" || return 1
+  alternate="$(jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries' <"${3:-/dev/null}")" || return 1
+  mismatches="$(jq -r --argjson expected "$expected" --argjson alternate "$alternate" '
+    .services[] | .taskDefinition as $revision
+    | select((
+        ($revision | type == "string" and length > 0)
+        and ($revision == $expected[.serviceName] or $revision == $alternate[.serviceName])
+      ) | not)
+    | "\(.serviceName) is at \($revision // "unknown"), expected captured revision \($expected[.serviceName] // "missing")"
+      + " or registered revision \($alternate[.serviceName] // "missing")"
+  ' <<<"$1")" || return 1
+  if [[ -n "$mismatches" ]]; then
+    printf '%s\n' "$mismatches"
+    return 1
+  fi
+}
+
+assert_roll_capture() {
+  local live registered=/dev/null
+  live="$(read_release_services "$@")" || {
+    echo "cannot read live service revisions; check the ECS service state before retrying" >&2; return 1;
+  }
+  if [[ -f "$WORK/new-task-definitions.tsv" ]]; then registered="$WORK/new-task-definitions.tsv"; fi
+  if ! release_matches_revisions "$live" "$WORK/prior-task-definitions.tsv" "$registered" >&2; then
+    echo "live service revisions changed after render; run render and plan again before retrying $STAGE" >&2
+    return 1
+  fi
+}
+
+release_schema_guard() {
+  local deployed paths next_step="run the remaining stages by hand"
+  if [[ "$1" == restore ]]; then next_step="restore by hand"; fi
+  deployed="$(jq -er '.deployed_api_sha | select(test("^[0-9a-f]{40}$"))' "$WORK/plan.json")" || {
+    echo "cannot check schema paths: deployed API sha is unknown; $next_step" >&2; return 3;
+  }
+  git merge-base --is-ancestor "$deployed" "$SHA" || {
+    echo "cannot check schema paths: deployed API is not an ancestor; $next_step" >&2; return 3;
+  }
+  paths="$(git diff --name-only "$deployed" "$SHA" -- apps/api/alembic apps/api/app/models deploy/aws/one-shots)" || {
+    echo "cannot read changed schema paths; $next_step" >&2; return 3;
+  }
+  if [[ -n "$paths" ]]; then
+    printf 'schema stop: changed paths\n%s\n' "$paths" >&2
+    if [[ "$1" == restore ]]; then
+      echo "earlier code may not run on the new schema; restore by hand" >&2
+    else
+      echo "run the reviewed one-shots and remaining stages by hand; ship never runs a one-shot" >&2
+    fi
+    return 3
+  fi
 }
 
 verify_release() {
