@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production
 from app.core.security import AuthenticationUnavailable, UserContext
 from app.db.session import SessionLocal
 from app.models.identity import (
@@ -31,7 +32,7 @@ def _as_utc(value: datetime) -> datetime:
 def resolve_synthetic_staff_token(raw_token: str) -> UserContext | None:
     settings = get_settings()
     if (
-        settings.runtime_env != "production"
+        not is_production(settings.runtime_env)
         or settings.deploy_tier != "dedicated"
         or settings.synthetic_staging is not True
         or settings.bootstrap_auth_enabled is not False

@@ -137,7 +137,7 @@ def test_production_refuses_tenant_policy_smoke_provider(client, admin_headers, 
         get_provider(tenant_id="tenant_a")
 
 
-@pytest.mark.parametrize("synthetic_staging", ("true", "1", "yes", "on", "TRUE", "On", None, "false"))
+@pytest.mark.parametrize("synthetic_staging", ("true", None, "false"))
 def test_boot_guard_and_provider_build_agree_on_production_smoke(
     client, admin_headers, monkeypatch, synthetic_staging
 ) -> None:

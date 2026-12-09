@@ -10,6 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production, parse_runtime_env
 from app.core.principal_context import PrincipalContext, with_principal
 from app.db.base import Base
 from app.db.session import SessionLocal, database_engine_kwargs
@@ -43,12 +44,8 @@ class DevOrgCleanupResult:
     removed_user_ids: list[str]
 
 
-def _production_runtime() -> bool:
-    return os.getenv("AIW_RUNTIME_ENV", "").strip().lower() in {"prod", "production"}
-
-
 def _require_dev_cleanup_allowed() -> None:
-    if _production_runtime():
+    if is_production(parse_runtime_env(os.getenv("AIW_RUNTIME_ENV"))):
         raise RuntimeError("Refusing to clean dev organizations when AIW_RUNTIME_ENV=production")
     if not get_settings().dev_portal_enabled:
         raise RuntimeError("Refusing to clean dev organizations when AIW_DEV_PORTAL_ENABLED=false")

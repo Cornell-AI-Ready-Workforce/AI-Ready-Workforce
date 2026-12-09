@@ -18,6 +18,7 @@ import os
 import re
 from urllib.parse import unquote, urlsplit
 
+from app.core.runtime_mode import RuntimeModeConfigError, is_production, parse_runtime_env, parse_synthetic_staging
 from app.core.token_secrets import (
     JWT_SIGNING_KEYS_REMEDY,
     validate_jwt_signing_keys,
@@ -64,18 +65,16 @@ def _s3_bucket_name_valid(value: str) -> bool:
     return not value.startswith(reserved_prefixes) and not value.endswith(reserved_suffixes)
 
 
-def _production_mode() -> bool:
-    return os.getenv("AIW_RUNTIME_ENV", "").strip().lower() in {"prod", "production"}
-
-
 def smoke_provider_refused() -> bool:
     """Production mode allows the smoke provider only with AIW_SYNTHETIC_STAGING on a dedicated tier.
 
     Boot validation applies it to AIW_MODEL_PROVIDER; provider build applies it to the
     tenant-resolved provider, so both read the same variables the same way.
     """
+    runtime_env = parse_runtime_env(os.getenv("AIW_RUNTIME_ENV"))
+    synthetic_staging = parse_synthetic_staging(os.getenv("AIW_SYNTHETIC_STAGING"))
     dedicated_tier = os.getenv("AIW_DEPLOY_TIER", "").strip().lower() == "dedicated"
-    return _production_mode() and not (_truthy("AIW_SYNTHETIC_STAGING") and dedicated_tier)
+    return is_production(runtime_env) and not (synthetic_staging and dedicated_tier)
 
 
 def _bootstrap_token_configured() -> bool:
@@ -101,12 +100,19 @@ def _aws_secrets_manager_secret_arn(name: str) -> bool:
 
 
 class RuntimeEnvError(RuntimeError):
-    """Raised when the runtime environment is unsafe to boot under production mode."""
+    """Raised when the runtime environment is unsafe to boot."""
 
 
-def collect_runtime_env_failures() -> list[str]:
+def collect_runtime_env_failures(*, production_only: bool = False) -> list[str]:
+    try:
+        production_mode = is_production(parse_runtime_env(os.getenv("AIW_RUNTIME_ENV")))
+        synthetic_staging = parse_synthetic_staging(os.getenv("AIW_SYNTHETIC_STAGING"))
+    except RuntimeModeConfigError as exc:
+        return [str(exc)]
+    if production_only and not production_mode:
+        return []
+
     failures: list[str] = []
-    production_mode = _production_mode()
     bootstrap_auth_disabled = _falsey("AIW_BOOTSTRAP_AUTH_ENABLED")
 
     if _missing("AIW_DATABASE_URL"):
@@ -186,7 +192,7 @@ def collect_runtime_env_failures() -> list[str]:
         analytics_disabled_for_synthetic_staging = (
             os.getenv("AIW_ANALYTICS_DELIVERY_MODE", "").strip().lower()
             == "disabled"
-            and _truthy("AIW_SYNTHETIC_STAGING")
+            and synthetic_staging
             and os.getenv("AIW_DEPLOY_TIER", "").strip().lower() == "dedicated"
         )
         if not analytics_disabled_for_synthetic_staging:
@@ -265,18 +271,15 @@ def collect_runtime_env_failures() -> list[str]:
 def enforce_production_runtime_env() -> None:
     """Fail closed at application boot (defense-in-depth).
 
-    When ``AIW_RUNTIME_ENV`` is ``prod``/``production``, raise
-    :class:`RuntimeEnvError` if the environment is not safely hardened
+    Reject invalid mode settings in every environment. In production, also
+    raise :class:`RuntimeEnvError` if the environment is not safely hardened
     (default JWT/bootstrap/assessment secrets, dev portal enabled, managed secrets
-    missing, etc.). No-op outside production so local dev and the test suite
-    are unaffected.
+    missing, etc.).
 
     The launch scripts, ECS task commands, and image ``CMD`` already run the
     ``validate_runtime_env`` CLI before uvicorn. Calling this from ``app.main``
     also covers direct uvicorn invocations and alternate launchers.
     """
-    if not _production_mode():
-        return
-    failures = collect_runtime_env_failures()
+    failures = collect_runtime_env_failures(production_only=True)
     if failures:
         raise RuntimeEnvError("; ".join(failures))

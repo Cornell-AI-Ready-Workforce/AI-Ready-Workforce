@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlsplit
 
+from app.core.runtime_mode import RuntimeModeConfigError, is_production, parse_runtime_env
+
 
 class AnalyticsDeliveryConfigError(ValueError):
     """Raised when analytics delivery is not safely configured."""
@@ -29,6 +31,10 @@ class AnalyticsDeliveryConfig:
         environ: Mapping[str, str] | None = None,
     ) -> "AnalyticsDeliveryConfig":
         env = os.environ if environ is None else environ
+        try:
+            runtime_env = parse_runtime_env(env.get("AIW_RUNTIME_ENV"))
+        except RuntimeModeConfigError as exc:
+            raise AnalyticsDeliveryConfigError(str(exc)) from exc
         mode = env.get("AIW_ANALYTICS_DELIVERY_MODE", "disabled").strip().lower()
         dry_run_path = env.get("AIW_ANALYTICS_DELIVERY_DRY_RUN_PATH", "").strip()
         config = cls(
@@ -42,7 +48,7 @@ class AnalyticsDeliveryConfig:
             retry_after_seconds=_int_env(env, "AIW_ANALYTICS_DELIVERY_RETRY_AFTER_SECONDS", 60),
             max_attempts=_int_env(env, "AIW_ANALYTICS_DELIVERY_MAX_ATTEMPTS", 5),
         )
-        config.validate(production_mode=_production_mode(env))
+        config.validate(production_mode=is_production(runtime_env))
         return config
 
     def validate(self, *, production_mode: bool = False) -> None:
@@ -93,10 +99,6 @@ def _int_env(env: Mapping[str, str], key: str, default: int) -> int:
 def _float_env(env: Mapping[str, str], key: str, default: float) -> float:
     value = env.get(key, "").strip()
     return float(value) if value else default
-
-
-def _production_mode(env: Mapping[str, str]) -> bool:
-    return env.get("AIW_RUNTIME_ENV", "").strip().lower() in {"prod", "production"}
 
 
 def _validate_http_url(value: str, *, production_mode: bool) -> None:

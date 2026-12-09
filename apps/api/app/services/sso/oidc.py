@@ -48,6 +48,7 @@ from app.core.security import (
     issue_access_token,
 )
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production
 from app.core.principal_context import PrincipalContext, with_principal
 from app.services.org_directory import (
     get_active_membership,
@@ -530,7 +531,7 @@ def _resolve_id_token_verification_key(
     # algorithm-confusion risk. A real IdP publishes asymmetric keys via
     # jwks_uri; production must refuse the shared-secret fallback rather than
     # silently accept it (rule 6 — fail loud, no hidden default).
-    if get_settings().runtime_env.strip().lower() in {"prod", "production"}:
+    if is_production(get_settings().runtime_env):
         raise SSOError(
             "tenant SSO config has no jwks_uri; HS256 shared-secret id_token "
             "verification is not permitted in production — configure an "

@@ -43,6 +43,8 @@ def configure(init_db, *, provider=None, env_file=None, database="aiw_ws22_scrip
     from sqlalchemy.engine import make_url
     if load_env:
         load_dotenv(env_file or API / ".env", override=False)
+    from app.core.runtime_mode import parse_runtime_env
+    parse_runtime_env(os.getenv("AIW_RUNTIME_ENV"))
     if provider is not None:
         os.environ["AIW_MODEL_PROVIDER"] = provider
     url = make_url(os.environ["AIW_DATABASE_URL"])

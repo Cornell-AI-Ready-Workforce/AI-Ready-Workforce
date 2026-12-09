@@ -131,10 +131,6 @@ def test_production_mode_refuses_smoke_scoring(steps, monkeypatch):  # noqa: F81
     with pytest.raises(RuntimeError, match="^provider_smoke_production_refused$"):
         on_job_thread(lambda: score_job._handle_score_session(job))
     assert network == [] and session_repository.get_session(pair["t1"]).status != "scored"
-    monkeypatch.setattr(get_settings(), "runtime_env", "prod")
-    with pytest.raises(RuntimeError, match="^provider_smoke_production_refused$"):
-        on_job_thread(lambda: steps_transport.open_steps_transport(context=CONTEXT))
-    assert network == []
 
 
 @pytest.mark.parametrize("body, quote", [("ok", None), ("www.example.com/plan", "www"), ("Draft the plan.", "Draft")])

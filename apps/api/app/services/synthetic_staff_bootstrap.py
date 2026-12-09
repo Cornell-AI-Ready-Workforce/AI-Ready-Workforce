@@ -12,7 +12,14 @@ from uuid import uuid4
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from app.core.config import parse_strict_env_bool
+from app.core.runtime_mode import (
+    RuntimeMode,
+    RuntimeModeConfigError,
+    is_production,
+    parse_runtime_env,
+    parse_strict_env_bool,
+    parse_synthetic_staging,
+)
 from app.db.session import SessionLocal
 from app.models.identity import (
     MembershipModel,
@@ -46,7 +53,7 @@ class SyntheticStaffBootstrapError(RuntimeError):
 
 @dataclass(frozen=True)
 class SyntheticStaffBootstrapConfig:
-    runtime_env: str
+    runtime_env: RuntimeMode
     deploy_tier: str
     synthetic_staging: bool
     bootstrap_auth_enabled: bool
@@ -61,13 +68,15 @@ class SyntheticStaffBootstrapConfig:
         cls,
         environ: Mapping[str, str],
     ) -> SyntheticStaffBootstrapConfig:
+        try:
+            runtime_env = parse_runtime_env(environ.get("AIW_RUNTIME_ENV"))
+            synthetic_staging = parse_synthetic_staging(environ.get("AIW_SYNTHETIC_STAGING"))
+        except RuntimeModeConfigError as exc:
+            raise SyntheticStaffBootstrapError(str(exc)) from exc
         return cls(
-            runtime_env=str(environ.get("AIW_RUNTIME_ENV", "")).strip(),
+            runtime_env=runtime_env,
             deploy_tier=str(environ.get("AIW_DEPLOY_TIER", "")).strip(),
-            synthetic_staging=_strict_env_bool(
-                environ,
-                "AIW_SYNTHETIC_STAGING",
-            ),
+            synthetic_staging=synthetic_staging,
             bootstrap_auth_enabled=_strict_env_bool(
                 environ,
                 "AIW_BOOTSTRAP_AUTH_ENABLED",
@@ -106,7 +115,7 @@ def _strict_env_bool(environ: Mapping[str, str], name: str) -> bool:
 
 
 def _validate_config(config: SyntheticStaffBootstrapConfig) -> None:
-    if config.runtime_env != "production":
+    if not is_production(config.runtime_env):
         raise SyntheticStaffBootstrapError(
             "runtime environment must be production"
         )

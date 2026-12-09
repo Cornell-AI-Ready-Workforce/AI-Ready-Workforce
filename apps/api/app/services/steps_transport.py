@@ -41,6 +41,7 @@ import certifi
 from aiw_scoring.engine_api import Response, TransportError
 
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production
 from app.core.telemetry import operation
 from app.providers.litellm_provider import gateway_integer, gateway_text
 from app.providers.llm_call_context import (
@@ -357,7 +358,7 @@ def open_steps_transport(*, context: LLMCallContext) -> StepsTransport | SmokeSt
     settings = get_settings()
     if settings.model_provider == "smoke":
         # runtime_guard accepts smoke on a synthetic staging stack in production mode; scoring does not.
-        if settings.runtime_env.strip().lower() in {"prod", "production"}:
+        if is_production(settings.runtime_env):
             raise RuntimeError(SMOKE_PRODUCTION_REFUSED)
         return SmokeStepsTransport(context.purpose)
     base_url = (settings.litellm_base_url or "").strip()

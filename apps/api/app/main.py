@@ -69,14 +69,12 @@ if not logging.getLogger().handlers:
 
 
 def _refuse_unsafe_production_config() -> None:
-    """Fail closed at boot when ``AIW_RUNTIME_ENV=production`` and the runtime
-    environment still carries dev-default secrets or dev-only switches.
+    """Validate runtime mode settings at API startup in every mode.
 
-    Defense-in-depth: the launch scripts, ECS task commands, and image ``CMD``
-    run ``validate_runtime_env.py`` before uvicorn. A direct uvicorn invocation
-    or alternate orchestrator can still bypass those launchers, so this guard
-    keeps production safety inside the application too. No-op outside
-    production.
+    Apply production hardening checks only in production mode. The launch
+    scripts, ECS task commands, and image ``CMD`` run
+    ``validate_runtime_env.py`` before uvicorn. This guard also covers direct
+    uvicorn invocations and alternate launchers.
     """
     try:
         enforce_production_runtime_env()

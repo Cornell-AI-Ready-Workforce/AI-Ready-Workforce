@@ -36,7 +36,7 @@ def _load_module():
     return module
 
 
-@pytest.mark.parametrize("runtime_env", [None, "", "production", "prod"])
+@pytest.mark.parametrize("runtime_env", [None, "", "production"])
 def test_internal_testing_seed_refuses_implicit_or_production_environment(
     runtime_env: str | None,
 ) -> None:

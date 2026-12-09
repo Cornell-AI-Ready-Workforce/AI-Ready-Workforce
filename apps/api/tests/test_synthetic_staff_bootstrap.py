@@ -218,42 +218,6 @@ def test_synthetic_staff_resolver_is_inert_when_three_of_four_gates_are_open(
     assert resolve_synthetic_staff_token(raw_token) is None
 
 
-def test_synthetic_staff_gates_treat_lenient_truthy_as_strict_false(
-    monkeypatch,
-):
-    from app.core import staff_identity
-
-    monkeypatch.setenv("AIW_SYNTHETIC_STAGING", "1")
-    settings = Settings(
-        runtime_env="production",
-        deploy_tier="dedicated",
-        bootstrap_auth_enabled=False,
-    )
-    monkeypatch.setattr(staff_identity, "get_settings", lambda: settings)
-
-    def fail_if_database_is_accessed():
-        raise AssertionError("strict-false resolver accessed the database")
-
-    monkeypatch.setattr(
-        staff_identity,
-        "SessionLocal",
-        fail_if_database_is_accessed,
-    )
-
-    raw_token = f"{SYNTHETIC_STAFF_TOKEN_PREFIX}{'a' * 43}"
-    assert resolve_synthetic_staff_token(raw_token) is None
-    with pytest.raises(
-        SyntheticStaffBootstrapError,
-        match="AIW_SYNTHETIC_STAGING must be exactly true or false",
-    ):
-        SyntheticStaffBootstrapConfig.from_environ(
-            {
-                "AIW_SYNTHETIC_STAGING": "1",
-                "AIW_BOOTSTRAP_AUTH_ENABLED": "false",
-            }
-        )
-
-
 def test_synthetic_staff_bootstrap_requires_preexisting_exact_tenant(client):
     secret_writes: list[str] = []
 

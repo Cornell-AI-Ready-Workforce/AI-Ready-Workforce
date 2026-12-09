@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production
 
 ALLOWED_IMPORT_ROOTS = {
     "collections",
@@ -322,10 +323,6 @@ def _resource_limits_enforceable() -> bool:
     return sys.platform.startswith("linux")
 
 
-def _production_runtime() -> bool:
-    return get_settings().runtime_env.strip().lower() in {"prod", "production"}
-
-
 def run_python_sandbox(
     *,
     code: str | None = None,
@@ -350,7 +347,8 @@ def run_python_sandbox(
     # Fail closed: in production never execute untrusted notebook code on a
     # platform where the CPU/memory caps can't be enforced (rule 6 — no silent
     # fallback to an uncapped run).
-    if _production_runtime() and not _resource_limits_enforceable():
+    production_mode = is_production(get_settings().runtime_env)
+    if production_mode and not _resource_limits_enforceable():
         raise PythonSandboxValidationError(
             f"python_sandbox_resource_limits_unenforceable:{sys.platform}"
         )
@@ -403,7 +401,7 @@ def run_python_sandbox(
     # limits; this proves they actually did. In production, refuse a run whose
     # caps were not fully applied rather than returning a successful-but-uncapped
     # result. (Dev/test tolerate it — the failure stays visible in limit_errors.)
-    if limit_errors and _production_runtime():
+    if limit_errors and production_mode:
         raise PythonSandboxValidationError(
             f"python_sandbox_resource_limits_not_applied:{sorted(limit_errors)}"
         )

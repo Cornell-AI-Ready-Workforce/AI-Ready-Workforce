@@ -1,6 +1,6 @@
 # Frontend, validation, and deployment
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-09
 
 ## Frontend boundaries
 
@@ -36,6 +36,12 @@ Release triggers:
 Deploy workflow:
 
 - Migrations and runtime-role provisioning run as separately reviewed one-shot owner tasks, not inside API/worker startup. They take a password-free owner URL; ECS injects the owner password from the RDS-managed master secret at task start, so weekly master rotation needs no manual sync. Deployment attempts and rollback use durable state to avoid overwriting a concurrent release.
+
+- The API and worker reject unknown `AIW_RUNTIME_ENV` and `AIW_SYNTHETIC_STAGING`
+  values at startup. `AIW_RUNTIME_ENV` accepts `dev`, `development`, `staging`,
+  `production`, and `test`. `AIW_SYNTHETIC_STAGING` accepts `true` and `false`,
+  ignoring surrounding whitespace. Unset or empty values default to `dev` and
+  `false`, respectively. Only `production` triggers the production hardening checks.
 
 Infrastructure is split into
 [bootstrap](../deploy/aws/terraform/bootstrap) for shared deployment prerequisites

@@ -1,10 +1,12 @@
 import os
 from functools import lru_cache
+from typing import Annotated
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import BeforeValidator, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.owner_database_url import with_owner_password
+from app.core.runtime_mode import RuntimeMode, parse_runtime_env, parse_synthetic_staging
 
 
 class MissingDatabaseUrlError(ValueError):
@@ -30,19 +32,6 @@ def _bootstrap_token_default() -> str:
 def read_legacy_document_accent() -> str | None:
     """Read the retired look name for runtime and offline bundle inspection."""
     return os.getenv("AIW_LEGACY_DOCUMENT_ACCENT")
-
-
-def parse_strict_env_bool(value: object) -> bool | None:
-    if isinstance(value, bool):
-        return value
-    if not isinstance(value, str):
-        return None
-    normalized = value.strip()
-    if normalized == "true":
-        return True
-    if normalized == "false":
-        return False
-    return None
 
 
 class Settings(BaseSettings):
@@ -100,11 +89,11 @@ class Settings(BaseSettings):
     # Defaults to True so local development still works; production deploys
     # must set AIW_DEV_PORTAL_ENABLED=false.
     dev_portal_enabled: bool = True
-    # Deployment runtime environment. ``prod``/``production`` turns on the
+    # Deployment runtime environment. ``production`` turns on the
     # boot-time safety guards (validate_runtime_env) and refuses dev-only
     # conveniences such as HS256 shared-secret id_token verification. Read from
     # AIW_RUNTIME_ENV; defaults to dev so local development stays frictionless.
-    runtime_env: str = "dev"
+    runtime_env: Annotated[RuntimeMode, BeforeValidator(parse_runtime_env)] = RuntimeMode.DEV
     # Phase 3 — operational tier of this deployment. ``shared`` is the
     # multi-tenant platform; ``dedicated`` is a single-tenant deploy that
     # serves exactly one organization. The tenant_id of the dedicated tenant
@@ -114,7 +103,7 @@ class Settings(BaseSettings):
     dedicated_tenant_id: str | None = None
     dedicated_tenant_slug: str | None = None
     dedicated_tenant_display_name: str | None = None
-    synthetic_staging: bool = False
+    synthetic_staging: Annotated[bool, BeforeValidator(parse_synthetic_staging)] = False
 
     # WS19 P-7 — study-URL entry. Participants arrive from the recruitment
     # chain (CloudResearch Connect → Qualtrics) carrying pseudonymous Connect
@@ -144,11 +133,6 @@ class Settings(BaseSettings):
             self.database_owner_password,
         )
         return self
-
-    @field_validator("synthetic_staging", mode="before")
-    @classmethod
-    def _parse_synthetic_staging(cls, value: object) -> bool:
-        return parse_strict_env_bool(value) is True
 
     @field_validator("platform_operator_emails")
     @classmethod

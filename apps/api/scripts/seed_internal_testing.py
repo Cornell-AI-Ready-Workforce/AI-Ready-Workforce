@@ -23,6 +23,7 @@ if str(API_ROOT) not in sys.path:
 from sqlalchemy import select
 
 from app.core.principal_context import PrincipalContext, with_principal
+from app.core.runtime_mode import RuntimeMode, is_production, parse_runtime_env
 from app.core.security import UserContext
 from app.db.router import get_session_for_tenant
 from app.db.session import SessionLocal
@@ -97,9 +98,6 @@ from scripts.seed_demo import (
 )
 
 
-NON_PRODUCTION_ENVIRONMENTS = frozenset(
-    {"dev", "development", "local", "qa", "staging", "test", "testing"}
-)
 SCHEMA_VERSION = "1.0.0"
 SEED_VERSION = "2026-08-13.r1"
 TENANT_ID = "it_alpha"
@@ -151,9 +149,10 @@ def provider_guard_required(source_manifest: Mapping[str, object]) -> bool:
     return str(source_manifest.get("generation_mode") or "").strip() != "authored"
 
 
-def require_non_production_environment(environ: Mapping[str, str]) -> str:
-    runtime_env = environ.get("AIW_RUNTIME_ENV", "").strip().lower()
-    if runtime_env not in NON_PRODUCTION_ENVIRONMENTS:
+def require_non_production_environment(environ: Mapping[str, str]) -> RuntimeMode:
+    raw_value = environ.get("AIW_RUNTIME_ENV")
+    runtime_env = parse_runtime_env(raw_value)
+    if not raw_value or is_production(runtime_env):
         raise RuntimeError(
             "internal-testing seed requires an explicit non-production "
             "AIW_RUNTIME_ENV"

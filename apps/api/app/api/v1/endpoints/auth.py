@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production
 from app.core.principal_context import PrincipalContext, with_principal
 from app.core.rate_limit import (
     AUTH_TOKEN_RATE_LIMIT,
@@ -74,7 +75,7 @@ def issue_token(
     settings = get_settings()
     if not settings.bootstrap_auth_enabled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
-    if settings.runtime_env.strip().lower() in {"prod", "production"}:
+    if is_production(settings.runtime_env):
         raise HTTPException(403, "Bootstrap authentication is unavailable in production; use staff sign-in or SSO")
     if x_bootstrap_token != settings.auth_bootstrap_token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bootstrap token")
