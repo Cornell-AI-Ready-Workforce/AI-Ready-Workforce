@@ -44,7 +44,7 @@
       "command": [
         "bash",
         "-lc",
-        "python apps/api/scripts/validate_runtime_env.py && exec python -m app.workers.main"
+        "python apps/api/scripts/validate_runtime_env.py && exec python -m app.workers.main --check-runtime-role"
       ],
       "environment": [
         {

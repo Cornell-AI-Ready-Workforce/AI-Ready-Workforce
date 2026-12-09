@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import random
@@ -326,6 +327,23 @@ def _run_worker(settings, *, once: bool, worker_id: str | None = None, stop_even
     return processed
 
 
-if __name__ == "__main__":
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-runtime-role", action="store_true", help="Check the deployed database role before work.")
+    args = parser.parse_args()
     configure_worker_logging()
-    raise SystemExit(run_worker(once=False))
+    if args.check_runtime_role:
+        from app.core.startup_probe import StartupProbeError, run_startup_probe
+        from app.db.session import engine
+
+        try:
+            run_startup_probe(engine)
+        except StartupProbeError as exc:
+            logger.error(json.dumps({"event": "startup_probe_failed", "error": str(exc)}))
+            raise SystemExit(str(exc)) from exc
+        engine.dispose()
+    return run_worker(once=False)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
