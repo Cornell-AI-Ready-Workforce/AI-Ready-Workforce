@@ -34,8 +34,8 @@ test(
     const fileName = (await openStep.textContent())!.replace(OPEN_STEP, "$1")
     await expect(next).toHaveCount(0)
     const files = screen.getByRole("complementary", "Files & activity")
-    const row = files.getByRole("button", `Open ${fileName}`)
-    await expect(row).toContainText(/Revision \d+/)
+    const row = files.getByRole("region", "Outputs").getByRole("button", `Open ${fileName}`)
+    await expect(row).toBeVisible()
     // The spotlight moves from the previous anchor, so wait for it to cover the row.
     const rowBox = (await row.boundingBox())!
     const spotlight = browser.locator("[data-cowork-tour-spotlight]")
@@ -112,18 +112,18 @@ test(
     await tour.getByRole("button", "Done").click()
     await expect(tour).toBeHidden()
 
-    // The tour's typing is discarded: same text, same revision, one History entry.
+    // The tour's typing is discarded: same text and one History entry.
     if (!(await viewer.isVisible())) await row.click()
     await expect(viewer.getByRole("heading", fileName, { level: 2 })).toBeVisible()
     await expect.poll(() => pageText(page)).toBe(original)
-    const revision = (await row.textContent())!.match(/Revision \d+/)![0]
     await viewer.getByRole("tab", "History").click()
-    await expect(viewer.getByText(/^Revision \d+$/)).toHaveText([revision])
+    const history = viewer.getByText(/^Revision \d+$/)
+    await expect(history).toHaveCount(1)
+    const revision = (await history.textContent())!
     await app.screenshot("tour-history-after")
 
     await browser.reload()
     await expect(screen.getByRole("region", "Candidate workspace")).toBeVisible({ timeout: 60_000 })
-    await expect(row).toContainText(revision)
     // A precondition only: the seen flag is set. The hold below proves the tour stayed hidden.
     const seenKey = `aiw:cowork-tour-seen:${seeded.sessionId}`
     expect(await browser.evaluate((key: string) => window.localStorage.getItem(key), seenKey)).toBe("1")
@@ -143,6 +143,11 @@ test(
         { intervals: [100], timeout: 10_000 },
       )
       .toBe("stayed hidden")
+
+    // After the reload the file still has only the revision it had before the tour.
+    await row.click()
+    await viewer.getByRole("tab", "History").click()
+    await expect(viewer.getByText(/^Revision \d+$/)).toHaveText([revision])
   },
 )
 

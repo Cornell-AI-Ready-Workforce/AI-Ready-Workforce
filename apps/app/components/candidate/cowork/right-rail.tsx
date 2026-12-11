@@ -15,6 +15,7 @@ import {
 import { SOURCE_DRAG_TYPE } from "./attach-sources"
 import { Eyebrow } from "./bits"
 import { FileTypeIcon } from "./ext-chip"
+import { FileNameLine } from "./file-name-line"
 import { preloadFileViewerPane } from "./load-file-viewer-pane"
 import { OUTPUT_STATUSES } from "./workspace-artifact-renderer"
 
@@ -103,7 +104,6 @@ function ArtifactRow({
 }) {
   const artifactId = artifact.artifactId
   const displayName = artifactBasename(artifact.name)
-  const isSource = artifact.status === "source" || artifact.status === "read_only"
   // Only a `source` file can be attached; the backend refuses `read_only`.
   const attachableId = artifact.status === "source" ? artifactId : undefined
   return (
@@ -129,19 +129,8 @@ function ArtifactRow({
         className="h-auto min-h-9 min-w-0 flex-1 items-center justify-start gap-2.5 whitespace-normal rounded-[var(--radius-control)] px-2 py-1.5 text-left disabled:opacity-70"
       >
         <FileTypeIcon ext={artifact.ext} deck={artifact.deck} className="mt-0 text-[var(--color-muted)]" />
-        <span className="min-w-0 flex-1">
-          <span className="block wrap-anywhere text-[15px] leading-[1.35] text-[var(--color-label)]">{displayName}</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] tabular-nums text-[var(--color-muted)]">
-            {isSource ? (
-              <span>Source · read only</span>
-            ) : (
-              <>
-                {artifact.revisionNumber ? <span>Revision {artifact.revisionNumber}</span> : null}
-                <span>{artifact.updatedAt}</span>
-              </>
-            )}
-          </span>
-        </span>
+        {/* L741: the icon and the name only, on one line. */}
+        <FileNameLine name={displayName} className="flex-1 text-[15px] leading-[1.35] text-[var(--color-label)]" />
       </Button>
     </div>
   )
@@ -218,7 +207,7 @@ function FileSection({
   folders?: boolean
 }) {
   return (
-    <section className="flex flex-col gap-1.5 px-3 py-4">
+    <section aria-label={title} className="flex flex-col gap-1.5 px-3 py-4">
       <div className="flex items-center justify-between gap-2 px-2">
         <Eyebrow>{title}</Eyebrow>
         {artifacts.length > 0 ? <span className="text-[12px] tabular-nums text-[var(--color-muted)]">{artifacts.length}</span> : null}

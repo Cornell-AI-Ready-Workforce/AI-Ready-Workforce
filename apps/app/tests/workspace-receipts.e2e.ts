@@ -19,7 +19,7 @@ test("a change receipt is 280 px wide with a one-line title and opens its file",
   await browser.setViewport({ width: 1440, height: 900 })
   await openSeededSession(app, browser, seeded)
   const files = screen.getByRole("complementary", "Files & activity")
-  const output = files.getByRole("button", /^Open /).filter({ hasText: /Revision \d+/ }).first()
+  const output = files.getByRole("region", "Outputs").getByRole("button", /^Open /).first()
   await expect(output).toBeEnabled({ timeout: 60_000 })
   const fileName = (await output.getAttribute("aria-label"))!.replace(/^Open /, "")
 

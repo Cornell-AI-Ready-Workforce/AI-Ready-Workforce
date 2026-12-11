@@ -1321,12 +1321,6 @@ function linkingBackendApi(
   })
 }
 
-const timeLabel = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso))
-
 describe("Cowork Workspace — AI changes (WS2 finding 3)", () => {
   const snapshot = () => buildCoworkSnapshotFromSession(liveSession())
 
@@ -1389,7 +1383,7 @@ describe("Cowork Workspace — AI changes (WS2 finding 3)", () => {
     }))
     const api = backendApi({
       listWorkspaceArtifacts: vi.fn().mockImplementation(async () => ({
-        items: [proposalArtifact(updatedAt)],
+        items: [{ ...proposalArtifact(updatedAt), title: applied ? "proposal_v2.json" : "proposal_v1.json" }],
       })),
       getActiveChangeSet: vi.fn().mockImplementation(async () => ({ changeset: active })),
       getWorkspaceProgress,
@@ -1402,16 +1396,16 @@ describe("Cowork Workspace — AI changes (WS2 finding 3)", () => {
     })
     render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={snapshot()} sessionId="session-live" api={api} />)
 
-    expect(await screen.findByText(timeLabel("2026-07-07T18:00:00Z"))).toBeInTheDocument()
+    expect(await screen.findByText("proposal_v1.json")).toBeInTheDocument()
     expect(screen.queryByText("Progress")).toBeNull()
 
     const input = screen.getByLabelText("Ask the AI Assistant")
     fireEvent.change(input, { target: { value: "Add the sponsor deadline to the summary" } })
     fireEvent.keyDown(input, { key: "Enter" })
 
-    expect(await screen.findByText(timeLabel("2026-07-07T21:00:00Z"))).toBeInTheDocument()
+    expect((await screen.findAllByText("proposal_v2.json")).length).toBeGreaterThan(0)
     expect(api.assistantTurn).toHaveBeenCalledWith("msg-1")
-    expect(screen.queryByText(timeLabel("2026-07-07T18:00:00Z"))).toBeNull()
+    expect(screen.queryByText("proposal_v1.json")).toBeNull()
     expect(screen.getByText("Progress")).toBeInTheDocument()
     expect(screen.getByText("1 / 1")).toBeInTheDocument()
     expect(screen.getAllByText(pendingChangeSet().summary).length).toBeGreaterThan(0)

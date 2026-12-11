@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-11
 
 ## 0. Sources and precedence
 
@@ -224,6 +224,13 @@ The Files & activity navigator contains Progress, Outputs, and Sources. Hide
 Progress until the assistant writes a change, then show one completed row per
 AI change using its summary and durable identity. Old pending, discarded, stale,
 or failed sets do not add rows. Do not add a fixed checklist or Planning row.
+
+A file row in Outputs, Sources and Unclassified files shows the type icon and
+the file name only, on one line. A name wider than the panel is cut in the
+middle: the start, an ellipsis, then the last word with its extension. When the
+name has no space, or its last word is longer than 20 characters, the kept end
+is the last 12 characters. Spaces and hyphens before the ellipsis are removed.
+The cut follows the panel width, and the full name shows on hover (L741).
 
 Non-deck HTML uses the sandboxed renderer; Markdown never enables raw HTML.
 

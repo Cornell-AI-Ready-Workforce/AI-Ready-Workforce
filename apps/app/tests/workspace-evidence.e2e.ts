@@ -127,7 +127,7 @@ test(
     const seeded = await openLiveWorkspace(app, screen, browser)
     const files = screen.getByRole("complementary", "Files & activity")
     await expect(files).toBeVisible({ timeout: 60_000 })
-    const source = files.getByRole("button", /^Open /).filter({ hasText: "Source · read only" }).first()
+    const source = files.getByRole("region", "Sources").getByRole("button", /^Open /).first()
     await expect(source).toBeEnabled({ timeout: 60_000 })
     const sourceName = (await source.getAttribute("aria-label"))!.replace(/^Open /, "").split("/").at(-1)!
 

@@ -1162,7 +1162,6 @@ describe("Cowork Workspace — files and activity rail", () => {
     expect(within(rail).getByText("Sources")).toBeInTheDocument()
     expect(within(rail).getByText("Unclassified files")).toBeInTheDocument()
     expect(within(rail).queryByText("AI-assisted")).toBeNull()
-    expect(within(rail).getAllByText("Revision 3").length).toBeGreaterThan(0)
     const outputs = within(rail).getByText("Outputs").closest("section") as HTMLElement
     const sources = within(rail).getByText("Sources").closest("section") as HTMLElement
     const unclassified = within(rail).getByText("Unclassified files").closest("section") as HTMLElement
@@ -1175,7 +1174,6 @@ describe("Cowork Workspace — files and activity rail", () => {
     expect(within(outputs).queryByRole("button", { name: /open legacy\.txt/i })).toBeNull()
     expect(within(sources).getByRole("button", { name: /open policy\.md/i })).toBeInTheDocument()
     expect(within(sources).queryByRole("button", { name: /sources folder/i })).toBeNull()
-    expect(within(sources).getAllByText("Source · read only").length).toBeGreaterThan(0)
     expect(within(sources).queryByText(/Revision \d+/)).toBeNull()
     // Any clock time, so the check holds in every local time zone.
     expect(within(sources).queryByText(/\d:\d{2}\s[AP]M/)).toBeNull()

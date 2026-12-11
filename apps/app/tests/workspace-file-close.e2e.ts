@@ -11,7 +11,7 @@ test("Close file and Esc close the open file, and its Files row opens it again",
   const seeded = await seedCandidateSession(app.baseUrl, "post-tour")
   await browser.setViewport({ width: 1440, height: 900 })
   await openSeededSession(app, browser, seeded)
-  const row = screen.getByRole("complementary", "Files & activity").getByRole("button", /^Open /).filter({ hasText: "Source · read only" }).first()
+  const row = screen.getByRole("complementary", "Files & activity").getByRole("region", "Sources").getByRole("button", /^Open /).first()
   await expect(row).toBeEnabled({ timeout: 60_000 })
   const title = (await row.getAttribute("aria-label"))!.replace(/^Open /, "")
   const viewer = screen.getByRole("region", title)

@@ -88,7 +88,7 @@ test("Add to chat sits above the first line, or below the last line when the fir
   await browser.setViewport({ width: 1440, height: 900 })
   await openSeededSession(app, browser, seeded)
   const files = screen.getByRole("complementary", "Files & activity")
-  const sources = files.getByRole("button", /^Open /).filter({ hasText: "Source · read only" })
+  const sources = files.getByRole("region", "Sources").getByRole("button", /^Open /)
   await expect(sources.first()).toBeEnabled({ timeout: 60_000 })
 
   // Use the first framed Source that has a paragraph to plan on.
