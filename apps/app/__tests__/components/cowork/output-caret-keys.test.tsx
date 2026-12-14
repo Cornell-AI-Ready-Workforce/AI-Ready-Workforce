@@ -188,6 +188,16 @@ describe("Tab in the Output editor", () => {
     expect(screen.getByRole("button", { name: /^Save/ })).toBeEnabled()
   })
 
+  it("outlines a cell the caret reached by Tab, and no cell after a click (L743)", () => {
+    const { host, page } = pane("document.html", TABLE)
+    fireEvent.click(cell(page, "c1"))
+    expect(host).not.toHaveAttribute("data-output-keyboard")
+    tab(cell(page, "c1"))
+    expect(host).toHaveAttribute("data-output-keyboard")
+    fireEvent.click(cell(page, "c2"))
+    expect(host).not.toHaveAttribute("data-output-keyboard")
+  })
+
   it("lets focus leave the table from its last cell on Tab and its first cell on Shift+Tab", () => {
     const { page } = pane("document.html", TABLE)
     fireEvent.click(cell(page, "c4"))

@@ -115,6 +115,11 @@ export function useOutputEditing(
   const reveal = (range: Range) => {
     if (root && draft.document.profile !== "deck") revealCaret(root.host, range)
   }
+  // How the edit in progress began (DESIGN.md §5, L743). A click shows the
+  // caret alone. A start from the keyboard (Tab between cells, Escape from the
+  // toolbar) or the tour's edit step also outlines the element in edit. Enter,
+  // Backspace, Undo, Redo and the toolbar's actions continue the edit and keep its mark.
+  const startedBy = (keyboard: boolean) => root?.host.toggleAttribute("data-output-keyboard", keyboard)
   // The text line a click off every text element of a document or an email
   // puts the caret in (DESIGN.md, L743): under the body, its last element;
   // elsewhere the nearest line, above or below first, then beside. An email's
@@ -165,11 +170,13 @@ export function useOutputEditing(
         if (caret()?.collapsed === false) return
         const line = lineNear(pathTarget(event), event.clientX, event.clientY)
         if (line) {
+          startedBy(false)
           beginEdit(draft, line)
           focusEnd(line)
         }
         return
       }
+      startedBy(false)
       if (element.getAttribute("data-id") === draft.editingId) return
       beginEdit(draft, element)
       if (element instanceof HTMLElement) element.focus()
@@ -221,6 +228,7 @@ export function useOutputEditing(
         const next = neighborCell(element, event.shiftKey ? -1 : 1)
         if (!next) return
         event.preventDefault()
+        startedBy(true)
         beginEdit(draft, next)
         focusEnd(next)
         const end = next.ownerDocument.createRange()
@@ -278,6 +286,7 @@ export function useOutputEditing(
       const body = draft.document.profile === "email" ? draft.main.querySelector("section[data-body]") : draft.main
       const last = body ? Array.from(body.querySelectorAll(OUTPUT_TEXT_ELEMENTS)).filter((element) => outputEditableOf(element) === element).at(-1) : undefined
       if (!last) return
+      startedBy(true)
       beginEdit(draft, last)
       focusEnd(last)
     },
@@ -285,6 +294,7 @@ export function useOutputEditing(
     resume: () => {
       const element = editing()
       if (!(element instanceof HTMLElement)) return
+      startedBy(true)
       const range = caret()
       if (!range || !element.contains(range.commonAncestorContainer)) {
         focusEnd(element)

@@ -106,9 +106,12 @@ describe("the Output toolbar from the keyboard", () => {
   it("returns focus to the cell on Escape with the caret kept", () => {
     const { page } = pane()
     const { text, selection } = selectIn(cell(page, "c3"), 2)
+    expect(page.host).not.toHaveAttribute("data-output-keyboard")
     fireEvent.keyDown(cell(page, "c3"), { key: "F10", altKey: true })
     fireEvent.keyDown(document.activeElement!, { key: "Escape" })
     expect(page.activeElement).toBe(cell(page, "c3"))
+    // Back from the toolbar by key, the cell shows the focus outline (L743).
+    expect(page.host).toHaveAttribute("data-output-keyboard")
     expect(selection.setBaseAndExtent).toHaveBeenCalledExactlyOnceWith(text, 2, text, 2)
   })
 

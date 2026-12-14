@@ -67,12 +67,15 @@ const SERIES_RULES = CHART_SERIES.map((index) => [
 // profile's: the document cannot use !important, so these win. Empty text
 // elements keep one line and show no mark (L586). Text shows no box, neither
 // under the pointer nor in edit: the caret alone shows where the text goes
-// (L743). An Assistant change keeps its outline. Charts are the app's.
+// (L743). An edit begun from the keyboard keeps the focus outline (DESIGN.md
+// §5; output-editing.ts startedBy). An Assistant change keeps its outline.
+// Charts are the app's.
 const APP_CSS = [
   `${ROOT_SELECTOR}{display:block;min-height:100%}`,
   "svg{overflow:hidden!important}",
   "[data-id]:empty::after{content:\"\\200b\"}",
   "[contenteditable]{outline:none!important;cursor:text}",
+  ":host([data-output-keyboard]) [contenteditable]{outline:2px solid var(--color-accent)!important;outline-offset:3px!important}",
   "[data-output-highlight]{outline:2px solid var(--color-accent)!important;outline-offset:3px!important}",
   // Read-only views and History hide an empty Cc or Bcc row (DESIGN.md).
   `:host(:not([data-output-editable])) header[data-email] > :is([${RENDER_MARKER}]:has(+ p:is([data-field="cc"],[data-field="bcc"]):empty),p:is([data-field="cc"],[data-field="bcc"]):empty){display:none!important}`,
