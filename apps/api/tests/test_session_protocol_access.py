@@ -22,7 +22,7 @@ from app.services.job_dispatch import worker_principal_for_tenant
 from app.services.session_timebox_sweep import sweep_current_tenant
 from retired_rows import RETIRED, freeze_retired_protocol, label
 from test_run_close_finalization import _close
-from test_session_timebox import _expire
+from test_session_timebox import _deadline, _expire
 from session_fixture_writes import save_session_in_status
 from test_session_read_projections import assert_projection_agrees
 from test_submission_finalization import (
@@ -153,6 +153,22 @@ def test_run_close_leaves_a_retired_session_unfinalized(client, admin_headers, a
     freeze_retired_protocol(session_id, protocol=protocol)
     before = _state(session_id)
     _close(client, admin_headers, session_repository.get_session(UUID(session_id)).policy["assessment_run_id"])
+    assert _state(session_id) == before
+
+
+@pytest.mark.parametrize("action", ["pause", "resume"])
+def test_timebox_writes_refuse_a_retired_session_before_any_write(client, assessment, action) -> None:
+    session_id = assessment["session_id"]
+    root = f"/v1/sessions/{session_id}/timebox"
+    headers = assessment["headers"]
+    _deadline(client, assessment)
+    if action == "resume":
+        paused = client.post(f"{root}/pause", headers=headers)
+        assert paused.status_code == 200, paused.text
+        assert paused.json()["timebox_state"] == "paused"
+    freeze_retired_protocol(session_id, protocol="moves_v1")
+    before = _state(session_id)
+    _refused(client.post(f"{root}/{action}", headers=headers), "moves_v1")
     assert _state(session_id) == before
 
 

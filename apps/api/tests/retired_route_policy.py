@@ -55,6 +55,9 @@ REFUSES = frozenset({
     "POST /v1/sessions/{session_id}/feedback-chat/messages",
     # test_session_protocol_access.py::test_submit_refuses_a_retired_session_before_any_freeze_or_write
     "POST /v1/sessions/{session_id}/submit",
+    # test_session_protocol_access.py::test_timebox_writes_refuse_a_retired_session_before_any_write covers both routes.
+    "POST /v1/sessions/{session_id}/timebox/pause",
+    "POST /v1/sessions/{session_id}/timebox/resume",
     # test_session_protocol_access.py::test_workspace_writes_refuse_a_retired_session_before_any_write covers these nine routes.
     "POST /v1/sessions/{session_id}/workspace/artifacts/{artifact_id}/revisions",
     "POST /v1/sessions/{session_id}/workspace/artifacts/{artifact_id}/revisions/{revision_id}/restore",
