@@ -40,6 +40,16 @@ def purge_context_quotes(db: Any, *, tenant_id: str, session_id: str, dry_run: b
     return [row.context_item_id for row in retained]
 
 
+def _lock_context_session(db, tenant_id: str, session_id: str) -> None:
+    from app.repositories.session_clock import PAUSED_DETAIL, timebox_paused
+    from app.repositories.timebox_events import list_timebox_events
+
+    if lock_session(db, tenant_id, session_id) is None:
+        raise CandidateWorkspaceContextError("candidate_workspace_context_source_invalid")
+    if timebox_paused(list_timebox_events(session_id, db=db)):
+        raise CandidateWorkspaceContextError(PAUSED_DETAIL)
+
+
 class SQLWorkspaceContextMixin:
     def purge_candidate_workspace_context_quotes(
         self,
@@ -71,10 +81,7 @@ class SQLWorkspaceContextMixin:
         session_key = _to_storage_key(session_id)
         now = _now()
         with self._tenant_session_factory() as db:
-            if lock_session(db, tenant_id, session_key) is None:
-                raise CandidateWorkspaceContextError(
-                    "candidate_workspace_context_source_invalid"
-                )
+            _lock_context_session(db, tenant_id, session_key)
             model = CandidateWorkspaceContextItemModel
             lookup = select(model).where(model.tenant_id == tenant_id, model.context_item_id == context_item_id)
             existing = db.execute(lookup).scalar_one_or_none()
@@ -165,6 +172,7 @@ class SQLWorkspaceContextMixin:
         created_by_subject: str,
     ) -> tuple[dict[str, Any], bool]:
         with self._tenant_session_factory() as db:
+            _lock_context_session(db, tenant_id, session_id)
             row = db.execute(
                 select(CandidateWorkspaceContextItemModel)
                 .where(

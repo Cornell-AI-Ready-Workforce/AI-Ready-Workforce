@@ -41,6 +41,7 @@ from app.api.v1.endpoints import (
     source_packs,
     submissions,
     sessions,
+    session_timebox_pause,
     sso,
     task_families,
     team,
@@ -76,6 +77,7 @@ api_router.include_router(cases.router)
 api_router.include_router(task_families.router)
 api_router.include_router(team.router)
 api_router.include_router(sessions.router)
+api_router.include_router(session_timebox_pause.router)
 api_router.include_router(candidate_workspace.router)
 api_router.include_router(deliverables.router)
 api_router.include_router(evidence_packets.router)

@@ -50,7 +50,7 @@ def progress_etag(
             remaining_expiry = deadline - timedelta(minutes=remaining - 1)
         if state == "running":
             state_expiry = deadline
-    elif remaining is not None:
+    elif state != "paused" and remaining is not None:
         # A deferred tour has no deadline yet. Its hard cap is the next
         # clock-only change; tour termination itself changes the fingerprint.
         started = session_clock._event_occurred_at(

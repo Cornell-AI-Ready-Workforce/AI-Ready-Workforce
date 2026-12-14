@@ -69,7 +69,15 @@ class SessionDetail(Session):
     workspace_modes: list[str] = Field(default_factory=list)
     simulation_spec: SimulationSpecV1 | None = None
     timebox_deadline_at: datetime | None
-    timebox_state: Literal["running", "expired"]
+    timebox_state: Literal["running", "paused", "expired"]
+    timebox_remaining_seconds: int | None
+
+
+class SessionTimeboxResponse(BaseModel):
+    timebox_state: Literal["running", "paused", "expired"]
+    timebox_deadline_at: datetime | None
+    timebox_remaining_seconds: int | None
+    time_remaining_minutes: int | None
 
 
 class EventItem(BaseModel):

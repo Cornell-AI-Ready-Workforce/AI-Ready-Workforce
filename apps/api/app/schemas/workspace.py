@@ -525,7 +525,8 @@ class CandidateWorkspaceProgressResponse(BaseModel):
     deliverables: list[CandidateWorkspaceDeliverableProgress] = Field(default_factory=list)
     time_remaining_minutes: int | None
     timebox_deadline_at: datetime | None
-    timebox_state: Literal["running", "expired"]
+    timebox_state: Literal["running", "paused", "expired"]
+    timebox_remaining_seconds: int | None
 
 
 class CandidateRuntimeProfileResourceLimits(BaseModel):

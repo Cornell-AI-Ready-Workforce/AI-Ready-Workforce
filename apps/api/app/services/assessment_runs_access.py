@@ -88,6 +88,17 @@ def assessment_participant_expired(
     return True
 
 
+def freeze_before_autorevoke(payload: dict[str, Any]) -> None:
+    from app.services.session_timebox import freeze_expired_session_if_due
+
+    # Study entry also calls this before the journey limit when a candidate returns.
+    if payload.get("session_id") and not payload.get("revoked_at"):
+        freeze_expired_session_if_due(
+            payload["session_id"], tenant_id=payload["organization_id"], submit_source="autorevoke",
+            journey_expired=assessment_journey_expired(payload),
+        )
+
+
 def require_assessment_participant_accessible(payload: dict[str, Any]) -> Session | None:
     _raise_if_participant_revoked(payload)
     if not assessment_journey_expired(payload):
@@ -96,7 +107,9 @@ def require_assessment_participant_accessible(payload: dict[str, Any]) -> Sessio
     if payload.get("session_id"):
         from app.services.session_timebox import freeze_expired_session_if_due
 
-        frozen = freeze_expired_session_if_due(payload["session_id"], tenant_id=payload["organization_id"])
+        frozen = freeze_expired_session_if_due(
+            payload["session_id"], tenant_id=payload["organization_id"], journey_expired=True,
+        )
     if assessment_participant_expired(payload, include_void=True):
         raise HTTPException(
             status_code=status.HTTP_410_GONE,

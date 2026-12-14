@@ -112,6 +112,7 @@ def test_changed_progress_body_matches_original_poll(client, candidate_headers, 
         ],
         "time_remaining_minutes": None,
         "timebox_deadline_at": None,
+        "timebox_remaining_seconds": None,
         "timebox_state": "running",
     }
 

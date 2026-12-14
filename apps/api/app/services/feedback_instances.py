@@ -18,7 +18,7 @@ from app.services.feedback_assistant import FEEDBACK_COPY_VERSION
 from app.schemas.contracts import ScoreResult
 from app.schemas.score_protocols import refuse_retired_protocol, stored_scoring_protocol
 
-from app.services.candidate_session_access import require_candidate_session_accessible
+from app.services.candidate_session_access import require_candidate_write_access
 from app.repositories.runtime import session_repository
 
 
@@ -38,7 +38,7 @@ def record_feedback_instance_displayed(
     session = session_repository.get_session(session_id)
     if session is None or session.tenant_id != tenant_id or session.candidate_id != candidate_id:
         raise HTTPException(status_code=404, detail="session not found")
-    require_candidate_session_accessible(session)
+    require_candidate_write_access(session)
 
     def guard(events: list[dict]) -> None:
         if not any(

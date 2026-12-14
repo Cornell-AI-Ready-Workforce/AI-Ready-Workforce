@@ -24,7 +24,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.services.candidate_session_access import require_candidate_session_accessible
+from app.services.candidate_session_access import require_candidate_write_access
 from app.api.deps import require_roles
 from app.core.security import UserContext
 from app.schemas.contracts import (
@@ -114,7 +114,7 @@ def create_appeal(
         # Mask cross-candidate appeal attempts as 404 to avoid leaking session
         # ownership information across candidates within a tenant.
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
-    require_candidate_session_accessible(session)
+    require_candidate_write_access(session)
     # Item 41 (D1): a session frozen on a retired protocol takes no appeal.
     refuse_retired_frozen_protocol(frozen_snapshot_protocol(session.instrument_snapshot))
 

@@ -175,6 +175,12 @@ ERROR_CODE_BY_DETAIL: dict[str, str] = {
     "job_not_failed_permanent": "job_not_failed_permanent",
     "scoring_input_unavailable": "scoring_input_unavailable",
     "launch_family_changed": "launch_family_changed",
+    "candidate_session_paused": "candidate_session_paused",
+    "candidate_session_submit_paused": "candidate_session_submit_paused",
+    "candidate_session_time_expired": "candidate_session_time_expired",
+    "candidate_workspace_mutation_closed": "candidate_workspace_mutation_closed",
+    "attempt_not_running": "attempt_not_running",
+    "assistant_turn_in_progress": "assistant_turn_in_progress",
     SCORING_UNIT_REQUIRED: SCORING_UNIT_REQUIRED,
 }
 

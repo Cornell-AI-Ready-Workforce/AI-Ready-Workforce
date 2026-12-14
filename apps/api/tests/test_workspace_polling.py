@@ -276,7 +276,7 @@ def test_concurrent_write_cannot_validate_an_older_body(client, candidate_header
         assert ";expires=" in response.headers["etag"]
 
 
-@pytest.mark.parametrize("clock_mode", ["unlimited", "running", "tour", "deadline", "submitted"])
+@pytest.mark.parametrize("clock_mode", ["unlimited", "running", "tour", "deadline", "submitted", "paused"])
 def test_progress_etag_expires_at_clock_boundaries(monkeypatch, clock_mode):
     now = datetime(2026, 10, 20, 12, tzinfo=timezone.utc)
     clock = [now]
@@ -296,6 +296,8 @@ def test_progress_etag_expires_at_clock_boundaries(monkeypatch, clock_mode):
     events = [{"event_type": "session_started", "occurred_at": started_at,
                "schema_version": SCHEMA_VERSION, "trust_class": "server_authoritative",
                "producer": "session_lifecycle", "actor": "system", "payload": {"source": "preflight_accepted"}}]
+    if clock_mode == "paused":
+        events.append({"event_type": "session_timebox_paused", "occurred_at": now, "payload": {}})
     if clock_mode == "tour":
         events.append({"event_type": "session_timebox_tour_deferred", "payload": {}})
     if clock_mode == "submitted":
@@ -329,6 +331,17 @@ def test_progress_etag_expires_at_clock_boundaries(monkeypatch, clock_mode):
         patch.setattr(projections, "load_stream_slice", reject_events)
         unchanged = endpoint.get_workspace_progress(session_id, request(f'"old", W/{tag}'), Response(), user)
     assert unchanged.status_code == 304
+    if clock_mode == "paused":
+        assert first.timebox_state == "paused"
+        assert first.timebox_deadline_at is None
+        assert first.timebox_remaining_seconds == 1800
+        clock[0] += timedelta(hours=5)
+        assert endpoint.get_workspace_progress(session_id, request(tag), Response(), user).status_code == 304
+        events.append({"event_type": "session_timebox_resumed", "occurred_at": clock[0], "payload": {}})
+        resumed = endpoint.get_workspace_progress(session_id, request(tag), Response(), user)
+        assert resumed.timebox_state == "running"
+        assert resumed.timebox_deadline_at == clock[0] + timedelta(minutes=30)
+        return
     if clock_mode == "unlimited":
         return
     # Advance to the exact boundary, without changing the session fingerprint.

@@ -188,12 +188,12 @@ class SQLWorkspaceRevisionsMixin:
                 raise CandidateWorkspaceSaveError(
                     "candidate_workspace_mutation_closed"
                 )
-            from app.repositories.session_clock import session_time_expired
+            from app.repositories.session_clock import mutation_refusal
             from app.repositories.timebox_events import list_timebox_events
 
             events = list_timebox_events(session_id, db=db)
-            if session_time_expired(locked_session, events=events):
-                raise CandidateWorkspaceSaveError("candidate_session_time_expired")
+            if refusal := mutation_refusal(locked_session, events=events):
+                raise CandidateWorkspaceSaveError(refusal)
             if restored_from_revision_id is None and not candidate_direct_edit(locked_session.policy):
                 raise CandidateWorkspaceSaveError("direct_edit_not_available")
 

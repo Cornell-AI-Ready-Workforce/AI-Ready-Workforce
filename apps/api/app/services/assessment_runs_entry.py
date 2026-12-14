@@ -36,6 +36,7 @@ from app.services.assessment_runs_access import (
     _find_participant_by_token,
     _resolve_current_attempt_participant,
     assessment_participant_expired,
+    freeze_before_autorevoke,
 )
 from app.services.assessment_reentry import require_launch_accessible
 from app.services.assessment_runs_protocol import _task_family_for_run
@@ -231,7 +232,6 @@ def enter_open_participant(*, visitor_id: str, org_slug: str | None = None) -> t
             raise
     else:
         resumed = _resume_if_ref_matches(existing)
-        from app.services.session_timebox import freeze_expired_session_if_due
 
         with with_principal(principal):
             current = _resolve_current_attempt_participant(
@@ -242,8 +242,7 @@ def enter_open_participant(*, visitor_id: str, org_slug: str | None = None) -> t
             # A revoked or expired attempt leads to a new link, so the family check runs before the revoke and the
             # token release below. The due freeze runs first, as in the revoke: a session it submits still resumes.
             for attempt in attempts:
-                if attempt.get("session_id") and not attempt.get("revoked_at"):
-                    freeze_expired_session_if_due(attempt["session_id"], tenant_id=tenant_id, submit_source="autorevoke")
+                freeze_before_autorevoke(attempt)
             if any(attempt.get("revoked_at") or assessment_participant_expired(attempt, include_void=True)
                    for attempt in attempts):
                 require_launchable_family(_task_family_for_run(_get_run_payload(run_id, tenant_id=tenant_id),

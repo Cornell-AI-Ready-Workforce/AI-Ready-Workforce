@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
+from app.schemas.sessions import Session
 
 from app.services.candidate_session_access import require_candidate_session_accessible
 from app.core.security import UserContext
@@ -57,3 +58,10 @@ def _authorize(session: dict, user: UserContext, *, allow_reviewer: bool) -> Non
         and not allow_reviewer
     ):
         raise HTTPException(status_code=403, detail="Forbidden")
+
+
+def _get_session_for_tenant(session_id: UUID, tenant_id: str) -> Session:
+    session = session_repository.get_session(session_id)
+    if session is None or session.tenant_id != tenant_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
+    return session

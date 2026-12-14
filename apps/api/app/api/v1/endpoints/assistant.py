@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.services.candidate_session_access import (
-    require_candidate_session_accessible,
+    require_candidate_write_access,
     require_candidate_session_mutable,
 )
 from app.api.deps import (
@@ -72,7 +72,7 @@ def submit_assistant_feedback(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     if session.candidate_id != user.user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
-    require_candidate_session_accessible(session)
+    require_candidate_write_access(session)
     refuse_retired_session(session)
 
     feedback = AssistantFeedback(

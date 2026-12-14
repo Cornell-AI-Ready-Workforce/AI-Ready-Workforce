@@ -115,7 +115,7 @@ class SQLWorkspaceChangesetsMixin:
                 )
             if locked_session.status not in {"active", "ready", "in_progress"}:
                 raise CandidateWorkspaceToolEffectError("candidate_workspace_mutation_closed")
-            from app.repositories.session_clock import session_time_expired
+            from app.repositories.session_clock import mutation_refusal
 
             locked_events = [
                 SQLEventMap._serialize(event)
@@ -125,8 +125,8 @@ class SQLWorkspaceChangesetsMixin:
                     .order_by(EventLogModel.stream_position.asc())
                 ).scalars()
             ]
-            if session_time_expired(locked_session, events=locked_events):
-                raise CandidateWorkspaceToolEffectError("candidate_session_time_expired")
+            if refusal := mutation_refusal(locked_session, events=locked_events):
+                raise CandidateWorkspaceToolEffectError(refusal)
             if guard is not None:
                 guard(locked_events)
 

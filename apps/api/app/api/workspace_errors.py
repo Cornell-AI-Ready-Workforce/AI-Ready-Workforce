@@ -1,5 +1,6 @@
 """Sanitized workspace conflicts at the HTTP boundary."""
-from fastapi import HTTPException
+from fastapi import HTTPException, status
+from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssistantTurnError
 from app.core.workspace_errors import WorkspaceError
 
 def _error_code(exc: WorkspaceError) -> str:
@@ -16,3 +17,17 @@ def _workspace_exception(exc: WorkspaceError) -> HTTPException:
         422 if code == "workspace_attachment_not_source" else 409)
     return HTTPException(status_code=status_code, detail=str(exc))
 
+
+
+def _assistant_turn_exception(exc: CandidateWorkspaceAssistantTurnError) -> HTTPException:
+    code = str(exc).split(":", 1)[0] or "assistant_turn_failed"
+    if code == "request_message_not_found":
+        status_code = status.HTTP_404_NOT_FOUND
+    elif code == "assistant_turn_provider_unavailable":
+        status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    else:
+        status_code = status.HTTP_409_CONFLICT
+    return HTTPException(
+        status_code=status_code,
+        detail={"detail": code, "error_code": code},
+    )

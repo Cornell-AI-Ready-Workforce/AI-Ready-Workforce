@@ -67,14 +67,11 @@ def require_candidate_session_mutable(session: Any) -> None:
             status_code=status.HTTP_409_CONFLICT,
             detail=CANDIDATE_SESSION_MUTATION_CLOSED_DETAIL,
         )
-    from app.repositories.session_clock import (
-        TIME_EXPIRED_DETAIL,
-        session_time_expired,
-    )
-    if session_time_expired(session):
+    from app.repositories.session_clock import mutation_refusal
+    if refusal := mutation_refusal(session):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=TIME_EXPIRED_DETAIL,
+            detail=refusal,
         )
     require_session_assessment_run_open(session)
 
@@ -104,3 +101,12 @@ def require_session_assessment_run_open(session: Any) -> None:
             status_code=status.HTTP_409_CONFLICT,
             detail=CANDIDATE_SESSION_MUTATION_CLOSED_DETAIL,
         )
+
+
+def require_candidate_write_access(session: Any) -> None:
+    """Appeals and ratings stay available after submission, including a run close during a pause."""
+    from app.repositories.session_clock import PAUSED_DETAIL, mutation_refusal
+
+    require_candidate_session_accessible(session)
+    if session.status in CANDIDATE_MUTABLE_SESSION_STATUSES and mutation_refusal(session) == PAUSED_DETAIL:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=PAUSED_DETAIL)

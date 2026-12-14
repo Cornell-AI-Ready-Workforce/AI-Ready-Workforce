@@ -7,7 +7,7 @@ is authority-derived, never read from the (client-influenced) event payload.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from app.events.definitions import Producer, EventDefinition, _event_definition
 from datetime import datetime
 from copy import deepcopy
 from typing import Any, Iterable
@@ -17,48 +17,11 @@ from app.events.envelope import (
     Actor,
     EventValidationError,
     SCHEMA_VERSION,
-    EVENT_PAYLOAD_SCHEMA_VERSION,
     StreamEvent,
     TrustClass,
     now,
 )
 from app.events.feedback_chat_payload import validate_feedback_chat_payload
-
-
-@dataclass(frozen=True)
-class Producer:
-    name: str
-    actor: Actor
-    trust_class: TrustClass
-
-
-@dataclass(frozen=True)
-class EventDefinition:
-    """Producer, privacy, scoring, and payload version contract for an event type.
-
-    Appends check producer, payload version and type-specific rules.
-    Use content references for purgeable bodies.
-    """
-
-    event_type: str
-    allowed_producers: frozenset[str]
-    privacy_class: str
-    scoring_eligible: bool = False
-    payload_schema_version: str = EVENT_PAYLOAD_SCHEMA_VERSION
-
-
-def _event_definition(
-    event_type: str,
-    *allowed_producers: str,
-    privacy_class: str = "metadata",
-    scoring_eligible: bool = False,
-) -> EventDefinition:
-    return EventDefinition(
-        event_type=event_type,
-        allowed_producers=frozenset(allowed_producers),
-        privacy_class=privacy_class,
-        scoring_eligible=scoring_eligible,
-    )
 
 
 # Registered producers, keyed by the name each call site passes to append_events.
@@ -412,6 +375,12 @@ EVENT_DEFINITIONS: dict[str, EventDefinition] = {
     ),
     "session_time_expired": _event_definition(
         "session_time_expired", "session_lifecycle"
+    ),
+    "session_timebox_paused": _event_definition(
+        "session_timebox_paused", "session_lifecycle"
+    ),
+    "session_timebox_resumed": _event_definition(
+        "session_timebox_resumed", "session_lifecycle"
     ),
     "session_timebox_started": _event_definition(
         "session_timebox_started", "session_lifecycle"

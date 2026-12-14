@@ -119,7 +119,7 @@ def autorevoke_current_tenant(*, dry_run: bool = False) -> int:
                             # Passing events makes timebox evaluation read-only, including
                             # a deferred tour clock that has not yet persisted its anchor.
                             events = session_repository.list_events(session.id)
-                            if session_timebox_state(session, events=events) == "expired":
+                            if session_timebox_state(session, events=events) in {"expired", "paused"}:
                                 continue
                 count += 1
                 continue

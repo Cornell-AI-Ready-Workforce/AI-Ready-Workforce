@@ -23,7 +23,7 @@ from app.repositories.sql_store_domains.workspace_errors import (
     CandidateWorkspaceSaveError,
 )
 from app.repositories.runtime import session_repository
-from app.repositories.session_clock import session_timebox_anchor
+from app.repositories.session_clock import session_remaining_seconds
 from app.repositories.store import store
 from app.content.candidate_workspace_identity import (
     workspace_artifact_path,
@@ -1229,13 +1229,8 @@ class CandidateWorkspaceService:
                 "candidate_workspace_session_started_malformed"
             ) from exc
 
-        anchor_at = session_timebox_anchor(session, events=events)
-        if anchor_at is None:
-            return time_limit_minutes
-        remaining_seconds = time_limit_minutes * 60 - (
-            _now_utc() - anchor_at
-        ).total_seconds()
-        return max(0, math.ceil(remaining_seconds / 60))
+        seconds = session_remaining_seconds(session, events=events, now=_now_utc())
+        return time_limit_minutes if seconds is None else math.ceil(seconds / 60)
 
     def create_staged_output(
         self,

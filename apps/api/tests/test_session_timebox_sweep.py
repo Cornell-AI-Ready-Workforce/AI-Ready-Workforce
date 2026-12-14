@@ -1,3 +1,5 @@
+from app.core import assessment_runs_common as clock
+from assessment_run_helpers import freeze_run_time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from threading import Barrier
@@ -319,3 +321,46 @@ def test_sweep_session_list_failure_raises(client, monkeypatch):
     with with_principal(worker_principal_for_tenant("tenant_a")):
         with pytest.raises(RuntimeError, match="session_list_unavailable"):
             session_timebox_sweep.sweep_current_tenant()
+
+
+def test_timeboxed_dry_run_does_not_freeze_or_persist_tour_clock(client, launched_workspace_session, monkeypatch):
+    from app.repositories import session_clock
+    from app.services.assessment_autorevoke import sweep_expired_assessment_participants
+    from app.models.jobs import JobRunModel
+
+    session_id = UUID(launched_workspace_session["session_id"])
+    before = session_repository.get_session(session_id)
+    events = session_repository.list_events(session_id)
+    future = clock._now() + timedelta(hours=25)
+    freeze_run_time(monkeypatch, lambda: future)
+    monkeypatch.setattr(session_clock, "_now", lambda: future)
+    assert sweep_expired_assessment_participants(dry_run=True) == 0
+    assert session_repository.get_session(session_id) == before
+    assert session_repository.list_events(session_id) == events
+    with SessionLocal() as db:
+        assert db.scalar(select(JobRunModel.id)) is None
+
+
+def test_pause_wins_before_expired_submit_lock(client, launched_workspace_session, monkeypatch):
+    from test_session_timebox import _deadline
+
+    key = launched_workspace_session["session_id"]
+    deadline = _deadline(client, launched_workspace_session)
+    monkeypatch.setattr(session_clock, "_now", lambda: deadline)
+    submit = session_repository.submit
+
+    def pause_first(*args, **kwargs):
+        session_repository.append_events(key, [{
+            "event_type": "session_timebox_paused", "occurred_at": deadline - timedelta(seconds=1),
+        }], producer="session_lifecycle")
+        return submit(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(session_repository, "submit", pause_first)
+        assert session_timebox.freeze_expired_session_if_due(key, tenant_id="tenant_a") is None
+    assert session_repository.get_session(key).status == "active"
+    assert not any(row["event_type"] == "session_time_expired" for row in session_repository.list_events(key))
+    with with_principal(worker_principal_for_tenant("tenant_a")):
+        assert session_timebox_sweep.sweep_current_tenant()["submitted"] == 0
+    frozen = session_timebox.finalize_session_for_run_close(key, tenant_id="tenant_a")
+    assert frozen.submit_source == "run_close"

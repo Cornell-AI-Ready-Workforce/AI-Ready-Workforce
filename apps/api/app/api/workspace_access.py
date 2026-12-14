@@ -11,7 +11,7 @@ from fastapi import HTTPException, status
 
 from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
 from app.core.security import UserContext
-from app.repositories.session_clock import TIME_EXPIRED_DETAIL, session_time_expired
+from app.repositories.session_clock import PAUSED_DETAIL, mutation_refusal, timebox_fields
 from app.repositories.session_reads import frozen_snapshot_protocol, refuse_retired_frozen_protocol
 from app.repositories.workspace_poll import has_preflight_acknowledgement
 from app.services.candidate_session_access import require_session_assessment_run_open
@@ -69,9 +69,36 @@ def _require_workspace_mutable(session: dict, user: UserContext) -> None:
             status_code=status.HTTP_409_CONFLICT,
             detail=WORKSPACE_MUTATION_CLOSED_DETAIL,
         )
-    if session_time_expired(session):
+    if refusal := mutation_refusal(session):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=TIME_EXPIRED_DETAIL,
+            detail=refusal,
         )
     require_session_assessment_run_open(session)
+
+
+def visible_timebox_fields(session, user: UserContext, *, events: list[dict] | None = None) -> dict:
+    fields = timebox_fields(session, events=events)
+    status_value = session.get("status") if isinstance(session, dict) else session.status
+    if fields["timebox_state"] == "paused" and (
+        user.role != "candidate" or status_value not in CANDIDATE_MUTABLE_SESSION_STATUSES
+    ):
+        # The paused page applies only to a candidate who can resume.
+        fields.update(timebox_state="running", timebox_remaining_seconds=None)
+    return fields
+
+
+def record_artifact_view(session: dict) -> bool:
+    if session["status"] not in CANDIDATE_MUTABLE_SESSION_STATUSES:
+        return False
+    refusal = mutation_refusal(session)
+    if refusal == PAUSED_DETAIL:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=refusal)
+    return refusal is None
+
+
+def refuse_paused_append(events: list[dict]) -> None:
+    from app.repositories.session_clock import timebox_paused
+
+    if timebox_paused(events):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=PAUSED_DETAIL)

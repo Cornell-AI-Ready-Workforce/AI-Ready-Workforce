@@ -4,7 +4,8 @@ import hashlib
 import json
 import re
 from collections.abc import Sequence
-from datetime import datetime
+from app.services.first_action import time_to_first_action_ms
+from app.events.timebox import PAUSE_EVENTS
 from functools import lru_cache
 from typing import Any
 
@@ -273,7 +274,9 @@ def compute_objective_metrics(
     final_response: str | None = None,
     *, candidate_capability_manifest: dict[str, Any] | None = None,
     candidate_source_pack: dict[str, Any] | None = None,
+    clock_events: list[dict] | None = None,
 ) -> dict[str, Any]:
+    first_action = time_to_first_action_ms(events, events if clock_events is None else clock_events)
     events = _blind_task_events(events)
     sql_run_events = [e for e in events if e.get("event_type") == "sql_query_run"]
     sql_error_events = [e for e in events if e.get("event_type") == "sql_query_error"]
@@ -318,50 +321,6 @@ def compute_objective_metrics(
     ai_revisions = 0
     verification_steps = explicit_verification_steps + query_runs
     policy_flags = sum(1 for e in events if e.get("event_type") == "assistant_blocked")
-
-    first_action = None
-    started_at = next(
-        (
-            event.get("occurred_at") or event.get("created_at")
-            for event in events
-            if event.get("event_type") == "session_started"
-        ),
-        None,
-    )
-    qualifying_action_types = {
-        "artifact_revision_saved",
-        "assistant_message",
-        "assistant_turn_started",
-        "changeset_allowed",
-        "changeset_chat_opened",
-        "changeset_denied",
-        "python_code_run",
-        "sql_query_error",
-        "sql_query_run",
-        "verification_step_completed",
-        "workspace_artifact_opened",
-        "workspace_message_appended",
-    }
-    if isinstance(started_at, str):
-        try:
-            started = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
-            first_action_at = next(
-                (
-                    event.get("occurred_at") or event.get("created_at")
-                    for event in events
-                    if event.get("event_type") in qualifying_action_types
-                ),
-                None,
-            )
-            if isinstance(first_action_at, str):
-                action = datetime.fromisoformat(
-                    first_action_at.replace("Z", "+00:00")
-                )
-                first_action = max(
-                    0, int((action - started).total_seconds() * 1000)
-                )
-        except ValueError:
-            first_action = None
 
     query_error_rate = (query_errors / query_attempts) if query_attempts else 0.0
     changeset_accepts = sum(
@@ -572,7 +531,7 @@ _INTERVENTION_EVENT_TYPES = frozenset({
     "feedback_instance_served", "feedback_instance_displayed",
 })
 _RESEARCH_TELEMETRY_EVENT_TYPES = frozenset({
-    "candidate_paste", "tab_visibility_changed", "window_focus_changed",
+    "candidate_paste", "tab_visibility_changed", "window_focus_changed", *PAUSE_EVENTS,
 })
 
 

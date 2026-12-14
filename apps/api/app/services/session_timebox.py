@@ -3,7 +3,7 @@
 The attempt clock normally anchors at the ``session_started`` event. A fresh
 cowork Attempt 1 instead anchors at the first server-observed tour termination,
 capped at three minutes after ``session_started``. The immutable anchor then
-runs for the session policy's ``time_limit_minutes`` (populated from the task
+counts only active time for the session policy's ``time_limit_minutes`` (populated from the task
 family's governance ``duration_minutes`` at assessment launch). At the deadline,
 every mutation refuses with ``candidate_session_time_expired``. A worker sweep
 or candidate read finalizes the last committed state as the attempt submission via
@@ -52,7 +52,7 @@ from app.repositories.session_clock import (
     session_deadline,
 )
 logger = logging.getLogger(__name__)
-TimeboxState = Literal["running", "expired"]
+TimeboxState = Literal["running", "paused", "expired"]
 # System marker, never candidate prose: scored when an attempt ends with no
 # committed deliverable so the score job reaches a terminal result instead of
 # failing ``scoring_response_required``.
@@ -78,11 +78,7 @@ def should_defer_timebox_until_tour(session: Any) -> bool:
 def session_timebox_state(
     session: Any, *, events: list[dict[str, Any]] | None = None
 ) -> TimeboxState:
-    deadline = session_deadline(session, events=events)
-    current_time = session_clock._now()
-    if deadline is None or current_time < deadline:
-        return "running"
-    return "expired"
+    return session_clock.timebox_fields(session, events=events)["timebox_state"]
 
 
 def freeze_expired_session_if_due(
@@ -91,6 +87,7 @@ def freeze_expired_session_if_due(
     tenant_id: str,
     submit_source: Literal["timebox", "autorevoke"] = "timebox",
     session: SessionAccess | None = None,
+    journey_expired: bool = False,
 ) -> Session | None:
     """Idempotent finalization on candidate reads and tenant worker sweeps.
 
@@ -102,7 +99,8 @@ def freeze_expired_session_if_due(
     if session is not None:
         if session.status in {"scored", "void"}:
             return None
-        if session.status != "submitted" and not session_clock.session_time_expired(session):
+        if (session.status != "submitted" and submit_source == "timebox" and not journey_expired
+                and not session_clock.session_time_expired(session)):
             return None
     session = session_repository.get_session(UUID(str(session_id)))
     if session is None or session.tenant_id != tenant_id:
@@ -110,9 +108,17 @@ def freeze_expired_session_if_due(
     if session.status in _FROZEN_STATUSES:
         _reconcile_interrupted_freeze(session, tenant_id=tenant_id)
         return None
-    if session_timebox_state(session) != "expired" or _unfinalizable(session):
+    state = session_timebox_state(session)
+    if state == "paused" and journey_expired:
+        source = "autorevoke"
+        submit_source = "autorevoke"
+    elif state == "expired":
+        source = "time_expired_freeze"
+    else:
         return None
-    return _finalize_session(session, tenant_id=tenant_id, source="time_expired_freeze", submit_source=submit_source)
+    if _unfinalizable(session):
+        return None
+    return _finalize_session(session, tenant_id=tenant_id, source=source, submit_source=submit_source)
 
 
 def _unfinalizable(session: Session) -> bool:
@@ -153,6 +159,9 @@ def _reconcile_interrupted_freeze(
     exist but the quiet period has not elapsed), or "reconciled"."""
     if session.status != "submitted":
         return "clean"
+    if session.submit_source == "autorevoke" and session_timebox_state(session) == "paused":
+        source = "autorevoke"
+        require_expired = False
     if require_expired and session_timebox_state(session) != "expired":
         return "clean"
     updated_at = session.updated_at
@@ -319,9 +328,13 @@ def _finalize_session(
 
     from app.services.session_finalization import finalize_submission
 
+    def still_due(events: list[dict]) -> bool:
+        expected = "paused" if source == "autorevoke" else "expired"
+        return session_timebox_state(session, events=events) == expected
+
     finalized = finalize_submission(frozen, events=_freeze_events(
         frozen, source=source, submission_text=submission_text, final_response=final_response, selected=selected,
-    ), submit={
+    ), guard=None if source == "run_closed_freeze" else still_due, submit={
         "from_statuses": _MUTABLE_STATUSES,
         "values": {key: getattr(frozen, key) for key in ("submit_source", "final_response", "updated_at")},
         "expected_artifact_revisions": None if selected is None else {

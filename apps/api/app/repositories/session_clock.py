@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from math import ceil
+from app.events.timebox import PAUSE_EVENTS, pause_intervals
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 from uuid import UUID
@@ -8,6 +10,8 @@ from app.events.scoring_evidence import scoring_evidence_projection
 from app.repositories.runtime import session_repository
 from app.repositories.timebox_events import list_timebox_events
 
+PAUSED_DETAIL = "candidate_session_paused"
+SUBMIT_PAUSED_DETAIL = "candidate_session_submit_paused"
 TIME_EXPIRED_DETAIL = "candidate_session_time_expired"
 TIMEBOX_TOUR_HARD_CAP_SECONDS = 180
 
@@ -131,7 +135,9 @@ def record_cowork_tour_termination(
     )
 
 
-def session_timebox_anchor(session: Any, *, events: list[dict[str, Any]] | None = None) -> datetime | None:
+def session_timebox_anchor(
+    session: Any, *, events: list[dict[str, Any]] | None = None, persist: bool = True,
+) -> datetime | None:
     """Return the immutable attempt anchor, persisting a due hint/cap lazily."""
     session_id = _session_id(session)
     if events is None:
@@ -153,6 +159,8 @@ def session_timebox_anchor(session: Any, *, events: list[dict[str, Any]] | None 
     hint_at = _event_occurred_at(hint)
     if hint_at is not None:
         anchor_at = max(started_at, min(hint_at, cap_at))
+        if not persist:
+            return anchor_at
         reason = (hint.get("payload") or {}).get("reason")
         source = (
             "tour_hard_cap"
@@ -165,6 +173,8 @@ def session_timebox_anchor(session: Any, *, events: list[dict[str, Any]] | None 
             source=source,
         )
     if _now() >= cap_at:
+        if not persist:
+            return cap_at
         return _persist_timebox_anchor(
             session_id,
             anchor_at=cap_at,
@@ -173,50 +183,71 @@ def session_timebox_anchor(session: Any, *, events: list[dict[str, Any]] | None 
     return None
 
 
-def session_deadline(
-    session: Any, *, events: list[dict[str, Any]] | None = None
-) -> datetime | None:
-    """The absolute freeze instant, or None while unenforceable.
+def timebox_paused(events: list[dict]) -> bool:
+    for event in reversed(events):
+        if event["event_type"] in PAUSE_EVENTS:
+            return event["event_type"] == "session_timebox_paused"
+    return False
 
-    None when the session has no positive integer ``time_limit_minutes`` or
-    has not started (the display path,
-    ``candidate_workspace.session_time_remaining_minutes``, is the layer that
-    errors loudly on malformed values — the guard never turns a malformed
-    policy into a lockout).
-    """
-    policy = _session_policy(session)
-    time_limit = policy.get("time_limit_minutes")
-    if type(time_limit) is not int or time_limit <= 0:
-        return None
+
+def _transitions(events: list[dict]):
+    for event in events:
+        if event["event_type"] in PAUSE_EVENTS:
+            at = _event_occurred_at(event)
+            if at is None:
+                raise ValueError("session_timebox_transition_time_invalid")
+            yield event["event_type"], at
+
+
+def timebox_fields(
+    session: Any, *, events: list[dict] | None = None, now: datetime | None = None,
+) -> dict[str, Any]:
+    """Read one clock snapshot. A locked caller supplies events and never starts a second transaction."""
+    fields: dict[str, Any] = {
+        "timebox_state": "running", "timebox_deadline_at": None, "timebox_remaining_seconds": None,
+    }
+    limit = _session_policy(session).get("time_limit_minutes")
+    if type(limit) is not int or limit <= 0:
+        return fields
+    persist = events is None
     if events is None:
-        anchor = session_timebox_anchor(session)
-    else:
-        # A caller holding the session lock must not open a second transaction
-        # to persist the tour clock. Its existing events define the same anchor.
-        by_type = {}
-        for event in events:
-            by_type.setdefault(event["event_type"], event)
-        anchor = _event_occurred_at(next((
-            event for event in scoring_evidence_projection(events)
-            if event["event_type"] == "session_started"
-        ), None))
-        if anchor is not None and "session_timebox_tour_deferred" in by_type:
-            stored = _event_occurred_at(by_type.get("session_timebox_started"))
-            cap = anchor + timedelta(seconds=TIMEBOX_TOUR_HARD_CAP_SECONDS)
-            hint = _event_occurred_at(by_type.get("cowork_tour_terminated"))
-            if stored is not None:
-                anchor = stored
-            elif hint is not None:
-                anchor = max(anchor, min(hint, cap))
-            else:
-                anchor = cap if _now() >= cap else None
+        events = list_timebox_events(_session_id(session))
+    anchor = session_timebox_anchor(session, events=events, persist=persist)
     if anchor is None:
-        return None
-    return anchor + timedelta(minutes=time_limit)
+        return fields
+    pauses = pause_intervals(_transitions(events))
+    deadline = anchor + timedelta(minutes=limit) + pauses.duration
+    current = pauses.opened_at or now or _now()
+    fields["timebox_remaining_seconds"] = max(0, ceil((deadline - current).total_seconds()))
+    if pauses.opened_at is not None:
+        fields["timebox_state"] = "paused"
+    else:
+        fields["timebox_deadline_at"] = deadline
+        if current >= deadline:
+            fields["timebox_state"] = "expired"
+    return fields
+
+
+def session_deadline(session: Any, *, events: list[dict] | None = None) -> datetime | None:
+    return timebox_fields(session, events=events)["timebox_deadline_at"]
+
+
+def session_remaining_seconds(
+    session: Any, *, events: list[dict] | None = None, now: datetime | None = None,
+) -> int | None:
+    return timebox_fields(session, events=events, now=now)["timebox_remaining_seconds"]
+
+
+def mutation_refusal(session: Any, *, events: list[dict] | None = None) -> str | None:
+    state = timebox_fields(session, events=events)["timebox_state"]
+    if state == "paused":
+        return PAUSED_DETAIL
+    if state == "expired":
+        return TIME_EXPIRED_DETAIL
+    return None
 
 
 def session_time_expired(
     session: Any, *, events: list[dict[str, Any]] | None = None
 ) -> bool:
-    deadline = session_deadline(session, events=events)
-    return deadline is not None and _now() >= deadline
+    return mutation_refusal(session, events=events) == TIME_EXPIRED_DETAIL

@@ -18,9 +18,6 @@ from app.db.router import (
     get_session_for_current_tenant,
     get_session_for_tenant,
 )
-from app.models.assessments import (
-    AssessmentParticipantModel,
-)
 from app.models.events import (
     AuditLogModel,
     EventLogModel,
@@ -109,6 +106,7 @@ from app.services.assessment_runs_assignment import _FEEDBACK_CONDITIONS, _assig
 from app.services.assessment_runs_access import (
     _raise_if_participant_revoked,
     assessment_participant_expired,
+    freeze_before_autorevoke,
 )
 from app.services.assessment_runs_attempts import (
     _ensure_next_assessment_attempt,
@@ -1036,17 +1034,11 @@ def revoke_assessment_participant(
             detail="Participant revoke reason is required",
         )
     if only_if_expired:
-        from app.services.session_timebox import freeze_expired_session_if_due
+        from app.services.assessment_runs_records import _tenant_participant
 
-        with get_session_for_current_tenant() as db:
-            session_id = db.scalar(select(AssessmentParticipantModel.session_id).where(
-                AssessmentParticipantModel.id == str(participant_id),
-                AssessmentParticipantModel.organization_id == tenant_id,
-                AssessmentParticipantModel.run_id == str(run_id),
-                AssessmentParticipantModel.revoked_at.is_(None),
-            ))
-        if session_id:
-            freeze_expired_session_if_due(session_id, tenant_id=tenant_id, submit_source="autorevoke")
+        participant = _tenant_participant(participant_id, tenant_id=tenant_id)
+        if participant and str(participant["run_id"]) == str(run_id):
+            freeze_before_autorevoke(participant)
     now = _now()
     participant_changed = False
     with get_session_for_current_tenant() as db:
@@ -1069,6 +1061,12 @@ def revoke_assessment_participant(
                         status_code=status.HTTP_409_CONFLICT,
                         detail="assessment participant session is unavailable",
                     )
+                from app.repositories.session_clock import timebox_paused
+                from app.repositories.timebox_events import list_timebox_events
+
+                # A pause that won the lock after the freeze check must survive for the next sweep.
+                if only_if_expired and session.status != "void" and timebox_paused(list_timebox_events(session_id_value, db=db)):
+                    return _participant_with_runtime_fields(_participant_payload_from_row(row), tenant_id=tenant_id), False
                 # db holds the session row lock; the void writes on db.
                 if only_if_expired and session.status != "void" and not transition_session_status(
                     db, session_id=session_id_value, tenant_id=tenant_id,

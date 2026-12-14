@@ -4,12 +4,14 @@ from contextlib import nullcontext
 from sqlalchemy import select
 
 from app.db.router import get_session_for_current_tenant
+from app.events.timebox import PAUSE_EVENTS
 from app.models.events import EventLogModel
 from app.repositories.sql_store_domains.events import SQLEventMap
 
 TIMEBOX_EVENT_TYPES = (
     "session_started", "session_timebox_tour_deferred",
     "session_timebox_started", "cowork_tour_terminated",
+    *PAUSE_EVENTS,
 )
 
 

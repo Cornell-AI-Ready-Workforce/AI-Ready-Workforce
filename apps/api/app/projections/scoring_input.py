@@ -396,6 +396,7 @@ def scoring_input(
         candidate_response_sections=response_sections,
         objective_metrics=compute_objective_metrics(
             scoring_events(stream, session.policy),
+            clock_events=stream.events,
             final_response=score_text,
             candidate_capability_manifest=manifest,
         ),

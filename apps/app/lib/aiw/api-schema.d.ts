@@ -2998,6 +2998,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{session_id}/timebox/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Timebox */
+        post: operations["pause_timebox_v1_sessions__session_id__timebox_pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/timebox/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Timebox */
+        post: operations["resume_timebox_v1_sessions__session_id__timebox_resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{session_id}/workspace/artifacts": {
         parameters: {
             query?: never;
@@ -6307,11 +6341,13 @@ export interface components {
             time_remaining_minutes: number | null;
             /** Timebox Deadline At */
             timebox_deadline_at: string | null;
+            /** Timebox Remaining Seconds */
+            timebox_remaining_seconds: number | null;
             /**
              * Timebox State
              * @enum {string}
              */
-            timebox_state: "running" | "expired";
+            timebox_state: "running" | "paused" | "expired";
         };
         /** CandidateWorkspaceProgressStep */
         CandidateWorkspaceProgressStep: {
@@ -11636,11 +11672,13 @@ export interface components {
             task_prompt: string;
             /** Timebox Deadline At */
             timebox_deadline_at: string | null;
+            /** Timebox Remaining Seconds */
+            timebox_remaining_seconds: number | null;
             /**
              * Timebox State
              * @enum {string}
              */
-            timebox_state: "running" | "expired";
+            timebox_state: "running" | "paused" | "expired";
             /** Tool Version At Decision */
             tool_version_at_decision?: string | null;
             /**
@@ -11779,6 +11817,20 @@ export interface components {
              * Format: date-time
              */
             updated_at?: string;
+        };
+        /** SessionTimeboxResponse */
+        SessionTimeboxResponse: {
+            /** Time Remaining Minutes */
+            time_remaining_minutes: number | null;
+            /** Timebox Deadline At */
+            timebox_deadline_at: string | null;
+            /** Timebox Remaining Seconds */
+            timebox_remaining_seconds: number | null;
+            /**
+             * Timebox State
+             * @enum {string}
+             */
+            timebox_state: "running" | "paused" | "expired";
         };
         /** SimulationAssistantPolicy */
         SimulationAssistantPolicy: {
@@ -21611,6 +21663,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionSubmitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_timebox_v1_sessions__session_id__timebox_pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionTimeboxResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_timebox_v1_sessions__session_id__timebox_resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionTimeboxResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */

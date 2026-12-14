@@ -1,6 +1,6 @@
 # Product specification
 
-Status: canonical | Last verified: 2026-12-07
+Status: canonical | Last verified: 2026-12-13
 
 ## Product scope
 
@@ -147,6 +147,13 @@ linking dialog for each unlinked slot first; otherwise its confirmation lists
 the selected files. Deadline and run-close finalization
 never refuse: they freeze every linked eligible Output as it stands, including
 an untouched seeded draft. A link cannot change once the session is frozen.
+
+Candidates can pause any running workspace timer across all scenarios and
+organizations. The timer limits neither the number nor the length of pauses.
+Resume keeps the remaining time. An active assistant turn blocks pause.
+A paused workspace rejects candidate writes, including submission.
+Run close and the 24-hour journey limit submit the saved work even during a pause.
+Staff and employer views omit pauses.
 
 Implementation: [deliverable projection](apps/api/app/services/cowork_brief.py),
 [timebox](apps/api/app/services/session_timebox.py), and

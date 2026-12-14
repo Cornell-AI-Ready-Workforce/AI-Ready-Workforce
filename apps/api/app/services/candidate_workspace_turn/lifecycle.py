@@ -10,6 +10,7 @@ from app.core.security import UserContext
 from app.core.workspace_errors import WorkspaceConflictError
 from app.providers.workspace_turn_cancellation import publish_turn_stop, turn_stop_key
 from app.services.candidate_workspace import workspace_service
+from app.repositories.session_clock import PAUSED_DETAIL, timebox_paused
 from app.repositories.runtime import session_repository
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
@@ -124,6 +125,8 @@ def _reject_start_if_other_turn_active(
     )
 
     def guard(current_events: list[dict[str, Any]]) -> None:
+        if timebox_paused(current_events):
+            raise CandidateWorkspaceAssistantTurnError(PAUSED_DETAIL)
         reject_if_cancelled(current_events)
         if any(
             event["payload"]["assistant_turn_id"] != turn_id

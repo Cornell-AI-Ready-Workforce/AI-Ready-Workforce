@@ -12,6 +12,7 @@ from app.models.assessments import (
     AssessmentParticipantModel,
     AssessmentRunModel,
 )
+from app.events.timebox import PAUSE_EVENTS
 from app.models.events import (
     EventLogModel,
 )
@@ -57,6 +58,7 @@ def assessment_run_event_export_csv(*, run_id: UUID, tenant_id: str) -> str:
             ),
         )
         .where(EventLogModel.tenant_id == tenant_id)
+        .where(EventLogModel.event_type.not_in(PAUSE_EVENTS))
         .where(AssessmentParticipantModel.organization_id == tenant_id)
         .where(AssessmentParticipantModel.run_id == str(run_id))
         .where(AssessmentParticipantModel.is_preview.is_(False))

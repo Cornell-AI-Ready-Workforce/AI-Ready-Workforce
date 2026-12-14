@@ -85,13 +85,9 @@ from app.services.cowork_brief import (
 )
 from app.services.cowork_session import is_cowork_workspace_session
 from app.repositories.runtime import session_repository
-from app.repositories.session_clock import (
-    session_deadline,
-    session_time_expired,
-)
-from app.services.session_timebox import (
-    session_timebox_state,
-)
+from app.repositories.session_clock import mutation_refusal
+from app.api.workspace_errors import _assistant_turn_exception
+from app.api.workspace_access import record_artifact_view, refuse_paused_append, visible_timebox_fields
 from app.services.session_runtime_profiles import RuntimeProfileError, load_runtime_profile, runtime_profile_summary
 from app.services.workspace_source_attachments import post_candidate_message
 from app.services.workspace_dictation import (
@@ -118,20 +114,6 @@ def _set_poll_etag(response: Response, etag: str, version: str, session_id: UUID
 
 
 
-
-
-def _assistant_turn_exception(exc: CandidateWorkspaceAssistantTurnError) -> HTTPException:
-    code = str(exc).split(":", 1)[0] or "assistant_turn_failed"
-    if code == "request_message_not_found":
-        status_code = status.HTTP_404_NOT_FOUND
-    elif code == "assistant_turn_provider_unavailable":
-        status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    else:
-        status_code = status.HTTP_409_CONFLICT
-    return HTTPException(
-        status_code=status_code,
-        detail={"detail": code, "error_code": code},
-    )
 
 
 @router.get("/{session_id}/workspace/runtime-profile", response_model=CandidateRuntimeProfile)
@@ -192,7 +174,7 @@ def get_workspace_artifact(
         candidate_active
         # WS19 P-2: past the deadline no new scoreable evidence accrues, even
         # in the poll window before the lazy freeze lands.
-        and not session_time_expired(session, events=events)
+        and mutation_refusal(session, events=events) is None
     ):
         latest_revision = artifact.get("latest_revision") if isinstance(artifact.get("latest_revision"), dict) else {}
         metadata = latest_revision.get("metadata") if isinstance(latest_revision.get("metadata"), dict) else {}
@@ -243,8 +225,7 @@ def view_workspace_artifact(
         raise HTTPException(status_code=404, detail="Revision not found")
     refuse_retired_workspace(session)  # Item 41 (D1): any status, before preflight and clock.
     _require_workspace_readable(session, user)
-    if (str(session.get("status") or "").strip().lower() in CANDIDATE_MUTABLE_SESSION_STATUSES
-            and not session_time_expired(session)):
+    if record_artifact_view(session):
         session_repository.append_events(session_id, [{
             "event_type": "workspace_artifact_viewed",
             "payload": {
@@ -254,7 +235,7 @@ def view_workspace_artifact(
                 "view_mode": payload.view_mode,
                 "content_hash": revision["content_hash"],
             },
-        }], producer="candidate_workspace")
+        }], producer="candidate_workspace", guard=refuse_paused_append)
 
 
 @router.get(
@@ -656,9 +637,9 @@ def get_workspace_progress(
 
     stream = load_stream_slice(session_id, tenant_id=user.tenant_id, progress=True)
     events = stream.events
-    timebox_state = session_timebox_state(session, events=events)
+    clock = visible_timebox_fields(session, user, events=events)
     if user.role == "candidate" and (
-        timebox_state == "expired" or session["status"] == "submitted"
+        clock["timebox_state"] == "expired" or session["status"] == "submitted"
     ):
         from app.services.session_timebox import freeze_expired_session_if_due
 
@@ -671,15 +652,16 @@ def get_workspace_progress(
             stream = load_stream_slice(session_id, tenant_id=user.tenant_id, progress=True)
             events = stream.events
             version = new_version
-        timebox_state = session_timebox_state(session, events=events)
+        clock = visible_timebox_fields(session, user, events=events)
     try:
         time_remaining_minutes = workspace_service.session_time_remaining_minutes(
             str(session_id), session=session, events=events,
         )
-        deadline = session_deadline(session, events=events)
+        if clock["timebox_state"] == "running" and clock["timebox_deadline_at"] is None and user.role != "candidate":
+            time_remaining_minutes = None
         etag = progress_etag(
             version, session_id, user, session=session, events=events,
-            remaining=time_remaining_minutes, deadline=deadline, state=timebox_state,
+            remaining=time_remaining_minutes, deadline=clock["timebox_deadline_at"], state=clock["timebox_state"],
         )
         if unchanged := poll_not_modified(request, etag):
             return unchanged
@@ -714,8 +696,7 @@ def get_workspace_progress(
             for deliverable in deliverables
         ],
         time_remaining_minutes=time_remaining_minutes,
-        timebox_deadline_at=deadline,
-        timebox_state=timebox_state,
+        **clock,
     )
     _set_poll_etag(response, etag, version, session_id, user)
     return body

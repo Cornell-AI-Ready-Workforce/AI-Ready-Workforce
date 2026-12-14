@@ -11,7 +11,9 @@ Effects outside the database (analytics, segments, digest, audit) run after the 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
+
+from app.repositories.timebox_events import list_timebox_events
 
 from fastapi import HTTPException, status as http_status
 
@@ -51,12 +53,17 @@ class Finalized:
     inserted: int = 0
 
 
+class _ClockChanged(Exception):
+    """Abort the entire status transaction before creating any submission effects."""
+
+
 def finalize_submission(
     session: Session,
     *,
     events: Sequence[dict[str, Any]],
     submit: Mapping[str, Any] | None,
     defense_session: Session | None = None,
+    guard: Callable[[list[dict]], bool] | None = None,
 ) -> Finalized:
     """Finalize the built submitted session in one transaction.
 
@@ -68,6 +75,8 @@ def finalize_submission(
 
     def write(db, locked=None) -> None:
         refuse_retired_frozen_protocol((locked or lock_session(db, session.tenant_id, session.id)).scoring_protocol)
+        if guard is not None and not guard(list_timebox_events(session.id, db=db)):
+            raise _ClockChanged
         lifecycle = list(events)
         if defense_session is not None:
             insert_session(db, store.sessions, defense_session)
@@ -94,7 +103,10 @@ def finalize_submission(
                 db.commit()
         outcome.transition = SessionTransition(applied=status == "submitted", status=status)
     else:
-        outcome.transition = session_repository.submit(session.id, tenant_id=session.tenant_id, effects=write, **submit)
+        try:
+            outcome.transition = session_repository.submit(session.id, tenant_id=session.tenant_id, effects=write, **submit)
+        except _ClockChanged:
+            return outcome
     if added and outcome.score_job is not None:
         announce_live_score_job(session.tenant_id, str(session.id), outcome.score_job, added[0])
     return outcome

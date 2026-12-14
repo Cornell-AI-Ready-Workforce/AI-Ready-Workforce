@@ -475,14 +475,14 @@ def select_cowork_deliverable_artifact(
 
     def require_mutable_selection(session: Any, events: list[dict[str, Any]]) -> None:
         from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
-        from app.repositories.session_clock import TIME_EXPIRED_DETAIL, session_time_expired
+        from app.repositories.session_clock import mutation_refusal
 
         if session is None or session.tenant_id != tenant_id:
             raise WorkspaceConflictError("session_not_found")
         if session.status not in CANDIDATE_MUTABLE_SESSION_STATUSES:
             raise WorkspaceConflictError("candidate_workspace_mutation_closed")
-        if session_time_expired(session, events=events):
-            raise WorkspaceConflictError(TIME_EXPIRED_DETAIL)
+        if refusal := mutation_refusal(session, events=events):
+            raise WorkspaceConflictError(refusal)
 
     session_repository.append_events(
         session_id,

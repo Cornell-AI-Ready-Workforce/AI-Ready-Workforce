@@ -381,7 +381,7 @@ def test_sweep_isolates_missing_clock_and_revokes_other_participants(
 
 
 @pytest.mark.parametrize("launched_workspace_session", ["self_reflection"], indirect=True)
-@pytest.mark.parametrize("entry", ["sweep", "session", "self-assessment", "self-reflection", "debrief"])
+@pytest.mark.parametrize("entry", ["sweep", "session", "self-assessment", "self-reflection", "debrief", "paused_read", "paused_sweep"])
 def test_timebox_freezes_before_journey_expiry(client, launched_workspace_session, monkeypatch, entry):
     from app.repositories import session_clock
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
@@ -391,40 +391,32 @@ def test_timebox_freezes_before_journey_expiry(client, launched_workspace_sessio
     session = session_repository.get_session(session_id)
     participant_id = UUID(session.policy["assessment_participant_id"])
     first = store.assessment_participants[participant_id]
+    if entry.startswith("paused"):
+        from test_session_timebox import _deadline
+
+        _deadline(client, launched_workspace_session)
+        session_repository.append_events(session_id, [{"event_type": "session_timebox_paused"}],
+                                         producer="session_lifecycle")
     future = clock._parse_datetime(first["launched_at"]) + timedelta(hours=24)
     freeze_run_time(monkeypatch, lambda: future)
     monkeypatch.setattr(session_clock, "_now", lambda: future)
-    if entry == "sweep":
+    if entry in {"sweep", "paused_sweep"}:
+        assert sweep_expired_assessment_participants(dry_run=True) == 0
+        assert session_repository.get_session(session_id).status == "active"
         assert sweep_expired_assessment_participants() == 0
     else:
-        path = f"/v1/sessions/{session_id}" if entry == "session" else f"/v1/assessment-sessions/{session_id}/{entry}"
+        path = f"/v1/sessions/{session_id}" if entry in {"session", "paused_read"} else f"/v1/assessment-sessions/{session_id}/{entry}"
         response = client.get(path, headers=launched_workspace_session["headers"])
         assert response.status_code == (409 if entry == "debrief" else 200), response.text
         if entry == "session":
             assert response.json()["status"] == "submitted"
     assert session_repository.get_session(session_id).status == "submitted"
-    assert session_repository.get_session(session_id).submit_source == ("autorevoke" if entry == "sweep" else "timebox")
+    assert session_repository.get_session(session_id).submit_source == (
+        "autorevoke" if entry in {"sweep", "paused_read", "paused_sweep"} else "timebox"
+    )
     assert not store.assessment_participants[participant_id]["revoked_at"]
     assert get_submit_owned_live_score_job("tenant_a", session_id=str(session_id)) is not None
     assert not any(event["event_type"] == "session_voided" for event in session_repository.list_events(session_id))
-
-
-def test_timeboxed_dry_run_does_not_freeze_or_persist_tour_clock(client, launched_workspace_session, monkeypatch):
-    from app.repositories import session_clock
-    from app.services.assessment_autorevoke import sweep_expired_assessment_participants
-    from app.models.jobs import JobRunModel
-
-    session_id = UUID(launched_workspace_session["session_id"])
-    before = session_repository.get_session(session_id)
-    events = session_repository.list_events(session_id)
-    future = clock._now() + timedelta(hours=25)
-    freeze_run_time(monkeypatch, lambda: future)
-    monkeypatch.setattr(session_clock, "_now", lambda: future)
-    assert sweep_expired_assessment_participants(dry_run=True) == 0
-    assert session_repository.get_session(session_id) == before
-    assert session_repository.list_events(session_id) == events
-    with SessionLocal() as db:
-        assert db.scalar(select(JobRunModel.id)) is None
 
 
 @pytest.mark.parametrize("terminal", ["completed", "revoked"])

@@ -6575,6 +6575,76 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sessions/{session_id}/timebox/pause:
+    post:
+      tags:
+      - sessions
+      summary: Pause Timebox
+      operationId: pause_timebox_v1_sessions__session_id__timebox_pause_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionTimeboxResponse'
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sessions/{session_id}/timebox/resume:
+    post:
+      tags:
+      - sessions
+      summary: Resume Timebox
+      operationId: resume_timebox_v1_sessions__session_id__timebox_resume_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionTimeboxResponse'
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /v1/sessions/{session_id}/workspace/runtime-profile:
     get:
       tags:
@@ -14089,13 +14159,20 @@ components:
           type: string
           enum:
           - running
+          - paused
           - expired
           title: Timebox State
+        timebox_remaining_seconds:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Timebox Remaining Seconds
       type: object
       required:
       - time_remaining_minutes
       - timebox_deadline_at
       - timebox_state
+      - timebox_remaining_seconds
       title: CandidateWorkspaceProgressResponse
     CandidateWorkspaceProgressStep:
       properties:
@@ -23628,8 +23705,14 @@ components:
           type: string
           enum:
           - running
+          - paused
           - expired
           title: Timebox State
+        timebox_remaining_seconds:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Timebox Remaining Seconds
       type: object
       required:
       - organization_id
@@ -23639,6 +23722,7 @@ components:
       - task_prompt
       - timebox_deadline_at
       - timebox_state
+      - timebox_remaining_seconds
       title: SessionDetail
     SessionEvent:
       properties:
@@ -23832,6 +23916,38 @@ components:
       - candidate_id
       - score_job_id
       title: SessionSubmitResponse
+    SessionTimeboxResponse:
+      properties:
+        timebox_state:
+          type: string
+          enum:
+          - running
+          - paused
+          - expired
+          title: Timebox State
+        timebox_deadline_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Timebox Deadline At
+        timebox_remaining_seconds:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Timebox Remaining Seconds
+        time_remaining_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Time Remaining Minutes
+      type: object
+      required:
+      - timebox_state
+      - timebox_deadline_at
+      - timebox_remaining_seconds
+      - time_remaining_minutes
+      title: SessionTimeboxResponse
     SimulationAssistantPolicy:
       properties:
         mode:

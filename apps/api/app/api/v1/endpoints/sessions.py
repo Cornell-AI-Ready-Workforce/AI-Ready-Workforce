@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 
 from app.api.v1.endpoints import feedback_chat
 from app.api.post_submit_poll import poll_not_modified, read_poll_version, set_poll_etag
-from app.api.v1.endpoints.session_access import get_session_access_for_user
+from app.api.v1.endpoints.session_access import _get_session_for_tenant, get_session_access_for_user
 from app.api.v1.endpoints.session_html_work_surface import html_work_surface_from_case
 
 from app.core.candidate_session import (
@@ -82,13 +82,15 @@ from app.services.candidate_scoring_preflight import (
     require_candidate_scoring_worker_ready,
 )
 from app.repositories.session_clock import (
-    TIME_EXPIRED_DETAIL,
+    mutation_refusal,
+    PAUSED_DETAIL,
+    SUBMIT_PAUSED_DETAIL,
     record_cowork_tour_termination,
-    session_deadline,
 )
+from app.api.workspace_access import refuse_paused_append, visible_timebox_fields
+from app.events.timebox import PAUSE_EVENTS
 from app.services.session_timebox import (
     freeze_expired_session_if_due,
-    session_timebox_state,
     should_defer_timebox_until_tour,
 )
 from app.repositories.runtime import case_repository, session_repository
@@ -126,13 +128,6 @@ class SubmissionRequirements:
 
 
 SLIDE_PRIMARY_DELIVERABLE_TYPES = {"slides", "slides_file"}
-
-
-def _get_session_for_tenant(session_id: UUID, tenant_id: str) -> Session:
-    session = session_repository.get_session(session_id)
-    if session is None or session.tenant_id != tenant_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
-    return session
 
 
 def _submission_requirements_for_case(
@@ -385,8 +380,7 @@ def get_session(
             detail="session_instrument_snapshot_malformed:simulation_spec",
         )
     payload["simulation_spec"] = simulation_spec
-    payload["timebox_deadline_at"] = session_deadline(session)
-    payload["timebox_state"] = session_timebox_state(session)
+    payload.update(visible_timebox_fields(session, user))
     if "html" in payload["workspace_modes"]:
         frozen_case = CaseSpec.model_validate(
             {
@@ -472,7 +466,7 @@ def ingest_events(
         )
     else:
         accepted = session_repository.append_events(
-            session_id, sanitized_events, producer="session_ingest"
+            session_id, sanitized_events, producer="session_ingest", guard=refuse_paused_append
         )
     tour_termination = next(
         (
@@ -515,6 +509,8 @@ def list_session_events(
         require_candidate_session_accessible(session)
 
     events = session_repository.list_events(session_id)
+    if user.role != "candidate":
+        events = [event for event in events if event["event_type"] not in PAUSE_EVENTS]
     if event_type:
         events = [event for event in events if str(event.get("event_type", "")) == event_type]
 
@@ -585,10 +581,10 @@ def submit_session(
     if existing.candidate_id != user.user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
     require_submit_access(existing)
-    if session_timebox_state(existing) == "expired":
+    if refusal := mutation_refusal(existing):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=TIME_EXPIRED_DETAIL,
+            detail=SUBMIT_PAUSED_DETAIL if refusal == PAUSED_DETAIL else refusal,
         )
     assessment_session = is_assessment_session(existing)
     if existing.status in {"submitted", "scored"}:

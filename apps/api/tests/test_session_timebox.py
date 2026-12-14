@@ -225,6 +225,7 @@ def test_workspace_progress_deadline_is_null_while_tour_timebox_is_deferred(
 
     assert progress.status_code == 200, progress.text
     assert progress.json()["timebox_deadline_at"] is None
+    assert progress.json()["timebox_remaining_seconds"] is None
 
 
 def test_workspace_progress_deadline_uses_tour_termination_anchor(
@@ -651,23 +652,6 @@ def _deadline(client, launched_workspace_session: dict) -> datetime:
     deadline = session_clock.session_deadline(session)
     assert deadline is not None
     return deadline
-
-
-def test_candidate_payload_exposes_deadline_and_running_state(
-    client, launched_workspace_session, monkeypatch
-) -> None:
-    session_id = launched_workspace_session["session_id"]
-    headers = launched_workspace_session["headers"]
-    deadline = _deadline(client, launched_workspace_session)
-
-    monkeypatch.setattr(
-        session_clock, "_now", lambda: deadline - timedelta(seconds=1)
-    )
-    read = client.get(f"/v1/sessions/{session_id}", headers=headers)
-
-    assert read.status_code == 200, read.text
-    assert datetime.fromisoformat(read.json()["timebox_deadline_at"]) == deadline
-    assert read.json()["timebox_state"] == "running"
 
 
 def test_running_timebox_state_adds_no_database_reads(

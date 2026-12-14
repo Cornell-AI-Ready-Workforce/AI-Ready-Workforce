@@ -51,6 +51,12 @@ class SQLWorkspaceMessagesMixin:
             ).scalar_one_or_none()
             if tenant_id is None:
                 raise RuntimeError("session_not_found")
+            if created_by_actor == "candidate":
+                from app.repositories.session_clock import PAUSED_DETAIL, timebox_paused
+                from app.repositories.timebox_events import list_timebox_events
+
+                if timebox_paused(list_timebox_events(session_key, db=db)):
+                    raise CandidateWorkspaceMessageConflictError(PAUSED_DETAIL)
             existing = db.execute(
                 select(CandidateWorkspaceMessageModel).where(
                     CandidateWorkspaceMessageModel.tenant_id == tenant_id,
