@@ -13,6 +13,7 @@ from app.db.router import get_session_for_tenant
 from app.models.sessions import SessionModel, WorkspaceDictationRecordingModel
 from app.providers.model_catalog import TRANSCRIPTION_MODEL_ID
 from app.schemas.sessions import Session
+from app.services.candidate_session_access import refuse_paused_append
 from app.services.oral_responses import transcribe_oral_response
 from app.repositories.runtime import session_repository
 from app.repositories.session_reads import lock_session
@@ -285,6 +286,7 @@ def transcribe_workspace_dictation(
                 }
             ],
             producer="candidate_workspace",
+            guard=refuse_paused_append,
         )
         raise WorkspaceDictationError(
             "workspace_dictation_transcription_failed"
@@ -349,6 +351,7 @@ def transcribe_workspace_dictation(
             }
         ],
         producer="candidate_workspace",
+        guard=refuse_paused_append,
     )
     return {
         "transcript": transcript,

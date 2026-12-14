@@ -183,6 +183,11 @@ def session_timebox_anchor(
     return None
 
 
+def timebox_started(session: Any, *, events: list[dict] | None = None) -> bool:
+    """A deferred tour can still have no timer even after session_started."""
+    return session_timebox_anchor(session, events=events, persist=False) is not None
+
+
 def timebox_paused(events: list[dict]) -> bool:
     for event in reversed(events):
         if event["event_type"] in PAUSE_EVENTS:

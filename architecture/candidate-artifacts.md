@@ -19,8 +19,9 @@ Submit:
 - The server records each pause and resume as a session lifecycle event. It pairs events in stream order. A negative interval counts as zero.
 - An open pause stops the clock. The session has no deadline until it resumes. Each closed pause extends the deadline by its duration.
 - The session lock orders pauses, assistant starts and saves. An active turn blocks pause. A pause blocks candidate writes and assistant starts. Submit returns `candidate_session_submit_paused`. Other writes return `candidate_session_paused`. Both return HTTP 409.
-- The timebox sweep checks expiry again under the session lock. Run close and the 24-hour journey limit submit paused work. The latter sets `submit_source` to `autorevoke`.
-- Scoring subtracts pauses before the first action. Staff and employer views omit pause events.
+- The timebox sweep checks expiry again under the session lock. Run close submits started work. At the 24-hour journey limit, the server submits every attempt whose timer started, even if the timer is paused. It sets `submit_source` to `autorevoke`. Only attempts whose timer never started can be voided at that limit.
+- An artifact open event can land just after a pause starts, so first-action readers ignore events timestamped during a pause.
+- Scoring subtracts pauses before the first action. Staff and employer views omit pause events. Each pause moves the deadline staff see after the candidate resumes.
 - Mutation routes reject terminal sessions, with distinct revoked/void handling; read-only previews do not append closed-session telemetry. Endpoint checks alone do not eliminate every in-flight mutation race; each write path still needs its transaction boundary.
 
 [Assessment autorevoke](../apps/api/app/services/assessment_autorevoke.py) enforces L310:

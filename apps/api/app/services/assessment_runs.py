@@ -1061,20 +1061,19 @@ def revoke_assessment_participant(
                         status_code=status.HTTP_409_CONFLICT,
                         detail="assessment participant session is unavailable",
                     )
-                from app.repositories.session_clock import timebox_paused
-                from app.repositories.timebox_events import list_timebox_events
+                if only_if_expired and session.status != "void":
+                    from app.repositories.session_clock import timebox_started
+                    from app.repositories.timebox_events import list_timebox_events
 
-                # A pause that won the lock after the freeze check must survive for the next sweep.
-                if only_if_expired and session.status != "void" and timebox_paused(list_timebox_events(session_id_value, db=db)):
-                    return _participant_with_runtime_fields(_participant_payload_from_row(row), tenant_id=tenant_id), False
-                # db holds the session row lock; the void writes on db.
-                if only_if_expired and session.status != "void" and not transition_session_status(
-                    db, session_id=session_id_value, tenant_id=tenant_id,
-                    from_statuses=CANDIDATE_MUTABLE_SESSION_STATUSES, to_status="void", values={"updated_at": now},
-                ).applied:
-                    return _participant_with_runtime_fields(
-                        _participant_payload_from_row(row), tenant_id=tenant_id,
-                    ), False
+                    # A timer start or revision that beat the freeze must survive for the next sweep.
+                    events = list_timebox_events(session_id_value, db=db)
+                    if timebox_started(session, events=events) or not transition_session_status(
+                        db, session_id=session_id_value, tenant_id=tenant_id,
+                        from_statuses=CANDIDATE_MUTABLE_SESSION_STATUSES, to_status="void", values={"updated_at": now},
+                    ).applied:
+                        return _participant_with_runtime_fields(
+                            _participant_payload_from_row(row), tenant_id=tenant_id,
+                        ), False
             # Rotate to an undisclosed digest so no issued or in-flight invite
             # token can match after this terminal transition.
             row.launch_token_hash = _hash_token(_new_launch_token())

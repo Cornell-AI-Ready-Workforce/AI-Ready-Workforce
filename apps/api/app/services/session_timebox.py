@@ -109,11 +109,12 @@ def freeze_expired_session_if_due(
         _reconcile_interrupted_freeze(session, tenant_id=tenant_id)
         return None
     state = session_timebox_state(session)
-    if state == "paused" and journey_expired:
-        source = "autorevoke"
+    if journey_expired:
         submit_source = "autorevoke"
-    elif state == "expired":
+    if state == "expired":
         source = "time_expired_freeze"
+    elif journey_expired and session_clock.timebox_started(session):
+        source = "autorevoke"
     else:
         return None
     if _unfinalizable(session):
@@ -159,7 +160,7 @@ def _reconcile_interrupted_freeze(
     exist but the quiet period has not elapsed), or "reconciled"."""
     if session.status != "submitted":
         return "clean"
-    if session.submit_source == "autorevoke" and session_timebox_state(session) == "paused":
+    if session.submit_source == "autorevoke" and session_timebox_state(session) != "expired":
         source = "autorevoke"
         require_expired = False
     if require_expired and session_timebox_state(session) != "expired":
@@ -329,8 +330,10 @@ def _finalize_session(
     from app.services.session_finalization import finalize_submission
 
     def still_due(events: list[dict]) -> bool:
-        expected = "paused" if source == "autorevoke" else "expired"
-        return session_timebox_state(session, events=events) == expected
+        if source == "autorevoke":
+            # A resume can change the deadline under the lock, never the journey limit.
+            return session_clock.timebox_started(session, events=events)
+        return session_timebox_state(session, events=events) == "expired"
 
     finalized = finalize_submission(frozen, events=_freeze_events(
         frozen, source=source, submission_text=submission_text, final_response=final_response, selected=selected,

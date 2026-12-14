@@ -110,3 +110,10 @@ def require_candidate_write_access(session: Any) -> None:
     require_candidate_session_accessible(session)
     if session.status in CANDIDATE_MUTABLE_SESSION_STATUSES and mutation_refusal(session) == PAUSED_DETAIL:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=PAUSED_DETAIL)
+
+
+def refuse_paused_append(events: list[dict]) -> None:
+    from app.repositories.session_clock import PAUSED_DETAIL, timebox_paused
+
+    if timebox_paused(events):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=PAUSED_DETAIL)

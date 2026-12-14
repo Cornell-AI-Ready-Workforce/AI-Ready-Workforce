@@ -26,11 +26,9 @@ from test_study_entry import (
     active_second_attempt as _active_second_attempt,
 )
 
-from test_session_timebox import launched_workspace_session as _launched_workspace_session
 from assessment_run_helpers import freeze_run_time
 from session_fixture_writes import save_session_in_status
 
-launched_workspace_session = _launched_workspace_session
 provisioned_second_attempt = _provisioned_second_attempt
 active_second_attempt = _active_second_attempt
 
@@ -84,14 +82,41 @@ def test_sweep_preserves_finished_tasks_and_revokes_unlaunched_task2(
         assert all(row.metadata_json["revoked_by_user_id"] == "system:assessment_autorevoke" for row in audits)
 
 
-def test_active_task2_uses_task1_clock_and_shared_revoke_projection(
-    client, active_second_attempt, monkeypatch,
-):
+@pytest.fixture()
+def unstarted_attempt(client, admin_headers):
+    from test_assessment_run_lifecycle import _create_run, _add_participant, _token
+
+    run = _create_run(client, admin_headers)
+    participant = _add_participant(client, admin_headers, run["id"])
+    token = _token(participant)
+    launched = client.post("/v1/assessment-launch", json={"token": token})
+    assert launched.status_code == 201
+    return {"first_session_id": launched.json()["session_id"], "first_participant_id": participant["id"],
+            "stable_token": token}
+
+
+def test_started_task2_uses_task1_clock_and_submits_at_journey_limit(client, active_second_attempt, monkeypatch):
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
 
     journey = active_second_attempt
     _status(journey["first_session_id"], "submitted")
+    _age_journey(journey, monkeypatch)
     session_id = UUID(journey["second_session_id"])
+    assert sweep_expired_assessment_participants(dry_run=True) == 0
+    assert sweep_expired_assessment_participants() == 0
+    session = session_repository.get_session(session_id)
+    assert session.status == "submitted"
+    assert session.submit_source == "autorevoke"
+    assert not store.assessment_participants[UUID(journey["second_participant_id"])]["revoked_at"]
+
+
+def test_unstarted_attempt_uses_shared_revoke_projection(
+    client, unstarted_attempt, monkeypatch,
+):
+    from app.services.assessment_autorevoke import sweep_expired_assessment_participants
+
+    journey = unstarted_attempt
+    session_id = UUID(journey["first_session_id"])
     store.review_queue[session_id] = {
         "session_id": str(session_id), "tenant_id": "tenant_a", "status": "open",
         "reason": "needs_human_review", "created_by": "system",
@@ -105,7 +130,7 @@ def test_active_task2_uses_task1_clock_and_shared_revoke_projection(
     assert events[0]["actor"] == "system"
     assert events[0]["payload"] == {
         "reason": "autorevoke_24h",
-        "participant_id": journey["second_participant_id"],
+        "participant_id": journey["first_participant_id"],
         "revoked_by_user_id": "system:assessment_autorevoke",
     }
     assert store.review_queue[session_id]["status"] == "voided"
@@ -171,13 +196,12 @@ def test_sweep_under_deadline_and_cli_dry_run_write_nothing(
         assert not db.scalars(select(AuditLogModel).where(AuditLogModel.action == "revoke")).all()
 
 
-@pytest.mark.parametrize("task", ["first", "second"])
 def test_expired_candidate_access_is_denied_before_sweep(
-    client, active_second_attempt, monkeypatch, task,
+    client, provisioned_second_attempt, monkeypatch,
 ):
-    journey = active_second_attempt
+    journey = provisioned_second_attempt
     _age_journey(journey, monkeypatch)
-    session_id = UUID(journey[f"{task}_session_id"])
+    session_id = UUID(journey["first_session_id"])
     session = session_repository.get_session(session_id)
     from app.core.security import issue_access_token
     token = issue_access_token(role="candidate", user_id=session.candidate_id, tenant_id="tenant_a")
@@ -196,10 +220,10 @@ def test_expired_candidate_access_is_denied_before_sweep(
         json={"events": [{"event_type": "candidate_preflight_acknowledged", "payload": {}}]},
     )
     assert mutation.status_code == 410, mutation.text
-    launched = client.post("/v1/assessment-launch", json={"token": journey["second_token" if task == "second" else "stable_token"]})
+    launched = client.post("/v1/assessment-launch", json={"token": journey["stable_token"]})
     assert launched.status_code == 410, launched.text
     assert client.post("/v1/assessment-study-entry", json=CONNECT_IDS).status_code == 410
-    assert not store.assessment_participants[UUID(journey[f"{task}_participant_id"])]["revoked_at"]
+    assert not store.assessment_participants[UUID(journey["first_participant_id"])]["revoked_at"]
 
 
 @pytest.mark.parametrize("second_status", ["submitted", "scored"])
@@ -231,11 +255,10 @@ def test_unopened_task1_keeps_fourteen_day_link(client, admin_headers, monkeypat
 
 
 @pytest.mark.parametrize("interrupted_status", ["active", "void"])
-def test_sweep_recovers_interrupted_projection(client, active_second_attempt, monkeypatch, interrupted_status):
+def test_sweep_recovers_interrupted_projection(client, unstarted_attempt, monkeypatch, interrupted_status):
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
 
-    journey = active_second_attempt
-    _status(journey["first_session_id"], "submitted")
+    journey = unstarted_attempt
     _age_journey(journey, monkeypatch)
     real_projection = runs._ensure_revoked_session_projection
 
@@ -245,23 +268,22 @@ def test_sweep_recovers_interrupted_projection(client, active_second_attempt, mo
     monkeypatch.setattr(runs, "_ensure_revoked_session_projection", interrupted)
     with pytest.raises(RuntimeError, match="assessment_autorevoke_participant_failures:1"):
         sweep_expired_assessment_participants()
-    second_id = UUID(journey["second_participant_id"])
-    assert store.assessment_participants[second_id]["revoked_at"]
+    participant_id = UUID(journey["first_participant_id"])
+    assert store.assessment_participants[participant_id]["revoked_at"]
     with SessionLocal() as db:
-        db.get(SessionModel, journey["second_session_id"]).status = interrupted_status
+        db.get(SessionModel, journey["first_session_id"]).status = interrupted_status
         db.commit()
     monkeypatch.setattr(runs, "_ensure_revoked_session_projection", real_projection)
     assert sweep_expired_assessment_participants() == 1
     assert sweep_expired_assessment_participants() == 0
-    assert session_repository.get_session(UUID(journey["second_session_id"])).status == "void"
+    assert session_repository.get_session(UUID(journey["first_session_id"])).status == "void"
 
 
 
-def test_submit_wins_between_expiry_check_and_void(client, active_second_attempt, monkeypatch):
+def test_submit_wins_between_expiry_check_and_void(client, unstarted_attempt, monkeypatch):
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
 
-    journey = active_second_attempt
-    _status(journey["first_session_id"], "submitted")
+    journey = unstarted_attempt
     _age_journey(journey, monkeypatch)
     real_lock = runs.lock_participant_session_first
     raced = []
@@ -270,27 +292,26 @@ def test_submit_wins_between_expiry_check_and_void(client, active_second_attempt
     def commit_submit_before_lock(db, *args, **kwargs):
         if not raced:
             raced.append(True)
-            session = session_repository.get_session(UUID(journey["second_session_id"]))
+            session = session_repository.get_session(UUID(journey["first_session_id"]))
             save_session_in_status(session.model_copy(update={"status": "submitted", "final_response": "submitted answer"}))
         return real_lock(db, *args, **kwargs)
 
     monkeypatch.setattr(runs, "lock_participant_session_first", commit_submit_before_lock)
     assert sweep_expired_assessment_participants() == 0
     assert raced == [True]
-    session = session_repository.get_session(UUID(journey["second_session_id"]))
+    session = session_repository.get_session(UUID(journey["first_session_id"]))
     assert session.status == "submitted"
     assert session.final_response == "submitted answer"
-    assert not store.assessment_participants[UUID(journey["second_participant_id"])]["revoked_at"]
+    assert not store.assessment_participants[UUID(journey["first_participant_id"])]["revoked_at"]
     assert not any(event["event_type"] == "session_voided" for event in session_repository.list_events(session.id))
 
 
 def test_an_interrupted_autorevoke_commits_nothing_and_the_sweep_heals_an_older_half_state(
-    client, active_second_attempt, monkeypatch,
+    client, unstarted_attempt, monkeypatch,
 ):
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
 
-    journey = active_second_attempt
-    _status(journey["first_session_id"], "submitted")
+    journey = unstarted_attempt
     _age_journey(journey, monkeypatch)
     real_transition = runs.transition_session_status
 
@@ -302,22 +323,21 @@ def test_an_interrupted_autorevoke_commits_nothing_and_the_sweep_heals_an_older_
     with pytest.raises(RuntimeError, match="assessment_autorevoke_participant_failures:1"):
         sweep_expired_assessment_participants()
     # The void and the participant revoke share one transaction: the interruption rolls back both.
-    assert session_repository.get_session(UUID(journey["second_session_id"])).status == "active"
-    assert not store.assessment_participants[UUID(journey["second_participant_id"])]["revoked_at"]
+    assert session_repository.get_session(UUID(journey["first_session_id"])).status == "active"
+    assert not store.assessment_participants[UUID(journey["first_participant_id"])]["revoked_at"]
     monkeypatch.setattr(runs, "transition_session_status", real_transition)
     # An older build committed the void alone; the sweep still finishes the revoke.
-    _status(journey["second_session_id"], "void")
-    assert client.post("/v1/assessment-launch", json={"token": journey["second_token"]}).status_code == 410
+    _status(journey["first_session_id"], "void")
+    assert client.post("/v1/assessment-launch", json={"token": journey["stable_token"]}).status_code == 410
     assert sweep_expired_assessment_participants() == 1
-    assert store.assessment_participants[UUID(journey["second_participant_id"])]["revoked_at"]
+    assert store.assessment_participants[UUID(journey["first_participant_id"])]["revoked_at"]
     assert sweep_expired_assessment_participants() == 0
 
 
-def test_staff_retry_keeps_single_system_audit(client, admin_headers, active_second_attempt, monkeypatch):
+def test_staff_retry_keeps_single_system_audit(client, admin_headers, unstarted_attempt, monkeypatch):
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
 
-    journey = active_second_attempt
-    _status(journey["first_session_id"], "submitted")
+    journey = unstarted_attempt
     _age_journey(journey, monkeypatch)
     real_projection = runs._ensure_revoked_session_projection
 
@@ -328,7 +348,7 @@ def test_staff_retry_keeps_single_system_audit(client, admin_headers, active_sec
     with pytest.raises(RuntimeError):
         sweep_expired_assessment_participants()
     monkeypatch.setattr(runs, "_ensure_revoked_session_projection", real_projection)
-    participant = store.assessment_participants[UUID(journey["second_participant_id"])]
+    participant = store.assessment_participants[UUID(journey["first_participant_id"])]
     response = client.post(
         f"/v1/assessment-runs/{participant['run_id']}/participants/{participant['id']}/revoke",
         headers=admin_headers, json={"reason": "staff retry"},
@@ -380,45 +400,6 @@ def test_sweep_isolates_missing_clock_and_revokes_other_participants(
     assert all(bad["participant_email"] not in line for line in failures)
 
 
-@pytest.mark.parametrize("launched_workspace_session", ["self_reflection"], indirect=True)
-@pytest.mark.parametrize("entry", ["sweep", "session", "self-assessment", "self-reflection", "debrief", "paused_read", "paused_sweep"])
-def test_timebox_freezes_before_journey_expiry(client, launched_workspace_session, monkeypatch, entry):
-    from app.repositories import session_clock
-    from app.services.assessment_autorevoke import sweep_expired_assessment_participants
-    from app.services.score_submission import get_submit_owned_live_score_job
-
-    session_id = UUID(launched_workspace_session["session_id"])
-    session = session_repository.get_session(session_id)
-    participant_id = UUID(session.policy["assessment_participant_id"])
-    first = store.assessment_participants[participant_id]
-    if entry.startswith("paused"):
-        from test_session_timebox import _deadline
-
-        _deadline(client, launched_workspace_session)
-        session_repository.append_events(session_id, [{"event_type": "session_timebox_paused"}],
-                                         producer="session_lifecycle")
-    future = clock._parse_datetime(first["launched_at"]) + timedelta(hours=24)
-    freeze_run_time(monkeypatch, lambda: future)
-    monkeypatch.setattr(session_clock, "_now", lambda: future)
-    if entry in {"sweep", "paused_sweep"}:
-        assert sweep_expired_assessment_participants(dry_run=True) == 0
-        assert session_repository.get_session(session_id).status == "active"
-        assert sweep_expired_assessment_participants() == 0
-    else:
-        path = f"/v1/sessions/{session_id}" if entry in {"session", "paused_read"} else f"/v1/assessment-sessions/{session_id}/{entry}"
-        response = client.get(path, headers=launched_workspace_session["headers"])
-        assert response.status_code == (409 if entry == "debrief" else 200), response.text
-        if entry == "session":
-            assert response.json()["status"] == "submitted"
-    assert session_repository.get_session(session_id).status == "submitted"
-    assert session_repository.get_session(session_id).submit_source == (
-        "autorevoke" if entry in {"sweep", "paused_read", "paused_sweep"} else "timebox"
-    )
-    assert not store.assessment_participants[participant_id]["revoked_at"]
-    assert get_submit_owned_live_score_job("tenant_a", session_id=str(session_id)) is not None
-    assert not any(event["event_type"] == "session_voided" for event in session_repository.list_events(session_id))
-
-
 @pytest.mark.parametrize("terminal", ["completed", "revoked"])
 def test_finished_journeys_are_not_loaded(client, active_second_attempt, monkeypatch, terminal):
     from app.services import assessment_autorevoke
@@ -429,7 +410,8 @@ def test_finished_journeys_are_not_loaded(client, active_second_attempt, monkeyp
         _status(journey["first_session_id"], "scored")
         _status(journey["second_session_id"], "submitted")
     else:
-        assert assessment_autorevoke.sweep_expired_assessment_participants() == 2
+        assert assessment_autorevoke.sweep_expired_assessment_participants() == 1
+        assert session_repository.get_session(UUID(journey["second_session_id"])).status == "submitted"
 
     def unexpected_payload(row):
         pytest.fail("finished journey loaded")

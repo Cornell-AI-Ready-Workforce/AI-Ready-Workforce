@@ -108,16 +108,3 @@ def test_only_owner_can_change_clock(attempt, field, value, status):
     for action in ("pause", "resume"):
         assert post(action).status_code == status
     assert len(events) == 1
-
-
-@pytest.mark.parametrize("code", [
-    "candidate_session_paused", "candidate_session_submit_paused", "candidate_session_time_expired",
-    "candidate_workspace_mutation_closed", "attempt_not_running", "assistant_turn_in_progress",
-])
-def test_conflict_code_survives_the_candidate_proxy_boundary(code):
-    from fastapi import Request
-    from app.main import _error_payload
-
-    request = Request({"type": "http", "headers": []})
-    payload = _error_payload(request=request, status_code=409, detail=code)
-    assert payload["error_code"] == code

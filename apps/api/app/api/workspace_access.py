@@ -14,6 +14,7 @@ from app.core.security import UserContext
 from app.repositories.session_clock import PAUSED_DETAIL, mutation_refusal, timebox_fields
 from app.repositories.session_reads import frozen_snapshot_protocol, refuse_retired_frozen_protocol
 from app.repositories.workspace_poll import has_preflight_acknowledgement
+from app.repositories.runtime import session_repository
 from app.services.candidate_session_access import require_session_assessment_run_open
 
 WORKSPACE_MUTATION_CLOSED_DETAIL = "candidate_workspace_mutation_closed"
@@ -97,8 +98,27 @@ def record_artifact_view(session: dict) -> bool:
     return refusal is None
 
 
-def refuse_paused_append(events: list[dict]) -> None:
-    from app.repositories.session_clock import timebox_paused
-
-    if timebox_paused(events):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=PAUSED_DETAIL)
+def record_artifact_open(session_id: UUID, artifact: dict, open_trigger: str) -> None:
+    latest_revision = artifact.get("latest_revision") if isinstance(artifact.get("latest_revision"), dict) else {}
+    metadata = latest_revision.get("metadata") if isinstance(latest_revision.get("metadata"), dict) else {}
+    session_repository.append_events(
+        session_id,
+        [
+            {
+                "event_type": "workspace_artifact_opened",
+                "payload": {
+                    "trigger": open_trigger,
+                    "artifact_id": artifact["artifact_id"],
+                    "artifact_type": artifact["artifact_type"],
+                    "title": artifact["title"],
+                    "path": metadata.get("path") or artifact["title"],
+                    "status": artifact["status"],
+                    "content_hash": latest_revision.get("content_hash"),
+                    "revision_id": latest_revision.get("revision_id"),
+                    "revision_number": latest_revision.get("revision_number"),
+                    "source_pack_id": metadata.get("source_pack_id"),
+                    "material_id": metadata.get("material_id"),
+                },
+            }
+        ], producer="candidate_workspace",
+    )

@@ -87,7 +87,8 @@ from app.repositories.session_clock import (
     SUBMIT_PAUSED_DETAIL,
     record_cowork_tour_termination,
 )
-from app.api.workspace_access import refuse_paused_append, visible_timebox_fields
+from app.api.workspace_access import visible_timebox_fields
+from app.services.candidate_session_access import refuse_paused_append
 from app.events.timebox import PAUSE_EVENTS
 from app.services.session_timebox import (
     freeze_expired_session_if_due,

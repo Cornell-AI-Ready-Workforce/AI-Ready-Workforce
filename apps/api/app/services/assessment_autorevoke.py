@@ -112,14 +112,14 @@ def autorevoke_current_tenant(*, dry_run: bool = False) -> int:
                         continue
                     if payload.get("session_id"):
                         from app.repositories.runtime import session_repository
-                        from app.services.session_timebox import session_timebox_state
+                        from app.repositories.session_clock import timebox_started
 
                         session = session_repository.get_session(UUID(payload["session_id"]))
                         if session is not None and session.status in CANDIDATE_MUTABLE_SESSION_STATUSES:
                             # Passing events makes timebox evaluation read-only, including
                             # a deferred tour clock that has not yet persisted its anchor.
                             events = session_repository.list_events(session.id)
-                            if session_timebox_state(session, events=events) in {"expired", "paused"}:
+                            if timebox_started(session, events=events):
                                 continue
                 count += 1
                 continue

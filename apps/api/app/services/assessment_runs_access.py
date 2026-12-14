@@ -108,7 +108,8 @@ def require_assessment_participant_accessible(payload: dict[str, Any]) -> Sessio
         from app.services.session_timebox import freeze_expired_session_if_due
 
         frozen = freeze_expired_session_if_due(
-            payload["session_id"], tenant_id=payload["organization_id"], journey_expired=True,
+            payload["session_id"], tenant_id=payload["organization_id"], submit_source="autorevoke",
+            journey_expired=True,
         )
     if assessment_participant_expired(payload, include_void=True):
         raise HTTPException(

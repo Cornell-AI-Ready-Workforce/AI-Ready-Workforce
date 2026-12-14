@@ -85,9 +85,10 @@ from app.services.cowork_brief import (
 )
 from app.services.cowork_session import is_cowork_workspace_session
 from app.repositories.runtime import session_repository
-from app.repositories.session_clock import mutation_refusal
+from app.repositories.session_clock import mutation_refusal, timebox_paused
 from app.api.workspace_errors import _assistant_turn_exception
-from app.api.workspace_access import record_artifact_view, refuse_paused_append, visible_timebox_fields
+from app.api.workspace_access import record_artifact_open, record_artifact_view, visible_timebox_fields
+from app.services.candidate_session_access import refuse_paused_append
 from app.services.session_runtime_profiles import RuntimeProfileError, load_runtime_profile, runtime_profile_summary
 from app.services.workspace_source_attachments import post_candidate_message
 from app.services.workspace_dictation import (
@@ -176,29 +177,7 @@ def get_workspace_artifact(
         # in the poll window before the lazy freeze lands.
         and mutation_refusal(session, events=events) is None
     ):
-        latest_revision = artifact.get("latest_revision") if isinstance(artifact.get("latest_revision"), dict) else {}
-        metadata = latest_revision.get("metadata") if isinstance(latest_revision.get("metadata"), dict) else {}
-        session_repository.append_events(
-            session_id,
-            [
-                {
-                    "event_type": "workspace_artifact_opened",
-                    "payload": {
-                        "trigger": open_trigger,
-                        "artifact_id": artifact["artifact_id"],
-                        "artifact_type": artifact["artifact_type"],
-                        "title": artifact["title"],
-                        "path": metadata.get("path") or artifact["title"],
-                        "status": artifact["status"],
-                        "content_hash": latest_revision.get("content_hash"),
-                        "revision_id": latest_revision.get("revision_id"),
-                        "revision_number": latest_revision.get("revision_number"),
-                        "source_pack_id": metadata.get("source_pack_id"),
-                        "material_id": metadata.get("material_id"),
-                    },
-                }
-            ], producer="candidate_workspace",
-        )
+        record_artifact_open(session_id, artifact, open_trigger)
     return CandidateWorkspaceArtifact.model_validate(
         artifact_payloads([artifact], session, staff=user.role != "candidate")[0]
     )
@@ -657,7 +636,7 @@ def get_workspace_progress(
         time_remaining_minutes = workspace_service.session_time_remaining_minutes(
             str(session_id), session=session, events=events,
         )
-        if clock["timebox_state"] == "running" and clock["timebox_deadline_at"] is None and user.role != "candidate":
+        if user.role != "candidate" and timebox_paused(events):
             time_remaining_minutes = None
         etag = progress_etag(
             version, session_id, user, session=session, events=events,
