@@ -206,3 +206,11 @@ the person decides per attempt.
   tolerance, the email item scope, and the Task 2 room item are removed,
   because L84 accepted those choices. The `?` notes on the lunch reason rule
   and on the dropped Task 2 hypotheses rule stay open.
+
+### Owner decision (2026-12-13, decision log L742, L745)
+
+- `outputs/02_update_to_dana.email.json` and
+  `outputs/02_update_to_yusuf.email.json`: the From of each email draft names
+  `[You]` in place of `You`. The workspace then shows the sender as "me", and
+  the participant does not edit it. The address and every other field are
+  unchanged. Library version 5 of `recovery-day-v3` carries the same edit.
