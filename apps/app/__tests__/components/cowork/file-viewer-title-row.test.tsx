@@ -143,7 +143,8 @@ describe("an empty output field (L586)", () => {
       // L743: no box under the pointer or on the element in edit; the element a refused save names keeps its outline.
       expect(css).not.toMatch(/:hover\{outline/u)
       expect(css).toContain("[contenteditable]{outline:none!important;cursor:text}")
-      expect(css).toContain(":host([data-output-keyboard]) [contenteditable]{outline:2px solid var(--color-accent)!important")
+      // The keyboard outline is the focus ring: 2 px accent, 2 px offset (DESIGN.md).
+      expect(css).toContain(":host([data-output-keyboard]) [contenteditable]{outline:2px solid var(--color-accent)!important;outline-offset:2px!important}")
       expect(css).toContain("[data-output-highlight]{outline:2px solid var(--color-accent)!important")
     }
   })

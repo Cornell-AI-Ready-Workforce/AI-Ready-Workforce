@@ -41,8 +41,8 @@ function cell(page: ShadowRoot, id: string): HTMLElement {
 
 // Puts the caret, or a selection from start to end, in a cell's text. The
 // toolbar's copy that measures it has no box, so it takes its assumed size.
-function selectIn(target: HTMLElement, start: number, end = start) {
-  fireEvent.click(target)
+function selectIn(target: HTMLElement, start: number, end = start, click = true) {
+  if (click) fireEvent.click(target)
   const text = target.firstChild!
   const range = new StaticRange({ startContainer: text, startOffset: start, endContainer: text, endOffset: end })
   const selection = {
@@ -101,6 +101,21 @@ describe("the Output toolbar from the keyboard", () => {
     expect(page.activeElement).toBe(cell(page, "c4"))
     expect(selection.setBaseAndExtent).toHaveBeenCalledExactlyOnceWith(text, 1, text, 3)
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it("acts with the caret alone after a drag that ends off the text, though Tab set the outline before (L743)", () => {
+    const { page } = pane()
+    // jsdom has no Range boxes; Tab reveals the caret by its box.
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+    fireEvent.click(cell(page, "c1"))
+    fireEvent.keyDown(cell(page, "c1"), { key: "Tab" })
+    expect(page.host).toHaveAttribute("data-output-keyboard")
+    // The drag selects text in a cell not in edit and is let go off the text.
+    selectIn(cell(page, "c5"), 0, 3, false)
+    fireEvent.click(page.querySelector("main")!)
+    fireEvent.click(within(toolbar()).getByRole("button", { name: "Bold" }))
+    expect(cell(page, "c5").innerHTML).toBe("<strong>Lau</strong>nch")
+    expect(page.host).not.toHaveAttribute("data-output-keyboard")
   })
 
   it("returns focus to the cell on Escape with the caret kept", () => {

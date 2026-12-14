@@ -76,7 +76,7 @@ const APP_CSS = [
   "svg{overflow:hidden!important}",
   "[data-id]:empty::after{content:\"\\200b\"}",
   "[contenteditable]{outline:none!important;cursor:text}",
-  ":host([data-output-keyboard]) [contenteditable]{outline:2px solid var(--color-accent)!important;outline-offset:3px!important}",
+  ":host([data-output-keyboard]) [contenteditable]{outline:2px solid var(--color-accent)!important;outline-offset:2px!important}",
   "[data-output-highlight]{outline:2px solid var(--color-accent)!important;outline-offset:3px!important}",
   // Read-only views and History hide an empty Cc or Bcc row (DESIGN.md).
   `:host(:not([data-output-editable])) header[data-email] > :is([${RENDER_MARKER}]:has(+ p:is([data-field="cc"],[data-field="bcc"]):empty),p:is([data-field="cc"],[data-field="bcc"]):empty){display:none!important}`,

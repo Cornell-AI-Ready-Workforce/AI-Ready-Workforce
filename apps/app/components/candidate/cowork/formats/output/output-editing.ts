@@ -163,6 +163,9 @@ export function useOutputEditing(
       // A link in the file never navigates the workspace away.
       event.preventDefault()
       if (!editable) return
+      // Any click is a pointer start, a drag that ends off the text included:
+      // a toolbar action on its selection then edits with the caret alone.
+      startedBy(false)
       const element = outputEditableOf(pathTarget(event))
       if (!element) {
         // A click off the text puts the caret at the end of the line it finds.
@@ -170,13 +173,11 @@ export function useOutputEditing(
         if (caret()?.collapsed === false) return
         const line = lineNear(pathTarget(event), event.clientX, event.clientY)
         if (line) {
-          startedBy(false)
           beginEdit(draft, line)
           focusEnd(line)
         }
         return
       }
-      startedBy(false)
       if (element.getAttribute("data-id") === draft.editingId) return
       beginEdit(draft, element)
       if (element instanceof HTMLElement) element.focus()
