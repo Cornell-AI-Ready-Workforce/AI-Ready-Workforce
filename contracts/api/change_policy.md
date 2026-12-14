@@ -1,7 +1,8 @@
 # API Change Policy (Pre-Release)
 
 ## Current Mode
-This repository is in active pre-release development. Backward compatibility is not required.
+This policy applies to the pre-release HTTP API. Preserve the
+[production pilot contracts](../../AGENTS.md#build-invariants).
 
 ## Rules
 1. Breaking changes are allowed if they improve architecture, speed, or correctness.
