@@ -36,7 +36,7 @@ the change.
 - When implementation forces a deviation from the agreed plan or spec, record
   it and flag it loudly in your report — never silently adapt.
 - Tests, comments, UI copy, and worker-job design follow
-  `docs/CODING_STANDARDS.md`; the `reviewer` agent checks changes against it.
+  `docs/CODING_STANDARDS.md`. Claude's `reviewer` agent checks changes against it.
 - UI work: read `DESIGN.md` first. Next.js work: read the version-matched
   docs under `apps/app/node_modules/next/dist/docs/` first; training data may
   be outdated.
@@ -73,7 +73,10 @@ the change.
   test that reads a changed file from disk; the selection flags miss it. Run
   a frontend build when routing, build configuration, or a server/client
   boundary changes.
-- `make prepush` runs the full suites once on the final batch before a push.
+- Run `make prepush` once on the final batch before a push. It can skip the
+  tenancy suite when no tenancy inputs changed or reuse a passing result
+  for unchanged inputs. The Git pre-push hook runs separate repository,
+  lint and type checks.
   On a stack branch, only the PR based on `main` runs full `api-ci`, so run
   the affected checks locally before you push.
 
