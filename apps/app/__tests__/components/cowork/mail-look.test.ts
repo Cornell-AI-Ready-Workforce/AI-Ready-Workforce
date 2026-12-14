@@ -92,9 +92,9 @@ describe("decorateMail", () => {
     const head = doc.querySelector("header[data-email]")!
     const before = storedOf(doc)
     decorateMail(head, "Tue, 10 Nov 2026, 02:34 pm", null, PARTICIPANT_NAME)
-    // L742: a From named "[You]" shows as "me", with a person icon in place of the initials.
+    // L742: a From named "[You]" shows as "me"; the CSS shows a person icon in place of the initials.
     expect(drawnOf(doc)).toEqual([
-      ["avatar", ""],
+      ["avatar", "Y"],
       ["me-from", null],
       ["label-to", null],
       ["label-cc", null],
@@ -181,8 +181,8 @@ describe("the source frame's mail look", () => {
 
   // An output's header in the same stylesheet: the sender line reads "me" (L742).
   it.each([
-    ["[You] &lt;you@example.test&gt;", ["[You] <you@example.test>"], ""],
-    ["[You]", ["[You]"], ""],
+    ["[You] &lt;you@example.test&gt;", ["[You] <you@example.test>"], "Y"],
+    ["[You]", ["[You]"], "Y"],
     ["Alex Rivera &lt;alex.rivera@example.test&gt;", [], "AR"],
   ])("puts \"me\" on screen in place of an output's stored From %j only when it is named \"[You]\"", (stored, hidden, initials) => {
     const fields = withField("to", "Sam Lee").map(([name, value]): [string, string] => [name, name === "from" ? stored : value])

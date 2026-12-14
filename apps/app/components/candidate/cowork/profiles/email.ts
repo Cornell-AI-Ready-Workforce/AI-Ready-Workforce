@@ -75,16 +75,19 @@ export const MAIL_CSS = [
   `${MARK}="label-bcc"]::before{content:"Bcc"}`,
   `${MARK}="me"]::before,${MARK}="me-from"]::before{content:"me"}`,
   `${MARK}="avatar"]{grid-area:avatar;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--doc-rule);border-radius:50%;background:var(--doc-surface);color:var(--doc-fg);font-size:14px;font-weight:600;line-height:1}`,
-  // The sender line "me" in the stored From's place, and a person icon in the avatar (L742).
+  // The sender line "me" in the stored From's place, and a person icon in the
+  // avatar (L742). While that From is in edit, it shows as typed, with its
+  // initials: an edit that types "[You]" keeps its text on screen (L742).
   `${MARK}="me-from"]{grid-area:from;font-size:15px;font-weight:600;color:var(--doc-fg)}`,
-  `${MARK}="avatar"]:has(~ [data-aiw-render="me-from"])::before{content:"";width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") center/contain no-repeat}`,
+  `${MARK}="me-from"]:has(+ p[data-field="from"][contenteditable]){display:none!important}`,
+  `${MARK}="avatar"]:has(~ [data-aiw-render="me-from"] + p[data-field="from"]:not([contenteditable]))::before{content:"";width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") center/contain no-repeat}`,
   `${MARK}="label-to"]{grid-area:label-to;padding-right:4px}`,
   `${MARK}="label-cc"]{grid-area:label-cc;padding-right:4px}`,
   `${MARK}="label-bcc"]{grid-area:label-bcc;padding-right:4px}`,
   // "to me" replaces a stored To named "[You]" on screen; the value stays in the DOM.
   `${MARK}="me"] + p[data-field="to"]{display:none!important}`,
   // "me" replaces a stored From named "[You]" on an output's screen; the value stays in the DOM.
-  `${MARK}="me-from"] + p[data-field="from"]{display:none!important}`,
+  `${MARK}="me-from"] + p[data-field="from"]:not([contenteditable]){display:none!important}`,
 ].join("\n")
 
 /**
@@ -94,8 +97,9 @@ export const MAIL_CSS = [
  * PARTICIPANT_NAME on a source and null on an output: a To whose name part is
  * exactly that draws "to me"; any other To stays on screen after "to". sender
  * is PARTICIPANT_NAME on an output and null on a source: a From whose name part
- * is exactly that draws "me" with a person icon in the avatar (L742); any other
- * From stays on screen with its initials.
+ * is exactly that draws "me" with a person icon in the avatar (L742), and the
+ * avatar keeps the initials, shown while that From is in edit (MAIL_CSS); any
+ * other From stays on screen with its initials.
  *
  * Self-contained, with no outside names (so the name comes in as an argument):
  * the source frame runs its source text (MAIL_FRAME_SCRIPT).
@@ -133,7 +137,7 @@ export function decorateMail(header: Element, date: string | null, participant: 
   const words = name.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)
   const initial = (word: string | undefined) => (word ? Array.from(word)[0] : "")
   const initials = (initial(words[0]) + (words.length > 1 && !isAddress ? initial(words[words.length - 1]) : "")).toUpperCase()
-  draw("avatar", header.firstElementChild, fromMe ? "" : initials).setAttribute("aria-hidden", "true")
+  draw("avatar", header.firstElementChild, initials).setAttribute("aria-hidden", "true")
   if (fromMe) draw("me-from", from)
   else remove("me-from")
   for (const fieldName of ["to", "cc", "bcc"]) {

@@ -314,7 +314,8 @@ never the rule code (L198):
 
 An `output_html_v1` email whose From is named `[You]` shows the sender line as
 **me**, with a person icon in the avatar. A click on that line starts no edit,
-and the stored From does not change (L742).
+and the stored From does not change. A From typed to `[You]` shows as typed,
+with its initials, until its edit ends (L742).
 
 While an `output_html_v1` email is edited, an empty Cc or Bcc row shows; its
 read-only views and History hide it. In Work, an empty field of an email, document or deck
