@@ -127,7 +127,7 @@ describe("the tour's edit step", () => {
     const last = page().querySelector(`[data-id="${id}"]`) as HTMLElement
     expect(last).toHaveAttribute("contenteditable", "true")
     expect(page().querySelectorAll('[contenteditable="true"]')).toHaveLength(1)
-    expect(page().host).toHaveAttribute("data-output-keyboard")
+    expect(page().host).not.toHaveAttribute("data-output-keyboard")
     ;(last.firstChild as Text).data += " Typed on the tour."
     fireEvent.input(last)
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument()

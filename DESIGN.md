@@ -322,10 +322,10 @@ read-only views and History hide it. In Work, an empty field of an email, docume
 output shows no mark. It keeps its row and one line of height (L586). Output
 text shows no box, neither under the pointer nor on the element in edit: the
 caret alone shows where the text goes. An edit begun from the keyboard (Tab
-between table cells, Escape from the toolbar) or by the tour's edit step
-outlines the element in edit with the focus ring; a click removes it. Enter,
+between table cells, Escape from the toolbar) outlines the element in edit with
+the focus ring; a click or the tour's edit step shows the caret alone. Enter,
 Backspace, Undo, Redo and the toolbar's actions keep the mark of the edit they
-continue. An Assistant change keeps its outline.
+continue. The element a refused save names keeps its outline.
 In a document or email output, a click in the page area off every text element
 puts the caret at the end of the nearest text line; under the body, at the end
 of the body. In an email, the subject and the body lines count, and a click in

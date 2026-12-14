@@ -140,7 +140,7 @@ describe("an empty output field (L586)", () => {
       const css = [...shadow.querySelectorAll("style")].map((style) => style.textContent).join("\n")
       const emptyRules = css.split(/(?<=\})/u).filter((rule) => rule.includes(":empty") && !rule.includes("display:none"))
       expect(emptyRules.map((rule) => rule.trim())).toEqual(['[data-id]:empty::after{content:"\\200b"}'])
-      // L743: no box under the pointer or on the element in edit; an Assistant change keeps its outline.
+      // L743: no box under the pointer or on the element in edit; the element a refused save names keeps its outline.
       expect(css).not.toMatch(/:hover\{outline/u)
       expect(css).toContain("[contenteditable]{outline:none!important;cursor:text}")
       expect(css).toContain(":host([data-output-keyboard]) [contenteditable]{outline:2px solid var(--color-accent)!important")

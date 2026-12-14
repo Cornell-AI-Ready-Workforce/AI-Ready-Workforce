@@ -115,9 +115,9 @@ export function useOutputEditing(
   const reveal = (range: Range) => {
     if (root && draft.document.profile !== "deck") revealCaret(root.host, range)
   }
-  // How the edit in progress began (DESIGN.md §5, L743). A click shows the
-  // caret alone. A start from the keyboard (Tab between cells, Escape from the
-  // toolbar) or the tour's edit step also outlines the element in edit. Enter,
+  // How the edit in progress began (DESIGN.md §5, L743). A click and the
+  // tour's edit step show the caret alone. A start from the keyboard (Tab
+  // between cells, Escape from the toolbar) also outlines the element in edit. Enter,
   // Backspace, Undo, Redo and the toolbar's actions continue the edit and keep its mark.
   const startedBy = (keyboard: boolean) => root?.host.toggleAttribute("data-output-keyboard", keyboard)
   // The text line a click off every text element of a document or an email
@@ -286,7 +286,7 @@ export function useOutputEditing(
       const body = draft.document.profile === "email" ? draft.main.querySelector("section[data-body]") : draft.main
       const last = body ? Array.from(body.querySelectorAll(OUTPUT_TEXT_ELEMENTS)).filter((element) => outputEditableOf(element) === element).at(-1) : undefined
       if (!last) return
-      startedBy(true)
+      startedBy(false)
       beginEdit(draft, last)
       focusEnd(last)
     },

@@ -68,7 +68,8 @@ const SERIES_RULES = CHART_SERIES.map((index) => [
 // elements keep one line and show no mark (L586). Text shows no box, neither
 // under the pointer nor in edit: the caret alone shows where the text goes
 // (L743). An edit begun from the keyboard keeps the focus outline (DESIGN.md
-// §5; output-editing.ts startedBy). An Assistant change keeps its outline.
+// §5; output-editing.ts startedBy). The element a refused save names keeps
+// its outline.
 // Charts are the app's.
 const APP_CSS = [
   `${ROOT_SELECTOR}{display:block;min-height:100%}`,
