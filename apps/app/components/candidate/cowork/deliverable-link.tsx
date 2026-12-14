@@ -192,14 +192,24 @@ export function DeliverableSlot({
     ? outputs.find((output) => output.artifactId === deliverable.selectedArtifactId)
     : undefined
   const linkedExt = linkedArtifact?.ext ?? (linkedTitle ? fileExtension(linkedTitle) : "")
+  const linkedName = linkedTitle ? artifactBasename(linkedTitle) : null
+  const label = <span className="min-w-0 text-[14px] font-medium leading-[1.35] text-[var(--color-label)]">{deliverable.label}</span>
+  const fileIcon = <FileTypeIcon ext={linkedExt} deck={linkedArtifact?.deck} className="mt-[2px] size-3.5 text-[var(--color-muted)]" />
 
-  const content = (
+  // A linked file named as its slot shows one line, the file icon and the
+  // name (L743); any other linked file shows on its own line under the label.
+  const content = linkedName === deliverable.label ? (
+    <span className="flex min-w-0 items-start gap-2">
+      {fileIcon}
+      {label}
+    </span>
+  ) : (
     <>
-      <span className="min-w-0 text-[14px] font-medium leading-[1.35] text-[var(--color-label)]">{deliverable.label}</span>
-      {linkedTitle ? (
+      {label}
+      {linkedName ? (
         <span className="flex min-w-0 items-start gap-2">
-          <FileTypeIcon ext={linkedExt} deck={linkedArtifact?.deck} className="mt-[2px] size-3.5 text-[var(--color-muted)]" />
-          <span className="wrap-anywhere text-[14px] leading-[1.35] text-[var(--color-body)]">{artifactBasename(linkedTitle)}</span>
+          {fileIcon}
+          <span className="wrap-anywhere text-[14px] leading-[1.35] text-[var(--color-body)]">{linkedName}</span>
         </span>
       ) : null}
     </>

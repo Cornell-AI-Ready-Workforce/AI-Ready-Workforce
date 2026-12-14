@@ -211,6 +211,63 @@ describe("LeftBrief task text", () => {
   })
 })
 
+describe("LeftBrief deliverable slots (L743)", () => {
+  function slot(key: string, label: string, title: string | null): CoworkTask["deliverables"][number] {
+    return {
+      key,
+      label,
+      selectedArtifactId: title ? `artifact-${key}` : null,
+      selectedArtifactTitle: title,
+      eligibleArtifactIds: [`artifact-${key}`],
+      linkedElsewhere: [],
+    }
+  }
+
+  it("shows one line for a file named as its slot, the label over the file otherwise, and the label alone when unlinked", () => {
+    const task = {
+      ...taskWithTime(23),
+      deliverables: [
+        slot("plan", "Kickoff plan", "outputs/Kickoff plan"),
+        slot("note", "Kickoff note", "Kickoff note v2"),
+        slot("memo", "Budget memo", null),
+      ],
+    }
+    render(
+      <LeftBrief
+        task={task}
+        outputs={[editableArtifact("artifact-plan", "Kickoff plan"), editableArtifact("artifact-note", "Kickoff note v2"), editableArtifact("artifact-memo", "Budget memo")]}
+        onDeliverableSelectionChange={vi.fn()}
+      />,
+    )
+
+    const same = screen.getByRole("button", { name: "Change the artifact for Kickoff plan" })
+    expect(same).toHaveTextContent(/^Kickoff plan$/)
+    expect(same.children).toHaveLength(1)
+    expect(same.querySelector("svg")).not.toBeNull()
+
+    const renamed = screen.getByRole("button", { name: "Change the artifact for Kickoff note" })
+    expect(Array.from(renamed.children, (line) => line.textContent)).toEqual(["Kickoff note", "Kickoff note v2"])
+    expect(renamed.querySelector("svg")).not.toBeNull()
+
+    const unlinked = screen.getByRole("button", { name: "Link an artifact to Budget memo" })
+    expect(Array.from(unlinked.children, (line) => line.textContent)).toEqual(["Budget memo"])
+    expect(unlinked.querySelector("svg")).toBeNull()
+  })
+
+  it("opens the link dialog from a one-line slot to change its file", async () => {
+    render(
+      <LeftBrief
+        task={{ ...taskWithTime(23), deliverables: [slot("plan", "Kickoff plan", "Kickoff plan")] }}
+        outputs={[editableArtifact("artifact-plan", "Kickoff plan")]}
+        onDeliverableSelectionChange={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Change the artifact for Kickoff plan" }))
+    expect(await screen.findByRole("dialog", { name: "Select the artifact to submit as your Kickoff plan" })).toBeInTheDocument()
+  })
+})
+
 describe("LeftBrief primary source", () => {
   it("opens the curated primary source from the objective", async () => {
     const onArtifactOpen = vi.fn()

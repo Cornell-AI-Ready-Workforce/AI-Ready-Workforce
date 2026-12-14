@@ -345,6 +345,10 @@ in both themes (WCAG AA).
 
 ### Panels and deliverables
 
+A deliverable slot whose linked file has the slot's name shows one line: the
+file icon and the name. A slot linked to a file with another name shows the
+label and, under it, the file; an unlinked slot shows the label (L743).
+
 For a deck, the file pane opens at half the workspace width.
 The candidate drags the handles for more space. Separators use the shared
 accessible primitive and do not emit evaluation telemetry.
