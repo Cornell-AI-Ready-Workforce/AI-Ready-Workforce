@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { use, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { artifactBasename, type CoworkArtifact, type CoworkDeliverable } from "@/lib/aiw/cowork-workspace"
 
 import { FileTypeIcon } from "./ext-chip"
+import { WorkspacePausedContext } from "./workspace-paused"
 
 // Deliverable linking (owner design A+B combined). One shadcn Dialog, two entry
 // points: a deliverable slot opens it to link ahead of Submit, and Submit opens
@@ -145,6 +146,7 @@ export function DeliverableLinkDialog({
   error?: string | null
   onConfirm: (artifactId: string) => void
 }) {
+  const paused = use(WorkspacePausedContext)
   const eligibleArtifactIds = new Set(deliverable.eligibleArtifactIds)
   const heldByArtifactId = new Map(
     deliverable.linkedElsewhere.map((held) => [held.artifactId, held.deliverableLabel]),
@@ -156,7 +158,7 @@ export function DeliverableLinkDialog({
     return heldBy ? [{ output, heldBy }] : []
   })
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open && !paused} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5" closeDisabled={submitting}>
         <LinkDialogBody
           key={`${deliverable.key}:${deliverable.selectedArtifactId ?? ""}`}

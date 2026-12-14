@@ -1,6 +1,6 @@
 "use client"
 
-import { type KeyboardEvent, type Ref, type RefObject, useImperativeHandle, useRef, useState } from "react"
+import { type KeyboardEvent, type Ref, type RefObject, use, useImperativeHandle, useRef, useState } from "react"
 import { XIcon } from "lucide-react"
 
 import {
@@ -33,6 +33,7 @@ import { draftAdapter, type DraftAdapter } from "./formats/draft-adapter"
 import { FileViewerTabs, FileViewStatus, TITLE_BADGE_CLASS } from "./file-viewer-tabs"
 import { EDITABLE_ARTIFACT_STATUSES, type FileDraft, RESTORE_COPY, useFileDraft, type SaveInput } from "./use-file-draft"
 import { useTabSwitchTiming } from "./use-tab-switch-timing"
+import { WorkspacePausedContext } from "./workspace-paused"
 
 // The floating "assistant updated" notice is pinned this many pixels above the
 // pane's bottom edge so it floats ABOVE the Save/Cancel control row, never over
@@ -93,9 +94,10 @@ function RefreshFailedAlert({ refreshState, onRetry }: { refreshState: "failed" 
 // earlier revision over the draft.
 function DiscardDraftDialog({ draft, onClose }: { draft: FileDraft; onClose: () => void }) {
   const { discardPrompt, setDiscardPrompt, runRestore, pinDraftBase } = draft
+  const paused = use(WorkspacePausedContext)
   return (
     <AlertDialog
-      open={discardPrompt !== null}
+      open={discardPrompt !== null && !paused}
       onOpenChange={(open) => {
         if (!open) setDiscardPrompt(null)
       }}

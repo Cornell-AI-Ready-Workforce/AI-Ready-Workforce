@@ -27,12 +27,11 @@ function setup(saveDraft: FileViewerPaneHandle["saveDraft"], pauseTimebox = vi.f
     api,
     queryClient,
     workspaceQueryKey: ["candidate", "session-1", "cowork-workspace"],
-    progress: undefined,
+    backend: { backendState: undefined, setBackendActionError, routeForwardOnTimeExpiry: vi.fn(), refetchBackendState },
+    openFile: { fileViewerRef },
+    turns: { effectiveResponding: false, savingDraftBeforeSend: false },
+    timeUp: { submitting: false },
     initialTimebox: RUNNING,
-    fileViewerRef,
-    setBackendActionError,
-    routeForwardOnTimeExpiry: vi.fn(),
-    refetchBackendState,
   }), { wrapper })
   return { result, pauseTimebox, setBackendActionError, refetchBackendState }
 }

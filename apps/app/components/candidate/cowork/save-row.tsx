@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { use, useRef, useState } from "react"
 
 import {
   AlertDialog,
@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 
+import { WorkspacePausedContext } from "./workspace-paused"
+
 /**
  * An editor's Cancel (L635): it asks first in the close dialog's component,
  * and Discard runs onDiscard. Keep editing and Escape give focus back to Cancel.
@@ -20,10 +22,11 @@ import { Button } from "@/components/ui/button"
 export function CancelDraftButton({ disabled, onDiscard }: { disabled: boolean; onDiscard: () => void }) {
   const [asking, setAsking] = useState(false)
   const cancelRef = useRef<HTMLButtonElement>(null)
+  const paused = use(WorkspacePausedContext)
   return (
     <>
       <Button ref={cancelRef} type="button" variant="neutral" disabled={disabled} onClick={() => setAsking(true)}>Cancel</Button>
-      <AlertDialog open={asking} onOpenChange={setAsking}>
+      <AlertDialog open={asking && !paused} onOpenChange={setAsking}>
         <AlertDialogContent finalFocus={cancelRef}>
           <AlertDialogHeader>
             <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>

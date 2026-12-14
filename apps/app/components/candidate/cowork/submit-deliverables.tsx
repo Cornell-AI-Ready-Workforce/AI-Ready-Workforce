@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { use, useRef, useState } from "react"
 
 import {
   AlertDialog,
@@ -15,12 +15,13 @@ import {
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { Spinner } from "@/components/ui/spinner"
-import { isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import { artifactBasename, type CoworkArtifact, type CoworkDeliverable } from "@/lib/aiw/cowork-workspace"
 import { handOffAssessmentResults } from "@/lib/aiw/page-timings"
 import type { FeedbackCondition } from "@/lib/aiw/types"
 
 import { DeliverableLinkDialog } from "./deliverable-link"
+import { WorkspacePausedContext } from "./workspace-paused"
 
 // Deliverable submit control for the live Cowork Workspace (WS2 crit 6/7). Submit
 // is terminal and irreversible → the confirming dialog action carries the
@@ -38,6 +39,9 @@ export interface CoworkSubmitResult {
   deliverableUnlinked?: boolean
   // The re-read slots that `error` belongs to, when the parent re-read them.
   validationKey?: string
+  // Another tab paused the timer; the parent re-read the state, which shows the
+  // paused page (L743).
+  paused?: true
 }
 
 export interface LinkedDeliverables {
@@ -119,6 +123,76 @@ function SubmitPanelButton({
   )
 }
 
+// The terminal confirm: every slot's file, the error of a refused submit, and
+// Submit now. It stays off screen while the timer is paused (L743).
+function SubmitConfirmDialog({
+  open,
+  onOpenChange,
+  deliverables,
+  error,
+  submitting,
+  onSubmit,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  deliverables: CoworkDeliverable[]
+  error: string | null
+  submitting: boolean
+  onSubmit: () => void
+}) {
+  const paused = use(WorkspacePausedContext)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  return (
+    <AlertDialog open={open && !paused} onOpenChange={onOpenChange}>
+      <AlertDialogContent initialFocus={cancelRef}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Submit your deliverables?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This sends your current deliverables for scoring.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {deliverables.length > 0 ? (
+          <ul className="flex flex-col gap-1 text-[14px] leading-[1.4] text-[var(--color-body)]">
+            {deliverables.map((deliverable) => (
+              <li key={deliverable.key}>
+                <span className="font-medium text-[var(--color-heading)]">{deliverable.label}</span>
+                {" — "}
+                {deliverable.selectedArtifactTitle ? artifactBasename(deliverable.selectedArtifactTitle) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-[14px] leading-[1.4] text-[var(--color-ruby)]">
+            {error}
+          </p>
+        ) : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel ref={cancelRef} disabled={submitting}>
+            Keep working
+          </AlertDialogCancel>
+          <AlertDialogAction
+            type="button"
+            variant="warning"
+            disabled={submitting}
+            aria-busy={submitting}
+            onClick={onSubmit}
+          >
+            {submitting ? (
+              <>
+                <Spinner className="size-3.5" />
+                Submitting…
+              </>
+            ) : (
+              "Submit now"
+            )}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
 type SubmitPhase = "idle" | "linking" | "submitting" | "submitted" | "error"
 
 export function SubmitDeliverables({
@@ -143,7 +217,6 @@ export function SubmitDeliverables({
   const [phase, setPhase] = useState<SubmitPhase>("idle")
   const [error, setError] = useState<{ validationKey: string; message: string } | null>(null)
   const [dialog, setDialog] = useState<"confirm" | "link" | null>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
   const isSubmitting = phase === "submitting"
   // A link from the Submit path is in flight too: every control stays inert.
   const inFlight = isSubmitting || phase === "linking"
@@ -186,6 +259,10 @@ export function SubmitDeliverables({
       result = { ok: false, error: caught instanceof Error ? caught.message : "Submit failed." }
     }
     if (result.ok && result.redirectUrl) handOffAssessmentResults(submittedAt, result.redirectUrl)
+    if (result.paused) {
+      closeDialog("idle")
+      return
+    }
     if (result.deliverableUnlinked) {
       // The parent re-read the slots: link the first unlinked one, no error.
       setDialog("link")
@@ -223,6 +300,12 @@ export function SubmitDeliverables({
       // A deadline race routes the whole surface forward (parent flips read-only);
       // don't render it here as a submit error.
       if (isCandidateSessionTimeExpired(caught)) return
+      // Another tab paused the timer: the parent re-reads, and the paused page
+      // replaces this attempt (L743).
+      if (isCandidateSessionPaused(caught)) {
+        closeDialog("idle")
+        return
+      }
       setError({
         validationKey,
         message: caught instanceof Error ? caught.message : "Submit failed.",
@@ -290,56 +373,14 @@ export function SubmitDeliverables({
           onConfirm={handleFallbackConfirm}
         />
       ) : null}
-      <AlertDialog
+      <SubmitConfirmDialog
         open={dialog === "confirm"}
         onOpenChange={dismiss}
-      >
-        <AlertDialogContent initialFocus={cancelRef}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Submit your deliverables?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This sends your current deliverables for scoring.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {deliverables.length > 0 ? (
-            <ul className="flex flex-col gap-1 text-[14px] leading-[1.4] text-[var(--color-body)]">
-              {deliverables.map((deliverable) => (
-                <li key={deliverable.key}>
-                  <span className="font-medium text-[var(--color-heading)]">{deliverable.label}</span>
-                  {" — "}
-                  {deliverable.selectedArtifactTitle ? artifactBasename(deliverable.selectedArtifactTitle) : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {visibleError ? (
-            <p role="alert" className="text-[14px] leading-[1.4] text-[var(--color-ruby)]">
-              {visibleError}
-            </p>
-          ) : null}
-          <AlertDialogFooter>
-            <AlertDialogCancel ref={cancelRef} disabled={isSubmitting}>
-              Keep working
-            </AlertDialogCancel>
-            <AlertDialogAction
-              type="button"
-              variant="warning"
-              disabled={isSubmitting}
-              aria-busy={isSubmitting}
-              onClick={() => void runSubmit()}
-            >
-              {isSubmitting ? (
-                <>
-                  <Spinner className="size-3.5" />
-                  Submitting…
-                </>
-              ) : (
-                "Submit now"
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        deliverables={deliverables}
+        error={visibleError}
+        submitting={isSubmitting}
+        onSubmit={() => void runSubmit()}
+      />
     </>
   )
 }

@@ -251,6 +251,7 @@ export function Composer({
   holdStatus = null,
   attachments,
   hintBelow = false,
+  onDictationBusyChange,
 }: {
   id?: string
   // Resolves false when the send failed before the message was persisted, so the
@@ -291,9 +292,16 @@ export function Composer({
   // The starting hint opens under the composer instead of above it: the empty
   // chat's centred composer (L734).
   hintBelow?: boolean
+  // Told when a dictation starts or stops recording or transcribing: the
+  // workspace holds the timer's pause button meanwhile (L743).
+  onDictationBusyChange?: (busy: boolean) => void
 }) {
   const [value, setValue] = useState("")
-  const [dictationBusy, setDictationBusy] = useState(false)
+  const [dictationBusy, setDictationBusyState] = useState(false)
+  const setDictationBusy = (busy: boolean) => {
+    setDictationBusyState(busy)
+    onDictationBusyChange?.(busy)
+  }
   const [dictationGeneration, setDictationGeneration] = useState(0)
   const [startingHintSuppressed, setStartingHintSuppressed] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)

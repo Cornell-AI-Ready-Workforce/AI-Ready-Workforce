@@ -3,6 +3,7 @@
 import type { RefObject } from "react"
 
 import { Button } from "@/components/ui/button"
+import { isCandidateSessionPaused } from "@/lib/aiw/candidate-client"
 import { artifactBasename, ASSISTANT_NAME, type CoworkArtifact } from "@/lib/aiw/cowork-workspace"
 import type { CandidateWorkspaceDictationTranscription, WorkspaceDictationMode } from "@/lib/aiw/types"
 import { cn } from "@/lib/utils"
@@ -27,6 +28,8 @@ type ConversationPaneProps = {
   openArtifact: (artifactId: string, title: string) => void
   dictationMode: WorkspaceDictationMode
   startingPromptSuggestion: string | undefined
+  // Reports a dictation that records or transcribes, which holds the pause.
+  onDictationBusyChange: (busy: boolean) => void
 }
 
 type FirstSendMotion = ReturnType<typeof useFirstSendMotion>
@@ -185,6 +188,7 @@ function ConversationComposer({
   artifactById,
   dictationMode,
   startingPromptSuggestion,
+  onDictationBusyChange,
   centred,
   composerRef,
   send,
@@ -240,10 +244,17 @@ function ConversationComposer({
             : undefined
         }
         hintBelow={centred}
+        onDictationBusyChange={onDictationBusyChange}
         onTranscribeDictation={
           api?.transcribeWorkspaceDictation
             ? (audio, durationMs): Promise<CandidateWorkspaceDictationTranscription> =>
-                api.transcribeWorkspaceDictation!(audio, durationMs)
+                // L743: an upload refused because another tab paused re-reads, and
+                // the read shows the paused page. The recording is lost, so the
+                // composer keeps its dictation error for after Resume.
+                api.transcribeWorkspaceDictation!(audio, durationMs).catch((caught: unknown) => {
+                  if (isCandidateSessionPaused(caught)) void backend.refetchBackendState()
+                  throw caught
+                })
             : undefined
         }
       />

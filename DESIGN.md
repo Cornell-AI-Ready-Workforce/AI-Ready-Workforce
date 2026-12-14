@@ -384,8 +384,9 @@ the list and asks to submit before the timer runs out.
 
 A pause button (pause icon, label "Pause timer") sits beside the top-bar timer.
 It shows only while a server deadline runs and the workspace can change. It is
-disabled during an assistant turn, a save, a submit, and a pause or resume that
-runs; while a pause runs, "Pausing…" shows beside it. A pause saves the open
+disabled during an assistant turn, a save, a dictation that records or
+transcribes, a submit, and a pause or resume that runs. While a pause runs,
+"Pausing…" shows beside it and Submit is disabled. A pause saves the open
 draft first and stops the timer only when that save succeeds; a failed save
 keeps the timer running and the file pane shows its own error. While paused, a
 page of its own covers the whole workspace: the brand at the top left, the pause
@@ -394,9 +395,14 @@ line "The timer is stopped. Your work is saved.", and a primary Resume button.
 The server owns the clock: the page shows the server's time left and does not
 count down, and after Resume the top bar counts down from the new deadline. The
 workspace stays mounted under the page and inert, so typed text and unsaved
-drafts remain. A reload while paused opens on the paused page, and a write
-refused because another tab paused the timer re-reads the state and shows the
-page, not an error. The pause is platform-wide, with no flag or setting.
+drafts remain. The workspace's dialogs and the tour do not show over the page;
+a dialog that was open shows again after Resume. A reload while paused opens on
+the paused page. When another tab paused the timer, the server refuses a chat
+send, a file save or restore, a file view record, a chat-context change, a
+deliverable link, a submit, and a pause; each of these re-reads the state and
+shows the page, not an error. A dictation upload refused this way re-reads too,
+and the composer keeps its dictation error for after Resume, because the
+recording is lost. The pause is platform-wide, with no flag or setting.
 
 ## 9. Assessment entry and reflection
 

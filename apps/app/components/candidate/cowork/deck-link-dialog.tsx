@@ -1,11 +1,13 @@
 "use client"
 
-import { useId } from "react"
+import { use, useId } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+
+import { WorkspacePausedContext } from "./workspace-paused"
 
 export type LinkRequest = { elementId: string; range: Range; url: string; refused: boolean }
 
@@ -22,8 +24,9 @@ export function DeckLinkDialog({
   onConfirm: () => void
 }) {
   const inputId = useId()
+  const paused = use(WorkspacePausedContext)
   return (
-    <Dialog open={link !== null} onOpenChange={(open) => (open ? undefined : onCancel())}>
+    <Dialog open={link !== null && !paused} onOpenChange={(open) => (open ? undefined : onCancel())}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Link</DialogTitle>

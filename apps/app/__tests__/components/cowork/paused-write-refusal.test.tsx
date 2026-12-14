@@ -79,3 +79,36 @@ describe("a deliverable link refused while the timer is paused", () => {
     expect(result.current.deliverableSelection.error).toBeNull()
   })
 })
+
+describe("a submit or a Submit link refused while the timer is paused", () => {
+  function renderSelection(api: Partial<CoworkWorkspaceApi>, onSubmit = vi.fn()) {
+    const refetchBackendState = vi.fn().mockResolvedValue({ isError: false, data: undefined })
+    const { result } = renderHook(() => useDeliverableSelection({
+      api: api as CoworkWorkspaceApi,
+      snapshot: buildCoworkSnapshot("active"),
+      onSubmit,
+      refetchBackendState,
+      routeForwardOnTimeExpiry: vi.fn(),
+    }))
+    return { result, refetchBackendState }
+  }
+
+  it("answers paused, with no error, and re-reads", async () => {
+    const { result, refetchBackendState } = renderSelection({}, vi.fn().mockResolvedValue({ ok: false, error: "candidate_session_submit_paused" }))
+
+    const answer = await act(() => result.current.handleSubmitWithExpiry!())
+
+    expect(answer).toEqual({ ok: false, paused: true })
+    expect(refetchBackendState).toHaveBeenCalledTimes(1)
+  })
+
+  it("re-reads when the link is refused", async () => {
+    const { result, refetchBackendState } = renderSelection({ selectWorkspaceDeliverable: vi.fn().mockRejectedValue(pausedRefusal()) })
+
+    await act(async () => {
+      await expect(result.current.linkDeliverable("memo", "artifact-1")).rejects.toMatchObject({ errorCode: "candidate_session_paused" })
+    })
+
+    expect(refetchBackendState).toHaveBeenCalledTimes(1)
+  })
+})

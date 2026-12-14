@@ -31,6 +31,23 @@ export function useWorkspacePanels() {
     }, 0)
   }
 
+  // Opens or closes the Files pane.
+  const toggleFiles = (filePreviewOpen: boolean) => {
+    if (panelOpen) {
+      setPanelOpen(false)
+      resizeFilesPreservingConversation(() => filesPanelRef.current?.collapse())
+      return
+    }
+    setPanelOpen(true)
+    resizeFilesPreservingConversation(() => {
+      filesPanelRef.current?.expand()
+      // Reopen the compact navigator only when a preview is actually open —
+      // never resurrect one the X closed. The artifact view's `active` is the
+      // source of truth.
+      if (filePreviewOpen) filesPanelRef.current?.resize("13%")
+    })
+  }
+
   return {
     panelOpen,
     setPanelOpen,
@@ -41,6 +58,7 @@ export function useWorkspacePanels() {
     conversationScrollRef,
     scrollThreadToEndRef,
     resizeFilesPreservingConversation,
+    toggleFiles,
   }
 }
 

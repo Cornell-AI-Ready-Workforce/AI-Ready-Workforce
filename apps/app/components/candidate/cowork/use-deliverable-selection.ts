@@ -13,6 +13,7 @@ import {
   CANDIDATE_DELIVERABLE_DUPLICATE_ERROR_CODE,
   CANDIDATE_DELIVERABLE_UNLINKED_ERROR_CODE,
   CANDIDATE_REQUEST_FAILED_MESSAGE,
+  CANDIDATE_SESSION_SUBMIT_PAUSED_ERROR_CODE,
   CANDIDATE_SESSION_TIME_EXPIRED_ERROR_CODE,
   CANDIDATE_WORKSPACE_CHANGED_DURING_SUBMIT_ERROR_CODE,
   isCandidateSessionPaused,
@@ -98,6 +99,12 @@ export function useDeliverableSelection({
           routeForwardOnTimeExpiry()
           return { ok: true }
         }
+        // L743: another tab paused the timer. The re-read shows the paused page,
+        // so the submit shows no error.
+        if (!result.ok && result.error?.includes(CANDIDATE_SESSION_SUBMIT_PAUSED_ERROR_CODE)) {
+          await refetchBackendState()
+          return { ok: false, paused: true }
+        }
         // Card 71: the server refuses a submit with an unlinked slot or with two
         // slots on one file. Re-read the slots first. An unlinked slot reopens its
         // linking dialog with no error; a duplicate shows the refused-link sentence
@@ -172,6 +179,8 @@ export function useDeliverableSelection({
       refreshed = await refetchBackendState()
     } catch (error) {
       if (isCandidateSessionTimeExpired(error)) routeForwardOnTimeExpiry()
+      // L743: the re-read shows the paused page; the caller closes its dialog.
+      if (isCandidateSessionPaused(error)) void refetchBackendState()
       if (isDeliverableLinkRefused(error)) {
         void refetchBackendState()
         throw new Error(DELIVERABLE_LINK_REFUSED_MESSAGE)

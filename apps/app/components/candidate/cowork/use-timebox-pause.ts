@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type RefObject } from "react"
+import { useRef, useState } from "react"
 import type { QueryClient, QueryKey } from "@tanstack/react-query"
 
 import {
@@ -10,8 +10,11 @@ import {
 } from "@/lib/aiw/candidate-client"
 
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
-import type { RefetchBackendState, WorkspaceBackendState } from "./cowork-workspace-backend"
-import type { FileViewerPaneHandle } from "./file-viewer-pane"
+import type { WorkspaceBackendState } from "./cowork-workspace-backend"
+import type { useTimeUpDialog } from "./time-up-dialog"
+import type { ConversationTurnsState } from "./use-conversation-turns"
+import type { OpenArtifactReadsState } from "./use-open-artifact-reads"
+import type { WorkspaceBackend } from "./use-workspace-backend"
 
 export const PAUSE_FAILED_MESSAGE = "The timer did not pause. Try again."
 const RESUME_FAILED_MESSAGE = "The timer did not resume. Try again."
@@ -32,29 +35,33 @@ export function useTimeboxPause({
   api,
   queryClient,
   workspaceQueryKey,
-  progress,
+  backend,
+  openFile,
+  turns,
+  timeUp,
   initialTimebox,
-  fileViewerRef,
-  setBackendActionError,
-  routeForwardOnTimeExpiry,
-  refetchBackendState,
 }: {
   api: CoworkWorkspaceApi | null
   queryClient: QueryClient
   workspaceQueryKey: QueryKey
-  progress: WorkspaceBackendState["progress"] | undefined
+  backend: Pick<WorkspaceBackend, "backendState" | "setBackendActionError" | "routeForwardOnTimeExpiry" | "refetchBackendState">
+  openFile: Pick<OpenArtifactReadsState, "fileViewerRef">
+  turns: Pick<ConversationTurnsState, "effectiveResponding" | "savingDraftBeforeSend">
+  timeUp: Pick<ReturnType<typeof useTimeUpDialog>, "submitting">
   // The clock from the session read, so a reload while paused shows the
   // paused page before the first poll answers.
   initialTimebox?: TimeboxClock
-  fileViewerRef: RefObject<FileViewerPaneHandle | null>
-  setBackendActionError: (error: string | null) => void
-  routeForwardOnTimeExpiry: () => void
-  refetchBackendState: RefetchBackendState
 }) {
+  const { backendState, setBackendActionError, routeForwardOnTimeExpiry, refetchBackendState } = backend
+  const { fileViewerRef } = openFile
+  const progress = backendState?.progress
   const [pending, setPending] = useState<"pause" | "resume" | null>(null)
   const [answered, setAnswered] = useState<SessionTimebox | null>(null)
   const [resumeError, setResumeError] = useState<string | null>(null)
   const [savesRunning, setSavesRunning] = useState(0)
+  // The composer reports a dictation that records or transcribes: a pause
+  // would leave its Stop under the paused page with the microphone on.
+  const [dictationBusy, setDictationBusy] = useState(false)
   const focusPauseOnMount = useRef(false)
   const clock: TimeboxClock | undefined = progress ?? answered ?? initialTimebox
   const paused = clock?.timebox_state === "paused"
@@ -137,15 +144,32 @@ export function useTimeboxPause({
     node.focus()
   }
 
+  // A pause waits for an assistant turn, a save, a dictation, a submit, or a
+  // pause or resume that runs.
+  const pauseDisabled =
+    pending !== null ||
+    turns.effectiveResponding ||
+    turns.savingDraftBeforeSend ||
+    Boolean(backendState?.conversation.active_turn) ||
+    savesRunning > 0 ||
+    dictationBusy ||
+    timeUp.submitting
+
   return {
     paused,
     remainingSeconds: clock?.timebox_remaining_seconds ?? null,
     pending,
     resumeError,
-    saveRunning: savesRunning > 0,
     pause,
     resume,
     trackSave,
-    pauseButtonRef,
+    setDictationBusy,
+    // The pause button's props on the top bar.
+    topBar: {
+      onPause: api?.pauseTimebox ? () => void pause() : undefined,
+      pauseDisabled,
+      pausing: pending === "pause",
+      pauseButtonRef,
+    },
   }
 }

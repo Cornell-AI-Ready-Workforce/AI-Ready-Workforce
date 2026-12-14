@@ -124,6 +124,8 @@ export function isCandidateSessionTimeExpired(error: unknown): boolean {
 // this code, for example a write from a second tab that still shows the
 // workspace. The workspace re-reads its state and shows the paused page.
 export const CANDIDATE_SESSION_PAUSED_ERROR_CODE = "candidate_session_paused"
+// The submit server action returns this detail as a plain string.
+export const CANDIDATE_SESSION_SUBMIT_PAUSED_ERROR_CODE = "candidate_session_submit_paused"
 
 export function isCandidateSessionPaused(error: unknown): boolean {
   return (
