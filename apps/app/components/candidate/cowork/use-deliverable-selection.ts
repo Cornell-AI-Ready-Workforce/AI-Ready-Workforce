@@ -15,6 +15,7 @@ import {
   CANDIDATE_REQUEST_FAILED_MESSAGE,
   CANDIDATE_SESSION_TIME_EXPIRED_ERROR_CODE,
   CANDIDATE_WORKSPACE_CHANGED_DURING_SUBMIT_ERROR_CODE,
+  isCandidateSessionPaused,
   isCandidateSessionTimeExpired,
 } from "@/lib/aiw/candidate-client"
 
@@ -134,6 +135,11 @@ export function useDeliverableSelection({
       .catch((error) => {
         if (isCandidateSessionTimeExpired(error)) {
           routeForwardOnTimeExpiry()
+          return
+        }
+        // Paused from another tab (L743): the re-read shows the paused page.
+        if (isCandidateSessionPaused(error)) {
+          void refetchBackendState()
           return
         }
         if (isDeliverableLinkRefused(error)) {

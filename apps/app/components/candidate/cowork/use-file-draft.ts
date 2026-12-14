@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 
-import { CandidateApiError, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { CandidateApiError, isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import type {
   CandidateWorkspaceArtifact,
   CandidateWorkspaceArtifactRevision,
@@ -297,7 +297,8 @@ export function useFileDraft({
       })
     } catch (caught) {
       // Past the deadline the workspace routes forward and unmounts this pane.
-      if (isCandidateSessionTimeExpired(caught)) {
+      // While the timer is paused (L743) the workspace shows the paused page.
+      if (isCandidateSessionTimeExpired(caught) || isCandidateSessionPaused(caught)) {
         setRestore(null)
         return
       }

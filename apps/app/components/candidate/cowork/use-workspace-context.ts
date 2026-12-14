@@ -3,13 +3,14 @@
 import { useState } from "react"
 import type { QueryClient, QueryKey } from "@tanstack/react-query"
 
-import { isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import type {
   CandidateWorkspaceContextItemCreateInput,
   CandidateWorkspaceContextItemListResponse,
 } from "@/lib/aiw/types"
 
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
+import type { RefetchBackendState } from "./cowork-workspace-backend"
 
 // The chat context: text the candidate adds from a selection, and removes from
 // the composer before it goes out with the next message.
@@ -22,6 +23,7 @@ export function useWorkspaceContext({
   workspaceMutable,
   setBackendActionError,
   routeForwardOnTimeExpiry,
+  refetchBackendState,
 }: {
   api: CoworkWorkspaceApi | null
   queryClient: QueryClient
@@ -31,7 +33,15 @@ export function useWorkspaceContext({
   workspaceMutable: boolean
   setBackendActionError: (error: string | null) => void
   routeForwardOnTimeExpiry: () => void
+  refetchBackendState: RefetchBackendState
 }) {
+  // A change refused because the timer is paused (L743, from another tab) is
+  // not an error: the re-read shows the paused page. Answers whether it was.
+  const rereadIfPaused = (error: unknown) => {
+    if (!isCandidateSessionPaused(error)) return false
+    void refetchBackendState()
+    return true
+  }
   const [removingContextId, setRemovingContextId] = useState<string | null>(null)
   const pendingContextItems = workspaceContext?.items ?? []
   const addWorkspaceContext = contextApiReady && workspaceMutable && workspaceContext
@@ -56,7 +66,9 @@ export function useWorkspaceContext({
           return item
         } catch (error) {
           if (isCandidateSessionTimeExpired(error)) routeForwardOnTimeExpiry()
-          setBackendActionError("Couldn’t add the selected text to chat. Select it again and retry.")
+          if (!rereadIfPaused(error)) {
+            setBackendActionError("Couldn’t add the selected text to chat. Select it again and retry.")
+          }
           throw error
         }
       }
@@ -81,7 +93,7 @@ export function useWorkspaceContext({
       setRemovingContextId(null)
     } catch (error) {
       if (isCandidateSessionTimeExpired(error)) routeForwardOnTimeExpiry()
-      setBackendActionError("Couldn’t remove that chat context. Try again.")
+      if (!rereadIfPaused(error)) setBackendActionError("Couldn’t remove that chat context. Try again.")
       setRemovingContextId(null)
     }
   }

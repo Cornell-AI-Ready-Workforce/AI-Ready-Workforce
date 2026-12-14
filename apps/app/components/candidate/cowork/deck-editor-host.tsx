@@ -10,7 +10,7 @@ import { useRef, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CandidateApiError, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { CandidateApiError, isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import type {
   CandidateWorkspaceArtifact,
   CandidateWorkspaceArtifactRevision,
@@ -178,7 +178,8 @@ export function useDeckEditorHost({
       result = await onSave({ base_revision_id: baseline.revision_id, client_save_id: request.clientSaveId, ops })
     } catch (caught) {
       // Past the attempt deadline the workspace routes forward and unmounts this editor read-only.
-      if (isCandidateSessionTimeExpired(caught)) {
+      // While the timer is paused (L743) the workspace shows the paused page; the draft stays.
+      if (isCandidateSessionTimeExpired(caught) || isCandidateSessionPaused(caught)) {
         setStatus({ state: "clean" })
         return null
       }

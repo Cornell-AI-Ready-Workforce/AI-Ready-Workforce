@@ -8,7 +8,7 @@
 
 import { useRef, useState } from "react"
 
-import { CandidateApiError, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { CandidateApiError, isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import type {
   CandidateWorkspaceArtifact,
   CandidateWorkspaceArtifactRevision,
@@ -164,7 +164,9 @@ export function useOutputEditorHost({
     try {
       result = await onSave({ schema_version: "output_transaction_v1", base_revision_id: baseline.revision_id, client_save_id: request.clientSaveId, ops })
     } catch (caught) {
-      if (isCandidateSessionTimeExpired(caught)) {
+      // Past the deadline, or while the timer is paused (L743), the workspace
+      // moves on by itself; neither is a save error, and the draft stays.
+      if (isCandidateSessionTimeExpired(caught) || isCandidateSessionPaused(caught)) {
         setStatus({ state: "clean" })
         return null
       }

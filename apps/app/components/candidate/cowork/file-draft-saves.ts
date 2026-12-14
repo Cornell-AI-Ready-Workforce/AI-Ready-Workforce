@@ -1,4 +1,4 @@
-import { CandidateApiError, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { CandidateApiError, isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import type {
   CandidateWorkspaceArtifact,
   CandidateWorkspaceArtifactRevision,
@@ -47,8 +47,9 @@ export function fileDraftSaves(
     setDraftDirty,
     setRevisions,
   } = draft
+  // Answers whether it saved; a pause saves the draft first and goes on only then.
   const save = async () => {
-    if (!canEdit || !artifact?.latest_revision || !onSave || !dirty || !draftBase.current || saveState === "saving" || restoreRunning) return
+    if (!canEdit || !artifact?.latest_revision || !onSave || !dirty || !draftBase.current || saveState === "saving" || restoreRunning) return false
     const base = draftBase.current
     const currentClientSaveId = clientSaveId.current ?? crypto.randomUUID()
     clientSaveId.current = currentClientSaveId
@@ -65,13 +66,16 @@ export function fileDraftSaves(
       const result = await onSave(saveInput)
       setSaveState("saved")
       adoptSavedArtifact(result.artifact)
+      return true
     } catch (caught) {
       // WS19 P-3: past the attempt deadline the save 409s with the time-expired
       // marker. The workspace has routed forward and is unmounting this editor
-      // read-only, so ignore it rather than rendering a save error.
-      if (isCandidateSessionTimeExpired(caught)) {
+      // read-only, so ignore it rather than rendering a save error. L743: a save
+      // refused because the timer is paused is not an error either; the
+      // workspace shows the paused page and the draft stays for after Resume.
+      if (isCandidateSessionTimeExpired(caught) || isCandidateSessionPaused(caught)) {
         setSaveState("clean")
-        return
+        return false
       }
       const candidateError = caught as {
         errorCode?: string
@@ -86,6 +90,7 @@ export function fileDraftSaves(
       } else {
         setSaveError(SAVE_FAILED_MESSAGE)
       }
+      return false
     }
   }
 

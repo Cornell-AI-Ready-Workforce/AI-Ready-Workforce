@@ -178,6 +178,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
     workspaceMutable,
     setBackendActionError,
     routeForwardOnTimeExpiry,
+    refetchBackendState,
   })
   const outputs = liveSnapshot.artifacts.filter(
     (artifact) => artifact.status && OUTPUT_STATUSES.has(artifact.status),

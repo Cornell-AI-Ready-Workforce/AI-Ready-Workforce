@@ -133,6 +133,9 @@ export type FileViewerPaneHandle = {
   // Saves as the draft's own Save does: true when it saved. Null when there
   // is nothing to save or the draft is the tour's, so Send need not wait.
   saveHostDraft: () => Promise<boolean> | null
+  // The same for any draft, a text draft too: a pause (L743) goes on only
+  // after the open draft is saved.
+  saveDraft: () => Promise<boolean> | null
 }
 
 // React Compiler skips this pane and the hooks and tabs it composes ("use no
@@ -284,6 +287,11 @@ export function FileViewerPane({
     // Only a deck or output draft has a host. A text draft and the tour's
     // throwaway draft stay unsaved.
     saveHostDraft: () => (host?.draftDirty && !tourDemo ? host.save().then(Boolean) : null),
+    saveDraft: () => {
+      if (tourDemo) return null
+      if (host) return host.draftDirty ? host.save().then(Boolean) : null
+      return canEditLegacy && dirty ? saves.save() : null
+    },
   }))
 
   return (
