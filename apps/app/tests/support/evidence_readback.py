@@ -74,7 +74,7 @@ def archive_records(response, kind, run_id, tenant_id):
         members = archive.namelist()
         require(len(set(members)) == len(members), f"{kind} ZIP has duplicate members")
         manifest = json.loads(archive.read("manifest.json"))
-        require(manifest.get("export_schema_version") in {f"1.{n}" for n in range(12)}, f"{kind} ZIP schema is unsupported")
+        require(manifest.get("export_schema_version") in {f"1.{n}" for n in range(13)}, f"{kind} ZIP schema is unsupported")
         require(manifest.get("export_kind") == kind and manifest.get("run_id") == run_id,
                 f"{kind} ZIP scope mismatch")
         require(manifest.get("exporter", {}).get("app_version"), f"{kind} ZIP exporter version missing")
