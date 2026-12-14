@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { assessmentSessionCookieNames } from "@/lib/aiw/assessment-session-cookies"
 
-import { CandidateApiClient, CandidateApiError } from "@/lib/aiw/candidate-client"
+import { CandidateApiClient, CandidateApiError, isCandidateSessionPaused } from "@/lib/aiw/candidate-client"
 
 describe("CandidateApiClient", () => {
   let client: CandidateApiClient
@@ -316,6 +316,27 @@ describe("CandidateApiClient", () => {
       failure_code: "render_failed",
     })
     expect((lastFetchCall().init.headers as Record<string, string>)["X-CSRF-Token"]).toBe("mock-csrf-token")
+  })
+
+  it("pauses and resumes the timer with CSRF protection and an empty body (L743)", async () => {
+    const paused = { timebox_state: "paused", timebox_deadline_at: null, timebox_remaining_seconds: 2472, time_remaining_minutes: 42 }
+    mockFetchResponse(paused)
+    await expect(client.pauseTimebox()).resolves.toEqual(paused)
+    expect(lastFetchCall().url).toBe("/api/candidate/session-1/timebox/pause")
+    expect(lastFetchCall().init).toMatchObject({ method: "POST", body: undefined, headers: { "X-CSRF-Token": "mock-csrf-token" } })
+
+    const running = { ...paused, timebox_state: "running", timebox_deadline_at: "2026-12-13T15:41:12Z" }
+    mockFetchResponse(running)
+    await expect(client.resumeTimebox()).resolves.toEqual(running)
+    expect(lastFetchCall().url).toBe("/api/candidate/session-1/timebox/resume")
+    expect(lastFetchCall().init).toMatchObject({ method: "POST", body: undefined })
+  })
+
+  it("names a write refused because the timer is paused", () => {
+    expect(isCandidateSessionPaused(new CandidateApiError("paused", 409, "candidate_session_paused"))).toBe(true)
+    expect(isCandidateSessionPaused(new CandidateApiError("busy", 409, "assistant_turn_in_progress"))).toBe(false)
+    expect(isCandidateSessionPaused(new CandidateApiError("paused", 403, "candidate_session_paused"))).toBe(false)
+    expect(isCandidateSessionPaused(new Error("candidate_session_paused"))).toBe(false)
   })
 
   it("surfaces explicit candidate API failures", async () => {

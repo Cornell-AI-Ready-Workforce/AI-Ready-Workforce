@@ -28,6 +28,8 @@ describe("candidate API routing", () => {
       "[sessionId]/feedback-instance/[instanceId]/displayed/route.ts",
       "[sessionId]/scoring-job/route.ts",
       "[sessionId]/self-assessment/route.ts",
+      "[sessionId]/timebox/pause/route.ts",
+      "[sessionId]/timebox/resume/route.ts",
       "[sessionId]/workspace/artifacts/[artifactId]/revisions/route.ts",
       "[sessionId]/workspace/artifacts/[artifactId]/revisions/[revisionId]/restore/route.ts",
       "[sessionId]/workspace/artifacts/[artifactId]/route.ts",

@@ -120,6 +120,23 @@ export function isCandidateSessionTimeExpired(error: unknown): boolean {
   )
 }
 
+// L743: while the timer is paused the server refuses every candidate write with
+// this code, for example a write from a second tab that still shows the
+// workspace. The workspace re-reads its state and shows the paused page.
+export const CANDIDATE_SESSION_PAUSED_ERROR_CODE = "candidate_session_paused"
+
+export function isCandidateSessionPaused(error: unknown): boolean {
+  return (
+    error instanceof CandidateApiError &&
+    error.status === 409 &&
+    error.errorCode === CANDIDATE_SESSION_PAUSED_ERROR_CODE
+  )
+}
+
+// The clock after a pause or a resume. Declared here because lib/aiw/types.ts
+// is at its size cap.
+export type SessionTimebox = components["schemas"]["SessionTimeboxResponse"]
+
 // A GET that never answers would stop the workspace poll: each interval tick
 // joins the running fetch, so no failure is ever counted. Reads therefore give
 // up after this deadline with a TimeoutError, which the poll treats as
@@ -433,6 +450,15 @@ export class CandidateApiClient {
       body: { events },
       idempotencyKey: true,
     })
+  }
+
+  // L743: the server owns the clock; each answer is the clock after the change.
+  async pauseTimebox(): Promise<SessionTimebox> {
+    return this.request<SessionTimebox>("timebox/pause", { method: "POST" })
+  }
+
+  async resumeTimebox(): Promise<SessionTimebox> {
+    return this.request<SessionTimebox>("timebox/resume", { method: "POST" })
   }
 
   async reportFeedbackDisplay(instanceId: string, report: FeedbackDisplayReport): Promise<void> {
