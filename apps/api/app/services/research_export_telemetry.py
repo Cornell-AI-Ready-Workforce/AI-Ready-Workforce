@@ -1,6 +1,15 @@
 """Summarize recorded event telemetry for research exports."""
 
+from app.events.timebox import PAUSE_EVENTS, pause_intervals
 from app.models.events import EventLogModel
+
+TELEMETRY_COLUMNS = {
+    "hidden_seconds_total": "FLOAT",
+    "paused_seconds_total": "FLOAT",
+    **dict.fromkeys((
+        "paste_count", "paste_chars_max", "paste_chars_total", "hidden_count", "blurred_count", "paused_count",
+    ), "INTEGER"),
+}
 
 
 def _telemetry_summary(events: list[EventLogModel]) -> dict[str, int | float]:
@@ -10,7 +19,13 @@ def _telemetry_summary(events: list[EventLogModel]) -> dict[str, int | float]:
                if row.event_type in {"session_started", "session_timebox_started", "session_submitted"}}
     start = anchors.get("session_timebox_started", anchors.get("session_started"))
     submitted = anchors.get("session_submitted")
-    end_ms = max(0, (submitted - start).total_seconds() * 1000) if start and submitted else None
+    pauses = pause_intervals(
+        ((row.event_type, row.occurred_at) for row in events if row.event_type in PAUSE_EVENTS),
+        start=start, end=submitted,
+    )
+    summary["paused_count"] = pauses.count
+    summary["paused_seconds_total"] = pauses.duration.total_seconds()
+    end_ms = max(0, (submitted - start - pauses.duration).total_seconds() * 1000) if start and submitted else None
     hidden_at = None
     blurred = False
     signals = [row for row in events if row.event_type in {

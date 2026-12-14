@@ -102,7 +102,7 @@ def _read_archive(path: Path, expected_kind: str) -> _Archive:
             if not isinstance(manifest, dict) or manifest.get("export_kind") != expected_kind:
                 raise PilotReconstructionError(f"expected a {expected_kind} research archive")
             if (
-                manifest.get("export_schema_version") not in {f"1.{n}" for n in range(12)}
+                manifest.get("export_schema_version") not in {f"1.{n}" for n in range(13)}
                 or manifest.get("layout") != "per_run_record_class_jsonl"
             ):
                 raise PilotReconstructionError(

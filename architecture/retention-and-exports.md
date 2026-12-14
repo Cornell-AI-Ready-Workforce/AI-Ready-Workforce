@@ -1,6 +1,6 @@
 # Retention and exports
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-13
 
 [Raw-content retention](../apps/api/app/services/raw_content_retention.py) uses the
 session's opt-in and retention policy:
@@ -14,7 +14,7 @@ Research exports:
 - Derived exports keep their separate loader and privacy contract.
 - L544: `llm_call_records` and `feedback_chat_messages` stay raw in `candidate-data.zip` and in the raw research export as research records. They keep the scorer's model responses and chat text about a retired score.
 
-Research export schema versions (current: 1.11):
+Research export schema versions (current: 1.12):
 
 - 1.2: retained attribution reasons in raw session content, original tip kinds in the score's tip-check ledger, and the pending Adaptive Flexibility shadow state.
 - 1.3: `self_assessment_responses` with event identifiers, attempt index, rating, comment, and timestamp (L308).
@@ -26,3 +26,4 @@ Research export schema versions (current: 1.11):
 - 1.9: raw `llm_calls` rows carry `thought_heading` (L530).
 - 1.10 (L539): `scores`, `reports`, `employer_analysis` and `interpretations` rows add `score_status`: `scoring_protocol_retired` for a row of a retired or missing score, null otherwise.
 - 1.11 (L599/L600): records and manifest entries with `family_version` also carry `library_scenario_id`, `library_scenario_slug` and `library_version`. Content one-shots must bump `family_version`; otherwise exports label later sessions with the earlier library version. Run-level analyses must split by library revision or frozen scoring-unit label.
+- 1.12 adds `paused_count` and `paused_seconds_total` to `participant_context`. An open pause ends at submission. Hidden time and time to first action exclude pauses. Raw exports keep the pause and resume events.

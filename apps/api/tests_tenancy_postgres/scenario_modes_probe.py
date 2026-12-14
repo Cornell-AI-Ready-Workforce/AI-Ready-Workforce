@@ -200,7 +200,7 @@ def isolation():
                 assert {row['library_scenario_id'] for row in rows} == {scenario}
                 assert {row['library_version'] for row in rows} == {1, 2}
                 assert bb['task_family_id'] not in {row['task_family_id'] for row in rows}
-                assert json.loads(archive.read('manifest.json'))['export_schema_version'] == '1.11'
+                assert json.loads(archive.read('manifest.json'))['export_schema_version'] == '1.12'
         with ZipFile(io.BytesIO(build_derived_research_export(run_id=UUID(aa['run_id']), tenant_id=ta))) as archive:
             rows = [json.loads(line) for line in archive.read('records/participant_context.jsonl').splitlines()]
             assert {row['library_version'] for row in rows} == {1, 2}

@@ -182,7 +182,7 @@ def test_served_moves_row_and_imported_version_row_both_export_with_one_served(c
         manifest = json.loads(archive.read("manifest.json"))
         columns = json.loads(archive.read("schema/records.json"))["scores"]["columns"]
         scores = _jsonl(archive, "records/scores.jsonl")
-    assert manifest["export_schema_version"] == "1.11"
+    assert manifest["export_schema_version"] == "1.12"
     assert (columns["served"], columns["run_mode"]) == ("BOOLEAN", "VARCHAR(16)")
     assert len(scores) == 3 and all(row.keys() == columns.keys() for row in scores)
     running = next(row for row in scores if row["session_id"] != session_id)

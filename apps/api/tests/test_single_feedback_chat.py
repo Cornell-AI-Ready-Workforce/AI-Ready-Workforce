@@ -57,7 +57,7 @@ def test_single_chat_opens_sends_flags_and_exports(client, single_chat, monkeypa
         else:
             data = research_exports.build_derived_research_export(run_id=UUID(context['run_id']), tenant_id='tenant_a')
         with ZipFile(io.BytesIO(data)) as archive:
-            assert json.loads(archive.read('manifest.json'))['export_schema_version'] == '1.11'
+            assert json.loads(archive.read('manifest.json'))['export_schema_version'] == '1.12'
             messages = [json.loads(line) for line in archive.read('records/feedback_chat_messages.jsonl').splitlines()]
             assert [row['session_id'] for row in messages] == [str(session_id), str(session_id)]
             assert {row['role'] for row in messages} == {'candidate', 'assistant'}

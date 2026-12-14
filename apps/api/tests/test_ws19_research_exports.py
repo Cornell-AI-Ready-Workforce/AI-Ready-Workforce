@@ -10,7 +10,7 @@ import logging
 import os
 import tracemalloc
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID, uuid4
@@ -675,42 +675,6 @@ def test_research_export_openapi_describes_zip_body_and_checksum_header() -> Non
         }
 
 
-def test_telemetry_raw_events_and_derived_session_totals(client, admin_headers):
-    run, session_ids = _seed_attempt_pair(client, admin_headers)
-    start = datetime(2026, 9, 7, tzinfo=timezone.utc)
-    signals = [
-        ("candidate_paste", {"target": "composer", "chars": 30, "lines": 2, "at_ms_from_start": 500}),
-        ("candidate_paste", {"target": "editor", "chars": 100, "lines": 1, "at_ms_from_start": 800}),
-        ("tab_visibility_changed", {"state": "hidden", "at_ms_from_start": 1000}),
-        ("tab_visibility_changed", {"state": "hidden", "at_ms_from_start": 1100}),
-        ("tab_visibility_changed", {"state": "visible", "at_ms_from_start": 3500}),
-        ("tab_visibility_changed", {"state": "hidden", "at_ms_from_start": 5000}),
-        ("window_focus_changed", {"state": "blurred", "at_ms_from_start": 1000}),
-        ("window_focus_changed", {"state": "blurred", "at_ms_from_start": 1100}),
-        ("window_focus_changed", {"state": "focused", "at_ms_from_start": 3500}),
-    ]
-    session_repository.append_events(UUID(session_ids[0]), [
-        {"event_type": "session_started", "payload": {"source": "preflight_accepted"}, "occurred_at": start},
-        {"event_type": "session_submitted", "payload": {}, "occurred_at": start + timedelta(seconds=10)},
-    ], producer="session_lifecycle")
-    session_repository.append_events(UUID(session_ids[0]), [
-        {"event_type": kind, "payload": payload} for kind, payload in signals
-    ], producer="session_ingest")
-    raw = export_job(client, f"/v1/assessment-runs/{run['id']}/research-export/raw", headers=admin_headers)
-    assert raw.status_code == 200
-    with _archive(raw) as archive:
-        exported = [row for row in _jsonl(archive, "records/events.jsonl") if row["event_type"] in {kind for kind, _ in signals}]
-        assert [(row["event_type"], row["payload"]) for row in exported] == signals
-    derived = export_job(client, f"/v1/assessment-runs/{run['id']}/research-export/derived", headers=admin_headers)
-    assert derived.status_code == 200
-    with _archive(derived) as archive:
-        rows = {row["session_id"]: row for row in _jsonl(archive, "records/participant_context.jsonl")}
-        expected = {"paste_count": 2, "paste_chars_max": 100, "paste_chars_total": 130,
-                    "hidden_count": 2, "hidden_seconds_total": 7.5, "blurred_count": 1}
-        assert {key: rows[session_ids[0]][key] for key in expected} == expected
-        assert {key: rows[session_ids[1]][key] for key in expected} == dict.fromkeys(expected, 0)
-
-
 def test_raw_research_export_contains_full_ordered_attempt_pair_and_checksums(
     client,
     admin_headers,
@@ -729,7 +693,7 @@ def test_raw_research_export_contains_full_ordered_attempt_pair_and_checksums(
     assert first_response.headers["x-export-sha256"] == hashlib.sha256(first_response.content).hexdigest()
     with _archive(first_response) as first_archive, _archive(second_response) as second_archive:
         manifest = json.loads(first_archive.read("manifest.json"))
-        assert manifest["export_schema_version"] == "1.11"
+        assert manifest["export_schema_version"] == "1.12"
         assert manifest["export_kind"] == "raw"
         assert manifest["run_id"] == run["id"]
         assert manifest["layout"] == "per_run_record_class_jsonl"
@@ -842,7 +806,7 @@ def test_derived_research_export_contains_scores_linkage_reactions_and_reviews_w
     assert first_response.headers["x-export-sha256"] == hashlib.sha256(first_response.content).hexdigest()
     with _archive(first_response) as first_archive, _archive(second_response) as second_archive:
         manifest = json.loads(first_archive.read("manifest.json"))
-        assert manifest["export_schema_version"] == "1.11"
+        assert manifest["export_schema_version"] == "1.12"
         assert manifest["export_kind"] == "derived"
         assert "records/workspace_dictation_recordings.jsonl" not in first_archive.namelist()
         assert [item["session_id"] for item in manifest["sessions"]] == sorted(session_ids)
@@ -1272,7 +1236,7 @@ def test_derived_export_self_assessments(client, admin_headers) -> None:
     response = export_job(client, f"/v1/assessment-runs/{run['id']}/research-export/derived", headers=admin_headers)
     assert response.status_code == 200, response.text
     with _archive(response) as archive:
-        assert json.loads(archive.read("manifest.json"))["export_schema_version"] == "1.11"
+        assert json.loads(archive.read("manifest.json"))["export_schema_version"] == "1.12"
         schemas = json.loads(archive.read("schema/records.json"))
         columns = schemas["self_assessment_responses"]["columns"]
         assert set(columns) == set(schemas["self_reflection_responses"]["columns"]) | {

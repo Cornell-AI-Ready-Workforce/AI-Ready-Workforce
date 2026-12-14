@@ -36,7 +36,7 @@ def test_pilot_reader_reads_generated_14_and_checks_schema_members(client, admin
     path = tmp_path / f"{kind}.zip"
     path.write_bytes(response.content)
     exported = _read_archive(path, kind)
-    assert exported.manifest["export_schema_version"] == "1.11"
+    assert exported.manifest["export_schema_version"] == "1.12"
     assert {row["session_id"] for row in exported.manifest["sessions"]} == set(session_ids)
     assert all("/" not in name for name in exported.records)
     if kind == "raw":

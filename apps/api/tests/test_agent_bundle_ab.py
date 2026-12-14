@@ -35,7 +35,7 @@ def test_verified_export_reads_generated_14_and_checks_schema_members(client, ad
     path = tmp_path / f"{kind}.zip"
     path.write_bytes(response.content)
     exported = read_verified_export(path, expected_kind=kind)
-    assert exported.manifest["export_schema_version"] == "1.11"
+    assert exported.manifest["export_schema_version"] == "1.12"
     assert {row["session_id"] for row in exported.manifest["sessions"]} == set(session_ids)
     assert all("/" not in name for name in exported.records)
     with ZipFile(path) as archive:

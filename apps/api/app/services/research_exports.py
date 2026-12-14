@@ -69,7 +69,7 @@ from app.services.cohort_report import CohortReportStateError, display_dimension
 from app.services.export_serialization import json_value, model_columns as _model_columns, records_jsonl, serialized_row
 from app.services.export_serialization import normalized_key as _normalized_key, steps_record_exportable
 from app.services.export_serialization import without_confidence_fields as _without_confidence_fields
-from app.services.research_export_telemetry import _telemetry_summary
+from app.services.research_export_telemetry import TELEMETRY_COLUMNS, _telemetry_summary
 from app.services.retired_copies import session_copy
 from app.services.retired_jobs import load_stored_scores, retired_copy_protocol
 from app.services.score_switch_exports import report_records as _report_records
@@ -353,8 +353,8 @@ def _built_record_columns() -> dict[str, dict[str, str]]:
         "participant_context": {
             "submit_source": session_columns["submit_source"],
             **attempt, "external_ref": "JSON", "feedback_condition": "VARCHAR", "participant_email": "VARCHAR",
-            "role_context": "JSON", "hidden_seconds_total": "FLOAT",
-            **dict.fromkeys(("paste_count", "paste_chars_max", "paste_chars_total", "hidden_count", "blurred_count"), "INTEGER"),
+            "role_context": "JSON",
+            **TELEMETRY_COLUMNS,
         },
         "debrief_answers": {},
     }

@@ -102,8 +102,8 @@ def _check_examples(payload: dict) -> None:
 
 
 def _check_research_schema() -> None:
-    if RESEARCH_EXPORT_SCHEMA_VERSION != "1.11":
-        raise RuntimeError("export-schema: research version must be 1.11")
+    if RESEARCH_EXPORT_SCHEMA_VERSION != "1.12":
+        raise RuntimeError("export-schema: research version must be 1.12")
     for kind, classes in (("raw", RAW_RECORD_CLASSES), ("derived", DERIVED_RECORD_CLASSES)):
         files = _schema_files(kind, classes)
         if set(files) != {"README.md", "schema/events.json", "schema/records.json"}:
@@ -126,6 +126,9 @@ def _check_research_schema() -> None:
         else:
             if not {"score_runs", "calibration_scores", "calibration_adjudications"} <= records.keys():
                 raise RuntimeError("export-schema: missing score provenance classes")
+            context = records["participant_context"]["columns"]
+            if context.get("paused_count") != "INTEGER" or context.get("paused_seconds_total") != "FLOAT":
+                raise RuntimeError("export-schema: participant_context missing pause totals or incorrect types")
             columns = records["scores"]["columns"]
             if any("score_status" not in records[name]["columns"]
                    for name in ("scores", "reports", "employer_analysis", "interpretations")):

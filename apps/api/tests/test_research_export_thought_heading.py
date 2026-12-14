@@ -35,7 +35,7 @@ def test_raw_llm_calls_export_the_thought_heading(client, admin_headers):
         manifest = json.loads(archive.read("manifest.json"))
         columns = json.loads(archive.read("schema/records.json"))["llm_calls"]["columns"]
         rows = {row["id"]: row for row in _jsonl(archive, "records/llm_calls.jsonl")}
-    assert manifest["export_schema_version"] == "1.11"
+    assert manifest["export_schema_version"] == "1.12"
     assert columns["thought_heading"] == "VARCHAR(160)"
     assert rows["call-with-heading"]["thought_heading"] == "Revising Budget Allocation"
     assert rows["call-without-heading"]["thought_heading"] is None

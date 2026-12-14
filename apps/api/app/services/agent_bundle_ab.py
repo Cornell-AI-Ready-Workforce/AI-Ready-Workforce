@@ -248,7 +248,7 @@ def read_verified_export(
                 raise ExportValidationError("manifest_invalid") from exc
             if not isinstance(manifest, dict):
                 raise ExportValidationError("manifest_invalid")
-            if manifest.get("export_schema_version") not in {f"1.{n}" for n in range(12)}:
+            if manifest.get("export_schema_version") not in {f"1.{n}" for n in range(13)}:
                 raise ExportValidationError("export_schema_unsupported")
             if manifest.get("layout") != EXPORT_LAYOUT:
                 raise ExportValidationError("export_layout_unsupported")
