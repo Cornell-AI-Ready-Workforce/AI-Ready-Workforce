@@ -49,4 +49,14 @@ describe("PausedPage", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("The timer did not resume. Try again.")
   })
+
+  // DESIGN.md §2: token radii, and gap rather than sibling margins.
+  it("uses a token radius and spaces its parts with gap", () => {
+    renderPage({ error: "The timer did not resume. Try again." })
+
+    const page = screen.getByRole("dialog", { name: "Paused" })
+    const classes = [page, ...page.querySelectorAll("*")].map((element) => element.getAttribute("class") ?? "")
+    expect(classes.filter((value) => /rounded-\[(?!var\()/.test(value))).toEqual([])
+    expect(classes.filter((value) => /(^|\s)-?m[trblxy]?-/.test(value))).toEqual([])
+  })
 })

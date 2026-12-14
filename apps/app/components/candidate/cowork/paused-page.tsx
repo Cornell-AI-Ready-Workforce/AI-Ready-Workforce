@@ -37,20 +37,22 @@ export function PausedPage({
         </div>
       </header>
       <div className="grid flex-1 place-items-center p-6">
-        <div className="flex w-[520px] max-w-full flex-col items-center pt-2 text-center">
-          <span
-            aria-hidden="true"
-            className="grid size-12 place-items-center rounded-full bg-[var(--color-accent-tint)] text-[var(--color-accent)]"
-          >
-            <PauseIcon className="size-5" />
-          </span>
-          <h1
-            id="cowork-paused-title"
-            className="mt-5 text-[28px] leading-[1.2] font-medium tracking-[-0.02em] text-[var(--color-heading)]"
-          >
-            Paused
-          </h1>
-          <div className="mt-8 flex flex-col items-center gap-3">
+        <div className="flex w-[520px] max-w-full flex-col items-center gap-8 pt-2 text-center">
+          <div className="flex flex-col items-center gap-5">
+            <span
+              aria-hidden="true"
+              className="grid size-12 place-items-center rounded-full bg-[var(--color-accent-tint)] text-[var(--color-accent)]"
+            >
+              <PauseIcon className="size-5" />
+            </span>
+            <h1
+              id="cowork-paused-title"
+              className="text-[28px] leading-[1.2] font-medium tracking-[-0.02em] text-[var(--color-heading)]"
+            >
+              Paused
+            </h1>
+          </div>
+          <div className="flex flex-col items-center gap-3">
             {minutes !== null && seconds !== null ? (
               <span className="font-mono text-[112px] leading-none font-medium tracking-[-0.03em] text-[var(--color-heading)] tabular-nums">
                 {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
@@ -60,27 +62,29 @@ export function PausedPage({
               Time left
             </span>
           </div>
-          <p className="mt-8 text-[16px] leading-[1.45] text-[var(--color-body)]">
+          <p className="text-[16px] leading-[1.45] text-[var(--color-body)]">
             The timer is stopped. Your work is saved.
           </p>
-          {/* The mock-up's 12 px box radius and 48 px height; the shared primary
-              variant gives the colours, hover and focus ring. */}
-          <Button
-            type="button"
-            variant="primary"
-            autoFocus
-            disabled={resuming}
-            onClick={onResume}
-            className="mt-8 h-12 min-w-[240px] gap-2 rounded-[12px] px-6 text-[16px] leading-none"
-          >
-            <PlayIcon aria-hidden="true" className="size-4" />
-            {resuming ? "Resuming…" : "Resume"}
-          </Button>
-          {error ? (
-            <p role="alert" className="mt-4 text-[14px] text-[var(--color-ruby)]">
-              {error}
-            </p>
-          ) : null}
+          <div className="flex flex-col items-center gap-4">
+            {/* The mock-up's 48 px height; the shared primary variant gives the
+                radius, colours, hover and focus ring. */}
+            <Button
+              type="button"
+              variant="primary"
+              autoFocus
+              disabled={resuming}
+              onClick={onResume}
+              className="h-12 min-w-[240px] gap-2 px-6 text-[16px] leading-none"
+            >
+              <PlayIcon aria-hidden="true" className="size-4" />
+              {resuming ? "Resuming…" : "Resume"}
+            </Button>
+            {error ? (
+              <p role="alert" className="text-[14px] text-[var(--color-ruby)]">
+                {error}
+              </p>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>
