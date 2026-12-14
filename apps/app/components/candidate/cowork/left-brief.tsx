@@ -8,7 +8,7 @@ import { DeliverableSlot } from "./deliverable-link"
 import { preloadFileViewerPane } from "./load-file-viewer-pane"
 
 // Left brief (Cowork Workspace — Build Spec, §"Left brief"). 288px canvas
-// surface, three stacked sections (Task · Objective · Deliverables) with a
+// surface, three stacked sections (title · Task · Deliverables) with a
 // single divider above Deliverables — no nested cards. Each deliverable is a
 // slot the candidate links an output to through the shared linking dialog
 // (owner design A+B).
@@ -63,16 +63,16 @@ export function LeftBrief({
     <aside className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--color-canvas)]">
       <div className="min-h-0 flex-1 overflow-y-auto ops-scroll-region" tabIndex={0} aria-label="Task instructions">
         <div id="cowork-tour-task">
-          {/* Task */}
+          {/* Title */}
           <section className="flex flex-col gap-2 px-5 pt-4 pb-1.5">
             <h1 className="text-[19px] font-medium leading-[1.25] tracking-[-0.015em] text-[var(--color-heading)]">
               {task.title}
             </h1>
           </section>
 
-          {/* Objective */}
+          {/* Task text */}
           <section className="flex flex-col gap-2 px-5 pt-2.5 pb-4">
-            <Eyebrow>Objective</Eyebrow>
+            <Eyebrow>Task</Eyebrow>
             <p className="whitespace-pre-wrap text-[15px] leading-[1.55] text-[var(--color-label)]">
               {task.primarySource && primarySourceIndex >= 0 ? (
                 <>

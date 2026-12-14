@@ -108,8 +108,8 @@ describe("Cowork Workspace — active scenario", () => {
     // The task title heads the left task pane instead.
     expect(screen.getByRole("heading", { name: /Recommend Q3 ad-set budget reallocation/ })).toBeInTheDocument()
     expect(screen.getByText(/Decide which ad sets to scale, hold, or cut/)).toBeInTheDocument()
-    expect(screen.queryByText(/^Task$/)).toBeNull()
-    expect(screen.getByText("Objective")).toBeInTheDocument()
+    expect(screen.getByText("Task")).toBeInTheDocument()
+    expect(screen.queryByText("Objective")).toBeNull()
     expect(screen.getByText("Deliverables")).toBeInTheDocument()
   })
 

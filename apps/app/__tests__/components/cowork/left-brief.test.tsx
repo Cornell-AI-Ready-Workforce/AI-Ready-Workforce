@@ -201,6 +201,16 @@ describe("LeftBrief deliverable selection visibility", () => {
   })
 })
 
+describe("LeftBrief task text", () => {
+  it("labels the task text Task (L742)", () => {
+    render(<LeftBrief task={taskWithTime(23)} outputs={[]} />)
+
+    const text = screen.getByText("Draft the requested note.")
+    expect(text.previousElementSibling).toHaveTextContent(/^Task$/)
+    expect(screen.queryByText("Objective")).toBeNull()
+  })
+})
+
 describe("LeftBrief primary source", () => {
   it("opens the curated primary source from the objective", async () => {
     const onArtifactOpen = vi.fn()
