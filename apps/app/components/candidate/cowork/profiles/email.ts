@@ -3,15 +3,18 @@
 // (L594) under its profile root. The stored header[data-email] holds the field
 // values only, and each stored field shows as stored: the From value is the
 // sender line. The app draws the initials avatar, the recipient
-// labels, "me" on a source email sent to "[You]", and the save-time date on an
+// labels, "me" on a source email sent to "[You]", "me" and a person icon on an
+// output sent from "[You]" (L742), and the save-time date on an
 // output. Drawn nodes are empty spans whose words are CSS generated content, so
 // no drawn word is DOM text: it cannot enter a selection, a quote or the text the
 // AI Assistant reads. Drawn nodes carry only data-aiw-render, data-aiw-text (the
 // initials or the date) and aria-hidden on the avatar, and are never saved. The
-// only stored text off screen is a To named "[You]", which shows as "me".
+// only stored text off screen is a source's To named "[You]" and an output's
+// From named "[You]", each of which shows as "me".
 
 // The scenario convention for the participant: a source email's To names
-// "[You]" when it was sent to the candidate.
+// "[You]" when it was sent to the candidate, and a draft output's From names
+// "[You]" as its sender.
 export const PARTICIPANT_NAME = "[You]"
 
 const MARK = "header[data-email] > [data-aiw-render"
@@ -70,13 +73,18 @@ export const MAIL_CSS = [
   `${MARK}="label-to"]::before{content:"to"}`,
   `${MARK}="label-cc"]::before{content:"Cc"}`,
   `${MARK}="label-bcc"]::before{content:"Bcc"}`,
-  `${MARK}="me"]::before{content:"me"}`,
+  `${MARK}="me"]::before,${MARK}="me-from"]::before{content:"me"}`,
   `${MARK}="avatar"]{grid-area:avatar;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--doc-rule);border-radius:50%;background:var(--doc-surface);color:var(--doc-fg);font-size:14px;font-weight:600;line-height:1}`,
+  // The sender line "me" in the stored From's place, and a person icon in the avatar (L742).
+  `${MARK}="me-from"]{grid-area:from;font-size:15px;font-weight:600;color:var(--doc-fg)}`,
+  `${MARK}="avatar"]:has(~ [data-aiw-render="me-from"])::before{content:"";width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") center/contain no-repeat}`,
   `${MARK}="label-to"]{grid-area:label-to;padding-right:4px}`,
   `${MARK}="label-cc"]{grid-area:label-cc;padding-right:4px}`,
   `${MARK}="label-bcc"]{grid-area:label-bcc;padding-right:4px}`,
   // "to me" replaces a stored To named "[You]" on screen; the value stays in the DOM.
   `${MARK}="me"] + p[data-field="to"]{display:none!important}`,
+  // "me" replaces a stored From named "[You]" on an output's screen; the value stays in the DOM.
+  `${MARK}="me-from"] + p[data-field="from"]{display:none!important}`,
 ].join("\n")
 
 /**
@@ -84,12 +92,15 @@ export const MAIL_CSS = [
  * call finds them (an output draws again after each edit). date is the output's
  * save time; a source shows its stored date field, if any. participant is
  * PARTICIPANT_NAME on a source and null on an output: a To whose name part is
- * exactly that draws "to me"; any other To stays on screen after "to".
+ * exactly that draws "to me"; any other To stays on screen after "to". sender
+ * is PARTICIPANT_NAME on an output and null on a source: a From whose name part
+ * is exactly that draws "me" with a person icon in the avatar (L742); any other
+ * From stays on screen with its initials.
  *
  * Self-contained, with no outside names (so the name comes in as an argument):
  * the source frame runs its source text (MAIL_FRAME_SCRIPT).
  */
-export function decorateMail(header: Element, date: string | null, participant: string | null): void {
+export function decorateMail(header: Element, date: string | null, participant: string | null, sender: string | null): void {
   const marker = "data-aiw-render"
   const doc = header.ownerDocument
   const children = () => Array.from(header.children)
@@ -113,14 +124,18 @@ export function decorateMail(header: Element, date: string | null, participant: 
     const parts = /^(.*?) ?<([^<>]*)>$/.exec(value)
     return parts ? parts[1] || parts[2] : value
   }
-  const name = nameOf(field("from"))
+  const from = field("from")
+  const name = nameOf(from)
+  const fromMe = Boolean(sender && from && name === sender)
   // Initials: the first letters of the name's first and last words, or the
   // first letter of an address.
   const isAddress = name.includes("@") && !name.includes(" ")
   const words = name.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)
   const initial = (word: string | undefined) => (word ? Array.from(word)[0] : "")
   const initials = (initial(words[0]) + (words.length > 1 && !isAddress ? initial(words[words.length - 1]) : "")).toUpperCase()
-  draw("avatar", header.firstElementChild, initials).setAttribute("aria-hidden", "true")
+  draw("avatar", header.firstElementChild, fromMe ? "" : initials).setAttribute("aria-hidden", "true")
+  if (fromMe) draw("me-from", from)
+  else remove("me-from")
   for (const fieldName of ["to", "cc", "bcc"]) {
     const target = field(fieldName)
     if (target) draw(`label-${fieldName}`, target)
@@ -140,7 +155,7 @@ const decorateMail = ${decorateMail.toString()};
 const participant = ${JSON.stringify(PARTICIPANT_NAME)};
 const draw = () => {
   const header = document.querySelector("header[data-email]");
-  if (header) decorateMail(header, null, participant);
+  if (header) decorateMail(header, null, participant, null);
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw);
 else draw();

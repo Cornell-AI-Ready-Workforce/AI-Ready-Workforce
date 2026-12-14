@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-11
+Status: canonical | Last verified: 2026-12-13
 
 ## 0. Sources and precedence
 
@@ -311,6 +311,10 @@ never the rule code (L198):
 | `unsafe_css` | This change adds a style the deck doesn’t allow. |
 | `utf8` | This change contains characters the deck can’t store. |
 | Any other rule | This change can’t be saved. Cancel it and try again. |
+
+An `output_html_v1` email whose From is named `[You]` shows the sender line as
+**me**, with a person icon in the avatar. A click on that line starts no edit,
+and the stored From does not change (L742).
 
 While an `output_html_v1` email is edited, an empty Cc or Bcc row shows; its
 read-only views and History hide it. In Work, an empty field of an email, document or deck

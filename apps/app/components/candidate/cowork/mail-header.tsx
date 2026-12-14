@@ -20,7 +20,7 @@ function mailItems(blocks: EmailHeaderBlock[]): MailItem[] {
     field.textContent = block.text
     header.append(field)
   }
-  decorateMail(header, null, PARTICIPANT_NAME)
+  decorateMail(header, null, PARTICIPANT_NAME, null)
   let next = 0
   return Array.from(header.children, (node) => {
     const role = node.getAttribute("data-aiw-render")

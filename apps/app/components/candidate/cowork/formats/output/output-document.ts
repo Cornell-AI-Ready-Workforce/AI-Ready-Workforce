@@ -11,7 +11,7 @@ import type { DocLook } from "@/lib/aiw/cowork-session"
 
 import { docTokenDeclarations } from "@/components/candidate/cowork/doc-theme-tokens"
 import { profileStylesheet } from "@/components/candidate/cowork/profiles"
-import { decorateMail } from "@/components/candidate/cowork/profiles/email"
+import { decorateMail, PARTICIPANT_NAME } from "@/components/candidate/cowork/profiles/email"
 import { HOUSE_STYLE_DOCUMENT_CSS } from "@/components/candidate/cowork/profiles/house-style"
 import { drawCharts } from "./output-charts"
 
@@ -159,10 +159,10 @@ export function mountOutput(
   return shadow
 }
 
-/** The email profile's drawn nodes, with the save-time date (L589). */
+/** The email profile's drawn nodes, with the save-time date (L589) and "me" for a From named "[You]" (L742). */
 export function decorateEmail(main: Element, date: string | null): void {
   const header = main.querySelector("header[data-email]")
-  if (header) decorateMail(header, date, null)
+  if (header) decorateMail(header, date, null, PARTICIPANT_NAME)
 }
 
 /** The system-owned date an email shows: the time of the revision on screen. */

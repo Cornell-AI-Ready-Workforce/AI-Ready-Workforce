@@ -1,10 +1,11 @@
 /**
  * The mail look (L589): one decorator and one stylesheet for a source email in
  * its frame and an email output. The decorator draws the avatar, the recipient
- * labels, "to me" on a source sent to "[You]", and an output's date as empty
- * nodes whose words are CSS generated content, and never changes a stored node.
- * Every stored field shows as stored, the From value as the sender line; the
- * only stored text off screen is a To named "[You]".
+ * labels, "to me" on a source sent to "[You]", "me" on an output sent from
+ * "[You]" (L742), and an output's date as empty nodes whose words are CSS
+ * generated content, and never changes a stored node. Every other stored field
+ * shows as stored, the From value as the sender line; the only stored text off
+ * screen is a source's To and an output's From named "[You]".
  */
 
 import { afterEach, describe, expect, it } from "vitest"
@@ -44,7 +45,7 @@ describe("decorateMail", () => {
   it("draws a source email's look around its stored fields and changes none of them", () => {
     const doc = parse(SOURCE())
     const before = storedOf(doc)
-    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME)
+    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME, null)
 
     expect(drawnOf(doc)).toEqual([
       ["avatar", "AR"],
@@ -65,14 +66,14 @@ describe("decorateMail", () => {
 
   it.each(["[You] &lt;you@acme-example.com&gt;", "[You]", " [You]  &lt;other@example.test&gt; "])("draws \"to me\" before a stored To named exactly \"[You]\" (%j)", (to) => {
     const doc = parse(SOURCE(withField("to", to)))
-    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME)
+    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME, null)
     expect(drawnOf(doc).slice(1, 3)).toEqual([["label-to", null], ["me", null]])
     expect(doc.querySelector('[data-aiw-render="me"]')!.nextElementSibling!.getAttribute("data-field")).toBe("to")
   })
 
   it.each(["You", "[you] &lt;you@example.test&gt;", "[You] &lt;you@example.test&gt;, Sam Lee &lt;sam@example.test&gt;", "&lt;you@example.test&gt;", "Sam Lee"])("draws \"to\" and leaves any other stored To on screen (%j)", (to) => {
     const doc = parse(SOURCE(withField("to", to)))
-    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME)
+    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME, null)
     expect(doc.querySelector('[data-aiw-render="me"]')).toBeNull()
     expect(doc.querySelector('[data-aiw-render="label-to"]')!.nextElementSibling!.getAttribute("data-field")).toBe("to")
   })
@@ -80,7 +81,7 @@ describe("decorateMail", () => {
   it("draws a source's Bcc as a deliverable's, and no date when the source has none", () => {
     const fields: [string, string][] = [FIELDS[0], ["to", "Sam Lee"], FIELDS[2], ["bcc", "Pat Kim"], FIELDS[4]]
     const doc = parse(SOURCE(fields))
-    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME)
+    decorateMail(doc.querySelector("header[data-email]")!, null, PARTICIPANT_NAME, null)
     expect(drawnOf(doc).map(([role]) => role)).toEqual(["avatar", "label-to", "label-cc", "label-bcc"])
     expect(Array.from(doc.querySelector("header[data-email]")!.children, (node) => node.getAttribute("data-field") ?? node.getAttribute("data-aiw-render")))
       .toEqual(["avatar", "from", "label-to", "to", "label-cc", "cc", "label-bcc", "bcc", "subject"])
@@ -89,19 +90,24 @@ describe("decorateMail", () => {
   it("draws an output's date before the subject, shows its To value, and updates in place on a later call", () => {
     const doc = parse(SOURCE([["from", "[You]"], ["to", "Dana"], ["cc", ""], ["bcc", ""], ["subject", ""]]))
     const head = doc.querySelector("header[data-email]")!
-    decorateMail(head, "Tue, 10 Nov 2026, 02:34 pm", null)
+    const before = storedOf(doc)
+    decorateMail(head, "Tue, 10 Nov 2026, 02:34 pm", null, PARTICIPANT_NAME)
+    // L742: a From named "[You]" shows as "me", with a person icon in place of the initials.
     expect(drawnOf(doc)).toEqual([
-      ["avatar", "Y"],
+      ["avatar", ""],
+      ["me-from", null],
       ["label-to", null],
       ["label-cc", null],
       ["label-bcc", null],
       ["date", "Tue, 10 Nov 2026, 02:34 pm"],
     ])
     expectNoDrawnText(doc)
+    expect(storedOf(doc)).toEqual(before)
+    expect(head.querySelector('[data-aiw-render="me-from"]')!.nextElementSibling!.getAttribute("data-field")).toBe("from")
     expect(head.lastElementChild!.getAttribute("data-field")).toBe("subject")
 
     head.querySelector('[data-field="from"]')!.textContent = "Jordan Ellis <jordan@example.test>"
-    decorateMail(head, null, null)
+    decorateMail(head, null, null, PARTICIPANT_NAME)
     expect(drawnOf(doc)).toEqual([
       ["avatar", "JE"],
       ["label-to", null],
@@ -148,7 +154,7 @@ describe("the source frame's mail look", () => {
     const frame = framed(SOURCE())
 
     const expected = parse(SOURCE())
-    decorateMail(expected.querySelector("header[data-email]")!, null, PARTICIPANT_NAME)
+    decorateMail(expected.querySelector("header[data-email]")!, null, PARTICIPANT_NAME, null)
     expect(frame.document.querySelector("header[data-email]")!.outerHTML).toBe(expected.querySelector("header[data-email]")!.outerHTML)
   })
 
@@ -171,6 +177,20 @@ describe("the source frame's mail look", () => {
   it("puts \"me\" on screen in place of a stored To named \"[You]\"", () => {
     const frame = framed(SOURCE(FIELDS, ' data-profile="email"', "", "", `<style>${MAIL_CSS}</style>`))
     expect(hiddenText(frame)).toEqual(["[You] <you@example.test>"])
+  })
+
+  // An output's header in the same stylesheet: the sender line reads "me" (L742).
+  it.each([
+    ["[You] &lt;you@example.test&gt;", ["[You] <you@example.test>"], ""],
+    ["[You]", ["[You]"], ""],
+    ["Alex Rivera &lt;alex.rivera@example.test&gt;", [], "AR"],
+  ])("puts \"me\" on screen in place of an output's stored From %j only when it is named \"[You]\"", (stored, hidden, initials) => {
+    const fields = withField("to", "Sam Lee").map(([name, value]): [string, string] => [name, name === "from" ? stored : value])
+    const frame = framed(SOURCE(fields, ' data-profile="email"', "", "", `<style>${MAIL_CSS}</style>`))
+    decorateMail(frame.document.querySelector("header[data-email]")!, null, null, PARTICIPANT_NAME)
+    expect(hiddenText(frame)).toEqual(hidden)
+    expect(frame.document.querySelector('[data-aiw-render="avatar"]')!.getAttribute("data-aiw-text")).toBe(initials)
+    expectNoDrawnText(frame.document)
   })
 
   // The From line on screen is the stored From value itself, for every form.
