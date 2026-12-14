@@ -28,9 +28,17 @@ describe("loadBackendState timebox_state", () => {
     expect(state.progress.timebox_state).toBe(timeboxState)
   })
 
+  it("keeps a paused clock and its seconds left (L743)", async () => {
+    const state = await loadBackendState(apiWithProgress({ timebox_state: "paused", timebox_remaining_seconds: 2472 }))
+
+    expect(state.progress).toMatchObject({ timebox_state: "paused", timebox_remaining_seconds: 2472 })
+  })
+
   it.each([
     ["a missing timebox_state", { timebox_state: undefined }],
-    ["an unknown timebox_state", { timebox_state: "paused" }],
+    ["an unknown timebox_state", { timebox_state: "stopped" }],
+    ["a paused clock with no seconds left", { timebox_state: "paused", timebox_remaining_seconds: null }],
+    ["a paused clock with a fraction of a second", { timebox_state: "paused", timebox_remaining_seconds: 1.5 }],
     ["the removed grace timebox_state (L616)", { timebox_state: "grace" }],
     ["a bad timebox_deadline_at", { timebox_state: "running", timebox_deadline_at: "soon" }],
   ])("fails on %s with the workspace state error", async (_case, progress) => {

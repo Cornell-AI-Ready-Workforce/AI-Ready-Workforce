@@ -49,6 +49,8 @@ export function useTimeUpDialog({
     open: sawLive && !submitted && !dismissed && timeboxState === "expired",
     dismiss: () => setDismissed(true),
     onSubmit: trackSubmit,
+    // True from the start of a manual Submit until it fails; a pause waits.
+    submitting: submitted,
   }
 }
 

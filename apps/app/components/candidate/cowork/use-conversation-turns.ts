@@ -5,7 +5,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query"
 
 import { useMountEffect } from "@/hooks/use-mount-effect"
 import type { CoworkWorkspaceBackendState, CoworkWorkspaceSnapshot } from "@/lib/aiw/cowork-workspace"
-import { isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
+import { isCandidateSessionPaused, isCandidateSessionTimeExpired } from "@/lib/aiw/candidate-client"
 import type { PerformanceOutcome } from "@/lib/aiw/performance"
 import type {
   CandidateWorkspaceAssistantTurnOutcome,
@@ -396,10 +396,14 @@ export function useConversationTurns({
           // A pre-persist POST failure keeps the typed text recoverable and shows
           // the candidate-safe send-failure strip; a post-persist read failure
           // over a message that already landed keeps today's generic strip.
+          // A send refused because the timer is paused (L743, from another
+          // tab) is not an error: the re-read below shows the paused page.
           setBackendActionError(
-            messagePersisted
-              ? backendErrorMessage(error)
-              : candidateErrorMessage(error, MESSAGE_SEND_FAILED_MESSAGE),
+            isCandidateSessionPaused(error)
+              ? null
+              : messagePersisted
+                ? backendErrorMessage(error)
+                : candidateErrorMessage(error, MESSAGE_SEND_FAILED_MESSAGE),
           )
           // Return the unsent draft to the composer and drop its bubble the
           // instant a pre-persist POST fails — before the recovery refetch,

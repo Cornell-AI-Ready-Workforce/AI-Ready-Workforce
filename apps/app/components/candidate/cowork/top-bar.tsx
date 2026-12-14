@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useRef, useState, type Ref, type RefObject } from "react"
-import { Clock, PanelRightIcon, PanelRightCloseIcon, XIcon } from "lucide-react"
+import { Clock, PanelRightIcon, PanelRightCloseIcon, PauseIcon, XIcon } from "lucide-react"
 
 import { BrandMark } from "@/components/brand-mark"
 import { ThemeControl } from "@/components/theme-control"
@@ -156,6 +156,10 @@ export function TopBar({
   panelOpen,
   onTogglePanel,
   filesButtonRef,
+  onPause,
+  pauseDisabled = false,
+  pausing = false,
+  pauseButtonRef,
 }: {
   project: string
   timeRemainingMinutes: number | null
@@ -164,8 +168,15 @@ export function TopBar({
   panelOpen: boolean
   onTogglePanel: () => void
   filesButtonRef?: Ref<HTMLButtonElement>
+  // L743: the pause button beside the timer. It shows only while the server
+  // deadline runs and the workspace can change.
+  onPause?: () => void
+  pauseDisabled?: boolean
+  pausing?: boolean
+  pauseButtonRef?: Ref<HTMLButtonElement>
 }) {
   const timerRef = useRef<HTMLSpanElement>(null)
+  const showPause = Boolean(onPause && timeboxDeadlineAt && workspaceMutable)
   return (
     <>
       <header className="flex h-12 shrink-0 items-center justify-between bg-[var(--color-canvas)] px-4">
@@ -197,6 +208,22 @@ export function TopBar({
               timeRemainingMinutes={timeRemainingMinutes}
               timeboxDeadlineAt={timeboxDeadlineAt}
             />
+          ) : null}
+          {showPause ? (
+            <>
+              <span role="status" className="text-[13px] text-[var(--color-muted)] empty:hidden">
+                {pausing ? "Pausing…" : null}
+              </span>
+              <IconButton
+                ref={pauseButtonRef}
+                size={30}
+                className="text-[var(--color-body)]"
+                label="Pause timer"
+                disabled={pauseDisabled}
+                onClick={onPause}
+                icon={<PauseIcon className="size-4" />}
+              />
+            </>
           ) : null}
           {timeRemainingMinutes != null ? (
             <span

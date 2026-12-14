@@ -3,6 +3,7 @@
 import { type RefObject, Suspense } from "react"
 
 import {
+  isCandidateSessionPaused,
   isCandidateSessionTimeExpired,
   type CandidateApiClient,
   type CandidateWorkspaceArtifactViewInput,
@@ -38,6 +39,7 @@ export function ActiveFilePane({
   routeForwardOnTimeExpiry,
   setBackendActionError,
   addWorkspaceContext,
+  trackSave,
 }: {
   api: CoworkWorkspaceApi | null
   backendState: CoworkWorkspaceBackendState | undefined
@@ -53,6 +55,8 @@ export function ActiveFilePane({
   routeForwardOnTimeExpiry: () => void
   setBackendActionError: (error: string | null) => void
   addWorkspaceContext?: AddWorkspaceContext
+  // Counts the saves and restores that run, so a pause waits for them (L743).
+  trackSave: <T,>(run: () => Promise<T>) => Promise<T>
 }) {
   const {
     artifactView,
@@ -89,7 +93,7 @@ export function ActiveFilePane({
           input: Parameters<CandidateApiClient["restoreWorkspaceArtifactRevision"]>[2],
         ) => {
           try {
-            const result = await api.restoreWorkspaceArtifactRevision!(artifactView.artifact!.artifact_id, revisionId, input)
+            const result = await trackSave(() => api.restoreWorkspaceArtifactRevision!(artifactView.artifact!.artifact_id, revisionId, input))
             // The pane shows the restored revision from this response, so the
             // re-read below does not read it again as an assistant update.
             if (liveArtifactOpenIdRef.current === artifactView.openId) {
@@ -102,6 +106,8 @@ export function ActiveFilePane({
             return result
           } catch (error) {
             if (isCandidateSessionTimeExpired(error)) routeForwardOnTimeExpiry()
+            // Paused from another tab (L743): the re-read shows the paused page.
+            if (isCandidateSessionPaused(error)) void refetchBackendState()
             throw error
           }
         }
@@ -112,9 +118,9 @@ export function ActiveFilePane({
           const measurement = startPerformanceMeasurement("workspace.save")
           const artifactId = artifactView.artifact!.artifact_id
           try {
-            const result = measurement
-              ? await api.saveWorkspaceArtifactRevision!(artifactId, input, measurement.traceParent)
-              : await api.saveWorkspaceArtifactRevision!(artifactId, input)
+            const result = await trackSave(() => measurement
+              ? api.saveWorkspaceArtifactRevision!(artifactId, input, measurement.traceParent)
+              : api.saveWorkspaceArtifactRevision!(artifactId, input))
             // The editor adopts the stored revision from the save response.
             // Refresh the rest of the workspace through its usual query state.
             measurement?.end("ok")
@@ -128,6 +134,9 @@ export function ActiveFilePane({
               // ignores it rather than rendering a save error.
               routeForwardOnTimeExpiry()
             }
+            // Paused from another tab (L743): the re-read shows the paused page,
+            // and the pane keeps the draft without a save error.
+            if (isCandidateSessionPaused(error)) void refetchBackendState()
             throw error
           }
         }
@@ -144,6 +153,11 @@ export function ActiveFilePane({
             .catch((error: unknown) => {
               if (isCandidateSessionTimeExpired(error)) {
                 routeForwardOnTimeExpiry()
+                return
+              }
+              // Paused from another tab (L743): the re-read shows the paused page.
+              if (isCandidateSessionPaused(error)) {
+                void refetchBackendState()
                 return
               }
               setBackendActionError(ARTIFACT_VIEW_NOT_RECORDED_MESSAGE)

@@ -22,6 +22,7 @@ import { ConversationPane } from "./conversation-pane"
 import type { CoworkTourTerminationReason } from "./cowork-tour"
 import { CoworkWorkspaceBlocked } from "./cowork-workspace-blocked"
 import { LeftBrief } from "./left-brief"
+import { PausedPage } from "./paused-page"
 import { RightRail } from "./right-rail"
 import { SubmitDeliverables, SubmittedSessionFooter, type CoworkSubmitResult } from "./submit-deliverables"
 import { TimeUpDialog, useTimeUpDialog } from "./time-up-dialog"
@@ -38,6 +39,7 @@ import { useOpenArtifactReads } from "./use-open-artifact-reads"
 import { useWorkspaceBackend } from "./use-workspace-backend"
 import { useWorkspaceContext } from "./use-workspace-context"
 import { useWorkspacePanels } from "./use-workspace-panels"
+import { useTimeboxPause, type TimeboxClock } from "./use-timebox-pause"
 import { OUTPUT_STATUSES } from "./workspace-artifact-renderer"
 import { WorkspacePanelLayout } from "./workspace-panel-layout"
 import { useWorkspaceTour, WorkspaceTour } from "./workspace-tour"
@@ -65,6 +67,8 @@ export type CoworkWorkspaceApi = Pick<
   addWorkspaceContext?: CandidateApiClient["addWorkspaceContext"]
   removeWorkspaceContext?: CandidateApiClient["removeWorkspaceContext"]
   transcribeWorkspaceDictation?: CandidateApiClient["transcribeWorkspaceDictation"]
+  pauseTimebox?: CandidateApiClient["pauseTimebox"]
+  resumeTimebox?: CandidateApiClient["resumeTimebox"]
 }
 
 function scrollToTarget(id: string) {
@@ -108,7 +112,7 @@ function DiscardDraftDialog({ open, onKeep, onDiscard }: {
 // the scroll syncing. The compiled file measurement ref changes identity when
 // the artifact view's openId, loading, artifact or error changes, including
 // when the detail read lands.
-export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directEditEnabled = false, dictationMode = "off", feedbackCondition, onSubmit, attemptOneTourSeenKey = null, onAttemptOneTourTerminate, timeLimitMinutes, measureLoad = false }: {
+export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directEditEnabled = false, dictationMode = "off", feedbackCondition, onSubmit, attemptOneTourSeenKey = null, onAttemptOneTourTerminate, timeLimitMinutes, measureLoad = false, initialTimebox }: {
   snapshot: CoworkWorkspaceSnapshot
   sessionId?: string
   timeLimitMinutes?: number | null
@@ -126,6 +130,9 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
   onAttemptOneTourTerminate?: (reason: CoworkTourTerminationReason) => void | Promise<unknown>
   // Measure the first load from the navigation that opened the workspace.
   measureLoad?: boolean
+  // The clock from the session read: a reload while paused shows the paused
+  // page at once (L743).
+  initialTimebox?: TimeboxClock
 }) {
   "use no memo"
   const panels = useWorkspacePanels()
@@ -220,6 +227,17 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
     setBackendActionError,
   })
   const timeUp = useTimeUpDialog({ progress: backendState?.progress, workspaceMutable, onSubmit })
+  const timebox = useTimeboxPause({
+    api,
+    queryClient,
+    workspaceQueryKey,
+    progress: backendState?.progress,
+    initialTimebox,
+    fileViewerRef: openFile.fileViewerRef,
+    setBackendActionError,
+    routeForwardOnTimeExpiry,
+    refetchBackendState,
+  })
   const { deliverableSelection, handleSubmitWithExpiry, selectDeliverable, linkDeliverable } =
     useDeliverableSelection({ api, snapshot, onSubmit: timeUp.onSubmit, refetchBackendState, routeForwardOnTimeExpiry })
   const { pendingArtifactOpen, setPendingArtifactOpen, fileCloseButtonRef, performArtifactOpen, openArtifact, discardDraftAndOpen, closeArtifact } =
@@ -287,11 +305,26 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         )
       : <SubmittedSessionFooter sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} />
     : undefined
+  // A pause waits for an assistant turn, a save, a submit, or a pause or resume that runs.
+  const pauseDisabled =
+    timebox.pending !== null ||
+    turns.effectiveResponding ||
+    turns.savingDraftBeforeSend ||
+    Boolean(backendState?.conversation.active_turn) ||
+    timebox.saveRunning ||
+    timeUp.submitting
+  // L743: while paused, the paused page covers the workspace. The workspace
+  // stays mounted under it and inert, so a typed message or an unsaved draft is
+  // still there after Resume; its dialogs and the tour do not show.
+  const { paused } = timebox
   return (
+    <>
     <section
       ref={endLoadOnWorkspace}
       aria-label="Candidate workspace"
       onPasteCapture={onTelemetryPaste}
+      inert={paused}
+      aria-hidden={paused || undefined}
       className="flex h-screen w-full flex-col overflow-hidden bg-[var(--color-canvas)] text-[var(--color-heading)]"
     >
       <TopBar
@@ -302,6 +335,10 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         panelOpen={panelOpen}
         onTogglePanel={toggleFiles}
         filesButtonRef={filesButtonRef}
+        onPause={api?.pauseTimebox ? () => void timebox.pause() : undefined}
+        pauseDisabled={pauseDisabled}
+        pausing={timebox.pending === "pause"}
+        pauseButtonRef={timebox.pauseButtonRef}
       />
       <WorkspacePanelLayout
         panels={panels}
@@ -358,11 +395,12 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             routeForwardOnTimeExpiry={routeForwardOnTimeExpiry}
             setBackendActionError={setBackendActionError}
             addWorkspaceContext={context.addWorkspaceContext}
+            trackSave={timebox.trackSave}
           />
         }
       />
       <DiscardDraftDialog
-        open={pendingArtifactOpen !== null}
+        open={!paused && pendingArtifactOpen !== null}
         onKeep={() => setPendingArtifactOpen(null)}
         onDiscard={discardDraftAndOpen}
       />
@@ -372,7 +410,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
           mounting while it is collapsed would strand the tour at a shortened
           step set. Fresh sessions open Files by default, so this normally mounts
           immediately; if the pane is collapsed first, the tour waits for it. */}
-      {tour.tourShouldMount ? (
+      {tour.tourShouldMount && !paused ? (
         <WorkspaceTour
           tour={tour}
           attemptOneTourSeenKey={attemptOneTourSeenKey}
@@ -386,5 +424,14 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         />
       ) : null}
     </section>
+    {paused ? (
+      <PausedPage
+        remainingSeconds={timebox.remainingSeconds}
+        resuming={timebox.pending === "resume"}
+        error={timebox.resumeError}
+        onResume={() => void timebox.resume()}
+      />
+    ) : null}
+    </>
   )
 }

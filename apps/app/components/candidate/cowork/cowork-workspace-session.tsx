@@ -5,6 +5,7 @@ import { useState } from "react"
 import { submitCoworkSession } from "@/actions/session"
 import { CandidateApiClient } from "@/lib/aiw/candidate-client"
 import { buildCoworkSnapshotFromSession, coworkDocumentLook } from "@/lib/aiw/cowork-session"
+import type { components } from "@/lib/aiw/api-schema"
 import type { CandidateSession, FeedbackCondition } from "@/lib/aiw/types"
 
 import { CoworkPreflight } from "./cowork-preflight"
@@ -26,7 +27,11 @@ import { CoworkWorkspace } from "./cowork-workspace"
 
 const PREFLIGHT_CHECKBOX = "I've read the overview and I'm ready to begin."
 
-export function CoworkWorkspaceSession({ session }: { session: CandidateSession }) {
+// The session read carries the clock; lib/aiw/types.ts is at its size cap, so
+// the fields come from the schema here.
+type SessionClock = Partial<Pick<components["schemas"]["SessionDetail"], "timebox_state" | "timebox_remaining_seconds">>
+
+export function CoworkWorkspaceSession({ session }: { session: CandidateSession & SessionClock }) {
   // React Compiler keeps these identities stable across unchanged session input;
   // CoworkWorkspace keys its local composer state and backend poller on snapshot.
   const snapshot = buildCoworkSnapshotFromSession(session)
@@ -105,6 +110,11 @@ export function CoworkWorkspaceSession({ session }: { session: CandidateSession 
         attemptOneTourSeenKey={attemptOneTourSeenKey}
         onAttemptOneTourTerminate={reportTourTermination}
         measureLoad={acknowledgedOnArrival}
+        initialTimebox={
+          session.timebox_state
+            ? { timebox_state: session.timebox_state, timebox_remaining_seconds: session.timebox_remaining_seconds ?? null }
+            : undefined
+        }
       />
     </DocLookContext>
   )
