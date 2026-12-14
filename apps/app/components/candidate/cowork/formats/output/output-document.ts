@@ -65,13 +65,14 @@ const SERIES_RULES = CHART_SERIES.map((index) => [
 
 // The app's own rules inside the shadow root, after the document's and the
 // profile's: the document cannot use !important, so these win. Empty text
-// elements keep one line and show no mark (L586). Charts are the app's.
+// elements keep one line and show no mark (L586). Text shows no box, neither
+// under the pointer nor in edit: the caret alone shows where the text goes
+// (L743). An Assistant change keeps its outline. Charts are the app's.
 const APP_CSS = [
   `${ROOT_SELECTOR}{display:block;min-height:100%}`,
   "svg{overflow:hidden!important}",
   "[data-id]:empty::after{content:\"\\200b\"}",
-  `:host([data-output-editable]) :is(${OUTPUT_TEXT_ELEMENTS}):hover{outline:1px dashed var(--color-accent);outline-offset:3px}`,
-  "[contenteditable]{outline:2px solid var(--color-accent)!important;outline-offset:3px!important;cursor:text}",
+  "[contenteditable]{outline:none!important;cursor:text}",
   "[data-output-highlight]{outline:2px solid var(--color-accent)!important;outline-offset:3px!important}",
   // Read-only views and History hide an empty Cc or Bcc row (DESIGN.md).
   `:host(:not([data-output-editable])) header[data-email] > :is([${RENDER_MARKER}]:has(+ p:is([data-field="cc"],[data-field="bcc"]):empty),p:is([data-field="cc"],[data-field="bcc"]):empty){display:none!important}`,

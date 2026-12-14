@@ -140,7 +140,10 @@ describe("an empty output field (L586)", () => {
       const css = [...shadow.querySelectorAll("style")].map((style) => style.textContent).join("\n")
       const emptyRules = css.split(/(?<=\})/u).filter((rule) => rule.includes(":empty") && !rule.includes("display:none"))
       expect(emptyRules.map((rule) => rule.trim())).toEqual(['[data-id]:empty::after{content:"\\200b"}'])
-      expect(css).toMatch(/:host\(\[data-output-editable\]\) :is\([^)]*\):hover\{outline:1px dashed var\(--color-accent\)/u)
+      // L743: no box under the pointer or on the element in edit; an Assistant change keeps its outline.
+      expect(css).not.toMatch(/:hover\{outline/u)
+      expect(css).toContain("[contenteditable]{outline:none!important;cursor:text}")
+      expect(css).toContain("[data-output-highlight]{outline:2px solid var(--color-accent)!important")
     }
   })
 

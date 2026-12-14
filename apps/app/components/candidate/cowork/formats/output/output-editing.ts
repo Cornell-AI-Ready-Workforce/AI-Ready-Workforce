@@ -115,11 +115,29 @@ export function useOutputEditing(
   const reveal = (range: Range) => {
     if (root && draft.document.profile !== "deck") revealCaret(root.host, range)
   }
-  // An email's last body element, when a click lands in the empty page area under it.
-  const emailBodyEndAbove = (clientY: number) => {
-    const body = draft.document.profile === "email" ? draft.main.querySelector("section[data-body]") : null
-    const last = body ? Array.from(body.querySelectorAll(OUTPUT_TEXT_ELEMENTS)).at(-1) : undefined
-    return last && clientY > last.getBoundingClientRect().bottom ? last : null
+  // The text line a click off every text element of a document or an email
+  // puts the caret in (DESIGN.md, L743): under the body, its last element;
+  // elsewhere the nearest line, above or below first, then beside. An email's
+  // lines are its subject and its body; a click in its header starts no edit.
+  const lineNear = (target: Node | null, clientX: number, clientY: number) => {
+    const { profile } = draft.document
+    if (profile === "deck") return null
+    const element = target?.nodeType === 1 ? (target as Element) : target?.parentElement
+    if (element?.closest("header[data-email]")) return null
+    const body = profile === "email" ? draft.main.querySelector("section[data-body]") : draft.main
+    const textOf = (scope: Element | null) => (scope ? Array.from(scope.querySelectorAll(OUTPUT_TEXT_ELEMENTS)).filter((text) => outputEditableOf(text) === text) : [])
+    const last = textOf(body).at(-1)
+    if (last && clientY > last.getBoundingClientRect().bottom) return last
+    const lines = [...(profile === "email" ? textOf(draft.main.querySelector("header[data-email]")).filter((text) => text.getAttribute("data-field") === "subject") : []), ...textOf(body)]
+    const gap = (point: number, start: number, end: number) => (point < start ? start - point : point > end ? point - end : 0)
+    let nearest: { line: Element; y: number; x: number } | null = null
+    for (const line of lines) {
+      const box = line.getBoundingClientRect()
+      const y = gap(clientY, box.top, box.bottom)
+      const x = gap(clientX, box.left, box.right)
+      if (!nearest || y < nearest.y || (y === nearest.y && x < nearest.x)) nearest = { line, y, x }
+    }
+    return nearest?.line ?? null
   }
 
   // One step back or forward; the caret returns to the element being edited then.
@@ -142,13 +160,13 @@ export function useOutputEditing(
       if (!editable) return
       const element = outputEditableOf(pathTarget(event))
       if (!element) {
-        // A click under an email's body puts the caret at its end (DESIGN.md).
+        // A click off the text puts the caret at the end of the line it finds.
         // A drag that selects text and ends there keeps its selection.
         if (caret()?.collapsed === false) return
-        const last = emailBodyEndAbove(event.clientY)
-        if (last) {
-          beginEdit(draft, last)
-          focusEnd(last)
+        const line = lineNear(pathTarget(event), event.clientX, event.clientY)
+        if (line) {
+          beginEdit(draft, line)
+          focusEnd(line)
         }
         return
       }

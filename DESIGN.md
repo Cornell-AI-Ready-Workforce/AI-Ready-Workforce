@@ -318,8 +318,14 @@ and the stored From does not change (L742).
 
 While an `output_html_v1` email is edited, an empty Cc or Bcc row shows; its
 read-only views and History hide it. In Work, an empty field of an email, document or deck
-output shows no mark. It keeps its row, one line of height and the hover
-outline (L586). A refused output save or Assistant change shows the message
+output shows no mark. It keeps its row and one line of height (L586). Output
+text shows no box, neither under the pointer nor on the element in edit: the
+caret alone shows where the text goes. An Assistant change keeps its outline.
+In a document or email output, a click in the page area off every text element
+puts the caret at the end of the nearest text line; under the body, at the end
+of the body. In an email, the subject and the body lines count, and a click in
+the header (the avatar, the sender line, the labels, the date) starts no edit
+(L743). A refused output save or Assistant change shows the message
 for its rule. Only rules a candidate can trigger by typing, pasting, a toolbar
 action, a save beside a parallel revision or a scoped Assistant request have
 their own message:
