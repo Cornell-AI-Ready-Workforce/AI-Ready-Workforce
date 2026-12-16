@@ -1,6 +1,6 @@
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
-import { openSeededSession, seedCandidateSession } from "./support/candidate-session"
+import { animationsEnded, openSeededSession, seedCandidateSession } from "./support/candidate-session"
 import { openHtmlSession } from "./support/html-formats"
 
 // The left brief of the Cowork Workspace: the Task label (L742) and the
@@ -58,6 +58,7 @@ test("a Deliverables slot opens the linking dialog with the slot's file selected
   await reply.click()
   const dialog = screen.getByRole("dialog", "Select the artifact to submit as your Reply email")
   await dialog.waitFor()
+  await animationsEnded(browser)
   await app.screenshot("brief-deliverable-dialog")
 
   await expect(dialog.getByRole("radio")).toHaveCount(1)

@@ -113,3 +113,13 @@ export async function rateSelfAssessment(screen: Screen, timeout = 180_000) {
   }, { timeout: 30_000, intervals: [1000] }).toBe(true)
   await screen.getByRole("button", /^(Save self-assessment|See my feedback)$/).click()
 }
+
+// app.screenshot keeps CSS animations running, so a shot taken as a dialog
+// opens catches it mid fade-in. Resolves when every finite animation on the
+// page has ended.
+export const animationsEnded = (browser: Browser) =>
+  browser.evaluate(async () => {
+    const finite = document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+    await Promise.all(finite.map((animation) => animation.finished.catch(() => undefined)))
+    return finite.length
+  })

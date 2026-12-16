@@ -2,7 +2,7 @@ import { execFile } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
-import { rateSelfAssessment } from "./support/candidate-session"
+import { animationsEnded, rateSelfAssessment } from "./support/candidate-session"
 import { append, latestRevision, openFile, openHtmlSession } from "./support/html-formats"
 import { adminToken } from "./support/operator-api"
 
@@ -54,6 +54,7 @@ test("a candidate submits the file in each Deliverables slot, and the employer r
   await screen.getByRole("button", "Submit").click()
   const confirm = screen.getByRole("alertdialog", "Submit your deliverables?")
   await expect(confirm.getByRole("listitem")).toHaveText(saved.map((slot) => `${slot.label} — ${slot.title}`))
+  await animationsEnded(browser)
   await app.screenshot("output-submission-confirm")
   await confirm.getByRole("button", "Submit now").click()
   await rateSelfAssessment(screen, 120_000)
