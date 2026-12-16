@@ -1,6 +1,6 @@
-import { type Browser, test } from "@e2e-dev/web"
+import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
-import { append, chartLabels, DECK, EMAIL, latestRevision, openFile, openHtmlSession } from "./support/html-formats"
+import { append, chartLabels, DECK, EMAIL, emailHeaders, type EmailHeaderNode, latestRevision, openFile, openHtmlSession } from "./support/html-formats"
 
 // The output_html_v1 email and deck profiles of the html-formats-demo sample.
 // Each test seeds its own post-tour session. No model calls.
@@ -8,26 +8,8 @@ const CC = "jordan.park@northwind.example"
 const SLIDE1_NOTES = "Open with the headline: three regions on or near plan, West under."
 const LONG_BULLET = " The two accounts are Ridgeline Supply and Coastal Outfitters; both paused in the first week of August and neither has a restart date yet.".repeat(10)
 
-// The email header of each page in a region (the Work tab; a History
-// revision's Before and After), as the page shows it: the mail look's drawn
-// nodes (with their generated words) and the stored fields, in order, each with
-// its display and outline style.
-const emailHeaders = (browser: Browser, scope: string) =>
-  browser.evaluate((scope: string) =>
-    Array.from(document.querySelectorAll(`${scope} [data-testid="output-page"]`), (host) =>
-      Array.from(host.shadowRoot?.querySelector("header[data-email]")?.children ?? [], (node) => ({
-        drawn: node.getAttribute("data-aiw-render"),
-        generated: getComputedStyle(node, "::before").content,
-        generatedFrom: node.getAttribute("data-aiw-text"),
-        field: node.getAttribute("data-field"),
-        text: node.textContent ?? "",
-        display: getComputedStyle(node).display,
-        outline: getComputedStyle(node).outlineStyle,
-      }))), scope)
-
-type HeaderNode = Awaited<ReturnType<typeof emailHeaders>>[number][number]
 // The drawn nodes a page shows, by role (L589).
-const shownDrawn = (header: HeaderNode[]) => header.filter((node) => node.drawn !== null && node.display !== "none").map((node) => node.drawn)
+const shownDrawn = (header: EmailHeaderNode[]) => header.filter((node) => node.drawn !== null && node.display !== "none").map((node) => node.drawn)
 
 test("the email shows the mail look and the date, with empty Cc and Bcc rows shown while editing and hidden read-only", { tags: ["html-formats"], timeout: 180_000 }, async ({ app, screen, browser }) => {
   const { sessionId } = await openHtmlSession(app, browser)

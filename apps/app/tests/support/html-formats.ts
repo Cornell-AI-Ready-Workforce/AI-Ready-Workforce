@@ -74,6 +74,27 @@ export const chartLabels = (browser: Browser) =>
     return Array.from(root?.querySelectorAll("[data-chart-render] text.aiw-chart-label") ?? [], (node) => node.textContent ?? "")
   })
 
+// The email header of each page in a region (the Work tab; a History
+// revision's Before and After), as the page shows it: the mail look's drawn
+// nodes (with their generated words) and the stored fields, in order, each with
+// its display and outline style, and the mask image its ::before draws (the
+// person icon of a sender named "[You]", L742).
+export const emailHeaders = (browser: Browser, scope: string) =>
+  browser.evaluate((scope: string) =>
+    Array.from(document.querySelectorAll(`${scope} [data-testid="output-page"]`), (host) =>
+      Array.from(host.shadowRoot?.querySelector("header[data-email]")?.children ?? [], (node) => ({
+        drawn: node.getAttribute("data-aiw-render"),
+        generated: getComputedStyle(node, "::before").content,
+        generatedFrom: node.getAttribute("data-aiw-text"),
+        field: node.getAttribute("data-field"),
+        text: node.textContent ?? "",
+        display: getComputedStyle(node).display,
+        outline: getComputedStyle(node).outlineStyle,
+        icon: getComputedStyle(node, "::before").maskImage,
+      }))), scope)
+
+export type EmailHeaderNode = Awaited<ReturnType<typeof emailHeaders>>[number][number]
+
 // The H10 token values the app defines for a theme, as computed rgb() strings.
 export function themeTokens(theme: "light" | "dark"): Record<string, string> {
   const tokens: Record<string, string> = {}
