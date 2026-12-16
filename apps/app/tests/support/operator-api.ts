@@ -46,10 +46,10 @@ async function issueOperatorToken(): Promise<IssuedToken> {
 // apps/api/.env.local and apps/api/.env that exists. This repeats
 // seed_qa_session.py load_local_runtime_env on purpose, because the token
 // issued here must name the user and organization the seeder would name.
-const API_ROOT = fileURLToPath(new URL("../../../api/", import.meta.url))
+const SEEDER_ENV_FILES = ["../../../api/.env.local", "../../../api/.env"].map((entry) => fileURLToPath(new URL(entry, import.meta.url)))
 function seederEnv(name: string): string | undefined {
   if (process.env[name] !== undefined) return process.env[name]
-  const file = [".env.local", ".env"].map((entry) => API_ROOT + entry).find((entry) => existsSync(entry))
+  const file = SEEDER_ENV_FILES.find((entry) => existsSync(entry))
   if (!file) return undefined
   for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
     const line = raw.trim()
