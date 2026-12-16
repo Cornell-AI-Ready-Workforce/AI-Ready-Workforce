@@ -3,13 +3,14 @@
  * (L751). A reload during it shows it again from the first step, and while it
  * runs nothing in reach removes it or its anchor: Files cannot be hidden, the
  * open file cannot be closed on a do-it step, and the composer, the deliverable
- * links and Submit are inert.
+ * links and Submit are inert. All of it lifts when either end comes.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, screen, within } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import type { ReactNode } from "react"
 
-import { renderWithQuery as render } from "@/__tests__/render-with-query"
 import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 import { buildCoworkApi, buildCoworkSnapshot, served } from "@/__tests__/factories/cowork-workspace"
 import { CoworkWorkspace } from "@/components/candidate/cowork/cowork-workspace"
@@ -19,6 +20,7 @@ vi.mock("@/components/ui/resizable", () => import("@/__tests__/mocks/resizable")
 afterEach(() => {
   cleanup()
   window.localStorage.clear()
+  serverDeadline = null
 })
 
 const SEEN_KEY = "aiw:cowork-tour-seen:session-1"
@@ -53,24 +55,41 @@ const output = served({
   updated_at: createdAt,
 })
 
+// The server's timebox anchor as the progress poll reports it: null while the
+// tour defers the timer, the deadline once the server anchors it.
+let serverDeadline: string | null = null
+
 function renderWorkspace() {
   const snapshot = buildCoworkSnapshot("empty")
+  const api = buildCoworkApi({
+    listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [output] }),
+    getWorkspaceArtifact: vi.fn().mockResolvedValue(output),
+    saveWorkspaceArtifactRevision: vi.fn(),
+    selectWorkspaceDeliverable: vi.fn(),
+  })
+  const progress = api.getWorkspaceProgress
+  api.getWorkspaceProgress = vi.fn(async (...args: Parameters<typeof progress>) => ({
+    ...(await progress(...args)),
+    time_remaining_minutes: serverDeadline ? 27 : null,
+    timebox_deadline_at: serverDeadline,
+  }))
+  const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  }
   render(
     <CoworkWorkspace
       feedbackCondition="ai_feedback"
       snapshot={{ ...snapshot, messages: [] }}
       sessionId="session-1"
-      api={buildCoworkApi({
-        listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [output] }),
-        getWorkspaceArtifact: vi.fn().mockResolvedValue(output),
-        saveWorkspaceArtifactRevision: vi.fn(),
-        selectWorkspaceDeliverable: vi.fn(),
-      })}
+      api={api}
       onSubmit={vi.fn().mockResolvedValue({ ok: true })}
       attemptOneTourSeenKey={SEEN_KEY}
       directEditEnabled
     />,
+    { wrapper: Wrapper },
   )
+  return queryClient
 }
 
 const tourPopup = () => screen.getByRole("dialog", { name: "Workspace tour" })
@@ -167,5 +186,31 @@ describe("Task 1 tour exits (L751)", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Work for plan.md" }), { target: { value: "Plan body, typed" } })
     await finishTour()
     expect(closeFile()).toBeEnabled()
+  })
+  it("lifts every lock when the server's tour limit ends the tour mid-step", async () => {
+    const queryClient = renderWorkspace()
+    await reachOpenStep()
+    fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
+    fireEvent.click(await within(tourPopup()).findByRole("button", { name: "Next" }))
+    await screen.findByText(EDIT_STEP)
+    expect(closeFile()).toBeDisabled()
+
+    // The server's 180 s cap anchors the timer; the next poll carries the deadline.
+    serverDeadline = new Date(Date.now() + 27 * 60_000).toISOString()
+    await act(async () => {
+      await queryClient.refetchQueries()
+    })
+
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull())
+    expect(window.localStorage.getItem(SEEN_KEY)).toBeNull()
+    const toggle = screen.getByRole("button", { name: "Hide Files" })
+    expect(toggle).toBeEnabled()
+    expect(screen.getByTestId("resizable-panel-files")).toHaveAttribute("data-collapsible", "true")
+    expect(closeFile()).toBeEnabled()
+    expect(inert(screen.getByLabelText("Ask the AI Assistant"))).toBe(false)
+    expect(inert(screen.getAllByRole("button", { name: /^Link an artifact to / })[0])).toBe(false)
+    expect(inert(screen.getByRole("button", { name: "Submit" }))).toBe(false)
+    fireEvent.click(toggle)
+    expect(screen.getByRole("button", { name: "Files" })).toHaveAttribute("aria-expanded", "false")
   })
 })
