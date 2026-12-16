@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-13
+Status: canonical | Last verified: 2026-12-16
 
 ## 0. Sources and precedence
 
@@ -379,6 +379,21 @@ Missing artifacts omit those steps; loading failures offer Retry/Skip. The last
 step spotlights the Deliverables list and Submit together, on one anchor: it
 asks for a link per deliverable when selection is needed, and otherwise names
 the list and asks to submit before the timer runs out.
+
+### Task email
+
+When the brief's primary source is an email, a fresh session shows a
+notification from its sender above the centred empty chat: sender, time,
+subject, first body line, and **Open email**. Its place is kept from the first
+paint, so its arrival moves nothing. It arrives after the tour ends and does not
+arrive while the timer pause page shows. A click turns it into the email in the
+middle, drawn by the file pane's source view, and records the same open as the
+brief link. The email's redirect button opens it in the file pane and clears the
+middle. A message sent before the email opens leaves one row at the top of the
+thread that opens it in the file pane. An open from the brief or the Files list
+ends the flow too. The flow never shows on a read-only workspace, for a primary
+source that is not an email, or after a message, a worked output, or an open
+(a local flag, like the tour's seen flag).
 
 ### Timer pause
 

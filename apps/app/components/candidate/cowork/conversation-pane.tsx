@@ -12,11 +12,13 @@ import { AssistantHeader } from "./assistant-header"
 import { Composer } from "./chat-composer"
 import { ChatThread } from "./chat-thread"
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
+import { TaskEmailRow, TaskEmailSlot } from "./task-email-notice"
 import type { ConversationControlsState } from "./use-conversation-controls"
 import type { ConversationTurnsState } from "./use-conversation-turns"
 import type { WorkspaceBackend } from "./use-workspace-backend"
 import type { WorkspaceContextState } from "./use-workspace-context"
 import { useFirstSendMotion } from "./use-first-send-motion"
+import type { TaskEmailState } from "./use-task-email"
 
 type ConversationPaneProps = {
   api: CoworkWorkspaceApi | null
@@ -30,14 +32,16 @@ type ConversationPaneProps = {
   startingPromptSuggestion: string | undefined
   // Reports a dictation that records or transcribes, which holds the pause.
   onDictationBusyChange: (busy: boolean) => void
+  taskEmail: TaskEmailState
 }
 
 type FirstSendMotion = ReturnType<typeof useFirstSendMotion>
 
 // The center conversation: the connection and error strips, the thread, and
 // the composer. An empty chat puts the assistant row and the composer in the
-// middle of the card instead of the thread (L734).
-export function ConversationPane({ openArtifact, ...shared }: ConversationPaneProps) {
+// middle of the card instead of the thread (L734), with the task email above
+// them while it waits to be opened.
+export function ConversationPane({ openArtifact, taskEmail, ...shared }: ConversationPaneProps) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
   const { backend, context, turns, controls, artifactById } = shared
@@ -55,6 +59,12 @@ export function ConversationPane({ openArtifact, ...shared }: ConversationPanePr
     empty: displayedItems.length === 0,
     available: workspaceMutable,
   })
+  const emailInMiddle = centred && taskEmail.display !== null
+  // A send before the email opened leaves it as a row at the top of the thread.
+  const sendFirst: FirstSendMotion["send"] = (run) => {
+    taskEmail.toRow()
+    return send(run)
+  }
   return (
     <main
       // The turn that just ended is observed before a queued draft starts the next.
@@ -90,10 +100,12 @@ export function ConversationPane({ openArtifact, ...shared }: ConversationPanePr
           artifactById={artifactById}
           onArtifactOpen={openArtifact}
           onAddContext={context.addWorkspaceContext}
+          lead={!centred && taskEmail.display === "row" ? <TaskEmailRow taskEmail={taskEmail} /> : undefined}
         />
       </div>
-      {centred || rowLeaving ? <CentredAssistantRow rowRef={rowRef} leaving={rowLeaving} top={rowTop} /> : null}
-      {workspaceMutable ? <ConversationComposer {...shared} centred={centred} composerRef={composerRef} send={send} /> : null}
+      {emailInMiddle ? <TaskEmailSlot taskEmail={taskEmail} /> : null}
+      {centred || rowLeaving ? <CentredAssistantRow rowRef={rowRef} leaving={rowLeaving} top={rowTop} belowEmail={emailInMiddle} /> : null}
+      {workspaceMutable ? <ConversationComposer {...shared} centred={centred} composerRef={composerRef} send={sendFirst} /> : null}
     </main>
   )
 }
@@ -152,7 +164,13 @@ function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; cent
 // The assistant row of an empty chat. After the first send the row leaves the
 // layout and fades out at the place it had; the same element stays, so its
 // fade starts at once.
-function CentredAssistantRow({ rowRef, leaving, top }: { rowRef: RefObject<HTMLDivElement | null>; leaving: boolean; top: number }) {
+function CentredAssistantRow({ rowRef, leaving, top, belowEmail }: {
+  rowRef: RefObject<HTMLDivElement | null>
+  leaving: boolean
+  top: number
+  // The task email above takes the free space over the row.
+  belowEmail: boolean
+}) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
   return (
@@ -161,7 +179,7 @@ function CentredAssistantRow({ rowRef, leaving, top }: { rowRef: RefObject<HTMLD
       data-leaving={leaving ? "" : undefined}
       aria-hidden={leaving || undefined}
       style={leaving ? { top } : undefined}
-      className={leaving ? "pointer-events-none absolute inset-x-0 flex justify-center" : "mx-auto mt-auto mb-4 flex"}
+      className={leaving ? "pointer-events-none absolute inset-x-0 flex justify-center" : cn("mx-auto mb-4 flex", !belowEmail && "mt-auto")}
     >
       <AssistantHeader name={ASSISTANT_NAME} />
     </div>
@@ -192,7 +210,7 @@ function ConversationComposer({
   centred,
   composerRef,
   send,
-}: Omit<ConversationPaneProps, "openArtifact"> & Pick<FirstSendMotion, "centred" | "composerRef" | "send">) {
+}: Omit<ConversationPaneProps, "openArtifact" | "taskEmail"> & Pick<FirstSendMotion, "centred" | "composerRef" | "send">) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
   const { backendState, workspaceConnectionLost } = backend

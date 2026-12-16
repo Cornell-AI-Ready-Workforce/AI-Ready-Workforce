@@ -92,6 +92,7 @@ export function useWorkspaceTour({
   // (at the latest the 3-minute hard cap); regular polling eventually observes
   // that anchor, so the chip stays static rather than fabricating a countdown.
   const handleTourTerminate = (reason: CoworkTourTerminationReason) => {
+    setTourEnded(true)
     void (async () => {
       try {
         await onAttemptOneTourTerminate?.(reason)
@@ -112,6 +113,8 @@ export function useWorkspaceTour({
     setTourDoItStep(step)
   }
   const tourShouldMount = Boolean(workspaceMutable && attemptOneTourSeenKey && tourEligibleOnFreshSession && !liveSnapshot.task.timeboxDeadlineAt && panelOpen)
+  // The tour stays mounted, showing nothing, from its end until the deadline lands.
+  const [tourEnded, setTourEnded] = useState(false)
 
   return {
     tourDoItStep,
@@ -120,6 +123,8 @@ export function useWorkspaceTour({
     tourRef,
     tourOutputArtifact,
     tourShouldMount,
+    freshSession: tourEligibleOnFreshSession,
+    tourRunning: tourShouldMount && !tourEnded,
     handleTourTerminate,
     handleTourDoItStep,
   }

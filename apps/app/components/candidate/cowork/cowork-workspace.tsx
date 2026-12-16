@@ -39,6 +39,7 @@ import { useOpenArtifactReads } from "./use-open-artifact-reads"
 import { useWorkspaceBackend } from "./use-workspace-backend"
 import { useWorkspaceContext } from "./use-workspace-context"
 import { useWorkspacePanels } from "./use-workspace-panels"
+import { useTaskEmail } from "./use-task-email"
 import { useTimeboxPause, type TimeboxClock } from "./use-timebox-pause"
 import { OUTPUT_STATUSES } from "./workspace-artifact-renderer"
 import { WorkspacePausedContext } from "./workspace-paused"
@@ -234,6 +235,22 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
     useDeliverableSelection({ api, snapshot, onSubmit: timeUp.onSubmit, refetchBackendState, routeForwardOnTimeExpiry })
   const { pendingArtifactOpen, setPendingArtifactOpen, fileCloseButtonRef, performArtifactOpen, openArtifact, discardDraftAndOpen, closeArtifact } =
     useOpenArtifactActions({ api, backendState, openFile, panels, tour })
+  const taskEmail = useTaskEmail({
+    storageKey: queryScope,
+    task: liveSnapshot.task,
+    artifacts: liveSnapshot.artifacts,
+    backendState,
+    api,
+    workspaceMutable,
+    freshSession: tour.freshSession,
+    tourRunning: tour.tourRunning,
+    paused: timebox.paused,
+    openArtifact,
+    focusOpenFile: () => fileCloseButtonRef.current?.focus(),
+    setBackendActionError,
+    routeForwardOnTimeExpiry,
+    refetchBackendState,
+  })
   const candidateHasSentPrompt = [...liveSnapshot.messages, ...messages].some(
     (message) => message.role === "user",
   )
@@ -304,7 +321,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             footer={submitFooter}
             outputs={outputs}
             artifacts={liveSnapshot.artifacts}
-            onArtifactOpen={openArtifact}
+            onArtifactOpen={taskEmail.openTaskArtifact}
             selectionPendingKey={deliverableSelection.pendingKey}
             selectionError={deliverableSelection.error}
             onDeliverableSelectionChange={
@@ -320,10 +337,11 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             turns={turns}
             controls={controls}
             artifactById={artifactById}
-            openArtifact={openArtifact}
+            openArtifact={taskEmail.openTaskArtifact}
             dictationMode={dictationMode}
             startingPromptSuggestion={startingPromptSuggestion}
             onDictationBusyChange={timebox.setDictationBusy}
+            taskEmail={taskEmail}
           />
         }
         navigator={
@@ -331,7 +349,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             steps={liveSnapshot.progress.steps}
             artifacts={liveSnapshot.artifacts}
             onStepClick={scrollToTarget}
-            onArtifactOpen={openArtifact}
+            onArtifactOpen={taskEmail.openTaskArtifact}
           />
         }
         activeFile={

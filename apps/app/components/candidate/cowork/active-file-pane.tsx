@@ -20,7 +20,7 @@ import { FileViewerPane } from "./lazy-file-viewer-pane"
 import { newerArtifact, type OpenArtifactReadsState } from "./use-open-artifact-reads"
 
 // A view-mode change the server did not record after one retry.
-const ARTIFACT_VIEW_NOT_RECORDED_MESSAGE = "The view could not be recorded."
+export const ARTIFACT_VIEW_NOT_RECORDED_MESSAGE = "The view could not be recorded."
 
 // The open file in the active-file panel, wired to the workspace's writes and
 // to the evidence its view changes record.
