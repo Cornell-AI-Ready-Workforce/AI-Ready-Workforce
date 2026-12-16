@@ -134,7 +134,7 @@ def test_api_and_app_dockerfiles_are_production_shaped():
         "uvicorn"
     )
     assert re.search(
-        r"^ARG NODE_IMAGE=public\.ecr\.aws/docker/library/node:26\.14\.0-bookworm-slim@sha256:[0-9a-f]{64}$",
+        r"^ARG NODE_IMAGE=public\.ecr\.aws/docker/library/node:26\.15\.0-bookworm-slim@sha256:[0-9a-f]{64}$",
         app_dockerfile, re.MULTILINE,
     )
     assert app_dockerfile.count("FROM ${NODE_IMAGE} AS base") == 1
