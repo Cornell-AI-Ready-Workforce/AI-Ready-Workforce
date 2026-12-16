@@ -1,6 +1,7 @@
 # Duplicate job attempt repair
 
-**Draft. The owner has not approved this repair.** It permanently changes
+**Run it only with the owner's approval.** The owner approved one production
+run on 16 Dec 2026 (L753). It permanently changes
 historical attempt numbers and raises job counters. It keeps every row.
 It does not change score runs, scores, sessions, reports or checkpoints.
 

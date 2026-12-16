@@ -1,4 +1,4 @@
--- Draft. Requires the owner's repair decision. See job-attempt-duplicates-repair.md.
+-- Requires the owner's approval for each run. See job-attempt-duplicates-repair.md.
 BEGIN;
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 SET LOCAL lock_timeout = '5s';
