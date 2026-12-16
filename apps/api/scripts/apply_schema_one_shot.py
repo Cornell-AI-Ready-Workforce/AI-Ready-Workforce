@@ -147,7 +147,15 @@ def main() -> int:
             filename=str(args.filename),
         )
     except psycopg.Error as exc:
-        # Census and unique-build errors can carry stored values in the server detail.
+        # Database diagnostics can carry stored values. Only the repair's fixed refusal has public counts.
+        if args.filename == "job-attempt-duplicates-repair.sql":
+            message = f"job-attempt-duplicates-repair: failed SQLSTATE {exc.sqlstate or 'unknown'}"
+            if exc.sqlstate == "JAD01" and re.fullmatch(
+                re.escape(message) + r" ineligible_groups [0-9]+ ambiguous_groups [0-9]+ groups_left [0-9]+",
+                exc.diag.message_primary or "",
+            ):
+                message = exc.diag.message_primary
+            raise SchemaOneShotError(message) from None
         if args.filename in {"job-session-census-read.sql", "job-attempt-duplicates-read.sql"}:
             name = args.filename.removesuffix("-read.sql")
             raise SchemaOneShotError(f"{name}: failed SQLSTATE {exc.sqlstate or 'unknown'}") from None
