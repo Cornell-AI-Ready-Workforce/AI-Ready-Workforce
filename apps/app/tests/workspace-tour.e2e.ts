@@ -36,6 +36,10 @@ test(
     const files = screen.getByRole("complementary", "Files & activity")
     const row = files.getByRole("region", "Outputs").getByRole("button", `Open ${fileName}`)
     await expect(row).toBeVisible()
+    // The Next it pressed is gone, so the step takes the keyboard to the row,
+    // two frames after Base UI gives the popup focus back.
+    const focusedLabel = () => browser.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? null)
+    await expect.poll(focusedLabel).toBe(`Open ${fileName}`)
     // The spotlight moves from the previous anchor, so wait for it to cover the row.
     const rowBox = (await row.boundingBox())!
     const spotlight = browser.locator("[data-cowork-tour-spotlight]")
@@ -46,6 +50,8 @@ test(
           box.x + box.width >= rowBox.x + rowBox.width - 0.5 && box.y + box.height >= rowBox.y + rowBox.height - 0.5
       })
       .toBe(true)
+    // Focus stays on the row once the spotlight has settled.
+    expect(await focusedLabel()).toBe(`Open ${fileName}`)
     await app.screenshot("tour-open-step")
 
     // Another row neither opens on a pointer click (the shields take it) nor on Enter.

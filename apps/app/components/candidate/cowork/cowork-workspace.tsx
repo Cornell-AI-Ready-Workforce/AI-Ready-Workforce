@@ -244,6 +244,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
     freshSession: tour.freshSession,
     tourRunning: tour.tourRunning,
     paused: timebox.paused,
+    workspaceMutable,
     openArtifact,
     focusOpenFile: () => fileCloseButtonRef.current?.focus(),
     setBackendActionError,

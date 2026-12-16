@@ -302,6 +302,9 @@ describe("task email notification", () => {
 
   it("keeps the notification when an output is saved before the email opens", async () => {
     const saved = planArtifact("candidate", "Saved draft", 2)
+    // The re-read after the save also lists notes.csv, so the test can see when
+    // the re-read state has rendered.
+    const notes = sourceArtifact("artifact-notes", "notes.csv", "material-notes", "aisle,note\n", null)
     renderWorkspace({
       outputs: [planArtifact("system")],
       overrides: {
@@ -309,7 +312,7 @@ describe("task email notification", () => {
         listWorkspaceArtifacts: vi
           .fn()
           .mockResolvedValueOnce({ items: [emailArtifact, csvArtifact, planArtifact("system")] })
-          .mockResolvedValue({ items: [emailArtifact, csvArtifact, saved] }),
+          .mockResolvedValue({ items: [emailArtifact, csvArtifact, saved, notes] }),
       },
     })
     await notification()
@@ -318,8 +321,8 @@ describe("task email notification", () => {
     fireEvent.click(within(viewer).getByRole("button", { name: /^Save/ }))
     expect(await within(viewer).findByText("Saved as revision 2")).toBeInTheDocument()
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Open plan.txt" })).toBeInTheDocument())
-    expect(await notification()).toBeInTheDocument()
+    expect(await screen.findByText("notes.csv")).toBeInTheDocument()
+    expect(screen.getByRole("article", { name: `New email from ${SENDER}: ${SUBJECT}` })).toBeInTheDocument()
   })
 
   it("keeps the email where it was when the discard prompt over a draft is kept", async () => {
@@ -342,8 +345,40 @@ describe("task email notification", () => {
     await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledWith("artifact-email"))
   })
 
-  // The chat of a read-only workspace is never centred and has no composer, so
-  // neither the notification nor the row has a place to show.
+  it("records one open when the email read in the middle becomes a row and opens from it", async () => {
+    const api = renderWorkspace()
+    fireEvent.click(within(await notification()).getByRole("button", { name: "Open email" }))
+    await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1))
+
+    send("Where do I start?")
+    await waitFor(() => expect(slot()).toBeNull())
+    fireEvent.click(await screen.findByRole("button", { name: redirectName }))
+
+    expect(await screen.findByRole("button", { name: "Close file" })).toBeInTheDocument()
+    expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1)
+  })
+
+  it("takes the row away when the workspace turns read-only after it showed", async () => {
+    let timeUp = false
+    const progress = buildCoworkApi().getWorkspaceProgress!
+    renderWorkspace({
+      overrides: {
+        getWorkspaceProgress: vi.fn(async (...args: Parameters<typeof progress>) => ({
+          ...(await progress(...args)),
+          ...(timeUp ? { timebox_state: "expired", time_remaining_minutes: 0 } : {}),
+        })),
+      },
+    })
+    await notification()
+    send("Where do I start?")
+    await screen.findByRole("button", { name: redirectName })
+
+    timeUp = true
+    // The next poll ends the time: the composer goes with the workspace's writes.
+    await waitFor(() => expect(screen.queryByLabelText("Ask the AI Assistant")).toBeNull(), { timeout: 6000 })
+    expect(document.querySelector(`[aria-label="${redirectName}"]`)).toBeNull()
+  }, 10_000)
+
   it("shows nothing on a read-only workspace", async () => {
     renderWorkspace({ status: "complete" })
     await screen.findByText("counts.csv")

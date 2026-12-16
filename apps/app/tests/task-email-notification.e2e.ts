@@ -144,3 +144,33 @@ test(
     await expect.poll(async () => (await readOpenCounts(seeded.sessionId)).sourceOpens, { timeout: 30_000 }).toBe(1)
   },
 )
+
+test(
+  "a send while the email is open in the middle leaves the row, and the row opens the email with no second recorded open",
+  { timeout: 300_000 },
+  async ({ app, screen, browser }) => {
+    const seeded = await openAndFinishTour(app, screen, browser)
+    const note = notification(screen)
+    await expect(note).toBeVisible({ timeout: 15_000 })
+    await note.getByRole("button", "Open email").click()
+    await expect(slot(browser)).toHaveAttribute("data-task-email", "window")
+
+    const composer = screen.getByRole("textbox", "Ask the AI Assistant")
+    await composer.fill("Where should I start?")
+    await composer.press("Enter")
+
+    await expect(slot(browser)).toHaveCount(0)
+    const row = screen.getByRole("button", REDIRECT)
+    await expect(row).toHaveCount(1)
+    const label = (await row.getAttribute("aria-label"))!.replace(REDIRECT, "$1")
+    await row.click()
+    await expect(screen.getByRole("region", label)).toBeVisible()
+    await expect(screen.getByRole("button", REDIRECT)).toHaveCount(0)
+    await app.screenshot("task-email-window-row-opened")
+
+    // The reload gives a late second open the time to land before the count.
+    await browser.reload()
+    await expect(screen.getByRole("region", "Candidate workspace")).toBeVisible({ timeout: 60_000 })
+    expect(await readOpenCounts(seeded.sessionId)).toMatchObject({ sourceOpens: 1 })
+  },
+)

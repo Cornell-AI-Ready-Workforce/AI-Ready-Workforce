@@ -120,8 +120,9 @@ function fadeCopy(node: Element): void {
  * middle. A message sent before that turns it into one row at the top of the
  * thread. It shows on a fresh session only: never during the tour, or after a
  * reload once a message went out, an output was worked, or the email was opened
- * (a local flag, like the tour's). A read-only workspace shows none of it: its
- * chat is never centred and has no composer to send from.
+ * (a local flag, like the tour's). A workspace that is not mutable shows none
+ * of it and opens nothing through it, also when it turns read-only after the
+ * notification or the row showed (time up, a submit).
  */
 export function useTaskEmail({
   storageKey,
@@ -132,6 +133,7 @@ export function useTaskEmail({
   freshSession,
   tourRunning,
   paused,
+  workspaceMutable,
   openArtifact,
   focusOpenFile,
   setBackendActionError,
@@ -146,6 +148,7 @@ export function useTaskEmail({
   freshSession: boolean
   tourRunning: boolean
   paused: boolean
+  workspaceMutable: boolean
   openArtifact: (artifactId: string, title: string, options?: ArtifactOpenOptions) => void
   focusOpenFile: () => void
   setBackendActionError: (message: string | null) => void
@@ -156,6 +159,9 @@ export function useTaskEmail({
   const slotRef = useRef<HTMLDivElement | null>(null)
   const rowRef = useRef<HTMLButtonElement | null>(null)
   const closingRef = useRef(false)
+  // Set once the email read in the middle records its open, so a later open of
+  // the email (redirect, row, brief link) does not record a second one.
+  const openRecordedRef = useRef(false)
   const openedKey = `aiw:task-email-opened:${storageKey}`
   const opened = useSyncExternalStore(subscribeToNothing, () => readOpened(openedKey), () => false)
   // Whether the session was fresh when the workspace first loaded. Decided once,
@@ -171,12 +177,13 @@ export function useTaskEmail({
   const email = useMemo(() => readTaskEmail(artifact), [artifact])
 
   const flowOn =
+    workspaceMutable &&
     Boolean(email && artifact && primary) &&
     phase !== "done" &&
     (phase !== "pending" || (freshAtLoad === true && !opened))
   // Until the workspace loads, the place is kept for any task with a primary
   // source: the brief does not say whether that source is an email.
-  const reserving = phase === "pending" && !opened && !backendState && Boolean(primary)
+  const reserving = workspaceMutable && phase === "pending" && !opened && !backendState && Boolean(primary)
   const display: TaskEmailDisplay | null = !flowOn
     ? (reserving ? "reserve" : null)
     : phase === "pending"
@@ -208,6 +215,7 @@ export function useTaskEmail({
     if (animate) fadeCopy(note)
     flushSync(() => setPhase("window"))
     rememberOpened(openedKey)
+    openRecordedRef.current = true
     recordOpen()
     preloadFileViewerPane()
     // A keyboard press keeps focus on the email: the control it pressed is gone.
@@ -236,10 +244,9 @@ export function useTaskEmail({
   // Step 3: what shows in the middle fades out, then the email opens in the
   // file pane. Nothing stays in the middle.
   const openInViewer = (keyboard: boolean) => {
-    if (closingRef.current || !artifactId || !primary) return
+    if (closingRef.current || !flowOn || !artifactId || !primary) return
     const shown = display === "row" ? rowRef.current : display === "note" || display === "window" ? slotRef.current?.firstElementChild : null
-    // The email read in the middle has recorded its open already.
-    const openRecorded = display === "window"
+    const openRecorded = openRecordedRef.current
     let fade: Animation | null = null
     const finish = () => {
       const slot = slotRef.current
