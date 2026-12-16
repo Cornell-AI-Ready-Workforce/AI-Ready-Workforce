@@ -26,6 +26,26 @@ function readOpenCounts(sessionId: string): Promise<OpenCounts> {
   })
 }
 
+// The source open count must reach 1 and then read 1 on every read for 5 s, so
+// a late second open fails the check. One read above 1 fails it at once.
+async function expectOneOpenHolds(sessionId: string) {
+  let reachedAt: number | null = null
+  let tooMany: string | null = null
+  await expect
+    .poll(
+      async () => {
+        if (tooMany) return tooMany
+        const { sourceOpens } = await readOpenCounts(sessionId)
+        if (sourceOpens > 1) return (tooMany = `${sourceOpens} opens`)
+        if (sourceOpens < 1) return "waiting"
+        reachedAt ??= Date.now()
+        return Date.now() - reachedAt > 5_000 ? "held at 1" : "waiting"
+      },
+      { intervals: [500], timeout: 45_000 },
+    )
+    .toBe("held at 1")
+}
+
 // The email's place in the centred chat: "reserve", "note" or "window".
 const slot = (browser: Browser) => browser.locator("[data-task-email]")
 const notification = (screen: Screen) => screen.getByRole("article", /^New email from /)
@@ -112,9 +132,8 @@ test(
       .toBe("stayed absent")
 
     // One reading of the email, one recorded source open: the read in the
-    // middle records it, and the file pane does not read it again. The reload
-    // above gives a late second open the time to land.
-    expect(await readOpenCounts(seeded.sessionId)).toMatchObject({ sourceOpens: 1 })
+    // middle records it, and the file pane does not read it again.
+    await expectOneOpenHolds(seeded.sessionId)
   },
 )
 
@@ -141,7 +160,7 @@ test(
     await expect(screen.getByRole("region", label)).toBeVisible()
     await expect(screen.getByRole("button", REDIRECT)).toHaveCount(0)
     await app.screenshot("task-email-row-opened")
-    await expect.poll(async () => (await readOpenCounts(seeded.sessionId)).sourceOpens, { timeout: 30_000 }).toBe(1)
+    await expectOneOpenHolds(seeded.sessionId)
   },
 )
 
@@ -168,9 +187,6 @@ test(
     await expect(screen.getByRole("button", REDIRECT)).toHaveCount(0)
     await app.screenshot("task-email-window-row-opened")
 
-    // The reload gives a late second open the time to land before the count.
-    await browser.reload()
-    await expect(screen.getByRole("region", "Candidate workspace")).toBeVisible({ timeout: 60_000 })
-    expect(await readOpenCounts(seeded.sessionId)).toMatchObject({ sourceOpens: 1 })
+    await expectOneOpenHolds(seeded.sessionId)
   },
 )
