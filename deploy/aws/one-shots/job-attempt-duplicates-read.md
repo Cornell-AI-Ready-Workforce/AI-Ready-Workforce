@@ -38,17 +38,15 @@ print as `[unrecognized]`. On failure the runner reports
 - `exact_copies` counts groups whose rows agree on all columns except `id`,
   `started_at` and `completed_at`. This includes comparing `status`,
   `error_code` and `error_detail` before masking.
-- `matching_score_run` counts groups with at least one score run for the same
-  tenant, job and attempt number. `multiple_matching_score_runs` counts groups
-  with more than one match. The unique constraint on score runs should keep
-  this at zero. `job_has_score_run` counts groups with a score run on the job
-  at any attempt number.
+- `matching_score_run` counts groups with a score run for the same tenant, job
+  and attempt number. `job_has_score_run` counts groups with a score run on the
+  job at any attempt number.
 - `sessions_affected` and `session_status` count distinct sessions targeted by
   affected jobs within the same tenant (`target_type = 'session'`). Several jobs
   can target one session.
-- `attempt_count` counts affected jobs above, equal to or below the number of
-  distinct `attempt_no` values on that job, including numbers used once.
-  The census's stale-counter check compares the counter with the highest number.
+- `attempt_count` compares each affected job's counter with its highest stored
+  `attempt_no`, including numbers used once. Each job counts once under `above`,
+  `equal` or `below`. Jobs in `below` fail the attempt rules' counter guard.
 
 Totals and all three counter comparisons print even at zero. Other breakdowns
 show only categories present in the snapshot.

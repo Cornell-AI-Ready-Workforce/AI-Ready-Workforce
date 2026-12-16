@@ -90,9 +90,9 @@ def test_duplicate_counts_under_forced_rls_and_as_superuser(postgres_admin_url, 
             "attempt_statuses [unrecognized]+[unrecognized] 1",
             "first_month 2026-01 3", "first_month 2026-02 2",
             "gap under_1s 2", "gap 1s_to_under_1m 1", "gap 1m_to_under_1h 1", "gap 1h+ 1",
-            "matching_score_run 1", "multiple_matching_score_runs 0", "job_has_score_run 2",
+            "matching_score_run 1", "job_has_score_run 2",
             "session_status completed 1", "session_status [unrecognized] 1",
-            "attempt_count above 1", "attempt_count equal 2", "attempt_count below 1",
+            "attempt_count above 2", "attempt_count equal 0", "attempt_count below 2",
         ]
         before = digests(plane)
         with migration_owner(plane, TABLES) as url:
@@ -101,7 +101,7 @@ def test_duplicate_counts_under_forced_rls_and_as_superuser(postgres_admin_url, 
         assert digests(plane) == before
 
 
-def test_no_duplicates_then_multiple_score_runs(postgres_admin_url, capsys):
+def test_no_duplicates(postgres_admin_url, capsys):
     with census_database(postgres_admin_url, STATUS_CHECKS) as plane:
         with plane.engine.begin() as conn:
             tenant = uuid4().hex
@@ -111,27 +111,30 @@ def test_no_duplicates_then_multiple_score_runs(postgres_admin_url, capsys):
             _check_counts(url, capsys, [
                 "duplicate_groups 0", "rows_in_groups 0", "jobs_affected 0", "tenants_affected 0",
                 "sessions_affected 0", "exact_copies 0", "matching_score_run 0",
-                "multiple_matching_score_runs 0", "job_has_score_run 0",
+                "job_has_score_run 0",
                 "attempt_count above 0", "attempt_count equal 0", "attempt_count below 0",
             ])
+
+
+def test_duplicate_groups_match_census(postgres_admin_url, capsys):
+    with census_database(postgres_admin_url, STATUS_CHECKS) as plane:
         with plane.engine.begin() as conn:
-            _attempt(conn, tenant, job, 1, "running")
-            # Only a damaged schema can have two runs on the same job and attempt.
-            conn.exec_driver_sql("ALTER TABLE score_runs DROP CONSTRAINT uq_score_runs_job_attempt")
-            seed = Seed(conn)
-            rubric = seed.rubric()
-            for _ in range(2):
-                seed.score_run(tenant, seed.session(tenant, seed.family(tenant, rubric), rubric), rubric)
-            conn.execute(text("UPDATE score_runs SET job_id = :job, job_attempt = 1"), {"job": job})
+            tenant = uuid4().hex
+            for counter, numbers in ((1, (1, 1, 1)), (3, (1, 1, 3, 3, 8))):
+                job = seed_job(conn, tenant, "completed", START)
+                conn.execute(text("UPDATE job_runs SET attempt_count = :n WHERE id = :job"), dict(n=counter, job=job))
+                for number in numbers:
+                    _attempt(conn, tenant, job, number, "completed")
         with migration_owner(plane, TABLES) as url:
-            _check_counts(url, capsys, [
-                "duplicate_groups 1", "rows_in_groups 2", "jobs_affected 1", "tenants_affected 1",
-                "sessions_affected 0", "exact_copies 1", "matching_score_run 1",
-                "multiple_matching_score_runs 1", "job_has_score_run 1",
-                "attempt_count above 0", "attempt_count equal 1", "attempt_count below 0",
-                "job_type generate 1", "job_status completed 1", "group_size 2 1", "attempt_no 1 1",
-                "attempt_statuses running+running 1", "first_month 2026-01 1", "gap under_1s 1",
-            ])
+            apply_schema_one_shot(database_url=url, filename="job-session-census-read.sql")
+            census = capsys.readouterr().out.splitlines()
+            apply_schema_one_shot(database_url=url, filename=FILE)
+            counts = capsys.readouterr().out.splitlines()
+        census_total, = [int(line.split()[-1]) for line in census if " duplicate_attempt_numbers " in line]
+        duplicate_groups, = [int(line.split()[-1]) for line in counts if line.startswith(PREFIX + "duplicate_groups ")]
+        assert duplicate_groups == census_total == 3
+        assert PREFIX + "attempt_count equal 1" in counts
+        assert PREFIX + "attempt_count below 1" in counts
 
 
 def test_duplicate_reader_rejects_later_revision_without_row_context(postgres_admin_url, capsys):

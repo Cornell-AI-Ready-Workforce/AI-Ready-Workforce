@@ -12,7 +12,7 @@ DECLARE
     -- Keep totals visible even when the tenant registry is empty.
     labels text[] := ARRAY[
         'duplicate_groups', 'rows_in_groups', 'jobs_affected', 'tenants_affected', 'sessions_affected',
-        'exact_copies', 'matching_score_run', 'multiple_matching_score_runs', 'job_has_score_run',
+        'exact_copies', 'matching_score_run', 'job_has_score_run',
         'attempt_count above', 'attempt_count equal', 'attempt_count below'
     ];
     counts bigint[] := array_fill(0::bigint, ARRAY[cardinality(labels)]);
@@ -32,9 +32,9 @@ BEGIN
     LOOP
         PERFORM set_config('app.current_tenant_id', tenant, true);
         FOR item IN
-            -- Count every distinct number before filtering out singletons.
+            -- The counter guard includes the highest number even when it occurs only once.
             WITH numbers AS (
-                SELECT job_id, attempt_no, count(*) AS n, count(*) OVER (PARTITION BY job_id) AS stored
+                SELECT job_id, attempt_no, count(*) AS n, max(attempt_no) OVER (PARTITION BY job_id) AS last_no
                 FROM public.job_attempts WHERE tenant_id = tenant GROUP BY job_id, attempt_no
             ), duplicates AS (
                 SELECT d.*, j.attempt_count, a.*, r.*,
@@ -77,11 +77,10 @@ BEGIN
             UNION ALL SELECT 'sessions_affected', count(DISTINCT session_id) FROM duplicates
             UNION ALL SELECT 'exact_copies', count(*) FROM duplicates WHERE exact_copy
             UNION ALL SELECT 'matching_score_run', count(*) FROM duplicates WHERE matches > 0
-            UNION ALL SELECT 'multiple_matching_score_runs', count(*) FROM duplicates WHERE matches > 1
             UNION ALL SELECT 'job_has_score_run', count(*) FROM duplicates WHERE runs > 0
-            UNION ALL SELECT 'attempt_count above', count(DISTINCT job_id) FROM duplicates WHERE attempt_count > stored
-            UNION ALL SELECT 'attempt_count equal', count(DISTINCT job_id) FROM duplicates WHERE attempt_count = stored
-            UNION ALL SELECT 'attempt_count below', count(DISTINCT job_id) FROM duplicates WHERE attempt_count < stored
+            UNION ALL SELECT 'attempt_count above', count(DISTINCT job_id) FROM duplicates WHERE attempt_count > last_no
+            UNION ALL SELECT 'attempt_count equal', count(DISTINCT job_id) FROM duplicates WHERE attempt_count = last_no
+            UNION ALL SELECT 'attempt_count below', count(DISTINCT job_id) FROM duplicates WHERE attempt_count < last_no
             UNION ALL SELECT 'session_status ' || session_status, count(DISTINCT session_id)
                 FROM duplicates WHERE session_id IS NOT NULL GROUP BY session_status
             UNION ALL SELECT label, count(*) FROM duplicates CROSS JOIN LATERAL (VALUES
