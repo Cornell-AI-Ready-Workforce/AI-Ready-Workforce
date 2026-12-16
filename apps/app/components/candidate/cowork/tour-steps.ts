@@ -99,7 +99,7 @@ function hasSeenTour(seenKey: string): boolean {
   }
 }
 
-export function rememberTourSeen(seenKey: string): void {
+function rememberTourSeen(seenKey: string): void {
   try {
     window.localStorage.setItem(seenKey, "1")
   } catch {
@@ -109,8 +109,8 @@ export function rememberTourSeen(seenKey: string): void {
 
 // An anchor is usable only if it is actually on screen: not under a hidden
 // ancestor (e.g. a collapsed Files pane), and laid out with real geometry.
-// Otherwise a discoverable-but-invisible anchor renders an unusable first step
-// and gets marked seen. The `[hidden]` check is reliable everywhere; the
+// Otherwise a discoverable-but-invisible anchor renders an unusable first step.
+// The `[hidden]` check is reliable everywhere; the
 // geometry check (offsetParent + rect) is a browser signal, so it is skipped
 // when the environment performs no layout at all (jsdom), where a zero rect is
 // not evidence of hiding.
@@ -135,9 +135,9 @@ export function useTourSteps({
 }: {
   seenKey: string
   onTerminate?: (reason: TourTerminationReason) => void
-  // The tour mounted with nothing to show: it was seen already, such as on a
-  // reload during it, or no step's anchor is on screen. It never ends, so it
-  // reports this instead.
+  // The tour mounted with nothing to show: it was finished already and the
+  // deadline has not landed yet, or no step's anchor is on screen. It never
+  // ends, so it reports this instead.
   onNothingToShow?: () => void
   onPrepareFile?: () => Promise<boolean>
   fileRowId: string | null
@@ -189,6 +189,8 @@ export function useTourSteps({
   const active = remaining[0] ?? null
   const nextIndex = remaining[1]?.index ?? null
 
+  // The seen flag is written here only, so a reload during the tour shows it
+  // again from its first step (L751).
   const finish = () => {
     dismissed.current = true
     rememberTourSeen(seenKey)

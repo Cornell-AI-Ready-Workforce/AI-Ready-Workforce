@@ -1933,7 +1933,7 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     await waitFor(() => expect(getWorkspaceArtifact).toHaveBeenCalledExactlyOnceWith("art-summary"))
   })
 
-  it("holds the tour until a collapsed Files pane reopens, then records it seen", async () => {
+  it("holds the tour until a collapsed Files pane reopens, then shows it", async () => {
     window.localStorage.clear()
     render(
       <CoworkWorkspace
@@ -1956,14 +1956,13 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
     expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBeNull()
 
-    // Reopening Files mounts the tour and writes the seen flag.
+    // Reopening Files mounts the tour.
     fireEvent.click(screen.getByRole("button", { name: "Files" }))
 
     expect(
       await screen.findByRole("dialog", { name: "Workspace tour" }),
     ).toBeInTheDocument()
     expect(screen.getByText("Read the task here.")).toBeInTheDocument()
-    expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBe("1")
   })
 
   it("syncs a separator-collapsed Files pane so the tour still waits for its anchors", async () => {
@@ -1999,13 +1998,12 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBeNull()
 
     // Re-expanding through the same non-TopBar path re-syncs panelOpen and mounts
-    // the tour, with the seen flag written only now.
+    // the tour.
     fireEvent.click(screen.getByTestId("resizable-panel-files-resize"))
 
     expect(
       await screen.findByRole("dialog", { name: "Workspace tour" }),
     ).toBeInTheDocument()
     expect(screen.getByText("Read the task here.")).toBeInTheDocument()
-    expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBe("1")
   })
 })

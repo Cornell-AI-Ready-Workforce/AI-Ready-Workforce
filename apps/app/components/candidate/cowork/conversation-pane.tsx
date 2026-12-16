@@ -33,6 +33,9 @@ type ConversationPaneProps = {
   // Reports a dictation that records or transcribes, which holds the pause.
   onDictationBusyChange: (busy: boolean) => void
   taskEmail: TaskEmailState
+  // The Task 1 tour runs. A message would end its fresh session, so the
+  // composer is out of reach until the tour ends (L751).
+  tourRunning: boolean
 }
 
 type FirstSendMotion = ReturnType<typeof useFirstSendMotion>
@@ -210,6 +213,7 @@ function ConversationComposer({
   centred,
   composerRef,
   send,
+  tourRunning,
 }: Omit<ConversationPaneProps, "openArtifact" | "taskEmail"> & Pick<FirstSendMotion, "centred" | "composerRef" | "send">) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
@@ -228,6 +232,7 @@ function ConversationComposer({
   return (
     <div
       ref={composerRef}
+      inert={tourRunning}
       className={cn("mx-auto flex w-[calc(100%-80px)] max-w-[720px] flex-col", centred ? "mb-auto" : "mb-[22px]")}
     >
       <Composer

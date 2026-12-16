@@ -657,12 +657,11 @@ describe("CoworkTour", () => {
     await user.click(document.getElementById("cowork-tour-deliverables")!)
 
     // Still on the same step and still open — an outside press neither advances
-    // nor ends the tour. The seen-flag was recorded when the tour first appeared
-    // (once per browser), so the press leaves it standing rather than toggling it.
+    // nor ends the tour, and writes no seen-flag: only the last step does (L751).
     expect(screen.getByRole("dialog", { name: "Workspace tour" })).toBeInTheDocument()
     expect(screen.getByText("All the files you need are here.")).toBeInTheDocument()
     expect(screen.getByText("2 of 7")).toBeInTheDocument()
-    expect(window.localStorage.getItem(SEEN_KEY)).toBe("1")
+    expect(window.localStorage.getItem(SEEN_KEY)).toBeNull()
   })
 
   it("skips a step whose anchor is absent and stays keyboard-navigable", async () => {
@@ -827,14 +826,6 @@ describe("CoworkTour", () => {
     } finally {
       vi.useRealTimers()
     }
-  })
-
-  it("records the seen-flag as soon as it is shown, not only on dismissal", () => {
-    renderTour()
-
-    // Shown → already marked seen this browser, so a mid-tour close cannot re-raise it.
-    expect(screen.getByRole("dialog", { name: "Workspace tour" })).toBeInTheDocument()
-    expect(window.localStorage.getItem(SEEN_KEY)).toBe("1")
   })
 
   it("does not record the seen-flag when no step anchor is present", () => {

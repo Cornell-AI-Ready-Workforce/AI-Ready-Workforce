@@ -291,8 +291,9 @@ describe("task email notification", () => {
     expect(screen.queryByRole("button", { name: redirectName })).toBeNull()
   })
 
-  it("shows the notification at once when a reloaded tour has nothing to show", async () => {
-    // The tour marks itself seen when it shows, so a reload during it mounts it with no step.
+  it("shows the notification at once when a reload after the finished tour has nothing to show", async () => {
+    // The tour was finished, so its seen flag is written, but the deadline has
+    // not landed yet: the tour mounts with no step to show.
     window.localStorage.setItem("aiw:cowork-tour-seen:session-1", "1")
     renderWorkspace({ tourKey: "aiw:cowork-tour-seen:session-1" })
 

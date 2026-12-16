@@ -308,6 +308,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         workspaceMutable={workspaceMutable}
         panelOpen={panelOpen}
         onTogglePanel={() => panels.toggleFiles(artifactView.active)}
+        filesLocked={tour.tourRunning}
         filesButtonRef={filesButtonRef}
         {...timebox.topBar}
       />
@@ -315,6 +316,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         panels={panels}
         fileOpen={artifactView.active}
         deckOpen={artifactView.deck}
+        filesLocked={tour.tourRunning}
         brief={
           <LeftBrief
             task={liveSnapshot.task}
@@ -324,6 +326,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             onArtifactOpen={taskEmail.openTaskArtifact}
             selectionPendingKey={deliverableSelection.pendingKey}
             selectionError={deliverableSelection.error}
+            deliverablesInert={tour.tourRunning}
             onDeliverableSelectionChange={
               workspaceMutable && api?.selectWorkspaceDeliverable ? selectDeliverable : undefined
             }
@@ -342,6 +345,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             startingPromptSuggestion={startingPromptSuggestion}
             onDictationBusyChange={timebox.setDictationBusy}
             taskEmail={taskEmail}
+            tourRunning={tour.tourRunning}
           />
         }
         navigator={

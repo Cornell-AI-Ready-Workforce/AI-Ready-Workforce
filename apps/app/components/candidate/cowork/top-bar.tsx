@@ -155,6 +155,7 @@ export function TopBar({
   workspaceMutable,
   panelOpen,
   onTogglePanel,
+  filesLocked = false,
   filesButtonRef,
   onPause,
   pauseDisabled = false,
@@ -167,6 +168,9 @@ export function TopBar({
   workspaceMutable: boolean
   panelOpen: boolean
   onTogglePanel: () => void
+  // The Task 1 tour runs: its anchors are in Files, so Files stays open until
+  // the tour ends (L751).
+  filesLocked?: boolean
   filesButtonRef?: Ref<HTMLButtonElement>
   // L743: the pause button beside the timer. It shows only while the server
   // deadline runs and the workspace can change.
@@ -238,6 +242,7 @@ export function TopBar({
             className="text-[var(--color-body)]"
             label={panelOpen ? "Hide Files" : "Files"}
             aria-expanded={panelOpen}
+            disabled={filesLocked}
             onClick={onTogglePanel}
             icon={
               panelOpen ? (

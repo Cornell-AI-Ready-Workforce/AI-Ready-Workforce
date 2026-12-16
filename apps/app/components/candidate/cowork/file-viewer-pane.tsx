@@ -306,7 +306,8 @@ export function FileViewerPane({
       className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--color-surface-card)]"
     >
       <header className="flex min-h-14 items-center gap-3 px-4 py-3">
-        <Button ref={closeButtonRef} autoFocus={autoFocusCloseButton} type="button" variant="quiet" onClick={requestClose} aria-label="Close file" className="size-8 shrink-0 p-0">
+        {/* A tour do-it step keeps the file open: its pane is the step's anchor (L751). */}
+        <Button ref={closeButtonRef} autoFocus={autoFocusCloseButton} type="button" variant="quiet" onClick={requestClose} disabled={tourDemo} aria-label="Close file" className="size-8 shrink-0 p-0">
           <XIcon className="size-4" aria-hidden="true" />
         </Button>
         <div className="min-w-0 flex-1">

@@ -152,7 +152,9 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
 - Esc closes the active overlay. Workspace file closing applies only when no
   modal owns Esc. Never discard a dirty draft through an implicit close. The
   Task 1 workspace tour is the exception: it has no Skip control, Esc does not
-  end it, and it ends only when the candidate finishes its last step (L749).
+  end it, and it ends only when the candidate finishes its last step (L749) or
+  when the server's tour limit ends it. A reload during it shows it again, and
+  while it runs nothing that would remove it or its anchor is in reach (L751).
 - Focus rings stay visible: 2 px Pine with a 2 px offset. Removing an outline
   requires an equivalent replacement.
 - Async controls expose pending and failed states. A failed request must not
@@ -374,8 +376,16 @@ advice, uploads, or arbitrary file pickers.
 
 The first-task tour appears only for a fresh session with no candidate messages
 or candidate-touched outputs, determined from revision provenance. A local seen
-flag is written when it appears; clearing site data can show it again only while
-the session is still fresh. Resumed work must not trigger it.
+flag is written when the candidate finishes the last step; clearing site data
+can show it again only while the session is still fresh. Resumed work must not
+trigger it. A reload during the tour shows it again from the first step (L751).
+
+The tour ends only at its last step or at the server's tour limit (L751). While
+it runs, the Files toggle is disabled and no separator collapses Files, the
+open file's close button is disabled on the open and edit steps, and the
+composer, the deliverable links, and Submit are inert. A file open from the
+brief or the Files list does nothing on a do-it step except the spotlighted
+row.
 
 Missing artifacts omit those steps. A failed file open offers Retry, or Next to
 pass over the steps that need the file. The first step reads "Read the task

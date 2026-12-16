@@ -21,6 +21,7 @@ export function LeftBrief({
   onArtifactOpen,
   selectionPendingKey = null,
   selectionError = null,
+  deliverablesInert = false,
   onDeliverableSelectionChange,
 }: {
   task: CoworkTask
@@ -30,6 +31,10 @@ export function LeftBrief({
   onArtifactOpen?: (artifactId: string, title: string) => void
   selectionPendingKey?: string | null
   selectionError?: string | null
+  // The Task 1 tour runs: Submit would end the session, and a new link could
+  // change the file the tour points at. Inert, so the tour's last step still
+  // shows both as they are (L751).
+  deliverablesInert?: boolean
   onDeliverableSelectionChange?: (deliverableKey: string, artifactId: string) => void
 }) {
   const selectionPending = selectionPendingKey !== null
@@ -91,7 +96,7 @@ export function LeftBrief({
           both. The cap lives on the wrapper because a percentage max-height on
           the section stops resolving once it sits in a box with no definite
           height of its own. */}
-      <div id="cowork-tour-deliverables" className="flex max-h-[45%] min-h-0 shrink-0 flex-col">
+      <div id="cowork-tour-deliverables" inert={deliverablesInert} className="flex max-h-[45%] min-h-0 shrink-0 flex-col">
         <section aria-busy={selectionPending || undefined} className="flex min-h-0 flex-col gap-1.5 overflow-y-auto px-3 py-3 ops-scroll-region" tabIndex={0} aria-label="Deliverables">
           <Eyebrow className="px-2">Deliverables</Eyebrow>
           <div className="flex flex-col gap-0.5">

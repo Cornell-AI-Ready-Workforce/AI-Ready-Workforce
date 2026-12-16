@@ -4,12 +4,10 @@ import { useCallback, useImperativeHandle, useMemo, useSyncExternalStore, type R
 
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverArrow, PopoverBackdrop, PopoverClose, PopoverContent } from "@/components/ui/popover"
-import { useMountEffect } from "@/hooks/use-mount-effect"
 
 import { parseSpotlight, readSpotlight, type Spotlight } from "./tour-spotlight"
 import {
   primaryControl,
-  rememberTourSeen,
   stepBody,
   stepTargetId,
   TOUR_STEPS,
@@ -220,14 +218,6 @@ function useSpotlightBox(
   return useMemo(() => parseSpotlight(serialized), [serialized])
 }
 
-// Records the seen-flag only once a visible tour popover has actually mounted, so
-// a step whose anchor never displays cannot permanently mark the tour seen before
-// it was usable.
-function TourSeenOnShow({ seenKey }: { seenKey: string }) {
-  useMountEffect(() => rememberTourSeen(seenKey))
-  return null
-}
-
 function TourBackdrop({ doIt, spotlight }: { doIt: boolean; spotlight: Spotlight }) {
   const { spot: spotlightBox, ring: ringBox, corners } = spotlight
   // The dim and its lit edge share one box and corners, so the edge never crosses it.
@@ -344,7 +334,6 @@ export function CoworkTour({
         className="gap-3.5 p-4 shadow-[var(--shadow-deep)]"
       >
         <PopoverArrow />
-        <TourSeenOnShow seenKey={seenKey} />
         <p className="text-[15px] leading-[1.45] text-[var(--color-heading)]">{stepBody(step, fileName, linkingRequired)}</p>
         {prepareError ? <p role="alert" className="text-[14px] text-[var(--color-ruby)]">The file could not be opened. Retry or go to the next step.</p> : null}
         {preparing ? <span role="status" className="text-[14px] text-[var(--color-body)]">Opening file…</span> : null}

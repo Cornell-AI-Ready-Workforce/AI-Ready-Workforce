@@ -32,6 +32,7 @@ export function WorkspacePanelLayout({
   panels,
   fileOpen,
   deckOpen,
+  filesLocked,
   brief,
   conversation,
   navigator,
@@ -40,6 +41,7 @@ export function WorkspacePanelLayout({
   panels: WorkspacePanels
   fileOpen: boolean
   deckOpen: boolean
+  filesLocked: boolean
   brief: ReactNode
   conversation: ReactNode
   navigator: ReactNode
@@ -77,7 +79,8 @@ export function WorkspacePanelLayout({
       <ResizablePanel
         id="files"
         panelRef={filesPanelRef}
-        collapsible
+        // While the Task 1 tour runs, no separator collapses Files (L751).
+        collapsible={!filesLocked}
         collapsedSize="0%"
         defaultSize={sizes.files}
         minSize={192}

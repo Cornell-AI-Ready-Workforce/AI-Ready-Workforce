@@ -197,3 +197,51 @@ test("Esc leaves the tour open inside the editor, and Next drops the typing (L74
   await expect(tour).toBeHidden()
   await expect.poll(() => pageText(page)).toBe(original)
 })
+
+test("Files stays open during the tour, and a reload brings the tour back from its first step (L751)", { timeout: 180_000 }, async ({ app, screen, browser }) => {
+  const seeded = await seedCandidateSession(app.baseUrl, "fresh")
+  await browser.setViewport({ width: 1440, height: 900 })
+  await openSeededSession(app, browser, seeded)
+
+  const tour = screen.getByRole("dialog", "Workspace tour")
+  const next = tour.getByRole("button", "Next")
+  const counter = tour.getByText(/^\d+ of \d+$/)
+  await expect(tour).toBeVisible({ timeout: 60_000 })
+  await next.click()
+  await next.click()
+  const openStep = tour.getByText(OPEN_STEP)
+  await expect(openStep).toBeVisible()
+  const fileName = (await openStep.textContent())!.replace(OPEN_STEP, "$1")
+  const files = screen.getByRole("complementary", "Files & activity")
+
+  // The keyboard reaches the Files toggle on a do-it step, but it is disabled,
+  // and the separator next to Files cannot collapse it.
+  const toggle = screen.getByRole("button", "Hide Files")
+  await expect(toggle).toBeDisabled()
+  await expect(toggle).toHaveAttribute("aria-expanded", "true")
+  const separator = screen.getByRole("separator", "Resize conversation and files")
+  await separator.press("End")
+  await separator.press("Home")
+  await expect(files).toBeVisible()
+  await expect(openStep).toBeVisible()
+
+  // The open file's close button is disabled while the step owns the file.
+  await files.getByRole("button", `Open ${fileName}`).click()
+  const viewer = screen.getByRole("region", fileName)
+  await expect(viewer.getByRole("heading", fileName, { level: 2 })).toBeVisible()
+  await expect(viewer.getByRole("button", "Close file")).toBeDisabled()
+  await next.click()
+  await expect(tour.getByText(EDIT_STEP)).toBeVisible()
+  await expect(viewer.getByRole("button", "Close file")).toBeDisabled()
+  await app.screenshot("tour-edit-step-files-held")
+
+  // A reload during the tour shows it again from the first step, and the seen
+  // flag stays unwritten until the last step.
+  await browser.reload()
+  await expect(tour).toBeVisible({ timeout: 60_000 })
+  await expect(tour.getByText("Read the task here.")).toBeVisible()
+  await expect(counter).toHaveText(/^1 of \d+$/)
+  const seenKey = `aiw:cowork-tour-seen:${seeded.sessionId}`
+  expect(await browser.evaluate((key: string) => window.localStorage.getItem(key), seenKey)).toBeNull()
+  await app.screenshot("tour-after-reload")
+})
