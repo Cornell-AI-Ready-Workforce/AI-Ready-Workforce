@@ -50,7 +50,8 @@ BEGIN
         LOOP
             total_groups := total_groups + target.n;
             PERFORM 1 FROM public.job_attempts WHERE tenant_id = tenant AND job_id = target.id FOR UPDATE;
-            IF target.status NOT IN ('completed', 'failed_permanent') OR EXISTS (
+            -- A requeue of a permanently failed job can write back a counter read before this lock.
+            IF target.status IS DISTINCT FROM 'completed' OR EXISTS (
                 SELECT 1 FROM public.job_attempts
                 WHERE tenant_id = tenant AND job_id = target.id AND status = 'running'
             ) THEN

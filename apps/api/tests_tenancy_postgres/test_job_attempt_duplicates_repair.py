@@ -145,7 +145,7 @@ def test_tenant_scope_and_number_floor_include_singletons_counters_and_score_run
             a, b = seed.org(uuid4().hex), uuid4().hex
             seed.public_profile(b)
             for tenant, counter, score in ((a, 1, 9), (b, 11, 3), (b, 1, 3)):
-                job = seed_job(conn, tenant, "failed_permanent", START)
+                job = seed_job(conn, tenant, "completed", START)
                 conn.execute(text("UPDATE job_runs SET attempt_count = :n WHERE id = :job"), dict(n=counter, job=job))
                 _attempt(conn, tenant, job, 1, START + HOUR)
                 _attempt(conn, tenant, job, 1, START)
@@ -163,6 +163,51 @@ def test_tenant_scope_and_number_floor_include_singletons_counters_and_score_run
                 FROM job_attempts a JOIN job_runs j ON j.id = a.job_id AND j.tenant_id = a.tenant_id
                 GROUP BY j.id ORDER BY attempt_count
             """).all() == [(8, [1, 8, 7]), (10, [1, 10, 7]), (12, [1, 12, 7])]
+
+
+def test_unregistered_tenant_duplicates_stay_untouched(postgres_admin_url, capsys):
+    with census_database(postgres_admin_url, QUERY) as plane:
+        with plane.engine.begin() as conn:
+            tenant = uuid4().hex
+            job = seed_job(conn, tenant, "completed", START)
+            _attempt(conn, tenant, job, 1, START)
+            _attempt(conn, tenant, job, 1, START + HOUR)
+            conn.execute(text("DELETE FROM job_dispatch_summary WHERE tenant_id = :tenant"), dict(tenant=tenant))
+        before = digests(plane)
+        with migration_owner(plane, TABLES) as url:
+            _repair(url, capsys)
+        assert digests(plane) == before
+
+
+def test_score_run_at_either_endpoint_keeps_the_later_attempt(postgres_admin_url, capsys):
+    with census_database(postgres_admin_url, CHECKS) as plane:
+        with plane.engine.begin() as conn:
+            seed = Seed(conn)
+            tenant = seed.org(uuid4().hex)
+            job = seed_job(conn, tenant, "completed", START)
+            for number, seconds in ((1, 0), (2, 60)):
+                start = START + 2 * number * HOUR
+                _attempt(conn, tenant, job, number, start - HOUR)
+                _attempt(conn, tenant, job, number, start, end=60)
+                _run(seed, tenant, job, number, start + timedelta(seconds=seconds))
+        with migration_owner(plane, TABLES) as url:
+            _repair(url, capsys, groups=2, rows=2, jobs=1)
+        with plane.engine.connect() as conn:
+            assert conn.scalars(text("SELECT attempt_no FROM job_attempts ORDER BY started_at")).all() == [3, 1, 4, 2]
+
+
+def test_permanently_failed_job_blocks_repair_of_completed_job(postgres_admin_url):
+    with census_database(postgres_admin_url, CHECKS) as plane:
+        with plane.engine.begin() as conn:
+            tenant = Seed(conn).org(uuid4().hex)
+            for status in ("completed", "failed_permanent"):
+                job = seed_job(conn, tenant, status, START)
+                _attempt(conn, tenant, job, 1, START)
+                _attempt(conn, tenant, job, 1, START + HOUR)
+        before = digests(plane)
+        with migration_owner(plane, TABLES) as url:
+            _refusal(url, "JAD01 ineligible_groups 1 ambiguous_groups 0 groups_left 2")
+        assert digests(plane) == before
 
 
 def test_ineligible_and_ambiguous_groups_refuse_the_whole_batch(postgres_admin_url):

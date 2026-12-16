@@ -12,8 +12,9 @@ gap. The repair covers every duplicate group visible through the same registry
 under forced row-level security. It cannot check unregistered tenants.
 The aggregate counts alone cannot confirm which attempt created each score run.
 
-- The job must be `completed` or `failed_permanent`. Any running attempt on
-  the job blocks all its groups, even if that attempt number occurs once.
+- Every affected job must be `completed`. Any other job status or any running
+  attempt on an affected job blocks the whole batch, even if that attempt
+  number occurs once.
 - With a score run for the same tenant, job and attempt number, exactly one
   row must contain the run's `created_at` between `started_at` and
   `completed_at`, inclusive. That row keeps the number. A missing end,
@@ -30,24 +31,27 @@ The aggregate counts alone cannot confirm which attempt created each score run.
   and prevents a new number from matching a previously unlinked score run.
 - Only `job_attempts.attempt_no` and `job_runs.attempt_count` change. Each
   counter rises to the new maximum. The original `max_attempts` remains, so
-  the counter can exceed it. A later [requeue](../../../apps/api/app/services/job_lifecycle.py)
-  of a permanently failed job sets a fresh retry budget above the raised counter.
+  the counter can exceed it.
 
 Historical numbers no longer give chronological order. Use start times for
 that order. New candidate data archives expose the changed numbers and counters.
-Latency counts that distinguish attempt 1 from retries can change. The
-[publication guard](../../../apps/api/app/repositories/score_attempt_guard.py)
-will reject a new finalization using the old run number after the counter rises.
+Latency counts that distinguish attempt 1 from retries can change.
 Existing reports remain linked by score-run ID.
 
 ## Execution after approval
 
 Use the reviewed release SHA at the query indexes revision
 (`20261202_0001_query_indexes`) or the status checks revision
-(`20261209_0001_job_status_checks`). Use a quiet window before either
-[attempt index build](job-attempt-rules.md). Drain requeues and other writes to
-the affected jobs and their score runs. Keep them paused through verification.
-A requeue can read the old counter before waiting for its job update.
+(`20261209_0001_job_status_checks`). Run before either
+[attempt index build](job-attempt-rules.md).
+
+No service stop is needed. [Workers](../../../apps/api/app/services/job_claim.py)
+cannot claim completed jobs. The [requeue path](../../../apps/api/app/services/job_lifecycle.py)
+accepts only permanently failed jobs, which the repair excludes.
+
+Record the UTC start time before running the command. Proceed only after
+confirming that the point-in-time restore range for RDS automated backups
+includes that time.
 
 ```sh
 deploy/aws/release_fast_lane.sh schema-one-shot-job-attempt-duplicates-repair <sha>
