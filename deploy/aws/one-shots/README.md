@@ -1,6 +1,6 @@
 # Schema one-shots
 
-Last verified: 2026-12-02 (query indexes)
+Last verified: 2026-12-16 (duplicate job attempt read)
 
 Apply reviewed SQL with the [release migrations task](../README.md#day-two-service-releases):
 `deploy/aws/release_fast_lane.sh schema-one-shot-<name> <sha>`.
@@ -22,6 +22,9 @@ Run on the reviewed release SHA before rolling API and worker:
    A nonzero duplicate-number or multiple-running-attempt count stops the attempt rules.
    Give the counts to the owner for a repair decision. Status installation and
    validation can still proceed when the status checks are clear.
+   If `duplicate_attempt_numbers` is nonzero, optionally run the
+   [duplicate attempt read](job-attempt-duplicates-read.md),
+   `schema-one-shot-job-attempt-duplicates-read`, for the repair decision.
 2. [Install status checks](job-status-checks.md), `schema-one-shot-job-status-checks`.
 3. Validate, `schema-one-shot-job-status-validate`.
 4. [Attempt rules](job-attempt-rules.md). Build with
