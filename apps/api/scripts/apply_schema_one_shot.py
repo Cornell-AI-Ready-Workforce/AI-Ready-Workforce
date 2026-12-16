@@ -148,8 +148,9 @@ def main() -> int:
         )
     except psycopg.Error as exc:
         # Census and unique-build errors can carry stored values in the server detail.
-        if args.filename == "job-session-census-read.sql":
-            raise SchemaOneShotError(f"job-session-census: failed SQLSTATE {exc.sqlstate or 'unknown'}") from None
+        if args.filename in {"job-session-census-read.sql", "job-attempt-duplicates-read.sql"}:
+            name = args.filename.removesuffix("-read.sql")
+            raise SchemaOneShotError(f"{name}: failed SQLSTATE {exc.sqlstate or 'unknown'}") from None
         if index := _JOB_ATTEMPT_BUILD_INDEXES.get(args.filename):
             message = f"file={args.filename} failed SQLSTATE {exc.sqlstate or 'unknown'} index={index}"
             if (primary := exc.diag.message_primary) is not None:

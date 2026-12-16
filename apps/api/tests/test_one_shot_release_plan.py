@@ -106,6 +106,7 @@ def test_one_shot_release_selects_api_image_and_preserves_app_ordering(
     "latency-census-read.sql", "scoring-latency-census-read.sql", "score-promotions.sql",
     "recovery-day-unit-v3.sql", "edit-failure-census-read.sql", "assistant-cache-census-read.sql",
     "unit-pin-census-read.sql", "job-session-census-read.sql", "job-attempt-index-number.sql",
+    "job-attempt-duplicates-read.sql",
 ))
 def test_one_shots_are_included_in_the_api_image(tmp_path, release_repo, filename):
     repo, deployed = release_repo

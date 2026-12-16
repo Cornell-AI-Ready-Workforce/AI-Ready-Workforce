@@ -235,6 +235,7 @@ def test_render_requires_the_ses_identity_domain_before_authentication(tmp_path)
 @pytest.mark.parametrize("stage", [
     "push", "scan", "render", "register", "roll", "roll-api-worker", "roll-app",
     "reissue", "schema-one-shot-library-org-read", "scale-worker-1", "scale-worker-9",
+    "schema-one-shot-job-attempt-duplicates-read",
 ])
 def test_aws_stages_check_login_before_other_work(tmp_path, stage):
     result = _run_lane(tmp_path, stage, r'''
