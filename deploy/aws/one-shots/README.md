@@ -1,6 +1,6 @@
 # Schema one-shots
 
-Last verified: 2026-12-16 (duplicate job attempt read)
+Last verified: 2026-12-16 (duplicate job attempt repair draft)
 
 Apply reviewed SQL with the [release migrations task](../README.md#day-two-service-releases):
 `deploy/aws/release_fast_lane.sh schema-one-shot-<name> <sha>`.
@@ -25,6 +25,10 @@ Run on the reviewed release SHA before rolling API and worker:
    If `duplicate_attempt_numbers` is nonzero, optionally run the
    [duplicate attempt read](job-attempt-duplicates-read.md),
    `schema-one-shot-job-attempt-duplicates-read`, for the repair decision.
+   The [duplicate attempt repair](job-attempt-duplicates-repair.md),
+   `schema-one-shot-job-attempt-duplicates-repair`, is a draft. Run it only
+   with owner approval, after the read and before the first index build.
+   Repeat both reads and confirm zero duplicate groups.
 2. [Install status checks](job-status-checks.md), `schema-one-shot-job-status-checks`.
 3. Validate, `schema-one-shot-job-status-validate`.
 4. [Attempt rules](job-attempt-rules.md). Build with
