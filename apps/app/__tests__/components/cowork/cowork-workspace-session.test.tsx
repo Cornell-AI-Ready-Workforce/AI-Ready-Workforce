@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 
 import { renderWithQuery as render } from "@/__tests__/render-with-query"
+import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 const { mockCookies, mockCreateAiwClientFromEnv } = vi.hoisted(() => ({
   mockCookies: vi.fn(),
   mockCreateAiwClientFromEnv: vi.fn(),
@@ -168,10 +169,10 @@ describe("CoworkWorkspaceSession — real candidate route", () => {
 
       expect(await screen.findByRole("dialog", { name: "Workspace tour" })).toBeInTheDocument()
       expect(
-        screen.getByText("Read the task and objective here."),
+        screen.getByText("Read the task here."),
       ).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
+      await finishTour()
       await waitFor(() => {
         expect(
           calls.some(
@@ -179,7 +180,7 @@ describe("CoworkWorkspaceSession — real candidate route", () => {
               call.url.endsWith("/events") &&
               call.method === "POST" &&
               JSON.stringify(call.body).includes('"event_type":"cowork_tour_terminated"') &&
-              JSON.stringify(call.body).includes('"reason":"skipped"'),
+              JSON.stringify(call.body).includes('"reason":"completed"'),
           ),
         ).toBe(true)
       })
@@ -265,7 +266,7 @@ describe("CoworkWorkspaceSession — real candidate route", () => {
     fireEvent.click(screen.getByRole("button", { name: /start the task/i }))
 
     expect(await screen.findByRole("dialog", { name: "Workspace tour" })).toBeInTheDocument()
-    expect(screen.getByText("Read the task and objective here.")).toBeInTheDocument()
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
   })
 
   it("keeps the tour down once the candidate has revised the pre-seeded output past revision 1", async () => {

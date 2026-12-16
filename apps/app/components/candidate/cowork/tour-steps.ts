@@ -27,7 +27,7 @@ export type TourStep = {
 export const COMPOSER_STEP_TEXT = "Work with the AI Assistant here. It reads only the files you attach with +."
 
 export const TOUR_STEPS: readonly TourStep[] = [
-  { targetId: "cowork-tour-task", body: "Read the task and objective here.", side: "right" },
+  { targetId: "cowork-tour-task", body: "Read the task here.", side: "right" },
   { targetId: "cowork-tour-files", body: "All the files you need are here.", side: "left" },
   // Anchored on the output's own row, so {file} is that row's display name.
   { targetId: "", body: "Click {file} to open it.", side: "left", doIt: "open-file" },
@@ -87,7 +87,9 @@ function prepares(step: TourStep): boolean {
 }
 
 type PresentStep = { index: number; element: HTMLElement | null }
-export type TourTerminationReason = "completed" | "skipped" | "escaped"
+// The tour ends only when its last step is finished (L749). The API also takes
+// "skipped" and "escaped", which no client sends any more.
+export type TourTerminationReason = "completed"
 
 function hasSeenTour(seenKey: string): boolean {
   try {
@@ -181,16 +183,16 @@ export function useTourSteps({
   const active = remaining[0] ?? null
   const nextIndex = remaining[1]?.index ?? null
 
-  const dismiss = (reason: TourTerminationReason) => {
+  const finish = () => {
     dismissed.current = true
     rememberTourSeen(seenKey)
     setStepIndex(null)
     onDoItStep?.(null)
-    onTerminate?.(reason)
+    onTerminate?.("completed")
   }
   const advance = async () => {
     if (nextIndex === null) {
-      dismiss("completed")
+      finish()
       return
     }
     const next = TOUR_STEPS[nextIndex]
@@ -222,11 +224,13 @@ export function useTourSteps({
     setStepIndex(nextIndex)
     onDoItStep?.(next.doIt ?? null)
     // The open step has no control of its own until the file is open, so the
-    // control the candidate just pressed goes away and the popup's own fallback
-    // puts the keyboard on Skip — one press from ending the tour. Take it back to
-    // the row the step asks them to open, the way the edit step takes it to the
-    // editor. After the commit, so it lands second.
+    // control the candidate just pressed goes away and the keyboard would fall
+    // back to the popup. Take it to the row the step asks them to open, the way
+    // the edit step takes it to the editor. Two frames after the commit: Base UI
+    // gives the popup focus back one frame after the pressed control goes
+    // (restoreFocus "popup"), and the row has to land after that.
     if (next.doIt === "open-file") {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
       if (dismissed.current) return
       upcoming?.focus({ preventScroll: true })
@@ -253,6 +257,19 @@ export function useTourSteps({
     restoreNextFocus.current = true
     setFileOpened(true)
   }
+  // After a failed open: on to the next step that does not need the file, or
+  // the end of the tour when none is left.
+  const passFileSteps = () => {
+    const following = remaining.find((entry) => entry.index > (active?.index ?? -1) && !TOUR_STEPS[entry.index].doIt)
+    setPrepareError(false)
+    if (!following) {
+      finish()
+      return
+    }
+    following.element?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    setStepIndex(following.index)
+    onDoItStep?.(null)
+  }
 
   return {
     active,
@@ -263,8 +280,8 @@ export function useTourSteps({
     prepareError,
     fileOpened,
     focusNext,
-    dismiss,
     advance,
     openFileStep,
+    passFileSteps,
   }
 }

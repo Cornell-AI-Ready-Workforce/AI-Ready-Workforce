@@ -151,7 +151,7 @@ test(
   },
 )
 
-test("Esc ends the tour from inside the editor and drops the typing", { timeout: 180_000 }, async ({ app, screen, browser }) => {
+test("Esc leaves the tour open inside the editor, and Next drops the typing (L749)", { timeout: 180_000 }, async ({ app, screen, browser }) => {
   const seeded = await seedCandidateSession(app.baseUrl, "fresh")
   await browser.setViewport({ width: 1440, height: 900 })
   await openSeededSession(app, browser, seeded)
@@ -179,6 +179,15 @@ test("Esc ends the tour from inside the editor and drops the typing", { timeout:
   await expect(next).toBeEnabled()
   await browser.keyboard.press("Escape")
 
+  await expect(tour.getByText(EDIT_STEP)).toBeVisible()
+  await expect(next).toBeEnabled()
+  await next.click()
+  await expect(tour.getByText(EDIT_STEP)).toBeHidden()
+  // The open tour hides the rest of the page from the accessibility tree, so
+  // finish its last steps before the page is read.
+  await next.click()
+  await next.click()
+  await tour.getByRole("button", "Done").click()
   await expect(tour).toBeHidden()
   await expect.poll(() => pageText(page)).toBe(original)
 })

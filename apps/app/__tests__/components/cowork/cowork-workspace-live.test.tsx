@@ -13,6 +13,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import { served } from "@/__tests__/factories/cowork-workspace"
 import { backendApi, deferred, liveSession } from "@/__tests__/factories/cowork-workspace-live"
 import { renderWithQuery as render } from "@/__tests__/render-with-query"
+import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 import { COMPOSER_STEP_TEXT } from "@/components/candidate/cowork/cowork-tour"
 import { CoworkWorkspace, type CoworkWorkspaceApi } from "@/components/candidate/cowork/cowork-workspace"
 import { CandidateApiError } from "@/lib/aiw/candidate-client"
@@ -1713,7 +1714,7 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
   })
 
-  it("saves nothing typed in the file the open step opened, and throws it away if the tour ends there", async () => {
+  it("saves nothing typed in the file the open step opened", async () => {
     const { saveWorkspaceArtifactRevision } = renderTourWorkspace()
     fireEvent.click(await screen.findByRole("button", { name: "Next" }))
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
@@ -1728,11 +1729,6 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     fireEvent.keyDown(editor, { key: "s", ctrlKey: true })
     expect(screen.getByRole("button", { name: /^Save/ })).toHaveAttribute("aria-disabled", "true")
     expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
-
-    fireEvent.click(within(tourPopup()).getByRole("button", { name: "Skip tour" }))
-    expect(screen.getByTestId("cowork-file-viewer")).toHaveTextContent("Output QA body")
-    expect(screen.getByTestId("cowork-file-viewer")).not.toHaveTextContent("a line of my own")
-    expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
   })
 
   it("puts the keyboard on the file row when that step opens", async () => {
@@ -1742,8 +1738,8 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     await screen.findByText("Click proposal.md to open it.")
 
     // The step carries no control of its own until the file is open, so without
-    // this the keyboard is left on Skip tour — one press from ending the tour by
-    // accident. The tour moves focus one animation frame after the step renders.
+    // this the keyboard falls back to the popup, away from the row it must open.
+    // The tour moves focus one animation frame after the step renders.
     await waitFor(() => expect(screen.getByRole("button", { name: "Open proposal.md" })).toHaveFocus())
   })
 
@@ -1861,7 +1857,7 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(editor).toHaveValue("Output QA body, and a line of my own")
   })
 
-  it("ends the tour on Escape inside the editor without closing the file", async () => {
+  it("keeps the tour and the file open on Escape inside the editor (L749)", async () => {
     const { onTerminate, saveWorkspaceArtifactRevision } = renderTourWorkspace()
     const editor = await reachEditStep()
     // The candidate's own typing is what releases the step's Next.
@@ -1870,13 +1866,10 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
 
     fireEvent.keyDown(editor, { key: "Escape" })
 
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull())
-    expect(onTerminate).toHaveBeenCalledWith("escaped")
-    // The editor leaves with the step, so the keyboard lands on the file's close button.
-    expect(screen.getByRole("button", { name: "Close file" })).toHaveFocus()
-    // The pane stays open on the saved content, with no revision written.
-    expect(screen.getByTestId("cowork-file-viewer")).toHaveTextContent("Output QA body")
-    expect(screen.getByTestId("cowork-file-viewer")).not.toHaveTextContent("a line of my own")
+    expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
+    expect(onTerminate).not.toHaveBeenCalled()
+    expect(screen.getByTestId("cowork-file-viewer")).toBeInTheDocument()
+    expect(within(tourPopup()).getByRole("button", { name: "Next" })).toBeEnabled()
     expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
   })
 
@@ -1915,6 +1908,8 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     const api = backendApi({
       listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [source, output] }),
       getWorkspaceArtifact,
+      // Lets the edit step's editor take the typing that releases its Next.
+      saveWorkspaceArtifactRevision: vi.fn(),
     })
     render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={buildCoworkSnapshotFromSession(liveSession())} sessionId="session-live" api={api} directEditEnabled attemptOneTourSeenKey={TOUR_SEEN_KEY} />)
 
@@ -1931,7 +1926,8 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(getWorkspaceArtifact).not.toHaveBeenCalled()
 
     // Once the tour is gone the same row is an ordinary candidate open again.
-    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
+    fireEvent.change(screen.getByRole("textbox", { name: "Work for proposal.md" }), { target: { value: "Output QA body, typed" } })
+    await finishTour()
     fireEvent.click(screen.getByRole("button", { name: "Close file" }))
     fireEvent.click(screen.getByRole("button", { name: "Open proposal.md" }))
     await waitFor(() => expect(getWorkspaceArtifact).toHaveBeenCalledExactlyOnceWith("art-summary"))
@@ -1966,7 +1962,7 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(
       await screen.findByRole("dialog", { name: "Workspace tour" }),
     ).toBeInTheDocument()
-    expect(screen.getByText("Read the task and objective here.")).toBeInTheDocument()
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
     expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBe("1")
   })
 
@@ -2009,7 +2005,7 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     expect(
       await screen.findByRole("dialog", { name: "Workspace tour" }),
     ).toBeInTheDocument()
-    expect(screen.getByText("Read the task and objective here.")).toBeInTheDocument()
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
     expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBe("1")
   })
 })

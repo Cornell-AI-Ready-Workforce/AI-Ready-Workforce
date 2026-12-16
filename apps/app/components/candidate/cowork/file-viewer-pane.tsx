@@ -202,7 +202,7 @@ export function FileViewerPane({
   refreshState?: "failed" | "retrying" | null
   onRetryRefresh?: () => void
   // The tour is demonstrating this pane: the draft is a throwaway, so no
-  // revision can be written from it and Escape belongs to the tour, not the pane.
+  // revision can be written from it, and Escape must not close the file.
   tourDemo?: boolean
 }) {
   "use no memo"
@@ -267,8 +267,8 @@ export function FileViewerPane({
       void adapter.save()
       return
     }
-    // Escape is the tour's own exit while it demonstrates this pane, so it is
-    // left to travel up to the popover rather than closing the file.
+    // While the tour demonstrates this pane, Escape does nothing: the tour has
+    // no Escape exit (L749) and the demonstration needs the file open.
     if (event.key === "Escape" && !tourDemo) {
       event.preventDefault()
       event.stopPropagation()

@@ -22,9 +22,9 @@ import {
 // start of attempt 1 only; the parent renders it only when the attempt is
 // eligible. A spotlight backdrop dims the workspace around the anchored element
 // and swallows outside presses, and the popup traps focus, so the tour ends only
-// via "Skip tour", the last step, or Escape — never by a stray click, and the
-// workspace behind the dim is reachable by neither pointer nor keyboard while it
-// is open. The dim is partial so the timebox stays readable underneath. A
+// when the candidate finishes its last step (L749: no Skip control, and Escape
+// does not end it) — never by a stray click, and the workspace behind the dim is
+// reachable by neither pointer nor keyboard while it is open. The dim is partial so the timebox stays readable underneath. A
 // localStorage flag (namespaced per attempt session) suppresses re-showing. Copy
 // is terse by candidate-surface convention and owner-reviewed before deploy.
 //
@@ -306,7 +306,7 @@ export function CoworkTour({
   outputAvailable?: boolean
   linkingRequired?: boolean
 }) {
-  const { active, isLast, position, total, preparing, prepareError, fileOpened, focusNext, dismiss, advance, openFileStep } =
+  const { active, isLast, position, total, preparing, prepareError, fileOpened, focusNext, advance, openFileStep, passFileSteps } =
     useTourSteps({ seenKey, onTerminate, onPrepareFile, fileRowId, onDoItStep, fileAvailable, outputAvailable })
   const spotlight = useSpotlightBox(active?.element ?? null, active?.index ?? -1, fileRowId)
   useImperativeHandle(ref, () => ({ openFile: () => void openFileStep() }))
@@ -325,15 +325,9 @@ export function CoworkTour({
       // what we want for the seconds a pointer step is up: the spotlight is the
       // only thing to act on, by pointer, keyboard, or screen reader alike. A
       // do-it step drops both, because the candidate has to reach the
-      // spotlighted row or the editor; Escape still closes.
+      // spotlighted row or the editor. No onOpenChange: no close reason —
+      // Escape, an outside press — ends the tour or moves it on.
       modal={doIt ? false : "trap-focus"}
-      onOpenChange={(open, details) => {
-        // Escape (DESIGN.md §5) and the Skip control end the tour. Every other
-        // close reason — notably an outside press, which the backdrop absorbs —
-        // is ignored so a stray click can neither advance nor silently end it.
-        if (!open && details.reason === "escape-key") dismiss("escaped")
-        if (!open && details.reason === "close-press") dismiss("skipped")
-      }}
     >
       <TourBackdrop doIt={doIt !== null} spotlight={spotlight} />
       <PopoverContent
@@ -350,32 +344,37 @@ export function CoworkTour({
         <PopoverArrow />
         <TourSeenOnShow seenKey={seenKey} />
         <p className="text-[15px] leading-[1.45] text-[var(--color-heading)]">{stepBody(step, fileName, linkingRequired)}</p>
-        {prepareError ? <p role="alert" className="text-[14px] text-[var(--color-ruby)]">The file could not be opened. Retry or skip the tour.</p> : null}
+        {/* Wording pending the owner's pick (L749 removed Skip from this line). */}
+        {prepareError ? <p role="alert" className="text-[14px] text-[var(--color-ruby)]">The file could not be opened. Retry or go to the next step.</p> : null}
         {preparing ? <span role="status" className="text-[14px] text-[var(--color-body)]">Opening file…</span> : null}
-        <div className="flex items-center justify-between gap-2">
-          {/* A Close part, not a plain button: its presence is what arms Base
-              UI's focus trap, and closing by press is a reason we honour. */}
-          <PopoverClose render={<Button type="button" variant="quiet" size="sm" />}>Skip tour</PopoverClose>
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] tabular-nums text-[var(--color-muted)]">
-              {position} of {total}
-            </span>
-            {primary ? (
-              <Button
-                ref={focusNext}
-                type="button"
-                variant="dark"
-                size="sm"
-                disabled={primary.disabled}
-                onClick={() => {
-                  if (primary.opensFile) void openFileStep()
-                  else void advance()
-                }}
-              >
-                {primary.label}
-              </Button>
-            ) : null}
-          </div>
+        <div className="flex items-center justify-end gap-2">
+          <span className="text-[12px] tabular-nums text-[var(--color-muted)]">
+            {position} of {total}
+          </span>
+          {/* A failed open passes over the steps that need the file, so the
+              candidate is never left without a way on. */}
+          {prepareError ? (
+            <Button type="button" variant="quiet" size="sm" onClick={passFileSteps}>
+              Next
+            </Button>
+          ) : null}
+          {primary ? (
+            // A Close part, not a plain button: its presence is what arms Base
+            // UI's focus trap. Its own close is prevented, so it only moves the
+            // tour on. Every step without a do-it action shows this control.
+            <PopoverClose
+              ref={focusNext}
+              render={<Button type="button" variant="dark" size="sm" />}
+              disabled={primary.disabled}
+              onClick={(event) => {
+                event.preventBaseUIHandler()
+                if (primary.opensFile) void openFileStep()
+                else void advance()
+              }}
+            >
+              {primary.label}
+            </PopoverClose>
+          ) : null}
         </div>
       </PopoverContent>
     </Popover>

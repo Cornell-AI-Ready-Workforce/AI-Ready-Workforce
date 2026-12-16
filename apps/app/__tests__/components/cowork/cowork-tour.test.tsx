@@ -1,9 +1,10 @@
 /**
  * Attempt-1 onboarding tour (owner findings 2026-08-24): shown once at the start
- * of attempt 1, skippable at every step, suppressed by a localStorage seen-flag,
- * and never rendered when the caller withholds the seen-key (attempt 2).
- * A spotlight backdrop dims everything but the anchored element, absorbs outside
- * presses so a stray click can never end the tour, and Escape still skips it.
+ * of attempt 1, suppressed by a localStorage seen-flag, and never rendered when
+ * the caller withholds the seen-key (attempt 2). It has no Skip control and
+ * Escape does not end it (L749): it ends when the candidate finishes the last
+ * step. A spotlight backdrop dims everything but the anchored element and
+ * absorbs outside presses so a stray click can never end the tour.
  */
 
 import { useState, type ComponentProps } from "react"
@@ -120,10 +121,10 @@ function popup() {
 
 // The step's own control, whatever it currently reads: Next, Done or Retry. The
 // open step has none until its file is open, so asking for one there is a test
-// error, not a Skip.
+// error.
 function primaryControl() {
-  const buttons = within(popup()).getAllByRole("button")
-  if (buttons.length < 2) throw new Error("this step has no control of its own")
+  const buttons = within(popup()).queryAllByRole("button")
+  if (buttons.length === 0) throw new Error("this step has no control of its own")
   return buttons[buttons.length - 1]
 }
 
@@ -278,11 +279,11 @@ describe("CoworkTour", () => {
     await goToStep(2)
 
     // The open step anchors the file's own row, opens nothing on its own, and
-    // carries no control: Skip apart, the row click is the only way forward.
+    // carries no control: the row click is the only way forward.
     expect(screen.getByText(`Click ${FILE_NAME} to open it.`)).toBeInTheDocument()
     expect(spotlight()).toEqual(haloed(FILE_ROW_ID))
     expect(prepare).not.toHaveBeenCalled()
-    expect(within(popup()).getAllByRole("button").map((button) => button.textContent)).toEqual(["Skip tour"])
+    expect(within(popup()).queryAllByRole("button")).toHaveLength(0)
 
     openFileRow()
     expect(screen.getByRole("status")).toHaveTextContent("Opening file")
@@ -347,15 +348,19 @@ describe("CoworkTour", () => {
     expect(primaryControl()).toHaveTextContent("Next")
   })
 
-  it("does not reopen a tour dismissed while its file is loading", async () => {
-    let finish!: (result: boolean) => void
-    const prepare = () => new Promise<boolean>((resolve) => { finish = resolve })
-    renderTour({ onPrepareFile: prepare })
+  it("passes over the steps that need the file when its open keeps failing", async () => {
+    const onTerminate = vi.fn()
+    renderTour({ onTerminate, onPrepareFile: vi.fn().mockResolvedValue(false) })
     await goToStep(2)
     openFileRow()
-    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
-    await act(async () => { finish(true); await new Promise((resolve) => setTimeout(resolve, 40)) })
-    expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
+    expect(await screen.findByRole("alert")).toHaveTextContent("could not be opened")
+
+    fireEvent.click(within(popup()).getByRole("button", { name: "Next" }))
+
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(screen.getByText(COMPOSER_STEP_TEXT)).toBeInTheDocument()
+    expect(screen.queryByText("You can make changes manually too! Try typing something.")).toBeNull()
+    expect(onTerminate).not.toHaveBeenCalled()
   })
 
   it("lets the pointer through to the anchor on do-it steps only", async () => {
@@ -392,17 +397,21 @@ describe("CoworkTour", () => {
     expect(backdrop().classList).not.toContain("pointer-events-none")
   })
 
-  it("still ends on Escape from a do-it step", async () => {
+  it("has no Skip control and stays open on Escape, on a do-it step too", async () => {
     const user = userEvent.setup()
     const onTerminate = vi.fn()
     renderTour({ onTerminate })
-    await goToStep(2)
-    expect(screen.getByText(`Click ${FILE_NAME} to open it.`)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Skip tour" })).toBeNull()
 
     await user.keyboard("{Escape}")
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
 
-    expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
-    expect(onTerminate).toHaveBeenCalledWith("escaped")
+    await goToStep(2)
+    await user.keyboard("{Escape}")
+
+    expect(screen.getByText(`Click ${FILE_NAME} to open it.`)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Skip tour" })).toBeNull()
+    expect(onTerminate).not.toHaveBeenCalled()
   })
 
   it("reports the active do-it step so the workspace can route the row click and the draft", async () => {
@@ -431,9 +440,8 @@ describe("CoworkTour", () => {
     const onTerminate = vi.fn()
     renderTour({ onTerminate })
 
-    expect(screen.getByText("Read the task and objective here.")).toBeInTheDocument()
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
     expect(screen.getByText("1 of 7")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Skip tour" })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByText("All the files you need are here.")).toBeInTheDocument()
@@ -463,21 +471,6 @@ describe("CoworkTour", () => {
     expect(window.localStorage.getItem(SEEN_KEY)).toBe("1")
     expect(onTerminate).toHaveBeenCalledOnce()
     expect(onTerminate).toHaveBeenCalledWith("completed")
-  })
-
-  // The edit step (index 3) among them: a candidate who never types can still leave by Skip.
-  it.each([0, 3])("is skippable at step %i and records the seen-flag", async (targetStep) => {
-    const onTerminate = vi.fn()
-    renderTour({ onTerminate })
-
-    await goToStep(targetStep)
-    expect(screen.getByText(`${targetStep + 1} of 7`)).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
-    expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
-    expect(window.localStorage.getItem(SEEN_KEY)).toBe("1")
-    expect(onTerminate).toHaveBeenCalledOnce()
-    expect(onTerminate).toHaveBeenCalledWith("skipped")
   })
 
   it("clips the spotlight to the anchor's scrolling ancestor so overflow below the panel is not cut out", () => {
@@ -540,7 +533,8 @@ describe("CoworkTour", () => {
     expect(spotlight()).toEqual(haloed("cowork-tour-resize"))
 
     // The backdrop disappears with the tour.
-    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
+    clickPrimary()
+    clickPrimary()
     expect(document.querySelector('[data-slot="popover-backdrop"]')).toBeNull()
   })
 
@@ -676,20 +670,25 @@ describe("CoworkTour", () => {
     renderTour({ omit: [FILE_ROW_ID, "cowork-tour-preview"] })
 
     // Seven steps minus the two whose anchors are absent.
-    expect(screen.getByText("Read the task and objective here.")).toBeInTheDocument()
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
     expect(screen.getByText("1 of 5")).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole("button", { name: "Next" }))
+    await user.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByText("All the files you need are here.")).toBeInTheDocument()
 
     // Advancing skips both absent file steps straight to the AI Assistant.
-    fireEvent.click(screen.getByRole("button", { name: "Next" }))
+    await user.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByText(COMPOSER_STEP_TEXT)).toBeInTheDocument()
     expect(screen.queryByText(`Click ${FILE_NAME} to open it.`)).toBeNull()
     expect(spotlight()).toEqual(haloed("cowork-tour-composer"))
 
-    // Keyboard Escape dismisses the tour and records the seen-flag.
+    // Escape leaves the tour open; the keyboard alone finishes it from here.
     await user.keyboard("{Escape}")
+    expect(screen.getByText(COMPOSER_STEP_TEXT)).toBeInTheDocument()
+    for (const label of ["Next", "Next", "Done"]) {
+      expect(document.activeElement).toHaveTextContent(label)
+      await user.keyboard("{Enter}")
+    }
     expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
     expect(window.localStorage.getItem(SEEN_KEY)).toBe("1")
   })
@@ -728,18 +727,15 @@ describe("CoworkTour", () => {
       expect(document.activeElement).not.toBe(workspaceControl)
     }
 
-    // Skip and Next stay reachable from inside the trap.
-    expect(popup().contains(screen.getByRole("button", { name: "Skip tour" }))).toBe(true)
-    expect(popup().contains(screen.getByRole("button", { name: "Next" }))).toBe(true)
+    // Next stays reachable from inside the trap, and Enter on it moves the tour on.
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Next" }))
+    await user.keyboard("{Enter}")
+    expect(screen.getByText("All the files you need are here.")).toBeInTheDocument()
 
-    // Escape still ends the tour and hands the workspace back, to keyboard and
-    // to assistive tech alike.
+    // Escape keeps the trap and the dim: the workspace stays out of reach.
     await user.keyboard("{Escape}")
-    expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
-    expect(window.localStorage.getItem(SEEN_KEY)).toBe("1")
-    expect(screen.getByRole("button", { name: "Submit work" })).toBe(workspaceControl)
-    await tabAndSettle()
-    expect(document.activeElement).toBe(workspaceControl)
+    expect(popup().contains(document.activeElement)).toBe(true)
+    expect(screen.queryByRole("button", { name: "Submit work" })).toBeNull()
   })
 
   it("re-measures the spotlight when the viewport geometry changes", () => {
@@ -754,7 +750,7 @@ describe("CoworkTour", () => {
     // The move lands the anchor on top of the preview anchor, so the halo gives
     // way on the two sides facing it.
     expect(spotlight()).toEqual({ left: "492px", top: "12px", width: "188px", height: "248px" })
-    expect(screen.getByText("Read the task and objective here.")).toBeInTheDocument()
+    expect(screen.getByText("Read the task here.")).toBeInTheDocument()
   })
 
   it("re-measures the spotlight when a layout shift translates the anchor", () => {
@@ -814,18 +810,20 @@ describe("CoworkTour", () => {
     vi.useFakeTimers()
     try {
       const { ours, fire } = stubIntersectionObserver()
-      renderTour()
+      // On the last step, which Done closes.
+      renderTour({ omit: [FILE_ROW_ID, "cowork-tour-preview"] })
+      for (let step = 0; step < 4; step += 1) clickPrimary()
       fire(0)
-      expect(ours()).toHaveLength(1)
+      const watches = ours().length
 
-      fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
+      clickPrimary()
       expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
 
       // The throttled re-arm must not outlive the watch that scheduled it.
       act(() => {
         vi.advanceTimersByTime(5000)
       })
-      expect(ours()).toHaveLength(1)
+      expect(ours()).toHaveLength(watches)
     } finally {
       vi.useRealTimers()
     }

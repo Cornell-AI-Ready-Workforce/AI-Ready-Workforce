@@ -5,11 +5,12 @@
 
 import type { ReactElement, ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { act, cleanup, fireEvent, render as rtlRender, screen } from "@testing-library/react"
+import { act, cleanup, render as rtlRender, screen } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 import { backendApi, deferred, liveSession } from "@/__tests__/factories/cowork-workspace-live"
 import { renderWithQuery as render } from "@/__tests__/render-with-query"
+import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 import { CoworkWorkspace } from "@/components/candidate/cowork/cowork-workspace"
 import type { CoworkWorkspaceBackendState } from "@/lib/aiw/cowork-workspace"
 import { buildCoworkSnapshotFromSession } from "@/lib/aiw/cowork-session"
@@ -101,10 +102,10 @@ describe("Cowork Workspace — the header timer follows the poll's server timebo
     expect(await screen.findByRole("dialog", { name: "Workspace tour" })).toBeInTheDocument()
     expect(screen.getByText("30:00")).toBeInTheDocument()
 
-    // Skip the tour; the termination ingestion is still in flight and the server
-    // has not anchored yet, so the poll still carries no deadline.
-    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
-    expect(onTerminate).toHaveBeenCalledWith("skipped")
+    // Finish the tour; the termination ingestion is still in flight and the
+    // server has not anchored yet, so the poll still carries no deadline.
+    await finishTour()
+    expect(onTerminate).toHaveBeenCalledWith("completed")
     expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
 
     // Ingestion settles and the immediate refetch lands, but the deadline is still
@@ -258,11 +259,9 @@ describe("Cowork Workspace — the header timer follows the poll's server timebo
     expect(await screen.findByRole("dialog", { name: "Workspace tour" })).toBeInTheDocument()
     expect(screen.getByText("30:00")).toBeInTheDocument()
 
-    // Skip the tour; the ingestion rejects. Let the rejected promise settle.
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
-    })
-    expect(onTerminate).toHaveBeenCalledWith("skipped")
+    // Finish the tour; the ingestion rejects. Let the rejected promise settle.
+    await finishTour()
+    expect(onTerminate).toHaveBeenCalledWith("completed")
     // Still static at the full allocation — the rejected ingestion did NOT hand
     // over to a client-local countdown.
     expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
@@ -298,10 +297,8 @@ describe("Cowork Workspace — the header timer follows the poll's server timebo
     // A failed background read drives the whole surface to the blocked state — never
     // a fabricated local countdown behind it.
     remaining.fail = true
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Skip tour" }))
-    })
-    expect(onTerminate).toHaveBeenCalledWith("skipped")
+    await finishTour()
+    expect(onTerminate).toHaveBeenCalledWith("completed")
     expect(await screen.findByTestId("cowork-workspace-blocked")).toBeInTheDocument()
     expect(screen.queryByText("30:00")).toBeNull()
 

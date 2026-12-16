@@ -150,7 +150,9 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
 - Every action has a keyboard equivalent. Shortcut tooltips use `⌘`, `⌥`, and
   `⇧` where appropriate.
 - Esc closes the active overlay. Workspace file closing applies only when no
-  modal owns Esc. Never discard a dirty draft through an implicit close.
+  modal owns Esc. Never discard a dirty draft through an implicit close. The
+  Task 1 workspace tour is the exception: it has no Skip control, Esc does not
+  end it, and it ends only when the candidate finishes its last step (L749).
 - Focus rings stay visible: 2 px Pine with a 2 px offset. Removing an outline
   requires an equivalent replacement.
 - Async controls expose pending and failed states. A failed request must not
@@ -375,7 +377,9 @@ or candidate-touched outputs, determined from revision provenance. A local seen
 flag is written when it appears; clearing site data can show it again only while
 the session is still fresh. Resumed work must not trigger it.
 
-Missing artifacts omit those steps; loading failures offer Retry/Skip. The last
+Missing artifacts omit those steps. A failed file open offers Retry, or Next to
+pass over the steps that need the file. The first step reads "Read the task
+here." The last
 step spotlights the Deliverables list and Submit together, on one anchor: it
 asks for a link per deliverable when selection is needed, and otherwise names
 the list and asks to submit before the timer runs out.

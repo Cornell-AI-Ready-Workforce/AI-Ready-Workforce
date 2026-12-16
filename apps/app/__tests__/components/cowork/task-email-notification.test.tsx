@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 
 import { renderWithQuery as render } from "@/__tests__/render-with-query"
+import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 import { buildCoworkApi, buildCoworkSnapshot, served } from "@/__tests__/factories/cowork-workspace"
 import { CoworkWorkspace, type CoworkWorkspaceApi } from "@/components/candidate/cowork/cowork-workspace"
 
@@ -209,11 +210,11 @@ describe("task email notification", () => {
 
   it("keeps the notification's place during the tour and shows it once the tour ends", async () => {
     renderWorkspace({ tourKey: "aiw:cowork-tour-seen:session-1" })
-    const skip = await screen.findByRole("button", { name: "Skip tour" })
+    await screen.findByRole("dialog", { name: "Workspace tour" })
     expect(slot()).toHaveAttribute("data-task-email", "reserve")
     expect(screen.queryByRole("article", { name: `New email from ${SENDER}: ${SUBJECT}` })).toBeNull()
 
-    fireEvent.click(skip)
+    await finishTour()
 
     expect(await notification()).toBeInTheDocument()
   })
