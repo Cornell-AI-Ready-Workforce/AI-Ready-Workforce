@@ -346,7 +346,6 @@ export function CoworkTour({
         <PopoverArrow />
         <TourSeenOnShow seenKey={seenKey} />
         <p className="text-[15px] leading-[1.45] text-[var(--color-heading)]">{stepBody(step, fileName, linkingRequired)}</p>
-        {/* Wording pending the owner's pick (L749 removed Skip from this line). */}
         {prepareError ? <p role="alert" className="text-[14px] text-[var(--color-ruby)]">The file could not be opened. Retry or go to the next step.</p> : null}
         {preparing ? <span role="status" className="text-[14px] text-[var(--color-body)]">Opening file…</span> : null}
         <div className="flex items-center justify-end gap-2">
