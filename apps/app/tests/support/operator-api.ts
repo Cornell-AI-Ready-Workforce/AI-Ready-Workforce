@@ -28,9 +28,8 @@ async function call(path: string, init: { token?: string; method?: string; heade
 const json = (body: unknown) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
 
 type IssuedToken = { token: string; expiresAt: number }
-const TOKEN_KEY = Symbol.for("aiw.e2e.operatorToken")
 const REISSUE_BEFORE_MS = 5 * 60_000
-const tokenCache = globalThis as { [TOKEN_KEY]?: Promise<IssuedToken> }
+const tokenCache = globalThis as { [key: symbol]: Promise<IssuedToken> | undefined }
 
 async function issueOperatorToken(): Promise<IssuedToken> {
   const text = await call("/v1/auth/operator-token", {
@@ -41,21 +40,39 @@ async function issueOperatorToken(): Promise<IssuedToken> {
   return { token: issued.access_token, expiresAt: Date.parse(issued.expires_at) }
 }
 
-// The API allows 20 operator-token requests per minute from one address
-// (rate_limit.py AUTH_TOKEN_RATE_LIMIT), and the portal sign-in tests share
-// that budget. So a worker issues one token and reuses it for every helper call
-// and seed until 5 minutes before it expires. The cache sits on globalThis
-// because the runner loads a test file again after a failure.
-export async function operatorToken(): Promise<string> {
-  const cached = tokenCache[TOKEN_KEY]
+// The seeder's admin token for the dev organization (generation_tooling.py
+// issue_role_token), minted with the runner's AIW_BOOTSTRAP_TOKEN.
+async function issueAdminToken(): Promise<IssuedToken> {
+  const bootstrap = process.env.AIW_BOOTSTRAP_TOKEN
+  if (!bootstrap) throw new Error("AIW_BOOTSTRAP_TOKEN must hold the bootstrap token of the API under test")
+  const text = await call("/v1/auth/token", {
+    method: "POST",
+    headers: { "content-type": "application/json", "X-Bootstrap-Token": bootstrap },
+    body: JSON.stringify({ role: "admin", user_id: "generation-operator", tenant_id: process.env.AIW_DEV_ORGANIZATION_ID ?? "org_aiw-demo", expires_in_seconds: 3600 }),
+  })
+  const issued = JSON.parse(text) as { access_token: string; expires_at: string }
+  return { token: issued.access_token, expiresAt: Date.parse(issued.expires_at) }
+}
+
+// The API allows 20 token requests per minute from one address
+// (rate_limit.py AUTH_TOKEN_RATE_LIMIT), for operator and bootstrap tokens
+// alike, and the portal sign-in tests share that budget. So a worker issues
+// one token of each kind and reuses it for every helper call and seed until 5
+// minutes before it expires. The cache sits on globalThis because the runner
+// loads a test file again after a failure.
+async function sharedToken(key: symbol, issue: () => Promise<IssuedToken>): Promise<string> {
+  const cached = tokenCache[key]
   if (cached) {
     const issued = await cached.catch(() => undefined)
     if (issued && issued.expiresAt - Date.now() > REISSUE_BEFORE_MS) return issued.token
   }
-  const next = issueOperatorToken()
-  tokenCache[TOKEN_KEY] = next
+  const next = issue()
+  tokenCache[key] = next
   return (await next).token
 }
+
+export const operatorToken = () => sharedToken(Symbol.for("aiw.e2e.operatorToken"), issueOperatorToken)
+export const adminToken = () => sharedToken(Symbol.for("aiw.e2e.adminToken"), issueAdminToken)
 
 // A fresh organization with password staff sign-in and the email domain `<slug>.example`.
 export async function createOrganization(token: string, slug: string): Promise<{ id: string; name: string; domain: string }> {

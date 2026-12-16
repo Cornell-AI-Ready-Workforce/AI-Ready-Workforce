@@ -3,13 +3,13 @@ import { fileURLToPath } from "node:url"
 import path from "node:path"
 import type { Browser } from "@e2e-dev/web"
 import { expect, type App, type Screen } from "e2e"
-import { operatorToken } from "./operator-api"
+import { adminToken, operatorToken } from "./operator-api"
 
-// Seeds one candidate session through apps/api/scripts/seed_qa_session.py. The
-// script reads the bootstrap token from apps/api/.env.local itself. It imports
-// the seed with this worker's shared operator token (operator-api.ts), passed as
-// AIW_QA_OPERATOR_TOKEN, so a seed adds no operator sign-in. Open the session
-// within 180 s.
+// Seeds one candidate session through apps/api/scripts/seed_qa_session.py. It
+// imports the seed with this worker's shared operator token (operator-api.ts),
+// passed as AIW_QA_OPERATOR_TOKEN, and creates the session with the worker's
+// shared admin token, passed as AIW_API_TOKEN, so a seed adds no token request.
+// Open the session within 180 s.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const SEED_SCRIPT = path.join(REPO_ROOT, "apps/api/scripts/seed_qa_session.py")
 
@@ -31,7 +31,7 @@ export async function seedCandidateSession(
   if (!appBaseUrl) throw new Error("The runner target declares no app URL. Set APP_URL.")
   const args = [SEED_SCRIPT, "--state", state, "--feedback-condition", feedbackCondition, "--app-base-url", appBaseUrl, "--json"]
   if (manifest) args.push("--manifest", path.join(REPO_ROOT, manifest))
-  const env = { ...process.env, AIW_QA_OPERATOR_TOKEN: await operatorToken() }
+  const env = { ...process.env, AIW_QA_OPERATOR_TOKEN: await operatorToken(), AIW_API_TOKEN: await adminToken() }
   return new Promise((resolve, reject) => {
     execFile("uv", ["run", "--no-sync", "python", ...args], { cwd: REPO_ROOT, env, timeout: 170_000 }, (error, stdout, stderr) => {
       if (error) {
