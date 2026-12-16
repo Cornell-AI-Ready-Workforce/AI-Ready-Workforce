@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url"
 import { test, type Browser } from "@e2e-dev/web"
 import { expect, type Screen } from "e2e"
 import { openSeededSession, seedCandidateSession } from "./support/candidate-session"
+import { adminToken } from "./support/operator-api"
 
 // The task email flow (owner pick "B Notification", 11 Dec 2026) on the seeded
 // Recovery Day v3 pack, whose primary source is an email. Needs `make qa-stack`;
@@ -15,11 +16,14 @@ const REDIRECT = /^Open (.+) in the viewer$/
 
 type OpenCounts = { opens: number; sourceOpens: number }
 
-// The Python reader uses the seed helper's local env and authentication; only counts come back.
-function readOpenCounts(sessionId: string): Promise<OpenCounts> {
+// The Python reader uses the seed helper's local env. It reads with this
+// worker's shared admin token (AIW_API_TOKEN), so a read adds no token request
+// to the API's per-minute budget. Only counts come back.
+async function readOpenCounts(sessionId: string): Promise<OpenCounts> {
+  const env = { ...process.env, AIW_API_TOKEN: await adminToken() }
   return new Promise((resolve, reject) => {
     execFile("uv", ["run", "--no-sync", "python", "apps/app/tests/support/source_open_readback.py", sessionId],
-      { cwd: REPO_ROOT, timeout: 120_000 }, (error, stdout, stderr) => {
+      { cwd: REPO_ROOT, env, timeout: 120_000 }, (error, stdout, stderr) => {
         if (error) reject(new Error(stderr.trim().split("\n").at(-1) || "Source open readback failed."))
         else resolve(JSON.parse(stdout) as OpenCounts)
       })
