@@ -1,8 +1,11 @@
 """Check the employer report of one browser-submitted session with output_html_v1 deliverables.
 
-Each submitted output deliverable must carry, as `content_markdown`, the
-Markdown projection of its stored revision, with no HTML view. Prints counts only: content and tokens
-do not cross the process boundary.
+The browser passes one entry per Deliverables slot: the label, the id and title
+of the linked file and the revision id its save returned, and a mark it typed.
+Each slot's file must be one submitted output deliverable whose
+`content_markdown` is the Markdown projection of that revision, with no HTML
+view, and which carries the slot's mark and no other slot's. Prints booleans
+and counts only: content and tokens do not cross the process boundary.
 """
 from __future__ import annotations
 
@@ -25,7 +28,7 @@ def require(condition, message):
         raise ReadbackFailure(message)
 
 
-def verify(session_id, marks):
+def verify(session_id, slots):
     from app.content.formats.output_html_v1 import markdown
     from scripts.generation_tooling import add_connection_arguments, client_from_args
     from scripts.seed_qa_session import load_local_runtime_env
@@ -38,19 +41,29 @@ def verify(session_id, marks):
     require(detail.get("session", {}).get("id") == session_id, "Employer report session linkage mismatch")
     outputs = [row for row in detail["deliverables"] if row["artifact_manifest"].get("content_mode") == "output_html_v1"]
     require(outputs, "The employer report has no output_html_v1 deliverable")
-    matches = 0
-    for row in outputs:
-        require(row["status"] == "submitted" and row["raw_content_retained"] is True,
-                "An output deliverable is not submitted with its content")
-        require(row["content_html"] is None and row["deck_unrenderable"] is False,
-                "An output deliverable has an HTML view or is flagged unrenderable")
+    rows = {str(row["id"]): row for row in outputs}
+    results = []
+    for slot in slots:
+        row = rows.get(slot["artifactId"])
+        if row is None:
+            results.append({"label": slot["label"], "inReport": False})
+            continue
         artifact = client.get(f"/v1/sessions/{session_id}/workspace/artifacts/{row['id']}",
                               step="read the submitted output revision")
-        expected = markdown(artifact["latest_revision"]["content"])
-        require(row["content_markdown"] == expected, "An output deliverable's Markdown differs from its stored revision")
-        matches += 1
-    found = sum(1 for mark in marks if any(mark in row["content_markdown"] for row in outputs))
-    return {"outputs": len(outputs), "markdownMatches": matches, "marksFound": found}
+        revision = artifact["latest_revision"]
+        others = [other for other in outputs if other is not row]
+        results.append({
+            "label": slot["label"],
+            "inReport": True,
+            "submitted": row["status"] == "submitted" and row["raw_content_retained"] is True,
+            "markdownOnly": row["content_html"] is None and row["deck_unrenderable"] is False,
+            "title": row["artifact_manifest"].get("title") == slot["title"],
+            "savedRevision": revision["revision_id"] == slot["revisionId"],
+            "markdown": row["content_markdown"] == markdown(revision["content"]),
+            "ownMark": slot["mark"] in row["content_markdown"],
+            "markElsewhere": any(slot["mark"] in other["content_markdown"] for other in others),
+        })
+    return {"outputs": len(outputs), "slots": results}
 
 
 if __name__ == "__main__":
