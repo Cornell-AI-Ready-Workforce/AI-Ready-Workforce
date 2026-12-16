@@ -26,14 +26,15 @@ test("each Deliverables slot shows its label over the name of the file linked to
   const deliverables = screen.getByRole("region", "Deliverables")
   const memo = deliverables.getByRole("button", "Change the artifact for Memo")
   const reply = deliverables.getByRole("button", "Change the artifact for Reply email")
+  const lines = [memo.getByText("Memo"), memo.getByText("q3-sales-memo.html"), reply.getByText("Reply email"), reply.getByText("reply-to-dana.html")]
   await expect(memo).toBeEnabled({ timeout: 60_000 })
+  const [memoLabel, memoFile, replyLabel, replyFile] = await Promise.all(lines.map((line) => line.boundingBox()))
   await app.screenshot("brief-deliverables-two-lines")
 
   await expect(deliverables.getByRole("button")).toHaveCount(2)
-  await expect(memo.getByText("Memo")).toBeVisible()
-  await expect(memo.getByText("q3-sales-memo.html")).toBeVisible()
-  await expect(reply.getByText("Reply email")).toBeVisible()
-  await expect(reply.getByText("reply-to-dana.html")).toBeVisible()
+  for (const line of lines) await expect(line).toBeVisible()
+  expect(memoLabel!.y + memoLabel!.height).toBeLessThanOrEqual(memoFile!.y)
+  expect(replyLabel!.y + replyLabel!.height).toBeLessThanOrEqual(replyFile!.y)
 })
 
 test("a Deliverables slot whose file has the slot's name shows the name once", { timeout: 180_000 }, async ({ app, screen, browser }) => {
