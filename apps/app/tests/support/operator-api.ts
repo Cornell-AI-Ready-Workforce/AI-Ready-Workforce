@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto"
+import { existsSync, readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 
 // Arranges operator-owned state through the operator API, so a journey test
 // starts on the screen it checks. The credentials are the runner's
@@ -40,15 +42,40 @@ async function issueOperatorToken(): Promise<IssuedToken> {
   return { token: issued.access_token, expiresAt: Date.parse(issued.expires_at) }
 }
 
-// The seeder's admin token for the dev organization (generation_tooling.py
-// issue_role_token), minted with the runner's AIW_BOOTSTRAP_TOKEN.
+// The seeder's local env: the runner's environment first, then the first of
+// apps/api/.env.local and apps/api/.env that exists. This repeats
+// seed_qa_session.py load_local_runtime_env on purpose, because the token
+// issued here must name the user and organization the seeder would name.
+const API_ROOT = fileURLToPath(new URL("../../../api/", import.meta.url))
+function seederEnv(name: string): string | undefined {
+  if (process.env[name] !== undefined) return process.env[name]
+  const file = [".env.local", ".env"].map((entry) => API_ROOT + entry).find((entry) => existsSync(entry))
+  if (!file) return undefined
+  for (const raw of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line || line.startsWith("#") || !line.includes("=")) continue
+    const key = line.slice(0, line.indexOf("=")).trim()
+    let value = line.slice(line.indexOf("=") + 1).trim()
+    if (value.length >= 2 && value[0] === value.at(-1) && (value[0] === "'" || value[0] === '"')) value = value.slice(1, -1)
+    if (key === name) return value
+  }
+  return undefined
+}
+
+// The admin token the seeder would mint (generation_tooling.py
+// client_from_args and issue_role_token), with the same user and organization.
 async function issueAdminToken(): Promise<IssuedToken> {
-  const bootstrap = process.env.AIW_BOOTSTRAP_TOKEN
+  const bootstrap = seederEnv("AIW_BOOTSTRAP_TOKEN")
   if (!bootstrap) throw new Error("AIW_BOOTSTRAP_TOKEN must hold the bootstrap token of the API under test")
   const text = await call("/v1/auth/token", {
     method: "POST",
     headers: { "content-type": "application/json", "X-Bootstrap-Token": bootstrap },
-    body: JSON.stringify({ role: "admin", user_id: "generation-operator", tenant_id: process.env.AIW_DEV_ORGANIZATION_ID ?? "org_aiw-demo", expires_in_seconds: 3600 }),
+    body: JSON.stringify({
+      role: "admin",
+      user_id: seederEnv("AIW_GENERATION_OPERATOR_USER_ID") ?? "generation-operator",
+      tenant_id: seederEnv("AIW_DEV_ORGANIZATION_ID") ?? "org_aiw-demo",
+      expires_in_seconds: 3600,
+    }),
   })
   const issued = JSON.parse(text) as { access_token: string; expires_at: string }
   return { token: issued.access_token, expiresAt: Date.parse(issued.expires_at) }
