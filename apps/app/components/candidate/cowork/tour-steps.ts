@@ -126,6 +126,7 @@ function isAnchorDisplayed(element: HTMLElement): boolean {
 export function useTourSteps({
   seenKey,
   onTerminate,
+  onNothingToShow,
   onPrepareFile,
   fileRowId,
   onDoItStep,
@@ -134,6 +135,10 @@ export function useTourSteps({
 }: {
   seenKey: string
   onTerminate?: (reason: TourTerminationReason) => void
+  // The tour mounted with nothing to show: it was seen already, such as on a
+  // reload during it, or no step's anchor is on screen. It never ends, so it
+  // reports this instead.
+  onNothingToShow?: () => void
   onPrepareFile?: () => Promise<boolean>
   fileRowId: string | null
   onDoItStep?: (step: DoItStep | null) => void
@@ -173,6 +178,7 @@ export function useTourSteps({
     dismissed.current = false
     const first = steps[0]
     if (stepIndex !== null && first) onDoItStep?.(TOUR_STEPS[first.index].doIt ?? null)
+    else onNothingToShow?.()
     return () => {
       dismissed.current = true
       onDoItStep?.(null)

@@ -112,6 +112,8 @@ export function useWorkspaceTour({
     tourDoItStepRef.current = step
     setTourDoItStep(step)
   }
+  // A tour that mounts with nothing to show has ended for the task email too.
+  const handleTourNothingToShow = () => setTourEnded(true)
   const tourShouldMount = Boolean(workspaceMutable && attemptOneTourSeenKey && tourEligibleOnFreshSession && !liveSnapshot.task.timeboxDeadlineAt && panelOpen)
   // The tour stays mounted, showing nothing, from its end until the deadline lands.
   const [tourEnded, setTourEnded] = useState(false)
@@ -126,6 +128,7 @@ export function useWorkspaceTour({
     freshSession: tourEligibleOnFreshSession,
     tourRunning: tourShouldMount && !tourEnded,
     handleTourTerminate,
+    handleTourNothingToShow,
     handleTourDoItStep,
   }
 }
@@ -159,12 +162,13 @@ export function WorkspaceTour({
 }) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
-  const { tourRef, handleTourTerminate, tourOutputArtifact, tourDraftDirty, handleTourDoItStep } = tour
+  const { tourRef, handleTourTerminate, handleTourNothingToShow, tourOutputArtifact, tourDraftDirty, handleTourDoItStep } = tour
   return (
     <CoworkTour
       ref={tourRef}
       seenKey={attemptOneTourSeenKey!}
       onTerminate={handleTourTerminate}
+      onNothingToShow={handleTourNothingToShow}
       fileRowId={tourOutputArtifact?.artifactId ? `workspace-artifact-${tourOutputArtifact.artifactId}` : null}
       fileName={artifactBasename(tourOutputArtifact?.name ?? "")}
       draftDirty={tourDraftDirty}

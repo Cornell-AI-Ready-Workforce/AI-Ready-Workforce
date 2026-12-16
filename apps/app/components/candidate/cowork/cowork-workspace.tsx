@@ -241,7 +241,6 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
     artifacts: liveSnapshot.artifacts,
     backendState,
     api,
-    workspaceMutable,
     freshSession: tour.freshSession,
     tourRunning: tour.tourRunning,
     paused: timebox.paused,

@@ -73,6 +73,22 @@ function sourceArtifact(id: string, title: string, materialId: string, content: 
 const emailArtifact = sourceArtifact("artifact-email", LABEL, "material-email", EMAIL_HTML, "source_html_v1")
 const csvArtifact = sourceArtifact("artifact-csv", "counts.csv", "material-csv", "aisle,count\nnorth,12\n", null)
 
+// plan.txt, an output the candidate can edit; "system" until a save of theirs.
+function planArtifact(actor: "system" | "candidate", content = "Plan", revision = 1) {
+  return served({
+    ...sourceArtifact("artifact-plan", "plan.txt", "material-plan", content, null),
+    artifact_type: "txt",
+    status: "active",
+    latest_revision: {
+      ...sourceArtifact("artifact-plan", "plan.txt", "material-plan", content, null).latest_revision!,
+      revision_number: revision,
+      metadata: { path: "outputs/plan.txt", content_mode: "full" },
+      created_by_actor: actor,
+    },
+    created_by_actor: actor,
+  })
+}
+
 const candidateMessage = {
   message_id: "msg-1",
   tenant_id: "tenant-a",
@@ -90,15 +106,19 @@ function renderWorkspace({
   status = "in_progress",
   overrides = {},
   tourKey,
+  outputs = [],
 }: {
   primary?: { materialId: string; label: string } | null
   status?: "in_progress" | "complete"
   overrides?: Partial<CoworkWorkspaceApi>
   tourKey?: string
+  outputs?: ReturnType<typeof planArtifact>[]
 } = {}) {
+  const files = [emailArtifact, csvArtifact, ...outputs]
   const api = buildCoworkApi({
-    listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [emailArtifact, csvArtifact] }),
-    getWorkspaceArtifact: vi.fn(async (id: string) => (id === "artifact-csv" ? csvArtifact : emailArtifact)),
+    listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: files }),
+    getWorkspaceArtifact: vi.fn(async (id: string) => files.find((file) => file.artifact_id === id)!),
+    listWorkspaceArtifactRevisions: vi.fn(async (id: string) => ({ items: [files.find((file) => file.artifact_id === id)!.latest_revision!] })),
     ...overrides,
   })
   const snapshot = buildCoworkSnapshot("empty")
@@ -114,6 +134,7 @@ function renderWorkspace({
       sessionId="session-1"
       api={api}
       attemptOneTourSeenKey={tourKey}
+      directEditEnabled={outputs.length > 0}
     />,
   )
   return api
@@ -129,6 +150,16 @@ async function loaded() {
   await screen.findByText("counts.csv")
   await waitFor(() => expect(document.querySelector("[data-chat-layout]")).toHaveAttribute("data-chat-layout", "centred"))
 }
+
+// Opens plan.txt and types a draft that is not saved.
+async function draftInPlan(value: string) {
+  fireEvent.click(await screen.findByRole("button", { name: "Open plan.txt" }))
+  const viewer = await screen.findByTestId("cowork-file-viewer")
+  fireEvent.change(await within(viewer).findByRole("textbox", { name: "Work for plan.txt" }), { target: { value } })
+  return viewer
+}
+
+const briefLink = () => within(screen.getByLabelText("Task instructions")).getByRole("button", { name: `Open ${LABEL}` })
 
 function send(body: string) {
   fireEvent.change(composer(), { target: { value: body } })
@@ -170,8 +201,9 @@ describe("task email notification", () => {
 
     expect(slot()).toBeNull()
     expect(screen.queryByRole("article", { name: LABEL })).toBeNull()
-    await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(2))
     expect(await screen.findByRole("button", { name: "Close file" })).toBeInTheDocument()
+    // One reading, one recorded open: the read in the middle recorded it.
+    expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1)
     // The chat goes back to its own centred layout.
     expect(document.querySelector("[data-chat-layout]")).toHaveAttribute("data-chat-layout", "centred")
   })
@@ -241,8 +273,8 @@ describe("task email notification", () => {
     expect(slot()).toBeNull()
   })
 
-  it("does not come back on a reload after a message went out", async () => {
-    renderWorkspace({
+  it("does not come back on a reload after a message went out, not even as a row on the next send", async () => {
+    const api = renderWorkspace({
       overrides: {
         getWorkspaceConversation: vi.fn().mockResolvedValue({
           active_turn: null,
@@ -252,10 +284,66 @@ describe("task email notification", () => {
     })
     await screen.findByText("Where do I start?")
 
+    send("What comes next?")
+
+    await waitFor(() => expect(api.postWorkspaceMessage).toHaveBeenCalled())
     expect(slot()).toBeNull()
     expect(screen.queryByRole("button", { name: redirectName })).toBeNull()
   })
 
+  it("shows the notification at once when a reloaded tour has nothing to show", async () => {
+    // The tour marks itself seen when it shows, so a reload during it mounts it with no step.
+    window.localStorage.setItem("aiw:cowork-tour-seen:session-1", "1")
+    renderWorkspace({ tourKey: "aiw:cowork-tour-seen:session-1" })
+
+    expect(await notification()).toBeInTheDocument()
+    expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
+  })
+
+  it("keeps the notification when an output is saved before the email opens", async () => {
+    const saved = planArtifact("candidate", "Saved draft", 2)
+    renderWorkspace({
+      outputs: [planArtifact("system")],
+      overrides: {
+        saveWorkspaceArtifactRevision: vi.fn().mockResolvedValue({ artifact: saved }),
+        listWorkspaceArtifacts: vi
+          .fn()
+          .mockResolvedValueOnce({ items: [emailArtifact, csvArtifact, planArtifact("system")] })
+          .mockResolvedValue({ items: [emailArtifact, csvArtifact, saved] }),
+      },
+    })
+    await notification()
+
+    const viewer = await draftInPlan("Saved draft")
+    fireEvent.click(within(viewer).getByRole("button", { name: /^Save/ }))
+    expect(await within(viewer).findByText("Saved as revision 2")).toBeInTheDocument()
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Open plan.txt" })).toBeInTheDocument())
+    expect(await notification()).toBeInTheDocument()
+  })
+
+  it("keeps the email where it was when the discard prompt over a draft is kept", async () => {
+    const api = renderWorkspace({ outputs: [planArtifact("system")], overrides: { saveWorkspaceArtifactRevision: vi.fn() } })
+    await notification()
+    await draftInPlan("My draft")
+
+    fireEvent.click(briefLink())
+    fireEvent.click(await screen.findByRole("button", { name: "Keep editing" }))
+
+    expect(await notification()).toBeInTheDocument()
+    expect(window.localStorage.getItem("aiw:task-email-opened:session-1")).toBeNull()
+    expect(api.getWorkspaceArtifact).not.toHaveBeenCalledWith("artifact-email")
+
+    fireEvent.click(briefLink())
+    fireEvent.click(await screen.findByRole("button", { name: "Discard changes and open file" }))
+
+    expect(slot()).toBeNull()
+    expect(window.localStorage.getItem("aiw:task-email-opened:session-1")).toBe("1")
+    await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledWith("artifact-email"))
+  })
+
+  // The chat of a read-only workspace is never centred and has no composer, so
+  // neither the notification nor the row has a place to show.
   it("shows nothing on a read-only workspace", async () => {
     renderWorkspace({ status: "complete" })
     await screen.findByText("counts.csv")

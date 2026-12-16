@@ -278,6 +278,7 @@ export function CoworkTour({
   ref,
   seenKey,
   onTerminate,
+  onNothingToShow,
   onPrepareFile,
   fileRowId = null,
   fileName = "",
@@ -290,6 +291,7 @@ export function CoworkTour({
   ref?: Ref<CoworkTourHandle>
   seenKey: string
   onTerminate?: (reason: CoworkTourTerminationReason) => void
+  onNothingToShow?: () => void
   // Opens the demonstrated output, or keeps it open, without a candidate open.
   onPrepareFile?: () => Promise<boolean>
   // The demonstrated output's Files-panel row: the open step's anchor and its copy.
@@ -307,7 +309,7 @@ export function CoworkTour({
   linkingRequired?: boolean
 }) {
   const { active, isLast, position, total, preparing, prepareError, fileOpened, focusNext, advance, openFileStep, passFileSteps } =
-    useTourSteps({ seenKey, onTerminate, onPrepareFile, fileRowId, onDoItStep, fileAvailable, outputAvailable })
+    useTourSteps({ seenKey, onTerminate, onNothingToShow, onPrepareFile, fileRowId, onDoItStep, fileAvailable, outputAvailable })
   const spotlight = useSpotlightBox(active?.element ?? null, active?.index ?? -1, fileRowId)
   useImperativeHandle(ref, () => ({ openFile: () => void openFileStep() }))
 

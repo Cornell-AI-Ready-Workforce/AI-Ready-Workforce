@@ -12,9 +12,19 @@ import type { WorkspacePanels } from "./use-workspace-panels"
 import { isDeckArtifact } from "./workspace-artifact-renderer"
 import type { WorkspaceTourState } from "./workspace-tour"
 
+// openRecorded: the open is already recorded (the task email read in the
+// chat), so the pane shows the file from the polled list and reads no detail.
+// onOpened runs once the open goes ahead; over a draft with changes that waits
+// for the discard prompt's confirm, and a Keep never runs it.
+export type ArtifactOpenOptions = {
+  openRecorded?: boolean
+  onOpened?: () => void
+}
+
 type ArtifactOpenRequest = {
   artifactId: string
   title: string
+  options?: ArtifactOpenOptions
 }
 
 // The candidate's open and close of a file: a file row, a link in the thread,
@@ -58,7 +68,7 @@ export function useOpenArtifactActions({
   const artifactOpenSeq = useRef(0)
   const fileCloseButtonRef = useRef<HTMLButtonElement | null>(null)
 
-  const performArtifactOpen = (artifactId: string, title: string, tourArtifact?: CandidateWorkspaceArtifact) => {
+  const performArtifactOpen = (artifactId: string, title: string, tourArtifact?: CandidateWorkspaceArtifact, openRecorded = false) => {
     artifactOpenSeq.current += 1
     const openId = artifactOpenSeq.current
     // A newer open cancels an open not yet on screen. A tour demonstration is
@@ -113,6 +123,10 @@ export function useOpenArtifactActions({
       readOpenHistory(startOpenAttempt(openId), tourArtifact)
       return Promise.resolve(tourArtifact)
     }
+    if (loaded && openRecorded) {
+      readOpenHistory(startOpenAttempt(openId), loaded, measurement?.traceParent)
+      return Promise.resolve(loaded)
+    }
     if (loaded) return readOpenFile(openId, loaded, measurement?.traceParent)
     const attempt = startOpenAttempt(openId)
     return attemptRead(
@@ -134,7 +148,7 @@ export function useOpenArtifactActions({
     )
   }
 
-  const openArtifact = (artifactId: string, title: string) => {
+  const openArtifact = (artifactId: string, title: string, options?: ArtifactOpenOptions) => {
     // A do-it step owns the Files panel. The row it spotlights opens through the
     // tour's own path, so the detail endpoint — and the candidate-open evidence
     // it records — is not called for a demonstration; every other row is inert,
@@ -147,10 +161,11 @@ export function useOpenArtifactActions({
     }
     if (artifactView.active && artifactView.artifact?.artifact_id === artifactId) {
       fileCloseButtonRef.current?.focus()
+      options?.onOpened?.()
       // A draft with changes stays on its own base, as when switching files:
       // nothing is read under it, not even a retry.
       const openId = liveArtifactOpenIdRef.current
-      if (openId === null || artifactDraftDirtyRef.current) return
+      if (openId === null || artifactDraftDirtyRef.current || options?.openRecorded) return
       // A click on the open file retries its reads when their latest attempt
       // failed; that retry is the open's read, so nothing else is read.
       const attempt = openAttemptRef.current
@@ -177,10 +192,11 @@ export function useOpenArtifactActions({
       artifactView.active &&
       artifactView.artifact
     ) {
-      setPendingArtifactOpen({ artifactId, title })
+      setPendingArtifactOpen({ artifactId, title, options })
       return
     }
-    performArtifactOpen(artifactId, title)
+    performArtifactOpen(artifactId, title, undefined, options?.openRecorded)
+    options?.onOpened?.()
   }
 
   // The discard prompt's confirm: the draft is dropped and the file the
@@ -188,7 +204,9 @@ export function useOpenArtifactActions({
   const discardDraftAndOpen = () => {
     const request = pendingArtifactOpen
     setPendingArtifactOpen(null)
-    if (request) performArtifactOpen(request.artifactId, request.title)
+    if (!request) return
+    performArtifactOpen(request.artifactId, request.title, undefined, request.options?.openRecorded)
+    request.options?.onOpened?.()
   }
 
   const closeArtifact = () => {

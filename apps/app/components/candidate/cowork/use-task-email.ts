@@ -14,6 +14,7 @@ import { ARTIFACT_VIEW_NOT_RECORDED_MESSAGE } from "./active-file-pane"
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
 import { preloadFileViewerPane } from "./load-file-viewer-pane"
 import { readTaskEmail } from "./task-email"
+import type { ArtifactOpenOptions } from "./use-open-artifact-actions"
 
 // pending: the email has not been opened; the notification shows once it may.
 // window: the email shows in the middle of the chat. row: a message went out
@@ -117,9 +118,10 @@ function fadeCopy(node: Element): void {
  * notification from its sender; a click turns it into the email in the middle,
  * and its redirect button opens the email in the file pane and clears the
  * middle. A message sent before that turns it into one row at the top of the
- * thread. It shows on a fresh session only: never during the tour, on a
- * read-only workspace, or after a reload once a message went out, an output was
- * worked, or the email was opened (a local flag, like the tour's).
+ * thread. It shows on a fresh session only: never during the tour, or after a
+ * reload once a message went out, an output was worked, or the email was opened
+ * (a local flag, like the tour's). A read-only workspace shows none of it: its
+ * chat is never centred and has no composer to send from.
  */
 export function useTaskEmail({
   storageKey,
@@ -127,7 +129,6 @@ export function useTaskEmail({
   artifacts,
   backendState,
   api,
-  workspaceMutable,
   freshSession,
   tourRunning,
   paused,
@@ -142,11 +143,10 @@ export function useTaskEmail({
   artifacts: CoworkArtifact[]
   backendState: CoworkWorkspaceBackendState | undefined
   api: CoworkWorkspaceApi | null
-  workspaceMutable: boolean
   freshSession: boolean
   tourRunning: boolean
   paused: boolean
-  openArtifact: (artifactId: string, title: string) => void
+  openArtifact: (artifactId: string, title: string, options?: ArtifactOpenOptions) => void
   focusOpenFile: () => void
   setBackendActionError: (message: string | null) => void
   routeForwardOnTimeExpiry: () => void
@@ -158,6 +158,11 @@ export function useTaskEmail({
   const closingRef = useRef(false)
   const openedKey = `aiw:task-email-opened:${storageKey}`
   const opened = useSyncExternalStore(subscribeToNothing, () => readOpened(openedKey), () => false)
+  // Whether the session was fresh when the workspace first loaded. Decided once,
+  // so a save or an assistant revision before the email opens does not take the
+  // notification away; a reload decides again.
+  const [freshAtLoad, setFreshAtLoad] = useState<boolean | null>(null)
+  if (freshAtLoad === null && backendState) setFreshAtLoad(freshSession)
 
   const primary = task.primarySource
   const artifactId = primary ? artifacts.find((artifact) => artifact.materialId === primary.materialId)?.artifactId : undefined
@@ -167,11 +172,11 @@ export function useTaskEmail({
 
   const flowOn =
     Boolean(email && artifact && primary) &&
-    workspaceMutable &&
     phase !== "done" &&
-    (phase !== "pending" || (freshSession && !opened))
-  // Until the workspace loads, the place is kept for any task with a primary source.
-  const reserving = phase === "pending" && workspaceMutable && !opened && !backendState && Boolean(primary)
+    (phase !== "pending" || (freshAtLoad === true && !opened))
+  // Until the workspace loads, the place is kept for any task with a primary
+  // source: the brief does not say whether that source is an email.
+  const reserving = phase === "pending" && !opened && !backendState && Boolean(primary)
   const display: TaskEmailDisplay | null = !flowOn
     ? (reserving ? "reserve" : null)
     : phase === "pending"
@@ -233,23 +238,38 @@ export function useTaskEmail({
   const openInViewer = (keyboard: boolean) => {
     if (closingRef.current || !artifactId || !primary) return
     const shown = display === "row" ? rowRef.current : display === "note" || display === "window" ? slotRef.current?.firstElementChild : null
-    const commit = () => {
-      closingRef.current = false
+    // The email read in the middle has recorded its open already.
+    const openRecorded = display === "window"
+    let fade: Animation | null = null
+    const finish = () => {
       const slot = slotRef.current
       const group = slot ? groupAfter(slot) : []
       const tops = group.map((node) => node.getBoundingClientRect().top)
       rememberOpened(openedKey)
-      openArtifact(artifactId, primary.label)
       flushSync(() => setPhase("done"))
       if (!reducedMotion()) shiftGroup(group, tops)
       if (keyboard) window.setTimeout(focusOpenFile, 0)
+    }
+    const commit = () => {
+      closingRef.current = false
+      let openedNow = false
+      openArtifact(artifactId, primary.label, {
+        openRecorded,
+        onOpened: () => {
+          openedNow = true
+          finish()
+        },
+      })
+      // The discard prompt holds the open: what showed comes back, and the flow
+      // ends only if the prompt's confirm opens the email.
+      if (!openedNow) fade?.cancel()
     }
     if (!shown || reducedMotion()) {
       commit()
       return
     }
     closingRef.current = true
-    const fade = shown.animate([{ opacity: 1 }, { opacity: 0 }], {
+    fade = shown.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: motion.duration.quick,
       easing: motion.easing.exit,
       fill: "forwards",
@@ -279,9 +299,12 @@ export function useTaskEmail({
       openInViewer(false)
       return
     }
-    rememberOpened(openedKey)
-    if (phase !== "done") setPhase("done")
-    openArtifact(id, title)
+    openArtifact(id, title, {
+      onOpened: () => {
+        rememberOpened(openedKey)
+        setPhase("done")
+      },
+    })
   }
 
   return {
