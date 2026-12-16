@@ -214,8 +214,9 @@ test("Files stays open during the tour, and a reload brings the tour back from i
   const fileName = (await openStep.textContent())!.replace(OPEN_STEP, "$1")
   const files = screen.getByRole("complementary", "Files & activity")
 
-  // The keyboard reaches the Files toggle on a do-it step, but it is disabled,
-  // and the separator next to Files cannot collapse it.
+  // The Files toggle is natively disabled on a do-it step, so neither the
+  // keyboard nor the pointer reaches it, and the separator next to Files cannot
+  // collapse the panel.
   const toggle = screen.getByRole("button", "Hide Files")
   await expect(toggle).toBeDisabled()
   await expect(toggle).toHaveAttribute("aria-expanded", "true")

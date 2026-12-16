@@ -27,23 +27,21 @@ function readOpenCounts(sessionId: string): Promise<OpenCounts> {
 }
 
 // The source open count must reach 1 and then read 1 on every read for 5 s, so
-// a late second open fails the check. One read above 1 fails it at once.
+// a late second open fails the check. A read above 1 fails it at once.
 async function expectOneOpenHolds(sessionId: string) {
+  const giveUpAt = Date.now() + 45_000
   let reachedAt: number | null = null
-  let tooMany: string | null = null
-  await expect
-    .poll(
-      async () => {
-        if (tooMany) return tooMany
-        const { sourceOpens } = await readOpenCounts(sessionId)
-        if (sourceOpens > 1) return (tooMany = `${sourceOpens} opens`)
-        if (sourceOpens < 1) return "waiting"
-        reachedAt ??= Date.now()
-        return Date.now() - reachedAt > 5_000 ? "held at 1" : "waiting"
-      },
-      { intervals: [500], timeout: 45_000 },
-    )
-    .toBe("held at 1")
+  for (;;) {
+    const { sourceOpens } = await readOpenCounts(sessionId)
+    expect(sourceOpens, "recorded source opens").toBeLessThanOrEqual(1)
+    if (sourceOpens === 1) {
+      reachedAt ??= Date.now()
+      if (Date.now() - reachedAt > 5_000) return
+    } else if (Date.now() > giveUpAt) {
+      throw new Error("The source open count did not reach 1 within 45 s.")
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
 }
 
 // The email's place in the centred chat: "reserve", "note" or "window".
