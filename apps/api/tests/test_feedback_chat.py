@@ -1006,10 +1006,7 @@ def test_chat_prompt_names_title_only_sources_without_inventing_contents():
         'When a card line, a plan item, another source or an AI message states the reason for a failed plan item, give that reason with its quote. '
         'Name a title-only source only for a part of the reason that none of them states, and say that this part may be there. '
         'Do not state a rule, value or name from such a source. Do not tell the person that they cannot see a detail.')
-    rule = ('Some sources show only their title as their text. The person can open them, but you see only the title. '
-        'When a card line, a plan item, another source or an AI message states the reason for a failed plan item, give that reason with its quote. '
-        'For a part of the reason that none of them states, name the title-only source and say that this part may be there. '
-        'Take every rule, value and name you state from text you can see. The person can open every source, so point them to the source that holds a detail.')
+    rule = 'Some sources show only their title as their text. The person can open them, but you see only the title. When a card line, another source or an AI message states the reason a step was missed, give that reason with its quote. For a part of the reason that none of them states, name the title-only source and say that this part may be there. Take every rule, value and name you state from text you can see. The person can open every source, so point them to the source that holds a detail.'
     examples = [
         'title_only_source, right: answer "The judges item did not pass. Your schedule lists Mr. Lee as a judge, and the reason may be in the Judges sheet, which shows only its title. Open that sheet and read the row for Mr. Lee." evidence_refs: the schedule span that names Mr. Lee.',
         'title_only_source, near miss (states what the sheet says): answer "Mr. Lee cannot judge because he teaches one of the classes." The Judges sheet shows only its title in the evidence, so this rule is invented. Name the sheet and say the reason may be there.',

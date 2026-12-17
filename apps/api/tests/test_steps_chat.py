@@ -26,11 +26,13 @@ from test_steps_score_job import PERSON, _served, steps  # noqa: F401
 # L547 swapped the two-file wording for list tokens; the rendered Recovery Day text is pinned in
 # test_configurable_deliverables.py::test_recovery_day_renders_stay_byte_identical.
 LIVE_PROMPT_SHA256 = "965a7ecfc9c1c3a2b5683475c4021f018e72e3dfdd49e815002021b59883979c"
-# The full text of each edited line of the steps chat prompt (S11 owner picks, and the L547 count word), in prompt
-# order.
+# The full text of the edited Steps lines in prompt order.
 STEPS_LINES = [
+    "Work in this order. Decide which branch the question falls in. For an in-scope question, find the card line, move or fact it asks about. Find the message or edit and the AI reply around it. Explain the condition that applied, with the shortest quote that shows it.",
+    "Explain each score and label as the record gives it. When the evidence raises a doubt about one, flag it as the next rules say.",
     "Take the order of events from final_review, the message windows or a quoted text. When none of them gives the "
     "order, state what happened and leave out when it happened.",
+    "Some sources show only their title as their text. The person can open them, but you see only the title. When a card line, another source or an AI message states the reason a step was missed, give that reason with its quote. For a part of the reason that none of them states, name the title-only source and say that this part may be there. Take every rule, value and name you state from text you can see. The person can open every source, so point them to the source that holds a detail.",
     "When a source contradicts a card line: state the fact from the source with its exact quote and set review_kind "
     "source_fact. Set flagged_move_id to the step the card line is about. When the fact concerns no step, state it and "
     "leave review_kind null. Put the source fact and its quote next to what the card says; the flag carries the doubt "
@@ -74,9 +76,10 @@ def test_steps_prompt_differs_from_the_live_prompt_only_in_the_owner_picks():
     diff = list(difflib.ndiff(feedback_chat.CHAT_PROMPT.split("\n"), steps_chat.STEPS_CHAT_PROMPT.split("\n")))
     removed = [line[2:] for line in diff if line.startswith("- ")]
     added = [line[2:] for line in diff if line.startswith("+ ")]
-    starts = ["Take the order of events from final_review,", "When a source contradicts a card line,", "Plan item:",
-              "Judge's detail:", "Final review:", "Window:", "final_review, right (one document read again):",
-              "example request, right:"]
+    starts = ["Work in this order.", "Explain each score,", "Take the order of events from final_review,",
+              "Some sources show only", "When a source contradicts a card line,", "Plan item:", "Judge's detail:",
+              "Final review:", "Window:", "final_review, right (one document read again):", "example request, right:",
+              "flagged_plan_item_id:", "Both ids"]
     assert len(removed) == len(starts) and all(line.startswith(start) for line, start in zip(removed, starts))
     assert added == STEPS_LINES
     assert {"dil_6", "dil_7", "dil_9"} <= step_questions().keys()
@@ -122,6 +125,8 @@ def test_a_steps_source_fact_flag_names_the_step_and_never_a_plan_item(steps, mo
     answer = {**reply(f'The source says "{span}"'), "review_kind": "source_fact", "flagged_move_id": step,
               "flagged_plan_item_id": plan_item, "evidence_refs": [
                   dict(source_id=source["source_id"], exact_span=span, claim_field="answer")]}
+    if plan_item is None:
+        del answer["flagged_plan_item_id"]
     monkeypatch.setattr(feedback_chat, "get_assistant_provider", lambda **_: ChatProvider(answer))
     exchange = feedback_chat.submit_message(**who, text="The source gives a different number. Why?")
     _execute_job_with_principal(reply_job({"session_id": str(sid)}, str(exchange.reply.id)))

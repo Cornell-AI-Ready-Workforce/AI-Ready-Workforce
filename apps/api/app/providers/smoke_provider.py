@@ -597,7 +597,7 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
                             max_retries: int | None = None, num_retries: int | None = None,
                             retry_policy: QuickRetryPolicy | None = None) -> ProviderOutput:
         if context.purpose.startswith("feedback_assistant_"):
-            return self._feedback_output(prompt, context)
+            return self._feedback_output(prompt, context.purpose, response_schema)
         raise RuntimeError("smoke_moves_purpose_unsupported")
 
     def generate_variant(self, prompt: str, *, context: LLMCallContext | None = None) -> ProviderOutput:
@@ -612,7 +612,7 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
             return self._output(_smoke_rubric_dimensions_json(spec))
         return self._output("Smoke provider is configured for local gate verification.")
 
-    def _feedback_output(self, prompt, context):
+    def _feedback_output(self, prompt, purpose, schema):
         did_well_text = "You asked the AI to check the room list before it wrote the plan."
         advice_text = "Name one value and the source to check it against next time."
         reason_text = "This step gives the AI the facts it needs for the plan."
@@ -620,16 +620,17 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
         action_text = "Open your plan and your email after the last AI change and read both before you submit."
         chat_text = "Your message asked the AI to check the room count, and the plan kept the same count after that reply. The tip under Diligence shows one way to name the value and the source."
         data = json.loads(prompt.split("## Evidence\n", 1)[1].split("\n## Task", 1)[0])
-        if context.purpose == "feedback_assistant_tip_check":
+        if purpose == "feedback_assistant_tip_check":
             return self._output(json.dumps({"checks": [dict(move_id=tip["move_id"],
                 rule_met="not_applicable" if tip["kind"] == "action" else "pass",
                 meaning_supported="not_applicable", options_allowed="not_applicable", gap_exists="not_applicable",
                 failed_conditions=[], evidence_refs=[]) for tip in data["tips"]]}))
-        if context.purpose == "feedback_assistant_tip_repair":
+        if purpose == "feedback_assistant_tip_repair":
             return self._output(json.dumps({"tips": [item["tip"] for item in data["failed_tips"]]}))
-        if context.purpose == "feedback_assistant_chat":
-            return self._output(json.dumps(dict(answer=chat_text,
-                evidence_refs=[], flagged_move_id=None, flagged_plan_item_id=None, move_ids=[], branch="in_scope", suggestion=None, review_kind=None)))
+        if purpose == "feedback_assistant_chat":
+            reply = dict.fromkeys(schema["required"])
+            reply.update(answer=chat_text, evidence_refs=[], move_ids=[], branch="in_scope")
+            return self._output(json.dumps(reply))
         if "dimension" not in data:
             if "plan_items" in data:
                 return self._output(json.dumps(dict(deliverable_quality=dict(did_well=[], improve=[]), review_conflicts=[])))

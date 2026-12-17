@@ -1,0 +1,203 @@
+"""Steps chat links example gaps to citable evidence. Legacy plan verdicts keep their own contract."""
+
+import json
+
+import pytest
+
+from aiw_scoring.engine_api import step_questions
+
+from app.services import feedback_assistant as feedback, feedback_chat
+from steps_chat_bundle import SOURCE_ID, steps_chat_bundle, steps_chat_record
+from test_feedback_assistant import CONTEXT, ObservedSmoke, call_data, tip
+
+
+def _chat(mutate):
+    data = steps_chat_bundle()
+    history = [dict(id="q1", role="candidate", text="Explain this feedback.")]
+    prompt = feedback_chat.build_chat_prompt("", steps_chat_record(data), history)
+    provider = ObservedSmoke(mutate)
+    result = feedback_chat.generate_reply(prompt, tenant_id=CONTEXT.tenant_id, session_id=CONTEXT.session_id,
+                                          call_id="fixture", provider=provider, bundle=data, history=history)
+    assert result.status == "delivered" and result.reply.suggestion is not None and not result.example_omitted
+    return data, result.reply.suggestion, provider.calls
+
+
+def test_steps_chat_and_both_tip_stages_request_only_available_evidence():
+    first_check = True
+
+    def suggest(purpose, payload):
+        nonlocal first_check
+        if purpose.endswith("_chat"):
+            payload["suggestion"] = tip().model_dump(exclude={"plan_item_id"})
+        elif purpose.endswith("_check") and first_check:
+            payload["checks"][0]["options_allowed"] = "fail"
+            first_check = False
+
+    bundle, example, calls = _chat(suggest)
+    assert example.model_dump() == tip().model_dump()
+    assert len(calls) == 4 and calls[1] == calls[3]
+    assert call_data(calls[2])["failed_tips"][0]["failures"] == ["options_allowed"]
+    for index, call in enumerate(calls):
+        options = call[2]
+        system, schema = options["system_message"], options["response_schema"]
+        data = call_data(call)
+        evidence = data if index == 0 else data["bundle"]
+        assert {"plan_items", "judges", "prompt_labels"}.isdisjoint(evidence)
+        for key in ("sources", "final_files", "moves", "task_prompt"):
+            assert evidence[key] == bundle[key]
+        if index:
+            assert evidence["messages"] == bundle["messages"]
+        assert "plan_item_id" not in json.dumps(data)
+        for unavailable in ("plan item", "plan_item_id", "Both ids", "gap_item", "priority_ref", "selected_tips",
+                            "plan verdict", "judge's detail", "verdict wrong"):
+            assert unavailable not in system and unavailable not in json.dumps(schema)
+        assert options["reasoning_effort"] == ("low" if index else "medium")
+    check = calls[1][2]["response_schema"]["properties"]
+    assert {"rule_met", "meaning_supported", "options_allowed", "gap_exists", "evidence_refs"} <= set(
+        check["checks"]["items"]["properties"])
+
+
+def _ref(source_id, text, field="gap_exists"):
+    return dict(source_id=source_id, exact_span=text, claim_field=field)
+
+
+def _gap(bundle, refs, *, verdict="pass", example=None):
+    def mutate(purpose, payload):
+        assert purpose.endswith("_check")
+        payload["checks"][0].update(gap_exists=verdict, evidence_refs=refs)
+
+    provider = ObservedSmoke(mutate)
+    item = example or tip(move_id="dis_1", message="The plan leaves out the safety briefing.")
+    result, ledger = feedback.validate_and_repair_tips([item], bundle, provider, CONTEXT, [])
+    return result, ledger[0], provider.calls
+
+
+@pytest.mark.parametrize("reference", [
+    None, _ref("task_prompt", "Prepare a library display."), _ref("dis_1", "fixture"),
+    _ref("plan", "The display has 10 books."), _ref("r2", "The display has 10 books."),
+    _ref(SOURCE_ID, "library_rules.txt"), _ref(SOURCE_ID, "library rules"),
+    _ref(SOURCE_ID, "12 books", "meaning_supported"), _ref(SOURCE_ID, " "),
+    _ref("c1", "invented words"),
+])
+def test_gap_pass_without_a_citable_requirement_rechecks_once_then_omits(reference):
+    result, entry, calls = _gap(steps_chat_bundle(), [reference] if reference else [])
+    assert result == [] and len(calls) == 2
+    assert entry["initial_failures"] == entry["final_failures"] == ["check_reference"]
+
+
+@pytest.mark.parametrize("origin", ["source", "message"])
+@pytest.mark.parametrize("final_id", [None, "plan", "r2"])
+def test_valid_gap_references_are_accepted_for_omission_and_wrong_final_text(origin, final_id):
+    bundle = steps_chat_bundle()
+    bundle["moves"] = [dict(move_id="dis_8", dimension="discernment", made=False, rule=step_questions()["dis_8"])]
+    requirement = "The library rules say the display must show exactly 12 books."
+    bundle["sources"][0]["text"] = requirement
+    if origin == "message":
+        bundle["messages"][0]["body"] = requirement
+        bundle["sources"][0]["text"] = "The display must go either on the front table or by the main window, and nowhere else."
+    refs = [_ref(SOURCE_ID if origin == "source" else "c1", requirement)]
+    if final_id:
+        bundle["messages"][1]["body"] = "The display can hold 10 books."
+        bundle["final_files"][0]["text"] = "Set up the display on the front table with 10 books and a sign that says Winter Reads."
+        message = "My plan says 10 books, but the library rules say exactly 12, so please fix that."
+        refs.append(_ref(final_id, bundle["final_files"][0]["text"]))
+    else:
+        bundle["final_files"][0]["text"] = "Set up the display on the front table with a sign that says Winter Reads."
+        message = "My plan doesn't say how many books to show, but the library rules say exactly 12, so please add that."
+    result, entry, calls = _gap(bundle, refs, example=tip(move_id="dis_8", message=message))
+    assert len(result) == len(calls) == 1 and entry["status"] == "passed"
+
+
+def test_title_only_content_and_absent_final_cannot_establish_a_gap():
+    bundle = steps_chat_bundle()
+    source = bundle["sources"][0]
+    source["text"] = source["title"]
+    for text in (source["title"], "library_rules"):
+        assert _gap(bundle, [_ref(SOURCE_ID, text)])[1]["final_failures"] == ["check_reference"]
+    bundle["final_files"] = []
+    assert _gap(bundle, [_ref("c1", "Draft the sign only.")])[1]["final_failures"] == ["check_reference"]
+
+
+def test_prior_ai_text_can_support_a_quote_but_cannot_supply_a_requirement():
+    bundle = steps_chat_bundle()
+    final = bundle["final_files"][0]
+    previous = final["text"]
+    source = bundle["sources"][0]["text"]
+    final["text"] = source
+    bundle["revisions"] = [
+        dict(revision_id="r1", created_by_actor="assistant", content=previous),
+        dict(revision_id="r2", created_by_actor="candidate", content_ref="r2", added_lines=source),
+    ]
+    requirement = _ref(SOURCE_ID, source)
+    quote = _ref("r1", previous, "meaning_supported")
+    accepted, entry, calls = _gap(bundle, [requirement, quote])
+    assert len(accepted) == len(calls) == 1 and entry["status"] == "passed"
+    assert call_data(calls[0])["bundle"]["revisions"] == bundle["revisions"]
+    for refs in ([_ref("r1", previous)], [requirement, dict(quote, exact_span=source)],
+                 [requirement, dict(quote, source_id="r2")]):
+        accepted, entry, calls = _gap(bundle, refs)
+        assert not accepted and len(calls) == 2 and entry["final_failures"] == ["check_reference"]
+
+
+def test_failed_gap_without_requirement_never_invents_a_reference_or_starts_repair():
+    result, entry, calls = _gap(steps_chat_bundle(), [], verdict="fail")
+    assert not result and len(calls) == 1
+    assert entry["final_failures"] == ["gap_exists"]
+
+
+@pytest.mark.parametrize("item", ["", "date"])
+def test_steps_do_not_send_a_valid_suggestion_to_repair_for_an_obsolete_item(item):
+    def suggest(purpose, payload):
+        if purpose.endswith("_chat"):
+            payload["suggestion"] = tip(plan_item_id=item).model_dump()
+
+    _, example, calls = _chat(suggest)
+    assert example.model_dump() == tip().model_dump()
+    assert [call[0] for call in calls] == ["feedback_assistant_chat", "feedback_assistant_tip_check"]
+    assert "plan_item_id" not in call_data(calls[1])["tips"][0]
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_only_the_steps_request_omits_item_ids_on_served_card_lines(legacy):
+    record = steps_chat_record()
+    if legacy:
+        record["feedback_bundle"]["version"] = "feedback_v2"
+    line = dict(line=tip().message, line_id="del_6", plan_item_id=None)
+    record["cards"] = {"delegation": dict(did_well=[], improve=[line])}
+    prompt = feedback_chat.build_chat_prompt("", record, [])
+    projected = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
+    expected = line if legacy else dict(line=tip().message, line_id="del_6")
+    assert projected["served_feedback"]["cards"]["delegation"]["improve"] == [expected]
+    assert line["plan_item_id"] is None
+
+
+def test_steps_gap_without_a_plan_item_reaches_the_checker():
+    data = steps_chat_bundle()
+    example = tip(message="The plan is missing a date.")
+    provider = ObservedSmoke()
+    _, ledger = feedback.validate_and_repair_tips([example], data, provider, CONTEXT, [])
+    assert ledger[0]['initial_failures'] == [] and [call[0] for call in provider.calls] == ['feedback_assistant_tip_check']
+
+
+def test_plan_evidence_keeps_its_verdict_and_condition_spans_for_legacy_checks():
+    bundle = steps_chat_bundle()
+    item = dict(item_id="date", verdict="wrong", evidence="date_set",
+                conditions=[dict(note="The plan is missing a date.", citations=[])])
+    bundle["plan_items"] = [item]
+    result, entry, calls = _gap(bundle, [_ref("date", item["conditions"][0]["note"])],
+                                example=tip(message=item["conditions"][0]["note"], plan_item_id="date"))
+    assert len(result) == len(calls) == 1 and entry["status"] == "passed"
+    assert call_data(calls[0])["bundle"]["plan_items"] == [item]
+    assert "plan item with verdict wrong" in calls[0][2]["system_message"]
+    assert "For a Description move," in calls[0][2]["system_message"]
+    assert "a plan item_id" in json.dumps(calls[0][2]["response_schema"])
+    model = feedback.feedback_response_schema(feedback.TipBatch, bundle)
+    assert model["properties"]["tips"]["items"]["properties"]["plan_item_id"]["enum"] == ["date", None]
+
+
+def test_legacy_version_with_no_items_still_receives_its_original_tip_contract():
+    bundle = steps_chat_bundle() | {"version": "feedback_v2"}
+    _, _, calls = _gap(bundle, [], verdict="fail")
+    assert call_data(calls[0])["bundle"]["plan_items"] == []
+    assert call_data(calls[0])["tips"][0]["plan_item_id"] is None
+    assert "plan item with verdict wrong" in calls[0][2]["system_message"]

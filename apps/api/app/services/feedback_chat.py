@@ -29,8 +29,8 @@ from app.providers.llm_call_context import LLMCallContext
 from app.providers.model_catalog import default_model_for_agent
 from app.schemas.feedback_chat import FeedbackChatAvailability, FeedbackChatExchange, FeedbackChatState
 from app.schemas.score_protocols import ScoringProtocolRetiredError, StepsSessionRecord
-from app.services.feedback_assistant import (EvidenceRef, Tip, feedback_reader_input, valid_ref, evidence_texts, fact_texts, quote_texts,
-    validate_and_repair_tips, render_prompt, feedback_response_schema, replace_source_titles)
+from app.services.feedback_assistant import (EvidenceRef, Tip, valid_ref, evidence_texts, fact_texts, quote_texts,
+    validate_and_repair_tips, render_prompt, feedback_response_schema, replace_source_titles, steps_item_default)
 from app.services.candidate_feedback_safety import quote_is_admissible
 from app.services.feedback_prose import WRITING_STANDARD, log_plain_language, balanced_quote_spans, without_quote_spans, verified_quote_spans, without_hidden_markup
 from app.services.feedback_instances import first_served_feedback
@@ -38,7 +38,6 @@ from app.services.feedback_chat_gates import (_chat_task, _closed, _conflict, _l
     _served_payload, _task_two_launched)
 from app.services.feedback_chat_record import _session_record
 from app.services.feedback_chat_messages import _public_message
-from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 from app.services.job_defaults import JOB_MAX_ATTEMPTS
 from app.services.job_errors import job_error_code
 from app.repositories.runtime import scoring_repository, session_repository
@@ -149,6 +148,7 @@ class ChatEvidenceRef(EvidenceRef):
 
 class ChatReply(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    _fill_flagged_item = steps_item_default("flagged_plan_item_id")
     answer: str = Field(min_length=1, description="The reply the person reads. Every double-quoted span in it is an exact span from the evidence or the person's chat and has an entry in evidence_refs.")
     evidence_refs: list[ChatEvidenceRef] = Field(description='One entry for every double-quoted span in answer and for every fact stated from a message, revision, source, document or card, with claim_field "answer".')
     flagged_move_id: str | None = Field(description='The move concerned. Set for move_label and for a source_fact about a move. Null otherwise.')
@@ -181,7 +181,7 @@ def build_chat_prompt(served_text: str, record, history: list[dict]) -> str:
 
     bundle = _validated_chat_bundle(record)
     evidence = record.get("scoring_evidence", {})
-    data = steps_reader_input(feedback_reader_input(bundle, reader="chat"))  # its final-read steps already carry final_review
+    data = steps_reader_input(bundle, served_text, record.get("cards", {}))
     for message in data["messages"]:
         if message["role"] != "candidate":
             continue
@@ -189,7 +189,6 @@ def build_chat_prompt(served_text: str, record, history: list[dict]) -> str:
             message["window"] = "setup"
         elif message["message_id"] in evidence["later_prompt_ids"]:
             message["window"] = "later"
-    data["served_feedback"] = {"text": served_text, "cards": record.get("cards", {})}
     data["history"] = [{key: message[key] for key in ("id", "role", "text")} for message in history[:-1]]
     question = {key: history[-1][key] for key in ("id", "role", "text")} if history else None
     return render_prompt("", data, CHAT_REQUEST + "\n" + json.dumps(question, ensure_ascii=False))
@@ -212,7 +211,7 @@ def _own_text(text, spans):
 
 def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, history, reasoning_effort="medium"):
     from litellm.exceptions import Timeout
-    from app.services.steps_chat import STEPS_CHAT_PROMPT
+    from app.services.steps_chat import chat_system_message
 
     question = history[-1]["text"]
     context = LLMCallContext(tenant_id=tenant_id, session_id=str(session_id), job_id=str(call_id), purpose="feedback_assistant_chat")
@@ -220,7 +219,7 @@ def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, 
         try:
             if reply_call == 0:
                 schema = feedback_response_schema(ChatReply, bundle)
-                system = render_feedback_labels(STEPS_CHAT_PROMPT, feedback_labels_for_bundle(bundle))
+                system = chat_system_message(bundle)
             output = provider.evaluate_structured(prompt, context=context,
                 response_schema=schema, reasoning_effort=reasoning_effort, system_message=system,
                 retry_policy=QuickRetryPolicy(max_attempts=CHAT_MAX_REPLY_CALLS if reply_call == 0 else 1))
@@ -290,7 +289,7 @@ def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, 
 
 def _check_reply(content, *, bundle, history, call_id) -> ChatReply | ChatCheckFailure:
     try:
-        reply = ChatReply.model_validate_json(content)
+        reply = ChatReply.model_validate_json(content, context=bundle)
     except (ValidationError, ValueError, TypeError):
         logger.warning("feedback_chat_check_failed failure_code=invalid_output check=invalid_json reply_id=%s", call_id)
         return ChatCheckFailure("invalid_json", "invalid_output")

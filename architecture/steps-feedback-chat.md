@@ -12,6 +12,9 @@ Question answers (L181):
 
 Tip check:
 
+- The Steps writer, checker and repair use card lines, messages, sources and files. Their model requests omit plan items and item IDs. The stored response keeps its existing nullable fields.
+- The checker and repair can cite earlier revisions. Text in a revision can establish what a file said then. Only the participant's additions count as their own words.
+- A claim that a file omits or misstates a requirement needs a final file and an exact quote from a message or source body. A title alone, a prior draft or a task heading cannot supply that citation. For a misstatement the checker must also quote the incorrect final text. A missing or invalid requirement reference gets one recheck.
 - The repair receives the checker's phrases and evidence references for each failed tip. A tip that still fails, or for which the checker returned no valid check after the recheck, is dropped.
 - A malformed tip-checker answer (a tip not in the request, a missed tip, or a schema failure) gets one recheck at medium effort before any tip is dropped; a second malformed answer drops the tip, with no third call (L235).
 
@@ -19,7 +22,7 @@ Feedback chat (`feedback_assistant_chat`, medium effort):
 
 - The prompt is a steps copy of the chat prompt. It takes the order of events from `final_review`, the message windows or a quoted text (L283).
 - The first AI file revision separates setup messages from later messages. A chat answer, a participant edit, a failed turn or an empty change does not move this boundary. Message order comes from the event stream through submission.
-- The prompt carries spreadsheet sources (.xlsx, .xls, .csv, .tsv) as their title only; quote verification keeps the full sheet text (L180). When the reason for a failed plan item may be in such a source, the chat names the source and states no rule, value, or name from it (L248).
+- The chat sees titles for .xlsx, .xls, .csv and .tsv sources. Quote verification and the checker can use source bodies. The chat identifies a title-only source when the visible record leaves a reason unresolved.
 - When the person asks how sure the feedback is, the chat says in one sentence that the feedback gives no certainty rating, then answers the rest (L276).
 - Every source carries a plain title: the title without a known file extension, with underscores and hyphens read as spaces. After every check passes, code replaces a source's file name with its plain title outside double-quoted spans in the chat answer and its example; quotes and fact reference spans stay exact (L263).
 - The prompt asks for a short first line, at most two hyphen bullets on their own lines, and one closing line, in about 80 words of the reply's own text (L142). Code logs an overrun and does not rewrite it.

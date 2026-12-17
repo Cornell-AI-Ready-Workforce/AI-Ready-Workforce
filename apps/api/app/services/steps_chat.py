@@ -9,8 +9,7 @@ count word ("both" or "all" final documents), and every other line unchanged. It
   of each submitted revision.
 - messages, revisions and events come from the export rows of the scorer packet (steps_records.steps_packet_inputs).
 The AI Fluency Scorer has no plan items (L489), no judges and no prompt labels. The bundle keeps them empty for the
-LIVE reply checks, and the model input leaves them out. With no plan items, the LIVE check drops a flag that names a
-plan item, so flagged_plan_item_id stays null.
+LIVE reply checks. The model neither reads nor supplies plan item IDs.
 Every refusal raises ValueError with a code; feedback_chat returns it as a 409.
 """
 
@@ -21,7 +20,10 @@ from typing import Any
 
 from aiw_scoring.engine_api import final_reads
 
+from app.services.feedback_assistant import feedback_reader_input
 from app.services.feedback_chat import CHAT_PROMPT
+from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
+from app.services.feedback_prompts import STEPS_CHAT_VERSION, edit_steps_prompt, uses_steps_evidence
 from app.services.scoring import ScoringEvidenceOverflow
 from app.services.session_evidence import _time, bounded_evidence, document_text
 from app.services.steps_binding import resolve_session_binding, unit_wording
@@ -29,7 +31,6 @@ from app.services.steps_records import StepsRecordsError, steps_packet_inputs
 from app.services.steps_scoring import cards_evidence
 from app.services.steps_wording import steps_wording
 
-STEPS_CHAT_VERSION = "steps_chat_v1"
 EVENT_TYPES = {"workspace_artifact_opened", "artifact_revision_saved"}
 EVENT_KEYS = {"artifact_id", "revision_id", "actor_type", "trigger"}
 # Opens the final version of at least one, or of every, AI-changed file: the steps that the scorer decides from the
@@ -40,9 +41,15 @@ FINAL_ACTS = {"opened": "opened", "viewed": "viewed", "person_edit": "saved", "p
 # The steps copy of the LIVE chat prompt (L547 adds the count word). Each edit names the start of exactly one LIVE line: the
 # full new line replaces it, and None removes it.
 STEPS_PROMPT_EDITS: tuple[tuple[str, str | None], ...] = (
+    ("Work in this order.",
+     "Work in this order. Decide which branch the question falls in. For an in-scope question, find the card line, move or fact it asks about. Find the message or edit and the AI reply around it. Explain the condition that applied, with the shortest quote that shows it."),
+    ("Explain each score,",
+     "Explain each score and label as the record gives it. When the evidence raises a doubt about one, flag it as the next rules say."),
     ("Take the order of events from final_review,",
      "Take the order of events from final_review, the message windows or a quoted text. When none of them gives the "
      "order, state what happened and leave out when it happened."),
+    ("Some sources show only",
+     "Some sources show only their title as their text. The person can open them, but you see only the title. When a card line, another source or an AI message states the reason a step was missed, give that reason with its quote. For a part of the reason that none of them states, name the title-only source and say that this part may be there. Take every rule, value and name you state from text you can see. The person can open every source, so point them to the source that holds a detail."),
     ("When a source contradicts a card line,",
      "When a source contradicts a card line: state the fact from the source with its exact quote and set review_kind "
      "source_fact. Set flagged_move_id to the step the card line is about. When the fact concerns no step, state it and "
@@ -65,20 +72,17 @@ STEPS_PROMPT_EDITS: tuple[tuple[str, str | None], ...] = (
 )
 
 
-def _steps_prompt(live: str) -> str:
-    lines = live.split("\n")
-    for start, new in STEPS_PROMPT_EDITS:
-        hits = [index for index, line in enumerate(lines) if line.startswith(start)]
-        if len(hits) != 1:
-            raise RuntimeError("steps_chat_prompt_edit_unmatched")
-        if new is None:
-            del lines[hits[0]]
-        else:
-            lines[hits[0]] = new
-    return "\n".join(lines)
+STEPS_CHAT_PROMPT = edit_steps_prompt(CHAT_PROMPT, (
+    *STEPS_PROMPT_EDITS, ("flagged_plan_item_id:", None), ("Both ids", None),
+))
+_CHAT_WITH_ITEM_SLOT = edit_steps_prompt(CHAT_PROMPT, (
+    *STEPS_PROMPT_EDITS, ("flagged_plan_item_id:", "flagged_plan_item_id: set it to null in every reply."),
+))
 
 
-STEPS_CHAT_PROMPT = _steps_prompt(CHAT_PROMPT)
+def chat_system_message(bundle) -> str:
+    prompt = STEPS_CHAT_PROMPT if uses_steps_evidence(bundle) else _CHAT_WITH_ITEM_SLOT
+    return render_feedback_labels(prompt, feedback_labels_for_bundle(bundle))
 
 
 def tip_kind(move_id: str) -> str:
@@ -86,8 +90,14 @@ def tip_kind(move_id: str) -> str:
     return "action" if move_id in FINAL_READ_STEPS else "message"
 
 
-def steps_reader_input(data: dict[str, Any]) -> dict[str, Any]:
-    """The chat model input of a steps bundle, without the lists that steps_v1 does not have (owner pick B2)."""
+def steps_reader_input(bundle: dict[str, Any], served_text: str, cards: dict) -> dict[str, Any]:
+    """Project the served lines without altering the saved feedback. Final reads already carry final_review."""
+    served = {"text": served_text, "cards": cards}
+    data = feedback_reader_input({**bundle, "served_feedback": served}, reader="chat")
+    if uses_steps_evidence(bundle):
+        for card in data["served_feedback"]["cards"].values():
+            for line in card.get("did_well", []) + card.get("improve", []):
+                line.pop("plan_item_id", None)
     return {key: value for key, value in data.items() if key not in ("plan_items", "judges", "prompt_labels")}
 
 

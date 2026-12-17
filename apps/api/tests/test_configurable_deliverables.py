@@ -183,12 +183,12 @@ def test_chat_final_review_example_counts_the_deliverables():
     assert needs(RD_LABELS) == 'both final documents read again before you submit."'
 
 
-# sha256 of the pre-L547 Recovery Day renders: the card system text, the chat system text, the
-# tip check and repair texts, and the three response schemas (sort_keys JSON).
+# Recovery Day renders. The Steps chat system uses served card evidence. The shared tip prompts
+# and schemas below exercise legacy bundles without a Steps version.
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
 RD_RENDER_SHA256 = {
     "card_system": "8bcaf39661761332469a9631c582a802d5b3aed0e64639acd150132195220524",
-    "chat_system": "c48dd2560a1e49b228388215aa73db174482d7cf9ab98698390f76d80b023acb",
+    "chat_system": "f1d4b8dbe527fb96ce2338a0e06c5f2258171f533c8b531248b1a63df71c69ec",
     "tip_check": "7da5aa025205d2ddd4010a23bb6f0e44c4df708714ed8eb99d0974c9fc1e99d0",
     "tip_repair": "375d389d8f1a093b7e88b46d160b979bdf19561f43ff3af42bdaa53528054b05",
     "chat_schema": "1c574b6c999f8f7c920b977f743256475f3b2f6460847aab9e946868eab0d628",
@@ -202,8 +202,8 @@ def test_recovery_day_renders_stay_byte_identical():
     import json
 
     from aiw_scoring.cards_b_prompts import load_card_prompts, render_labels
-    from app.services.feedback_assistant import (TIP_CHECK_PROMPT, TIP_REPAIR_PROMPT, TipBatch, TipChecks,
-                                                 feedback_response_schema)
+    from app.services.feedback_assistant import TipBatch, TipChecks, feedback_response_schema
+    from app.services.feedback_prompts import TIP_CHECK_PROMPT, TIP_REPAIR_PROMPT
     from app.services.feedback_chat import ChatReply
     from app.services.feedback_labels import render_feedback_labels
     from app.services.feedback_prose import WRITING_STANDARD

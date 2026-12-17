@@ -7,11 +7,11 @@ import pytest
 from app.providers.llm_call_context import LLMCallContext
 from app.providers.smoke_provider import SmokeProvider
 from app.services import feedback_assistant as feedback
-from app.services import feedback_chat
+from app.services import feedback_chat, feedback_prompts as prompts
 from app.services.steps_chat import STEPS_CHAT_VERSION
 from steps_chat_bundle import SOURCE_ID, steps_chat_bundle
 
-CONTEXT = LLMCallContext(tenant_id="tenant_a", session_id="fixture", job_id="job", score_run_id="report", purpose="feedback_assistant_cards")
+CONTEXT = LLMCallContext(tenant_id="tenant_a", session_id="fixture", job_id="job", score_run_id="report", purpose="feedback_assistant_chat")
 
 
 def call_data(call):
@@ -35,7 +35,7 @@ def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():
     data = steps_chat_bundle()
     data["feedback_labels"] = dict(primary_label="workforce plan", email_label="decision email",
                                    primary_source_label="workforce records")
-    constants = {name: getattr(feedback, name) for name in ("WRITING_STANDARD", "TIP_CHECK_PROMPT", "TIP_REPAIR_PROMPT")}
+    constants = {name: getattr(prompts, name) for name in ("WRITING_STANDARD", "STEPS_TIP_CHECK_PROMPT", "STEPS_TIP_REPAIR_PROMPT")}
     descriptions = (feedback.Tip.model_json_schema(), feedback.TipChecks.model_json_schema())
     checks = 0
 
@@ -55,7 +55,7 @@ def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():
         assert all("{" + name + "}" not in json.dumps((prompt, options)) for name in data["feedback_labels"])
         assert "workforce plan" in options["system_message"]
         assert "workforce records" in options["system_message"]
-    assert constants == {name: getattr(feedback, name) for name in constants}
+    assert constants == {name: getattr(prompts, name) for name in constants}
     assert descriptions == (feedback.Tip.model_json_schema(), feedback.TipChecks.model_json_schema())
 
 
@@ -356,7 +356,7 @@ def test_tip_check_plan_item_references(case, expected, plan_item):
 def test_tips_reader_and_prompt_inputs_have_only_tip_evidence():
     data = steps_chat_bundle()
     data["moves"][0]["closest_message"] = dict(message_id="c1", body="Draft the sign only.")
-    allowed = {"version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources", "final_files", "moves", "plan_items"}
+    allowed = {"version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources", "final_files", "moves"}
     projected = feedback.feedback_reader_input(data, reader="tips")
     assert set(projected) == allowed
     expected = {key: data[key] for key in allowed}
@@ -367,11 +367,11 @@ def test_tips_reader_and_prompt_inputs_have_only_tip_evidence():
             payload['checks'][0]['rule_met'] = 'fail'
     provider = ObservedSmoke(mutate)
     feedback.validate_and_repair_tips([tip()], data, provider, CONTEXT, [])
-    for purpose, prompt, options in provider.calls:
-        inputs = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
-        assert set(inputs['bundle']) == allowed
+    for call in provider.calls:
+        purpose, _, options = call
+        assert call_data(call)["bundle"] == projected
         assert options['reasoning_effort'] == 'low'
-        template = feedback.TIP_REPAIR_PROMPT if purpose.endswith('_repair') else feedback.TIP_CHECK_PROMPT
+        template = prompts.STEPS_TIP_REPAIR_PROMPT if purpose.endswith('_repair') else prompts.STEPS_TIP_CHECK_PROMPT
         assert options['system_message'] == feedback.render_feedback_labels(template, data['feedback_labels'])
 
 
@@ -383,7 +383,8 @@ def test_local_failure_goes_only_to_repair_while_clean_tip_is_checked():
     initial = json.loads(provider.calls[0][1].split("## Evidence\n")[1].split("\n## Task")[0])
     assert [item['move_id'] for item in initial['tips']] == [clean.move_id]
     repair = json.loads(provider.calls[1][1].split("## Evidence\n")[1].split("\n## Task")[0])
-    assert repair['failed_tips'] == [dict(tip=bad.model_dump(), failures=['quote'], checker_notes=[], checker_refs=[])]
+    assert repair['failed_tips'] == [dict(tip=bad.model_dump(exclude={"plan_item_id"}),
+                                          failures=['quote'], checker_notes=[], checker_refs=[])]
     assert ledger[0]['status'] == 'dropped' and ledger[1]['status'] == 'passed'
 
 
@@ -462,17 +463,13 @@ def test_repaired_tip_misquoted_by_checker_is_rechecked_once(second_failure):
     assert [call[2]['reasoning_effort'] for call in provider.calls] == ['low', 'low', 'low', 'medium']
 
 
-def test_gap_item_tip_goes_to_repair_unless_its_plan_item_is_wrong(plan_item):
-    data = steps_chat_bundle()  # no plan items
+def test_legacy_gap_tip_needs_a_wrong_plan_item(plan_item):
+    data = steps_chat_bundle() | {"version": "feedback_v2"}
     gap_tip = tip(move_id="dis_1", message="The plan is missing a date.", plan_item_id=plan_item["item_id"])
     provider = ObservedSmoke()
     survivors, ledger = feedback.validate_and_repair_tips([gap_tip], data, provider, CONTEXT, [])
     assert ledger[0]['initial_failures'] == ['gap_item'] and survivors == []
     assert [call[0] for call in provider.calls] == ['feedback_assistant_tip_repair']  # repair, not a drop
-    other = tip(message="The plan is missing a date.")
-    provider = ObservedSmoke()
-    _, ledger = feedback.validate_and_repair_tips([other], data, provider, CONTEXT, [])
-    assert ledger[0]['initial_failures'] == [] and [call[0] for call in provider.calls] == ['feedback_assistant_tip_check']
     data['plan_items'] = [plan_item]  # verdict wrong
     provider = ObservedSmoke()
     _, ledger = feedback.validate_and_repair_tips([gap_tip], data, provider, CONTEXT, [])
