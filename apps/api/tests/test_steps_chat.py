@@ -25,7 +25,7 @@ from test_steps_score_job import PERSON, _served, steps  # noqa: F401
 
 # L547 swapped the two-file wording for list tokens; the rendered Recovery Day text is pinned in
 # test_configurable_deliverables.py::test_recovery_day_renders_stay_byte_identical.
-LIVE_PROMPT_SHA256 = "1d8f15eae4ea50ed784f2afa7e855bf57a87144d30f89669b49b4bea8dc24126"
+LIVE_PROMPT_SHA256 = "965a7ecfc9c1c3a2b5683475c4021f018e72e3dfdd49e815002021b59883979c"
 # The full text of each edited line of the steps chat prompt (S11 owner picks, and the L547 count word), in prompt
 # order.
 STEPS_LINES = [

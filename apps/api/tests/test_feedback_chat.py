@@ -503,9 +503,9 @@ def test_chat_refuses_the_message_after_the_turn_limit(client, admin_headers, mo
     assert len(rows) == 2 * limit
 
 
-def test_later_task_branch_gets_fixed_scope(client, admin_headers, monkeypatch):
+def test_later_task_request_gets_fixed_scope(client, admin_headers, monkeypatch):
     context = chat_context(client, admin_headers, monkeypatch)
-    provider = ChatProvider(dict(reply("Here is help for the next task."), branch="later_task"))
+    provider = ChatProvider(dict(reply("Here is help for the next task."), branch="off_topic"))
     monkeypatch.setattr(feedback_chat, "get_assistant_provider", lambda **_: provider)
     response = post_and_deliver(client, context, "Help with the next task.")
     assert response["reply"]["text"] == feedback_chat.SCOPE_SENTENCE

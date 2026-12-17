@@ -188,10 +188,10 @@ def test_chat_final_review_example_counts_the_deliverables():
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
 RD_RENDER_SHA256 = {
     "card_system": "8bcaf39661761332469a9631c582a802d5b3aed0e64639acd150132195220524",
-    "chat_system": "3c75d4cf73ed067813243cfc4656fe7d66de03d9f10923382a49458c75efc9d6",
+    "chat_system": "c48dd2560a1e49b228388215aa73db174482d7cf9ab98698390f76d80b023acb",
     "tip_check": "7da5aa025205d2ddd4010a23bb6f0e44c4df708714ed8eb99d0974c9fc1e99d0",
     "tip_repair": "375d389d8f1a093b7e88b46d160b979bdf19561f43ff3af42bdaa53528054b05",
-    "chat_schema": "8ade580bfeda07c41918d6c1db0890541fbb43f60c2d43b90e296e669a0ed3e2",
+    "chat_schema": "1c574b6c999f8f7c920b977f743256475f3b2f6460847aab9e946868eab0d628",
     "tip_schema": "600a5f87451d97c4a668253d807f9f712cd311d14136ff407ce6885958b0faa0",
     "check_schema": "5e73e776abadbb49357d08d13f20ba6b28ff0a1e1a8923decdd34e483cb0225d",
 }

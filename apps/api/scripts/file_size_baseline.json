@@ -24,7 +24,7 @@
  "apps/api/app/services/demo_fixtures.py": 66953,
  "apps/api/app/services/employer_read_models.py": 64534,
  "apps/api/app/services/feedback_assistant.py": 31534,
- "apps/api/app/services/feedback_chat.py": 49034,
+ "apps/api/app/services/feedback_chat.py": 48863,
  "apps/api/app/services/generation.py": 59991,
  "apps/api/app/services/generator_conversation.py": 20468,
  "apps/api/app/services/jobs.py": 46865,

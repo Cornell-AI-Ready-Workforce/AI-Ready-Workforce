@@ -26,6 +26,10 @@ Feedback chat (`feedback_assistant_chat`, medium effort):
 
 Chat checks:
 
+- Questions about this task's facts, evidence or next steps stay in scope.
+  Requests about another assignment and mixed requests for unrelated work
+  use the single `off_topic` response. Code supplies the existing fixed reply.
+
 - No code gate reads the question or the reply for a later task, because the chat input holds no later-task content (L206). No prose word filter runs on the reply (L176), and the assistant governor does not run on feedback chat (L177).
 - A card reference covers the card line, its observation, and its reason. A judge's reason is never quotable. A reference to card, tip, judge, or AI text that the answer does not quote is removed.
 
