@@ -1,6 +1,6 @@
 # Candidate runtime
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-17
 
 ## Conversation and permissioned writes
 
@@ -8,6 +8,15 @@ A turn terminates with a reply, a typed clarification, or one coherent Change
 Set. Tool receipts and events commit with staged files or compiled mutations;
 replay verifies identity and hashes instead of re-executing effects. Session
 locking and unique sequence keys prevent duplicate conversation ordering.
+
+A recoverable change refusal commits its preparation request, failure and
+completed tool receipt together. If a duplicate reads newer receipts than the
+active turn's events, it reads both again once before validating the turn.
+If the event count has advanced but still trails the receipts, the duplicate
+reports that work continues. A stationary stream still undergoes validation.
+An expired turn can use its single retry after an interrupted preparation
+only when the unfinished request matches the last mutation and precedes
+expiry. A completed refusal still requires both preparation events.
 
 Orphaned turns:
 

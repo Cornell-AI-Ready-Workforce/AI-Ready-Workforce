@@ -122,27 +122,22 @@ def _mutation_handlers(
         if error_code == 'output_contract_violation':
             # rule, element_id, rule_detail, hint and violations: the model fixes every problem in one retry.
             result.update(refusal or {})
-        _append_event(
-            session_id,
-            "assistant_changeset_prepare_requested",
-            {
-                **tool_event_payload(row),
-                "instruction_length": len(str(request_message["body"])),
-            },
-            producer="assistant_changeset",
-            producer_event_id=(
-                "assistant-turn-prepare-requested:"
-                f"{turn_id}:{row['step_index']}"
-            ),
-        )
+        identity = tool_event_payload(row)
         completed_row = complete_tool_invocation(
             str(row["invocation_id"]),
             result=result,
-            preceding_events=build_stream_events([{
-                "event_type": "assistant_changeset_prepare_failed",
-                "payload": {**tool_event_payload(row), "error_code": error_code},
-                "producer_event_id": f"assistant-turn-prepare-failed:{turn_id}:{row['step_index']}",
-            }], producer="assistant_changeset"),
+            preceding_events=build_stream_events([
+                {
+                    "event_type": "assistant_changeset_prepare_requested",
+                    "payload": {**identity, "instruction_length": len(str(request_message["body"]))},
+                    "producer_event_id": f"assistant-turn-prepare-requested:{turn_id}:{row['step_index']}",
+                },
+                {
+                    "event_type": "assistant_changeset_prepare_failed",
+                    "payload": {**identity, "error_code": error_code},
+                    "producer_event_id": f"assistant-turn-prepare-failed:{turn_id}:{row['step_index']}",
+                },
+            ], producer="assistant_changeset"),
         )
         record_assistant_tool_outcome(
             prepared,

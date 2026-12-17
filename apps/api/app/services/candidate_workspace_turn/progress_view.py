@@ -238,7 +238,8 @@ def _tool_step(row: dict[str, Any], label_context: dict[str, Any], interrupted: 
         return {"kind": "tool", "label": label, "started_at": row["created_at"], "ended_at": None}
     # An ended turn shows an interrupted call by its finished label and no end; the read marks it stopped.
     label = _finished_activity_label(
-        tool_name=row["tool_name"], arguments=arguments, failed=not interrupted and row["status"] == "failed",
+        tool_name=row["tool_name"], arguments=arguments,
+        failed=not interrupted and (row["status"] == "failed" or row.get("refused", False)),
         **label_context,
     )
     return {
@@ -350,6 +351,17 @@ def turn_progress(
         if record["assistant_turn_id"] in starts and record["step_index"] is not None:
             records.setdefault(record["assistant_turn_id"], []).append(record)
     invocations = _invocations_by_turn(stream.tenant_id, stream.session_id) if starts else {}
+    # A refused change completes its invocation so the model can retry. Its prepare event
+    # marks the failed step without loading the full tool results into every poll.
+    refused = {
+        event["payload"]["assistant_tool_invocation_id"]
+        for event in stream.events
+        if event["event_type"] == "assistant_changeset_prepare_failed"
+        and event["payload"].get("assistant_tool_invocation_id")
+    }
+    for rows in invocations.values():
+        for row in rows:
+            row["refused"] = row["invocation_id"] in refused
     live = None
     if active_turn is not None:
         turn_id = active_turn["assistant_turn_id"]

@@ -10,7 +10,11 @@ from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssis
 from app.services.candidate_workspace_turn.events import _append_event, _event_position
 from app.services.candidate_workspace_turn.interaction_tools import _successful_question
 from app.services.candidate_workspace_turn.lifecycle import settle_orphaned_assistant_turn
-from app.services.candidate_workspace_turn.replay_validation import _prepare_chain_validators
+from app.services.candidate_workspace_turn.replay_validation import (
+    _prepare_chain_validators,
+    interrupted_prepare,
+    terminal_prepare_events,
+)
 from app.services.candidate_workspace_turn.resume import (
     _AssistantTurnResumeState,
     _claim_stale_resume,
@@ -24,8 +28,11 @@ def _existing_outcome(
     tenant_id: str,
     request_message_id: str,
     turn_id: str,
+    events: list[dict[str, Any]] | None = None,
+    prior_tool_events: int | None = None,
 ) -> dict[str, Any] | _AssistantTurnResumeState | None:
-    events = session_repository.list_events(session_id)
+    if events is None:
+        events = session_repository.list_events(session_id)
     event_types = {
         "assistant_turn_started",
         "assistant_turn_cancelled",
@@ -118,6 +125,25 @@ def _existing_outcome(
         linked=linked,
     )
 
+    # The event list can predate a receipt commit. Each row has a request and each
+    # closed row has a result event. Two commits can overtake consecutive reads.
+    if not terminal_events:
+        expected = 2 * len(invocation_rows) - int(resume_state.pending_invocation is not None)
+        observed = sum(event["event_type"].startswith("assistant_workspace_tool_") for event in linked)
+        if observed < expected and prior_tool_events is None:
+            return _existing_outcome(
+                session_id=session_id,
+                tenant_id=tenant_id,
+                request_message_id=request_message_id,
+                turn_id=turn_id,
+                prior_tool_events=observed,
+            )
+        if prior_tool_events is not None and prior_tool_events < observed < expected:
+            raise CandidateWorkspaceAssistantTurnError("assistant_turn_in_progress")
+
+    requested_events, failed_events = terminal_prepare_events(
+        invocation_rows, requested_events, failed_events, position, started,
+    )
     (require_turn_payload, require_prepare_chain, require_linked_changeset) = _prepare_chain_validators(
         completed_events=completed_events,
         failed_events=failed_events,
@@ -287,6 +313,11 @@ def _existing_outcome(
             raise CandidateWorkspaceAssistantTurnError(
                 "assistant_turn_state_malformed"
             )
+        if (
+            len(requested_events) == 1 and not failed_events and invocation_rows
+            and interrupted_prepare(invocation_rows[-1], requested_events[0], event, linked)
+        ):
+            raise CandidateWorkspaceAssistantTurnError(payload["error_code"])
         if requested_events or failed_events:
             if len(requested_events) != 1 or len(failed_events) != 1:
                 raise CandidateWorkspaceAssistantTurnError(

@@ -25,6 +25,7 @@ from app.services.candidate_workspace_turn.interaction_tools import (
     _normalize_question_arguments,
     _successful_question,
 )
+from app.services.candidate_workspace_turn.replay_validation import recoverable_change
 from app.services.candidate_workspace_turn.lifecycle import _assistant_tool_invocation_id, _assistant_turn_stale_after
 
 
@@ -101,10 +102,7 @@ def _tool_resume_state(
     failed_error_code: str | None = None
     seen_provider_calls: set[str] = set()
     for step_index, row in enumerate(rows):
-        if history and (
-            history[-1].tool_name in MUTATION_WORKSPACE_TOOL_NAMES
-            or _successful_question(rows[step_index - 1])
-        ):
+        if history and _successful_question(rows[step_index - 1]):
             raise CandidateWorkspaceAssistantTurnError(
                 "assistant_turn_state_malformed"
             )
@@ -172,6 +170,7 @@ def _tool_resume_state(
                 or step_index != len(history)
                 or (
                     tool_name in MUTATION_WORKSPACE_TOOL_NAMES
+                    and not recoverable_change(row)
                     and step_index != len(rows) - 1
                 )
             ):
@@ -188,6 +187,7 @@ def _tool_resume_state(
                     raise CandidateWorkspaceAssistantTurnError(
                         "assistant_turn_state_malformed"
                     )
+                expected_result: dict[str, Any] | None
                 try:
                     expected_result = _normalize_question_arguments(arguments)
                 except CandidateWorkspaceAssistantTurnError as exc:
