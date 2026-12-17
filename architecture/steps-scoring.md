@@ -1,12 +1,13 @@
 # Live steps scoring
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-17
 
 ## Live steps_v1 scoring
 
 The score job of a `steps_v1` session runs the [AI Fluency Scorer](../apps/api/app/services/steps_scoring.py):
 
 - A retry reuses matching dimensions and judges only missing ones. Cards start only after all four dimensions are present. Binding, version, payload, or source mismatches emit a content-free `steps_checkpoint_refused` code, remove the refused row under the ownership fence, and judge that dimension afresh. Successful reuse logs dimension, original run/attempt, current run, and binding digest. This explicit replacement supersedes the earlier immutable-mismatch design.
+- The [card writer](../packages/aiw-scoring/src/aiw_scoring/cards_b.py) returns all four cards or none. In a parallel batch a run stop takes precedence, followed by other exceptions, failed calls, then failed checks. Session order breaks ties. A failed call keeps the job eligible for its remaining attempts even when another card fails validation after its rewrite. A check failure alone or a failed call on the final attempt leaves the four levels intact and sets `card_check.status` to `failed`.
 - Checkpoint reads, writes, report finalization, and feedback publication lock the session and prior Task 1 session before the job. They use the existing running-status, lease-owner, and attempt predicate, with coherent tenant/session/job/run identities. Elapsed lease time alone adds no rejection after the runtime cap. Raw-evidence digests are rechecked before report finalization and feedback serving. These reads remain under session locks: the prior Task 1 purge marker is not checked by the ownership fence, so hashing before its lock could miss a concurrent purge. This remains a lock-cost limit. Superseded or purged inputs cannot reuse, write, or serve new feedback. Finalization requires exactly the supported dimension set across disjoint acknowledged and explicitly skipped dimensions. Every acknowledged source must still have its matching row; skips cannot hide missing or foreign provenance. Forced RLS and tenant-composite foreign keys protect the checkpoint table. Tenant migration and deletion discover it through the model tenancy registry.
 - Production installs [judge-checkpoints.sql](../deploy/aws/one-shots/judge-checkpoints.sql) after assignment modes and before rolling API and worker. Its [runbook](../deploy/aws/one-shots/judge-checkpoints.md) covers the exact-head guard, atomic schema/version advance, forced RLS, and grants; PostgreSQL parity verifies equivalence with Alembic.
 

@@ -3,11 +3,11 @@
 write_cards builds the 4 data blocks from one SessionScore before any call, then runs one
 call per dimension through the engine Transport (the S9 protocol), with the call policy of
 engine_runner (_Cell: retries, rate limits, route fallback, fatal 401, 403 and TLS). A card
-whose answer fails a check gets one rewrite with CARD_REWRITE_REQUEST; a second failure
-refuses. The writer never fills a line in code: a stop of the run raises first, any other
-failure raises CardsError for the first failing dimension in session order, and no partial
-payload is returned. A dimension with
-no did-well step and no next step makes no call. The payload holds no tier, certainty or
+whose answer fails a check gets one rewrite with CARD_REWRITE_REQUEST. The writer never
+fills a line in code or returns a partial payload. In parallel, a run stop takes priority,
+then unexpected exceptions, then failed calls, then failed checks. Ties follow session
+order. Serial writing stops at the first failure. A dimension with no did-well step and
+no next step makes no call. The payload holds no tier, certainty or
 confidence; the overall score (L501, L508) and the LIVE frame copy are the caller's. One log
 line gives the share of the prompt's limits that the 4 cards meet (owner pick G3 C), counts
 only.
@@ -331,12 +331,23 @@ def write_cards(
         raise CardsError(f"cards_call_failed:{dim}:{_failure(row, cell.budget, control)}")
 
     futures = None if max_workers == 1 else run_parallel(run, order, max_workers)
-    if futures is not None and control.cancelled.is_set():
-        # A stop of the run outranks every other refusal, whichever dimension finished first.
-        for dim in order:
-            error = futures[dim].exception()
-            if isinstance(error, CardsError) and str(error).endswith(f":{control.reason}"):
+    if futures is not None:
+        errors = [exc for dim in order if (exc := futures[dim].exception()) is not None]
+        if control.cancelled.is_set():
+            for error in errors:
+                if isinstance(error, CardsError) and str(error).endswith(f":{control.reason}"):
+                    raise error
+        # The job can retry a failed call. A failed check must not hide that opportunity,
+        # and a retry must not hide an exception from the caller or writer.
+        first_call = None
+        for error in errors:
+            code = str(error).partition(":")[0] if isinstance(error, CardsError) else None
+            if code == "cards_call_failed":
+                first_call = first_call or error
+            elif code != "cards_check_failed":
                 raise error
+        if first_call is not None:
+            raise first_call
     cards = {dim: run(dim) if futures is None else futures[dim].result() for dim in order}
     # The LIVE log line (apps/api feedback_prose.log_plain_language): one line per session,
     # with the counts of the 4 cards summed.
