@@ -43,6 +43,7 @@ from app.content.formats.refusals import output_refusal_message
 from app.services.assistant_interaction import (
     PreparedAssistantInteraction,
 )
+from app.services.candidate_workspace_turn.edit_conflict import check_participant_edits
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
     _RecordedCandidateWorkspaceAssistantTurnError,
@@ -64,6 +65,7 @@ def _mutation_handlers(
     base_event_payload: dict[str, Any],
     check_cancelled: Callable[[], None],
     link_invocation: Callable[[dict[str, Any]], None],
+    positions: dict[str, int],
     prepared: PreparedAssistantInteraction,
     request_message: dict[str, Any],
     request_message_id: str,
@@ -108,9 +110,10 @@ def _mutation_handlers(
         error_code: str,
         error_detail: str | None = None,
         refusal: dict[str, Any] | None = None,
+        conflict: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         check_cancelled()
-        result = changeset_compile_error_result(
+        result = conflict if conflict is not None else changeset_compile_error_result(
             tool_name=str(row["tool_name"]),
             error_code=error_code,
             error_detail=error_detail,
@@ -190,6 +193,7 @@ def _mutation_handlers(
                 error_code
             ) from exc
         check_cancelled()
+        check_participant_edits(request_message, compiled.operations, positions)
         changeset_id = changeset_id_for_invocation(row["invocation_id"])
         note = governed_changeset_note(row, provider_text)
         completed_payload = {

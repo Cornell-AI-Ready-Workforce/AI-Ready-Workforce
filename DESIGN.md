@@ -220,6 +220,12 @@ Typed clarification questions have two or three compact answer actions only
 while unresolved. The chosen answer persists as a conversation receipt. Ordinary
 messages do not acquire generic answer buttons.
 
+When the Assistant would overwrite an edit the participant saved after
+sending the request, the turn preserves the edit. The Assistant asks
+which version to keep. A pre-existing fixed refusal for the turn still
+takes precedence. A selection from History may restore earlier wording
+within the selected element.
+
 ### AI change card
 
 Do not add a separate panel, Before/After comparison, “Proposed changes” label,

@@ -4,6 +4,18 @@ Status: canonical | Last verified: 2026-12-17
 
 ## Artifacts and submission
 
+The Assistant compares participant saves to the request in session event order.
+A save that arrives after the initial snapshot counts as later. The first
+conflict blocks further changes in that turn, including on worker resume.
+The turn preserves the participant’s edit and asks which change to keep.
+The final atomic write still checks the base revision to cover later races.
+
+The comparison tracks text lines, removed ranges and edited HTML elements.
+When repeated lines hide the exact location of an edit, protect every
+possible position. A selection in History binds the element, so a participant
+can ask to restore older wording. The selected quote belongs to its saved
+revision. The current element can already have changed before the request.
+
 For each existing file, a whole-file write must supply the current
 `base_revision_id`. The compiler rejects a missing or stale revision before
 applying any file in that change. A new or staged file has no base revision.

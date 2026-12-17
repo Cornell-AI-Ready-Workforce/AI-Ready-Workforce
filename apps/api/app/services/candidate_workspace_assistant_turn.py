@@ -24,6 +24,7 @@ from app.services.candidate_workspace_tool_invocations import (
     CandidateWorkspaceToolInvocationError,
 )
 from app.repositories.runtime import session_repository
+from app.services.candidate_workspace_turn.edit_conflict import event_positions
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
     _AssistantTurnCancelled,
@@ -69,7 +70,8 @@ def run_candidate_workspace_assistant_turn(
         candidate_id=user.user_id,
         request_message_id=request_message_id,
     )
-    turn_id = _original_assistant_turn_id(session_id, request_message_id)
+    start_events = session_repository.list_events(session_id)
+    turn_id = _original_assistant_turn_id(session_id, request_message_id, start_events)
     retry_event_payload: dict[str, Any] | None = None
     if retry_of_assistant_turn_id is not None:
         _require_failed_turn_for_retry(
@@ -97,6 +99,7 @@ def run_candidate_workspace_assistant_turn(
             tenant_id=user.tenant_id,
             request_message_id=request_message_id,
             turn_id=turn_id,
+            events=start_events if retry_event_payload is None else None,
         )
     except CandidateWorkspaceAssistantTurnError as exc:
         if retry_of_assistant_turn_id is not None or str(exc) != "assistant_turn_orphaned":
@@ -116,6 +119,8 @@ def run_candidate_workspace_assistant_turn(
     if isinstance(existing, dict):
         return existing
 
+    positions = event_positions(start_events)
+    del start_events
     if resume_state is not None and resume_state.turn_id != turn_id:
         raise CandidateWorkspaceAssistantTurnError(
             "assistant_turn_state_malformed"
@@ -380,6 +385,7 @@ def run_candidate_workspace_assistant_turn(
             prepared=prepared,
             assistant_persona=assistant_persona,
             request_message=request_message,
+            positions=positions,
             resume_state=resume_state,
             check_cancelled=check_cancelled,
             append_turn_terminal=append_turn_terminal,
