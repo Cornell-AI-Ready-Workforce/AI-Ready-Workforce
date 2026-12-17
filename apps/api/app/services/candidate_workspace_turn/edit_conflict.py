@@ -156,6 +156,9 @@ def event_positions(events: list[dict[str, Any]]) -> dict[str, int]:
             positions[payload["message_id"]] = _event_position(event)
         elif event["event_type"] in {"artifact_revision_saved", "artifact_revision_restored"}:
             positions[payload["revision_id"]] = _event_position(event)
+        elif event["event_type"] == "changeset_applied":
+            for revision in payload["revisions"]:
+                positions[revision["revision_id"]] = _event_position(event)
     return positions
 
 
@@ -167,6 +170,11 @@ def check_participant_edits(
     session_id = request["session_id"]
     for operation in operations:
         if operation["operation_type"] != "update_artifact":
+            continue
+        # The compiler verified this base. If it predates the request there
+        # are no later edits on it. The atomic apply still rejects a stale base.
+        base = positions.get(operation["base_revision_id"])
+        if base is not None and base < positions[request["message_id"]]:
             continue
         revisions = workspace_service.list_revisions(operation["target_artifact_id"], session_id=session_id)
         head = revisions[-1]

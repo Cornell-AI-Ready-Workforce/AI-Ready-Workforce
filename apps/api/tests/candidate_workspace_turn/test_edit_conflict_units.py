@@ -120,16 +120,22 @@ def test_first_conflict_selects_message(turn, removal_first):
     turn.conflict("A\nC\nX" if removal_first else "X\nB\nD", REMOVAL if removal_first else MESSAGE)
 
 
-def test_no_event_read_without_recent_candidate_save(turn, monkeypatch):
+@pytest.mark.parametrize("prior", ["participant", "assistant"])
+def test_skip_history_for_a_base_that_predates_the_request(turn, monkeypatch, prior):
     from uuid import UUID
     from app.services.candidate_workspace_turn.edit_conflict import event_positions
 
-    turn.save("16\nB")
+    if prior == "participant":
+        turn.save("16\nB")
+    else:
+        turn.request()
+        assert turn.run(turn.write("16\nB"))["changeset"]["status"] == "applied"
     turn.request()
     request = workspace_service.get_message(turn.message_id)
     artifact = workspace_service.get_artifact(turn.file)
     positions = event_positions(session_repository.list_events(UUID(turn.session_id)))
     monkeypatch.setattr(session_repository, "list_events", lambda *_: pytest.fail("read session events"))
+    monkeypatch.setattr(workspace_service, "list_revisions", lambda *a, **k: pytest.fail("read file history"))
     check_participant_edits(request, (_operation(artifact, "12\nB"),), positions)
 
 
