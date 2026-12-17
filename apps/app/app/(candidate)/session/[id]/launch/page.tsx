@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { io } from "next/cache"
+import type { ReactNode } from "react"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
@@ -149,36 +150,50 @@ function MinimalLaunch({
   )
 }
 
-// A run with no time limit gets no time-limit sentence (L173). Without a readable
-// session the page knows neither the limit nor the task count, so it states
-// neither (L217).
+// The facts box states the time limit and the second task, so the paragraph
+// does not repeat them. The clock sentence shows only when the run has a time
+// limit. Without a readable session the page knows neither the limit nor the
+// task count, so it states neither.
 function launchTimeboxCopy(policy: SessionRecord["policy"] | undefined) {
   const timeLimitMinutes = policy?.time_limit_minutes
   return {
     timeLimitMinutes: typeof timeLimitMinutes === "number" ? timeLimitMinutes : null,
-    timeLimitSentence: typeof timeLimitMinutes === "number"
-      ? `You have up to ${timeLimitMinutes} minutes to work on the task. The clock starts once you begin. `
-      : null,
+    clockSentence: typeof timeLimitMinutes === "number" ? "The clock starts once you begin. " : null,
     secondTask: policy !== undefined && policy.attempt_role !== "single",
   }
 }
 
-// The facts box is platform copy for every scenario, so no row names a scenario,
-// a company or a kind of task. Each row's text is one constant so a wording
-// change is a one-line edit.
-const ROLE_FACT = "You play a role on a made-up team. The people and data are invented."
-const TWO_TASKS_FACT = "There will be two isomorphic tasks."
-const TIME_FACT_ENDING = "At 0:00 your saved work will be submitted. You can pause the timer."
-
-function timeFact(timeLimitMinutes: number, secondTask: boolean): string {
-  return `${timeLimitMinutes} minutes for ${secondTask ? "each task" : "the task"}. ${TIME_FACT_ENDING}`
+// Key facts are bold and underlined so a participant who skims the page still
+// sees them. Labels and skill names stay bold only.
+function KeyFact({ children }: { children: ReactNode }) {
+  return (
+    <strong className="font-semibold text-[var(--color-heading)] underline decoration-1 underline-offset-3">
+      {children}
+    </strong>
+  )
 }
 
-function LaunchFact({ label, text }: { label: string; text: string }) {
+// The facts box is platform copy for every scenario, so no row names a scenario,
+// a company or a kind of task. The Role and Two tasks text is one constant each,
+// so a wording change is a one-line edit; the Time row follows the run.
+const ROLE_FACT = "You play a role on a made-up team. The people and data are invented."
+const TWO_TASKS_FACT = "There will be two isomorphic tasks."
+
+function TimeFact({ timeLimitMinutes, secondTask }: { timeLimitMinutes: number; secondTask: boolean }) {
+  return (
+    <>
+      <KeyFact>{`${timeLimitMinutes} minutes`}</KeyFact>
+      {` for ${secondTask ? "each task" : "the task"}. At 0:00 your saved work will be submitted. You can `}
+      <KeyFact>pause the timer</KeyFact>.
+    </>
+  )
+}
+
+function LaunchFact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[96px_1fr] gap-3">
       <dt className="font-semibold text-[var(--color-heading)]">{label}</dt>
-      <dd>{text}</dd>
+      <dd>{children}</dd>
     </div>
   )
 }
@@ -186,9 +201,13 @@ function LaunchFact({ label, text }: { label: string; text: string }) {
 function LaunchFacts({ timeLimitMinutes, secondTask }: { timeLimitMinutes: number | null; secondTask: boolean }) {
   return (
     <dl className="flex flex-col gap-2 rounded-[var(--radius-box)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-4 text-[17px] leading-[1.65] text-[var(--color-label)]">
-      <LaunchFact label="Role" text={ROLE_FACT} />
-      {timeLimitMinutes === null ? null : <LaunchFact label="Time" text={timeFact(timeLimitMinutes, secondTask)} />}
-      {secondTask ? <LaunchFact label="Two tasks" text={TWO_TASKS_FACT} /> : null}
+      <LaunchFact label="Role">{ROLE_FACT}</LaunchFact>
+      {timeLimitMinutes === null ? null : (
+        <LaunchFact label="Time">
+          <TimeFact timeLimitMinutes={timeLimitMinutes} secondTask={secondTask} />
+        </LaunchFact>
+      )}
+      {secondTask ? <LaunchFact label="Two tasks">{TWO_TASKS_FACT}</LaunchFact> : null}
     </dl>
   )
 }
@@ -246,7 +265,7 @@ export default async function CandidateSessionLaunchPage({
   if (isGenuineResume) {
     return <ContinueAssessment action={action} />
   }
-  const { timeLimitMinutes, timeLimitSentence, secondTask } = launchTimeboxCopy(sessionPolicy)
+  const { timeLimitMinutes, clockSentence, secondTask } = launchTimeboxCopy(sessionPolicy)
   // redirect() throws NEXT_REDIRECT, so it must run outside the try/catch above.
   if (workspaceRedirectPath) {
     redirect(workspaceRedirectPath)
@@ -276,13 +295,12 @@ export default async function CandidateSessionLaunchPage({
             In the following simulation, you will step into a role and work through a realistic task inside a workspace that looks like a common AI tool (e.g., Claude, ChatGPT). You will receive a scenario, a set of source materials, and a deliverable or final work product to complete. Everything you need is provided here in the simulation center, so you should not consult outside sources and you do not need prior background.
           </p>
           <p>
-            Carefully read the task description on the next page and use your best judgement on how to work through the task. You can read the source materials and produce the requested output directly in your workspace. You will have access to an AI assistant within the workspace which you should use to help you with the task.
+            Carefully read the task description on the next page and use your best judgement on how to work through the task. You can read the source materials and produce the requested output directly in your workspace. You will have access to an AI assistant within the workspace which <KeyFact>you should use</KeyFact> to help you with the task.
           </p>
-          <p>The AI Assistant reads only the sources you attach. Use + or drag a file from Files.</p>
+          <p>The AI Assistant <KeyFact>reads only the sources you attach</KeyFact>. Use + or drag a file from Files.</p>
           <p>
-            {timeLimitSentence}
+            {clockSentence}
             Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity.
-            {secondTask ? " Then, you receive another similar task to complete to give you an opportunity to improve." : null}
           </p>
         </div>
 

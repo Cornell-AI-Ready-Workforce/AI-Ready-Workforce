@@ -116,7 +116,7 @@
  "apps/app/__tests__/components/candidate/feedback-chat.test.tsx": 35941,
  "apps/app/__tests__/components/candidate/session-feedback-view.test.tsx": 82479,
  "apps/app/__tests__/components/candidate/session-reflection-view.test.tsx": 39501,
- "apps/app/__tests__/components/candidate/session-start-route.test.tsx": 23644,
+ "apps/app/__tests__/components/candidate/session-start-route.test.tsx": 22966,
  "apps/app/__tests__/components/cowork/chat-thread.test.tsx": 26015,
  "apps/app/__tests__/components/cowork/cowork-tour.test.tsx": 35311,
  "apps/app/__tests__/components/cowork/cowork-workspace-conversation.test.tsx": 142936,

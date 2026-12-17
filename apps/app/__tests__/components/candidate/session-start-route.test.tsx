@@ -115,7 +115,7 @@ describe("candidate session start route", () => {
       "In the following simulation, you will step into a role and work through a realistic task inside a workspace that looks like a common AI tool (e.g., Claude, ChatGPT). You will receive a scenario, a set of source materials, and a deliverable or final work product to complete. Everything you need is provided here in the simulation center, so you should not consult outside sources and you do not need prior background.",
       "Carefully read the task description on the next page and use your best judgement on how to work through the task. You can read the source materials and produce the requested output directly in your workspace. You will have access to an AI assistant within the workspace which you should use to help you with the task.",
       "The AI Assistant reads only the sources you attach. Use + or drag a file from Files.",
-      "You have up to 30 minutes to work on the task. The clock starts once you begin. Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity. Then, you receive another similar task to complete to give you an opportunity to improve.",
+      "The clock starts once you begin. Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity.",
       "Feedback covers the quality of your deliverable and how you work with the AI assistant. We evaluate this using the 4D AI-fluency framework, which covers the following skills related to working with AI:",
       "Delegation: Decide wisely what to ask AI to do, what to do yourself, and when to take back control.",
       "Description: Give the AI clear context, goals, constraints, and feedback so it can help effectively.",
@@ -123,7 +123,9 @@ describe("candidate session start route", () => {
       "Diligence: Verify, refine, and improve the AI’s work rather than accepting it at face value.",
     ])
     expect(Array.from(container.querySelectorAll("strong"), (el) => el.textContent)).toEqual([
+      "you should use", "reads only the sources you attach",
       "Delegation:", "Description:", "Discernment:", "Diligence:",
+      "30 minutes", "pause the timer",
     ])
   })
 
@@ -334,7 +336,7 @@ describe("candidate session start route", () => {
     })
   })
 
-  it("states the run's own time limit and drops the second-task sentence for a single-attempt run", async () => {
+  it("states the clock start for a single-attempt run with a time limit", async () => {
     installAssessmentCookies()
     mockGetSession.mockResolvedValue({
       id: "session-1",
@@ -347,7 +349,7 @@ describe("candidate session start route", () => {
       }),
     )
     expect(Array.from(container.querySelectorAll("p"), (p) => p.textContent?.trim())[3]).toBe(
-      "You have up to 45 minutes to work on the task. The clock starts once you begin. Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity.",
+      "The clock starts once you begin. Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity.",
     )
   })
 
@@ -387,21 +389,6 @@ describe("candidate session start route", () => {
     expect(Array.from(container.querySelectorAll("p"), (p) => p.textContent?.trim())[3]).toBe(
       "Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity.",
     )
-  })
-
-  it("keeps the second-task sentence for a two-attempt run", async () => {
-    installAssessmentCookies()
-    mockGetSession.mockResolvedValue({
-      id: "session-1",
-      policy: { attempt_role: "baseline_evidence", time_limit_minutes: 30 },
-    })
-    render(
-      await CandidateSessionLaunchPage({
-        params: Promise.resolve({ id: "session-1" }),
-        searchParams: Promise.resolve({}),
-      }),
-    )
-    expect(screen.getByText(/Then, you receive another similar task to complete to give you an opportunity to improve\.$/)).toBeInTheDocument()
   })
 
   it("keeps an unacknowledged bound session on the landing page", async () => {

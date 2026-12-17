@@ -21,7 +21,7 @@ const ROLE_FACT = ["Role", "You play a role on a made-up team. The people and da
 const TWO_TASKS_FACT = ["Two tasks", "There will be two isomorphic tasks."]
 
 async function renderLaunchPage() {
-  render(
+  return render(
     await CandidateSessionLaunchPage({
       params: Promise.resolve({ id: "session-1" }),
       searchParams: Promise.resolve({}),
@@ -34,7 +34,7 @@ function launchFacts() {
   return screen.queryAllByRole("term").map((term) => [term.textContent, term.nextElementSibling?.textContent])
 }
 
-describe("launch page facts box", () => {
+describe("launch page facts", () => {
   beforeEach(() => {
     vi.stubEnv("AIW_SESSION_BINDING_SECRET", "a".repeat(64))
     const values = candidateSessionCookies("session-1")
@@ -106,5 +106,40 @@ describe("launch page facts box", () => {
     await renderLaunchPage()
 
     expect(launchFacts()).toEqual([ROLE_FACT])
+  })
+
+  it.each([
+    ["a two-task run with a time limit", { attempt_role: "baseline_evidence", time_limit_minutes: 30 }, true],
+    ["a one-task run with a time limit", { attempt_role: "single", time_limit_minutes: 45 }, true],
+    ["a two-task run without a time limit", { attempt_role: "baseline_evidence", time_limit_minutes: null }, false],
+    ["a one-task run without a time limit", { attempt_role: "single", time_limit_minutes: null }, false],
+  ])("leaves the time limit and the second task to the box on %s", async (_name, policy, clockSentence) => {
+    mockGetSession.mockResolvedValue({ id: "session-1", policy })
+    const { container } = await renderLaunchPage()
+
+    expect(container.textContent).not.toContain("You have up to")
+    expect(container.textContent).not.toContain("Then, you receive another similar task")
+    expect(screen.queryAllByText(/The clock starts once you begin\./)).toHaveLength(clockSentence ? 1 : 0)
+  })
+
+  it("bolds and underlines the four key facts and leaves labels and skill names bold only", async () => {
+    mockGetSession.mockResolvedValue({
+      id: "session-1",
+      policy: { attempt_role: "baseline_evidence", time_limit_minutes: 30 },
+    })
+    const { container } = await renderLaunchPage()
+
+    const underlined = Array.from(container.querySelectorAll("strong.underline"))
+    expect(underlined.map((element) => element.textContent)).toEqual([
+      "you should use",
+      "reads only the sources you attach",
+      "30 minutes",
+      "pause the timer",
+    ])
+    expect(new Set(underlined.map((element) => element.className)).size).toBe(1)
+    expect(Array.from(container.querySelectorAll("strong:not(.underline)"), (element) => element.textContent)).toEqual([
+      "Delegation:", "Description:", "Discernment:", "Diligence:",
+    ])
+    expect(screen.getAllByRole("term").filter((term) => term.classList.contains("underline"))).toEqual([])
   })
 })
