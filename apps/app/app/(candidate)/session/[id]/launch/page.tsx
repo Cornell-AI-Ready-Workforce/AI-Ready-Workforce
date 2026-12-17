@@ -155,11 +155,42 @@ function MinimalLaunch({
 function launchTimeboxCopy(policy: SessionRecord["policy"] | undefined) {
   const timeLimitMinutes = policy?.time_limit_minutes
   return {
+    timeLimitMinutes: typeof timeLimitMinutes === "number" ? timeLimitMinutes : null,
     timeLimitSentence: typeof timeLimitMinutes === "number"
       ? `You have up to ${timeLimitMinutes} minutes to work on the task. The clock starts once you begin. `
       : null,
     secondTask: policy !== undefined && policy.attempt_role !== "single",
   }
+}
+
+// The facts box is platform copy for every scenario, so no row names a scenario,
+// a company or a kind of task. Each row's text is one constant so a wording
+// change is a one-line edit.
+const ROLE_FACT = "You play a role on a made-up team. The people and data are invented."
+const TWO_TASKS_FACT = "There will be two isomorphic tasks."
+const TIME_FACT_ENDING = "At 0:00 your saved work will be submitted. You can pause the timer."
+
+function timeFact(timeLimitMinutes: number, secondTask: boolean): string {
+  return `${timeLimitMinutes} minutes for ${secondTask ? "each task" : "the task"}. ${TIME_FACT_ENDING}`
+}
+
+function LaunchFact({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="grid grid-cols-[96px_1fr] gap-3">
+      <dt className="font-semibold text-[var(--color-heading)]">{label}</dt>
+      <dd>{text}</dd>
+    </div>
+  )
+}
+
+function LaunchFacts({ timeLimitMinutes, secondTask }: { timeLimitMinutes: number | null; secondTask: boolean }) {
+  return (
+    <dl className="flex flex-col gap-2 rounded-[var(--radius-box)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-4 text-[17px] leading-[1.65] text-[var(--color-label)]">
+      <LaunchFact label="Role" text={ROLE_FACT} />
+      {timeLimitMinutes === null ? null : <LaunchFact label="Time" text={timeFact(timeLimitMinutes, secondTask)} />}
+      {secondTask ? <LaunchFact label="Two tasks" text={TWO_TASKS_FACT} /> : null}
+    </dl>
+  )
 }
 
 export default async function CandidateSessionLaunchPage({
@@ -215,7 +246,7 @@ export default async function CandidateSessionLaunchPage({
   if (isGenuineResume) {
     return <ContinueAssessment action={action} />
   }
-  const { timeLimitSentence, secondTask } = launchTimeboxCopy(sessionPolicy)
+  const { timeLimitMinutes, timeLimitSentence, secondTask } = launchTimeboxCopy(sessionPolicy)
   // redirect() throws NEXT_REDIRECT, so it must run outside the try/catch above.
   if (workspaceRedirectPath) {
     redirect(workspaceRedirectPath)
@@ -264,6 +295,8 @@ export default async function CandidateSessionLaunchPage({
           <p><strong className="font-semibold text-[var(--color-heading)]">Discernment:</strong> Critically judge whether the AI’s responses are accurate, useful, and appropriate for the task.</p>
           <p><strong className="font-semibold text-[var(--color-heading)]">Diligence:</strong> Verify, refine, and improve the AI’s work rather than accepting it at face value.</p>
         </div>
+
+        <LaunchFacts timeLimitMinutes={timeLimitMinutes} secondTask={secondTask} />
 
         <form method="post" action={action}>
           <Button type="submit" variant="primary" size="lg" className="h-12 w-full rounded-[var(--radius-box)]">

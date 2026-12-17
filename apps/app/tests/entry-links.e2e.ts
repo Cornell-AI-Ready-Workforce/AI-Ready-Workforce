@@ -21,6 +21,7 @@ test("a personal link shows the organization, and Start opens the task introduct
   await screen.getByRole("button", "Start").click()
 
   await expect.poll(async () => new URL(await browser.url()).pathname, { timeout: 60_000 }).toMatch(/^\/session\/[^/]+\/launch$/)
+  await expect(screen.getByText("You play a role on a made-up team. The people and data are invented.")).toBeVisible()
   await screen.getByRole("button", "Begin the task").click()
   await expect(screen.getByRole("region", "Candidate workspace")).toBeVisible({ timeout: 60_000 })
 })
