@@ -79,6 +79,7 @@ TIP_REPAIR_PROMPT = "\n".join(("## Rules", TIP_REPAIR_RULES, WRITING_STANDARD, "
 
 STEPS_GAP = "Gap: a required fact, stated by a concrete requirement in a message or source in the bundle, that the submitted final document leaves out or states incorrectly; a requirement found only in task_prompt does not make a gap."
 STEPS_TIP_CHECK_PROMPT = edit_steps_prompt(TIP_CHECK_PROMPT, (
+    ("rule_met:", _RULE_MET),
     ("Gap:", STEPS_GAP),
     ("gap_exists:",
      "gap_exists: pass when a concrete requirement in a message or source in the bundle calls for the fact the tip names and the submitted final document leaves it out or states it incorrectly; quote the requirement, and when the fact is stated incorrectly also quote the incorrect text from the final document; when the fact is left out, the requirement quote is enough. Fail when the final document states the fact correctly, when no message or source states the requirement, when the requirement appears only in task_prompt, or when the bundle does not support the gap the tip claims; a source shown only by its title shows its title, not its contents. A fail needs no requirement quote, and when no requirement exists, cite none. not_applicable when the tip names no gap."),
@@ -89,6 +90,17 @@ STEPS_TIP_CHECK_PROMPT = edit_steps_prompt(TIP_CHECK_PROMPT, (
     ("evidence_refs:",
      "evidence_refs: list each single-record quote with its ID, plus any gap evidence; leave empty if all checks are not_applicable."),
 ))
+STEPS_NEW_CONTENT_CHECK_PROMPT = edit_steps_prompt(STEPS_TIP_CHECK_PROMPT, (
+    ("rule_met:", _RULE_MET + " For des_3 only, the person adds specific content or a value beyond what the task brief gives or requires. This can be an unrequested detail from a source."),
+))
+
+
+def steps_tip_check_prompt(tips) -> str:
+    if any(tip.move_id == "des_3" for tip in tips):
+        return STEPS_NEW_CONTENT_CHECK_PROMPT
+    return STEPS_TIP_CHECK_PROMPT
+
+
 STEPS_TIP_REPAIR_PROMPT = edit_steps_prompt(TIP_REPAIR_PROMPT, (
     ("Gap:", STEPS_GAP),
     ("gap_item:", None),

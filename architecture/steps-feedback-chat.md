@@ -13,6 +13,7 @@ Question answers (L181):
 Tip check:
 
 - The Steps writer, checker and repair use card lines, messages, sources and files. Their model requests omit plan items and item IDs. The stored response keeps its existing nullable fields.
+- Only the new-content step (`des_3`) requires an addition beyond the task brief. A source detail that the brief does not request can count. Each other Description example follows its own step.
 - The checker and repair can cite earlier revisions. Text in a revision can establish what a file said then. Only the participant's additions count as their own words.
 - A claim that a file omits or misstates a requirement needs a final file and an exact quote from a message or source body. A title alone, a prior draft or a task heading cannot supply that citation. For a misstatement the checker must also quote the incorrect final text. A missing or invalid requirement reference gets one recheck.
 - The repair receives the checker's phrases and evidence references for each failed tip. A tip that still fails, or for which the checker returned no valid check after the recheck, is dropped.

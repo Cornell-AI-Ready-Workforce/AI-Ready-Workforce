@@ -20,8 +20,8 @@ from app.schemas.task_families import ModelInvocationTrace
 from app.content.file_extensions import KNOWN_FILE_EXTENSIONS
 from app.services.feedback_prose import balanced_quote_spans, verified_quote_spans
 from app.services.feedback_prompts import (
-    STEPS_TIP_CHECK_PROMPT, STEPS_TIP_REPAIR_PROMPT, TIP_CHECK_PROMPT, TIP_CHECK_REQUEST,
-    TIP_REPAIR_PROMPT, TIP_REPAIR_REQUEST, inline_schema, response_descriptions, uses_steps_evidence,
+    STEPS_TIP_REPAIR_PROMPT, TIP_CHECK_PROMPT, TIP_CHECK_REQUEST,
+    TIP_REPAIR_PROMPT, TIP_REPAIR_REQUEST, inline_schema, response_descriptions, steps_tip_check_prompt, uses_steps_evidence,
 )
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 
@@ -367,7 +367,7 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
     data = feedback_reader_input(bundle, reader="tips")
     _card_hedge_executor()
     try:
-        rules = STEPS_TIP_CHECK_PROMPT if steps else TIP_CHECK_PROMPT
+        rules = steps_tip_check_prompt(checked) if steps else TIP_CHECK_PROMPT
         response = call_structured(provider, context, "feedback_assistant_tip_check", rules,
             {"bundle": data, "tips": [tip.for_model(bundle) for tip in checked]}, TipChecks, TIP_CHECK_REQUEST, traces, effort=effort)
         if len(response.checks) != len(checked) or {check.move_id for check in response.checks} != {tip.move_id for tip in checked}:
@@ -382,7 +382,7 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
                     reasons.append(key)
             if check.failed_conditions and not reasons:
                 reasons.append("checker_notes")
-            # A revision can quote text that the participant kept unchanged.
+            # File evidence includes unchanged text.
             refs = [ref.model_dump() for ref in check.evidence_refs
                     if valid_ref(ref, data, fact=steps, plan_item_text=not steps)]
             needs_requirement = check.gap_exists == "pass" and steps

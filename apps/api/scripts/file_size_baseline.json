@@ -23,7 +23,7 @@
  "apps/api/app/services/cowork_brief.py": 25085,
  "apps/api/app/services/demo_fixtures.py": 66953,
  "apps/api/app/services/employer_read_models.py": 64534,
- "apps/api/app/services/feedback_assistant.py": 24463,
+ "apps/api/app/services/feedback_assistant.py": 24448,
  "apps/api/app/services/feedback_chat.py": 48760,
  "apps/api/app/services/generation.py": 59991,
  "apps/api/app/services/generator_conversation.py": 20468,

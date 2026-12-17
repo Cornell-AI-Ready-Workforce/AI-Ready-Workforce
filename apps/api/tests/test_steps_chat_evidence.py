@@ -61,6 +61,26 @@ def _ref(source_id, text, field="gap_exists"):
     return dict(source_id=source_id, exact_span=text, claim_field=field)
 
 
+@pytest.mark.parametrize("steps", [
+    ("des_2",), ("des_3",), ("des_6",), ("des_10",), ("des_11",), ("des_13",), ("des_16",), ("des_20",),
+    ("des_2", "des_3"), ("des_3", "des_6"),
+])
+def test_description_check_uses_each_steps_own_requirement(steps):
+    bundle = steps_chat_bundle()
+    bundle["moves"] = [dict(move_id=step, dimension="description", made=False, quote=None,
+                            rule=step_questions()[step]) for step in steps]
+    examples = [tip(move_id=step, message=bundle["messages"][0]["body"]) for step in steps]
+    provider = ObservedSmoke()
+    feedback.check_tips(examples, bundle, provider, CONTEXT, [])
+    call, = provider.calls
+    assert call_data(call)["bundle"]["moves"] == bundle["moves"]
+    rules = call[2]["system_message"]
+    assert "moves[].rule" in rules and "For a Description move," not in rules
+    assert ("For des_3 only," in rules) == ("des_3" in steps)
+    if "des_3" in steps:
+        assert "an unrequested detail from a source" in rules
+
+
 def _gap(bundle, refs, *, verdict="pass", example=None):
     def mutate(purpose, payload):
         assert purpose.endswith("_check")
