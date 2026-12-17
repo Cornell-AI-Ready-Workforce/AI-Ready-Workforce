@@ -35,6 +35,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.11": "45ccbcf8ed8d2676c13b665cb588714f04bb0ebd6f29bdb1619018a1a8dc6b9c",
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
     "0.3.15": "e05454f18680a5ed30e9887937d8f44c95f24525f2ede84adacd7442dd194321",
+    "0.3.16": "3e0b3ac58ddacd7b9f4218dba20fba56a53ad7065848ca7aeb3031e85c644ff0",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -213,7 +214,8 @@ def assistant_prompt_fingerprint():
 
 
 @pytest.mark.parametrize(("backend", "tool", "field"), [
-    ("docker", "read", "paths"), ("disabled", "read", "paths"),
+    ("docker", "read", "paths"), ("docker", "edit", "note"), ("docker", "write", "note"),
+    ("disabled", "patch", "files"), ("disabled", "edit", "note"), ("disabled", "write", "files"),
 ])
 def test_fingerprint_tracks_generic_tool_fields(monkeypatch, backend, tool, field):
     baseline = assistant_prompt_fingerprint()

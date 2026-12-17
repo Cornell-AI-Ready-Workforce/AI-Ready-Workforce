@@ -47,7 +47,7 @@ When a change to an existing file states scenario facts, each fact must be suppo
 No tool can take an external or irreversible action. Do not call a tool outside the registry."""
 
 GENERIC_V3_OUTPUT_DESCRIPTION = """## Change note
-The user sees one line about each change. For write, put that line in note. For edit, send it as your message text with the tool call.
+The user sees one line about each change.
 The line says which files change and what changes. The user sees it only when the change succeeds, so write it as done, for example "Shortened the last sentence of the parent note."
 A successful write or edit ends the turn. If the tool returns an error, correct the call and send it again with the line. If you cannot correct it, say in chat that the change did not happen."""
 

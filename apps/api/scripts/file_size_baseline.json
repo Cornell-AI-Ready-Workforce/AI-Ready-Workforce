@@ -7,7 +7,7 @@
  "apps/api/app/events/registry.py": 20519,
  "apps/api/app/models/entities.py": 20519,
  "apps/api/app/providers/litellm_provider.py": 48884,
- "apps/api/app/providers/smoke_provider.py": 38062,
+ "apps/api/app/providers/smoke_provider.py": 37927,
  "apps/api/app/repositories/sql_store.py": 35989,
  "apps/api/app/schemas/contracts.py": 58730,
  "apps/api/app/services/agent_bundle_ab.py": 34922,

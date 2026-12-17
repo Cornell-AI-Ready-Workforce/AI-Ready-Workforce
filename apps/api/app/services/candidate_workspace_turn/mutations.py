@@ -173,11 +173,15 @@ def _mutation_handlers(
     ) -> dict[str, Any]:
         check_cancelled()
         append_requested_event(row)
+        arguments = dict(row["arguments"])
+        if assistant_persona == "generic_v3" and row["tool_name"] == "edit":
+            # The turn publishes the note after apply. The edit compiler receives only the change.
+            arguments.pop("note", None)
         try:
             compiled = ai_assistant_host.compile_changeset_tool_call(
                 session_id=str(session_id),
                 tool_name=str(row["tool_name"]),
-                arguments=dict(row["arguments"]),
+                arguments=arguments,
             )
         except AssistantChangesetCompileError:
             raise
@@ -341,11 +345,10 @@ def _mutation_handlers(
         provider_text: str | None,
     ) -> str | None:
         arguments = row.get("arguments")
-        argument_note = (
-            arguments.get("note")
-            if row.get("tool_name") == "write" and isinstance(arguments, dict)
-            else None
+        accepts_note = row.get("tool_name") == "write" or (
+            assistant_persona == "generic_v3" and row.get("tool_name") == "edit"
         )
+        argument_note = arguments.get("note") if accepts_note and isinstance(arguments, dict) else None
         note_source = (
             argument_note
             if (

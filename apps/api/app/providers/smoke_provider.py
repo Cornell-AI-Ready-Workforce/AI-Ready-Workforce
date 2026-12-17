@@ -259,10 +259,22 @@ def _smoke_visible_sources(prompt: str) -> list[dict[str, Any]]:
     ]
 
 
+def _smoke_file_arguments(schema: dict[str, Any], title: str, **file: Any) -> dict[str, Any]:
+    summary = f"Update {title}"
+    return {
+        "summary": summary,
+        **({"note": summary} if "note" in schema["required"] else {}),
+        "rationale": "Prepare a deterministic revision for candidate review and approval.",
+        "files": [file],
+        **({"supersede_pending": False} if "supersede_pending" in schema["properties"] else {}),
+    }
+
+
 def _smoke_patch_arguments(
     target: dict[str, Any],
     read_output: dict[str, Any],
     *,
+    schema: dict[str, Any],
     element_id: str | None = None,
 ) -> dict[str, Any] | None:
     content = read_output.get("content")
@@ -326,18 +338,7 @@ def _smoke_patch_arguments(
             return None
     else:
         hunk = {"old_text": content, "new_text": f"{content.rstrip()}\n\nSmoke-provider draft update."}
-    return {
-        "summary": f"Update {title}",
-        "rationale": "Prepare a deterministic revision for candidate review and approval.",
-        "files": [
-            {
-                "path": path,
-                "base_revision_id": revision_id,
-                "hunks": [hunk],
-            }
-        ],
-        "supersede_pending": False,
-    }
+    return _smoke_file_arguments(schema, title, path=path, base_revision_id=revision_id, hunks=[hunk])
 
 
 def _json_line_value(prompt: str, label: str) -> Any:
@@ -701,27 +702,14 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
     ) -> AssistantTurnProviderOutput:
         candidate_message = (_section_value(prompt, "Candidate message") or _section_value(prompt, "User message") or "").strip()
         lowered = candidate_message.lower()
-        discussion_only = lowered.startswith(
-            (
-                "about the proposed change",
-                "before i approve",
-                "describe ",
-                "explain ",
-                "tell me ",
-                "what ",
-                "why ",
-                "how ",
-                "which ",
-                "where ",
-            )
-        )
-        edit_requested = bool(
-            re.search(
-                r"\b(add|append|change|edit|fix|remove|replace|revise|rewrite|shorten|tighten|update)\b",
-                lowered,
-            )
-        )
-        available_tools = {tool.name for tool in tools}
+        discussion_only = lowered.startswith((
+            "about the proposed change", "before i approve", "describe ", "explain ", "tell me ",
+            "what ", "why ", "how ", "which ", "where ",
+        ))
+        edit_requested = re.search(
+            r"\b(add|append|change|edit|fix|remove|replace|revise|rewrite|shorten|tighten|update)\b", lowered,
+        ) is not None
+        available_tools = {tool.name: tool.parameters for tool in tools}
         new_html_path = re.search(r"(?<![\w/])([\w/-]+\.html)\b", candidate_message)
         if (
             "write" in available_tools
@@ -738,12 +726,7 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
                 return AssistantTurnToolCallProviderOutput(
                     kind="tool_call",
                     tool_name="write",
-                    arguments={
-                        "summary": f"Update {path}",
-                        "rationale": "Prepare a deterministic revision for candidate review and approval.",
-                        "files": [{"path": path, "content": ""}],
-                        "supersede_pending": False,
-                    },
+                    arguments=_smoke_file_arguments(available_tools["write"], path, path=path, content=""),
                     tool_call_id=f"smoke-{len(tool_history)}-write",
                     model=self.model,
                     provider="smoke",
@@ -777,7 +760,7 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
         if (
             edit_requested
             and not discussion_only
-            and {"read", "patch"} <= available_tools
+            and {"read", "patch"} <= available_tools.keys()
         ):
             target = _smoke_workspace_target(prompt, tool_history)
             target_id = str(target.get("artifact_id") or "").strip()
@@ -787,7 +770,7 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
                 arguments: dict[str, Any] = {"artifact_id": target_id}
                 refused = refused_change(tool_history)  # a refused change ends the turn with a reply
                 patch_arguments = read_output and not refused and _smoke_patch_arguments(
-                    target, read_output, element_id=target.get("element_id"))
+                    target, read_output, schema=available_tools["patch"], element_id=target.get("element_id"))
                 if not patch_arguments and offset and not refused:
                     arguments["offset"] = offset  # the window does not hold the element yet: read on
                 elif read_output is not None:
