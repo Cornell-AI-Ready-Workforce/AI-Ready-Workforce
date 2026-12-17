@@ -226,6 +226,10 @@ which version to keep. A pre-existing fixed refusal for the turn still
 takes precedence. A selection from History may restore earlier wording
 within the selected element.
 
+For a generic deck or output refusal that leaves files unchanged, the
+chat message is “The assistant’s change couldn’t be saved. Your files are unchanged. Ask again.”
+The editor keeps its own generic message in the tables below.
+
 ### AI change card
 
 Do not add a separate panel, Before/After comparison, “Proposed changes” label,

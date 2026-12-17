@@ -37,9 +37,9 @@ from app.services.candidate_workspace_tool_invocations import (
 from app.services.candidate_workspace_tool_registry import (
     MUTATION_WORKSPACE_TOOL_NAMES,
 )
-from app.content.deck_html_rules import deck_refusal_message
+from app.content.deck_html_rules import REFUSAL_MESSAGES as DECK_REFUSAL_MESSAGES
 from app.content.formats.output_html_v1 import shared_parses
-from app.content.formats.refusals import output_refusal_message
+from app.content.formats.refusals import OUTPUT_REFUSAL_MESSAGES
 from app.services.assistant_interaction import (
     PreparedAssistantInteraction,
 )
@@ -120,8 +120,10 @@ def _mutation_handlers(
         )
         if error_code in ('deck_contract_violation', 'output_contract_violation'):
             rule = (error_detail or '').split(';', 1)[0].strip()
-            result['refusal_message'] = (deck_refusal_message if error_code == 'deck_contract_violation'
-                                         else output_refusal_message)(rule)
+            messages = DECK_REFUSAL_MESSAGES if error_code == "deck_contract_violation" else OUTPUT_REFUSAL_MESSAGES
+            result["refusal_message"] = messages.get(
+                rule, "The assistant’s change couldn’t be saved. Your files are unchanged. Ask again.",
+            )
         if error_code == 'output_contract_violation':
             # rule, element_id, rule_detail, hint and violations: the model fixes every problem in one retry.
             result.update(refusal or {})
