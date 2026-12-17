@@ -38,6 +38,7 @@ STEPS_LINES = [
     "Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did "
     "with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they "
     "happened. An empty list means the record shows no such act for that file.",
+    "Window: setup marks messages before the first AI file change. The value later marks messages after it. A chat reply alone keeps the window at setup.",
     'final_review, right (one document read again): answer "After the AI\'s last change, you opened the plan again '
     'but not the email. This move needs {both_or_all} final documents read again before you submit."',
     'example request, right: answer "A message earns this step when it names a value and the source to check it '
@@ -74,7 +75,7 @@ def test_steps_prompt_differs_from_the_live_prompt_only_in_the_owner_picks():
     removed = [line[2:] for line in diff if line.startswith("- ")]
     added = [line[2:] for line in diff if line.startswith("+ ")]
     starts = ["Take the order of events from final_review,", "When a source contradicts a card line,", "Plan item:",
-              "Judge's detail:", "Final review:", "final_review, right (one document read again):",
+              "Judge's detail:", "Final review:", "Window:", "final_review, right (one document read again):",
               "example request, right:"]
     assert len(removed) == len(starts) and all(line.startswith(start) for line, start in zip(removed, starts))
     assert added == STEPS_LINES

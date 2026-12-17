@@ -23,7 +23,7 @@ from aiw_scoring.engine_api import final_reads
 
 from app.services.feedback_chat import CHAT_PROMPT
 from app.services.scoring import ScoringEvidenceOverflow
-from app.services.session_evidence import _time, bounded_evidence, document_text, later_prompt_ids
+from app.services.session_evidence import _time, bounded_evidence, document_text
 from app.services.steps_binding import resolve_session_binding, unit_wording
 from app.services.steps_records import StepsRecordsError, steps_packet_inputs
 from app.services.steps_scoring import cards_evidence
@@ -54,6 +54,7 @@ STEPS_PROMPT_EDITS: tuple[tuple[str, str | None], ...] = (
      "Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did "
      "with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they "
      "happened. An empty list means the record shows no such act for that file."),
+    ("Window:", "Window: setup marks messages before the first AI file change. The value later marks messages after it. A chat reply alone keeps the window at setup."),
     ("final_review, right (one document read again):",
      'final_review, right (one document read again): answer "After the AI\'s last change, you opened the plan again '
      'but not the email. This move needs {both_or_all} final documents read again before you submit."'),
@@ -103,7 +104,7 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     cards = {section["key"]: {"did_well": section["did_well"], "improve": section["improve"]}
              for section in debrief["fluency_sections"]}
     messages = _messages(records.workspace_messages)
-    later = later_prompt_ids(messages, records.events)
+    events = sorted(records.events, key=lambda row: row["stream_position"])
     final_files = _final_files(evidence["final_files"], records.artifact_revisions)
     sources = [{**source, "version": score.task_family_version} for source in evidence["sources"]]
     moves = _card_moves(cards, steps_wording(unit_wording(instrument)).questions)
@@ -118,16 +119,31 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
         sources=sources, final_files=final_files, revisions=_revisions(records, messages, sources, final_files),
         events=[dict(event_type=row["event_type"], occurred_at=_time(row).isoformat(),
                      payload={key: value for key, value in (row.get("payload") or {}).items() if key in EVENT_KEYS})
-                for row in sorted(records.events, key=lambda row: row["stream_position"])
-                if row["event_type"] in EVENT_TYPES],
+                for row in events if row["event_type"] in EVENT_TYPES],
         moves=moves, prompt_labels=[], plan_items=[], judges={},
         scores={**{section["key"]: {"shown": section["score_out_of_5"]} for section in debrief["fluency_sections"]},
                 "overall": {"shown": debrief["overall_score_out_of_5"]}},
         served_feedback=None,
     )
-    setup = [message["message_id"] for message in messages if message["role"] == "candidate" and message["message_id"] not in later]
-    return {"feedback_bundle": bundle, "scoring_evidence": {"setup_prompt_ids": setup, "later_prompt_ids": later},
-            "cards": cards}
+    return {"feedback_bundle": bundle, "scoring_evidence": _prompt_windows(messages, events), "cards": cards}
+
+
+def _prompt_windows(messages: list[dict], events: list[dict]) -> dict[str, list[str]]:
+    """Match the scorer's trace in stream order. Only changeset_applied emits AI revision entries."""
+    candidates = {row["message_id"] for row in messages if row["role"] == "candidate" and row["body"] is not None}
+    setup: list[str] = []
+    later: list[str] = []
+    window = setup
+    for event in events:
+        kind = event["event_type"]
+        if kind == "session_submitted":
+            break
+        payload = event.get("payload") or {}
+        if kind == "changeset_applied" and payload.get("revisions"):
+            window = later
+        elif kind == "workspace_message_appended" and payload.get("message_id") in candidates:
+            window.append(payload["message_id"])
+    return {"setup_prompt_ids": setup, "later_prompt_ids": later}
 
 
 def _card_moves(cards: dict[str, dict], questions: Mapping[str, str]) -> list[dict[str, Any]]:

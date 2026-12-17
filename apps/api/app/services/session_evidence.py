@@ -1,8 +1,7 @@
 """Session evidence helpers that the steps_v1 scorer, its feedback chat and pack validation share.
 
-Their code is unchanged since L539 removed the scorer package that held them: document and evidence
-text, row time order, the later-prompt split, the bounded evidence projection and the price catalog
-quote check.
+They cover document and evidence text, row time order, the bounded evidence projection and the
+price catalog quote check.
 """
 
 import json
@@ -55,24 +54,6 @@ _EVENT_TEXT = {
     "assistant_turn_started": set(), "assistant_turn_completed": set(),
     "verification_step_completed": set(),
 }
-
-
-def later_prompt_ids(messages, events):
-    """Candidate prompts sent after the first AI output.
-
-    A Change Set reply is a completed turn, not an assistant chat message.
-    """
-    answered = {(event.get("payload") or {}).get("request_message_id") for event in events
-                if event.get("event_type") == "assistant_turn_completed"}
-    later, saw_ai = [], False
-    for message in messages:
-        if message.get("role") == "assistant":
-            saw_ai = True
-        elif message.get("role") == "candidate":
-            if saw_ai:
-                later.append(message["message_id"])
-            saw_ai = saw_ai or message["message_id"] in answered
-    return later
 
 
 def bounded_evidence(messages, events, revisions, change_sets, *, task_prompt, final_response, items):
