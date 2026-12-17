@@ -123,13 +123,16 @@ def compile_write_changeset(
             total_content_chars = _counted(total_content_chars, content_chars)
             operations.append(operation)
             continue
-        content_mode, raw_content = (None, file_spec["content"]) if matches else new_html_file(
+        if len(matches) > 1:
+            raise CandidateWorkspaceChangeCompilerError("artifact_path_ambiguous")
+        # The current head may include a participant save the Assistant has never seen.
+        base_revision_id = file_spec.get("base_revision_id", top_level_revision)
+        existing = _resolve_current_text_artifact(
+            artifacts, path=path, base_revision_id=base_revision_id,
+        ) if matches else None
+        content_mode, raw_content = (None, file_spec["content"]) if existing else new_html_file(
             session_id, path, file_spec["content"])
-        write_metadata = {"content_mode": content_mode}
-        if len(matches) == 1:
-            existing_revision = matches[0].get("latest_revision")
-            if isinstance(existing_revision, dict):
-                write_metadata = existing_revision.get("metadata") or {}
+        write_metadata = existing[2] if existing else {"content_mode": content_mode}
         raw_content, counts = canonical_inline_write(raw_content, write_metadata)
         repairs.update({entry["rule"]: entry["count"] for entry in counts})
         content = _required_text(
@@ -139,18 +142,8 @@ def compile_write_changeset(
             allow_empty=True,
         )
         total_content_chars = _counted(total_content_chars, len(content))
-        if len(matches) > 1:
-            raise CandidateWorkspaceChangeCompilerError("artifact_path_ambiguous")
-        if matches:
-            base_revision_id = file_spec.get(
-                "base_revision_id",
-                top_level_revision or matches[0].get("latest_revision_id"),
-            )
-            artifact, before, metadata = _resolve_current_text_artifact(
-                artifacts,
-                path=path,
-                base_revision_id=base_revision_id,
-            )
+        if existing:
+            artifact, before, metadata = existing
             if "artifact_type" in file_spec and file_spec["artifact_type"] != artifact["artifact_type"]:
                 raise CandidateWorkspaceChangeCompilerError("existing_artifact_type_mismatch")
             operations.append(

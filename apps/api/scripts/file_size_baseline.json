@@ -55,7 +55,7 @@
  "apps/api/tests/test_aws_deploy_scaffold.py": 96745,
  "apps/api/tests/test_aws_service_release_env.py": 25565,
  "apps/api/tests/test_candidate_workspace_api.py": 113733,
- "apps/api/tests/test_candidate_workspace_change_compilers.py": 56643,
+ "apps/api/tests/test_candidate_workspace_change_compilers.py": 55537,
  "apps/api/tests/test_candidate_workspace_live_qa.py": 24276,
  "apps/api/tests/test_candidate_workspace_service.py": 40287,
  "apps/api/tests/test_candidate_workspace_submission.py": 63046,

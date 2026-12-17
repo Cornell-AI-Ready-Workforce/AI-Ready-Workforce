@@ -4,6 +4,12 @@ Status: canonical | Last verified: 2026-12-17
 
 ## Artifacts and submission
 
+For each existing file, a whole-file write must supply the current
+`base_revision_id`. The compiler rejects a missing or stale revision before
+applying any file in that change. A new or staged file has no base revision.
+The schema is shared with new files, so the compiler enforces this condition
+after resolving the path. This applies to every Assistant persona.
+
 The validated deck renderer and the HTML deck v1 contract are in [HTML deck v1](deck-html-v1.md).
 
 Two formats carry HTML deliverables and sources:
