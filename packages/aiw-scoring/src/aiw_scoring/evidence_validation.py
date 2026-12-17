@@ -6,18 +6,25 @@ refusals. Actor contracts reject evidence; they never silently filter it.
 """
 
 import re
+from collections.abc import Callable
 from threading import Lock
 
 import fastjsonschema
 
+from aiw_scoring.candidate_table import AI_OUT, EDITS, ITEM_LISTS, WORDS
 from aiw_scoring.candidates_final import uses_hand_edits
 from aiw_scoring.evidence_admission import actor_errors, membership_errors, semantic_errors
-from aiw_scoring.evidence_markers import marker_errors, marker_field
+from aiw_scoring.evidence_markers import (
+    discernment_markers,
+    marker_errors,
+    marker_field,
+)
 from aiw_scoring.library_runtime import compiled_validator
 from aiw_scoring.library_selection import base_for, judge_sources, validator_key
 from aiw_scoring.rubric_schemas import generate_schemas
 
-_VALIDATORS = {}
+_ValidatorKey = tuple[str, tuple[tuple[str, bool], ...]]
+_VALIDATORS: dict[_ValidatorKey, dict[str, Callable[[object], object]]] = {}
 _VALIDATORS_LOCK = Lock()
 
 
@@ -70,6 +77,26 @@ def _act_refs(value, source_names, field=""):
             yield field, value
 
 
+def _valid_failed_credits(data, context):
+    """Saved fields lack the original candidate rows. With no AI file there is
+    no hand credit, and only messages after an AI response can supply judgments."""
+    kinds, positions = context["act_kinds"], context["act_positions"]
+    first = min((p for act, p in positions.items() if kinds.get(act) in AI_OUT), default=None)
+    supporting = set()
+    for field in ITEM_LISTS:
+        for row in data[field]:
+            act = row["act"]
+            if first is None or kinds.get(act) not in WORDS or positions.get(act, -1) <= first:
+                return False
+            if field != "dis_fixes_form":
+                supporting.add(act)
+    return (
+        not data["dis_hand_edits"]
+        and all(row["raised_by"] in supporting for row in data["dis_issues"])
+        and all(kinds.get(row["act"]) in EDITS for row in data["dis_unreasoned_edits"])
+    )
+
+
 def validate_evidence(spec, dimension, data, facts, context, ids=None):
     """Return the unchanged answer and ordered ``field``/``error`` admission rows."""
     if spec.base is not None:
@@ -79,9 +106,19 @@ def validate_evidence(spec, dimension, data, facts, context, ids=None):
             # L670 code evidence is not a field in the unchanged legacy answer wire.
             fields = dict(data)
             edits = fields.pop('dis_hand_edits')
-            _, errors = validate_evidence(base_for(spec), dimension, fields, facts, context, ids)
+            full, selected = discernment_markers(spec, dimension, fields, context)
+            base = spec.base if full else base_for(spec)
+            if selected is not fields:
+                # The fixed wire includes legacy issue markers. Check the entire
+                # reply before admitting its selected view, including saved runs.
+                _, errors = validate_evidence(spec.base, dimension, fields, facts, context, ids)
+                if errors:
+                    return data, errors
+            _, errors = validate_evidence(base, dimension, selected, facts, context, ids)
             if errors:
                 return data, errors
+            if full and not _valid_failed_credits(data, context):
+                return data, [dict(field="$", error="invalid_discernment_candidate")]
             allowed = context.get('packet_ids', context['act_positions'])
             if (not isinstance(edits, list) or any(
                     not isinstance(row, dict) or row.keys() != {'act'}

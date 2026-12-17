@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-17
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -12,6 +12,20 @@ Status: canonical | Last verified: 2026-12-03
 
 Draft 13 and the L630 engine keep revision `draft_13` and the same items, tiers, level rule and binding, so receipts tell them
 apart by `rubric_sha256`.
+
+The Draft 15 library scores six Discernment items. The row converter can
+also mark legacy issue steps 8–10 as unavailable when evidence is missing
+or the Assistant fails before it revises a file. The engine validates those
+markers against the complete base rubric before selecting items. It keeps
+the original answer for replay and omits the legacy steps from scores and
+checkpoints. A duplicate, an unknown reference or a marker on a passing
+step still fails validation.
+
+A participant can question an earlier chat reply even if the Assistant never
+changes a file. Credit for a hand edit requires prior AI work on that file.
+If a file revision precedes a failed turn, the selected issue history still
+applies. A missing-record marker on a legacy step alone cannot make the
+hand edit unassessable.
 
 ### Old-hash table
 
