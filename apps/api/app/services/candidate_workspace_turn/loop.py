@@ -87,8 +87,13 @@ def _run_tool_steps(
     session: Any,
     remaining_seconds: Callable[[], float],
 ) -> dict[str, Any] | _AssistantTurnModelResult:
+    # Immediate policy replies never enter this loop.
+    llm_context = prepared.reply.llm_context
+    assert prepared.reply.provider is not None and prepared.reply.prompt is not None and llm_context is not None
     try:
-        tool_definitions = tool_definitions_for_provider(prepared.reply.provider)
+        tool_definitions = tool_definitions_for_provider(
+            prepared.reply.provider, assistant_persona=assistant_persona,
+        )
     except UnsupportedCandidateWorkspaceToolModelError as exc:
         raise CandidateWorkspaceAssistantTurnError(str(exc)) from exc
     visible_tool_names = {definition.name for definition in tool_definitions}
@@ -125,7 +130,7 @@ def _run_tool_steps(
 
     def link_invocation(row: dict[str, Any]) -> None:
         link_llm_call_tool_invocation(replace(
-            prepared.reply.llm_context,
+            llm_context,
             assistant_turn_id=turn_id,
             request_message_id=request_message_id,
             step_index=row["step_index"],

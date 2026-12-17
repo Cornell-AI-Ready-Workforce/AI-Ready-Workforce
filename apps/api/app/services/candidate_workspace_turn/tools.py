@@ -8,6 +8,7 @@ from app.services.ai_assistant_tools import (
     AssistantToolError,
     ai_assistant_host,
 )
+from app.services.assistant_read_batch import recoverable_read_message
 from app.services.assistant_read_truncation import MAX_ASSISTANT_READ_RESULT_BYTES, MAX_ASSISTANT_TOOL_RESULT_BYTES
 from app.services.assistant import (
     govern_assistant_text,
@@ -34,34 +35,6 @@ from app.services.candidate_workspace_turn.interaction_tools import (
     _normalize_question_arguments,
 )
 
-_RECOVERABLE_READ_TOOL_ERROR_MESSAGES = {
-    "artifact_selector_invalid": (
-        "Send exactly one of artifact_id or path. Copy it from the Visible workspace JSON. "
-        "A path has 1 to 256 characters, no leading slash and no '..' part."
-    ),
-    "artifact_not_visible": (
-        "No visible file has that artifact_id or path. "
-        "Copy one from the Visible workspace JSON and read again."
-    ),
-    "read_range_invalid": (
-        "Send offset as a whole number from 0 to the file size, such as the position in a part's notice. "
-        "Send length as a whole number of 4 or more, because one character can take 4 bytes, or leave it out."
-    ),
-    "glob_pattern_invalid": (
-        "Send a pattern of 1 to 256 characters with no leading slash and no '..' part."
-    ),
-    "grep_query_invalid": "Send a query of 1 to 512 characters that is not only spaces.",
-    "grep_path_pattern_invalid": (
-        "Send a path_pattern of 1 to 256 characters with no leading slash "
-        "and no '..' part, or leave it out."
-    ),
-    "grep_max_results_invalid": (
-        "Send max_results as a whole number from 1 to 100, or leave it out."
-    ),
-}
-SOURCE_NOT_ATTACHED_MESSAGE = (
-    "{path} is not attached. Name it, ask the participant to attach it, and answer from the attached sources."
-)
 _SHELL_COMMAND_INVALID_MESSAGE = (
     "Send a shell command of 1 to 16,384 characters with no NUL character. "
     "Put a document into a workspace file with write or edit."
@@ -111,6 +84,8 @@ def _requested_row_executor(
                         )
             else:
                 try:
+                    if tool_name == "read" and "paths" in row["arguments"] and assistant_persona != "generic_v3":
+                        raise AssistantToolError("artifact_selector_invalid")
                     result = ai_assistant_host.handle_tool_call(
                         session_id=str(session_id),
                         tool_name=tool_name,
@@ -123,11 +98,7 @@ def _requested_row_executor(
                     if tool_name == "shell" and error_code == "shell_command_invalid":
                         message = _SHELL_COMMAND_INVALID_MESSAGE
                     elif tool_name in {"read", "glob", "grep"}:
-                        message = (
-                            SOURCE_NOT_ATTACHED_MESSAGE.format(path=detail)
-                            if error_code == "source_not_attached"
-                            else _RECOVERABLE_READ_TOOL_ERROR_MESSAGES.get(error_code)
-                        )
+                        message = recoverable_read_message(error_code, detail)
                     if message is None:
                         raise
                     result = {"ok": False, "error_code": error_code, "message": message}

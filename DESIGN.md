@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-16
+Status: canonical | Last verified: 2026-12-17
 
 ## 0. Sources and precedence
 
@@ -211,6 +211,8 @@ neutral composer, without Ask/Request change modes. Requests, clarification,
 failures, and AI change cards stay in the center conversation. The assistant
 writes each change in the turn that makes it; there is no Apply or Discard step.
 Read/search and isolated computation cannot change live artifacts.
+A grouped read has one progress step. It names only visible files. The finished
+label describes the request because individual reads can fail.
 
 Typed clarification questions have two or three compact answer actions only
 while unresolved. The chosen answer persists as a conversation receipt. Ordinary

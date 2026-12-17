@@ -13,13 +13,14 @@ from uuid import UUID
 import pytest
 import yaml
 
+from app.core.config import get_settings
 from app.providers.contracts import AssistantToolExchange
 from app.providers.workspace_turn_messages import _workspace_messages, _workspace_tool_wire
 from app.schemas.simulation import AssistantContextSnapshot, AssistantStageRef
 from app.services import assistant, assistant_context, assistant_generic_v3, assistant_interaction
 from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
-from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME
+from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
 from app.services.candidate_workspace_turn import prompt as workspace_prompt
 
 
@@ -33,6 +34,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.10": "c919130ac29b8661b56b82df1ac8953c54ce01bd6df10e487a200eb6dec660e6",
     "0.3.11": "45ccbcf8ed8d2676c13b665cb588714f04bb0ebd6f29bdb1619018a1a8dc6b9c",
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
+    "0.3.15": "e05454f18680a5ed30e9887937d8f44c95f24525f2ede84adacd7442dd194321",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -141,11 +143,21 @@ def _workspace_manifest(persona):
         )
 
 
+def _generic_tool_variants(backend):
+    with mock.patch.object(get_settings(), "session_executor_backend", backend):
+        return {
+            tool.name: tool
+            for model in ("gemini/gemini-4-hydrogen", "gpt-5.3-codex")
+            for tool in tool_definitions_for_provider(mock.Mock(model=model), assistant_persona="generic_v3")
+            if tool != _DEFINITIONS_BY_NAME[tool.name]
+        }
+
+
 def assistant_prompt_fingerprint():
     """Hash the prompt text the Assistant sends, rendered by the production code over a fixed fixture.
 
-    architecture/model-calls-and-telemetry.md lists what this covers and what it leaves out.
-    It leaves out the fallback literals `untitled` and `unknown` and the missing-revision `none`
+    Include both the standard tool definitions and the overrides sent to the generic Assistant.
+    Leave out the fallback literals `untitled` and `unknown` and the missing-revision `none`
     in assistant_context.py.
     """
     parts = [
@@ -192,9 +204,22 @@ def assistant_prompt_fingerprint():
     parts.append(assistant_interaction.HISTORY_TRUNCATED_NOTE)
     parts.extend(assistant_context.render_visible_workspace_context(artifacts) for artifacts in (_ARTIFACTS, [], _LONG_SOURCES))
     parts.append([_workspace_tool_wire(definition) for _, definition in sorted(_DEFINITIONS_BY_NAME.items())])
+    for backend in ("docker", "disabled"):
+        variants = _generic_tool_variants(backend)
+        parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
     exchange = AssistantToolExchange("call_1", "read", {"path": "sources/request.md"}, {"content": "Friday."})
     parts.append(_workspace_messages("PROMPT", (exchange,), continuation_from="Partial reply", system_message="SYSTEM"))
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+@pytest.mark.parametrize(("backend", "tool", "field"), [
+    ("docker", "read", "paths"), ("disabled", "read", "paths"),
+])
+def test_fingerprint_tracks_generic_tool_fields(monkeypatch, backend, tool, field):
+    baseline = assistant_prompt_fingerprint()
+    variant = _generic_tool_variants(backend)[tool]
+    monkeypatch.delitem(variant.parameters["properties"], field)
+    assert assistant_prompt_fingerprint() != baseline
 
 
 def test_prompt_pack_version_names_the_prompt_text():
@@ -211,9 +236,9 @@ def test_fingerprint_is_stable_across_processes():
     values = {
         subprocess.run(
             [sys.executable, "-c", script], cwd=API_ROOT, check=True, capture_output=True, text=True,
-            env={**os.environ, "PYTHONHASHSEED": seed},
+            env={**os.environ, "PYTHONHASHSEED": seed, "AIW_SESSION_EXECUTOR_BACKEND": backend},
         ).stdout.strip()
-        for seed in ("1", "2")
+        for seed, backend in (("1", "docker"), ("2", "disabled"))
     }
     assert values == {assistant_prompt_fingerprint()}
 

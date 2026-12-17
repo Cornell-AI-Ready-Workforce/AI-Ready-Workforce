@@ -1,6 +1,6 @@
 # Candidate artifacts
 
-Status: canonical | Last verified: 2026-12-13
+Status: canonical | Last verified: 2026-12-17
 
 ## Artifacts and submission
 
@@ -43,3 +43,5 @@ The `generic_v3` instruction blocks ([assistant_generic_v3.py](../apps/api/app/s
 
 - They name no deliverable type, except the rule that a plain text file linked to an email slot is submitted as written: the Files and slots block refers to "the file the user will submit for each slot" (L179).
 - The workspace-actions block offers the question card for any decision the person has to make. It does not tell the assistant when to act or when to ask, with one exception: a document changes only on the person's request for a change. A decision or an answer in chat, including one that answers the assistant's question, gets a one-sentence confirmation and no file change.
+
+The `generic_v3` [read tool](../apps/api/app/services/candidate_workspace_read_tool.py) can read two to four distinct paths in one invocation. It uses one workspace snapshot and checks visibility and source attachment for each path. The result lists each file or error in request order. All entries share the 64,000-byte limit, including the JSON envelope. A truncated file continues with a single-file read at the indicated byte offset. Later turns carry only successful reads of current revisions that remain visible and authorized. A smaller partial result never replaces a more complete read at the same offset.

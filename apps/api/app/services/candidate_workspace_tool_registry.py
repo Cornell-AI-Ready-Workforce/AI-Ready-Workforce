@@ -5,7 +5,7 @@ from typing import Protocol
 from app.core.config import get_settings
 from app.providers.contracts import AssistantToolDefinition
 from app.providers.model_catalog import MODEL_CAPABILITIES
-from app.services.candidate_workspace_read_tool import READ_TOOL_DEFINITION
+from app.services.candidate_workspace_read_tool import GROUPED_READ_TOOL_DEFINITION, READ_TOOL_DEFINITION
 from app.services.candidate_workspace_write_tool import WRITE_TOOL_DEFINITION as _WRITE_TOOL_DEFINITION
 
 
@@ -252,6 +252,7 @@ _EDIT_TOOL_DEFINITION = AssistantToolDefinition(
     },
 )
 
+
 _DEFINITIONS_BY_NAME = {
     definition.name: definition
     for definition in (
@@ -317,5 +318,10 @@ def tool_definitions_for_model(model_id: str) -> tuple[AssistantToolDefinition, 
 
 def tool_definitions_for_provider(
     provider: CandidateWorkspaceToolProvider,
+    *,
+    assistant_persona: str | None = None,
 ) -> tuple[AssistantToolDefinition, ...]:
-    return tool_definitions_for_model(provider.model)
+    definitions = tool_definitions_for_model(provider.model)
+    if assistant_persona != "generic_v3":
+        return definitions
+    return tuple(GROUPED_READ_TOOL_DEFINITION if tool.name == "read" else tool for tool in definitions)

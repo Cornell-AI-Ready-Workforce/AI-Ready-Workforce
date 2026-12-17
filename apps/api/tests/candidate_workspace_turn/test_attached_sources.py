@@ -153,3 +153,40 @@ def test_an_open_source_is_named_to_the_model_only_when_attached(client, candida
 
     assert "currently has sources/latency-source-2.md open" not in calls[0]["messages"][0]["content"]
     assert "currently has sources/latency-source-1.md open" in calls[1]["messages"][0]["content"]
+
+
+def test_generic_read_group_is_one_exchange_and_carries_only_authorized_files(client, candidate_headers, monkeypatch):
+    from app.content.candidate_workspace_identity import tool_result_sha256
+    from app.repositories.store import store
+    from app.services.candidate_workspace import artifact_path, workspace_service
+    from test_assistant_persona_v3 import _v3_session
+
+    session_id = str(_v3_session(source_text=BETA).id)
+    source = next(a for a in workspace_service.list_artifacts(session_id) if a["status"] == "source")
+    outputs = [workspace_service.create_artifact(
+        session_id=session_id, artifact_type="md", title=path, content=body,
+        created_by_actor="candidate", metadata={"path": path},
+    ) for path, body in [("outputs/a.md", "First marker 118"), ("outputs/b.md", "Second marker 221")]]
+    paths = [artifact_path(a) for a in [*outputs, source]]
+    calls = _model(monkeypatch, ("read", {"paths": paths}), "Read.")
+    _turn(client, candidate_headers, session_id, _send(client, candidate_headers, session_id, "Compare."))
+
+    assert len(calls) == 2
+    read = next(t["function"] for t in calls[0]["tools"] if t["function"]["name"] == "read")
+    assert "paths" in read["parameters"]["properties"]
+    exchange = calls[1]["messages"][-1]
+    assert exchange["role"] == "tool" and exchange["tool_call_id"] == "call_1"
+    result = json.loads(exchange["content"])
+    assert [f["path"] for f in result["files"]] == paths
+    assert [f["revision_id"] for f in result["files"][:2]] == [a["latest_revision_id"] for a in outputs]
+    assert result["files"][2]["error_code"] == "source_not_attached"
+    [receipt] = store.candidate_workspace_tool_invocations.values_where(
+        tenant_id="tenant_a", session_id=session_id, tool_name="read", status="completed",
+    )
+    assert receipt["result"] == result and receipt["result_sha256"] == tool_result_sha256(result)
+
+    _turn(client, candidate_headers, session_id, _send(client, candidate_headers, session_id, "Again."))
+    later = json.dumps(calls[2]["messages"])
+    assert "First marker 118" in later and "Second marker 221" in later
+    assert "source_not_attached" not in later
+    assert all(BETA not in json.dumps(call["messages"]) for call in calls)

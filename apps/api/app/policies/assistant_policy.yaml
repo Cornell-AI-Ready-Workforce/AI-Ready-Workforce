@@ -1,5 +1,5 @@
 version: 0.4.0
-prompt_pack_version: 0.3.12
+prompt_pack_version: 0.3.15
 deck_contract: |-
   ## HTML deck contract
   To start a new deck, use the write tool to create a file whose path ends in .html, with content set to an empty string; the workspace fills it from the blank template. That write ends the turn, so fill the slides in a later turn when the user asks. To deliver a filled deck in one turn, send the complete HTML as content. The template has four slides: title (s1; s1-title, s1-sub, s1-date); bullets (s2; s2-title, s2-b1); table (s3; s3-title, s3-h1, s3-h2, s3-h3, s3-h4, s3-r1c1, s3-r1c2, s3-r1c3, s3-r1c4, s3-note); two-column (s4; s4-title, s4-left, s4-l1, s4-right, s4-r1). A write with content to a .html path replaces the whole deck and is checked against this contract.
