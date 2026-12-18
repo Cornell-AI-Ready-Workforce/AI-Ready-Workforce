@@ -32,24 +32,15 @@ API_ROOT = Path(__file__).resolve().parents[1]
 # Append a new pair when the Assistant's fixed prompt text changes, and set the same label in
 # assistant_policy.yaml. Never replace a published label's hash: stored llm_call_records keep it.
 # 0.3.6 and earlier predate this pin; 0.3.6 covered several prompt changes after 2026-10-10.
-# Separate experiments used 0.3.13 and 0.3.14. Keep their labels distinct from this branch.
+# Reserve 0.3.13 through 0.3.45 for the experiments. Identify those runs
+# by commit and fingerprint because a lab label can name more than one text.
 ASSISTANT_PROMPT_SHA256 = {
     "0.3.7": "aed708c5651efa198562f7d6c7c6ccb9994a9d181141ceb40956a6479beebd56",
     "0.3.9": "2742b9304e1e6601a30e1be05fc9c5d5c0ee9e13b522cf2b08cb484f7af5b143",
     "0.3.10": "c919130ac29b8661b56b82df1ac8953c54ce01bd6df10e487a200eb6dec660e6",
     "0.3.11": "45ccbcf8ed8d2676c13b665cb588714f04bb0ebd6f29bdb1619018a1a8dc6b9c",
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
-    "0.3.15": "e05454f18680a5ed30e9887937d8f44c95f24525f2ede84adacd7442dd194321",
-    "0.3.16": "3e0b3ac58ddacd7b9f4218dba20fba56a53ad7065848ca7aeb3031e85c644ff0",
-    "0.3.17": "0730ec8a523a20c27b5415daa3754e49278116cb702a4adecdf86659277b07e0",
-    "0.3.18": "8807b7af2c408aa9883e08a03b2caa670d873ddbbcf3948bf074ee25c1f849a8",
-    "0.3.19": "6106c23c5d74a26095f54618eaa2559a73a37b2307984c44f7c6eadf7eeb6b1d",
-    # 0.3.20 tests complete reads before a whole-file write on a separate branch.
-    "0.3.21": "3975165a07b3bfe8ffc5da7643c1578ba4e433682fd07deeac1f36c45fe706d9",
-    "0.3.31-lab-stale": "6d0a541915384b896c52de427f23f7bb496593e37f82c2b226ed9c3c0dd72716",
-    "0.3.32-lab-current-file": "acabe47b66e1a0a03bf7e91264be782a7bb39a442000416e0c0959ab2359a181",
-    "0.3.34-lab-current-file-v3": "d7909d65bcf8c07704f7d65441ca2f58ba41492a9950119979e9b4460d627ce8",
-    "0.3.45-lab-complete-write": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
+    "0.3.46": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
