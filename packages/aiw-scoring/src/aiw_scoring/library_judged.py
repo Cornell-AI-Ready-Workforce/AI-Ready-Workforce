@@ -80,8 +80,11 @@ def _references(text):
             yield from range(first, last + 1)
 
 
-def compile_item(base, value, policies, data, row, root, receipts, tiers):
-    """Add one regular source/item row, preserving the unit files as authenticated data."""
+def compile_item(base, value, policies, data, row, root, receipts, tiers, dimensions):
+    """Add one regular source/item row, preserving the unit files as authenticated data.
+
+    The library choice loads with the unit's declared dimensions (L760), so its rules refuse
+    here at the same step as for a unit without the field."""
     name, dim, source = row["id"], row["dimension"], row["source"]
     match = re.fullmatch(r"(des|del|dis|dil)_([1-9][0-9]*)", name)
     taken = {r["id"] for section in ("items", "gates", "records") for r in value[section]}
@@ -140,7 +143,7 @@ def compile_item(base, value, policies, data, row, root, receipts, tiers):
     for reference in _references(texts["text"]):
         if f"{dim[:3]}_{reference}" not in chosen:
             _refuse("judged_item_reference", row)
-    snapshot, _ = definitions(choice)
+    snapshot, _ = definitions(choice, dimensions)
     value.setdefault("judged_items", {})[name] = dict(
         dimension=dim, source=source, **texts, property=prop, title=heading[1])
     value.setdefault("judged_insert_points", {})[dim] = snapshot["insert_points"][dim]

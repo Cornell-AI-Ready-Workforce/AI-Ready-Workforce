@@ -213,7 +213,7 @@ def compile_derivation(data, raw, root, binding=None, *, description_contract=Tr
     for row in data["items"]:
         name, dim = row["id"], row["dimension"]
         if "judge" in row:
-            compile_item(base, value, policies, data, row, root, receipts, tiers)
+            compile_item(base, value, policies, data, row, root, receipts, tiers, dimensions)
             outputs.add(name)
             continue
         if name in known or name in outputs:

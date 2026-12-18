@@ -5,9 +5,12 @@ test_library_unit, test_unit_protected_policy, test_draft15_contract); these cas
 the same s3 library unit once for each one-skill shape.
 """
 
+import json
+
 import pytest
 from candidates_final_fixture import answer, row, validate
 from candidates_final_fixture import request as discernment_request
+from test_library_judged_item import judged_files
 from test_library_s3 import request, selected_files
 from unit_fixture import BINDING, RUBRIC
 
@@ -106,3 +109,20 @@ def test_a_discernment_level_does_not_read_the_description_floor(trace):
     assert [{key: cell[key] for key in keys} for cell in cells] == [
         {key: cells[0][key] for key in keys}] * 2
     assert cells[0]["floor"] is None
+
+
+def without_discernment_and_with_an_extra_tier(files, data, row, tiers):
+    """A judged-item unit on the s3 library with no Discernment items, plus a tier row of no
+    item."""
+    s3 = json.loads(selected_files()[RUBRIC])
+    data["candidates_contract"] = s3["candidates_contract"]
+    data["library"] = {**s3["library"], "items": {
+        key: value for key, value in s3["library"]["items"].items() if not key.startswith("dis_")}}
+    tiers["zz_extra"] = dict(tier="hard", guess=True)
+
+
+@pytest.mark.parametrize("dimensions", [None, list(PREFIX)], ids=["absent", "four"])
+def test_a_four_dimension_judged_unit_with_two_faults_reports_the_six_item_rule_first(dimensions):
+    files = judged_files(edit=without_discernment_and_with_an_extra_tier)
+    with pytest.raises(RubricError, match="^unit_discernment_set_locked$"):
+        compile_unit(files, RUBRIC, BINDING, dimensions)
