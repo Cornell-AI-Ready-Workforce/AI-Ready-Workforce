@@ -77,16 +77,16 @@ TIP_REPAIR_PROMPT = "\n".join(("## Rules", TIP_REPAIR_RULES, WRITING_STANDARD, "
                                "## Examples", TIP_REPAIR_EXAMPLES, "## Output", TIP_REPAIR_OUTPUT_DESCRIPTION))
 
 
-STEPS_GAP = "Gap: a required fact, stated by a concrete requirement in a message or source in the bundle, that the submitted final document leaves out or states incorrectly; a requirement found only in task_prompt does not make a gap."
+STEPS_GAP = "Gap: a required fact, stated by a concrete requirement in the person’s message or a source body, that the submitted final document leaves out or states incorrectly; a requirement found only in task_prompt does not make a gap."
 STEPS_TIP_CHECK_PROMPT = edit_steps_prompt(TIP_CHECK_PROMPT, (
     ("rule_met:", _RULE_MET),
     ("Gap:", STEPS_GAP),
     ("gap_exists:",
-     "gap_exists: pass when a concrete requirement in a message or source in the bundle calls for the fact the tip names and the submitted final document leaves it out or states it incorrectly; quote the requirement, and when the fact is stated incorrectly also quote the incorrect text from the final document; when the fact is left out, the requirement quote is enough. Fail when the final document states the fact correctly, when no message or source states the requirement, when the requirement appears only in task_prompt, or when the bundle does not support the gap the tip claims; a source shown only by its title shows its title, not its contents. A fail needs no requirement quote, and when no requirement exists, cite none. not_applicable when the tip names no gap."),
+     "gap_exists: pass when a concrete requirement in the person’s message or a source body calls for the fact the tip names and the submitted final document leaves it out or states it incorrectly; quote the requirement, and when the fact is stated incorrectly also quote the incorrect text from the final document; when the fact is left out, the requirement quote is enough. Fail when the final document states the fact correctly, when neither the person nor a source states the requirement, when the requirement appears only in task_prompt, or when the bundle does not support the gap the tip claims; a source shown only by its title shows its title, not its contents. A fail needs no requirement quote, and when no requirement exists, cite none. not_applicable when the tip names no gap."),
     ("Copy every span in evidence_refs",
-     "Copy every span in evidence_refs verbatim and contiguously from one record: a message, source, revision (including earlier revisions), or final document. Cite a final document by its revision_id or slot_id. An earlier revision proves only what the text once said, not what the current submission says or what the task required. Never use the grading fields move_id, moves[].rule, or task_prompt as quotations or citations, though documentary evidence of actual workplace rules may be quoted and cited. A title covers only itself. A demonstrated gap needs an exact requirement quoted from a message or source; if the final document is wrong, also quote the incorrect final text. An omission has no quote, so cite only the requirement."),
+     "Copy every span in evidence_refs verbatim and contiguously from one record: a message, source, revision (including earlier revisions), or final document. Cite a final document by its revision_id or slot_id. An earlier revision proves only what the text once said, not what the current submission says or what the task required. Never use the grading fields move_id, moves[].rule, or task_prompt as quotations or citations, though documentary evidence of actual workplace rules may be quoted and cited. A title covers only itself. A demonstrated gap needs an exact requirement quoted from the person’s message or a source body; if the final document is wrong, also quote the incorrect final text. An omission has no quote, so cite only the requirement."),
     ("Tip, kind message: \"The plan leaves out",
-     "Tip, kind message: \"The plan leaves out the safety briefing.\" A message asks for a safety briefing, and the final document states the briefing as required. gap_exists fail; failed_conditions: \"the final document states the safety briefing the message asks for\"."),
+     "Tip, kind message: \"The plan leaves out the safety briefing.\" The person asks for a safety briefing, and the final document states the briefing as required. gap_exists fail; failed_conditions: \"the final document states the safety briefing the person asks for\"."),
     ("evidence_refs:",
      "evidence_refs: list each single-record quote with its ID, plus any gap evidence; leave empty if all checks are not_applicable."),
 ))
@@ -131,7 +131,7 @@ _STEPS_RESPONSE_EDITS = {
         "plan_item_id": None
     },
     "TipVerdict": {
-        "gap_exists": "Does a concrete requirement in a message or source in the bundle call for a fact that the submitted final document leaves out or states incorrectly, as the tip says? not_applicable when the tip names no gap."
+        "gap_exists": "Does a concrete requirement in the person’s message or a source body call for a fact that the submitted final document leaves out or states incorrectly, as the tip says? not_applicable when the tip names no gap."
     }
 }
 

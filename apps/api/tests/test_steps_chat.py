@@ -41,6 +41,7 @@ STEPS_LINES = [
     "with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they "
     "happened. An empty list means the record shows no such act for that file.",
     "Window: setup marks messages before the first AI file change. The value later marks messages after it. A chat reply alone keeps the window at setup.",
+    'title_only_source, right: answer "Your schedule lists Mr. Lee as a judge. I can see only the title of the Judges sheet. Check that sheet for a rule about who can judge." evidence_refs: the schedule span that names Mr. Lee.',
     'final_review, right (one document read again): answer "After the AI\'s last change, you opened the plan again '
     'but not the email. This move needs {both_or_all} final documents read again before you submit."',
     'example request, right: answer "A message earns this step when it names a value and the source to check it '
@@ -78,7 +79,8 @@ def test_steps_prompt_differs_from_the_live_prompt_only_in_the_owner_picks():
     added = [line[2:] for line in diff if line.startswith("+ ")]
     starts = ["Work in this order.", "Explain each score,", "Take the order of events from final_review,",
               "Some sources show only", "When a source contradicts a card line,", "Plan item:", "Judge's detail:",
-              "Final review:", "Window:", "final_review, right (one document read again):", "example request, right:",
+              "Final review:", "Window:", "title_only_source, right:",
+              "final_review, right (one document read again):", "example request, right:",
               "flagged_plan_item_id:", "Both ids"]
     assert len(removed) == len(starts) and all(line.startswith(start) for line, start in zip(removed, starts))
     assert added == STEPS_LINES

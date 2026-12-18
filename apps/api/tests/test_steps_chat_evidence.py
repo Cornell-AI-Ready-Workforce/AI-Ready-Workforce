@@ -49,7 +49,7 @@ def test_steps_chat_and_both_tip_stages_request_only_available_evidence():
             assert evidence["messages"] == bundle["messages"]
         assert "plan_item_id" not in json.dumps(data)
         for unavailable in ("plan item", "plan_item_id", "Both ids", "gap_item", "priority_ref", "selected_tips",
-                            "plan verdict", "judge's detail", "verdict wrong"):
+                            "plan verdict", "judge's detail", "judges item", "verdict wrong"):
             assert unavailable not in system and unavailable not in json.dumps(schema)
         assert options["reasoning_effort"] == ("low" if index else "medium")
     check = calls[1][2]["response_schema"]["properties"]
@@ -136,6 +136,19 @@ def test_title_only_content_and_absent_final_cannot_establish_a_gap():
         assert _gap(bundle, [_ref(SOURCE_ID, text)])[1]["final_failures"] == ["check_reference"]
     bundle["final_files"] = []
     assert _gap(bundle, [_ref("c1", "Draft the sign only.")])[1]["final_failures"] == ["check_reference"]
+
+
+def test_assistant_message_can_support_a_quote_but_cannot_supply_a_requirement():
+    bundle = steps_chat_bundle()
+    message = bundle["messages"][1]
+    message["body"] = "The sign must give the opening hours."
+    claim = _ref(message["message_id"], message["body"])
+    result, entry, calls = _gap(bundle, [claim])
+    assert not result and len(calls) == 2 and entry["final_failures"] == ["check_reference"]
+
+    requirement = _ref("c1", "Draft the sign only.")
+    result, entry, calls = _gap(bundle, [requirement, dict(claim, claim_field="meaning_supported")])
+    assert len(result) == len(calls) == 1 and entry["status"] == "passed"
 
 
 def test_prior_ai_text_can_support_a_quote_but_cannot_supply_a_requirement():

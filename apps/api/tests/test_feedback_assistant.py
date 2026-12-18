@@ -380,9 +380,9 @@ def test_local_failure_goes_only_to_repair_while_clean_tip_is_checked():
     bad = tip(message='Check "invented words".')
     clean = tip(move_id="dis_1")
     _, ledger = feedback.validate_and_repair_tips([bad, clean], steps_chat_bundle(), provider, CONTEXT, [])
-    initial = json.loads(provider.calls[0][1].split("## Evidence\n")[1].split("\n## Task")[0])
+    initial = call_data(provider.calls[0])
     assert [item['move_id'] for item in initial['tips']] == [clean.move_id]
-    repair = json.loads(provider.calls[1][1].split("## Evidence\n")[1].split("\n## Task")[0])
+    repair = call_data(provider.calls[1])
     assert repair['failed_tips'] == [dict(tip=bad.model_dump(exclude={"plan_item_id"}),
                                           failures=['quote'], checker_notes=[], checker_refs=[])]
     assert ledger[0]['status'] == 'dropped' and ledger[1]['status'] == 'passed'
@@ -485,8 +485,9 @@ def test_checker_notes_code_and_valid_references_reach_repair():
                 dict(source_id=SOURCE_ID, exact_span='NOT_IN_SOURCE', claim_field='rule_met')]
     provider = ObservedSmoke(mutate)
     _, ledger = feedback.validate_and_repair_tips([tip()], steps_chat_bundle(), provider, CONTEXT, [])
-    repair = json.loads(provider.calls[1][1].split("## Evidence\n")[1].split("\n## Task")[0])['failed_tips'][0]
-    assert repair['failures'] == ['checker_notes', 'check_reference']
+    repair = call_data(provider.calls[1])['failed_tips'][0]
+    assert ledger[0]['initial_failures'] == ['checker_notes', 'check_reference']
+    assert repair['failures'] == ['checker_notes']
     assert repair['checker_notes'] == ['fixture diagnosis']
     assert repair['checker_refs'] == [dict(source_id=SOURCE_ID, exact_span='The display can hold 12 books.', claim_field='rule_met')]
     assert ledger[0]['checker_notes'] == ['fixture diagnosis']

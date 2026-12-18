@@ -345,8 +345,7 @@ def normalize_tip(tip):
 
 
 def _has_gap_requirement(refs, data):
-    """A gap needs a submitted document and a quote from a message or source body, beyond a source title."""
-    bodies = {row["message_id"]: row.get("body") or "" for row in data["messages"]}
+    bodies = {row["message_id"]: row.get("body") or "" for row in data["messages"] if row["role"] == "candidate"}
     bodies.update({row["source_id"]: row["text"] for row in data["sources"]
                    if row["text"] not in {row["title"], row.get("plain_title")}})
     return bool(data["final_files"]) and any(
@@ -425,9 +424,9 @@ def validate_and_repair_tips(tips, bundle, provider, context, traces):
             rules = STEPS_TIP_REPAIR_PROMPT if uses_steps_evidence(bundle) else TIP_REPAIR_PROMPT
             repair = call_structured(provider, context, "feedback_assistant_tip_repair", rules,
                 {"bundle": feedback_reader_input(bundle, reader="tips"),
-                 "failed_tips": [{"tip": tip.for_model(bundle), "failures": final[tip.move_id],
-                     "checker_notes": diagnoses.get(tip.move_id, {}).get("checker_notes", []),
-                     "checker_refs": diagnoses.get(tip.move_id, {}).get("checker_refs", [])} for tip in failed]},
+                 "failed_tips": [{"tip": tip.for_model(bundle),
+                     "failures": [code for code in final[tip.move_id] if code != "check_reference"],
+                     **diagnoses.get(tip.move_id, dict(checker_notes=[], checker_refs=[]))} for tip in failed]},
                 TipBatch, TIP_REPAIR_REQUEST, traces, effort="low")
             if [tip.move_id for tip in repair.tips] != [tip.move_id for tip in failed]:
                 raise ValueError("tip_repair_ids")
