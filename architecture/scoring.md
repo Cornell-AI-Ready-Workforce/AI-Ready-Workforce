@@ -21,6 +21,13 @@ required marker still needs a judge response. Removing a scored step
 can leave a prerequisite for another step, so the selected base includes
 the prerequisites. Direct derivation checks saved evidence independently.
 
+If a library unit keeps the source check (`dil_9`) and removes the specific
+check (`dil_1`), the judge still reports named checks. A failed turn with
+no prior AI file and no named check gives the source step the unknown
+status of its prerequisite under the current rule. The engine requests no
+label for the removed step. It leaves the reply, marker list and correction
+record intact. A missing label for a selected step still fails validation.
+
 The Draft 15 library scores six Discernment items. If an Assistant turn
 fails before any AI file revision, the row converter supplies failed-turn
 markers for unpassed legacy issue steps 8–10. A judge can also report

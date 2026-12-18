@@ -10,6 +10,7 @@ from aiw_scoring.evidence_corrections import correct_evidence
 from aiw_scoring.evidence_markers import (
     EvidenceMarkerError,
     discernment_markers,
+    failed_turn_steps,
     marker_errors,
     marker_field,
     reconcile_markers,
@@ -23,6 +24,11 @@ def statuses(spec, dimension, data, facts, context):
     raw = predicates(spec, dimension, data, facts, context)
     policies = row_policies(spec, dimension, facts)
     markers = {entry["item"] for entry in data[marker_field(spec)]}
+    hidden = set()
+    if context["case"] == 1:
+        # The wire omits an unselected prerequisite. Its dependent step still
+        # inherits the rubric's unknown status. Leave the judge's evidence intact.
+        _, hidden = failed_turn_steps(spec, policies, raw)
     result = {}
     for item, rule in raw.items():
         row, policy = policies[item]
@@ -41,7 +47,7 @@ def statuses(spec, dimension, data, facts, context):
                 status = "not_applicable"
             elif outcome == "yes" and rule["passed"]:
                 status = "yes"
-            elif outcome == "marker" and item in markers:
+            elif outcome == "marker" and (item in markers or item in hidden):
                 status = "cannot_assess"
             elif outcome == "no":
                 status = "no"

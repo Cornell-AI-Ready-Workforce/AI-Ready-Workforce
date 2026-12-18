@@ -1,9 +1,11 @@
 """Judge repairs must be possible with the exact items offered by a scoring unit."""
 
+from copy import deepcopy
+
 import pytest
 import test_engine_score
 from candidates_scripted import Scripted
-from draft7_fixture import empty
+from draft7_fixture import empty, named
 from library_fixture import library_unit
 from test_engine_packet import A1
 from test_library_s3 import selected_files
@@ -70,3 +72,40 @@ def test_failed_turn_repairs_only_visible_steps(world, library, dim, removed):
     assert all(expected["item_statuses"][k] == "cannot_assess" for k in visible)
     saved = project_dimension(dim, expected, **scope)
     assert restore_dimension(dim, saved, **scope) == saved
+
+
+@pytest.mark.parametrize("library", ["s1", "s3"])
+@pytest.mark.parametrize("omit_general", [False, True])
+@pytest.mark.parametrize("check,expected", [
+    ("absent", "cannot_assess"), ("unsourced", "no"), ("sourced", "yes"),
+])
+def test_verification_keeps_the_source_step_when_its_parent_is_hidden(
+    library, omit_general, check, expected,
+):
+    removed = {"dil_1", "dil_2"} if omit_general else {"dil_1"}
+    unit = (library_unit(removed) if library == "s1"
+            else compile_unit(selected_files(removed), RUBRIC, BINDING))
+    scope = failed(unit)
+    spec, facts, context = unit.rubric, scope["facts"], scope["prepared"].context
+    dim = "diligence"
+    data = reply(scope, dim, [] if omit_general else ["dil_2"])
+    if check != "absent":
+        basis = facts["sources"][1]["id"] if check == "sourced" else "none"
+        item = facts["things_that_matter"][0]["items"][0]["id"]
+        data["dil_named_checks"] = [
+            dict(named("M1", reported=None, closed="open", item=item), basis=basis)
+        ]
+    source = deepcopy(data)
+    cell = derive_cell(spec, dim, data, facts, context)
+    assert cell["item_statuses"]["dil_9"] == expected
+    assert not removed.intersection(cell["item_statuses"])
+    assert data == cell["raw_answer"] == source
+    assert cell["joined_answer"]["cannot_assess_items"] == source["cannot_assess_items"]
+    assert cell["record"]["marker_adjustments"] == []
+    saved = project_dimension(dim, cell, **scope)
+    assert restore_dimension(dim, saved, **scope) == saved
+    if not omit_general:
+        assert cell["item_statuses"]["dil_2"] == "cannot_assess"
+        data["cannot_assess_items"] = []
+        with pytest.raises(ValueError, match="engine_score_validation_refused"):
+            derive_cell(spec, dim, data, facts, context)

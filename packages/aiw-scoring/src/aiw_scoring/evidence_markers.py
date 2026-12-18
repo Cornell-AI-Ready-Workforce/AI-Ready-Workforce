@@ -93,6 +93,21 @@ def row_policies(spec, dim, facts):
     return dict(sorted(result.items(), key=lambda entry: order.get(entry[0], len(order))))
 
 
+def failed_turn_steps(spec, policies, raw):
+    """Separate requested labels from base steps used only by another step."""
+    choice = library_choice(spec)
+    requested, hidden = [], set()
+    for item, (_, policy) in policies.items():
+        if policy["case_one"] != "first_failed_turn_if_not_passed" or raw[item]["passed"]:
+            continue
+        if (choice is not None and item not in choice["items"]
+                and item in runtime(spec).snapshot["items"]):
+            hidden.add(item)
+        else:
+            requested.append(item)
+    return requested, hidden
+
+
 def required_markers(spec, dim, data, facts, context):
     raw = predicates(spec, dim, data, facts, context)
     policies = row_policies(spec, dim, facts)
@@ -100,14 +115,8 @@ def required_markers(spec, dim, data, facts, context):
     case, failures = context["case"], context["failed_turns"]
     if case == 1:
         ordered = sorted(failures, key=context["act_positions"].__getitem__)
-        required.update(
-            {
-                item: ("ai_turn_failed", ordered[0])
-                for item, (_, policy) in policies.items()
-                if policy["case_one"] == "first_failed_turn_if_not_passed"
-                and not raw[item]["passed"]
-            }
-        )
+        requested, _ = failed_turn_steps(spec, policies, raw)
+        required.update({item: ("ai_turn_failed", ordered[0]) for item in requested})
     elif case == 2:
         for row in item_rows(spec, dim, facts):
             policy = spec.policies["unknown_policies"][row["unknown_policy"]]
