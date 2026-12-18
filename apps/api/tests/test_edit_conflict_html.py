@@ -100,6 +100,22 @@ def test_comment_in_an_edited_neighbor_does_not_restore_a_deleted_element(monkey
     check(monkeypatch, before, saved, saved.replace("First.", 'Updated.<!-- <p data-id="p2"> -->'))
 
 
+@pytest.mark.parametrize("mode,wrap", [("output_html_v1", doc), ("deck_html_v1", deck)])
+def test_deleted_text_in_another_position_with_a_new_id(monkeypatch, mode, wrap):
+    first, last = paragraph(1, "First."), paragraph(3, "Last.")
+    room = "<strong>Room:</strong> B2."
+    before, _ = canonical_write(wrap(first + paragraph(2, room) + last), {"content_mode": mode})
+    saved = before.replace(paragraph(2, room), "")
+    proposed = saved.replace(first, paragraph(4, room) + first)
+    with pytest.raises(edit_conflict.ParticipantEditConflict) as conflict:
+        check(monkeypatch, before, saved, proposed, mode=mode)
+    assert conflict.value.result["saved_text"] == first + "\n" + last
+    check(monkeypatch, before, saved, proposed.replace("B2.", "C3."), mode=mode)
+    # An identical paragraph elsewhere in the saved document permits another copy.
+    tail = last + paragraph(5, room)
+    check(monkeypatch, before.replace(last, tail), saved.replace(last, tail), proposed.replace(last, tail), mode=mode)
+
+
 def test_quoted_version_marker_does_not_merge_lines_in_a_text_example(monkeypatch):
     before = '<html><!-- data-doc-version="1" --><body><p data-id="a">First.\nSecond.</p></body></html>'
     saved = before.replace("Second.", "Updated.")

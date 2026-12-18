@@ -69,6 +69,44 @@ def test_unrelated_removals_keep_separate_neighbors(monkeypatch):
     proposal(monkeypatch, "A\nX\nB\nC\nY\nD", "A\nB\nC\nD", "Y\nB\nC\nD")
 
 
+def test_a_surviving_copy_allows_a_new_one_away_from_the_deletion(monkeypatch):
+    before = "A\nTBD\nB\nTBD\nC"
+    saved = "A\nB\nTBD\nC"
+    proposal(monkeypatch, before, saved, saved + "\nD\nTBD")
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, before, saved, before)
+
+
+@pytest.mark.parametrize("proposed", [
+    "A\nTBD\nB\nTBD\nC\nD\nMarch 3",
+    "Plan\nA\nTBD\nD\nMarch 3\nB\nTBD\nC",
+])
+def test_restoring_a_repeated_placeholder_cannot_move_the_correction_to_another_item(monkeypatch, proposed):
+    before = "A\nTBD\nB\nTBD\nC"
+    saved = "A\nMarch 3\nB\nTBD\nC"
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, before, saved, proposed)
+
+
+def test_the_old_position_of_a_moved_line_is_free_for_new_text(monkeypatch):
+    proposal(monkeypatch, "Food\nRoom\nDate\nAV", "AV\nFood\nRoom\nDate", "AV\nFood\nRoom\nDate\nHosts")
+
+
+def test_only_the_restored_correction_is_in_conflict(monkeypatch):
+    before = "A\nTBD\nB\nTBD\nC\nMonday"
+    saved = "A\nMarch 3\nB\nTBD\nC\nTuesday"
+    proposed = "Plan\nA\nMarch 3\nB\nTBD\nC\nMonday\nTuesday"
+    with pytest.raises(check.ParticipantEditConflict) as conflict:
+        proposal(monkeypatch, before, saved, proposed)
+    assert conflict.value.result["saved_text"] == "Tuesday"
+
+
+def test_moved_line_is_the_only_edit_in_conflict_context(monkeypatch):
+    with pytest.raises(check.ParticipantEditConflict) as conflict:
+        proposal(monkeypatch, "Food\nRoom\nDate\nAV", "AV\nFood\nRoom\nDate", "Music\nLunch\nRoom\nDate")
+    assert conflict.value.result["saved_text"] == "AV"
+
+
 @pytest.mark.parametrize("lines", [
     "Subject: Kickoff\nHi team,\nTuesday\nBudget",
     "Budget\nThanks\nHi team,\nTuesday",

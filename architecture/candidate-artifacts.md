@@ -28,16 +28,34 @@ retains the exact request that included the file, as for an explicit read.
 Each resumed request checks visibility and the current revision again.
 This creates no new read action or scoring event.
 
-The comparison tracks text lines, removed ranges and edited HTML elements.
+The comparison follows the participant's saved insertions, corrections,
+deletions and changes of order. It aligns unchanged lines and HTML elements
+in sequence, even when the files have the same line count. A line that
+shifts because the participant added or moved a line above it stays editable.
+Changing or dropping a saved edit, or undoing a move, blocks the whole
+proposal across all files. The conflict identifies the saved edit or the
+current neighbors of the deletion.
+
+Inserting into a gap the participant left, filling a blank left by a
+deletion, or reusing a deleted element ID restores a removal. If the last
+copy of a nonblank line or HTML text element disappeared, inserting that
+content elsewhere also restores it, even under a new ID. A substitution
+in a separate passage can use the same words. A replacement element with
+its own ID occupies its position, so a new sibling with a fresh ID can
+repeat the former wording. If other copies remain, the Assistant can add
+another copy away from the deletion or correction. For example, a new
+agenda item can use the same placeholder as other items while the corrected
+date stays intact.
+
 The Assistant may move a new line the participant saved if the exact text
 occurs once in each version. A blank or repeated line can move with both
-neighbors when the three lines form a unique new block. A move that also
-restores a value the participant replaced counts as a conflict.
-Reordering the original lines can itself be the participant's edit.
+neighbors when the three lines form a unique new block. Moving a correction
+and restoring the value it replaced at its old position is a conflict.
 When repeated lines hide the location of a change, the Assistant protects
-every possible position. A selection in History binds the element, so a participant
-can ask to restore older wording. The selected quote belongs to its saved
-revision. The current element can already have changed before the request.
+every possible position. A selection in History binds the element, so a
+participant can ask to restore older wording. The selected quote belongs to
+its saved revision. The current element can already have changed before the
+request.
 
 For each existing file, a whole-file write must supply the current
 `base_revision_id`. The compiler rejects a missing or stale revision before

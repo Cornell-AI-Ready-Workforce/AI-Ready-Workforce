@@ -14,6 +14,12 @@ class EditUnit:
     # Inserting a sibling takes the indentation of the next element. Show
     # that indentation in conflict context without treating it as an edit.
     indent: str = field(default="", compare=False)
+    # Only editable HTML has a body. Structural tags cannot restore a deleted line.
+    html_body: str | None = field(default=None, compare=False)
+
+    @property
+    def content(self) -> str:
+        return (self.text if self.html_body is None else self.html_body).strip()
 
 
 class _OutputUnits(HTMLParser):
@@ -27,7 +33,7 @@ class _OutputUnits(HTMLParser):
         self.cursor = 0
         self.versioned: bool | None = None
         self.root_end: int | None = None
-        self.owner: tuple[str, int, str | None] | None = None
+        self.owner: tuple[str, int, str | None, int] | None = None
         self.units: list[EditUnit] = []
 
     def _position(self) -> int:
@@ -39,7 +45,7 @@ class _OutputUnits(HTMLParser):
             self.line_number += 1
         return self.line_start + column
 
-    def _emit(self, start: int, end: int, element_id: str | None) -> None:
+    def _emit(self, start: int, end: int, element_id: str | None, body: str = "") -> None:
         # Preserve blank lines at deletion sites. Whitespace between tags,
         # including Unicode spaces, never joins two editable elements.
         lines = self.source[self.cursor:start].split("\n")
@@ -50,7 +56,7 @@ class _OutputUnits(HTMLParser):
             lines.append(indent)
             indent = ""
         self.units.extend(EditUnit(line) for line in lines)
-        self.units.append(EditUnit(self.source[start:end], element_id, indent))
+        self.units.append(EditUnit(self.source[start:end], element_id, indent, body))
         self.cursor = end
 
     def handle_data(self, data):
@@ -72,7 +78,7 @@ class _OutputUnits(HTMLParser):
         # Both contracts forbid nested text elements. Retain the exact
         # opening tag, inline runs, comments and close as a single unit.
         if tag in TEXT_TAGS or tag in DECK_TEXT_TAGS:
-            self.owner = (tag, start, element_id)
+            self.owner = (tag, start, element_id, start + len(self.get_starttag_text()))
         else:
             self._emit(start, start + len(self.get_starttag_text()), element_id)
 
@@ -80,8 +86,8 @@ class _OutputUnits(HTMLParser):
         if not self.versioned or (self.owner and self.owner[0] != tag):
             return
         close = self._position()
-        _, start, element_id = self.owner or (tag, close, None)
-        self._emit(start, self.source.index(">", close) + 1, element_id)
+        _, start, element_id, body_start = self.owner or (tag, close, None, close)
+        self._emit(start, self.source.index(">", close) + 1, element_id, self.source[body_start:close])
         self.owner = None
         if tag == "html":
             self.root_end = self.cursor

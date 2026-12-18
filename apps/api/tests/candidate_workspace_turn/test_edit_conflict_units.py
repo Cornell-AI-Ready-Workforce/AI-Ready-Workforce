@@ -9,7 +9,7 @@ from app.services.candidate_workspace import workspace_service
 from app.services.candidate_workspace_turn.edit_conflict import check_participant_edits
 from workspace_turn_helpers import _operation
 
-from .test_participant_edit_conflict import MESSAGE, NOTE, REMOVAL, call, response, turn as turn
+from .test_participant_edit_conflict import MESSAGE, NOTE, OTHER, PATH, REMOVAL, call, response, turn as turn
 
 OUTPUT = "outputs/file.html"
 FIRST = '<p data-id="p1">First.</p>'
@@ -108,6 +108,30 @@ def test_emptied_file(turn):
     turn.unchanged(revision)
     assert len(turn.results) == 2 and turn.results[0] == turn.results[1]
     turn.conflict("", REMOVAL)
+
+
+@pytest.mark.parametrize("restore", [True, False])
+def test_moved_removal_decides_the_whole_batch(turn, restore):
+    other = turn.create("Plan", OTHER)
+    turn.save("Hi team,\nRoom: B2.\nAgenda: budget.\nThanks")
+    turn.request()
+    revision = turn.save("Hi team,\nAgenda: budget.\nThanks")
+    first = "Room: B2." if restore else "Subject: Kickoff"
+    proposed = first + "\n" + turn.head()["content"]
+    original = workspace_service.get_artifact(other)["latest_revision_id"]
+    files = [
+        {"path": OTHER, "base_revision_id": original, "content": "Revised plan"},
+        {"path": PATH, "base_revision_id": revision, "content": proposed},
+    ]
+    result = turn.run(response(call("write", {**NOTE, "files": files})))
+    if restore:
+        turn.unchanged(revision)
+        turn.conflict("Hi team,\nAgenda: budget.", REMOVAL)
+        assert workspace_service.get_artifact(other)["latest_revision_id"] == original
+    else:
+        assert result["changeset"]["status"] == "applied"
+        assert turn.head()["content"] == proposed
+        assert workspace_service.get_artifact(other)["latest_revision"]["content"] == "Revised plan"
 
 
 @pytest.mark.parametrize("removal_first", [True, False])
