@@ -21,7 +21,7 @@ from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.schemas.instrument_integrity import InstrumentSnapshotError
-from app.schemas.score_protocols import StepsSessionRecord
+from app.schemas.score_protocols import STEPS_DIMENSIONS, StepsSessionRecord
 from app.schemas.score_versions import (
     ScoreVersionBundle,
     ScoreVersionCounts,
@@ -31,7 +31,7 @@ from app.schemas.score_versions import (
 )
 from app.services.score_run import record_score_version
 from app.services.recovery_day_v3 import recovery_day_v3_pins
-from app.services.steps_binding import session_version_label, unit_dimensions
+from app.services.steps_binding import session_version_label
 
 FORMAT = "aiw-score-versions/1"
 VERSION_LABEL = "recovery_day_v1"
@@ -117,6 +117,9 @@ def _entry_record(entry: dict[str, Any], bundle: ScoreVersionBundle) -> StepsSes
         codes = {next((code for code in RECORD_CODES if code in error["msg"]), None) for error in exc.errors()}
         code = codes.pop() if len(codes) == 1 else None
         return code or "score_version_entry_invalid"
+    # A record may hold a unit's subset (L760); a lab import holds only Study 1 entries, which hold all four.
+    if set(record.dimensions) != STEPS_DIMENSIONS:
+        return "steps_record_dimensions_invalid"
     try:
         computed = entry_sha256(entry)
     except ValueError:
@@ -163,9 +166,6 @@ def _outcome(
     scenario_code = _scenario_code(session.instrument_snapshot)
     if scenario_code is not None:
         return "refused", scenario_code
-    # A record may hold a unit's subset (L760); the entry must hold the dimensions of the session's own unit.
-    if set(record.dimensions) != unit_dimensions(session.instrument_snapshot):
-        return "refused", "steps_record_dimensions_invalid"
     if participant is None or participant.attempt_index != entry["task"]:
         return "refused", "score_version_task_mismatch"
     # A Study 1 session keeps its stored served run; the version copies its lineage. A session served by

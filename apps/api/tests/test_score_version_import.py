@@ -205,7 +205,7 @@ ENTRY_REFUSALS = [
     ("score_version_entry_invalid", {}, lambda sid: entry(sid, task="1")),
     ("score_version_entry_invalid", {}, lambda sid: entry(sid, order_rule="random")),
     ("steps_record_dimensions_invalid", {}, lambda sid: entry(sid, dimension_order=ORDER[:3])),
-    # L760: a record may hold a unit's subset, but a Study 1 session scores all four dimensions.
+    # L760: a record may hold a unit's subset, but a lab import holds only four-dimension entries, as on main.
     (
         "steps_record_dimensions_invalid",
         {},
@@ -256,6 +256,32 @@ def test_a_refused_session_refuses_the_whole_chunk(client, operator_headers, cod
         "code": code,
     }
     assert len(runs(good_id)) == 1 and len(runs(session_id)) == 1
+
+
+def three_dimensions(session_id):
+    return entry(session_id, dimension_order=ORDER[:3], dimensions={name: dimension() for name in ORDER[:3]})
+
+
+# L760: a three-dimension entry refuses with main's code, before the entry hash and session checks.
+@pytest.mark.parametrize(
+    "setup,make,allowed",
+    [
+        ({}, lambda sid: {**three_dimensions(sid), "entry_sha256": "0" * 64}, True),
+        ({}, lambda sid: three_dimensions(uuid4()), True),
+        ({"preview": True}, three_dimensions, True),
+        ({}, three_dimensions, False),
+        ({"unit": frozen_unit(steps_unit.LABEL)}, three_dimensions, True),
+        ({"task": 2}, three_dimensions, True),
+    ],
+    ids=["entry-sha256", "unknown-session", "preview", "family", "other-unit", "task"],
+)
+def test_a_three_dimension_entry_refuses_as_on_main(client, operator_headers, setup, make, allowed):
+    session_id, family_id = served_session(**setup)
+    _, other_family = served_session()
+    chunk = bundle([make(session_id)], [family_id if allowed else other_family])
+    response = post(client, operator_headers, chunk, dry_run=True)
+    assert response.status_code == 200, response.text
+    assert outcome(response)[1] == [("refused", "steps_record_dimensions_invalid")]
 
 
 def test_a_session_on_the_recovery_day_unit_imports(client, operator_headers):
