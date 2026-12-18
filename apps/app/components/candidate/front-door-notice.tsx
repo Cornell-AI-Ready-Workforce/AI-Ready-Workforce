@@ -1,3 +1,6 @@
+import Link from "next/link"
+
+import { buttonVariants } from "@/components/ui/button-variants"
 import type { FrontDoorReason } from "@/lib/aiw/front-door"
 
 // Owner-picked copy (2026-08-22): heading only, no body, no "study".
@@ -9,7 +12,8 @@ export const REASON_COPY: Record<FrontDoorReason, { heading: string }> = {
   rate_limited: { heading: "Too many attempts" },
 }
 
-export function FrontDoorNotice({ heading }: { heading: string }) {
+// A notice can carry one way on, under the heading.
+export function FrontDoorNotice({ heading, link }: { heading: string; link?: { href: string; label: string } }) {
   return (
     <main
       data-page="study-front-door"
@@ -19,6 +23,11 @@ export function FrontDoorNotice({ heading }: { heading: string }) {
         <h1 className="text-[22px] font-medium leading-[1.25] tracking-[-0.012em] text-[var(--color-heading)]">
           {heading}
         </h1>
+        {link ? (
+          <Link href={link.href} className={buttonVariants({ variant: "primary", size: "portal", className: "self-center" })}>
+            {link.label}
+          </Link>
+        ) : null}
       </div>
     </main>
   )
