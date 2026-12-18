@@ -1,6 +1,7 @@
 """Conflicts in canonical output HTML and in blocks that contain removals."""
 
 import json
+from uuid import UUID
 
 import pytest
 from output_html_helpers import doc
@@ -154,8 +155,8 @@ def test_insertion_at_the_original_position_of_a_moved_correction(turn, two_save
     turn.unchanged(revision)
     turn.conflict("Hi team,\nAgenda: budget.", REMOVAL)
     assert turn.results[-1]["user_diff"] == (
-        f"--- {PATH}\n+++ {PATH}\n@@ -2,1 +1,0 @@\n-The kickoff is Monday."
-        "\n@@ -4,0 +4,1 @@\n+The kickoff is Tuesday."
+        f"--- {PATH}\n+++ {PATH}\n@@\n-The kickoff is Monday."
+        "\n@@\n+The kickoff is Tuesday."
     )
 
 
@@ -170,6 +171,49 @@ def test_stale_edit_shows_saves_before_and_after_the_base_read(turn):
     assert turn.head()["content"] == "16\nNow"
 
 
+@pytest.mark.parametrize("target", ["AI goal", "Tuesday", "Kim"])
+def test_retry_after_an_intervening_assistant_write(turn, target):
+    turn.save("Monday\nGoal\nTBD")
+    turn.request()
+    request = turn.message_id
+    stale = turn.write("Monday\nRevised\nTBD", call_id="stale")
+
+    def fail():
+        raise TimeoutError("temporary provider outage")
+
+    turn.script.append(fail)
+    endpoint = f"{turn.url}/assistant/turn"
+    failed = turn.client.post(endpoint, headers=turn.headers, json={"request_message_id": request})
+    assert failed.status_code == 503
+    failed_id, = [
+        event["payload"]["assistant_turn_id"] for event in session_repository.list_events(UUID(turn.session_id))
+        if event["event_type"] == "assistant_turn_failed"
+    ]
+    turn.save("Tuesday\nGoal\nTBD")
+    turn.request("Change the goal.")
+    assert turn.run(turn.write("Tuesday\nAI goal\nTBD"))["changeset"]["status"] == "applied"
+    saved = "Tuesday\nAI goal\nKim"
+    turn.save(saved)
+    proposed = saved.replace(target, "Revised")
+    turn.script.extend([stale, turn.write(proposed, call_id="retry")])
+    result = turn.client.post(endpoint, headers=turn.headers, json={
+        "request_message_id": request, "retry_of_assistant_turn_id": failed_id,
+    })
+    assert result.status_code == 201
+    assert turn.results[0]["error_code"] == "stale_base_revision"
+    if target == "AI goal":
+        assert result.json()["kind"] == "change_set"
+        assert result.json()["changeset"]["status"] == "applied"
+        assert turn.head()["content"] == proposed
+    else:
+        assert turn.head()["content"] == saved
+        turn.conflict(target)
+        assert turn.results[-1]["user_diff"] == turn.results[0]["user_diff"]
+    diff = turn.results[0]["user_diff"]
+    assert "-Monday\n+Tuesday" in diff and "-TBD\n+Kim" in diff
+    assert "AI goal" not in diff and "-Goal" not in diff
+
+
 def test_stale_write_shows_a_deletion_but_a_copy_elsewhere_can_still_pass(turn):
     turn.save("Hi team,\nRoom: B2.\nAgenda: budget.")
     turn.request()
@@ -177,7 +221,7 @@ def test_stale_write_shows_a_deletion_but_a_copy_elsewhere_can_still_pass(turn):
     turn.save("Hi team,\nAgenda: budget.")
     proposed = "Room: B2.\nHi team,\nAgenda: budget."
     result = turn.run(stale, turn.write(proposed, call_id="retry"))
-    assert turn.results[0]["user_diff"].endswith("@@ -2,1 +1,0 @@\n-Room: B2.")
+    assert turn.results[0]["user_diff"].endswith("@@\n-Room: B2.")
     assert result["changeset"]["status"] == "applied"
     assert turn.head()["content"] == proposed
 

@@ -71,6 +71,26 @@ def test_adjacent_revisions_still_allowed(monkeypatch, after):
     proposal(monkeypatch, "A\nRemoved\nB", "A\nB", after)
 
 
+def test_inserted_paragraph_diff_only_adds_the_paragraph_and_separator(monkeypatch):
+    with pytest.raises(check.ParticipantEditConflict) as conflict:
+        proposal(monkeypatch, "A\n\nB", "A\n\nP\n\nB", "A\n\nQ\n\nB")
+    assert conflict.value.result["saved_text"] == "P"
+    assert conflict.value.result["user_diff"].splitlines()[3:] == ["+P", "+"]
+
+
+def test_new_paragraph_at_a_deleted_paragraph_boundary(monkeypatch):
+    with pytest.raises(check.ParticipantEditConflict) as conflict:
+        proposal(monkeypatch, "A\n\nP\n\nB", "A\n\nB", "A\n\nQ\n\nB")
+    assert conflict.value.result["user_diff"].splitlines()[3:] == ["-P", "-"]
+
+
+def test_restored_table_row_with_a_changed_owner_above(monkeypatch):
+    saved = "| Task | Owner |\n|---|---|\n| Draft | Ana |\n| Send | Cam |"
+    before = saved.replace("| Send", "| Review | Bo |\n| Send")
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, before, saved, before.replace("Ana", "Ana L."))
+
+
 @pytest.mark.parametrize(("before", "saved", "proposed"), [
     ("A\nB\nB", "A\nA\nB", "A\nC\nB"),
     ("A\nB\nA", "A\nA", "A\nB\nA"),

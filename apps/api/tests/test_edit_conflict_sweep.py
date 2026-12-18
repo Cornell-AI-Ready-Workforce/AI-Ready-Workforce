@@ -45,3 +45,28 @@ def test_saved_edit(monkeypatch, before, saved, proposed, conflict):
             proposal(monkeypatch, *versions)
     else:
         proposal(monkeypatch, *versions)
+
+
+@pytest.mark.parametrize("size,removed,neighbor", [
+    (size, removed, neighbor)
+    for size in range(4, 11)
+    for removed in range(size)
+    for neighbor in (removed - 1, removed + 1) if 0 <= neighbor < size
+])
+def test_restore_with_neighbor_rewrite(monkeypatch, size, removed, neighbor):
+    before = [f"Step {i + 1}" for i in range(size)]
+    saved = before[:removed] + before[removed + 1:]
+    proposed = before.copy()
+    proposed[neighbor] += "."
+    with pytest.raises(ParticipantEditConflict):
+        proposal(monkeypatch, "\n".join(before), "\n".join(saved), "\n".join(proposed))
+
+
+@pytest.mark.parametrize("size,gap", [(size, gap) for size in range(3, 8) for gap in range(size + 1)])
+@pytest.mark.parametrize("side", ["before", "after"])
+def test_separate_adjacent_paragraphs(monkeypatch, size, gap, side):
+    before = [f"Para {i + 1}" for i in range(size)]
+    saved = before[:gap] + ["User para"] + before[gap:]
+    proposed = saved.copy()
+    proposed.insert(gap if side == "before" else gap + 1, "New para")
+    proposal(monkeypatch, "\n\n".join(before), "\n\n".join(saved), "\n\n".join(proposed))

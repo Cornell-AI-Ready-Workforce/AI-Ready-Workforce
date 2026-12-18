@@ -102,6 +102,48 @@ def test_comment_in_an_edited_neighbor_does_not_restore_a_deleted_element(monkey
     before = apply_ops(doc(paragraph(1, "First.") + paragraph(2, "Removed.") + paragraph(3, "Third.")), []).decode()
     saved = apply_ops(before, [{"kind": "delete_element", "id": "p2"}]).decode()
     check(monkeypatch, before, saved, saved.replace("First.", 'Updated.<!-- <p data-id="p2"> -->'))
+    with pytest.raises(edit_conflict.ParticipantEditConflict):
+        check(monkeypatch, before, saved, before.replace("First.", "Updated."))
+
+
+def table(ids):
+    rows = "".join(f'<tr data-id="r{i}"><td data-id="c{i}">Cell {i}</td></tr>' for i in ids)
+    return apply_ops(doc(f"<table><tbody>{rows}</tbody></table>"), []).decode()
+
+
+def slides(ids):
+    sections = "".join(
+        f'<section data-slide="{number}" data-id="s{i}" data-layout="bullets">'
+        f'<h1 data-id="h{i}">Slide {i}</h1><p data-id="p{i}">Body</p></section>'
+        for number, i in enumerate(ids[1:], 2)
+    )
+    return deck_ops(deck().replace("</main>", sections + "</main>"), []).decode()
+
+
+@pytest.mark.parametrize("build,mode,closing", [
+    (table, "output_html_v1", "</tr>"), (slides, "deck_html_v1", "</section>"),
+])
+@pytest.mark.parametrize("tail", ["", "4"])
+@pytest.mark.parametrize("order", ["23", "32"])
+def test_adjacent_row_or_slide_insertions(monkeypatch, build, mode, closing, tail, order):
+    before, saved, proposed = (build(ids + tail) for ids in ("1", "12", "1" + order))
+    check(monkeypatch, before, saved, proposed, mode=mode)
+    with pytest.raises(edit_conflict.ParticipantEditConflict) as conflict:
+        check(monkeypatch, before, saved, proposed.replace(" 2</", " changed</"), mode=mode)
+    changes = conflict.value.result["user_diff"].splitlines()[3:]
+    assert all(line.startswith("+") for line in changes)
+    assert changes.count("+" + closing) == 1
+    if mode == "deck_html_v1":
+        assert any('data-slide="2"' in line and 'data-id="s2"' in line for line in changes)
+    assert not any('data-id="s4"' in line or 'data-id="r4"' in line for line in changes)
+
+
+@pytest.mark.parametrize("build,mode", [(table, "output_html_v1"), (slides, "deck_html_v1")])
+def test_restore_at_a_deleted_sibling_boundary(monkeypatch, build, mode):
+    before, saved = build("123"), build("13")
+    with pytest.raises(edit_conflict.ParticipantEditConflict) as conflict:
+        check(monkeypatch, before, saved, before, mode=mode)
+    assert all(line.startswith("-") for line in conflict.value.result["user_diff"].splitlines()[3:])
 
 
 @pytest.mark.parametrize("mode,wrap", [("output_html_v1", doc), ("deck_html_v1", deck)])

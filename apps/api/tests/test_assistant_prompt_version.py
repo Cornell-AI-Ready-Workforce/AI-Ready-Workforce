@@ -22,10 +22,12 @@ from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
 from app.services.assistant_changeset_errors import (
     changeset_compile_error_result, participant_edit_conflict_result, refreshed_stale_result, unread_file_result,
+    with_user_diff,
 )
 from app.services.assistant_read_batch import recoverable_read_message
 from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
 from app.services.candidate_workspace_turn import prompt as workspace_prompt
+from app.services.candidate_workspace_turn.edit_conflict import participant_edits
 
 
 API_ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +44,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
     "0.3.46": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
     "0.3.47": "4b0bd2462ddf8c0ce31d77792c496bba120e080a9223c21568674a141f2f5f34",
+    "0.3.48": "261004bd50249d11dc72972db876101b9c47b7b0e552c5c8cc7b03d38633e86b",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -211,15 +214,20 @@ def assistant_prompt_fingerprint():
     for backend in ("docker", "disabled"):
         variants = _generic_tool_variants(backend)
         parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
+    edits = participant_edits([
+        dict(revision_id="a", created_by_actor="system", content="Monday."),
+        dict(revision_id="b", created_by_actor="candidate", content="Friday."),
+    ], 1, {"a": 0, "b": 2})
+    assert edits is not None
+    diff = edits.diff("reply.md")
     for generic in (True, False):
-        parts.append(changeset_compile_error_result(
-            tool_name="edit", error_code="stale_base_revision", generic_v3=generic,
-        ))
+        stale = changeset_compile_error_result(tool_name="edit", error_code="stale_base_revision", generic_v3=generic)
+        parts.extend([stale, with_user_diff(stale, diff)])
     parts.append(unread_file_result("reply.md", 12))
     parts.append(refreshed_stale_result("edit", dict(path="outputs/order.md", revision_id="rev", content="Friday.")))
     for removal in (True, False):
         parts.append(participant_edit_conflict_result(
-            "reply.md", "Friday.", removal=removal, user_diff="@@ -1,1 +1,1 @@\n-Monday.\n+Friday.",
+            "reply.md", "Friday.", removal=removal, user_diff=diff,
         ))
     for code in ("read_paths_invalid", "source_not_attached"):
         parts.append(recoverable_read_message(code, "brief.md"))

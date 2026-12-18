@@ -73,7 +73,7 @@ def test_inline_refresh_is_current_complete_and_ephemeral(file, tool, multiple):
         assert shown[0] == original[0] and shown[-1].tool_call_id == original[-1].tool_call_id
         assert shown[-1].output["ok"] is False and shown[-1].output["error_code"] == "stale_base_revision"
         assert shown[-1].output["current_file"] == dict(revision_id=revision, content=content, path=PATH)
-        assert shown[-1].output["user_diff"] == f"--- {PATH}\n+++ {PATH}\n@@ -1,1 +1,1 @@\n-20\n+{content}"
+        assert shown[-1].output["user_diff"] == f"--- {PATH}\n+++ {PATH}\n@@\n-20\n+{content}"
         assert history == original
     later = (*history, history[0])
     assert recover(later) == later
@@ -152,6 +152,32 @@ def test_diff_alone_is_not_read_coverage(file, tool):
         reads.check_write_reads((change,), [], shown)
 
 
+@pytest.mark.parametrize("generic", [False, True])
+def test_stale_diff_preserves_changes_across_personas(file, generic):
+    output = recover(attempt(), generic=generic)[-1].output
+    assert output["user_diff"].endswith("\n-20\n+16")
+    assert "Preserve the user's changes, including removals, throughout the file." in output["message"]
+    assert ("current_file" in output) == generic
+
+
+@pytest.mark.parametrize("before,manual,written,current,expected", [
+    ("Date\nGoal\nRemove\nEnd", "Date\nTuesday\nGoal\nEnd", "Plan\nDate\nTuesday\nNew goal\nEnd",
+     "Plan\nDate\nTuesday\nNew goal\nFriday", "+Tuesday\n@@\n-Remove\n-End\n+Friday"),
+    ("A\n\nB", "A\n\nB\n\nP", "A\n\nB\n\nQ\n\nP", "A\n\nB\n\nQ\n\nParticipant", "+\n+Participant"),
+])
+def test_retry_after_insertions_and_deletions(file, monkeypatch, before, manual, written, current, expected):
+    actors = ("system", "candidate", "assistant", "candidate")
+    revisions = [
+        dict(revision_id=key, created_by_actor=actor, content=text)
+        for key, actor, text in zip("abcd", actors, (before, manual, written, current), strict=True)
+    ]
+    file["latest_revision_id"] = "d"
+    file["latest_revision"]["content"] = current
+    monkeypatch.setattr(workspace_service, "list_revisions", lambda *a, **k: revisions)
+    result = recover(attempt())[-1].output
+    assert result["user_diff"] == f"--- {PATH}\n+++ {PATH}\n@@\n{expected}"
+
+
 def test_no_diff_for_an_earlier_save_unknown_base_or_undo(file):
     history = attempt()
     assert recover(history, saved_at=1, generic=False) == history
@@ -227,6 +253,6 @@ def test_two_stale_outputs_show_only_their_own_edits(file, monkeypatch):
     output = recover(history)[-1].output
     assert "current_file" not in output
     assert output["user_diff"] == (
-        f"--- {PATH}\n+++ {PATH}\n@@ -1,1 +1,1 @@\n-20\n+16\n"
-        f"--- {other_path}\n+++ {other_path}\n@@ -1,1 +1,1 @@\n-Monday\n+Tuesday"
+        f"--- {PATH}\n+++ {PATH}\n@@\n-20\n+16\n"
+        f"--- {other_path}\n+++ {other_path}\n@@\n-Monday\n+Tuesday"
     )

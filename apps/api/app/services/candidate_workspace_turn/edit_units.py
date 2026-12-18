@@ -9,10 +9,19 @@ from app.content.output_html_rules import TEXT_TAGS
 
 @dataclass(frozen=True, slots=True)
 class EditUnit:
-    text: str
+    key: str
     # Inserting a sibling takes the indentation of the next element. Show
     # that indentation in conflict context without treating it as an edit.
     indent: str = field(default="", compare=False)
+    source: str | None = field(default=None, compare=False)
+
+    @property
+    def text(self) -> str:
+        return self.source if self.source is not None else self.key
+
+    @property
+    def separator(self) -> bool:
+        return not self.text.strip() or self.text in {"</tr>", "</section>"}
 
 
 class _OutputUnits(HTMLParser):
@@ -38,14 +47,20 @@ class _OutputUnits(HTMLParser):
             self.line_number += 1
         return self.line_start + column
 
-    def _emit(self, start: int, end: int) -> None:
+    def _emit(self, start: int, end: int, *, slide: str | None = None) -> None:
         # Whitespace left by a deleted element belongs to the gap. Retain
         # it for display without making a replacement out of the deletion.
         indent = self.source[self.cursor:start].removeprefix("\n")
         if indent.strip():
             self.units.extend(EditUnit(line) for line in indent.splitlines())
             indent = ""
-        self.units.append(EditUnit(self.source[start:end], indent))
+        text = self.source[start:end]
+        if slide is not None:
+            # The deck contract derives this number from the slide's position.
+            key = text.replace(f'data-slide="{slide}"', 'data-slide=""', 1)
+            self.units.append(EditUnit(key, indent, text))
+        else:
+            self.units.append(EditUnit(text, indent))
         self.cursor = end
 
     def handle_data(self, data):
@@ -68,7 +83,8 @@ class _OutputUnits(HTMLParser):
         if tag in TEXT_TAGS or tag in DECK_TEXT_TAGS:
             self.owner = (tag, start)
         else:
-            self._emit(start, start + len(self.get_starttag_text()))
+            slide = attributes.get("data-slide") if tag == "section" else None
+            self._emit(start, start + len(self.get_starttag_text()), slide=slide)
 
     def handle_endtag(self, tag):
         if not self.versioned or (self.owner and self.owner[0] != tag):

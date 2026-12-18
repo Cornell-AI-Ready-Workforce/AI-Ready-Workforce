@@ -15,15 +15,16 @@ revision and retry. The overlap check still applies to that retry.
 
 The experimental `generic_v3` Assistant distinguishes a change already made,
 an independent edit it can apply, and a conflict that needs a choice.
-Other personas keep their existing retry instructions. The prompt pack
-version identifies the complete set of instructions across personas.
+Every persona can receive `user_diff` on a stale save or an overlap.
+On a stale save, the Assistant must preserve the participant's changes,
+including removals, when it retries. On an overlap, the Assistant must
+describe the alternatives and ask which change to keep. The prompt pack
+version covers all personas.
 
-On a stale save or an overlap, the model can receive `user_diff` with the
-participant's changes since the request. Minus marks removed text and
-plus marks added text. The positions count lines or HTML elements. The
-result can shorten long text with an explicit byte notice. A diff gives
-no read credit. A proposal that succeeds on the first try produces no
-diff.
+In the diff, minus marks removed text, plus marks added text and `@@`
+separates changes. The diff omits positions. The result can shorten long
+text with an explicit byte notice. A diff gives no read credit. A proposal
+that succeeds on the first try produces no diff.
 
 For stale saves, the server checks the affected outputs in the current
 session. A path must resolve to one writable file and the given base must
@@ -42,26 +43,46 @@ retains the exact request that included the file, as for an explicit read.
 Each resumed request checks visibility and the current revision again.
 This creates no new read action or scoring event.
 
-The guard compares the file at request time with the latest participant
-save, then compares that save with the proposal. Both comparisons use
-positions in the saved file. The guard aligns unchanged lines in plain
-text and unchanged elements in versioned HTML. It treats several saves
-with the same final text as one save. An edit the participant undid
-before the proposal leaves no range to protect.
+The guard compares the request-time file with the current save, then
+compares that save with the proposal. Both comparisons use positions in
+the saved file. A unit is a plain-text line, a complete HTML text element
+with its inline content, or a separate structural tag such as `</tr>`.
+An edit the participant undid leaves no range to protect.
+
+A successful write ends its turn. A retry of an earlier failed request
+can span a write from another turn. For comparison only, the guard applies
+that write to the earlier baseline if it is separate from the participant's
+edits. This keeps surviving participant corrections protected and excludes
+the Assistant's own changes from the diff. If the write overlaps those
+edits, the guard keeps the earlier baseline. The diff can then contain
+both authors' changes and the retry can still stop on an Assistant edit.
 
 An overlap blocks the whole proposal across all files. A replacement
 or deletion overlaps if it changes a saved unit or crosses a gap left
 by a deletion. An insertion overlaps inside a changed range or at a
-deletion point. Editing the line next to a gap or adding a sibling at
-the edge of a changed element is allowed. The conflict identifies the
-affected units or the current neighbors of the gap.
+deletion point. An edit that starts or ends at that point also conflicts
+if it adds more units than it replaces. Rewriting just the neighboring
+line is allowed. The conflict identifies the affected units or the
+current neighbors of the gap.
 
-The guard checks positions only. It can allow deleted wording or a
-deleted element ID to reappear elsewhere. Repeated lines and moves can
-leave several equally good alignments. In that case the guard treats
-the ambiguous span as changed. A selection in History binds the element
-to its saved revision. The current element can already have changed
-before the request.
+The Assistant can add a paragraph, row or slide immediately before or
+after one the participant added. A shared blank line or closing tag can
+belong to either neighbor. The guard aligns it at the saved boundary.
+Slide numbers follow document order. Renumbering alone leaves the slide
+unchanged.
+
+The guard checks positions only. Deleted wording or an element ID can
+reappear elsewhere. Inserting the old value immediately before an in-place
+correction is allowed. Moving a section that contains the correction can
+conflict even if the text survives. Two identical lines can leave the
+deleted copy's position unknown. The guard treats the ambiguous span
+as changed and can miss an insertion at its edge. Adding a heading and
+rewriting the line beside a deletion can look like one expanding edit
+and trigger a conflict. Deleting the last line makes an append at that
+gap conflict.
+
+A selection in History binds the element to its saved revision. The
+current element can already have changed before the request.
 
 For each existing file, a whole-file write must supply the current
 `base_revision_id`. The compiler rejects a missing or stale revision before

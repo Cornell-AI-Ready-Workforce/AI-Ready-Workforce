@@ -62,8 +62,11 @@ def _anchors(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[in
     yield len(before), len(after)
 
 
-def _changes(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[range, range]]:
+def _changes(
+    before: list[EditUnit], after: list[EditUnit], *, protected: Iterable[tuple[range, range]] = (),
+) -> Iterator[tuple[range, range]]:
     """Yield the old and new extents of each change, in document order."""
+    edges = {p for _, span in protected for p in (span.start, span.stop)}
     start = left = 0
     for end, right in _anchors(before, after):
         width, size = end - start, right - left
@@ -74,9 +77,14 @@ def _changes(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[ra
                 prefix += 1
             while suffix < common and before[end - suffix - 1] == after[right - suffix - 1]:
                 suffix += 1
-            # A repeated line can occupy several positions. Keep the ambiguous span.
             if prefix + suffix > common and width != size:
-                prefix, suffix = common - suffix, common - prefix
+                # Prefer a saved boundary when either side of a separator fits.
+                if all(unit.separator for unit in before[start + common - suffix:start + prefix]):
+                    if size > width and end - suffix in edges:
+                        prefix = common - suffix
+                    suffix = common - prefix
+                else:
+                    prefix, suffix = common - suffix, common - prefix
             if prefix < width or prefix < size:
                 yield range(start + prefix, end - suffix), range(left + prefix, right - suffix)
         start, left = end + 1, right + 1
@@ -92,20 +100,31 @@ class ParticipantEdits:
         """Show the same line or element ranges that the guard compares."""
         lines = [f"--- {path}", f"+++ {path}"]
         for old, new in self.changes:
-            # Unified diff counts from one. An empty range follows the preceding unit.
-            start = old.start + 1 if old else old.start
-            at = new.start + 1 if new else new.start
-            lines.append(f"@@ -{start},{len(old)} +{at},{len(new)} @@")
+            lines.append("@@")
             for prefix, units, span in (("-", self.original, old), ("+", self.current, new)):
                 for i in span:
                     lines.extend(prefix + line for line in units[i].text.split("\n"))
         return "\n".join(lines)
 
 
+def _include_write(base: list[EditUnit], prior: list[EditUnit], written: list[EditUnit]) -> None:
+    """Replay a disjoint Assistant write on the baseline, retaining earlier manual edits in the diff."""
+    manual = list(_changes(base, prior))
+    edits = list(_changes(prior, written, protected=manual))
+    if any(_overlaps((new for _, new in manual), iter(edits))):
+        return
+    # Map back through preceding saves. Right-to-left keeps earlier offsets valid.
+    for old, new in reversed(edits):
+        while manual and manual[-1][1].stop > old.start:
+            manual.pop()
+        offset = manual[-1][0].stop - manual[-1][1].stop if manual else 0
+        base[old.start + offset:old.stop + offset] = written[new.start:new.stop]
+
+
 def participant_edits(
     revisions: list[dict[str, Any]], request_position: int, positions: dict[str, int],
 ) -> ParticipantEdits | None:
-    """Compare the version before the first manual save or restore with the latest save."""
+    """Keep net manual changes across retries of an earlier request."""
     # The save and its event commit together. A save absent from the initial
     # event snapshot arrived after the request. Revision one is the starting file.
     for i in range(1, len(revisions)):
@@ -113,29 +132,31 @@ def participant_edits(
         position = positions.get(revision["revision_id"])
         if revision["created_by_actor"] == "candidate" and (position is None or position > request_position):
             before, after = revisions[i - 1]["content"], revisions[-1]["content"]
-            if before == after:
-                return None
             original, current = edit_units(before), edit_units(after)
-            changes = list(_changes(original, current))
+            for j in range(i + 1, len(revisions)):
+                if revisions[j]["created_by_actor"] != "candidate":
+                    prior = edit_units(revisions[j - 1]["content"])
+                    _include_write(original, prior, edit_units(revisions[j]["content"]))
+            changes = [] if original == current else list(_changes(original, current))
             return ParticipantEdits(original, current, changes) if changes else None
     return None
 
 
-def _overlaps(saved: Iterator[range], proposed: Iterator[range]) -> Iterator[tuple[range, range]]:
+def _overlaps(saved: Iterator[range], proposed: Iterator[tuple[range, range]]) -> Iterator[tuple[range, range]]:
     """Walk both sets of changes in saved-file coordinates."""
     user = next(saved, None)
-    edit = next(proposed, None)
-    while user is not None and edit is not None:
-        # An insertion inside a changed span or at the exact deletion point
-        # conflicts. A rewrite of just the adjacent line does not.
+    change = next(proposed, None)
+    while user is not None and change is not None:
+        edit, replacement = change
+        # A neighbor rewrite can absorb an insertion at either end of its range.
         if (user.start < edit.stop and edit.start < user.stop) or (
-            not user and not edit and user.start == edit.start
+            not user and len(replacement) > len(edit) and user.start in (edit.start, edit.stop)
         ):
             yield user, edit
         if user.stop <= edit.stop:
             user = next(saved, None)
         else:
-            edit = next(proposed, None)
+            change = next(proposed, None)
 
 
 def event_positions(events: list[dict[str, Any]]) -> dict[str, int]:
@@ -180,7 +201,7 @@ def check_participant_edits(
         current = participant.current
         saved = (new for _, new in participant.changes)
         proposed = edit_units(operation["operation_payload"]["content"])
-        edits = (old for old, _ in _changes(current, proposed))
+        edits = _changes(current, proposed, protected=participant.changes)
         touched: set[int] = set()
         removal = None
         for user, edit in _overlaps(saved, edits):
