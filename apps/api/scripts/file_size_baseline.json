@@ -42,7 +42,7 @@
  "apps/api/scripts/dump_agent_prompts.py": 21456,
  "apps/api/scripts/prompt_lab/report.py": 49841,
  "apps/api/scripts/render_aws_deploy_templates.py": 23371,
- "apps/api/scripts/scale_plans.py": 29176,
+ "apps/api/scripts/scale_plans.py": 26750,
  "apps/api/scripts/seed_internal_testing.py": 32975,
  "apps/api/scripts/workspace_load.py": 36568,
  "apps/api/tests/test_agent_bundle_ab.py": 26488,
