@@ -3,7 +3,9 @@
  * (L751). A reload during it shows it again from the first step, and while it
  * runs nothing in reach removes it or its anchor: Files cannot be hidden, the
  * open file cannot be closed on a do-it step, and the composer, the deliverable
- * links and Submit are inert. All of it lifts when either end comes.
+ * links and Submit are inert. All of it lifts when either end comes. The file
+ * the tour opened closes once the tour leaves its edit step, so the task starts
+ * with no file open.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -13,14 +15,29 @@ import type { ReactNode } from "react"
 
 import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 import { buildCoworkApi, buildCoworkSnapshot, served } from "@/__tests__/factories/cowork-workspace"
+import { COMPOSER_STEP_TEXT } from "@/components/candidate/cowork/cowork-tour"
 import { CoworkWorkspace } from "@/components/candidate/cowork/cowork-workspace"
 
 vi.mock("@/components/ui/resizable", () => import("@/__tests__/mocks/resizable"))
+
+// Lets a test hold the viewer code's load, which the tour awaits before it opens the file.
+const viewerLoad = vi.hoisted(() => ({ hold: null as Promise<void> | null }))
+vi.mock("@/components/candidate/cowork/load-file-viewer-pane", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/candidate/cowork/load-file-viewer-pane")>()
+  return {
+    ...actual,
+    loadFileViewerPane: async () => {
+      await viewerLoad.hold
+      return actual.loadFileViewerPane()
+    },
+  }
+})
 
 afterEach(() => {
   cleanup()
   window.localStorage.clear()
   serverDeadline = null
+  viewerLoad.hold = null
 })
 
 const SEEN_KEY = "aiw:cowork-tour-seen:session-1"
@@ -59,11 +76,17 @@ const output = served({
 // tour defers the timer, the deadline once the server anchors it.
 let serverDeadline: string | null = null
 
-function renderWorkspace() {
-  const snapshot = buildCoworkSnapshot("empty")
+// primaryIsOutput: the brief's primary source link opens the tour's output, so
+// the candidate can open it while Files is hidden, before the tour mounts.
+function renderWorkspace({ primaryIsOutput = false } = {}) {
+  const base = buildCoworkSnapshot("empty")
+  const snapshot = primaryIsOutput ? { ...base, task: { ...base.task, primarySource: { materialId: "plan-material", label: "the plan" } } } : base
+  const listed = primaryIsOutput
+    ? { ...output, latest_revision: { ...output.latest_revision!, metadata: { ...output.latest_revision!.metadata, material_id: "plan-material" } } }
+    : output
   const api = buildCoworkApi({
-    listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [output] }),
-    getWorkspaceArtifact: vi.fn().mockResolvedValue(output),
+    listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [listed] }),
+    getWorkspaceArtifact: vi.fn().mockResolvedValue(listed),
     saveWorkspaceArtifactRevision: vi.fn(),
     selectWorkspaceDeliverable: vi.fn(),
   })
@@ -173,7 +196,7 @@ describe("Task 1 tour exits (L751)", () => {
     expect(inert(screen.getByRole("button", { name: "Submit" }))).toBe(false)
   })
 
-  it("keeps the open file on screen through the open and edit steps", async () => {
+  it("keeps the open file on screen through the open and edit steps, and closes it when the tour moves on", async () => {
     renderWorkspace()
     await reachOpenStep()
     fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
@@ -184,8 +207,25 @@ describe("Task 1 tour exits (L751)", () => {
     expect(closeFile()).toBeDisabled()
 
     fireEvent.change(screen.getByRole("textbox", { name: "Work for plan.md" }), { target: { value: "Plan body, typed" } })
+    const next = within(tourPopup()).getByRole("button", { name: "Next" })
+    next.focus()
+    await act(async () => {
+      fireEvent.click(next)
+    })
+    expect(await within(tourPopup()).findByText(COMPOSER_STEP_TEXT)).toBeInTheDocument()
+    // By test id: the step's dim hides the workspace from role queries.
+    expect(screen.queryByTestId("cowork-file-viewer")).toBeNull()
+    // The popup keeps the keyboard: the close does not send it to the file's row.
+    await act(() => new Promise((resolve) => window.setTimeout(resolve, 0)))
+    expect(tourPopup()).toContainElement(document.activeElement as HTMLElement)
+
     await finishTour()
-    expect(closeFile()).toBeEnabled()
+    expect(screen.queryByRole("button", { name: "Close file" })).toBeNull()
+    // The typing was thrown away: the file opens on its saved text.
+    fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
+    const viewer = await screen.findByRole("region", { name: "plan.md" })
+    expect(await within(viewer).findByText("Plan body")).toBeInTheDocument()
+    expect(within(viewer).queryByText(/typed/)).toBeNull()
   })
   it("lifts every lock when the server's tour limit ends the tour mid-step", async () => {
     const queryClient = renderWorkspace()
@@ -206,11 +246,72 @@ describe("Task 1 tour exits (L751)", () => {
     const toggle = screen.getByRole("button", { name: "Hide Files" })
     expect(toggle).toBeEnabled()
     expect(screen.getByTestId("resizable-panel-files")).toHaveAttribute("data-collapsible", "true")
-    expect(closeFile()).toBeEnabled()
+    // The file the tour opened closes with it.
+    expect(screen.queryByRole("button", { name: "Close file" })).toBeNull()
     expect(inert(screen.getByLabelText("Ask the AI Assistant"))).toBe(false)
     expect(inert(screen.getAllByRole("button", { name: /^Link an artifact to / })[0])).toBe(false)
     expect(inert(screen.getByRole("button", { name: "Submit" }))).toBe(false)
     fireEvent.click(toggle)
     expect(screen.getByRole("button", { name: "Files" })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("leaves open a file the candidate opens after the tour when the server's tour limit lands", async () => {
+    const queryClient = renderWorkspace()
+    await reachOpenStep()
+    await walkRestOfTour()
+    fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
+    expect(await screen.findByRole("button", { name: "Close file" })).toBeEnabled()
+
+    serverDeadline = new Date(Date.now() + 27 * 60_000).toISOString()
+    await act(async () => {
+      await queryClient.refetchQueries()
+    })
+
+    await waitFor(() => expect(screen.getByText("27 minutes remaining")).toBeInTheDocument())
+    expect(closeFile()).toBeEnabled()
+  })
+
+  it("puts no file on screen when the server's tour limit lands while the open step is opening it", async () => {
+    const queryClient = renderWorkspace()
+    await reachOpenStep()
+    let release = () => {}
+    viewerLoad.hold = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
+    expect(await screen.findByText("Opening file…")).toBeInTheDocument()
+
+    serverDeadline = new Date(Date.now() + 27 * 60_000).toISOString()
+    await act(async () => {
+      await queryClient.refetchQueries()
+    })
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull())
+    await act(async () => {
+      release()
+      await new Promise((resolve) => window.setTimeout(resolve, 0))
+    })
+
+    expect(screen.queryByTestId("cowork-file-viewer")).toBeNull()
+    expect(screen.queryByRole("button", { name: "Close file" })).toBeNull()
+  })
+
+  it("keeps the tour's output open on its saved content when the candidate opened it before the tour", async () => {
+    renderWorkspace({ primaryIsOutput: true })
+    // Hide Files before the payload lands, so the tour waits.
+    fireEvent.click(screen.getByRole("button", { name: "Hide Files" }))
+    const brief = await screen.findByRole("button", { name: "Open the plan" })
+    await waitFor(() => expect(brief).toBeEnabled())
+    expect(screen.queryByRole("dialog", { name: "Workspace tour" })).toBeNull()
+    // The open shows Files again, which mounts the tour over the open file.
+    fireEvent.click(brief)
+    expect(await screen.findByText("Read the task here.")).toBeInTheDocument()
+    expect(screen.getByTestId("cowork-file-viewer")).toBeInTheDocument()
+
+    await reachOpenStep()
+    await walkRestOfTour()
+
+    const viewer = screen.getByTestId("cowork-file-viewer")
+    expect(viewer).toHaveTextContent("Plan body")
+    expect(viewer).not.toHaveTextContent("typed")
   })
 })

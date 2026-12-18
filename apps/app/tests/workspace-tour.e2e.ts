@@ -118,8 +118,11 @@ test(
     await tour.getByRole("button", "Done").click()
     await expect(tour).toBeHidden()
 
-    // The tour's typing is discarded: same text and one History entry.
-    if (!(await viewer.isVisible())) await row.click()
+    // The tour closed the file it opened when it left the edit step. Its typing
+    // is discarded: same text and one History entry.
+    await expect(viewer).toBeHidden()
+    await app.screenshot("tour-done-no-file-open")
+    await row.click()
     await expect(viewer.getByRole("heading", fileName, { level: 2 })).toBeVisible()
     await expect.poll(() => pageText(page)).toBe(original)
     await viewer.getByRole("tab", "History").click()
@@ -195,6 +198,9 @@ test("Esc leaves the tour open inside the editor, and Next drops the typing (L74
   await next.click()
   await tour.getByRole("button", "Done").click()
   await expect(tour).toBeHidden()
+  // Leaving the edit step closed the file; it opens again on its saved text.
+  await expect(viewer).toBeHidden()
+  await screen.getByRole("complementary", "Files & activity").getByRole("button", `Open ${fileName}`).click()
   await expect.poll(() => pageText(page)).toBe(original)
 })
 

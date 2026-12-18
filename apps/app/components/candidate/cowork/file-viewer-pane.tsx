@@ -127,8 +127,10 @@ function DiscardDraftDialog({ draft, onClose }: { draft: FileDraft; onClose: () 
 }
 
 /**
- * The tour's half of the edit do-it step: the client-only discard that leaves
- * the saved content showing once the step is over. It never reaches the server.
+ * The tour's half of the edit do-it step: the client-only discard of its typing
+ * once the step is over. The file the tour opened then closes; the tour's output
+ * that was open before the tour stays open on its saved content. It never
+ * reaches the server.
  */
 export type FileViewerPaneHandle = {
   discardTourDraft: () => void

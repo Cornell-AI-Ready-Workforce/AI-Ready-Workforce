@@ -1705,12 +1705,10 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     fireEvent.keyDown(editor, { key: "s", ctrlKey: true })
     expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
 
-    // Leaving the step puts the saved content back, formatted, with nothing sent.
+    // Leaving the step drops the draft and closes the file, with nothing sent.
     fireEvent.click(within(tourPopup()).getByRole("button", { name: "Next" }))
-    expect(screen.getByTestId("cowork-file-viewer")).toHaveTextContent("Output QA body")
-    expect(screen.getByTestId("cowork-file-viewer")).not.toHaveTextContent("a line of my own")
-    // The next step's dim keeps the pane out of the accessibility tree.
-    expect(screen.getByRole("button", { name: "Edit", hidden: true })).toBeInTheDocument()
+    expect(screen.queryByTestId("cowork-file-viewer")).toBeNull()
+    await finishTour()
     expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
   })
 
@@ -1928,7 +1926,6 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     // Once the tour is gone the same row is an ordinary candidate open again.
     fireEvent.change(screen.getByRole("textbox", { name: "Work for proposal.md" }), { target: { value: "Output QA body, typed" } })
     await finishTour()
-    fireEvent.click(screen.getByRole("button", { name: "Close file" }))
     fireEvent.click(screen.getByRole("button", { name: "Open proposal.md" }))
     await waitFor(() => expect(getWorkspaceArtifact).toHaveBeenCalledExactlyOnceWith("art-summary"))
   })

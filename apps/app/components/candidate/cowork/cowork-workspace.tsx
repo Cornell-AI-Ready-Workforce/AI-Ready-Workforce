@@ -398,6 +398,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
           backendState={backendState}
           artifactView={artifactView}
           performArtifactOpen={performArtifactOpen}
+          closeArtifact={closeArtifact}
         />
       ) : null}
     </PausableWorkspace>

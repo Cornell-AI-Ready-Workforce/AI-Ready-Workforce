@@ -209,11 +209,16 @@ export function useOpenArtifactActions({
     request.options?.onOpened?.()
   }
 
-  const closeArtifact = () => {
+  // fromTour: the tour closes the file it opened as it leaves its do-it steps.
+  // Its own popup keeps the keyboard then, so focus moves to the file's row only
+  // from inside the closing pane. The tour's unmount cleanup calls this from its
+  // mount-time render, so the closed file's id also comes from the live ref.
+  const closeArtifact = ({ fromTour = false }: { fromTour?: boolean } = {}) => {
     // Close only the open preview and return the files panel to its file-list
     // (no-file-open) state — the panel stays open. Panel collapse is the top-bar
     // toggle's job, not the preview's X.
-    const closedArtifactId = artifactView.artifact?.artifact_id
+    const closedArtifactId = artifactView.artifact?.artifact_id ?? liveOpenArtifactIdRef.current
+    const moveFocus = !fromTour || Boolean(document.getElementById("cowork-tour-preview")?.contains(document.activeElement))
     fileMeasurementRef.current?.measurement.end("cancelled")
     fileMeasurementRef.current = null
     artifactDraftDirtyRef.current = false
@@ -222,6 +227,7 @@ export function useOpenArtifactActions({
     liveOpenArtifactIdRef.current = null
     resetOpenArtifactRefresh()
     setArtifactView((current) => ({ ...current, active: false }))
+    if (!moveFocus) return
     window.setTimeout(() => {
       const row = closedArtifactId
         ? document.getElementById(`workspace-artifact-${closedArtifactId}`)

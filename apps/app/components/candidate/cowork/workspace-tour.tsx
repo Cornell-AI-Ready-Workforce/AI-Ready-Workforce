@@ -55,6 +55,9 @@ export function useWorkspaceTour({
   // Readable from the tour's unmount cleanup, which closes over the mount-time
   // handler and so cannot see the current state.
   const tourDoItStepRef = useRef<CoworkTourDoItStep | null>(null)
+  // Set when the tour itself opens the file it demonstrates. Leaving the do-it
+  // steps closes only that file, never one the candidate opened.
+  const tourOpenedFileRef = useRef(false)
   // The one file the tour demonstrates (L183): the output linked to the email
   // deliverable, else the first output that is not a deck. The open step
   // spotlights its Files row, and the edit step types in it while it is still
@@ -104,13 +107,17 @@ export function useWorkspaceTour({
   }
   // The tour reports every do-it step it enters and leaves. Leaving the do-it
   // steps throws their demonstration draft away on the client — no revision is
-  // written, so the session stays exactly as fresh as it was.
+  // written, so the session stays exactly as fresh as it was. It returns true
+  // when the file the tour opened must close too: the tour has moved on from
+  // the edit step, or has ended or unmounted during a do-it step.
   const handleTourDoItStep = (step: CoworkTourDoItStep | null) => {
-    if (tourDoItStepRef.current !== null && step === null) {
-      fileViewerRef.current?.discardTourDraft()
-    }
+    const leaving = tourDoItStepRef.current !== null && step === null
+    if (leaving) fileViewerRef.current?.discardTourDraft()
     tourDoItStepRef.current = step
     setTourDoItStep(step)
+    if (!leaving || !tourOpenedFileRef.current) return false
+    tourOpenedFileRef.current = false
+    return true
   }
   // A tour that mounts with nothing to show has ended for the task email too.
   const handleTourNothingToShow = () => setTourEnded(true)
@@ -130,6 +137,7 @@ export function useWorkspaceTour({
     handleTourTerminate,
     handleTourNothingToShow,
     handleTourDoItStep,
+    tourOpenedFileRef,
   }
 }
 
@@ -145,6 +153,7 @@ export function WorkspaceTour({
   backendState,
   artifactView,
   performArtifactOpen,
+  closeArtifact,
 }: {
   tour: WorkspaceTourState
   attemptOneTourSeenKey: string | null
@@ -159,10 +168,11 @@ export function WorkspaceTour({
     title: string,
     tourArtifact?: CandidateWorkspaceArtifact,
   ) => Promise<CandidateWorkspaceArtifact | null> | undefined
+  closeArtifact: (options?: { fromTour?: boolean }) => void
 }) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
-  const { tourRef, handleTourTerminate, handleTourNothingToShow, tourOutputArtifact, tourDraftDirty, handleTourDoItStep } = tour
+  const { tourRef, handleTourTerminate, handleTourNothingToShow, tourOutputArtifact, tourDraftDirty, handleTourDoItStep, tourOpenedFileRef } = tour
   return (
     <CoworkTour
       ref={tourRef}
@@ -172,13 +182,20 @@ export function WorkspaceTour({
       fileRowId={tourOutputArtifact?.artifactId ? `workspace-artifact-${tourOutputArtifact.artifactId}` : null}
       fileName={artifactBasename(tourOutputArtifact?.name ?? "")}
       draftDirty={tourDraftDirty}
-      onDoItStep={handleTourDoItStep}
+      // The task starts with no file open: the file the tour opened closes as
+      // the tour leaves its do-it steps. No later step points into it.
+      onDoItStep={(step) => {
+        if (handleTourDoItStep(step)) closeArtifact({ fromTour: true })
+      }}
       fileAvailable={Boolean(api?.getWorkspaceArtifact && tourOutputArtifact)}
       outputAvailable={Boolean(directEditEnabled && api?.getWorkspaceArtifact && tourOutputArtifact)}
       linkingRequired={liveSnapshot.task.deliverables.some((slot) => slot.selectedArtifactId === null) || outputs.filter((artifact) => artifact.status === "active" || artifact.status === "candidate_owned").length > liveSnapshot.task.deliverables.length}
       onPrepareFile={async () => {
         // The edit step types into the viewer as soon as this resolves.
         await loadFileViewerPane()
+        // The tour unmounted while the viewer code loaded (the server's tour
+        // limit), so its cleanup has run and nothing would close the file.
+        if (!tourRef.current) return false
         const artifact = tourOutputArtifact
         const tourArtifact = backendState?.artifacts.items.find((item) => item.artifact_id === artifact?.artifactId)
         if (!artifact?.artifactId || !tourArtifact?.latest_revision) return false
@@ -187,6 +204,7 @@ export function WorkspaceTour({
         if (artifactView.active && artifactView.artifact?.artifact_id === artifact.artifactId) return true
         // The detail endpoint records candidate evidence. A tour demonstration
         // uses the already-loaded content instead of claiming a candidate open.
+        tourOpenedFileRef.current = true
         return Boolean(await performArtifactOpen(artifact.artifactId, artifact.name, tourArtifact))
       }}
     />

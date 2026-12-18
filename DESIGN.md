@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-16
+Status: canonical | Last verified: 2026-12-17
 
 ## 0. Sources and precedence
 
@@ -385,7 +385,10 @@ it runs, the Files toggle is disabled and no separator collapses Files, the
 open file's close button is disabled on the open and edit steps, and the
 composer, the deliverable links, and Submit are inert. A file open from the
 brief or the Files list does nothing on a do-it step except the spotlighted
-row.
+row. When the tour leaves its do-it steps (Next on the edit step, or the tour
+limit), it discards its typing and closes the file it opened, so the task
+starts with no file open. Only when the tour's output was already open before
+the tour does that file stay open, on its saved content.
 
 Missing artifacts omit those steps. A failed file open offers Retry, or Next to
 pass over the steps that need the file. The first step reads "Read the task
