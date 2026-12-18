@@ -1,6 +1,6 @@
 # Schema one-shots
 
-Last verified: 2026-12-16 (duplicate job attempt repair)
+Last verified: 2026-12-17 (tryout keys)
 
 Apply reviewed SQL with the [release migrations task](../README.md#day-two-service-releases):
 `deploy/aws/release_fast_lane.sh schema-one-shot-<name> <sha>`.
@@ -12,6 +12,8 @@ Then apply [score promotions](score-promotions.md)
 [Revision format](revision-format.md) (`20261102_0001_revision_format`): the rollout, the format switch and the rollback.
 
 [Query indexes](query-indexes.md) follow call metrics.
+
+[Tryout keys](tryout-keys.md) (`20261217_0001_tryout_keys`) follow the dispatch summary. Apply before rolling the API.
 
 ## Job lifecycle rules
 
@@ -290,7 +292,7 @@ in order:
 6. The roll, or `deploy-staging.yml` with `schema_ack=job-idempotency.sql`
 7. `scale-worker-<n>`
 
-The lifecycle and diagnostic reads and the orphan repair accept `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, and `20261209_0003_dispatch_summary`.
+The lifecycle and diagnostic reads and the orphan repair accept `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, `20261209_0003_dispatch_summary` and `20261217_0001_tryout_keys`. In this section, "a job database revision" means any of these four.
 
 `lifecycle-census-read.sql` is read only. Accepts
 `20261110_0002_job_idempotency`,

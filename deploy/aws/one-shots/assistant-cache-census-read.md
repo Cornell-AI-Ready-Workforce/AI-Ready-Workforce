@@ -1,6 +1,6 @@
 # Assistant cache census read
 
-Requires `20261113_0001_call_metrics` or `20261202_0001_query_indexes` and `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules` and `20261209_0003_dispatch_summary`. Read only; ends in `ROLLBACK`.
+Requires `20261113_0001_call_metrics` or `20261202_0001_query_indexes` and `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, `20261209_0003_dispatch_summary` and `20261217_0001_tryout_keys`. Read only; ends in `ROLLBACK`.
 
 ```sh
 deploy/aws/release_fast_lane.sh schema-one-shot-assistant-cache-census-read <sha>
