@@ -8,6 +8,7 @@ from app.providers.llm_call_context import LLMCallContext
 from app.providers.smoke_provider import SmokeProvider
 from app.services import feedback_assistant as feedback
 from app.services import feedback_chat, feedback_prompts as prompts
+from app.services.feedback_prose import replace_source_titles
 from app.services.steps_chat import STEPS_CHAT_VERSION
 from steps_chat_bundle import SOURCE_ID, steps_chat_bundle
 
@@ -28,7 +29,7 @@ def test_replace_source_titles_preserves_quotes_and_whole_name_boundaries(text, 
     sources = [dict(title="space_availability.xlsx", plain_title="space availability"),
                dict(title="workplace-policy.pdf", plain_title="Workplace policy"),
                dict(title="Library rules", plain_title="Library rules")]
-    assert feedback.replace_source_titles(text, sources) == expected
+    assert replace_source_titles(text, sources) == expected
 
 
 def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():

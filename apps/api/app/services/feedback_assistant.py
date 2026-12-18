@@ -17,39 +17,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.core.config import get_settings
 from app.providers.hedged_call import HedgeOutcome, hedged_call
 from app.schemas.task_families import ModelInvocationTrace
-from app.content.file_extensions import KNOWN_FILE_EXTENSIONS
 from app.services.feedback_prose import balanced_quote_spans, verified_quote_spans
 from app.services.feedback_prompts import (
     STEPS_TIP_REPAIR_PROMPT, TIP_CHECK_REQUEST, TIP_REPAIR_REQUEST, inline_schema, steps_tip_check_prompt,
 )
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
-
-
-def replace_source_titles(text, sources, *, counts=None):
-    """Use plain source titles outside quote spans; tally matched names when requested."""
-    titles = {}
-    for source in sources:
-        title, plain_title = source["title"], source["plain_title"]
-        stem, dot, suffix = title.rpartition(".")
-        known_extension = dot and suffix.strip().lower() in KNOWN_FILE_EXTENSIONS
-        if title == plain_title or (not known_extension and "_" not in title and "-" not in title):
-            continue
-        titles[title] = plain_title
-        if known_extension and ("_" in stem or "-" in stem):
-            titles[stem] = plain_title
-    if not titles:
-        return text
-    names = sorted(titles, key=len, reverse=True)
-    pattern = re.compile(r"(?<![\w.-])(?:" + "|".join(f"({re.escape(name)})" for name in names)
-                         + r")(?![\w-]|\.\w)", re.I)
-    parts, cursor = [], 0
-    for span in [*balanced_quote_spans(text), dict(start=len(text), end=len(text))]:
-        part, count = pattern.subn(lambda match: titles[names[match.lastindex - 1]], text[cursor:span["start"]])
-        if counts is not None:
-            counts[0] += count
-        parts.extend((part, text[span["start"]:span["end"]]))
-        cursor = span["end"]
-    return "".join(parts)
 
 
 # L180: Only the chat reader replaces spreadsheet source bodies with their titles.
@@ -352,9 +324,12 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
     return failures
 
 
-def _check_tips_with_recheck(tips, bundle, provider, context, traces, *, diagnoses=None):
+def _check_tips_with_recheck(tips, bundle, provider, context, traces, *, diagnoses=None, first_checks=None):
     """L138/L235: recheck a malformed answer or the checker's own misquote once at medium effort."""
     initial = check_tips(tips, bundle, provider, context, traces, diagnoses=diagnoses)
+    # A later provider timeout must not erase a completed verdict from the counts.
+    if first_checks is not None:
+        first_checks.update(initial)
     final = dict(initial)
     recheck = [tip for tip in tips if initial[tip.move_id] in (["check_reference"], ["check_unavailable"])]
     if recheck:
@@ -362,10 +337,12 @@ def _check_tips_with_recheck(tips, bundle, provider, context, traces, *, diagnos
     return initial, final
 
 
-def validate_and_repair_tips(tips, bundle, provider, context, traces):
+def validate_and_repair_tips(tips, bundle, provider, context, traces, *, first_checks=None):
     diagnoses = {}
     original_kinds = {tip.move_id: tip.kind for tip in tips}
-    failures, final = _check_tips_with_recheck(tips, bundle, provider, context, traces, diagnoses=diagnoses)
+    failures, final = _check_tips_with_recheck(
+        tips, bundle, provider, context, traces, diagnoses=diagnoses, first_checks=first_checks,
+    )
     ledger = [{"move_id": tip.move_id, "kind": tip.kind, "original_kind": original_kinds[tip.move_id], "initial_failures": failures[tip.move_id],
                "final_failures": final[tip.move_id], "repaired_tip": None,
                "checker_notes": diagnoses.get(tip.move_id, {}).get("checker_notes", []),

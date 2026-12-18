@@ -48,3 +48,28 @@ Chat checks:
 
 The smoke provider answers every `feedback_assistant_*` purpose with
 deterministic output.
+
+## Example outcomes
+
+After a feedback reply commits, the worker emits one `feedback_chat_example_outcome`
+line with the final reply status, first check, repair attempt flag, final
+example result and elapsed milliseconds for validation and repair. A stale
+worker that skips a reply emits no line. This diagnostic adds no stored
+event fields, identifiers, message text, reasons or model output.
+A crash after commit can leave a missing observation.
+
+- Limit delivery rates to `reply=delivered`. Count suggestions where `first`
+  differs from `none`. Delivery means the reply was saved. It cannot show
+  that someone read it.
+- The first check distinguishes a local rejection, model acceptance or
+  rejection, an invalid verdict requiring another check, and an interrupted
+  attempt with no complete record. A retry of an invalid check is a recheck.
+  Only a call to rewrite the example sets `repair=1`.
+- A delivered original can follow a successful recheck. A delivered rewrite
+  is `unchanged` if its displayed wording matches the original after source
+  titles are replaced. Otherwise it is a `replacement`. An omitted suggestion
+  is `withheld` after a negative decision or `unavailable` after a technical
+  failure. An example with no completed decision stays out of the checker
+  rejection rate.
+- A different sentence or a passing check cannot establish improvement.
+  A quality estimate requires independent review of both texts.

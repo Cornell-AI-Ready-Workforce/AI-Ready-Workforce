@@ -30,11 +30,12 @@ from app.providers.model_catalog import default_model_for_agent
 from app.schemas.feedback_chat import FeedbackChatAvailability, FeedbackChatExchange, FeedbackChatState
 from app.schemas.score_protocols import ScoringProtocolRetiredError, StepsSessionRecord
 from app.services.feedback_assistant import (EvidenceRef, Tip, valid_ref, evidence_texts, fact_texts, quote_texts,
-    validate_and_repair_tips, render_prompt, feedback_response_schema, replace_source_titles)
+    render_prompt, feedback_response_schema)
 from app.services.candidate_feedback_safety import quote_is_admissible
 from app.services.feedback_prompts import STEPS_CHAT_VERSION
-from app.services.feedback_prose import log_plain_language, balanced_quote_spans, without_quote_spans, verified_quote_spans, without_hidden_markup
+from app.services.feedback_prose import replace_source_titles, log_plain_language, balanced_quote_spans, without_quote_spans, verified_quote_spans, without_hidden_markup
 from app.services.feedback_instances import first_served_feedback
+from app.services.feedback_chat_examples import ExampleOutcome, check_example
 from app.services.feedback_chat_gates import (_chat_task, _closed, _conflict, _lock_open, _lock_purged, _purged,
     _served_payload, _task_two_launched)
 from app.services.feedback_chat_record import _session_record
@@ -122,6 +123,7 @@ class ChatResult:
     reply: ChatReply | None = None
     quoted_spans: list[dict] = field(default_factory=list)
     example_omitted: bool = False
+    example_outcome: ExampleOutcome = ExampleOutcome()
 
 
 @dataclass(frozen=True)
@@ -203,27 +205,13 @@ def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, 
     if regex_requested != model_suggested:
         logger.info("feedback_chat_example_request_disagreement regex_requested=%d model_suggested=%d",
                     regex_requested, model_suggested)
-    example_omitted = False
+    outcome = ExampleOutcome()
     replacement_counts = [0]
     if reply.suggestion:
-        try:
-            tips, _ = validate_and_repair_tips([reply.suggestion], bundle, provider, context, [])
-        except Exception as error:
-            # L140: the answer stands alone, so any failure in the example path omits the example.
-            logger.warning("feedback_chat_example_failed error_type=%s", type(error).__name__)
-            tips = []
-        if not tips:
-            example_omitted = True
-            reply.suggestion = None
-        else:
-            tip = tips[0]
-            for name in ("message", "action"):
-                value = getattr(tip, name)
-                if value is not None:
-                    setattr(tip, name, replace_source_titles(value, bundle["sources"], counts=replacement_counts))
-            reply.suggestion = ChatTip.model_validate(tip.model_dump())
-            if tip.move_id not in reply.move_ids:
-                reply.move_ids.append(tip.move_id)
+        tip, outcome = check_example(reply.suggestion, bundle, provider, context, replacement_counts)
+        reply.suggestion = ChatTip.model_validate(tip.model_dump()) if tip else None
+        if tip and tip.move_id not in reply.move_ids:
+            reply.move_ids.append(tip.move_id)
     reply.answer = replace_source_titles(reply.answer, bundle["sources"], counts=replacement_counts)
     spans = balanced_quote_spans(reply.answer)
     if reply.suggestion:
@@ -235,7 +223,8 @@ def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, 
         logger.info("feedback_chat_length_overrun words=%d bullets=%d", count, bullets)
     if replacement_counts[0]:
         logger.info("feedback_source_title_replaced purpose=%s count=%d", context.purpose, replacement_counts[0])
-    return ChatResult(text=reply.answer, status="delivered", reply=reply, quoted_spans=spans, example_omitted=example_omitted)
+    return ChatResult(text=reply.answer, status="delivered", reply=reply, quoted_spans=spans,
+                      example_omitted=model_suggested and not reply.suggestion, example_outcome=outcome)
 
 
 def _check_reply(content, *, bundle, history, call_id) -> ChatReply | ChatCheckFailure:
@@ -572,4 +561,5 @@ def deliver_pending_reply(job):
             payload["example_omitted"] = result["example_omitted"] = generated.example_omitted
         _append_locked(db, session_id, tenant_id, "feedback_chat_reply_delivered" if reply_status == "delivered" else "feedback_chat_reply_failed", payload)
         db.commit()
+    generated.example_outcome.log(reply_status)
     return result
