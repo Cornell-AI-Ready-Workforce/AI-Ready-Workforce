@@ -7,6 +7,7 @@ import { ArrowUpIcon } from "lucide-react"
 import { Prose } from "@/components/ui/prose"
 import { Button } from "@/components/ui/button"
 import { FeedbackChatChipRow } from "@/components/candidate/feedback-chat-chips"
+import { feedbackChatChips, lossChipLabel, type ChipDimension } from "@/components/candidate/feedback-chat-chip-list"
 import { Textarea } from "@/components/ui/textarea"
 import { useElapsedSeconds } from "@/hooks/use-elapsed-seconds"
 import { useNarrowPage } from "@/hooks/use-narrow-page"
@@ -16,7 +17,6 @@ import type {
   FeedbackChatClosedErrorCode,
   FeedbackChatMessage,
   FeedbackChatState,
-  FluencyDimensionSection,
 } from "@/lib/aiw/types"
 
 // WS22 arm 3: the chat drawer beside the Task 1 report (owner mock
@@ -110,28 +110,6 @@ function hasPendingReply(messages: FeedbackChatMessage[] | undefined): boolean {
 // Nothing sends while a send waits for its answer or a stored reply is pending.
 function awaitingReply(messages: FeedbackChatMessage[], pendingText: string | null): boolean {
   return pendingText !== null || hasPendingReply(messages)
-}
-
-// Suggestion chips (spec L55); one task has its own first chip (L576).
-function feedbackChatChips(dimensionLabel: string | null, oneTask: boolean): string[] {
-  return [
-    oneTask ? "What can I do better next time I work with AI?" : "What can I try to score better next time?",
-    ...(dimensionLabel ? [`Why did I lose points on ${dimensionLabel}?`] : []),
-    "Help me understand this feedback",
-  ]
-}
-
-type ChipDimension = Pick<FluencyDimensionSection, "label" | "score" | "score_out_of_5">
-
-// The lowest-scoring dimension for the middle chip: exact score first, the
-// shown score when the exact one is missing; the first one wins a tie.
-function lowestScoringLabel(sections: ChipDimension[]): string | null {
-  const rank = (section: (typeof sections)[number]) => section.score ?? (section.score_out_of_5 ?? 5) / 5
-  let lowest: (typeof sections)[number] | null = null
-  for (const section of sections) {
-    if (!lowest || rank(section) < rank(lowest)) lowest = section
-  }
-  return lowest?.label ?? null
 }
 
 // At 1040 px and below the drawer sits in the report, before the reflection;
@@ -312,7 +290,7 @@ function ChatChips({
   onSend: (text: string) => void
 }) {
   if (pendingText !== null || unsent.length > 0 || messages.some((message) => message.role === "candidate")) return null
-  const chips = feedbackChatChips(lowestScoringLabel(source.dimensions), source.oneTask)
+  const chips = feedbackChatChips(lossChipLabel(source.dimensions), source.oneTask)
   return <FeedbackChatChipRow chips={chips} disabled={disabled} onSend={onSend} />
 }
 

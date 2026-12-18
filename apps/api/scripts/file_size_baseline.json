@@ -131,7 +131,7 @@
  "apps/app/components/candidate/cowork/deck-editor.ts": 25211,
  "apps/app/components/candidate/cowork/deck-preview.tsx": 30090,
  "apps/app/components/candidate/cowork/deck-sanitize.ts": 41169,
- "apps/app/components/candidate/feedback-chat.tsx": 24066,
+ "apps/app/components/candidate/feedback-chat.tsx": 23134,
  "apps/app/components/operator/operator-organization-detail.tsx": 20857,
  "apps/app/components/operator/ops-scenarios.tsx": 22841,
  "apps/app/design/primitives.tsx": 32096,

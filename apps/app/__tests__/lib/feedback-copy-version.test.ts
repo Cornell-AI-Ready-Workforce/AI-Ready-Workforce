@@ -54,8 +54,9 @@ const FRONTEND_COPY_SOURCES: Record<string, Record<string, string[] | null>> = {
   },
   "apps/app/components/candidate/feedback-chat.tsx": strings(
     "HEADING", "ASSISTANT_NAME", "RESPONDING", "STILL_WORKING", "COMPOSER_LABEL", "LOADING", "LOAD_FAILED",
-    "SEND_FAILED", "REPLY_FAILED", "TOO_LONG", "CLOSED", "TALK_LABEL", "feedbackChatChips", "talkMessage",
+    "SEND_FAILED", "REPLY_FAILED", "TOO_LONG", "CLOSED", "TALK_LABEL", "talkMessage",
   ),
+  "apps/app/components/candidate/feedback-chat-chip-list.ts": strings("feedbackChatChips"),
   "apps/app/components/candidate/scoring-stepper.tsx": { SCORING_STEPS: ["label", "detail"] },
   "apps/app/components/candidate/wait-film.tsx": {}, // The pause button's name; the film file holds no text.
   "apps/app/components/candidate/wait-phase.ts": {}, // State transitions only; no current copy.
