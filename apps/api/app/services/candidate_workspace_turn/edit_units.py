@@ -14,6 +14,7 @@ class EditUnit:
     # that indentation in conflict context without treating it as an edit.
     indent: str = field(default="", compare=False)
     source: str | None = field(default=None, compare=False)
+    structural: bool = field(default=False, compare=False)
 
     @property
     def text(self) -> str:
@@ -52,15 +53,15 @@ class _OutputUnits(HTMLParser):
         # it for display without making a replacement out of the deletion.
         indent = self.source[self.cursor:start].removeprefix("\n")
         if indent.strip():
-            self.units.extend(EditUnit(line) for line in indent.splitlines())
+            self.units.extend(EditUnit(line, structural=True) for line in indent.splitlines())
             indent = ""
         text = self.source[start:end]
         if slide is not None:
             # The deck contract derives this number from the slide's position.
             key = text.replace(f'data-slide="{slide}"', 'data-slide=""', 1)
-            self.units.append(EditUnit(key, indent, text))
+            self.units.append(EditUnit(key, indent, text, structural=True))
         else:
-            self.units.append(EditUnit(text, indent))
+            self.units.append(EditUnit(text, indent, structural=self.owner is None))
         self.cursor = end
 
     def handle_data(self, data):

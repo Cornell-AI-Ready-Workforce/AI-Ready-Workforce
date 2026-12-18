@@ -62,6 +62,24 @@ def test_restore_with_neighbor_rewrite(monkeypatch, size, removed, neighbor):
         proposal(monkeypatch, "\n".join(before), "\n".join(saved), "\n".join(proposed))
 
 
+@pytest.mark.parametrize("size,removed", [(n, i) for n in range(3, 9) for i in range(1, n)])
+def test_paragraph_restored_after_rewriting_its_predecessor(monkeypatch, size, removed):
+    before = [f"Para {i + 1}" for i in range(size)]
+    saved = before[:removed] + before[removed + 1:]
+    proposed = before.copy()
+    proposed[removed - 1] += " (edited)"
+    with pytest.raises(ParticipantEditConflict) as conflict:
+        proposal(monkeypatch, "\n\n".join(before), "\n\n".join(saved), "\n\n".join(proposed))
+    assert conflict.value.result["saved_text"] == "\n".join(saved[removed - 1:removed + 1])
+
+
+@pytest.mark.parametrize("proposed", ["T\n\nA2\n\nB\n\nC", "T\n\nA\n\nB\n\nC2"])
+def test_restored_paragraph_shows_the_saved_neighbors(monkeypatch, proposed):
+    with pytest.raises(ParticipantEditConflict) as conflict:
+        proposal(monkeypatch, "T\n\nA\n\nB\n\nC", "T\n\nA\n\nC", proposed)
+    assert conflict.value.result["saved_text"] == "A\nC"
+
+
 @pytest.mark.parametrize("size,gap", [(size, gap) for size in range(3, 8) for gap in range(size + 1)])
 @pytest.mark.parametrize("side", ["before", "after"])
 def test_separate_adjacent_paragraphs(monkeypatch, size, gap, side):

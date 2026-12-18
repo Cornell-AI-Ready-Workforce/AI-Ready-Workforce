@@ -142,16 +142,20 @@ def participant_edits(
     return None
 
 
-def _overlaps(saved: Iterator[range], proposed: Iterator[tuple[range, range]]) -> Iterator[tuple[range, range]]:
+def _overlaps(
+    saved: Iterator[range], proposed: Iterator[tuple[range, range]], current: list[EditUnit] | None = None,
+) -> Iterator[tuple[range, range]]:
     """Walk both sets of changes in saved-file coordinates."""
     user = next(saved, None)
     change = next(proposed, None)
     while user is not None and change is not None:
         edit, replacement = change
-        # A neighbor rewrite can absorb an insertion at either end of its range.
-        if (user.start < edit.stop and edit.start < user.stop) or (
-            not user and len(replacement) > len(edit) and user.start in (edit.start, edit.stop)
-        ):
+        overlaps = user.start < edit.stop and edit.start < user.stop
+        # A growing proposal can absorb an insertion on the other side of a shared separator.
+        if not user and len(replacement) > len(edit):
+            between = range(edit.stop, user.start) if edit.stop <= user.start else range(user.start, edit.start)
+            overlaps = not between or (current is not None and all(current[i].separator for i in between))
+        if overlaps:
             yield user, edit
         if user.stop <= edit.stop:
             user = next(saved, None)
@@ -204,9 +208,15 @@ def check_participant_edits(
         edits = _changes(current, proposed, protected=participant.changes)
         touched: set[int] = set()
         removal = None
-        for user, edit in _overlaps(saved, edits):
+        for user, edit in _overlaps(saved, edits, current):
             if removal is None:
                 removal = not user
+            if not user:
+                for side in (range(user.start - 1, -1, -1), range(user.start, len(current))):
+                    neighbor = next((i for i in side if not current[i].structural and not current[i].separator), None)
+                    if neighbor is not None:
+                        touched.add(neighbor)
+                continue
             start, end = max(user.start, edit.start), min(user.stop, edit.stop)
             if start == end:
                 # At a point, return the two neighbors that still exist.

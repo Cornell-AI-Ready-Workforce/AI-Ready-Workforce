@@ -146,6 +146,18 @@ def test_restore_at_a_deleted_sibling_boundary(monkeypatch, build, mode):
     assert all(line.startswith("-") for line in conflict.value.result["user_diff"].splitlines()[3:])
 
 
+@pytest.mark.parametrize("build,mode,above,below", [
+    (table, "output_html_v1", '<td data-id="c1">Cell 1</td>', '<td data-id="c3">Cell 3</td>'),
+    (slides, "deck_html_v1", '<p data-id="paragraph">A paragraph.</p>', '<h1 data-id="h3">Slide 3</h1>'),
+])
+def test_restored_sibling_with_edited_predecessor(monkeypatch, build, mode, above, below):
+    before, saved = build("123"), build("13")
+    proposed = before.replace(above, above.replace("</", " edited</"))
+    with pytest.raises(edit_conflict.ParticipantEditConflict) as conflict:
+        check(monkeypatch, before, saved, proposed, mode=mode)
+    assert conflict.value.result["saved_text"] == f"{above}\n{below}"
+
+
 @pytest.mark.parametrize("mode,wrap", [("output_html_v1", doc), ("deck_html_v1", deck)])
 def test_deleted_text_in_another_position_with_a_new_id(monkeypatch, mode, wrap):
     first, last = paragraph(1, "First."), paragraph(3, "Last.")

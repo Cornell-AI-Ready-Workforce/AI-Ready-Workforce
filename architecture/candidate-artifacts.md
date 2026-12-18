@@ -60,14 +60,19 @@ both authors' changes and the retry can still stop on an Assistant edit.
 An overlap blocks the whole proposal across all files. A replacement
 or deletion overlaps if it changes a saved unit or crosses a gap left
 by a deletion. An insertion overlaps inside a changed range or at a
-deletion point. An edit that starts or ends at that point also conflicts
-if it adds more units than it replaces. Rewriting just the neighboring
-line is allowed. The conflict identifies the affected units or the
-current neighbors of the gap.
+deletion point. An edit that adds more units than it replaces conflicts
+if either edge touches a deletion point or only separators lie between
+that edge and the point. The three separators are a blank line, `</tr>`
+and `</section>`. For a removal, `saved_text` shows the nearest unit
+that carries text on each side of the gap, where one exists.
+
+Rewriting only the neighbor of a deleted paragraph, row or slide is
+allowed. If the Assistant also adds one there, it must ask the participant
+which change to keep, even when the addition contains new text.
 
 The Assistant can add a paragraph, row or slide immediately before or
-after one the participant added. A shared blank line or closing tag can
-belong to either neighbor. The guard aligns it at the saved boundary.
+after one the participant added. A shared separator can belong to either
+neighbor. The guard aligns it at the saved boundary.
 Slide numbers follow document order. Renumbering alone leaves the slide
 unchanged.
 
