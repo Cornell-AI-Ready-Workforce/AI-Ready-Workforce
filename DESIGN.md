@@ -238,6 +238,12 @@ The cut follows the panel width, and the full name shows on hover (L741).
 
 Non-deck HTML uses the sandboxed renderer; Markdown never enables raw HTML.
 
+Document table cells keep their words whole, except in History's Before and
+After panes, where they wrap anywhere so a table fits its pane. In a source, a
+table wider than its pane scrolls sideways in its own box, with a drawn scroll
+bar and a tab stop, and the text around it stays in place. In a document Output, a wider
+table scrolls the page sideways, and the page shows its scroll bar.
+
 A deck Output has exactly **Preview · History**. Preview is the editor and
 exposes **Add to chat**. The file type label reads **Deck**.
 The **Notes** toggle sits at the right end of the Output tab row; the notes text shows under the filmstrip. There is no **Expand** control.

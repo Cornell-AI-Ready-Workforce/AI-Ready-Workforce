@@ -8,7 +8,11 @@ import { artifactIdOf, latestRevision, MEMO, openFile, openHtmlSession, serveSou
 // frame's bridge script and watchPageWidth on a document Output's page. Each
 // measures with the attribute off, calls an overflow of 1 px a fit, and keeps
 // the scroll position. Each test serves the stored body of one seeded file
-// with a wide table added (serveSourceBody); the API keeps the stored body.
+// with wide content added (serveSourceBody); the API keeps the stored body.
+// A source table scrolls in its own box, so the page test gets a wide block,
+// and its own test checks a wide table: the page stays narrow, the table's
+// box scrolls with the 8 px bar (WebKit), and the bridge gives the box a tab
+// stop and a name.
 //
 // Where each check can fail: data-wide changes only ::-webkit-scrollbar
 // rules, so it changes the page's size only where the engine draws a styled
@@ -38,13 +42,15 @@ type Action = "read" | "end" | "quiet"
 // probe waits (2 s for "quiet", three animation frames otherwise). `bar` is
 // the sideways bar's height, `sideBar` the width of the bar down the side,
 // and `native` the width of the engine's own bar.
-type Geometry = { wide: boolean; changes: number; quiet: number; x: number; y: number; maxX: number; maxY: number; scrollWidth: number; bar: number; sideBar: number; native: number }
+// `table` reads the source's #e2e-wide-table, if any, after focusing it.
+type TableGeometry = { scrollWidth: number; clientWidth: number; bar: number; focused: boolean }
+type Geometry = { wide: boolean; changes: number; quiet: number; x: number; y: number; maxX: number; maxY: number; scrollWidth: number; bar: number; sideBar: number; native: number; table?: TableGeometry | null }
 
 const FRAME_HEIGHT = 460
 
-// A table of fixed width, so the frame's scrollWidth is a whole number and
+// A block of fixed width, so the frame's scrollWidth is a whole number and
 // the 1 px tolerance has an exact edge.
-const FRAME_TABLE = `<table style="width:1200px;table-layout:fixed"><tbody><tr>${["Region", "Revenue", "Plan", "Gap", "Orders", "Returns", "Margin", "Owner"].map((word) => `<td>${word}</td>`).join("")}</tr></tbody></table>`
+const FRAME_WIDE = `<div style="width:1200px">${["Region", "Revenue", "Plan", "Gap", "Orders", "Returns", "Margin", "Owner"].join(" · ")}</div>`
 
 // One-word cells keep their width at every pane width (L626), so the table
 // is wider than the pane and its width does not change as the pane changes.
@@ -54,6 +60,16 @@ const OUTPUT_TABLE = [
   ...OUTPUT_WORDS.map((word, index) => `<th data-id="e2e-w-h${index}">${word}</th>`),
   '</tr></thead><tbody><tr data-id="e2e-w-row">',
   ...OUTPUT_WORDS.map((word, index) => `<td data-id="e2e-w-c${index}">${word.toLowerCase()}</td>`),
+  "</tr></tbody></table>",
+].join("")
+
+// The same one-word cells in a source table: wider than the frame at every
+// pane width, so the table scrolls in its own box.
+const FRAME_TABLE = [
+  '<table id="e2e-wide-table"><thead><tr>',
+  ...OUTPUT_WORDS.map((word) => `<th>${word}</th>`),
+  "</tr></thead><tbody><tr>",
+  ...OUTPUT_WORDS.map((word) => `<td>${word.toLowerCase()}</td>`),
   "</tr></tbody></table>",
 ].join("")
 
@@ -71,7 +87,13 @@ const FRAME_PROBE = `(() => {
     probe.remove();
     return size;
   };
-  const read = () => ({ wide: html.hasAttribute("data-wide"), changes, x: scrollX, y: scrollY, maxX: html.scrollWidth - html.clientWidth, maxY: html.scrollHeight - html.clientHeight, scrollWidth: html.scrollWidth, bar: innerHeight - html.clientHeight, sideBar: innerWidth - html.clientWidth, native: native() });
+  const readTable = () => {
+    const table = document.getElementById("e2e-wide-table");
+    if (!table) return null;
+    table.focus();
+    return { scrollWidth: table.scrollWidth, clientWidth: table.clientWidth, bar: table.offsetHeight - table.clientHeight - parseFloat(getComputedStyle(table).borderTopWidth), focused: document.activeElement === table };
+  };
+  const read = () => ({ wide: html.hasAttribute("data-wide"), changes, x: scrollX, y: scrollY, maxX: html.scrollWidth - html.clientWidth, maxY: html.scrollHeight - html.clientHeight, scrollWidth: html.scrollWidth, bar: innerHeight - html.clientHeight, sideBar: innerWidth - html.clientWidth, native: native(), table: readTable() });
   const frames = (count, then) => (count ? requestAnimationFrame(() => frames(count - 1, then)) : then());
   addEventListener("message", (event) => {
     const data = event.data;
@@ -201,7 +223,7 @@ test("a source document wider than its frame scrolls sideways with the 8 px bar,
   const { sessionId } = await openHtmlSession(app, browser)
   const artifactId = await artifactIdOf(app, browser, sessionId, VP_EMAIL)
   const stored = (await latestRevision(app, browser, sessionId, artifactId)).content
-  await serveSourceBody(browser, artifactId, insertBefore(insertBefore(stored, "</main>", FRAME_TABLE), "</body>", `<script>${FRAME_PROBE}</script>`))
+  await serveSourceBody(browser, artifactId, insertBefore(insertBefore(stored, "</main>", FRAME_WIDE), "</body>", `<script>${FRAME_PROBE}</script>`))
   await browser.reload()
   await openFile(screen, VP_EMAIL)
   const html = browser.frameLocator(`iframe[title="${VP_EMAIL}"]`).locator("html")
@@ -300,4 +322,29 @@ test("a document Output wider than its page scrolls sideways with the 8 px bar, 
   expect(fits.quiet).toBe(0)
   expect([fits.bar, fits.sideBar], "no styled bar stays on the tall page").toEqual([0, fits.native])
   await app.screenshot("scroll-bar-output-fits")
+})
+
+test("a wide table in a source document scrolls in its own box with the 8 px bar and a tab stop, and the page stays narrow", { tags: ["html-formats", "cross-browser"], timeout: 180_000 }, async ({ app, screen, browser }) => {
+  const { sessionId } = await openHtmlSession(app, browser)
+  const artifactId = await artifactIdOf(app, browser, sessionId, VP_EMAIL)
+  const stored = (await latestRevision(app, browser, sessionId, artifactId)).content
+  await serveSourceBody(browser, artifactId, insertBefore(insertBefore(stored, "</main>", FRAME_TABLE), "</body>", `<script>${FRAME_PROBE}</script>`))
+  await browser.reload()
+  await openFile(screen, VP_EMAIL)
+  const frame = browser.frameLocator(`iframe[title="${VP_EMAIL}"]`)
+  const html = frame.locator("html")
+  await expect(html).toHaveAttribute("data-profile", "document")
+  await sizeFrame(browser, {})
+
+  // The bridge marks the box once the table runs past it; the page fits.
+  const table = frame.locator("#e2e-wide-table")
+  await expect(table).toHaveAttribute("tabindex", "0")
+  await expect(table).toHaveAttribute("aria-label", "Scrollable table")
+  await expect(html).not.toHaveAttribute("data-wide")
+  const read = await probeFrame(browser, "read")
+  expect(read.wide).toBe(false)
+  expect(read.table!.scrollWidth).toBeGreaterThan(read.table!.clientWidth)
+  expect(read.table!.focused, "the box takes focus").toBe(true)
+  if (await drawsStyledBars(browser)) expect(read.table!.bar, "the styled bar is 8 px").toBe(8)
+  await app.screenshot("scroll-bar-source-table")
 })

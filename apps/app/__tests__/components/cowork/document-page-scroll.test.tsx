@@ -9,7 +9,7 @@
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest"
 
 import { outputTemplateArtifact } from "@/__tests__/factories/server-format"
 import { FileViewerPane } from "@/components/candidate/cowork/file-viewer-pane"
@@ -44,6 +44,37 @@ describe("the document page's scroll bar", () => {
     }
     expect(output("document.html")).toContain(`${bar("")}{width:8px;height:8px}`)
     expect(output("email.html")).not.toContain("::-webkit-scrollbar")
+  })
+})
+
+describe("a table in a source document", () => {
+  // jsdom has no layout: the computed rules are the check here.
+  // document-scroll-bar.e2e.ts checks the widths, the bar and the tab stop.
+  const table = (root: "source" | "output") => {
+    const html = document.documentElement
+    html.setAttribute("data-profile", "document")
+    html.toggleAttribute("data-output-root", root === "output")
+    const style = document.createElement("style")
+    style.textContent = profileStylesheet("document")
+    const element = document.createElement("table")
+    document.head.append(style)
+    document.body.append(element)
+    onTestFinished(() => {
+      style.remove()
+      element.remove()
+      html.removeAttribute("data-profile")
+      html.removeAttribute("data-output-root")
+    })
+    return getComputedStyle(element)
+  }
+
+  it("scrolls sideways in its own box, as wide as its columns up to the page", () => {
+    const style = table("source")
+    expect([style.display, style.width, style.maxWidth, style.overflowX]).toEqual(["block", "fit-content", "100%", "auto"])
+  })
+
+  it("keeps an output's table as a table: its page scrolls sideways", () => {
+    expect(table("output").display).toBe("table")
   })
 })
 

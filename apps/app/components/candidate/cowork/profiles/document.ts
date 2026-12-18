@@ -30,8 +30,19 @@ const FONT = "var(--doc-font,var(--font-sans,system-ui,sans-serif))"
 // bars of a box, so it applies only while the box carries data-wide: its page
 // is wider than the pane (the frame's bridge script and OutputPage measure it).
 // A page that fits keeps the browser's own bars.
-const bar = (part: string, body: string) =>
-  `html[data-profile="document"][data-wide]:not([${OUTPUT_ROOT_ATTRIBUTE}])::-webkit-scrollbar${part},:host([data-wide])::-webkit-scrollbar${part}{${body}}`
+const PAGE_BOXES = [`html[data-profile="document"][data-wide]:not([${OUTPUT_ROOT_ATTRIBUTE}])`, ":host([data-wide])"]
+// A table in a source frame's document: its own sideways scroll box.
+const SOURCE_TABLE = `:where(html[data-profile="document"]:not([${OUTPUT_ROOT_ATTRIBUTE}])) table`
+const bar = (boxes: string[], part: string, body: string) =>
+  `${boxes.map((box) => `${box}::-webkit-scrollbar${part}`).join(",")}{${body}}`
+// The drawn bar: thin and in the document tokens.
+const BAR_RULES = [
+  ["", "width:8px;height:8px"],
+  ["-thumb", "border-radius:4px;background:color-mix(in srgb,var(--doc-muted) 55%,var(--doc-bg))"],
+  ["-thumb:hover", "background:var(--doc-muted)"],
+  ["-track", "background:transparent"],
+  ["-corner", "background:transparent"],
+]
 
 const is = (tag: string, block = tag) => `:is(${tag},[data-block="${block}"])`
 const TITLE = `:is(h1:not([data-org]),h2[data-title],[data-block="h1"],[data-block="title"])`
@@ -73,12 +84,19 @@ export const DOCUMENT_CSS = [
   `${ROOT} hr{border:0;border-top:1px solid var(--doc-rule)}`,
   // Tables: the spreadsheet profile's header row and grid (owner pick M1).
   `${ROOT} table{border-collapse:separate;border-spacing:0;border-top:1px solid var(--doc-rule);border-left:1px solid var(--doc-rule);font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums}`,
-  // A cell keeps its words whole (L626): a table wider than the pane scrolls its file sideways.
+  // A cell keeps its words whole (L626). In an Output, a table wider than the
+  // pane scrolls its page sideways.
   `${ROOT} :is(th,td){padding:6px 10px;border-right:1px solid var(--doc-rule);border-bottom:1px solid var(--doc-rule);text-align:left;vertical-align:top;overflow-wrap:break-word}`,
   `${ROOT} th{background:var(--doc-bg);font-weight:600;box-shadow:inset 0 -2px 0 var(--doc-rule)}`,
   // A numeric cell wraps at its spaces and keeps each number whole, so a header
   // or a term in a fixed-width column ("Price / person") does not clip.
   `${ROOT} [data-numeric]{text-align:right;overflow-wrap:normal}`,
+  // In a source, a table wider than the frame scrolls sideways in its own box,
+  // so the text around it stays in place; a table that fits keeps its width.
+  // As a block the table is the scroll box, and the browser draws its rows in
+  // an anonymous table inside it. The table's top and left borders stay on the
+  // box, and the columns slide under them while the table scrolls.
+  `${SOURCE_TABLE}{display:block;width:fit-content;max-width:100%;overflow-x:auto}`,
   // In the app's table region the region draws the outer edge.
   `${ROOT} .workspace-table-scroll{border-color:var(--doc-rule);border-radius:6px}`,
   `${ROOT} .workspace-table-scroll table{border:0}`,
@@ -95,10 +113,9 @@ export const DOCUMENT_CSS = [
   `${ROOT} figure[data-chart]{padding:14px 16px;border:1px solid var(--doc-rule);border-radius:6px}`,
   `${ROOT} figure:not([data-chart]) > svg{fill:var(--doc-accent)}`,
   `${ROOT} main[data-doc] > footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--doc-rule);font-size:12px;color:var(--doc-muted)}`,
-  // A page wider than its pane keeps its scroll bars drawn (L628).
-  bar("", "width:8px;height:8px"),
-  bar("-thumb", "border-radius:4px;background:color-mix(in srgb,var(--doc-muted) 55%,var(--doc-bg))"),
-  bar("-thumb:hover", "background:var(--doc-muted)"),
-  bar("-track", "background:transparent"),
-  bar("-corner", "background:transparent"),
+  // A page wider than its pane keeps its scroll bars drawn (L628), and so
+  // does a source table wider than its frame. The table's box is as tall as its
+  // rows, so only its sideways bar shows.
+  ...BAR_RULES.map(([part, body]) => bar(PAGE_BOXES, part, body)),
+  ...BAR_RULES.map(([part, body]) => bar([SOURCE_TABLE], part, body)),
 ].join("\n")

@@ -39,6 +39,14 @@
 //   html's inline style as it was (cssText, so an authored longhand or
 //   !important value stays). The same step runs in OutputPage's measure; the
 //   frame cannot import it.
+// - A table that is its own scroll box (a document source's table) and runs
+//   more than 1 px past it gets a tab stop while it does, so a keyboard can
+//   scroll it, and the name of the app's table region (table-scroll.tsx,
+//   written out because the frame cannot import it) when it has no name of its
+//   own. It keeps its table role. The same measure runs it, and it takes back
+//   only what it added: the stored source is never changed. While the box has
+//   focus, the left and right arrow keys move it 80 px, as in the app's table
+//   region: WebKit does not scroll a focused box with them.
 export const SOURCE_FRAME_BRIDGE_SCRIPT = `(() => {
 "use strict";
 const memoryStorage = () => {
@@ -156,6 +164,32 @@ window.addEventListener("scroll", scheduleSelection, true);
 window.addEventListener("resize", scheduleSelection);
 const page = document.documentElement;
 let widthFrame = 0;
+const tableStops = new WeakMap();
+const measureTables = () => {
+  for (const table of Array.from(document.getElementsByTagName("table"))) {
+    const overflow = getComputedStyle(table).overflowX;
+    const scrolls = (overflow === "auto" || overflow === "scroll") && table.scrollWidth > table.clientWidth + 1;
+    const added = tableStops.get(table);
+    if (scrolls && !added) {
+      const stop = !table.hasAttribute("tabindex");
+      const name = !table.caption && !table.hasAttribute("aria-label") && !table.hasAttribute("aria-labelledby");
+      if (stop) table.setAttribute("tabindex", "0");
+      if (name) table.setAttribute("aria-label", "Scrollable table");
+      tableStops.set(table, { stop, name });
+    } else if (!scrolls && added) {
+      if (added.stop) table.removeAttribute("tabindex");
+      if (added.name) table.removeAttribute("aria-label");
+      tableStops.delete(table);
+    }
+  }
+};
+document.addEventListener("keydown", (event) => {
+  const table = event.target;
+  if (!tableStops.has(table) || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  table.scrollLeft += event.key === "ArrowRight" ? 80 : -80;
+});
 const measureWidth = () => {
   widthFrame = 0;
   const left = window.scrollX;
@@ -170,6 +204,7 @@ const measureWidth = () => {
     page.style.cssText = cssText;
   }
   if (window.scrollX !== left || window.scrollY !== top) window.scrollTo({ left, top, behavior: "instant" });
+  measureTables();
 };
 const widthObserver = new ResizeObserver(() => {
   if (!widthFrame) widthFrame = requestAnimationFrame(measureWidth);
