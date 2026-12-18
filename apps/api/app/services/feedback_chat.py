@@ -135,15 +135,11 @@ def build_chat_prompt(served_text: str, record, history: list[dict]) -> str:
     from app.services.steps_chat import steps_reader_input
 
     bundle = _validated_chat_bundle(record)
-    evidence = record.get("scoring_evidence", {})
+    windows = record["message_windows"]
     data = steps_reader_input(bundle, served_text, record.get("cards", {}))
     for message in data["messages"]:
-        if message["role"] != "candidate":
-            continue
-        if message["message_id"] in evidence["setup_prompt_ids"]:
-            message["window"] = "setup"
-        elif message["message_id"] in evidence["later_prompt_ids"]:
-            message["window"] = "later"
+        if message["role"] == "candidate" and message["message_id"] in windows:
+            message.update(windows[message["message_id"]])
     data["history"] = [{key: message[key] for key in ("id", "role", "text")} for message in history[:-1]]
     question = {key: history[-1][key] for key in ("id", "role", "text")} if history else None
     return render_prompt("", data, CHAT_REQUEST + "\n" + json.dumps(question, ensure_ascii=False))

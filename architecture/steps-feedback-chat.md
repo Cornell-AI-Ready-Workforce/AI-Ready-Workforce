@@ -23,7 +23,8 @@ Tip check:
 Feedback chat (`feedback_assistant_chat`, medium effort):
 
 - The prompt is a steps copy of the chat prompt. It takes the order of events from `final_review`, the message windows or a quoted text (L283).
-- The first AI file revision separates setup messages from later messages. A chat answer, a participant edit, a failed turn or an empty change does not move this boundary. Message order comes from the event stream through submission.
+- The first AI file revision separates setup messages from later messages. A chat answer, a participant edit, a failed turn or an empty change does not move this boundary.
+- Each participant message before submission lists the submitted files that the AI had already changed (`ai_changed_files`). Chat uses the event stream order and matches each applied revision by artifact ID. A change to an unsubmitted file starts the later window but leaves the list empty if the AI has changed no submitted file. Messages without a place in the stream carry no timing claim. These fields appear only in the chat request.
 - The chat sees titles for .xlsx, .xls, .csv and .tsv sources. Quote verification and the checker can use source bodies. The chat identifies a title-only source when the visible record leaves a reason unresolved.
 - When the person asks how sure the feedback is, the chat says in one sentence that the feedback gives no certainty rating, then answers the rest (L276).
 - Every source carries a plain title: the title without a known file extension, with underscores and hyphens read as spaces. After every check passes, code replaces a source's file name with its plain title outside double-quoted spans in the chat answer and its example; quotes and fact reference spans stay exact (L263).

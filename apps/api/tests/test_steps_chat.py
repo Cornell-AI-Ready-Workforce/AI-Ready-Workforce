@@ -126,7 +126,7 @@ def test_steps_chat_record_fills_the_live_data_from_the_served_cards(steps):  # 
     assert [row["role"] for row in bundle["messages"]] == ["candidate", "assistant"]
     assert bundle["messages"][0]["body"] == "Draft the plan for the offsite."
     candidate = bundle["messages"][0]["message_id"]
-    assert record["scoring_evidence"] == {"setup_prompt_ids": [candidate], "later_prompt_ids": []}
+    assert record["message_windows"] == {candidate: {"window": "setup", "ai_changed_files": []}}
     [final] = bundle["final_files"]
     assert final["slot_id"] == "plan" and final["text"]
     assert {row["revision_id"]: row.get("content_ref") for row in bundle["revisions"]}[final["revision_id"]] == final["revision_id"]

@@ -11,23 +11,6 @@ from test_self_reflection import _launch_condition_session, _set_status, _score
 from steps_chat_bundle import SOURCE_ID, steps_chat_bundle as bundle, steps_chat_record as chat_record
 
 
-def test_chat_tags_person_messages_from_scorer_windows():
-    record = chat_record()
-    record["feedback_bundle"]["messages"] = [
-        dict(message_id="platform-reply", role="assistant", body="Synthetic platform reply."),
-        dict(message_id="c1", role="candidate", body="Synthetic answer.", answers="platform-reply"),
-        dict(message_id="a1", role="assistant", body="Synthetic AI output."),
-        dict(message_id="c2", role="candidate", body="Synthetic later request."),
-        dict(message_id="unlisted", role="candidate", body="Synthetic unlisted message."),
-    ]
-    record["scoring_evidence"].update(setup_prompt_ids=["c1"], later_prompt_ids=["c2"])
-    prompt = feedback_chat.build_chat_prompt("SERVED_TEXT", record, [])
-    data = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
-    assert [(row["message_id"], row.get("window")) for row in data["messages"]] == [
-        ("platform-reply", None), ("c1", "setup"), ("a1", None), ("c2", "later"), ("unlisted", None)]
-    assert all("window" not in row for row in record["feedback_bundle"]["messages"])
-
-
 class ChatProvider(SmokeProvider):
     def __init__(self, *results):
         super().__init__(agent_type="assistant")

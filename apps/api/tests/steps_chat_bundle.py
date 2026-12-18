@@ -44,7 +44,7 @@ def steps_chat_bundle():
     return deepcopy(_BUNDLE)
 
 
-def steps_chat_record(bundle=None, *, setup=("c1",), later=()):
+def steps_chat_record(bundle=None):
     """The chat record that feedback_chat reads: the bundle, the message windows and the served cards."""
     return dict(feedback_bundle=steps_chat_bundle() if bundle is None else bundle,
-                scoring_evidence=dict(setup_prompt_ids=list(setup), later_prompt_ids=list(later)), cards={})
+                message_windows={"c1": {"window": "setup", "ai_changed_files": []}}, cards={})

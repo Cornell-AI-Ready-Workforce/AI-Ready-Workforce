@@ -86,25 +86,30 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
                    {"overall": {"shown": debrief["overall_score_out_of_5"]}})},
         served_feedback=None,
     )
-    return {"feedback_bundle": bundle, "scoring_evidence": _prompt_windows(messages, events), "cards": cards}
+    return {"feedback_bundle": bundle, "message_windows": _prompt_windows(messages, events, final_files), "cards": cards}
 
 
-def _prompt_windows(messages: list[dict], events: list[dict]) -> dict[str, list[str]]:
-    """Match the scorer's trace in stream order. Only changeset_applied emits AI revision entries."""
+def _prompt_windows(messages: list[dict], events: list[dict], final_files: list[dict]) -> dict[str, dict]:
+    """Snapshot the submitted files already changed by the AI at each request, in stream order."""
     candidates = {row["message_id"] for row in messages if row["role"] == "candidate" and row["body"] is not None}
-    setup: list[str] = []
-    later: list[str] = []
-    window = setup
+    windows = {}
+    changed: set[str] = set()
     for event in events:
         kind = event["event_type"]
         if kind == "session_submitted":
             break
         payload = event.get("payload") or {}
-        if kind == "changeset_applied" and payload.get("revisions"):
-            window = later
+        if kind == "changeset_applied":
+            try:
+                changed.update(row["artifact_id"] for row in payload["revisions"])
+            except KeyError, TypeError:
+                raise ValueError("feedback_chat_steps_changeset_invalid") from None
         elif kind == "workspace_message_appended" and payload.get("message_id") in candidates:
-            window.append(payload["message_id"])
-    return {"setup_prompt_ids": setup, "later_prompt_ids": later}
+            windows[payload["message_id"]] = {
+                "ai_changed_files": sorted(f["slot_id"] for f in final_files if f["artifact_id"] in changed),
+                "window": "later" if changed else "setup",
+            }
+    return windows
 
 
 def _card_moves(cards: dict[str, dict], questions: Mapping[str, str]) -> list[dict[str, Any]]:

@@ -31,7 +31,7 @@ Exact span: a substring copied without change from one message, revision, source
 Clicked option: a message the person sent by clicking one of the options the AI offered in a question. It carries answers (the question's message id) and answer_kind clicked_option. When you cite a clicked option, say that the person chose it from the AI's options.
 History and question: the chat so far and the current message, each with an id you cite as source_id when you quote the person.
 Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they happened. An empty list means the record shows no such act for that file.
-Window: setup marks messages before the first AI file change. The value later marks messages after it. A chat reply alone keeps the window at setup.'''
+Window: setup means before the AI changed any file. Later means it had changed at least one file. A later message can still precede the first change to another file. Each message’s ai_changed_files lists the submitted files the AI had already changed when the person sent it. Use the list to answer about a particular file.'''
 
 CHAT_EXAMPLES = '''in_scope, right: answer "You wrote "Can you check the tables?". The move needs a named value and a source to check it against. Your message named neither. The tip under Diligence shows one way to do that." evidence_refs: the person's message span.
 in_scope, near miss (judges the move again): answer "You did check, so this should have counted." Quote the message and say what the rule needs. When a task message could meet the rule, set review_kind move_label.
