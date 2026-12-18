@@ -1,6 +1,20 @@
 from typing import Literal, cast
 
+from sqlalchemy import select
+
+from app.models.entities import FeedbackChatMessageModel
 from app.schemas.feedback_chat import FeedbackChatMessage, FeedbackQuotedSpan
+
+
+def _history_query(session_id, tenant_id):
+    message = FeedbackChatMessageModel
+    return select(message).where(
+        message.tenant_id == tenant_id, message.session_id == str(session_id),
+    ).order_by(message.created_at, message.id)
+
+
+def _history(db, session_id, tenant_id):
+    return list(db.scalars(_history_query(session_id, tenant_id)))
 
 
 def _public_message(row, quoted_spans=None) -> FeedbackChatMessage:

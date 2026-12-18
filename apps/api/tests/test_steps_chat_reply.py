@@ -81,3 +81,31 @@ def test_a_steps_bundle_receives_the_steps_chat_prompt(steps):  # noqa: F811
     assert result.status == "delivered"
     labels = feedback_labels_for_bundle(data)
     assert provider.calls[0][2]["system_message"] == render_feedback_labels(STEPS_CHAT_PROMPT, labels)
+
+
+def test_feedback_reply_reads_one_snapshot_while_holding_the_session_lock(steps):  # noqa: F811 - imported pytest fixture
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+
+    from app.db.router import get_session_for_tenant
+
+    sid = scored_chat_session(steps)
+    exchange = feedback_chat.submit_message(
+        session_id=sid, tenant_id="tenant_a", candidate_id=PERSON, text="Why did I get this step?",
+    )
+    snapshots = []
+
+    def record_transaction(session, transaction, connection):
+        if not transaction.nested:
+            snapshots.append((session, connection.get_isolation_level()))
+
+    with get_session_for_tenant("tenant_a") as db:
+        event.listen(Session, "after_begin", record_transaction)
+        try:
+            _, _, history = feedback_chat._reply_inputs(
+                db, session_id=str(sid), tenant_id="tenant_a", message_id=str(exchange.message.id),
+            )
+        finally:
+            event.remove(Session, "after_begin", record_transaction)
+        assert history[-1]["text"] == "Why did I get this step?"
+        assert snapshots == [(db, "REPEATABLE READ")]

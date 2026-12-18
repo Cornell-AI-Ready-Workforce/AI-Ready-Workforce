@@ -2,6 +2,12 @@
 
 Status: canonical | Last verified: 2026-12-18
 
+The feedback reader and reply worker each use one repeatable-read snapshot
+for the first served feedback, its exact score and the evidence packet.
+The reply worker also reads the message history in that snapshot. It holds
+the session lock against content purge until it has read those inputs and
+releases the connection before calling the model.
+
 Deliverable roles:
 
 - `steps_v1` scoring reads the frozen roles. A submitted deliverable without a role fails with `steps_evidence_role_missing`.

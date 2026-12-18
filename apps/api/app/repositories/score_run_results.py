@@ -1,5 +1,6 @@
 """Read the result of an explicit completed score run, current or historical."""
 
+from contextlib import nullcontext
 from typing import Any, Callable
 
 from sqlalchemy import and_, select
@@ -13,10 +14,11 @@ def score_result_for_run(
     serialize_row: Callable[[Any], dict[str, Any]],
     session_id: Any,
     score_run_id: Any,
+    *, db=None,
 ) -> dict[str, Any] | None:
     key = _to_storage_key(session_id)
-    with session_factory() as db:
-        row = db.execute(
+    with (session_factory() if db is None else nullcontext(db)) as connection:
+        row = connection.execute(
             select(ScoreResultModel)
             .join(
                 ScoreRunModel,

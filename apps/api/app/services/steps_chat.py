@@ -50,10 +50,10 @@ def steps_reader_input(bundle: dict[str, Any], served_text: str, cards: dict) ->
     return data
 
 
-def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tuple[dict, dict]) -> dict[str, Any]:
+def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tuple[dict, dict], db=None) -> dict[str, Any]:
     """The chat record of a steps_v1 score: feedback_bundle, the message windows and the cards the person saw."""
     try:
-        records, _ = steps_packet_inputs(tenant_id=tenant_id, session_id=str(session_id))
+        records, _ = steps_packet_inputs(tenant_id=tenant_id, session_id=str(session_id), db=db)
     except StepsRecordsError as error:
         raise ValueError(str(error)) from None
     instrument = next(row["instrument_snapshot"] for row in records.sessions if row["id"] == str(session_id))

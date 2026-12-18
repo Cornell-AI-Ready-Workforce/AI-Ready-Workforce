@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy import select, func
+from sqlalchemy import case, select, func
 
 from app.services.candidate_session_access import require_candidate_session_accessible
 from app.db.router import get_session_for_tenant
@@ -38,7 +38,7 @@ from app.services.feedback_instances import first_served_feedback
 from app.services.feedback_chat_gates import (_chat_task, _closed, _conflict, _lock_open, _lock_purged, _purged,
     _served_payload, _task_two_launched)
 from app.services.feedback_chat_record import _session_record
-from app.services.feedback_chat_messages import _public_message
+from app.services.feedback_chat_messages import _history, _history_query, _public_message
 from app.services.job_defaults import JOB_MAX_ATTEMPTS
 from app.services.job_errors import job_error_code
 from app.repositories.runtime import scoring_repository, session_repository
@@ -349,20 +349,22 @@ def _access(session_id, tenant_id, candidate_id):
         raise _conflict("feedback_chat_not_in_arm")
     if not _chat_task(session):
         raise _conflict("feedback_chat_not_task_1")
-    served = first_served_feedback(tenant_id=tenant_id, session_id=session_id)
-    if served is None:
-        raise _conflict("feedback_chat_feedback_not_served")
-    try:
-        record = _session_record(session_id, tenant_id=tenant_id, served=served)
-    except ValueError as error:
-        raise _conflict(str(error)) from None
+    with get_session_for_tenant(tenant_id) as db:
+        db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        served = first_served_feedback(tenant_id=tenant_id, session_id=session_id, db=db)
+        if served is None:
+            raise _conflict("feedback_chat_feedback_not_served")
+        try:
+            record = _session_record(session_id, tenant_id=tenant_id, served=served, db=db)
+        except ValueError as error:
+            raise _conflict(str(error)) from None
     if record is None:
         raise _conflict("feedback_chat_session_record_unavailable")
     try:
         _validated_chat_bundle(record)
     except ValueError:
         raise _conflict("feedback_chat_bundle_unavailable") from None
-    return session, served, record
+    return session, record
 
 
 def _append_locked(db, session_id, tenant_id, event_type, payload):
@@ -395,35 +397,31 @@ def _message_payload(message):
 
 
 def _expire_pending(db, session_id, tenant_id, *, all_pending=False):
+    """Reconcile pending replies under the session lock and return the ordered history unless closing."""
     message, job = FeedbackChatMessageModel, JobRunModel
     terminal = select(job.id).where(job.tenant_id == tenant_id, job.job_type == "feedback_chat_reply",
         job.target_id == str(session_id), job.idempotency_key == message.id,
         job.status.in_(("completed", "failed_permanent"))).exists()
-    rows = db.execute(select(message, terminal).where(message.tenant_id == tenant_id,
-        message.session_id == str(session_id), message.status == "pending")).all()
+    pending = message.status == "pending"
+    query = _history_query(session_id, tenant_id).add_columns(case((pending, terminal), else_=False))
+    rows = db.execute(query.where(pending) if all_pending else query).all()
     cutoff = datetime.now(timezone.utc) - timedelta(seconds=CHAT_PENDING_LEASE_SECONDS)
     for row, terminal_job in rows:
+        if row.status != "pending":
+            continue
         failure_code = "closed" if all_pending else "job_failed" if terminal_job else "timeout" if row.created_at < cutoff else None
         if failure_code:
             row.status = "failed"
             _append_locked(db, session_id, tenant_id, "feedback_chat_reply_failed", {**_message_payload(row), "failure_code": failure_code})
-
-
-def _history(db, session_id, tenant_id):
-    return list(db.scalars(select(FeedbackChatMessageModel).where(FeedbackChatMessageModel.tenant_id == tenant_id,
-        FeedbackChatMessageModel.session_id == str(session_id)).order_by(FeedbackChatMessageModel.created_at, FeedbackChatMessageModel.id)))
+    return [row for row, _ in rows]
 
 
 def read_chat(*, session_id, tenant_id, candidate_id):
-    session, _, record = _access(session_id, tenant_id, candidate_id)
+    session, record = _access(session_id, tenant_id, candidate_id)
     with get_session_for_tenant(tenant_id) as db:
-        _lock_open(db, session_id, tenant_id)
-        opened = db.scalar(select(EventLogModel.id).where(EventLogModel.tenant_id == tenant_id,
-            EventLogModel.session_id == str(session_id), EventLogModel.event_type == "feedback_chat_opened").limit(1))
-        if opened is None:
+        if not _lock_open(db, session_id, tenant_id):
             _append_locked(db, session_id, tenant_id, "feedback_chat_opened", {})
-        _expire_pending(db, session_id, tenant_id)
-        rows = _history(db, session_id, tenant_id)
+        rows = _expire_pending(db, session_id, tenant_id)
         sent = sum(row.role == "candidate" for row in rows)
         evidence = _chat_evidence(_validated_chat_bundle(record), [{"id": row.id, "role": row.role, "text": row.text} for row in rows if row.status == "delivered"])
         messages = [_public_message(row, _verified_quote_spans(row.text, evidence) if row.role == "assistant" and row.status == "delivered" else [])
@@ -452,8 +450,7 @@ def submit_message(*, session_id, tenant_id, candidate_id, text):
     _access(session_id, tenant_id, candidate_id)
     with get_session_for_tenant(tenant_id) as db:
         _lock_open(db, session_id, tenant_id)
-        _expire_pending(db, session_id, tenant_id)
-        history = _history(db, session_id, tenant_id)
+        history = _expire_pending(db, session_id, tenant_id)
         if any(row.status == "pending" for row in history):
             raise _conflict("feedback_chat_reply_pending")
         if sum(row.role == "candidate" for row in history) >= CHAT_MAX_CANDIDATE_MESSAGES:
@@ -479,12 +476,14 @@ def submit_message(*, session_id, tenant_id, candidate_id, text):
 
 
 def _reply_inputs(db, *, session_id, tenant_id, message_id):
+    # The served score, evidence packet and history must describe the same instant.
+    db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     # The session row lock keeps a purge out until the caller closes db, before the model call.
     if _lock_purged(db, session_id, tenant_id):
         raise _purged()
     served = first_served_feedback(tenant_id=tenant_id, session_id=session_id, db=db)
     try:
-        record = _session_record(session_id, tenant_id=tenant_id, served=served)
+        record = _session_record(session_id, tenant_id=tenant_id, served=served, db=db)
     except ValueError as error:
         # The read fails before any model call: report it as the open path (_access) does, with its code in the log.
         logger.warning("feedback_chat_record_unavailable error_code=%s", job_error_code(error))

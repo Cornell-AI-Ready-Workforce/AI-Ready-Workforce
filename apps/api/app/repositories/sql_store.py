@@ -584,9 +584,9 @@ class SQLStore(
                 f"session {key} has score results but no completed current run"
             )
 
-    def score_result_for_run(self, session_id: Any, score_run_id: Any) -> dict[str, Any] | None:
-        """Return the result a completed run produced for a session, current or not (L161)."""
-        return score_result_for_run(self._scores_session_factory, self.scores._serialize_row, session_id, score_run_id)
+    def score_result_for_run(self, session_id: Any, score_run_id: Any, *, db=None) -> dict[str, Any] | None:
+        """Read the specified completed run (L161)."""
+        return score_result_for_run(self._scores_session_factory, self.scores._serialize_row, session_id, score_run_id, db=db)
 
     def current_serving_report(self, session_id: Any) -> dict[str, Any] | None:
         """Return the serving report for a session (WS10 A3 finding 4).
