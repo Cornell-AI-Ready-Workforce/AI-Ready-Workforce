@@ -1,5 +1,5 @@
 """Serving report identity checks and score summaries without report payloads."""
-from sqlalchemy import Select, and_, case, select
+from sqlalchemy import Select, and_, case, func, select
 from sqlalchemy.orm import aliased
 
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
@@ -25,29 +25,36 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
     any_result = select(ScoreResultModel.id).where(
         ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
     ).correlate(SessionModel).exists()
-    prior_result = aliased(ScoreResultModel)
+    prior = aliased(ScoreResultModel)
+    # Only a promoted run needs the original timestamp.
+    # scored_at is non-null. A missing or ambiguous prior result yields NULL.
+    prior_scored_at = select(func.max(prior.scored_at)).where(
+        prior.tenant_id == tenant_id, prior.session_id == SessionModel.id,
+        prior.score_run_id == ScorePromotionModel.prior_run_id,
+    ).having(func.count() == 1).correlate(SessionModel, ScorePromotionModel).scalar_subquery()
     query = select(
         SessionModel.id, ReportModel.session_id.label("report_session_id"), ReportModel.score_result_id,
         ScoreResultModel.id.label("result_id"), ScoreResultModel.scoring_protocol, ScoreResultModel.overall_score,
-        case((ScorePromotionModel.session_id.is_not(None), prior_result.scored_at),
+        case((ScorePromotionModel.session_id.is_not(None), prior_scored_at),
              else_=ScoreResultModel.scored_at).label("scored_at"),
-        ScorePromotionModel.session_id.label("promotion_id"), prior_result.id.label("prior_result_id"),
+        ScorePromotionModel.session_id.label("promotion_id"),
         ScoreResultModel.needs_human_review, ScoreResultModel.trigger_codes,
         any_result.label("any_result"),
     ).outerjoin(ReportModel, and_(
         ReportModel.tenant_id == tenant_id, ReportModel.session_id == SessionModel.id,
     )).outerjoin(ScoreResultModel, and_(
-        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.id == serving_result,
+        # Expose the session key to the planner. The correlated result ID alone
+        # can turn a single-session request into a hash of every tenant score.
+        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
+        ScoreResultModel.id == serving_result,
     )).outerjoin(ScorePromotionModel, and_(
         ScorePromotionModel.tenant_id == tenant_id, ScorePromotionModel.session_id == SessionModel.id,
         ScorePromotionModel.promoted_run_id == ScoreResultModel.score_run_id,
-    )).outerjoin(prior_result, and_(
-        prior_result.tenant_id == tenant_id, prior_result.score_run_id == ScorePromotionModel.prior_run_id,
     )).where(SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys))
     summaries = {}
     with session_factory() as db:
         for row in db.execute(query):
-            if row.promotion_id is not None and row.prior_result_id is None:
+            if row.promotion_id is not None and row.scored_at is None:
                 raise ScoreServingIntegrityError("score_switch_prior_result_missing")
             if row.result_id is not None:
                 if row.report_session_id is None:

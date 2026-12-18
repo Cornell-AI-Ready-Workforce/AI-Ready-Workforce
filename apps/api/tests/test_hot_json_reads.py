@@ -90,3 +90,29 @@ def test_projected_serving_reads_preserve_integrity_failures(projected_store, co
             db.delete(db.get(ScoreResultModel, identities[0][1]))
     with pytest.raises(ScoreServingIntegrityError, match=error):
         current_serving_reports(factory, [sid], tenant_id='tenant_a')
+
+
+@pytest.mark.parametrize('prior', ['matching', 'missing', 'duplicate'])
+def test_promoted_summary_requires_the_original_score_from_this_session(projected_store, prior):
+    factory, identities = projected_store
+    sid, result_id, _ = identities[0]
+    original = datetime(2026, 9, 4, 9)
+    with factory.begin() as db:
+        current = db.get(ScoreResultModel, result_id)
+        prior_run = str(uuid4())
+        db.add(ScoreRunModel(id=prior_run, tenant_id='tenant_a', session_id=sid, scorer_version='test',
+                             rubric_record_id='rubric', rubric_version='v1', status='completed', is_current=False))
+        db.add(ScorePromotionModel(tenant_id='tenant_a', session_id=sid, prior_run_id=prior_run,
+                                   promoted_run_id=current.score_run_id, saved_report={}))
+        if prior != 'missing':
+            values = {column.name: getattr(current, column.name) for column in ScoreResultModel.__table__.columns}
+            values.update(id=str(uuid4()), score_run_id=prior_run, scored_at=original)
+            db.add(ScoreResultModel(**values))
+            if prior == 'duplicate':
+                db.add(ScoreResultModel(**{**values, 'id': str(uuid4())}))
+    if prior == 'matching':
+        report = current_serving_reports(factory, [sid], tenant_id='tenant_a')[sid]['score_result']
+        assert (report['id'], report['scored_at']) == (result_id, original)
+    else:
+        with pytest.raises(ScoreServingIntegrityError, match='score_switch_prior_result_missing'):
+            current_serving_reports(factory, [sid], tenant_id='tenant_a')
