@@ -33,7 +33,15 @@ def _definitions(root, name, digest):
     return snapshot, load_entries(root=Path(root), snapshot=snapshot)
 
 
-def definitions(choice=None):
+def definitions(choice=None, dimensions=None):
+    """The snapshot and entries of a library choice, with its pins checked.
+
+    This is the one place that applies the six-item Discernment rule. select_library passes the
+    unit's declared ``dimensions`` (L760): the choice may hold only their items and gates, and
+    it must hold the six exactly when Discernment is declared, so a four-dimension unit is
+    refused exactly as before. A load without dimensions (the runtime of a compiled unit)
+    refuses only part of the six.
+    """
     from aiw_scoring.library import library_root
 
     if choice is None:
@@ -45,9 +53,12 @@ def definitions(choice=None):
             or pin["block"] != "document"):
         raise RubricError("unit_library_snapshot_unknown")
     snapshot, entries = _definitions(str(library_root()), name, pin["sha256"])
-    from aiw_scoring.library_bodies import check_fixed_choice
+    from aiw_scoring.library_bodies import check_declared_items, check_fixed_choice
 
-    check_fixed_choice(snapshot, choice)
+    if dimensions is not None:
+        check_declared_items(snapshot, entries, choice, dimensions)
+    declares_discernment = dimensions is not None and "discernment" in dimensions
+    check_fixed_choice(snapshot, choice, required=declares_discernment)
     for item, digest in choice["items"].items():
         if snapshot["items"].get(item) != digest:
             raise RubricError(f"unit_item_hash_mismatch:{item}")

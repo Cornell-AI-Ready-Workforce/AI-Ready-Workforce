@@ -35,17 +35,17 @@ def library_choice_for(resolved) -> dict:
 
 
 def select_library(value, dimensions=DIMENSIONS):
-    """Check a unit's library choice. A gate is required only when the unit declares its
-    dimension (L760), and the fixed Discernment set only when it declares Discernment."""
+    """Check a unit's library choice. definitions() checks that the choice carries only items
+    and gates of the unit's declared dimensions (L760) and the fixed Discernment set. A gate is
+    required only when the unit declares its dimension."""
     choice = value.get("library", value.get("derivation", {}).get("library"))
     if choice is None:
         return None
     if "exclude_items" in value.get("derivation", {}):
         raise RubricError("unit_library_exclude_conflict")
-    snapshot, entries = definitions(choice)
-    from aiw_scoring.library_bodies import check_fixed_choice, fixed_exclusions
+    snapshot, entries = definitions(choice, dimensions)
+    from aiw_scoring.library_bodies import fixed_exclusions
 
-    check_fixed_choice(snapshot, choice, required="discernment" in dimensions)
     chosen = set(choice["items"])
     for item in snapshot["entry_order"]:
         entry = entries[item]

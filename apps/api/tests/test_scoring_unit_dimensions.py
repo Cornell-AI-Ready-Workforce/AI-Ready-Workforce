@@ -162,3 +162,18 @@ def test_a_one_skill_library_unit_keeps_the_gates_of_its_dimension(source_bundle
     unit['files'][unit['rubric']] = json.dumps(rubric)
     with pytest.raises(ScoringUnitError, match='^scoring_gate_required:des_15$'):
         scoring_unit_library.check_library(ScoringUnit.model_validate(unit))
+
+
+def test_a_one_skill_library_unit_with_an_item_of_another_dimension_is_refused(source_bundle, tmp_path, capsys):
+    from aiw_scoring.library import load_snapshot
+
+    output = tmp_path / 'output'
+    assert build.main([str(one_task_bundle(source_bundle, tmp_path / 'one', ['description'])), str(output), LABEL]) == 0
+    capsys.readouterr()
+    unit = unit_at(output)
+    rubric = json.loads(unit['files'][unit['rubric']])
+    snapshot = load_snapshot(Path(rubric['library']['snapshot']['file']).stem)
+    rubric['library']['items']['dil_1'] = snapshot['items']['dil_1']
+    unit['files'][unit['rubric']] = json.dumps(rubric)
+    with pytest.raises(ScoringUnitError, match='^scoring_item_dimension_undeclared:dil_1$'):
+        scoring_unit_library.check_library(ScoringUnit.model_validate(unit))

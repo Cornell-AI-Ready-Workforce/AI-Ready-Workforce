@@ -82,7 +82,7 @@ def test_an_unmapped_engine_refusal_fails_closed(monkeypatch, refusal, expected)
         raise refusal
 
     monkeypatch.setattr(checks, 'compile_unit', compile_unit)
-    unit = SimpleNamespace(files={}, wording='scenario/wording.json', rubric='r', binding='b')
+    unit = SimpleNamespace(files={}, wording='scenario/wording.json', rubric='r', binding='b', dimensions=None)
     with pytest.raises(ScoringUnitError) as caught:
         checks._compile(unit)
     assert str(caught.value) == expected

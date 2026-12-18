@@ -32,9 +32,18 @@ def fixed_exclusions(value, snapshot, entries):
     return excluded
 
 
+def check_declared_items(snapshot, entries, choice, dimensions):
+    """A unit that names its dimensions (L760) chooses only their items and gates; the code
+    names the first other one in snapshot order."""
+    chosen = set(choice["items"])
+    for item in snapshot["entry_order"]:
+        if item in chosen and entries[item]["dimension"] not in dimensions:
+            raise RubricError(f"unit_item_dimension_undeclared:{item}")
+
+
 def check_fixed_choice(snapshot, choice, *, required=False):
     """A fixed Discernment choice is all six items. A unit that does not declare
-    Discernment (L760) may choose none; compile passes ``required`` for one that does."""
+    Discernment (L760) chooses none; compile passes ``required`` for one that does."""
     if "discernment" in snapshot.get("fixed_dimensions", ()):
         chosen = {key for key in choice["items"] if key.startswith("dis_")}
         if chosen != SIX_ITEMS and (chosen or required):

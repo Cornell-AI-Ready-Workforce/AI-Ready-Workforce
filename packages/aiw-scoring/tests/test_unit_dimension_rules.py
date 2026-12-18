@@ -54,17 +54,22 @@ def test_the_same_files_as_a_four_dimension_unit_keep_todays_refusals(dimension,
     ("diligence", dict(removed={"dil_1", "dil_2", "dil_6", "dil_7"}),
      "unit_dimension_items_minimum"),
     ("discernment", dict(removed={"dis_1"}), "unit_discernment_set_locked"),
-    ("description", dict(added={"dis_1"}), "unit_discernment_set_locked"),
-], ids=["gate", "floor", "minimum", "gate-parent", "dil-minimum", "six", "part-of-six"])
+    ("description", dict(added={"dis_1"}), "unit_item_dimension_undeclared:dis_1"),
+    ("discernment", dict(added={"dil_5"}), "unit_item_dimension_undeclared:dil_5"),
+    ("diligence", dict(added={"des_15"}), "unit_item_dimension_undeclared:des_15"),
+], ids=["gate", "floor", "minimum", "gate-parent", "dil-minimum", "six", "other-item", "other-gate",
+        "other-gate-of-description"])
 def test_the_declared_dimension_keeps_its_rules(dimension, change, code):
     with pytest.raises(RubricError, match=f"^{code}$"):
         compile_unit(only(dimension, **change), RUBRIC, BINDING, [dimension])
 
 
-def test_items_of_an_undeclared_dimension_are_allowed_and_not_required():
-    unit = compile_unit(selected_files(), RUBRIC, BINDING, ["description"])
-    four = compile_unit(selected_files(), RUBRIC, BINDING)
-    assert unit.rubric.inventory() == four.rubric.inventory()
+def test_a_subset_unit_with_every_library_item_names_the_first_undeclared_one():
+    snapshot = load_snapshot("s3")
+    first = next(key for key in snapshot["entry_order"]
+                 if key in snapshot["items"] and not key.startswith("des_"))
+    with pytest.raises(RubricError, match=f"^unit_item_dimension_undeclared:{first}$"):
+        compile_unit(selected_files(), RUBRIC, BINDING, ["description"])
 
 
 def test_naming_all_four_compiles_exactly_as_no_field():

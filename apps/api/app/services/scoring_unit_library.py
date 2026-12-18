@@ -17,6 +17,7 @@ ENGINE_CODES = {
     'unit_library_snapshot_unknown': 'scoring_library_snapshot_unknown',
     'unit_item_hash_mismatch': 'scoring_item_hash_mismatch',
     'unit_item_tier_mismatch': 'scoring_item_tier_mismatch',
+    'unit_item_dimension_undeclared': 'scoring_item_dimension_undeclared',
     'unit_gate_parent_missing': 'scoring_gate_parent_missing',
     'unit_gate_required': 'scoring_gate_required',
     'unit_library_exclude_conflict': 'scoring_library_exclude_conflict',
