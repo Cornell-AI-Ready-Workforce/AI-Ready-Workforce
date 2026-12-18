@@ -20,7 +20,7 @@ from app.schemas.simulation import AssistantContextSnapshot, AssistantStageRef
 from app.services import assistant, assistant_context, assistant_generic_v3, assistant_interaction
 from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
-from app.services.assistant_changeset_errors import participant_edit_conflict_result
+from app.services.assistant_changeset_errors import changeset_compile_error_result, participant_edit_conflict_result
 from app.services.assistant_read_batch import recoverable_read_message
 from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
 from app.services.candidate_workspace_turn import prompt as workspace_prompt
@@ -44,6 +44,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.19": "6106c23c5d74a26095f54618eaa2559a73a37b2307984c44f7c6eadf7eeb6b1d",
     # 0.3.20 tests complete reads before a whole-file write on a separate branch.
     "0.3.21": "3975165a07b3bfe8ffc5da7643c1578ba4e433682fd07deeac1f36c45fe706d9",
+    "0.3.31-lab-stale": "6d0a541915384b896c52de427f23f7bb496593e37f82c2b226ed9c3c0dd72716",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -213,6 +214,7 @@ def assistant_prompt_fingerprint():
     for backend in ("docker", "disabled"):
         variants = _generic_tool_variants(backend)
         parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
+    parts.append(changeset_compile_error_result(tool_name="edit", error_code="stale_base_revision"))
     for removal in (True, False):
         parts.append(participant_edit_conflict_result("reply.md", "Friday.", removal=removal))
     for code in ("read_paths_invalid", "source_not_attached"):
@@ -231,6 +233,14 @@ def test_fingerprint_tracks_generic_tool_fields(monkeypatch, backend, tool, fiel
     variant = _generic_tool_variants(backend)[tool]
     monkeypatch.delitem(variant.parameters["properties"], field)
     assert assistant_prompt_fingerprint() != baseline
+
+
+def test_fingerprint_covers_the_instruction_after_a_stale_write(monkeypatch):
+    from app.services.assistant_changeset_errors import _CHANGESET_COMPILE_ERROR_MESSAGES
+
+    before = assistant_prompt_fingerprint()
+    monkeypatch.setitem(_CHANGESET_COMPILE_ERROR_MESSAGES, "stale_base_revision", "Different recovery.")
+    assert assistant_prompt_fingerprint() != before
 
 
 def test_prompt_pack_version_names_the_prompt_text():

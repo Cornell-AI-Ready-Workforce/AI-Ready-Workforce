@@ -20,7 +20,13 @@ _CHANGESET_COMPILE_ERROR_MESSAGES = {
         "nothing from this request has been saved."
     ),
     "write_file_no_op": "The write call changed nothing: the content is the same as the current file. If the file already does what the user asked, say so in your reply. Otherwise send the changed content.",
-    "stale_base_revision": "The {tool} call did not apply: the revision you sent is not the file's current revision. Use the current revision of the file from Current file reads or a new read, then send the {tool} call again.",
+    "stale_base_revision": (
+        "The {tool} call saved nothing because its base revision differs from the current one. Read "
+        "the affected file again and compare. If the requested change is already present, say so. "
+        "If compatible, apply it on the current revision, keeping existing edits. If it conflicts, "
+        "including a removal, use the question tool. Say that nothing from this request was saved and "
+        "ask which of the two specific choices to keep."
+    ),
     "base_revision_id_invalid": "The {tool} call did not apply: base_revision_id must be a revision id with text. Send the revision id of the file from Current file reads or your latest read.",
     "output_contract_violation": "The {tool} call did not apply: it breaks the output HTML contract. rule, element_id, rule_detail and hint describe the first problem; violations lists up to 10 more. Fix every problem, then send the {tool} call again.",
 }
