@@ -8,7 +8,7 @@
 
 import { useState, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { CoworkTour, type CoworkTourHandle } from "@/components/candidate/cowork/cowork-tour"
@@ -59,19 +59,27 @@ function next() {
   return within(popup()).getByRole("button", { name: "Next" })
 }
 
-async function settle() {
+// The open step takes the keyboard to its row two animation frames after it
+// shows. A busy machine delays frames, so the tests wait on the focus itself.
+async function rowFocused() {
+  await waitFor(() => expect(screen.getByRole("button", { name: "Open Review" })).toHaveFocus())
+}
+
+// Frames run in the order they were asked for, so once a frame asked for now
+// has run, every frame the tour was already waiting on has run too.
+async function pendingFramesRun() {
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
   })
 }
 
-// Steps 1 and 2 by Next, the open step by the row click alone.
+// Steps 1 and 2 by Next, the open step by the row click alone. The tour moves
+// on after the open and one animation frame.
 async function goToEditStep() {
   fireEvent.click(next())
   fireEvent.click(next())
   act(() => tourHandle.current!.openFile())
-  await settle()
-  expect(screen.getByText(EDIT_STEP)).toBeInTheDocument()
+  expect(await screen.findByText(EDIT_STEP)).toBeInTheDocument()
 }
 
 afterEach(() => {
@@ -141,8 +149,7 @@ describe("CoworkTour open step (L775)", () => {
     render(<Harness file={textEditor} />)
     fireEvent.click(next())
     fireEvent.click(next())
-    // The step takes the keyboard to the row two frames after it shows.
-    await settle()
+    await rowFocused()
     expect(screen.getByText(OPEN_STEP)).toBeInTheDocument()
 
     // Every state the popup passes through between the two steps.
@@ -153,11 +160,10 @@ describe("CoworkTour open step (L775)", () => {
     })
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true })
     act(() => tourHandle.current!.openFile())
-    await settle()
+    expect(await screen.findByText(EDIT_STEP)).toBeInTheDocument()
     observer.disconnect()
 
     expect(screen.getByText("4 of 7")).toBeInTheDocument()
-    expect(screen.getByText(EDIT_STEP)).toBeInTheDocument()
     expect(states.length).toBeGreaterThan(0)
     expect(states.every((state) => state.text.includes(OPEN_STEP) || state.text.includes(EDIT_STEP))).toBe(true)
     expect(states.filter((state) => state.text.includes(OPEN_STEP)).every((state) => state.buttons.length === 0)).toBe(true)
@@ -176,12 +182,10 @@ describe("CoworkTour open step (L775)", () => {
     render(<Harness file={textEditor} />)
     fireEvent.click(next())
     fireEvent.click(next())
-    await settle()
-    expect(screen.getByRole("button", { name: "Open Review" })).toHaveFocus()
+    await rowFocused()
     await user.keyboard(keys)
-    await settle()
 
-    expect(screen.getByText(EDIT_STEP)).toBeInTheDocument()
+    expect(await screen.findByText(EDIT_STEP)).toBeInTheDocument()
     const editor = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Output body" })
     expect(editor).toHaveFocus()
     await user.keyboard("!")
@@ -195,10 +199,10 @@ describe("CoworkTour open step (L775)", () => {
     fireEvent.click(next())
     // The open lands in the two frames the step waits before it focuses the row.
     act(() => tourHandle.current!.openFile())
-    await settle()
-    await settle()
-
-    expect(screen.getByText(EDIT_STEP)).toBeInTheDocument()
+    expect(await screen.findByText(EDIT_STEP)).toBeInTheDocument()
+    // The row's second frame was asked for before the edit step arrived, so it
+    // has run here: a move to the row would have taken the keyboard by now.
+    await pendingFramesRun()
     expect(screen.getByRole("textbox", { name: "Output body" })).toHaveFocus()
   })
 
@@ -208,9 +212,10 @@ describe("CoworkTour open step (L775)", () => {
     render(<Harness file={textEditor} outputAvailable={false} />)
     fireEvent.click(next())
     fireEvent.click(next())
-    await settle()
+    await rowFocused()
     act(() => tourHandle.current!.openFile())
-    await settle()
+    // Next takes the keyboard once the open has landed.
+    await waitFor(() => expect(next()).toHaveFocus())
 
     expect(screen.getByText(OPEN_STEP)).toBeInTheDocument()
     expect(screen.getByText("3 of 6")).toBeInTheDocument()

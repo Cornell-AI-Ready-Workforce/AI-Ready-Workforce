@@ -232,13 +232,10 @@ function typeInEditor() {
   fireEvent.change(screen.getByRole("textbox", { name: "Work editor" }), { target: { value: "My own line." } })
 }
 
-// The open step moving on prepares the edit step: the opener and the tour's
-// own animation frame both run before the step changes.
+// The open step moves on after the opener and one animation frame, and a busy
+// machine delays both, so this waits on the edit step itself.
 async function settleAdvance() {
-  await act(async () => {
-    if (vi.isFakeTimers()) await vi.runAllTimersAsync()
-    else await new Promise((resolve) => setTimeout(resolve, 40))
-  })
+  await screen.findByText("You can make changes manually too! Try typing something.")
 }
 
 beforeEach(() => {
