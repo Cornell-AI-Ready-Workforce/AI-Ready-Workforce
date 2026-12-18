@@ -79,6 +79,32 @@ async function expectComposerAt(browser: Browser, top: number) {
   expect(Math.abs((await composerTop(browser)) - top), "composer top moved (px)").toBeLessThanOrEqual(1)
 }
 
+const HINT_TITLE = "Need something to start with?"
+
+// The tops of the notification and the draft box, the hint's top when it
+// shows, the notification's bottom, and the top of the chat under its strips,
+// in px.
+const places = (browser: Browser) =>
+  browser.evaluate((title: string) => {
+    const slot = document.querySelector("[data-task-email]")!
+    const card = slot.querySelector("article")!.getBoundingClientRect()
+    const hint = Array.from(document.querySelectorAll("[aria-live] p")).find((node) => node.textContent === title)
+    return {
+      chat: slot.parentElement!.firstElementChild!.getBoundingClientRect().bottom,
+      card: card.top,
+      cardBottom: card.bottom,
+      composer: document.querySelector("#cowork-tour-composer form")!.getBoundingClientRect().top,
+      hint: hint ? hint.closest("[aria-live]")!.getBoundingClientRect().top : null,
+    }
+  }, HINT_TITLE)
+
+async function expectSamePlaces(browser: Browser, before: { card: number; composer: number }, state: string) {
+  const now = await places(browser)
+  expect(Math.abs(now.card - before.card), `notification top moved with the hint ${state} (px)`).toBeLessThanOrEqual(1)
+  expect(Math.abs(now.composer - before.composer), `composer top moved with the hint ${state} (px)`).toBeLessThanOrEqual(1)
+  return now
+}
+
 // Sends one message and checks that the composer did not move.
 async function sendAndKeepComposer(screen: Screen, browser: Browser, body: string) {
   const top = await composerTop(browser)
@@ -248,5 +274,48 @@ test(
     await app.screenshot("task-email-window-brief-opened")
 
     await expectOneOpenHolds(seeded.sessionId)
+  },
+)
+
+test(
+  "the notification and the composer keep their places when the starting hint opens and closes",
+  { timeout: 300_000 },
+  async ({ app, screen, browser }) => {
+    // The page clock runs in real time from the first page; a fast-forward
+    // opens the two-minute starting hint without the wait.
+    await browser.clock.install()
+    await openAndFinishTour(app, screen, browser)
+    await expect(notification(screen)).toBeVisible({ timeout: 15_000 })
+    await expectEmailAtRest(browser)
+    const before = await places(browser)
+    expect(before.hint, "no hint before two minutes").toBeNull()
+
+    await browser.clock.fastForward("02:00")
+    const hint = screen.getByText(HINT_TITLE)
+    await expect(hint).toBeVisible()
+    const open = await expectSamePlaces(browser, before, "open")
+    expect(open.cardBottom, "notification bottom above the hint (px)").toBeLessThanOrEqual(open.hint!)
+    console.log(`tops before: card ${before.card}, composer ${before.composer}; hint open: card ${open.card}, composer ${open.composer}, hint ${open.hint}`)
+    await app.screenshot("task-email-notification-hint-open")
+
+    // A chat too short for both: centred, the notification would reach the
+    // hint, so it moves up and clears it.
+    await browser.setViewport({ width: 1440, height: 380 })
+    await expect.poll(async () => (await places(browser)).composer, { intervals: [100], timeout: 5_000 }).toBeLessThan(before.composer)
+    const short = await places(browser)
+    const centredBottom = (short.chat + short.composer) / 2 + (short.cardBottom - short.card) / 2
+    expect(centredBottom, "a centred notification would reach the hint (px)").toBeGreaterThan(short.hint!)
+    expect(short.cardBottom, "notification bottom above the hint in a short chat (px)").toBeLessThanOrEqual(short.hint!)
+    expect(short.card, "notification below the top of the chat (px)").toBeGreaterThanOrEqual(short.chat)
+    console.log(`short chat: chat top ${short.chat}, card ${short.card}-${short.cardBottom}, centred bottom ${centredBottom}, hint ${short.hint}, composer ${short.composer}`)
+    await app.screenshot("task-email-notification-hint-short")
+    await browser.setViewport({ width: 1440, height: 900 })
+    await expect.poll(async () => (await places(browser)).composer, { intervals: [100], timeout: 5_000 }).toBeCloseTo(before.composer, 0)
+
+    await screen.getByRole("button", "Dismiss starting suggestion").click()
+    await expect(hint).toHaveCount(0)
+    const closed = await expectSamePlaces(browser, before, "closed")
+    console.log(`hint closed: card ${closed.card}, composer ${closed.composer}`)
+    await app.screenshot("task-email-notification-hint-closed")
   },
 )

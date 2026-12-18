@@ -202,7 +202,6 @@ describe("task email notification", () => {
     const note = await notification()
     // The notification takes the empty thread's place; the composer stays last.
     expect(slot()).toHaveAttribute("data-task-email", "note")
-    expect(slot()).toHaveClass("flex-1", "justify-center")
     expect(thread()).toHaveAttribute("hidden")
     expect(slot()!.nextElementSibling).toBe(composerBlock())
     expect(composer()).toHaveAttribute("placeholder", "Ask AI Assistant")

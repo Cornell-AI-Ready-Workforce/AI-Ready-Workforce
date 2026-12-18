@@ -59,7 +59,7 @@ function StartingPromptHint({
   return (
     <div
       aria-live="polite"
-      className="mb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2 rounded-[var(--radius-control)] border border-[var(--color-accent-soft)] bg-[var(--color-accent-tint)] py-2 pl-3 pr-1.5 shadow-[var(--shadow-soft)]"
+      className="mb-2 grid supports-[grid-template-rows:subgrid]:self-end grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2 rounded-[var(--radius-control)] border border-[var(--color-accent-soft)] bg-[var(--color-accent-tint)] py-2 pl-3 pr-1.5 shadow-[var(--shadow-soft)]"
     >
       <div className="min-w-0 leading-[1.3]">
         <p className="text-[13px] font-semibold text-[var(--color-heading)]">
@@ -329,8 +329,13 @@ export function Composer({
   }
 
   return (
-    // The tour anchor: the draft box, with the starting hint above it.
-    <div id={id} className="flex flex-col">
+    // The tour anchor: the draft box, with the starting hint above it. Two rows:
+    // the hint, then the draft box. Beside the task email notification they are
+    // the chat's own grid rows (see ConversationPane); elsewhere they stack.
+    <div
+      id={id}
+      className="flex flex-col supports-[grid-template-rows:subgrid]:row-span-2 supports-[grid-template-rows:subgrid]:grid supports-[grid-template-rows:subgrid]:grid-cols-[minmax(0,1fr)] supports-[grid-template-rows:subgrid]:grid-rows-subgrid"
+    >
       {startingPrompt ? (
         <StartingPromptHint
           prompt={startingPrompt}
@@ -342,7 +347,7 @@ export function Composer({
       {/* L609: a rounded box of two rows, the draft across the full width on
           top and the controls under it. */}
       <form
-        className="relative rounded-[var(--radius-composer)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] shadow-[var(--shadow-ambient)] has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-[var(--color-accent)] has-[[role=listbox]:focus]:ring-2 has-[[role=listbox]:focus]:ring-[var(--color-accent)]"
+        className="relative supports-[grid-template-rows:subgrid]:row-start-2 rounded-[var(--radius-composer)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] shadow-[var(--shadow-ambient)] has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-[var(--color-accent)] has-[[role=listbox]:focus]:ring-2 has-[[role=listbox]:focus]:ring-[var(--color-accent)]"
         action={submit}
         {...formHandlers}
       >

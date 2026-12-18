@@ -217,7 +217,9 @@ while the chat is empty, so nothing moves on the first send (L764). Its
 placeholder is **Ask AI Assistant**; an open Assistant free-text question
 replaces it with the question text. The empty chat has no assistant row, no
 greeting and no prompt suggestions beyond the two-minute starting hint, which
-opens above the composer.
+opens above the composer. Opening or closing the hint does not move the
+composer or, where the browser supports CSS subgrid, the task email
+notification.
 
 Typed clarification questions have two or three compact answer actions only
 while unresolved. The chosen answer persists as a conversation receipt. Ordinary
@@ -415,9 +417,12 @@ the list and asks to submit before the timer runs out.
 When the brief's primary source is an email, a fresh session shows a
 notification from its sender in the empty chat: sender, time, subject, first
 body line, and **Open email** (L764). It sits in the middle of the free space
-above the starting hint and the composer, in the composer's column, so its
-arrival moves nothing. It arrives after the tour ends and does not arrive while
-the timer pause page shows. A click turns it into the email, drawn by the file
+above the composer, in the composer's column, measured as if the starting hint
+were closed, so neither its arrival nor the hint opening or closing moves it.
+On a short chat it moves up to stay clear of the hint. A browser without CSS
+subgrid (Chrome and Edge before 117) keeps the plain column layout, where the
+notification moves with the hint. It arrives after the tour ends and does not
+arrive while the timer pause page shows. A click turns it into the email, drawn by the file
 pane's source view, which fills the free space above the hint and the composer,
 and records the same open as the brief link. The email in the chat has no
 **Source · read only** label; the file pane keeps that label for every source,

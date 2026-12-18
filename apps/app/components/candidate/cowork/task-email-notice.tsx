@@ -11,7 +11,8 @@ import type { TaskEmail } from "./task-email"
 import { playTaskEmailArrival, type TaskEmailState } from "./use-task-email"
 
 // The email's place in the empty chat, above the composer (L764): the
-// notification, centred in the free space, or the email, which fills it.
+// notification, in its own row of the chat's grid, which keeps it centred above
+// the draft box (see ConversationPane), or the email, which fills the free space.
 export function TaskEmailSlot({ taskEmail }: { taskEmail: TaskEmailState }) {
   const { display, email, artifact, label, slotRef, openWindow, openInViewer } = taskEmail
   const windowShown = display === "window" && artifact
@@ -21,7 +22,7 @@ export function TaskEmailSlot({ taskEmail }: { taskEmail: TaskEmailState }) {
       data-task-email={display}
       className={cn(
         "mx-auto flex min-h-0 w-[calc(100%-80px)] max-w-[720px] flex-1 flex-col",
-        windowShown ? "mt-6 mb-4" : "justify-center",
+        windowShown ? "mt-6 mb-4" : "justify-center supports-[grid-template-rows:subgrid]:row-start-3 supports-[grid-template-rows:subgrid]:my-4",
       )}
     >
       {windowShown ? (

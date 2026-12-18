@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { isCandidateSessionPaused } from "@/lib/aiw/candidate-client"
 import { artifactBasename, ASSISTANT_NAME, type CoworkArtifact } from "@/lib/aiw/cowork-workspace"
 import type { CandidateWorkspaceDictationTranscription, WorkspaceDictationMode } from "@/lib/aiw/types"
@@ -37,6 +38,15 @@ type ConversationPaneProps = {
 // the composer at the bottom from the first paint (L764). While the chat is
 // empty, the task email takes the thread's place above the composer; the
 // first message removes it at once.
+//
+// With the notification, the chat is a grid: strips, free space, the
+// notification, free space, the composer. The composer's rows are subgrid
+// rows, so the starting hint sits at the end of the lower free space and the
+// draft box in the last row. Both free rows are 1fr, so the notification stays
+// centred above the draft box when the hint opens or closes. A hint taller
+// than its free row makes that row grow and the upper one shrink, so on a
+// short chat the notification moves up to stay clear of the hint.
+// A browser without subgrid keeps the column layout of L764.
 export function ConversationPane({ openArtifact, taskEmail, ...shared }: ConversationPaneProps) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
@@ -54,6 +64,7 @@ export function ConversationPane({ openArtifact, taskEmail, ...shared }: Convers
   // The email leaves at the send: also while an open draft saves before the
   // message goes out. A send that fails first leaves the chat empty again.
   const emailShown = displayedItems.length === 0 && !turns.savingDraftBeforeSend && taskEmail.display !== null
+  const noteShown = emailShown && taskEmail.display === "note"
   return (
     <main
       // The turn that just ended is observed before a queued draft starts the next.
@@ -61,7 +72,11 @@ export function ConversationPane({ openArtifact, taskEmail, ...shared }: Convers
         observeTurnPaint(node)
         drainQueuedDraft(node)
       }}
-      className="flex h-full min-w-0 flex-1 flex-col bg-[var(--color-surface-card)]">
+      className={cn(
+        "flex h-full min-w-0 flex-1 flex-col bg-[var(--color-surface-card)]",
+        noteShown &&
+          "supports-[grid-template-rows:subgrid]:grid supports-[grid-template-rows:subgrid]:grid-cols-[minmax(0,1fr)] supports-[grid-template-rows:subgrid]:grid-rows-[auto_1fr_minmax(0,auto)_1fr_auto]",
+      )}>
       <WorkspaceStrips backend={backend} />
       <div
         ref={syncConversationScroll}
@@ -84,7 +99,7 @@ export function ConversationPane({ openArtifact, taskEmail, ...shared }: Convers
         />
       </div>
       {emailShown ? <TaskEmailSlot taskEmail={taskEmail} /> : null}
-      {workspaceMutable ? <ConversationComposer {...shared} /> : null}
+      {workspaceMutable ? <ConversationComposer {...shared} noteShown={noteShown} /> : null}
     </main>
   )
 }
@@ -160,7 +175,8 @@ function ConversationComposer({
   startingPromptSuggestion,
   onDictationBusyChange,
   tourRunning,
-}: Omit<ConversationPaneProps, "openArtifact" | "taskEmail">) {
+  noteShown,
+}: Omit<ConversationPaneProps, "openArtifact" | "taskEmail"> & { noteShown: boolean }) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
   const { workspaceConnectionLost } = backend
@@ -176,7 +192,14 @@ function ConversationComposer({
   } = turns
   const { stopPending, queuedDraft, sendComposerMessage, changeQueuedDraft, stopAssistantTurn } = controls
   return (
-    <div inert={tourRunning} className="mx-auto mb-[22px] flex w-[calc(100%-80px)] max-w-[720px] flex-col">
+    <div
+      inert={tourRunning}
+      className={cn(
+        "mx-auto mb-[22px] flex w-[calc(100%-80px)] max-w-[720px] flex-col",
+        noteShown &&
+          "supports-[grid-template-rows:subgrid]:row-span-2 supports-[grid-template-rows:subgrid]:row-start-4 supports-[grid-template-rows:subgrid]:grid supports-[grid-template-rows:subgrid]:grid-cols-[minmax(0,1fr)] supports-[grid-template-rows:subgrid]:grid-rows-subgrid",
+      )}
+    >
       <Composer
         id="cowork-tour-composer"
         onSend={sendComposerMessage}
