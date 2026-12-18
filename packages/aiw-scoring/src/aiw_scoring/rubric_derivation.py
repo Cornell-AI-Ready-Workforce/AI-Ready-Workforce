@@ -19,6 +19,7 @@ import fastjsonschema
 from aiw_scoring.engine_cell import TEXT_KEYS, reserved_cell_fields
 from aiw_scoring.library_judged import compile_item, scoring_base
 from aiw_scoring.rubric import (
+    DIMENSIONS,
     RubricError,
     _freeze,
     _meta_schema,
@@ -155,7 +156,8 @@ def merge_description_contract(data, contract, root, receipts):
         )
 
 
-def compile_derivation(data, raw, root, binding=None, *, description_contract=True):
+def compile_derivation(data, raw, root, binding=None, *, description_contract=True,
+                       dimensions=DIMENSIONS):
     if "protected_match" in data and data["protected_match"] not in (
         "exact_string", "normalized_string"
     ):
@@ -318,7 +320,7 @@ def compile_derivation(data, raw, root, binding=None, *, description_contract=Tr
         value["calibration"]["initial_tiers"][row["id"]] = tiers[row["id"]]
     from aiw_scoring.rubric_selection import select_items
 
-    select_items(value, set(data.get("exclude_items", ())))
+    select_items(value, set(data.get("exclude_items", ())), dimensions)
     base = scoring_base(base, value)
     receipts.update(base.receipts)
     return replace(

@@ -32,8 +32,10 @@ def fixed_exclusions(value, snapshot, entries):
     return excluded
 
 
-def check_fixed_choice(snapshot, choice):
+def check_fixed_choice(snapshot, choice, *, required=False):
+    """A fixed Discernment choice is all six items. A unit that does not declare
+    Discernment (L760) may choose none; compile passes ``required`` for one that does."""
     if "discernment" in snapshot.get("fixed_dimensions", ()):
         chosen = {key for key in choice["items"] if key.startswith("dis_")}
-        if chosen != SIX_ITEMS:
+        if chosen != SIX_ITEMS and (chosen or required):
             raise RubricError("unit_discernment_set_locked")

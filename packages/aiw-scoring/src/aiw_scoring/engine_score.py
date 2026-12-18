@@ -15,7 +15,7 @@ session takes as long as its slowest dimension; max_workers=1 runs them one by o
 import hashlib
 import json
 import random
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from copy import deepcopy
 from dataclasses import dataclass
@@ -237,10 +237,11 @@ def score_session(
     max_workers: int = 4,
     observe_call: Callable[[str, str, str], None] | None = None,
     prepared: PreparedSession | None = None,
+    dimensions: Collection[str] = DIMENSIONS,
     restored: Mapping[str, dict] | None = None,
     on_validated: Callable[[str, dict], None] | None = None,
 ) -> SessionScore:
-    """Score the 4 dimensions of one session behind one transport.
+    """Score the dimensions of one session behind one transport: the 4, or a unit's subset (L760).
 
     ``facts`` is the session task's facts sheet; its ``version`` is the packet facts
     label. ``rubric`` is bound to the session's scenario (load_rubric or
@@ -248,10 +249,13 @@ def score_session(
     ``scenario_id`` is the session's scenario, as the caller records it; the session
     records do not name it. It must equal the binding scenario_id. A Task-1-only binding
     (L500) refuses a session of another task and a ``task1`` context.
-    ``dimension_order`` names the 4 dimensions in packet header order
-    (session_dimension_order for a new session). ``budget`` maps a dimension to the AttemptBudget a
-    recovery pass passes back. The 4 cells share ``control``; without one they share
-    a new RunControl, so a fatal 401, 403 or TLS reply stops every later call.
+    ``dimensions`` names the dimensions to score: the 4 by default, or a scoring unit's
+    subset of them (L760). A dimension it leaves out gets no model call and no mapping entry.
+    ``dimension_order`` names those dimensions, each once, in packet header order
+    (session_dimension_order for a new session, without the dimensions left out).
+    ``budget`` maps a dimension to the AttemptBudget a recovery pass passes back. The cells
+    share ``control``; without one they share a new RunControl, so a fatal 401, 403 or TLS
+    reply stops every later call.
 
     ``jitter`` is "low", None or a callable (see jitter_sources); ``jitter_seed`` seeds
     jitter=None.
@@ -273,8 +277,9 @@ def score_session(
     stops only the calls that start after it, so after a fatal reply the runs can differ
     from max_workers=1.
     """
-    order = list(dimension_order)
-    if len(order) != len(DIMENSIONS) or set(order) != set(DIMENSIONS):
+    order, scored = list(dimension_order), list(dimensions)
+    if (not scored or len(scored) != len(set(scored)) or not set(scored) <= set(DIMENSIONS)
+            or len(order) != len(scored) or set(order) != set(scored)):
         raise ValueError("engine_score_dimension_order")
     if type(max_workers) is not int or max_workers < 1:
         raise ValueError("engine_score_max_workers_invalid")

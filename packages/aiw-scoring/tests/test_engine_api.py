@@ -64,7 +64,8 @@ SIGNATURES = dict(
     restore_dimension="(dimension: str, value: dict, *, rubric, prepared, facts) -> dict",
     check_facts="(rubric, task: int, facts: collections.abc.Mapping, "
     "overlay: collections.abc.Mapping) -> dict",
-    compile_unit="(files: collections.abc.Mapping[str, str], rubric: str, binding: str) -> "
+    compile_unit="(files: collections.abc.Mapping[str, str], rubric: str, binding: str, "
+    "dimensions: collections.abc.Collection[str] | None = None) -> "
     "aiw_scoring.binding_resolution.ResolvedBinding",
     entry_sha256="(entry: collections.abc.Mapping) -> str",
     facts_overlay="(binding) -> dict",
@@ -95,6 +96,8 @@ SIGNATURES = dict(
     "max_workers: int = 4, "
     "observe_call: collections.abc.Callable[[str, str, str], None] | None = None, "
     "prepared: aiw_scoring.engine_score.PreparedSession | None = None, "
+    "dimensions: collections.abc.Collection[str] = "
+    "('description', 'delegation', 'discernment', 'diligence'), "
     "restored: collections.abc.Mapping[str, dict] | None = None, "
     "on_validated: collections.abc.Callable[[str, dict], None] | None = None) "
     "-> aiw_scoring.engine_score.SessionScore",
@@ -103,7 +106,9 @@ SIGNATURES = dict(
     session_entry="(session_id: str, task: int, *, order_rule: str, "
     "dimension_order: collections.abc.Sequence[str], packet_sha256: str, "
     "cells: collections.abc.Mapping[str, collections.abc.Mapping], "
-    "names: collections.abc.Mapping[str, frozenset[str]]) -> dict",
+    "names: collections.abc.Mapping[str, frozenset[str]], "
+    "dimensions: collections.abc.Iterable[str] = "
+    "('description', 'delegation', 'discernment', 'diligence')) -> dict",
     step_questions="() -> dict[str, str]",
     step_tiers="(rubric) -> dict[str, tuple[str, str]]",
     unit_pins="(resolved: aiw_scoring.binding_resolution.ResolvedBinding) -> dict[str, str]",

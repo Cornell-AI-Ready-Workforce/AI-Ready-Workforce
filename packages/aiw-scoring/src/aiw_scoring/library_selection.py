@@ -3,7 +3,7 @@
 import hashlib
 
 from aiw_scoring.library_runtime import LIBRARY_SNAPSHOT_PATH, choice_of, definitions, runtime
-from aiw_scoring.rubric import RubricError
+from aiw_scoring.rubric import DIMENSIONS, RubricError
 
 GATE_PARENTS = {"dil_5": "dil_4", "dil_10": "dil_4"}
 
@@ -34,13 +34,18 @@ def library_choice_for(resolved) -> dict:
     }
 
 
-def select_library(value):
+def select_library(value, dimensions=DIMENSIONS):
+    """Check a unit's library choice. A gate is required only when the unit declares its
+    dimension (L760), and the fixed Discernment set only when it declares Discernment."""
     choice = value.get("library", value.get("derivation", {}).get("library"))
     if choice is None:
         return None
     if "exclude_items" in value.get("derivation", {}):
         raise RubricError("unit_library_exclude_conflict")
     snapshot, entries = definitions(choice)
+    from aiw_scoring.library_bodies import check_fixed_choice, fixed_exclusions
+
+    check_fixed_choice(snapshot, choice, required="discernment" in dimensions)
     chosen = set(choice["items"])
     for item in snapshot["entry_order"]:
         entry = entries[item]
@@ -50,11 +55,9 @@ def select_library(value):
         if parent is not None:
             if (item in chosen) != (parent in chosen):
                 raise RubricError(f"unit_gate_parent_missing:{item}")
-        elif item not in chosen:
+        elif item not in chosen and entry["dimension"] in dimensions:
             raise RubricError(f"unit_gate_required:{item}")
     value["gates"] = [row for row in value["gates"] if row["id"] in chosen]
-    from aiw_scoring.library_bodies import fixed_exclusions
-
     return set(snapshot["items"]) - chosen | fixed_exclusions(value, snapshot, entries)
 
 

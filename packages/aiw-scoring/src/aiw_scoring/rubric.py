@@ -378,8 +378,10 @@ def _load(path, root, binding, *, base, contract=None, description_contract=True
 
 
 def _load_bytes(raw, root, binding, *, base, contract=None, description_contract=True,
-                candidates=None):
-    """Compile rubric bytes; ``root`` is a resolved directory or a PackageRoot (unit.py)."""
+                candidates=None, dimensions=DIMENSIONS):
+    """Compile rubric bytes; ``root`` is a resolved directory or a PackageRoot (unit.py).
+
+    ``dimensions`` is a unit's declared set (unit.compile_unit); a derivation applies it."""
     if len(raw) > 20_000:
         raise RubricError("rubric_file_too_large")
     data = read_json(raw)
@@ -387,7 +389,8 @@ def _load_bytes(raw, root, binding, *, base, contract=None, description_contract
         from aiw_scoring.rubric_derivation import compile_derivation
 
         return compile_derivation(
-            data, raw, root, binding, description_contract=description_contract
+            data, raw, root, binding, description_contract=description_contract,
+            dimensions=dimensions,
         )
     if binding is not None and not base:
         raise RubricError("binding_requires_derivation")

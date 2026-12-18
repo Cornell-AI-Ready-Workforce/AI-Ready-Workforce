@@ -1,6 +1,7 @@
 """Card writer B (draft 13; L483, L503): one card call per dimension behind the engine transport.
 
-write_cards builds the 4 data blocks from one SessionScore before any call, then runs one
+write_cards builds one data block per scored dimension (the 4, or a unit's subset, L760)
+from one SessionScore before any call, then runs one
 call per dimension through the engine Transport (the S9 protocol), with the call policy of
 engine_runner (_Cell: retries, rate limits, route fallback, fatal 401, 403 and TLS). A card
 whose answer fails a check gets one rewrite with CARD_REWRITE_REQUEST; a second failure
@@ -95,7 +96,8 @@ class DimensionCard:
 
 @dataclass(frozen=True)
 class CardsPayload:
-    """The 4 cards in session dimension order, and the top-tip dimension (None: no tip)."""
+    """The cards in session dimension order (one per scored dimension), and the top-tip
+    dimension (None: no tip)."""
 
     version: str
     cards: dict[str, DimensionCard]
@@ -201,7 +203,7 @@ def write_cards(
     record: Callable[[dict], object] | None = None,
     observe_call: Callable[[str, str, str], None] | None = None,
 ) -> CardsPayload:
-    """Write the 4 writer B cards of one scored session.
+    """Write the writer B cards of one scored session, one per dimension it scored.
 
     ``rubric`` is the bound rubric the session was scored with; ``facts`` are the effective
     facts score_session used. ``evidence`` has the fixed S10 shape (check_evidence); each
@@ -233,7 +235,7 @@ def write_cards(
     ):
         raise CardsError("cards_argument_invalid")
     order = list(session.cells)
-    if sorted(order) != sorted(DIMENSIONS):
+    if not order or not set(order) <= set(DIMENSIONS):
         raise CardsError("cards_argument_invalid")
     try:
         jitters = jitter_sources(jitter, jitter_seed, order, max_workers)

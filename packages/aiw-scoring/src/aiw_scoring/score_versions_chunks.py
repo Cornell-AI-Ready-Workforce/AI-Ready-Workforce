@@ -157,20 +157,26 @@ def session_entry(
     packet_sha256: str,
     cells: Mapping[str, Mapping],
     names: Mapping[str, frozenset[str]],
+    dimensions: Iterable[str] = DIMENSIONS,
 ) -> dict:
-    """One bundle session entry with its entry_sha256; ``cells`` maps each dimension to its cell."""
+    """One bundle session entry with its entry_sha256; ``cells`` maps each dimension to its cell.
+
+    ``dimensions`` names the scored dimensions: the 4 by default, or a scoring unit's subset (L760).
+    ``dimension_order`` and ``cells`` name exactly those dimensions."""
     if not is_session_id(session_id):
         raise ScoreVersionRefusal("score_versions_session_id_invalid")
     if type(task) is not int or task not in (1, 2):
         raise ScoreVersionRefusal("score_versions_task_invalid")
     if order_rule not in ORDER_RULES:
         raise ScoreVersionRefusal("score_versions_order_rule_invalid")
-    order = list(dimension_order)
-    if len(order) != len(DIMENSIONS) or set(order) != set(DIMENSIONS):
+    order, scored = list(dimension_order), list(dimensions)
+    if not scored or len(scored) != len(set(scored)) or not set(scored) <= set(DIMENSIONS):
+        raise ScoreVersionRefusal("score_versions_dimensions_invalid")
+    if len(order) != len(scored) or set(order) != set(scored):
         raise ScoreVersionRefusal("score_versions_dimension_order_invalid")
     if not isinstance(packet_sha256, str) or not SHA256.fullmatch(packet_sha256):
         raise ScoreVersionRefusal("score_versions_packet_sha256_invalid")
-    if set(cells) != set(DIMENSIONS):
+    if set(cells) != set(scored):
         raise ScoreVersionRefusal("score_versions_dimensions_invalid")
     entry = dict(
         session_id=session_id,
@@ -178,7 +184,9 @@ def session_entry(
         order_rule=order_rule,
         dimension_order=order,
         packet_sha256=packet_sha256,
-        dimensions={dim: dimension_record(cells[dim], names[dim]) for dim in DIMENSIONS},
+        dimensions={
+            dim: dimension_record(cells[dim], names[dim]) for dim in DIMENSIONS if dim in cells
+        },
     )
     entry["entry_sha256"] = entry_sha256(entry)
     return entry

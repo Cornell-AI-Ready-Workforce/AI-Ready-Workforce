@@ -339,7 +339,7 @@ def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None
     """The dimension with the lowest level that has a next step. Owner pick P2 B: on a tie, a
     next step that is a fault wins; page order breaks the rest. ``faults`` maps each
     dimension to True when its next step is a fault that held the level."""
-    named = [dim for dim in PAGE_ORDER if next_steps[dim] is not None]
+    named = [dim for dim in PAGE_ORDER if next_steps.get(dim) is not None]
     return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
 
 

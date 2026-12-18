@@ -29,13 +29,13 @@ with ", ".
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from types import MappingProxyType
 
 from aiw_scoring.binding_resolution import ResolvedBinding, compute_facts_sha256
 from aiw_scoring.candidates_final import SIX_ITEMS
 from aiw_scoring.library_judged import unit_roles
-from aiw_scoring.rubric import PackageRoot, RubricError, _load_bytes, _read, read_json
+from aiw_scoring.rubric import DIMENSIONS, PackageRoot, RubricError, _load_bytes, _read, read_json
 from aiw_scoring.scenario_binding import _compile as _compile_binding
 
 ENGINE_RUBRIC = "src/aiw_research/schemas/rubrics/study1-draft13.json"
@@ -73,18 +73,35 @@ def unit_sha256(unit: Mapping[str, object]) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def compile_unit(files: Mapping[str, str], rubric: str, binding: str) -> ResolvedBinding:
+def _declared(dimensions: Collection[str] | None) -> frozenset[str]:
+    if dimensions is None:
+        return frozenset(DIMENSIONS)
+    names = list(dimensions)
+    if not names or len(names) != len(set(names)) or not set(names) <= set(DIMENSIONS):
+        raise RubricError("unit_dimensions_invalid")
+    return frozenset(names)
+
+
+def compile_unit(files: Mapping[str, str], rubric: str, binding: str,
+                 dimensions: Collection[str] | None = None) -> ResolvedBinding:
     """Compile the unit binding and its derivation rubric bound to it (module docstring).
 
     The binding id and the scenario id are the binding scenario_id. binding_sha256 is the
     sha256 of the binding bytes and facts_sha256 follows compute_facts_sha256.
+
+    ``dimensions`` is the unit's declared dimension set (L760); None is all four. The
+    rules that require items or gates (the item minimum, the level floor, the required
+    gates and the Discernment set) hold only for the declared dimensions. An empty,
+    repeated or unknown name raises unit_dimensions_invalid.
     """
+    declared = _declared(dimensions)
     root = PackageRoot(MappingProxyType(_unit_bytes(files, rubric, binding)), set())
     if binding not in root.outside:
         raise RubricError(f"unit_binding_missing: {binding}")
     try:
         bound = _compile_binding(_read(root, binding), root)
-        compiled = _load_bytes(_read(root, rubric), root, bound, base=False)
+        compiled = _load_bytes(_read(root, rubric), root, bound, base=False,
+                               dimensions=declared)
     except RubricError:
         raise
     except ValueError as exc:
@@ -127,7 +144,8 @@ def compile_unit(files: Mapping[str, str], rubric: str, binding: str) -> Resolve
         locked = sorted(set(locked) | {"owner_locks"})
     if locked:
         raise RubricError(f"unit_rubric_locked: {', '.join(locked)}", location=", ".join(locked))
-    if contract and set(compiled.inventory()["scored"]["discernment"]) != SIX_ITEMS:
+    if (contract and "discernment" in declared
+            and set(compiled.inventory()["scored"]["discernment"]) != SIX_ITEMS):
         raise RubricError("unit_discernment_set_locked")
     extra = root.outside.keys() - root.used
     if extra:
