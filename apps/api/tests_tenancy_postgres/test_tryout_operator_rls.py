@@ -33,7 +33,11 @@ def test_operator_manages_practice_entry_under_forced_rls(runtime_role_url):
         settings.open_entry_org_slug = slug
         org = create_org(client, headers, slug=slug)
         key = "customer-faq"
-        scenario = imported(client, headers, slug=key, key=uuid4().hex)
+        # The suite shares one library. Removing a tryout link leaves its scenario registered.
+        scenario = imported(
+            client, headers, slug=key, key=uuid4().hex,
+            availability="restricted", organization_id=org["organization_id"],
+        )
         path = "/v1/operator/tryout"
         entries = path + "/entries"
 
@@ -51,7 +55,7 @@ def test_operator_manages_practice_entry_under_forced_rls(runtime_role_url):
         assert listed() == [saved]
 
         other = "other-" + uuid4().hex[:8]
-        create_org(client, headers, slug=other)
+        other_id = create_org(client, headers, slug=other)["organization_id"]
         settings.open_entry_org_slug = other
         assert listed() == []
         assert client.delete(entries + "/" + key, headers=headers).status_code == 404
@@ -62,6 +66,9 @@ def test_operator_manages_practice_entry_under_forced_rls(runtime_role_url):
         assert removed.status_code == 200, removed.text
         assert removed.json() == saved
         assert listed() == []
+        options = client.get(f"/v1/operator/organizations/{other_id}/scenario-options", headers=headers)
+        assert options.status_code == 200, options.text
+        assert scenario not in {item["id"] for item in options.json()["items"]}
     """)
     env = {
         **os.environ,
