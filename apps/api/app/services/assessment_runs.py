@@ -134,6 +134,7 @@ from app.services.assessment_runs_protocol import (
 from app.services.assessment_runs_records import (
     _AssessmentRunClosedDuringMutationError,
     _OrganizationInactiveDuringMutationError,
+    _candidate_assessment,
     _find_participant_by_session,
     _get_run_payload,
     _participant_payload_from_row,
@@ -1660,10 +1661,7 @@ def _steps_prior_record(session: Session) -> StepsSessionRecord | None:
 
 
 def get_assessment_debrief(*, session_id: UUID, tenant_id: str, candidate_id: str) -> AssessmentDebrief:
-    participant_payload = _find_participant_by_session(session_id, tenant_id=tenant_id)
-    session = session_repository.get_session(session_id)
-    if session is None or session.tenant_id != tenant_id or session.candidate_id != candidate_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="assessment session not found")
+    participant_payload, session = _candidate_assessment(session_id, tenant_id=tenant_id, candidate_id=candidate_id)
     refuse_retired_session(session)
     feedback_condition = _session_feedback_condition(session)
     if (
@@ -1849,10 +1847,7 @@ def _self_assessment_context(
     *, session_id: UUID, tenant_id: str, candidate_id: str,
 ) -> tuple[dict[str, Any], Session, list[dict[str, Any]]]:
     # Keep the reflection's access checks without its Task 1 restriction or score-job healing.
-    participant_payload = _find_participant_by_session(session_id, tenant_id=tenant_id)
-    session = session_repository.get_session(session_id)
-    if session is None or session.tenant_id != tenant_id or session.candidate_id != candidate_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="assessment session not found")
+    participant_payload, session = _candidate_assessment(session_id, tenant_id=tenant_id, candidate_id=candidate_id)
     if _self_assessment_attempt_index(session, participant_payload) is None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="self_assessment_not_applicable")
     require_candidate_session_accessible(session)

@@ -12,7 +12,7 @@ from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.types import String
 
 from app.db.router import get_session_for_current_tenant
-from app.models.assessments import ScenarioAssignmentModel, ScenarioCopyModel
+from app.models.assessments import AssessmentParticipantModel, ScenarioAssignmentModel, ScenarioCopyModel
 from app.models.sessions import SessionModel
 from app.schemas.score_protocols import (
     frozen_scoring_protocol, is_retired_protocol, refuse_retired_protocol,
@@ -192,6 +192,22 @@ def get_session(factory, session_id: str | UUID) -> Session | None:
     with factory() as db:
         row = db.execute(select(*_SESSION_COLUMNS).where(SessionModel.id == str(session_id))).mappings().one_or_none()
         return Session.model_validate(row) if row is not None else None
+
+
+def get_candidate_assessment(
+    session_id: UUID, *, tenant_id: str, candidate_id: str,
+) -> tuple[AssessmentParticipantModel, Session] | None:
+    """Read the candidate's session and its unique participant in the same snapshot."""
+    participant = AssessmentParticipantModel
+    statement = select(participant, *_SESSION_COLUMNS).join_from(
+        participant, SessionModel, participant.session_id == SessionModel.id,
+    ).where(
+        participant.organization_id == tenant_id, SessionModel.tenant_id == tenant_id,
+        SessionModel.id == str(session_id), SessionModel.candidate_id == candidate_id,
+    )
+    with get_session_for_current_tenant() as db:
+        row = db.execute(statement).mappings().one_or_none()
+        return (row[participant], Session.model_validate(row)) if row is not None else None
 
 
 def get_session_scenario_slug(tenant_id: str, task_family_id: str) -> str | None:

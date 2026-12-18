@@ -34,6 +34,7 @@ def test_self_assessment_is_candidate_and_tenant_scoped(
         from app.main import app
         from app.services.org_directory import ensure_organization
         from app.repositories.runtime import session_repository
+        from app.repositories.session_reads import get_candidate_assessment
         from helpers import create_two_attempt_candidate_workspace_family
 
         client = TestClient(app)
@@ -100,9 +101,18 @@ def test_self_assessment_is_candidate_and_tenant_scoped(
         ):
             session = session_repository.get_session(UUID(session_id))
             assert session is not None
+            own = get_candidate_assessment(UUID(session_id), tenant_id=home, candidate_id=launch.json()["candidate_id"])
+            assert own is not None and own[1] == session
             session_repository.save_session(
                 session.model_copy(update={{"status": "submitted"}})
             )
+        # The repository receives both valid lookup keys, but the current principal belongs to another tenant.
+        with with_principal(PrincipalContext(
+            tenant_id=other, user_id=launch.json()["candidate_id"], actor_type="candidate_session", roles=("candidate",),
+        )):
+            assert get_candidate_assessment(
+                UUID(session_id), tenant_id=home, candidate_id=launch.json()["candidate_id"],
+            ) is None
         owning_headers = {{
             "Authorization": f"Bearer {{launch.json()['access_token']}}"
         }}
