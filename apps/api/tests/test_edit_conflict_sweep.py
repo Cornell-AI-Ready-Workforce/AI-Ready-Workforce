@@ -14,7 +14,7 @@ def cases():
             for j in range(size):
                 key = f"{size}-{i}-to-{j}"
                 restored = saved[:j] + [lines[i]] + saved[j:]
-                yield pytest.param(lines, saved, restored, True, id=f"restore-{key}")
+                yield pytest.param(lines, saved, restored, i == j, id=f"restore-{key}")
                 if j != i:
                     extra = saved[:j] + ["Extra"] + saved[j:]
                     yield pytest.param(lines, saved, extra, False, id=f"independent-{key}")

@@ -476,14 +476,14 @@ def test_delete_protected_line_only_reports_touched_text(turn):
     turn.conflict("16")
 
 
-def test_removed_line_stays_protected_after_both_neighbors_change(turn):
+def test_insertion_inside_a_rewritten_passage_conflicts_with_the_net_edit(turn):
     turn.save("A\n20\nB")
     turn.request()
     turn.save("A\nB")
     revision = turn.save("C\nD")
     turn.run(turn.write("C\n20\nD"))
     turn.unchanged(revision)
-    turn.conflict("C\nD", REMOVAL)
+    turn.conflict("C\nD")
 
 
 def test_staged_collision_outside_protected_lines(turn):

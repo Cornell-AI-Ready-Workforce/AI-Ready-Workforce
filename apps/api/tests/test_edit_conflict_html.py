@@ -79,7 +79,7 @@ def test_versioned_root_without_mode_still_protects_a_saved_element(monkeypatch,
         check(monkeypatch, before, saved, adjacent.replace(paragraph(2, "<strong>Keep.</strong>"), ""), mode=None)
 
 
-def test_comment_cannot_keep_a_deleted_row_id_alive(monkeypatch):
+def test_row_id_and_comment_do_not_determine_overlap(monkeypatch):
     first = '<tr data-id="first"><td data-id="c1"><!-- <tr data-id="row"> -->First.</td></tr>'
     row = '<tr data-id="row"><td data-id="c2">Second.</td></tr>'
     before = apply_ops(doc(f"<table><tbody>{first}{row}</tbody></table>"), []).decode()
@@ -90,8 +90,9 @@ def test_comment_cannot_keep_a_deleted_row_id_alive(monkeypatch):
     replacement = row.replace("c2", "fresh")
     proposed = saved.replace("</tbody>", replacement + "</tbody>")
     check(monkeypatch, before, saved, proposed.replace('data-id="row"><td', 'data-id="another"><td'))
+    check(monkeypatch, before, saved, proposed)
     with pytest.raises(edit_conflict.ParticipantEditConflict):
-        check(monkeypatch, before, saved, proposed)
+        check(monkeypatch, before, saved, saved.replace("Other.", "Changed."))
 
 
 def test_comment_in_an_edited_neighbor_does_not_restore_a_deleted_element(monkeypatch):
@@ -107,11 +108,12 @@ def test_deleted_text_in_another_position_with_a_new_id(monkeypatch, mode, wrap)
     before, _ = canonical_write(wrap(first + paragraph(2, room) + last), {"content_mode": mode})
     saved = before.replace(paragraph(2, room), "")
     proposed = saved.replace(first, paragraph(4, room) + first)
+    check(monkeypatch, before, saved, proposed, mode=mode)
     with pytest.raises(edit_conflict.ParticipantEditConflict) as conflict:
-        check(monkeypatch, before, saved, proposed, mode=mode)
+        check(monkeypatch, before, saved, before.replace('"p2"', '"p4"'), mode=mode)
     assert conflict.value.result["saved_text"] == first + "\n" + last
     check(monkeypatch, before, saved, proposed.replace("B2.", "C3."), mode=mode)
-    # An identical paragraph elsewhere in the saved document permits another copy.
+    # A surviving copy elsewhere makes no difference to the ranges.
     tail = last + paragraph(5, room)
     check(monkeypatch, before.replace(last, tail), saved.replace(last, tail), proposed.replace(last, tail), mode=mode)
 

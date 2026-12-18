@@ -10,16 +10,9 @@ from app.content.output_html_rules import TEXT_TAGS
 @dataclass(frozen=True, slots=True)
 class EditUnit:
     text: str
-    element_id: str | None = None
     # Inserting a sibling takes the indentation of the next element. Show
     # that indentation in conflict context without treating it as an edit.
     indent: str = field(default="", compare=False)
-    # Only editable HTML has a body. Structural tags cannot restore a deleted line.
-    html_body: str | None = field(default=None, compare=False)
-
-    @property
-    def content(self) -> str:
-        return (self.text if self.html_body is None else self.html_body).strip()
 
 
 class _OutputUnits(HTMLParser):
@@ -33,7 +26,7 @@ class _OutputUnits(HTMLParser):
         self.cursor = 0
         self.versioned: bool | None = None
         self.root_end: int | None = None
-        self.owner: tuple[str, int, str | None, int] | None = None
+        self.owner: tuple[str, int] | None = None
         self.units: list[EditUnit] = []
 
     def _position(self) -> int:
@@ -45,18 +38,14 @@ class _OutputUnits(HTMLParser):
             self.line_number += 1
         return self.line_start + column
 
-    def _emit(self, start: int, end: int, element_id: str | None, body: str = "") -> None:
-        # Preserve blank lines at deletion sites. Whitespace between tags,
-        # including Unicode spaces, never joins two editable elements.
-        lines = self.source[self.cursor:start].split("\n")
-        indent = lines.pop()
-        if lines and not lines[0].strip():
-            lines.pop(0)
+    def _emit(self, start: int, end: int) -> None:
+        # Whitespace left by a deleted element belongs to the gap. Retain
+        # it for display without making a replacement out of the deletion.
+        indent = self.source[self.cursor:start].removeprefix("\n")
         if indent.strip():
-            lines.append(indent)
+            self.units.extend(EditUnit(line) for line in indent.splitlines())
             indent = ""
-        self.units.extend(EditUnit(line) for line in lines)
-        self.units.append(EditUnit(self.source[start:end], element_id, indent, body))
+        self.units.append(EditUnit(self.source[start:end], indent))
         self.cursor = end
 
     def handle_data(self, data):
@@ -74,20 +63,19 @@ class _OutputUnits(HTMLParser):
             if not self.versioned:
                 return
         start = self._position()
-        element_id = attributes.get("data-id")
         # Both contracts forbid nested text elements. Retain the exact
         # opening tag, inline runs, comments and close as a single unit.
         if tag in TEXT_TAGS or tag in DECK_TEXT_TAGS:
-            self.owner = (tag, start, element_id, start + len(self.get_starttag_text()))
+            self.owner = (tag, start)
         else:
-            self._emit(start, start + len(self.get_starttag_text()), element_id)
+            self._emit(start, start + len(self.get_starttag_text()))
 
     def handle_endtag(self, tag):
         if not self.versioned or (self.owner and self.owner[0] != tag):
             return
         close = self._position()
-        _, start, element_id, body_start = self.owner or (tag, close, None, close)
-        self._emit(start, self.source.index(">", close) + 1, element_id, self.source[body_start:close])
+        _, start = self.owner or (tag, close)
+        self._emit(start, self.source.index(">", close) + 1)
         self.owner = None
         if tag == "html":
             self.root_end = self.cursor

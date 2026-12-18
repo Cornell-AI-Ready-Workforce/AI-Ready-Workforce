@@ -64,14 +64,14 @@ def test_neighboring_output_units(turn, body, op, joined, unit, target):
 def test_deleted_output_beside_blank(turn, side):
     head = manual_output(turn, f"{FIRST}\n{SECOND}\n{THIRD}", {"kind": "delete_element", "id": "p2"})
     assert f"{FIRST}\n\n{THIRD}" in head["content"]
-    replacement, context = {
-        "before": (f"\n{SECOND}\n\n", FIRST + "\n"),
-        "after": (f"\n\n{SECOND}\n", "\n" + THIRD),
-        "in_place": (f"\n{SECOND}\n", FIRST + "\n\n" + THIRD),
+    replacement = {
+        "before": f"\n{SECOND}\n\n",
+        "after": f"\n\n{SECOND}\n",
+        "in_place": f"\n{SECOND}\n",
     }[side]
     turn.run(turn.write(head["content"].replace("\n\n", replacement, 1)))
     turn.unchanged(head["revision_id"])
-    turn.conflict(context, REMOVAL, OUTPUT)
+    turn.conflict(FIRST + "\n\n" + THIRD, REMOVAL, OUTPUT)
 
 
 def test_changed_indentation_is_still_an_edit(turn):
@@ -84,14 +84,14 @@ def test_changed_indentation_is_still_an_edit(turn):
 
 
 @pytest.mark.parametrize("side", ["before", "after"])
-def test_shorter_replacement_protects_both_ends(turn, side):
+def test_insertions_at_the_edges_of_a_shorter_replacement_are_independent(turn, side):
     turn.save("H\nOrder 20 books.\nShip Friday.\nT")
     turn.request()
-    revision = turn.save("H\nOrder 16 books.\nT")
+    turn.save("H\nOrder 16 books.\nT")
     middle = "Ship Friday.\nOrder 16 books." if side == "before" else "Order 16 books.\nShip Friday."
-    turn.run(turn.write(f"H\n{middle}\nT"))
-    turn.unchanged(revision)
-    turn.conflict("H\nOrder 16 books." if side == "before" else "Order 16 books.\nT", REMOVAL)
+    proposed = f"H\n{middle}\nT"
+    assert turn.run(turn.write(proposed))["changeset"]["status"] == "applied"
+    assert turn.head()["content"] == proposed
 
 
 def test_insertion_after_one_for_one_change(turn):
@@ -110,21 +110,25 @@ def test_emptied_file(turn):
     turn.conflict("", REMOVAL)
 
 
-@pytest.mark.parametrize("restore", [True, False])
-def test_moved_removal_decides_the_whole_batch(turn, restore):
+@pytest.mark.parametrize("position", ["at_gap", "elsewhere", "new_heading"])
+def test_only_an_overlapping_insert_blocks_the_whole_batch(turn, position):
     other = turn.create("Plan", OTHER)
     turn.save("Hi team,\nRoom: B2.\nAgenda: budget.\nThanks")
     turn.request()
     revision = turn.save("Hi team,\nAgenda: budget.\nThanks")
-    first = "Room: B2." if restore else "Subject: Kickoff"
-    proposed = first + "\n" + turn.head()["content"]
+    saved = turn.head()["content"]
+    proposed = {
+        "at_gap": saved.replace("Agenda:", "Room: B2.\nAgenda:"),
+        "elsewhere": "Room: B2.\n" + saved,
+        "new_heading": "Subject: Kickoff\n" + saved,
+    }[position]
     original = workspace_service.get_artifact(other)["latest_revision_id"]
     files = [
         {"path": OTHER, "base_revision_id": original, "content": "Revised plan"},
         {"path": PATH, "base_revision_id": revision, "content": proposed},
     ]
     result = turn.run(response(call("write", {**NOTE, "files": files})))
-    if restore:
+    if position == "at_gap":
         turn.unchanged(revision)
         turn.conflict("Hi team,\nAgenda: budget.", REMOVAL)
         assert workspace_service.get_artifact(other)["latest_revision_id"] == original
@@ -132,6 +136,28 @@ def test_moved_removal_decides_the_whole_batch(turn, restore):
         assert result["changeset"]["status"] == "applied"
         assert turn.head()["content"] == proposed
         assert workspace_service.get_artifact(other)["latest_revision"]["content"] == "Revised plan"
+
+
+@pytest.mark.parametrize("two_saves", [False, True])
+def test_insertion_at_the_original_position_of_a_moved_correction(turn, two_saves):
+    before = "Hi team,\nThe kickoff is Monday.\nAgenda: budget.\nThanks"
+    moved = "Hi team,\nAgenda: budget.\nThanks\nThe kickoff is Tuesday."
+    turn.save(before)
+    turn.request()
+    if two_saves:
+        turn.save(before.replace("Monday", "Tuesday"))
+    revision = turn.save(moved)
+    turn.run(turn.write(before + "\nThe kickoff is Tuesday."))
+    turn.unchanged(revision)
+    turn.conflict("Hi team,\nAgenda: budget.", REMOVAL)
+
+
+def test_manual_undo_leaves_no_change_to_protect(turn):
+    turn.request()
+    turn.save("16\nB")
+    turn.save("20\nB")
+    assert turn.run(turn.write("12\nB"))["changeset"]["status"] == "applied"
+    assert turn.head()["content"] == "12\nB"
 
 
 @pytest.mark.parametrize("removal_first", [True, False])
@@ -219,7 +245,7 @@ def test_identical_inline_text_belongs_to_its_own_paragraph(turn, tool, target, 
 @pytest.mark.parametrize(("after", "inserted"), [
     (False, SECOND), (True, SECOND.replace("Second.", "After.")), (True, SECOND.replace("p2", "p4")),
 ])
-def test_replaced_sibling_protects_only_deleted_id(turn, after, inserted):
+def test_inserting_beside_a_replacement_is_independent_of_the_inserted_id(turn, after, inserted):
     head = manual_output(turn, FIRST + SECOND + THIRD,
                          {"kind": "delete_element", "id": "p2"},
                          {"kind": "insert_sibling", "after_id": "p1", "id": "pnew", "html": "New."})
@@ -227,9 +253,5 @@ def test_replaced_sibling_protects_only_deleted_id(turn, after, inserted):
     assert FIRST + new + THIRD in head["content"]
     proposed = head["content"].replace(new, new + inserted if after else inserted + new)
     result = turn.run(turn.write(proposed))
-    if 'data-id="p4"' in inserted:
-        assert result["kind"] == "change_set"
-        assert turn.head()["content"] == proposed
-    else:
-        turn.unchanged(head["revision_id"])
-        assert turn.results[-1]["message"] == REMOVAL.format(path=OUTPUT)
+    assert result["kind"] == "change_set"
+    assert turn.head()["content"] == proposed

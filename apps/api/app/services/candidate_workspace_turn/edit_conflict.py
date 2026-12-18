@@ -3,7 +3,6 @@
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass, field
 from typing import Any
 
 from app.services.ai_assistant_tools import AssistantChangesetCompileError
@@ -61,8 +60,8 @@ def _anchors(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[in
     yield len(before), len(after)
 
 
-def _spans(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[str, int, int, int, int]]:
-    """Match the common ends of each unanchored interval."""
+def _changes(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[range, range]]:
+    """Yield the old and new extents of each change, in document order."""
     start = left = 0
     for end, right in _anchors(before, after):
         width, size = end - start, right - left
@@ -73,155 +72,43 @@ def _spans(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[str,
                 prefix += 1
             while suffix < common and before[end - suffix - 1] == after[right - suffix - 1]:
                 suffix += 1
-            # Overlap means several positions could have received the same insertion
-            # or deletion. Keep the whole ambiguous interval rather than choosing one.
-            kind = "replace"
-            if prefix + suffix >= common and width != size:
-                kind = "insert" if size > width else "delete"
+            # A repeated line can occupy several positions. Keep the ambiguous span.
+            if prefix + suffix > common and width != size:
                 prefix, suffix = common - suffix, common - prefix
-            if prefix:
-                yield "equal", start, start + prefix, left, left + prefix
             if prefix < width or prefix < size:
-                yield kind, start + prefix, end - suffix, left + prefix, right - suffix
-                if suffix:
-                    yield "equal", end - suffix, end, right - suffix, right
-        if end < len(before):
-            yield "equal", end, end + 1, right, right + 1
+                yield range(start + prefix, end - suffix), range(left + prefix, right - suffix)
         start, left = end + 1, right + 1
 
 
-@dataclass
-class _Protection:
-    units: set[int] = field(default_factory=set)
-    original: list[EditUnit] = field(default_factory=list)
-    # A run of duplicates can put the same removal at several gaps. Share its
-    # text across those positions, keeping independent removals separate.
-    gaps: dict[int, set[frozenset[str]]] = field(default_factory=dict)
-    removed_ids: set[str] = field(default_factory=set)
-    replaced: dict[int, frozenset[EditUnit]] = field(default_factory=dict)
-
-    def restored_corrections(self, positions: range, added: set[EditUnit]) -> set[int]:
-        """Only the correction that lost this value can be reversed by its return."""
-        affected = {i: self.replaced[i] for i in positions if i in self.replaced}
-        restored = {old for old in set(affected.values()) if not old.isdisjoint(added)}
-        return {i for i, old in affected.items() if old in restored}
-
-    def conflicts(self, current: list[EditUnit], proposed: list[EditUnit], touched: set[int]) -> set[int]:
-        if not touched and not self.replaced:
-            return touched
-        before = Counter(current)
-        after = Counter(proposed)
-        # A surviving placeholder can be repeated elsewhere. A vanished
-        # value returning as its correction moves is a restoration.
-        shifted = {i for i in self.restored_corrections(range(len(current)), after.keys() - before.keys())
-                   if i >= len(proposed) or current[i] != proposed[i]}
-        if not touched:
-            return shifted
-
-        # A reordering can itself be the participant's change. Only new,
-        # unambiguous text can move without losing that change.
-        unique = {line for line, n in before.items()
-                  if n == 1 and after[line] == 1 and not line.element_id and line.text.strip()}
-        unique.difference_update(self.original)
-        kept = {i for i in touched if current[i] in unique}
-        ambiguous = {i for i in self.units if 0 < i < len(current) - 1
-                     and not current[i].element_id
-                     and (before[current[i]] > 1 or not current[i].text.strip())}
-        if ambiguous:
-            # A blank or repeated line can move with both neighbors as a
-            # unique block. A lone copy elsewhere is insufficient evidence.
-            blocks = Counter(zip(current, current[1:], current[2:]))
-            moved = Counter(zip(proposed, proposed[1:], proposed[2:]))
-            original = set(zip(self.original, self.original[1:], self.original[2:]))
-            for i in ambiguous:
-                block = (current[i - 1], current[i], current[i + 1])
-                if block not in original and blocks[block] == moved[block] == 1:
-                    # Adjacent equal copies can be the same insertion.
-                    kept.update(j for j in range(i - 1, i + 2) if current[j] == current[i])
-        return shifted | (touched - kept)
-
-    def restored_gaps(self, start: int, end: int, added: set[str]) -> set[int]:
-        """Compare once per removal even if it has many possible positions."""
-        positions = range(start, end + 1)
-        removed = {old for i in positions for old in self.gaps.get(i, ())}
-        restored = {old for old in removed if not old.isdisjoint(added)}
-        return {i for i in positions if not restored.isdisjoint(self.gaps.get(i, ()))}
-
-
-def _protected_units(
-    revisions: list[dict[str, Any]],
-    request: dict[str, Any],
-    positions: dict[str, int],
-) -> tuple[_Protection, list[EditUnit]]:
-    """Track indices and deletion gaps. Reuse each parsed revision for the next comparison."""
-    request_position = positions[request["message_id"]]
-    protected = _Protection()
-    current: list[EditUnit] | None = None
-    # Participants can save or restore an existing file. Revision one is the base.
-    for index in range(1, len(revisions)):
-        revision = revisions[index]
+def participant_base(
+    revisions: list[dict[str, Any]], request_position: int, positions: dict[str, int],
+) -> str | None:
+    """Find the version before the first manual save or restore in this turn."""
+    # The save and its event commit together. A save absent from the initial
+    # event snapshot arrived after the request. Revision one is the starting file.
+    for i in range(1, len(revisions)):
+        revision = revisions[i]
         position = positions.get(revision["revision_id"])
-        # A participant save and its event commit together. A save absent from
-        # the turn's initial snapshot arrived after the request in that snapshot.
-        manual = revision["created_by_actor"] == "candidate" and (
-            position is None or position > request_position
-        )
-        if not manual and current is None:
-            continue
+        if revision["created_by_actor"] == "candidate" and (position is None or position > request_position):
+            return revisions[i - 1]["content"]
+    return None
 
-        before = current if current is not None else edit_units(revisions[index - 1]["content"])
-        if current is None:
-            protected.original = before
-        after = edit_units(revision["content"])
-        if manual:
-            protected.removed_ids.update(unit.element_id for unit in before if unit.element_id)
-        protected.removed_ids.difference_update(unit.element_id for unit in after if unit.element_id)
-        units: set[int] = set()
-        gaps: dict[int, set[frozenset[str]]] = defaultdict(set)
-        replaced: dict[int, frozenset[EditUnit]] = {}
-        lost = None
-        for tag, start, end, left, right in _spans(before, after):
-            for i in range(start, end + 1):
-                if i in protected.gaps:
-                    gaps[left + min(i - start, right - left)].update(protected.gaps[i])
-                    if tag == "insert":
-                        # A repeated insertion could be on either side of this gap.
-                        gaps[right - end + i].update(protected.gaps[i])
-            if tag == "equal":
-                for i in range(start, end):
-                    if i in protected.units:
-                        units.add(i + left - start)
-                    if i in protected.replaced:
-                        replaced[i + left - start] = protected.replaced[i]
-                continue
 
-            if tag in ("insert", "delete") and any(i in protected.units for i in range(start, end)):
-                units.update(range(left, right))
-            if manual:
-                if tag == "replace":
-                    old = {line for line in before[start:end] if not line.element_id and line.text.strip()}
-                    for prior in {protected.replaced[i] for i in range(start, end) if i in protected.replaced}:
-                        old.update(prior)
-                    if old:
-                        replaced.update(dict.fromkeys(range(left, right), frozenset(old)))
-                if tag != "delete":
-                    units.update(range(left, right))
-                if right - left < end - start or (
-                    tag == "replace" and not any(unit.text.strip() for unit in after[left:right])
-                ):
-                    # A moved line is protected at its destination. Its old
-                    # position is a deletion only if a copy actually vanished.
-                    if lost is None:
-                        lost = Counter(before) - Counter(after)
-                    missing = [unit for unit in before[start:end] if unit in lost]
-                    if not missing:
-                        continue
-                    removed = frozenset(unit.content for unit in missing if unit.content)
-                    for i in range(left, right + 1):
-                        gaps[i].add(removed)
-        protected.units, protected.gaps, protected.replaced = units, gaps, replaced
-        current = after
-    return protected, current or []
+def _overlaps(saved: Iterator[range], proposed: Iterator[range]) -> Iterator[tuple[range, range]]:
+    """Walk both sets of changes in saved-file coordinates."""
+    user = next(saved, None)
+    edit = next(proposed, None)
+    while user is not None and edit is not None:
+        # An insertion inside a changed span or at the exact deletion point
+        # conflicts. A rewrite of just the adjacent line does not.
+        if (user.start < edit.stop and edit.start < user.stop) or (
+            not user and not edit and user.start == edit.start
+        ):
+            yield user, edit
+        if user.stop <= edit.stop:
+            user = next(saved, None)
+        else:
+            edit = next(proposed, None)
 
 
 def event_positions(events: list[dict[str, Any]]) -> dict[str, int]:
@@ -260,53 +147,24 @@ def check_participant_edits(
         if head["revision_id"] != operation["base_revision_id"]:
             # A race after compilation belongs to the atomic apply's stale-base check.
             return
-        protected, current = _protected_units(revisions, request, positions)
-        if not (protected.units or protected.gaps or protected.removed_ids):
+        before = participant_base(revisions, positions[request["message_id"]], positions)
+        if before is None or before == head["content"]:
             continue
+        current = edit_units(head["content"])
+        saved = (new for _, new in _changes(edit_units(before), current))
         proposed = edit_units(operation["operation_payload"]["content"])
+        edits = (old for old, _ in _changes(current, proposed))
         touched: set[int] = set()
-        removals: set[int] = set()
-        restored_ids: set[int] = set()
-        inserted: set[str] = set()
-        reverted: set[int] = set()
-        for tag, start, end, left, right in _spans(current, proposed):
-            if tag == "equal":
-                continue
-            if tag != "insert":
-                touched.update(i for i in range(start, end) if i in protected.units)
-            if tag == "replace" and protected.replaced:
-                reverted.update(protected.restored_corrections(range(start, end), set(proposed[left:right])))
-            elif tag == "insert" and start in protected.replaced and proposed[left] in protected.replaced[start]:
-                # Inserting the old date before its correction can move the
-                # correction under a new item without touching its text.
-                reverted.add(start)
-            if protected.removed_ids and any(unit.element_id in protected.removed_ids for unit in proposed[left:right]):
-                restored_ids.add(start)
-            if right - left > end - start:
-                removals.update(i for i in range(start, end + 1) if i in protected.gaps)
-                if protected.gaps:
-                    inserted.update(unit.content for unit in proposed[left:right] if unit.content)
-            elif tag == "replace" and start in protected.gaps and end in protected.gaps and not any(
-                unit.text.strip() for unit in current[start:end]
-            ):
-                # Filling a blank left by a deletion restores text at the removal.
-                removals.update((start, end))
-            elif tag == "replace" and protected.gaps:
-                added = {unit.content for unit in proposed[left:right]}
-                removals.update(protected.restored_gaps(start, end, added))
-        if inserted and not removals:
-            # An insertion anywhere can restore the last copy, even with a
-            # new HTML ID. Show the saved neighbors at the original deletion.
-            inserted.difference_update(unit.content for unit in current)
-            if inserted:
-                removals.update(protected.restored_gaps(0, len(current), inserted))
-        removals = removals or restored_ids
-        touched = protected.conflicts(current, proposed, touched) | reverted
-        if touched or removals:
-            # The gap at index i comes before unit i. Context never decides the message.
-            removal = bool(removals) and (not touched or min(removals) <= min(touched))
-            for gap in removals:
-                touched.update(range(max(0, gap - 1), min(len(current), gap + 1)))
+        removal = None
+        for user, edit in _overlaps(saved, edits):
+            if removal is None:
+                removal = not user
+            start, end = max(user.start, edit.start), min(user.stop, edit.stop)
+            if start == end:
+                # At a point, return the two neighbors that still exist.
+                start, end = max(0, start - 1), min(len(current), end + 1)
+            touched.update(range(start, end))
+        if removal is not None:
             path = operation["operation_payload"]["metadata"]["path"]
             text = "\n".join(current[i].indent + current[i].text for i in sorted(touched))
             raise ParticipantEditConflict(path, text, removal=removal)
