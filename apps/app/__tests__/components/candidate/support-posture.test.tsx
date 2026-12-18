@@ -16,7 +16,7 @@ describe("ViewportGate", () => {
     )
 
     // The branded gate is shown and reachable below md.
-    expect(screen.getByRole("heading", { name: "Open this on a laptop or desktop" })).toBeVisible()
+    expect(screen.getByRole("heading", { name: "This window is too narrow. Make it wider, or open this page on a laptop or desktop." })).toBeVisible()
     expect(screen.queryByText("Open this link again on a larger screen.")).not.toBeInTheDocument()
 
     // jsdom applies neither Tailwind CSS nor media queries, so it cannot assert

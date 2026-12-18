@@ -14,7 +14,7 @@ export function ViewportGate({ children }: { children: React.ReactNode }) {
       </div>
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--color-canvas)] px-4 py-8 text-center text-[var(--color-heading)] md:hidden">
         <h1 className="text-[22px] font-medium leading-[1.25] tracking-[-0.012em] text-[var(--color-heading)]">
-          Open this on a laptop or desktop
+          This window is too narrow. Make it wider, or open this page on a laptop or desktop.
         </h1>
       </div>
     </>
