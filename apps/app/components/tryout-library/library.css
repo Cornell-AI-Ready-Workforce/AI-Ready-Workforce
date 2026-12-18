@@ -88,6 +88,10 @@
 .tl .copied { min-height: 1.45em; font-size: 14px; color: var(--color-body); overflow-wrap: anywhere }
 
 /* Scene motion. Every layer shifts with the pointer by its depth. */
+/* The pointer parallax sets --mx and --my on each layer. They do not inherit, so a
+   pointer move restyles the layers only, not every shape inside them. */
+@property --mx { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --my { syntax: "<number>"; inherits: false; initial-value: 0 }
 .tl .L { transform: translate(calc(var(--mx, 0) * var(--d) * -16px), calc(var(--my, 0) * var(--d) * -9px)); transition: transform 0.4s var(--tl-ease) }
 .tl :is(.sun, .sunset, .lift) { transition: transform 1.4s var(--tl-ease) }
 .tl .card:is(:hover, :focus-visible) .sun { transform: translateY(-18px) }
@@ -135,7 +139,9 @@
   .tl .sbody > :nth-child(6) { animation-delay: 0.24s }
   .tl .sbody > :nth-child(7) { animation-delay: 0.28s }
   .tl .sbody > :nth-child(n + 8) { animation-delay: 0.32s }
-  ::view-transition-group(tl-pic) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1) }
+  /* The card and the sheet crop the picture differently; the clip keeps the fading
+     snapshot inside the morphing box, so no copy of it shows beside the box. */
+  ::view-transition-group(tl-pic) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); overflow: clip }
   ::view-transition-old(tl-pic),
   ::view-transition-new(tl-pic) { width: 100%; height: 100%; object-fit: cover }
 }

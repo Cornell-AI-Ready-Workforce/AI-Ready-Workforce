@@ -49,16 +49,23 @@ const Arrow = () => (
 )
 
 // Pointer parallax: the scene layers shift by their depth (library.css reads --mx and --my).
+// The values go on each layer, not on the card: library.css registers them as not
+// inherited, so a pointer move restyles about a dozen layers instead of every shape.
+function setTilt(card: HTMLButtonElement, mx: string, my: string) {
+  for (const layer of card.querySelectorAll<SVGGElement>(".L")) {
+    layer.style.setProperty("--mx", mx)
+    layer.style.setProperty("--my", my)
+  }
+}
+
 function tilt(event: PointerEvent<HTMLButtonElement>) {
   const card = event.currentTarget
   const box = card.getBoundingClientRect()
-  card.style.setProperty("--mx", (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3))
-  card.style.setProperty("--my", (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3))
+  setTilt(card, (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3), (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3))
 }
 
 function untilt(event: PointerEvent<HTMLButtonElement>) {
-  event.currentTarget.style.setProperty("--mx", "0")
-  event.currentTarget.style.setProperty("--my", "0")
+  setTilt(event.currentTarget, "0", "0")
 }
 
 type CardProps = {
