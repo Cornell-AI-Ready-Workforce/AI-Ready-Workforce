@@ -11,7 +11,7 @@ from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.models.score_promotions import ScorePromotionModel
 from app.repositories.serving_report_reads import current_serving_reports
-from app.repositories.sql_store import ScoreServingIntegrityError
+from app.repositories.sql_store import SQLStore, ScoreServingIntegrityError
 from app.repositories.sql_store_domains.maps import SQLRowMap
 from app.services import employer_read_models
 from helpers import steps_score
@@ -90,6 +90,45 @@ def test_projected_serving_reads_preserve_integrity_failures(projected_store, co
             db.delete(db.get(ScoreResultModel, identities[0][1]))
     with pytest.raises(ScoreServingIntegrityError, match=error):
         current_serving_reports(factory, [sid], tenant_id='tenant_a')
+
+
+@pytest.mark.parametrize('reader', [
+    'current_score_result', 'current_serving_report', 'current_serving_reports', 'score_result_for_run',
+])
+def test_report_run_belongs_to_the_same_session(projected_store, reader):
+    factory, ((sid, rid, _), _) = projected_store
+    store = SQLStore(session_factory=factory)
+    with factory.begin() as db:
+        # Both foreign keys accept a second session of the same tenant.
+        other = str(uuid4())
+        session = db.get(SessionModel, sid)
+        session_values = {column.name: getattr(session, column.name) for column in SessionModel.__table__.columns}
+        db.add(SessionModel(**{**session_values, 'id': other}))
+        run_id = db.get(ScoreResultModel, rid).score_run_id
+        db.get(ScoreRunModel, run_id).session_id = other
+    if reader == 'score_result_for_run':
+        assert store.score_result_for_run(sid, run_id) is None
+    else:
+        with pytest.raises(ScoreServingIntegrityError, match='has score results but no completed current run'):
+            if reader == 'current_serving_reports':
+                store.current_serving_reports([sid], tenant_id='tenant_a')
+            else:
+                getattr(store, reader)(sid)
+
+
+@pytest.mark.parametrize('selected', [False, True])
+def test_current_report_matches_the_first_result_of_its_own_run(projected_store, selected):
+    factory, ((sid, rid, _), (foreign, *_)) = projected_store
+    with factory.begin() as db:
+        # Match the single-report reader's order when a completed run has two results.
+        first = db.get(ScoreResultModel, rid)
+        values = {column.name: getattr(first, column.name) for column in ScoreResultModel.__table__.columns}
+        db.add(ScoreResultModel(**{**values, 'id': str(UUID(int=(1 << 128) - 1)), 'overall_score': .2}))
+    ids = [sid, foreign] if not selected else select(SessionModel.id)
+    summaries = current_serving_reports(factory, ids, tenant_id='tenant_a')
+    assert list(summaries) == [sid]
+    assert summaries[sid]['score_result']['id'] == rid
+    assert summaries[sid]['score_result']['overall_score'] == .7
 
 
 @pytest.mark.parametrize('prior', ['matching', 'missing', 'duplicate'])

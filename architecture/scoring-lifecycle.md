@@ -1,6 +1,6 @@
 # Scoring input and serving reads
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-18
 
 ## Input and call flow
 
@@ -24,6 +24,13 @@ keeps the last successful current result. The failed write moves only a
 an error (a lost commit acknowledgement), the run stays completed and current
 and keeps serving. The permanent-failure path uses
 the same lock order.
+
+A score result belongs to a run only when the tenant, session and run ID
+all match. Serving reads also require a completed current run. A report
+must name that run’s first result in result ID order. If a session has a
+result without a matching completed current run, the serving read raises an
+integrity error. A historical read can select an earlier completed run
+with the same tenant and session.
 
 Feedback copy provenance (L318, L321):
 

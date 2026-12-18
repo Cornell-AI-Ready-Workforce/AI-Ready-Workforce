@@ -16,6 +16,7 @@ from app.models.jobs import JobRunModel
 from app.models.score_promotions import ScorePromotionModel
 from app.models.sessions import SessionModel
 from app.projections import PROJECTION_VERSION, employer_session_view, load_stream_slice, report_summary
+from app.repositories.score_run_results import result_belongs_to_run
 from app.repositories.store import store
 from app.schemas.contracts import Interpretation, ScoreResult
 from app.schemas.score_switch import ScoreSwitchPromote, ScoreSwitchResponse, ScoreSwitchReverse
@@ -50,8 +51,7 @@ def _restore(db: DBSession, model: Any, saved: dict[str, Any]) -> None:
 
 def _current(db: DBSession, tenant_id: str, session_id: str) -> tuple[ScoreRunModel, ScoreResultModel]:
     rows = db.execute(select(ScoreRunModel, ScoreResultModel).join(ScoreResultModel,
-        (ScoreResultModel.tenant_id == ScoreRunModel.tenant_id) &
-        (ScoreResultModel.score_run_id == ScoreRunModel.id)).where(
+        result_belongs_to_run()).where(
             ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.session_id == session_id,
             ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed")).all()
     if len(rows) != 1:
@@ -79,8 +79,7 @@ def _prepare(db: DBSession, session: SessionModel, request: ScoreSwitchPromote):
     if old_result.scoring_protocol != STUDY1_SERVED_PROTOCOL:
         _fail("score_switch_prior_protocol_invalid")
     versions = db.execute(select(ScoreRunModel, ScoreResultModel).join(ScoreResultModel,
-        (ScoreResultModel.tenant_id == ScoreRunModel.tenant_id) &
-        (ScoreResultModel.score_run_id == ScoreRunModel.id)).where(
+        result_belongs_to_run()).where(
             ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.session_id == session_id,
             ScoreRunModel.mode == "lab_import", ScoreRunModel.status == "completed",
             ScoreResultModel.rubric_version == request.version_label,

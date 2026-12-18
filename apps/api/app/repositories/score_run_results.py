@@ -9,6 +9,16 @@ from app.models.entities import ScoreResultModel, ScoreRunModel
 from app.repositories.sql_store_domains.values import _to_storage_key
 
 
+def result_belongs_to_run():
+    # Both foreign keys include the tenant, but neither enforces that
+    # the result and the run refer to the same session.
+    return and_(
+        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
+        ScoreRunModel.session_id == ScoreResultModel.session_id,
+        ScoreRunModel.id == ScoreResultModel.score_run_id,
+    )
+
+
 def score_result_for_run(
     session_factory: Callable[[], Any],
     serialize_row: Callable[[Any], dict[str, Any]],
@@ -22,10 +32,7 @@ def score_result_for_run(
             select(ScoreResultModel)
             .join(
                 ScoreRunModel,
-                and_(
-                    ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                    ScoreRunModel.id == ScoreResultModel.score_run_id,
-                ),
+                result_belongs_to_run(),
             )
             .where(ScoreResultModel.session_id == key)
             .where(ScoreResultModel.score_run_id == _to_storage_key(score_run_id))

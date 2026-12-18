@@ -42,6 +42,7 @@ def employee_population(db, tenant_id):
         AssessmentParticipantModel,
         AssessmentRunModel,
     )
+    from app.repositories.score_run_results import result_belongs_to_run
     from app.repositories.session_reads import session_gates
     from app.models.events import (
         EventLogModel,
@@ -75,8 +76,7 @@ def employee_population(db, tenant_id):
         EventLogModel.producer == 'session_lifecycle', EventLogModel.actor == 'system',
         EventLogModel.trust_class == 'server_authoritative').group_by(EventLogModel.session_id)).all())
     results = list(db.scalars(select(ScoreResultModel).join(ScoreRunModel,
-            (ScoreRunModel.tenant_id == ScoreResultModel.tenant_id) & (ScoreRunModel.id == ScoreResultModel.score_run_id) &
-            (ScoreRunModel.session_id == ScoreResultModel.session_id)).where(ScoreRunModel.tenant_id == tenant_id,
+            result_belongs_to_run()).where(ScoreRunModel.tenant_id == tenant_id,
             ScoreRunModel.session_id.in_(session_ids), ScoreRunModel.is_current.is_(True), ScoreRunModel.status == 'completed')))
     # L541: a retired score counts as no score; each outcome counts its retired sessions.
     retired = {row.session_id for row in results if is_retired_protocol(row.scoring_protocol)}

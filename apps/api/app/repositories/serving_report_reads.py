@@ -5,6 +5,7 @@ from sqlalchemy.orm import aliased
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.models.score_promotions import ScorePromotionModel
+from app.repositories.score_run_results import result_belongs_to_run
 from app.schemas.score_protocols import is_retired_protocol
 
 
@@ -15,10 +16,7 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
     keys = session_ids if isinstance(session_ids, Select) else {str(key) for key in session_ids}
     if not isinstance(keys, Select) and not keys:
         return {}
-    serving_result = select(ScoreResultModel.id).join(ScoreRunModel, and_(
-        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-        ScoreRunModel.id == ScoreResultModel.score_run_id,
-    )).where(
+    serving_result = select(ScoreResultModel.id).join(ScoreRunModel, result_belongs_to_run()).where(
         ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
         ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
     ).order_by(ScoreResultModel.id).limit(1).correlate(SessionModel).scalar_subquery()

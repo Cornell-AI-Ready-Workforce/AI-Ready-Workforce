@@ -91,7 +91,7 @@ from app.models.organizations import (
     TenantDatabaseRegistryModel,
 )
 from app.repositories.session_reads import lock_session
-from app.repositories.score_run_results import score_result_for_run
+from app.repositories.score_run_results import result_belongs_to_run, score_result_for_run
 from app.repositories.sql_store_domains.audit import SQLAuditLogList
 from app.repositories.sql_store_domains.events import SQLEventMap
 from app.repositories.sql_store_domains.idempotency import SQLIdempotencyCache
@@ -561,8 +561,7 @@ class SQLStore(
                 .outerjoin(
                     ScoreRunModel,
                     and_(
-                        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                        ScoreRunModel.id == ScoreResultModel.score_run_id,
+                        result_belongs_to_run(),
                         ScoreRunModel.is_current.is_(True),
                         ScoreRunModel.status == "completed",
                     ),
@@ -607,10 +606,7 @@ class SQLStore(
                 select(ScoreResultModel.id)
                 .join(
                     ScoreRunModel,
-                    and_(
-                        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                        ScoreRunModel.id == ScoreResultModel.score_run_id,
-                    ),
+                    result_belongs_to_run(),
                 )
                 .where(ScoreResultModel.session_id == key)
                 .where(ScoreRunModel.is_current.is_(True))

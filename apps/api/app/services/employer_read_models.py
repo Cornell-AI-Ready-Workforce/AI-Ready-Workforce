@@ -11,6 +11,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import and_, case, func, or_, select, text
 
 from app.db.router import get_session_for_tenant
+from app.repositories.score_run_results import result_belongs_to_run
 from app.repositories.session_reads import CaseIdentity, SessionIndexRead, recent_sessions, session_index
 from app.schemas.instrument_integrity import validated_snapshot_case
 from app.schemas.employer_report_stats import EmployerReportStats
@@ -378,7 +379,7 @@ def _report_facts(tenant_id: str, *, session_ids=None, include_revoked: bool = F
         ScoreResultModel.session_id,
         func.min(ScoreResultModel.id).filter(ScoreRunModel.id.is_not(None)).label("serving_id"),
     ).outerjoin(ScoreRunModel, and_(
-        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id, ScoreRunModel.id == ScoreResultModel.score_run_id,
+        result_belongs_to_run(),
         ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
     )).where(ScoreResultModel.tenant_id == tenant_id).group_by(ScoreResultModel.session_id).subquery()
     retired = retired_protocol_clause(ScoreResultModel.scoring_protocol)

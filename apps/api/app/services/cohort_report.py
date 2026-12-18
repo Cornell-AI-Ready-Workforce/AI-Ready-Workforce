@@ -23,6 +23,7 @@ from app.models.entities import (
 from app.models.sessions import (
     SessionModel,
 )
+from app.repositories.score_run_results import result_belongs_to_run
 from app.schemas.contracts import (
     CohortFunnel,
     CohortGroupBreakdown,
@@ -365,10 +366,7 @@ def _load_cohort_data(
         )
         .join(
             ScoreRunModel,
-            and_(
-                ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                ScoreRunModel.id == ScoreResultModel.score_run_id,
-            ),
+            result_belongs_to_run(),
         )
         .where(ScoreRunModel.is_current.is_(True))
         .where(ScoreRunModel.status == "completed")
