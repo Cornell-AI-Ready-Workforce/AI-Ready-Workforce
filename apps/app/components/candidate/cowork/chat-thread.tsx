@@ -26,7 +26,9 @@ import { Prose } from "@/components/ui/prose"
 // Copy message action. Every item's text wraps with
 // overflow-wrap: anywhere, set once on the thread's column: a long link breaks
 // inside itself only when it cannot fit on a line, and its full width does not
-// widen an item past the column.
+// widen an item past the column. An assistant reply is as wide as its content,
+// up to 660 px and never wider than the column, so a wide table scrolls inside
+// its own box and the conversation never scrolls sideways.
 
 // A message and the sources sent with it (L346).
 export type CoworkThreadMessage = CoworkMessage & { attachedArtifactIds?: string[] }
@@ -90,7 +92,7 @@ function AssistantMessage({
   }
 
   return (
-    <div id={messageDomId(message.id)} className="mr-auto flex max-w-[660px] flex-col gap-2">
+    <div id={messageDomId(message.id)} className="mr-auto flex max-w-[min(660px,100%)] flex-col gap-2">
       <AssistantHeader name={assistantName} time={message.createdAt} />
 
       {onAddContext ? (

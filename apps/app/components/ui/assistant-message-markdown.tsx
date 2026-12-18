@@ -3,6 +3,7 @@
 import { CheckIcon as Check, CopyIcon as Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTransientFlag } from "@/hooks/use-transient-flag"
+import { readMarkdownTable } from "@/lib/markdown-table"
 
 // Renders markdown text in the cowork file preview (artifact-preview.tsx):
 // headings, lists, tables, inline emphasis and fenced code blocks. Each code
@@ -164,40 +165,6 @@ function InlineMarkdown({ text }: { text: string }) {
   })
 }
 
-function tableCells(line: string): string[] | null {
-  const trimmed = line.trim()
-  if (!trimmed.includes("|")) return null
-  const inner = trimmed.replace(/^\|/, "").replace(/\|$/, "")
-  const cells: string[] = []
-  let cell = ""
-  let escaped = false
-  for (const character of inner) {
-    if (escaped) {
-      cell += character
-      escaped = false
-    } else if (character === "\\") {
-      escaped = true
-    } else if (character === "|") {
-      cells.push(cell.trim())
-      cell = ""
-    } else {
-      cell += character
-    }
-  }
-  if (escaped) cell += "\\"
-  cells.push(cell.trim())
-  return cells.length > 1 ? cells : null
-}
-
-function isTableDivider(line: string, columnCount: number): boolean {
-  const cells = tableCells(line)
-  return Boolean(
-    cells &&
-      cells.length === columnCount &&
-      cells.every((cell) => /^:?-{3,}:?$/.test(cell)),
-  )
-}
-
 function withOccurrenceKeys<T>(values: T[], identity: (value: T) => string) {
   const counts = new Map<string, number>()
   return values.map((value) => {
@@ -241,23 +208,6 @@ function MarkdownTable({ headers, rows }: { headers: string[]; rows: string[][] 
       </table>
     </div>
   )
-}
-
-// A table is a header row, a divider row of the same width, and the rows after
-// them that keep that width. `end` is the index of the first line after it.
-function readTable(lines: SourceLine[], index: number) {
-  const headers = tableCells(lines[index].text)
-  const divider = lines[index + 1]
-  if (!headers || !divider || !isTableDivider(divider.text, headers.length)) return null
-  const rows: string[][] = []
-  let end = index + 2
-  while (end < lines.length) {
-    const row = tableCells(lines[end].text)
-    if (!row || row.length !== headers.length) break
-    rows.push(row)
-    end += 1
-  }
-  return { headers, rows, end }
 }
 
 const LIST_ITEM_CLASSES = [
@@ -309,11 +259,12 @@ function markdownLine(line: string, offset: number) {
 
 function TextSegment({ content }: { content: string }) {
   const lines = splitLinesWithOffsets(content)
+  const lineTexts = lines.map((line) => line.text)
   const elements = []
 
   for (let index = 0; index < lines.length; index += 1) {
     const { text: line, offset } = lines[index]
-    const table = readTable(lines, index)
+    const table = readMarkdownTable(lineTexts, index)
     if (table) {
       elements.push(<MarkdownTable key={`table-${offset}`} headers={table.headers} rows={table.rows} />)
       index = table.end - 1
