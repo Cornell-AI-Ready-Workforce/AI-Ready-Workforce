@@ -29,10 +29,11 @@ from aiw_scoring.engine_api import (
 )
 from pydantic import TypeAdapter, ValidationError
 
-from app.schemas.instrument_integrity import snapshot_scoring_unit
-from app.schemas.score_protocols import STEPS_DIMENSIONS, StepsVersionLabel
+from app.schemas.instrument_integrity import InstrumentSnapshotError, snapshot_scoring_unit
+from app.schemas.score_protocols import STEPS_DIMENSIONS, StepsDimension, StepsVersionLabel
 from app.schemas.scoring_units import ScoringUnit
 
+from app.services.assessment_bonus import STEPS_KEYS
 from app.services.recovery_day_v3 import recovery_day_v3_pins
 
 # The label of a session without a unit; it names the Recovery Day pins (version_pins).
@@ -128,6 +129,23 @@ def unit_wording(instrument_snapshot: dict[str, Any]) -> Any:
         return json.loads(unit[0].files[unit[0].wording])
     except (KeyError, ValueError):
         raise ValueError("steps_wording_invalid") from None
+
+
+def session_read_dimensions(instrument_snapshot: Mapping[str, Any]) -> list[StepsDimension] | None:
+    """Read only the stored dimension names for display. Scoring verifies the full unit."""
+    if "scoring_unit" not in instrument_snapshot:
+        return None
+    unit = instrument_snapshot["scoring_unit"]
+    if not isinstance(unit, Mapping):
+        raise InstrumentSnapshotError("session_instrument_snapshot_malformed:scoring_unit")
+    if "dimensions" not in unit:
+        return list(STEPS_KEYS)
+    declared = unit["dimensions"]
+    if not isinstance(declared, list) or any(
+        not isinstance(name, str) or name not in STEPS_DIMENSIONS for name in declared
+    ):
+        raise InstrumentSnapshotError("session_instrument_snapshot_malformed:scoring_unit")
+    return [key for key in STEPS_KEYS if key in declared]
 
 
 def unit_dimensions(instrument_snapshot: dict[str, Any]) -> frozenset[str]:

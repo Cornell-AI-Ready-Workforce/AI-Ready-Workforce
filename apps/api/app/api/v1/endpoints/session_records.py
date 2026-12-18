@@ -31,7 +31,6 @@ from app.schemas.sessions import (
     SessionSubmitResponse,
 )
 from app.services.admin_policy import get_policy
-from app.services.assessment_bonus import STEPS_KEYS
 from app.services.assessment_launch_insert import insert_launch_session
 from app.services.assessment_preflight import (
     has_candidate_preflight_acknowledgement,
@@ -74,7 +73,7 @@ from app.services.source_pack_workspace import (
     frozen_instrument_workspace_seed_plan,
     seed_generated_source_pack_workspace,
 )
-from app.services.steps_binding import unit_dimensions
+from app.services.steps_binding import session_read_dimensions
 from app.services.workspace_dictation import effective_workspace_dictation_mode
 
 
@@ -305,8 +304,7 @@ def get_session(
             session = frozen
     try:
         instrument = require_instrument_snapshot(session.instrument_snapshot)
-        # The scorer also defaults to four for a missing unit. The session read distinguishes that case.
-        dimensions = unit_dimensions(instrument) if "scoring_unit" in instrument else None
+        dimensions = session_read_dimensions(instrument)
     except InstrumentSnapshotError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -329,9 +327,7 @@ def get_session(
             ) from exc
     payload["policy"] = policy
     payload["next_attempt_session_id"] = next_assessment_attempt_session_id(policy, tenant_id=user.tenant_id)
-    payload["scoring_dimensions"] = (
-        [key for key in STEPS_KEYS if key in dimensions] if dimensions is not None else None
-    )
+    payload["scoring_dimensions"] = dimensions
     payload["task_prompt"] = str(instrument["task_prompt"])
     case_payload = instrument.get("case")
     if not isinstance(case_payload, dict):
