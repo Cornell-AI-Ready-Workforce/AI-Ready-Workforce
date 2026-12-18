@@ -6,12 +6,13 @@ the same s3 library unit once for each one-skill shape.
 """
 
 import json
+import re
 
 import pytest
 from candidates_final_fixture import answer, row, validate
 from candidates_final_fixture import request as discernment_request
-from test_library_judged_item import judged_files
-from test_library_s3 import request, selected_files
+from test_library_judged_item import change_text, judged_files
+from test_library_s3 import plain_files, request, selected_files
 from unit_fixture import BINDING, RUBRIC
 
 from aiw_scoring.engine_score import derive_cell
@@ -126,3 +127,32 @@ def test_a_four_dimension_judged_unit_with_two_faults_reports_the_six_item_rule_
     files = judged_files(edit=without_discernment_and_with_an_extra_tier)
     with pytest.raises(RubricError, match="^unit_discernment_set_locked$"):
         compile_unit(files, RUBRIC, BINDING, dimensions)
+
+
+@pytest.mark.parametrize(("dimensions", "excluded", "item"), [
+    (["description"], False, "del_5"),
+    (["diligence", "delegation"], False, "des_1"),
+    (["description"], True, "del_12"),
+], ids=["item", "items", "gate"])
+def test_a_subset_unit_without_a_library_carries_no_item_or_gate_of_another_dimension(
+        dimensions, excluded, item):
+    files = plain_files()
+    if excluded:
+        full = compile_unit(plain_files(), RUBRIC, BINDING).rubric.specification
+        data = json.loads(files[RUBRIC])
+        data["exclude_items"] += [row["id"] for row in full["items"]
+                                  if row["dimension"] not in dimensions]
+        files[RUBRIC] = json.dumps(data)
+    with pytest.raises(RubricError, match=f"^unit_item_dimension_undeclared:{item}$"):
+        compile_unit(files, RUBRIC, BINDING, dimensions)
+
+
+def test_a_subset_unit_carries_no_judged_item_of_another_dimension():
+    def diligence_choice(files, data, row, _tiers):
+        data["library"]["items"] = {key: digest for key, digest in data["library"]["items"].items()
+                                    if key.startswith(PREFIX["diligence"])}
+        # Without item references, only the dimension rule can refuse the row.
+        change_text(files, row, "text", lambda text: re.sub(r"\bitem [0-9]+", "another item", text))
+
+    with pytest.raises(RubricError, match="^unit_item_dimension_undeclared:des_101$"):
+        compile_unit(judged_files(edit=diligence_choice), RUBRIC, BINDING, ["diligence"])

@@ -8,8 +8,10 @@ test_steps_score_job.
 
 from __future__ import annotations
 
+import json
+
 import pytest
-from aiw_scoring.engine_api import unit_sha256
+from aiw_scoring.engine_api import library_choice_for, unit_sha256
 
 from app.repositories.runtime import session_repository
 from app.schemas.score_protocols import STEPS_DIMENSIONS
@@ -17,7 +19,8 @@ from app.schemas.scoring_units import ScoringUnit
 from app.services import feedback_chat
 from app.services.job_errors import job_error_code
 from app.services.steps_binding import unit_dimensions
-from steps_unit import demo_unit, envelope, reference, with_sha
+from scripts.build_recovery_day_unit import recovery_day_unit
+from steps_unit import compiled, demo_unit, envelope, reference, with_sha
 from test_steps_score_job import _calls, _debrief, _served, steps
 from test_steps_unit_session import _score
 
@@ -32,6 +35,20 @@ def named(*dimensions):
     return with_sha({**demo_unit(), "dimensions": list(dimensions)})
 
 
+def library_named(*dimensions):
+    """The Recovery Day unit as a library unit that chooses only the items and gates of the named dimensions.
+
+    A unit that names fewer than 4 dimensions carries no item of another dimension, so it needs a library choice.
+    """
+    unit = recovery_day_unit()
+    data = json.loads(unit["files"][unit["rubric"]])
+    data["library"] = library_choice_for(compiled(unit))
+    data["library"]["items"] = {item: digest for item, digest in data["library"]["items"].items()
+                                if any(item.startswith(name[:3]) for name in dimensions)}
+    unit["files"][unit["rubric"]] = json.dumps(data)
+    return with_sha({**unit, "version_label": "library_subset_v1", "dimensions": list(dimensions)})
+
+
 def _first_attempt(pair):
     # A launch writes attempt_index into the policy; the fixture builds the session directly.
     session = session_repository.get_session(pair["t1"])
@@ -39,7 +56,7 @@ def _first_attempt(pair):
 
 
 def test_a_subset_unit_judges_and_stores_only_its_dimensions(steps):
-    unit = named("description")
+    unit = library_named("description")
     pair = steps("ai_feedback", unit, reference(unit))
     score = _score(pair["t1"])
     record = score.session_record
@@ -53,7 +70,7 @@ def test_a_subset_unit_judges_and_stores_only_its_dimensions(steps):
 
 
 def test_a_subset_report_has_one_card_no_overall_and_no_top_tip(steps):
-    unit = named("description")
+    unit = library_named("description")
     pair = steps("ai_feedback", unit, reference(unit))
     level = _score(pair["t1"]).session_record.dimensions["description"].level
     payload, content = _served(pair["t1"])
@@ -70,7 +87,7 @@ def test_a_subset_report_has_one_card_no_overall_and_no_top_tip(steps):
 
 
 def test_the_chat_bundle_of_a_subset_report_has_no_overall(steps):
-    unit = named("description")
+    unit = library_named("description")
     pair = steps("ai_feedback_chat", unit, reference(unit))
     _first_attempt(pair)
     level = _score(pair["t1"]).session_record.dimensions["description"].level
@@ -80,7 +97,7 @@ def test_the_chat_bundle_of_a_subset_report_has_no_overall(steps):
 
 
 def test_a_subset_task2_is_refused_before_any_call(steps):
-    unit = named("description")
+    unit = library_named("description")
     pair = steps("ai_feedback", unit, reference(unit))
     _score(pair["t1"])
     with pytest.raises(ValueError) as raised:

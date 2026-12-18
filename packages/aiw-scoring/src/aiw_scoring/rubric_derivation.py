@@ -318,9 +318,10 @@ def compile_derivation(data, raw, root, binding=None, *, description_contract=Tr
     value["calibration"]["final_tiers"] = data["tiers"]
     for row in data["items"]:
         value["calibration"]["initial_tiers"][row["id"]] = tiers[row["id"]]
-    from aiw_scoring.rubric_selection import select_items
+    from aiw_scoring.rubric_selection import check_declared_rows, select_items
 
     select_items(value, set(data.get("exclude_items", ())), dimensions)
+    check_declared_rows(value["items"] + value["gates"], dimensions)
     base = scoring_base(base, value)
     receipts.update(base.receipts)
     return replace(

@@ -55,12 +55,20 @@ def check_library(unit: ScoringUnit) -> None:
         compile_unit({path: text for path, text in unit.files.items() if path != unit.wording},
                      unit.rubric, unit.binding, unit.dimensions)
     except RubricError as exc:
-        mapped = ENGINE_CODES.get(exc.code)
-        if mapped is None:
+        refusal = engine_refusal(exc)
+        if refusal is None:
             return  # The existing check retains every other engine refusal and its mapping.
-        # Track 2's item codes carry their id in the message, not RubricError.location.
-        detail = str(exc).partition(':')[2].strip()
-        location = detail if ITEM.fullmatch(detail) else None
-        if exc.code == 'unit_library_snapshot_unknown':
-            location = 'library.snapshot'
-        raise ScoringUnitError(mapped + (f':{location}' if location else '')) from None
+        raise ScoringUnitError(refusal) from None
+
+
+def engine_refusal(exc: RubricError) -> str | None:
+    """The push code of a library or dimension-set refusal (ENGINE_CODES), or None for another engine code."""
+    mapped = ENGINE_CODES.get(exc.code)
+    if mapped is None:
+        return None
+    # Track 2's item codes carry their id in the message, not RubricError.location.
+    detail = str(exc).partition(':')[2].strip()
+    location = detail if ITEM.fullmatch(detail) else None
+    if exc.code == 'unit_library_snapshot_unknown':
+        location = 'library.snapshot'
+    return mapped + (f':{location}' if location else '')

@@ -19,7 +19,7 @@ from scenario_bundle_fixtures import SMOKE, bundle_library
 from test_aiw_ops_scenarios import ops
 from test_aiw_ops_script import config_dir, keychain
 from test_build_library_unit import LABEL, compiled, source_bundle, unit_at
-from test_scoring_unit_checks import BINDING, ROLES, derived, flow, materials, refused, run
+from test_scoring_unit_checks import BINDING, ROLES, derived, flow, materials, run
 
 __all__ = ['bundle_library', 'config_dir', 'keychain', 'ops', 'source_bundle']
 
@@ -61,9 +61,23 @@ def test_a_unit_without_the_field_dumps_without_it_so_its_sha_is_unchanged():
     assert dumped['dimensions'] == ['description']
 
 
-@pytest.mark.parametrize('dimensions', [['description'], ['diligence', 'delegation'], FOUR])
-def test_a_one_task_unit_with_a_dimension_set_passes_the_unit_check(dimensions):
-    run(*one_task_unit(dimensions))
+def test_a_one_task_unit_with_all_four_dimensions_passes_the_unit_check():
+    run(*one_task_unit(FOUR))
+
+
+@pytest.mark.parametrize(('dimensions', 'excluded', 'item'), [
+    (['description'], False, 'del_5'), (['diligence', 'delegation'], False, 'des_1'), (['description'], True, 'del_12'),
+], ids=['item', 'items', 'gate'])
+def test_a_one_task_unit_without_a_library_carries_no_item_or_gate_of_another_dimension(dimensions, excluded, item):
+    unit, flow_config, groups = one_task_unit(dimensions)
+    if excluded:
+        # Every item of another dimension is excluded; the gates of the base rubric stay.
+        rubric = json.loads(unit['files'][unit['rubric']])
+        rubric['exclude_items'] = [row['id'] for row in compiled(unit).rubric.specification['items']
+                                   if row['dimension'] not in dimensions]
+        unit['files'][unit['rubric']] = json.dumps(rubric)
+    with pytest.raises(ScoringUnitError, match=f'^scoring_item_dimension_undeclared:{item}$'):
+        run(unit, flow_config, groups)
 
 
 def test_a_two_task_unit_may_name_all_four_dimensions():
@@ -72,7 +86,11 @@ def test_a_two_task_unit_may_name_all_four_dimensions():
 
 
 def test_a_two_task_unit_with_a_subset_is_refused():
-    error = refused(lambda unit, _flow, _groups: unit.update(dimensions=['description']))
+    # A unit without a library meets the dimension-set refusal first, so this calls the Task 2 rule on its own.
+    unit = {**derived(), 'dimensions': ['description']}
+    with pytest.raises(ScoringUnitError) as refusal:
+        scoring_unit_dimensions.check_dimensions(ScoringUnit.model_validate(unit), compiled(unit))
+    error = refusal.value
     assert (error.code, str(error)) == (
         'scoring_dimensions_task2', 'scoring_dimensions_task2:a unit that scores fewer than the 4 dimensions has only Task 1')
 
@@ -96,8 +114,12 @@ def smoke_with(tmp_path: Path, dimensions) -> Path:
     return folder
 
 
-def test_the_offline_check_accepts_a_one_skill_unit(tmp_path):
-    assert scenario_check.check(SimpleNamespace(dir=smoke_with(tmp_path, ['description'])))['ok'] is True
+def test_the_offline_check_refuses_a_one_skill_unit_without_a_library(ops, tmp_path):
+    folder = smoke_with(tmp_path, ['description'])
+    status, _, error = ops('scenarios', 'check', folder)
+    assert status == core.INPUT, error
+    assert error['error_code'] == 'scoring_item_dimension_undeclared'
+    assert error['detail'] == f'Import refuses {folder}: "scoring_item_dimension_undeclared:del_5"'
 
 
 @pytest.mark.parametrize(('dimensions', 'detail'), [
@@ -140,7 +162,9 @@ def one_task_bundle(source: Path, target: Path, dimensions: list[str]) -> Path:
 @pytest.mark.parametrize('dimension', ['description', 'diligence', 'discernment'])
 def test_the_library_build_makes_a_one_skill_library_unit(source_bundle, tmp_path, capsys, dimension):
     folder = one_task_bundle(source_bundle, tmp_path / 'one', [dimension])
-    assert scenario_check.check(SimpleNamespace(dir=folder))['ok'] is True
+    # The source has no library choice, so it carries the other dimensions' items; only the build output passes.
+    with pytest.raises(core.OpsError, match='scoring_item_dimension_undeclared:'):
+        scenario_check.check(SimpleNamespace(dir=folder))
     output = tmp_path / 'output'
     assert build.main([str(folder), str(output), LABEL]) == 0
     capsys.readouterr()

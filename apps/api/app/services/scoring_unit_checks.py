@@ -33,7 +33,7 @@ from app.schemas.source_packs import SourcePackMaterial
 from app.schemas.task_families import TaskFamilyFlowConfig
 from app.services.feedback_labels import check_task_feedback_labels
 from app.services.scoring_unit_dimensions import check_dimensions
-from app.services.scoring_unit_library import check_judged_wording, check_library
+from app.services.scoring_unit_library import check_judged_wording, check_library, engine_refusal
 from app.services.scoring_unit_validation import ScoringUnitError, check_binding
 from app.services.steps_af_phrases import AF_PHRASES
 from app.services.steps_binding import RECOVERY_DAY_PINS
@@ -231,6 +231,9 @@ def _compile(unit: ScoringUnit) -> ResolvedBinding:
             raise ScoringUnitError(f'scoring_unit_invalid:{code}:{location}') from None
         if code in _ENGINE_CODES:
             raise ScoringUnitError(_ENGINE_CODES[code]) from None
+        # A unit without a library choice meets the dimension-set refusal here (L760).
+        if code == 'unit_item_dimension_undeclared':
+            raise ScoringUnitError(engine_refusal(exc) or code) from None
         # An engine detail can quote authored keys and values, so only the engine code goes out.
         raise ScoringUnitError(f"scoring_unit_invalid:{code if ENGINE_CODE.fullmatch(code) else 'engine'}") from None
 

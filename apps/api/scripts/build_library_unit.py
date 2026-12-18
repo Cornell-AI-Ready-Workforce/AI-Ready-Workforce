@@ -38,8 +38,9 @@ def convert(source: Path, version_label: str) -> tuple[dict, dict[str, bytes]]:
     if metadata["version_label"] == version_label:
         raise BuildRefusal("build_library_version_unchanged")
     unit_files = {path: value.decode("utf-8") for path, value in raw.items() if path != "unit.yaml"}
+    # The source scores all 4 dimensions; upgrade keeps only the declared ones in the library choice (L760).
     resolved = compile_unit({path: text for path, text in unit_files.items() if path != metadata.get("wording")},
-                            metadata["rubric"], metadata["binding"], metadata.get("dimensions"))
+                            metadata["rubric"], metadata["binding"])
     upgrade(raw, metadata, resolved)
     metadata["version_label"] = version_label
     raw["unit.yaml"] = yaml.safe_dump(metadata, sort_keys=False).encode("utf-8")

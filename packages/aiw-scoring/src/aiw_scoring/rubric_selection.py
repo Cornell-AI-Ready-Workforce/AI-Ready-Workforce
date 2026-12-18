@@ -41,3 +41,14 @@ def select_items(value, excluded, dimensions=DIMENSIONS):
         if dimension in dimensions and count < 4:
             raise RubricError("unit_dimension_items_minimum")
     value["items"] = selected
+
+
+def check_declared_rows(rows, dimensions):
+    """A unit that names fewer than the 4 dimensions (L760) carries no item or gate row of
+    another dimension, by any path; the code names the first such row. A unit with all four,
+    or with no key, never meets this check."""
+    if frozenset(dimensions) == frozenset(DIMENSIONS):
+        return
+    for row in rows:
+        if row["dimension"] not in dimensions:
+            raise RubricError(f"unit_item_dimension_undeclared:{row['id']}")

@@ -74,12 +74,12 @@ def demo_unit(*, label=LABEL, wording=True):
 
 def compiled(unit):
     return compile_unit({path: text for path, text in unit["files"].items() if path != unit.get("wording")},
-                        unit["rubric"], unit["binding"])
+                        unit["rubric"], unit["binding"], unit.get("dimensions"))
 
 
 @lru_cache(maxsize=128)
-def _reference(files, rubric, binding):
-    resolved = compile_unit(dict(files), rubric, binding)
+def _reference(files, rubric, binding, dimensions):
+    resolved = compile_unit(dict(files), rubric, binding, None if dimensions is None else list(dimensions))
     return resolved.binding_id, resolved.binding_sha256, resolved.facts_sha256
 
 
@@ -91,5 +91,6 @@ def reference(unit):
     that it refuses is not kept.
     """
     files = tuple(sorted((path, text) for path, text in unit["files"].items() if path != unit.get("wording")))
-    binding_id, binding_sha256, facts_sha256 = _reference(files, unit["rubric"], unit["binding"])
+    dimensions = None if unit.get("dimensions") is None else tuple(unit["dimensions"])
+    binding_id, binding_sha256, facts_sha256 = _reference(files, unit["rubric"], unit["binding"], dimensions)
     return {"id": binding_id, "binding_sha256": binding_sha256, "facts_sha256": facts_sha256}
