@@ -11,7 +11,14 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 
 import { readingOrder } from "../../reading-order"
 import { renderWithQuery } from "../../render-with-query"
-import { STEPS_AF_NAMES, STEPS_LINE, stepsArm1ReflectionStatus, stepsTask1Snapshot, stepsTask2Snapshot } from "../../fixtures/steps-debriefs"
+import {
+  STEPS_AF_NAMES,
+  STEPS_LINE,
+  stepsArm1ReflectionStatus,
+  stepsOneSkillSnapshot,
+  stepsTask1Snapshot,
+  stepsTask2Snapshot,
+} from "../../fixtures/steps-debriefs"
 
 const { mockPush, mockRefresh } = vi.hoisted(() => ({ mockPush: vi.fn(), mockRefresh: vi.fn() }))
 
@@ -231,6 +238,17 @@ describe("steps_v1 report", () => {
     await waitFor(() => expect(screen.queryByText("Loading the chat")).toBeNull())
     expect(screen.getByRole("heading", { name: "Chat about your feedback" })).toBeInTheDocument()
     expect(screen.getAllByText("Let’s talk about this")).toHaveLength(4)
+  })
+
+  it("renders a one-skill report as one card with no overall block and no Overview link (L760)", () => {
+    const { container } = render(<SessionFeedbackView sessionId="session-1" snapshot={stepsOneSkillSnapshot()} timeLimitMinutes={30} />)
+    const order = readingOrder(container)
+    expect(order.slice(0, 4)).toEqual(["AI FLUENCY ASSESSMENT", "How you worked with AI", "Description", "How you worked"])
+    expect(screen.getAllByTestId("dimension-chip").map((chip) => chip.textContent)).toEqual(["4/5"])
+    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Description"])
+    expect(screen.queryByText(/overall|Not yet observed|Top tip to try/)).toBeNull()
+    expect(screen.queryByRole("link", { name: "Overview" })).toBeNull()
+    expect(container).not.toHaveTextContent(/confidence/i)
   })
 
   it("shows arm 1 the wait card until the overall exists, then the score box and the LIVE reminder", () => {

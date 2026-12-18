@@ -457,9 +457,8 @@ describe("SessionFeedbackView", () => {
     render(<SessionFeedbackView sessionId="session-1" snapshot={discernmentGlossSnapshot()} />)
 
     // The report begins with its section-nav pills, then the document's gloss
-    // trigger; focus-visible still opens the tooltip for keyboard users.
-    await user.tab()
-    expect(screen.getByRole("link", { name: "Overview" })).toHaveFocus()
+    // trigger; focus-visible still opens the tooltip for keyboard users. A
+    // one-dimension report has no overall, so no Overview pill (L760).
     await user.tab()
     expect(screen.getByRole("link", { name: "Discernment" })).toHaveFocus()
     await user.tab()

@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react"
 import { ArrowRightIcon, CheckIcon } from "lucide-react"
 
-import { fourDSections } from "@/components/candidate/card-report"
+import { fourDSections, hasOverallScore } from "@/components/candidate/card-report"
 import { FeedbackChatDrawer, FeedbackChatProvider, FeedbackChatTalkRow } from "@/components/candidate/feedback-chat"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -190,11 +190,13 @@ export function StepsReportTop({
     <>
       <StepsPageHeader task={task} heading={REPORT_HEADING} />
       <div id={overviewId} data-testid="report-overview" className="flex scroll-mt-4 flex-col gap-4">
-        <StepsScoreBox
-          overall={debrief.overall_score_out_of_5 ?? null}
-          dimensionLabels={fourDSections(debrief.fluency_sections).map((section) => section.label)}
-          reminder={showBonusReminder ? (debrief.bonus_reminder_variant ?? "improve") : null}
-        />
+        {hasOverallScore(debrief.fluency_sections) ? (
+          <StepsScoreBox
+            overall={debrief.overall_score_out_of_5 ?? null}
+            dimensionLabels={fourDSections(debrief.fluency_sections).map((section) => section.label)}
+            reminder={showBonusReminder ? (debrief.bonus_reminder_variant ?? "improve") : null}
+          />
+        ) : null}
         <StepsSummary debrief={debrief} state={cardsState(debrief)} />
       </div>
     </>
@@ -442,7 +444,7 @@ export function StepsReportSections({
   const topTip = state === "ready" ? findTopTip(groups.flatMap(([, sections]) => sections)) : null
   const adaptive = debrief.adaptive_flexibility_v3 ?? null
   const links: [string, string][] = [
-    [anchors.overview[0], anchors.overview[1]],
+    ...(hasOverallScore(debrief.fluency_sections) ? [anchors.overview] : []),
     ...groups.flatMap(([, sections]) => sections.map((section): [string, string] => [anchors.section(section.key), section.label])),
     ...(adaptive ? [[anchors.section(ADAPTIVE_FLEXIBILITY_KEY), ADAPTIVE_FLEXIBILITY_LABEL] as [string, string]] : []),
     ...(anchors.reflection ? [[anchors.reflection, "Reflect"] as [string, string]] : []),

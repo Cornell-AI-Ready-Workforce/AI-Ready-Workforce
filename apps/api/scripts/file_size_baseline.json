@@ -114,7 +114,7 @@
  "apps/app/__tests__/app/operator-proxy.test.ts": 24062,
  "apps/app/__tests__/app/session-start-route-handler.test.ts": 30194,
  "apps/app/__tests__/components/candidate/feedback-chat.test.tsx": 35941,
- "apps/app/__tests__/components/candidate/session-feedback-view.test.tsx": 82479,
+ "apps/app/__tests__/components/candidate/session-feedback-view.test.tsx": 82459,
  "apps/app/__tests__/components/candidate/session-reflection-view.test.tsx": 39501,
  "apps/app/__tests__/components/candidate/session-start-route.test.tsx": 22966,
  "apps/app/__tests__/components/cowork/chat-thread.test.tsx": 26015,

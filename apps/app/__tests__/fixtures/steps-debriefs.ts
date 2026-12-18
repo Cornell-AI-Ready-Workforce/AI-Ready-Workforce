@@ -170,6 +170,26 @@ export function stepsTask2Snapshot(
   )
 }
 
+/**
+ * A one-task report of a unit that scores Description only (L760): one card,
+ * no overall score and no top tip (steps_feedback.py).
+ */
+export function stepsOneSkillSnapshot(): AssessmentDebriefSnapshot {
+  return snapshot(
+    stepsDebrief({
+      attempt_role: "single",
+      improvement_bonus: false,
+      bonus_reminder_variant: null,
+      next_attempt_start_url: null,
+      next_attempt_label: null,
+      overall_score: null,
+      overall_score_out_of_5: null,
+      fluency_sections: stepsSections(TASK1_LEVELS, null).filter((section) => section.key === "description"),
+      top_tip: null,
+    }),
+  )
+}
+
 /** Arm 1 (`self_reflection`) Task 1: the reflection page status. */
 export function stepsArm1ReflectionStatus(overrides: Partial<SelfReflectionStatus> = {}): SelfReflectionStatus {
   return {
