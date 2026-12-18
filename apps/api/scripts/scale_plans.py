@@ -8,7 +8,6 @@ import json
 import os
 import re
 import hashlib
-import traceback
 from pathlib import Path
 import sys
 import time
@@ -16,7 +15,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import scale_workload as workload
-from scripts.scale_read_checks import check_read, participant_read
+from scripts.scale_read_checks import capture_statement, check_read
 
 # Catalogs are bounded by configured tenants/families/workers, not sessions.
 BOUNDED_SCANS = {
@@ -312,7 +311,8 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
               "endpoints": {}, "failures": [], "expected_failures": [], "invariance_checked": False,
               "latency_observations": [], "participant_reads": {},
               "routing_cache": "cold per operation; fixed cache clock during the operation"}
-    active, failed_route, captured, count = None, None, {}, 0
+    captured: dict = {}
+    active, failed_route, count = None, None, 0
 
     def begin(conn):
         conn.info["scale_settings"] = {}
@@ -346,24 +346,7 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
         if item is None:
             return
         item["returned_rows"] = max(0, cursor.rowcount)
-        # Aggregate repetitions, but retain the highest-row/slowest sample for
-        # EXPLAIN. Counts include every execution, including staff N+1 reads.
-        key = (statement, tuple(sorted(item["settings"].items())))
-        prior = captured.get(key)
-        if prior is None:
-            frames = [f for f in traceback.extract_stack() if "/apps/api/app/" in f.filename]
-            item["source"] = (frames[-1].filename.split("/apps/api/")[-1] + ":" + str(frames[-1].lineno)) if frames else "scripts"
-            item["participant_read"] = participant_read(statement, frames)
-            item["executions"] = 1
-            captured[key] = item
-        else:
-            item["source"] = prior["source"]
-            item["participant_read"] = prior["participant_read"]
-            item["executions"] = prior["executions"] + 1
-            if (item["returned_rows"], item["elapsed_ms"]) > (prior["returned_rows"], prior["elapsed_ms"]):
-                captured[key] = item
-            else:
-                prior["executions"] += 1
+        capture_statement(captured, item)
 
     @contextmanager
     def measure(name):
