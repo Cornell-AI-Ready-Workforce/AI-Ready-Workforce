@@ -34,8 +34,8 @@ import {
 // a deliverable and types in Work themselves. On those the dim lets the pointer
 // through to the spotlighted anchor — four shields swallow everything else — and
 // the popup drops its focus trap so the row and the editor are reachable. Both
-// work on the same output (L183), which the open step leaves on screen until the
-// candidate presses Next.
+// work on the same output (L183): the open step leaves it on screen and moves on
+// to the edit step by itself once it is open (L775).
 
 export { COMPOSER_STEP_TEXT } from "./tour-steps"
 export type CoworkTourTerminationReason = TourTerminationReason

@@ -432,7 +432,12 @@ trigger it. A reload during the tour shows it again from the first step (L751).
 The tour ends only at its last step or at the server's tour limit (L751). While
 it runs, the Files toggle is disabled and no separator collapses Files, the
 open file's close button is disabled on the open and edit steps, and the
-composer, the deliverable links, and Submit are inert. The edit step holds
+composer, the deliverable links, and Submit are inert. The open step has no
+Next: when the spotlighted row opens the file, by pointer or keyboard, the
+tour moves on to the edit step by itself once the file is on screen, and a
+Retry that opens it moves on the same way (L775). A session without direct
+edit has no edit step, so the open step shows Next on the open file instead.
+The edit step holds
 Next until the candidate's first edit. While it holds, a second line under the
 step text reads "Type in the file to continue.", and a press anywhere in the
 popup, the held Next included, puts the caret at the end of the file body

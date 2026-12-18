@@ -126,10 +126,10 @@ async function reachOpenStep() {
   await screen.findByText("Click plan.md to open it.")
 }
 
-// The open step's row, its Next, the edit step's typing, then the steps to Done.
+// The open step's row, which moves the tour on by itself, the edit step's
+// typing, then the steps to Done.
 async function walkRestOfTour() {
   fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
-  fireEvent.click(await within(tourPopup()).findByRole("button", { name: "Next" }))
   await screen.findByText(EDIT_STEP)
   fireEvent.change(screen.getByRole("textbox", { name: "Work for plan.md" }), { target: { value: "Plan body, typed" } })
   await finishTour()
@@ -202,7 +202,6 @@ describe("Task 1 tour exits (L751)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
 
     expect(await screen.findByRole("button", { name: "Close file" })).toBeDisabled()
-    fireEvent.click(await within(tourPopup()).findByRole("button", { name: "Next" }))
     await screen.findByText(EDIT_STEP)
     expect(closeFile()).toBeDisabled()
 
@@ -231,7 +230,6 @@ describe("Task 1 tour exits (L751)", () => {
     const queryClient = renderWorkspace()
     await reachOpenStep()
     fireEvent.click(screen.getByRole("button", { name: "Open plan.md" }))
-    fireEvent.click(await within(tourPopup()).findByRole("button", { name: "Next" }))
     await screen.findByText(EDIT_STEP)
     expect(closeFile()).toBeDisabled()
 

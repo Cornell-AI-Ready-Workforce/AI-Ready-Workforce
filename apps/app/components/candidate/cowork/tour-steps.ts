@@ -55,10 +55,11 @@ export function stepBody(step: TourStep, fileName: string, linkingRequired: bool
   return step.targetId === "cowork-tour-deliverables" && !linkingRequired ? "Your deliverables are listed here. Submit before the timer runs out." : step.body.replace("{file}", fileName)
 }
 
-// The step's own control. The open step carries none until its file is open:
-// the candidate opens it from the spotlighted row, and Next appears once it is
-// on screen. A failed open is the exception — Retry takes the empty slot. The
-// edit step holds Next until the candidate has typed something.
+// The step's own control. The open step carries none: the candidate opens the
+// file from the spotlighted row, and the tour moves on to the edit step by
+// itself once the file is on screen (L775). Without an edit step, Next appears
+// on the open file instead. A failed open is the exception — Retry takes the
+// empty slot. The edit step holds Next until the candidate has typed something.
 export function primaryControl({
   doIt,
   isLast,
@@ -175,10 +176,15 @@ export function useTourSteps({
   const [presentSteps, setPresentSteps] = useState<readonly PresentStep[]>([])
   const [preparing, setPreparing] = useState(false)
   const [prepareError, setPrepareError] = useState(false)
-  // The open step's file is on screen, which is what gives the step its Next.
+  // The open step's file is on screen with no edit step to move on to, which is
+  // what gives the step its Next.
   const [fileOpened, setFileOpened] = useState(false)
   const dismissed = useRef(false)
   const restoreNextFocus = useRef(false)
+  // Set while the open step's keyboard move to its row is still waiting on its
+  // frames. A row open in those frames cancels it, so the move cannot pull the
+  // keyboard back out of the file after the tour has moved on (L775).
+  const rowFocusPending = useRef(false)
   const focusNext = useCallback((button: HTMLButtonElement | null) => {
     if (button && !preparing && restoreNextFocus.current) {
       restoreNextFocus.current = false
@@ -216,7 +222,9 @@ export function useTourSteps({
     onDoItStep?.(null)
     onTerminate?.("completed")
   }
-  const advance = async () => {
+  // fileOpen: the open step has just opened the file the edit step needs. Its
+  // opener belongs to the render before the open, so it is not asked again.
+  const advance = async (fileOpen = false) => {
     if (nextIndex === null) {
       finish()
       return
@@ -226,7 +234,7 @@ export function useTourSteps({
       restoreNextFocus.current = true
       setPreparing(true)
       setPrepareError(false)
-      const ready = await onPrepareFile().catch(() => false)
+      const ready = fileOpen || await onPrepareFile().catch(() => false)
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
       if (dismissed.current) return
       const element = ready ? document.getElementById(stepTargetId(nextIndex, fileRowId)) : null
@@ -256,18 +264,25 @@ export function useTourSteps({
     // gives the popup focus back one frame after the pressed control goes
     // (restoreFocus "popup"), and the row has to land after that.
     if (next.doIt === "open-file") {
+      rowFocusPending.current = true
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
-      if (dismissed.current) return
+      if (dismissed.current || !rowFocusPending.current) return
+      rowFocusPending.current = false
       upcoming?.focus({ preventScroll: true })
     }
   }
   // The open step's action: the click the workspace routes here from the
-  // spotlighted row, and the Retry the step shows if that open fails. The step
-  // does not move on by itself: the file stays on screen until the candidate
-  // presses the Next it now shows, which takes the keyboard.
+  // spotlighted row, and the Retry the step shows if that open fails. Once the
+  // file is on screen the tour moves on to the edit step by itself, the way
+  // Next does on other steps, so the edit step arrives with the caret in the
+  // file (L775). Advance raises the preparing flag again in the same task, so
+  // the popup keeps its "Opening file…" line until the edit step replaces it.
+  // Without an edit step (no direct edit), the next step would close the file
+  // the candidate just opened, so the step waits on the Next it now shows.
   const openFileStep = async () => {
     if (preparing) return
+    rowFocusPending.current = false
     if (onPrepareFile) {
       setPreparing(true)
       setPrepareError(false)
@@ -279,6 +294,10 @@ export function useTourSteps({
         return
       }
       setPreparing(false)
+    }
+    if (nextIndex !== null && prepares(TOUR_STEPS[nextIndex])) {
+      await advance(true)
+      return
     }
     restoreNextFocus.current = true
     setFileOpened(true)

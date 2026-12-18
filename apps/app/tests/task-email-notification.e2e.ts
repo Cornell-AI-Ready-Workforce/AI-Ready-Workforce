@@ -143,8 +143,7 @@ async function openAndFinishTour(app: Parameters<typeof openSeededSession>[0], s
   await expect(openStep).toBeVisible()
   const fileName = (await openStep.textContent())!.replace(OPEN_STEP, "$1")
   await screen.getByRole("complementary", "Files & activity").getByRole("button", `Open ${fileName}`).click()
-  await expect(next).toBeEnabled()
-  await next.click()
+  // The open step moves on by itself once the file is open (L775).
   await expect(tour.getByText(EDIT_STEP)).toBeVisible()
   await browser.keyboard.type(" E2E TOUR TYPING")
   await expect(next).toBeEnabled()

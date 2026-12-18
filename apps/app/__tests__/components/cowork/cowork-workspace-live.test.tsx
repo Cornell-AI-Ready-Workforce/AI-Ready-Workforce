@@ -1654,14 +1654,13 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
   const tourPopup = () => screen.getByRole("dialog", { name: "Workspace tour" })
 
   // Walks to the edit step: two pointer steps, then the candidate's own click on
-  // the spotlighted output row, which is the open step's only way forward, and
-  // the Next that step shows once the file is open.
+  // the spotlighted output row, which is the open step's only way forward and
+  // moves the tour on by itself once the file is open.
   async function reachEditStep() {
     fireEvent.click(await screen.findByRole("button", { name: "Next" }))
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
     await screen.findByText("Click proposal.md to open it.")
     fireEvent.click(screen.getByRole("button", { name: "Open proposal.md" }))
-    fireEvent.click(await within(tourPopup()).findByRole("button", { name: "Next" }))
     await screen.findByText("You can make changes manually too! Try typing something.")
     return screen.getByRole("textbox", { name: "Work for proposal.md" })
   }
@@ -1718,10 +1717,10 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
     await screen.findByText("Click proposal.md to open it.")
     fireEvent.click(screen.getByRole("button", { name: "Open proposal.md" }))
-    await within(tourPopup()).findByRole("button", { name: "Next" })
+    await screen.findByText("You can make changes manually too! Try typing something.")
 
-    // The popup holds no focus trap on this step, so the keyboard can reach the
-    // opened output before Next. What it types there cannot be saved.
+    // Open, the file stays on screen into the edit step, which holds no focus
+    // trap either. What the keyboard types there cannot be saved.
     const editor = screen.getByRole("textbox", { name: "Work for proposal.md" })
     fireEvent.change(editor, { target: { value: "Output QA body, and a line of my own" } })
     fireEvent.keyDown(editor, { key: "s", ctrlKey: true })
@@ -1741,7 +1740,7 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Open proposal.md" })).toHaveFocus())
   })
 
-  it("points the open step at the output linked to the email deliverable, and waits on Next", async () => {
+  it("points the open step at the output linked to the email deliverable, and moves on once it is open", async () => {
     const { source, output } = tourArtifacts()
     const email: CandidateWorkspaceArtifact = {
       ...output,
@@ -1782,12 +1781,9 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open Follow-up email to Dana" }))
     expect(await screen.findByTestId("cowork-file-viewer")).toHaveTextContent("Kickoff")
-    // Open, the step stays put on the file and offers Next.
-    expect(within(tourPopup()).getByRole("button", { name: "Next" })).toBeInTheDocument()
-    expect(screen.getByText("Click Follow-up email to Dana to open it.")).toBeInTheDocument()
 
-    // The edit step types in the same file, still open from the step before.
-    fireEvent.click(within(tourPopup()).getByRole("button", { name: "Next" }))
+    // Open, the tour moves on by itself: the edit step types in the same file,
+    // still open from the step before.
     await screen.findByText("You can make changes manually too! Try typing something.")
     expect(screen.getByRole("heading", { name: "Follow-up email to Dana" })).toBeInTheDocument()
     expect(getWorkspaceArtifact).not.toHaveBeenCalled()
@@ -1919,7 +1915,6 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     // the tour's loaded copy, and so does the edit step that keeps it open, so
     // the detail endpoint records no candidate open.
     fireEvent.click(screen.getByRole("button", { name: "Open proposal.md" }))
-    fireEvent.click(await within(screen.getByRole("dialog", { name: "Workspace tour" })).findByRole("button", { name: "Next" }))
     await screen.findByText("You can make changes manually too! Try typing something.")
     expect(getWorkspaceArtifact).not.toHaveBeenCalled()
 

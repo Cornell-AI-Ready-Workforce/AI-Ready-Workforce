@@ -232,17 +232,8 @@ function typeInEditor() {
   fireEvent.change(screen.getByRole("textbox", { name: "Work editor" }), { target: { value: "My own line." } })
 }
 
-// Everything the row click queues: the open itself, and the commit that takes
-// the "Opening file…" status off and brings the step's Next in.
-async function settleFileOpen() {
-  await act(async () => {
-    if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(0)
-    else await new Promise((resolve) => setTimeout(resolve, 0))
-  })
-}
-
-// Next on the open step prepares the edit step: the opener and the tour's own
-// animation frame both run before the step changes.
+// The open step moving on prepares the edit step: the opener and the tour's
+// own animation frame both run before the step changes.
 async function settleAdvance() {
   await act(async () => {
     if (vi.isFakeTimers()) await vi.runAllTimersAsync()
@@ -256,14 +247,12 @@ beforeEach(() => {
 })
 
 // Walks to a zero-based step index the way a candidate does: the open step is
-// left by opening the file from its row and then pressing Next, the edit step by
-// typing in the output and then pressing Next.
+// left by opening the file from its row, which moves the tour on by itself, the
+// edit step by typing in the output and then pressing Next.
 async function goToStep(target: number) {
   for (let index = 0; index < target; index += 1) {
     if (index === 2) {
       openFileRow()
-      await settleFileOpen()
-      clickPrimary()
       await settleAdvance()
       continue
     }
@@ -273,7 +262,7 @@ async function goToStep(target: number) {
 }
 
 describe("CoworkTour", () => {
-  it("waits on the candidate to open the file, then on Next, then prepares the edit step", async () => {
+  it("waits on the candidate to open the file, then moves on to the edit step by itself", async () => {
     const prepare = vi.fn().mockResolvedValue(true)
     renderTour({ onPrepareFile: prepare, linkingRequired: false })
     await goToStep(2)
@@ -287,21 +276,16 @@ describe("CoworkTour", () => {
 
     openFileRow()
     expect(screen.getByRole("status")).toHaveTextContent("Opening file")
-    await settleFileOpen()
+    // The open step never shows Next, during the open or after it.
+    expect(within(popup()).queryByRole("button", { name: "Next" })).toBeNull()
 
-    // Open, the file stays on screen with the step: Next appears and takes the
-    // keyboard, and nothing moves until the candidate presses it.
-    expect(prepare).toHaveBeenCalledOnce()
-    expect(screen.queryByRole("status")).toBeNull()
-    expect(screen.getByText("3 of 7")).toBeInTheDocument()
-    expect(primaryControl()).toHaveTextContent("Next")
-    expect(primaryControl()).toHaveFocus()
-
-    clickPrimary()
+    // Open, the tour moves on by itself (L775).
     await settleAdvance()
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(screen.getByText("4 of 7")).toBeInTheDocument()
     expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
-    // The edit step asks for the same file again, which the workspace keeps open.
-    expect(prepare).toHaveBeenCalledTimes(2)
+    // The open step's own open serves the edit step: no second request.
+    expect(prepare).toHaveBeenCalledOnce()
     expect(spotlight()).toEqual(haloed("cowork-tour-preview"))
 
     // Next is there from the start but held until the candidate has typed.
@@ -314,23 +298,21 @@ describe("CoworkTour", () => {
     expect(screen.getByText("Your deliverables are listed here. Submit before the timer runs out.")).toBeInTheDocument()
   })
 
-  it("keeps the opened file on screen however long the candidate takes", async () => {
+  it("keeps the open step until the candidate opens the file, however long they take", async () => {
     fakeStepTimers()
     const prepare = vi.fn().mockResolvedValue(true)
     renderTour({ onPrepareFile: prepare })
     await goToStep(2)
-    openFileRow()
-    await settleFileOpen()
 
-    // No timer moves the step on: a candidate reading the file for a minute is
-    // still on it, with the file it opened and its Next.
+    // No timer moves the step on: only the open itself does, so a candidate
+    // who waits a minute is still on it, with no control of its own.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000)
     })
-    expect(prepare).toHaveBeenCalledOnce()
+    expect(prepare).not.toHaveBeenCalled()
     expect(screen.getByText("3 of 7")).toBeInTheDocument()
     expect(screen.getByText(`Click ${FILE_NAME} to open it.`)).toBeInTheDocument()
-    expect(primaryControl()).toHaveTextContent("Next")
+    expect(within(popup()).queryAllByRole("button")).toHaveLength(0)
   })
 
   it("keeps the current step on a failed file load and permits retry", async () => {
@@ -341,11 +323,11 @@ describe("CoworkTour", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("could not be opened")
     expect(screen.getByText("3 of 7")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Retry" }))
-    await settleFileOpen()
-    // The retried open lands like a first one: on the same step, now with Next.
+    await settleAdvance()
+    // The retried open lands like a first one: the tour moves on by itself.
     expect(screen.queryByRole("alert")).toBeNull()
-    expect(screen.getByText("3 of 7")).toBeInTheDocument()
-    expect(primaryControl()).toHaveTextContent("Next")
+    expect(screen.getByText("4 of 7")).toBeInTheDocument()
+    expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
   })
 
   it("passes over the steps that need the file when its open keeps failing", async () => {
@@ -388,8 +370,6 @@ describe("CoworkTour", () => {
 
     // Back on a pointer step the shields go away with the pass-through.
     openFileRow()
-    await settleFileOpen()
-    clickPrimary()
     await settleAdvance()
     typeInEditor()
     clickPrimary()
@@ -424,9 +404,6 @@ describe("CoworkTour", () => {
     expect(onDoItStep).toHaveBeenLastCalledWith("open-file")
 
     openFileRow()
-    await settleFileOpen()
-    expect(onDoItStep).toHaveBeenLastCalledWith("open-file")
-    clickPrimary()
     await settleAdvance()
     expect(onDoItStep).toHaveBeenLastCalledWith("edit-output")
 
@@ -519,10 +496,8 @@ describe("CoworkTour", () => {
     clickPrimary()
     expect(spotlight()).toEqual(haloed(FILE_ROW_ID))
 
-    // The lit row stays lit while its file is open, until Next.
+    // The row's click moves the tour on; with no opener to wait for, at once.
     openFileRow()
-    expect(spotlight()).toEqual(haloed(FILE_ROW_ID))
-    clickPrimary()
     expect(spotlight()).toEqual(haloed("cowork-tour-preview"))
 
     typeInEditor()

@@ -16,7 +16,7 @@ const TOUR_TYPING = " E2E TOUR TYPING"
 const pageText = async (page: Locator) => (await page.textContent()) ?? ""
 
 test(
-  "the tour waits on the open and edit steps and does not save its typing",
+  "the tour moves on from the open step by itself, waits on the edit step, and does not save its typing",
   { timeout: 300_000 },
   async ({ app, screen, browser }) => {
     const seeded = await seedCandidateSession(app.baseUrl, "fresh")
@@ -67,41 +67,28 @@ test(
     await expect(viewer).not.toBeVisible()
     await expect(openStep).toBeVisible()
 
-    // The spotlighted row opens the file; Next appears and the step waits for it.
+    // The spotlighted row opens the file, and the tour moves on to the edit step
+    // by itself (L775). The popup never shows Next while the open step is up.
+    await browser.evaluate(() => {
+      const state = window as unknown as { e2eOpenStepNext?: boolean }
+      state.e2eOpenStepNext = false
+      new MutationObserver(() => {
+        const dialog = document.querySelector('[role="dialog"][aria-label="Workspace tour"]')
+        if (dialog?.textContent?.match(/Click .+ to open it\./) && dialog.querySelector("button")) state.e2eOpenStepNext = true
+      }).observe(document.body, { subtree: true, childList: true, characterData: true })
+      return true
+    })
     await row.click()
     await expect(viewer.getByRole("heading", fileName, { level: 2 })).toBeVisible()
-    await expect(next).toBeVisible()
     const page = viewer.getByTestId("output-page").getByRole("main")
     await expect(page).toBeVisible()
     const original = await pageText(page)
     expect(original.length).toBeGreaterThan(0)
 
-    // The open step must hold while the candidate reads: the 65 s wait is the
-    // behaviour under test, so it is a timed wait, not a readiness wait.
-    await browser.evaluate(() => {
-      const state = window as unknown as { e2eTourWatch?: { start: number; changed: boolean } }
-      const dialog = document.querySelector('[role="dialog"][aria-label="Workspace tour"]')!
-      const before = dialog.textContent
-      const watch = { start: performance.now(), changed: false }
-      state.e2eTourWatch = watch
-      new MutationObserver(() => {
-        if (document.querySelector('[role="dialog"][aria-label="Workspace tour"]')?.textContent !== before) watch.changed = true
-      }).observe(document.body, { subtree: true, childList: true, characterData: true })
-      return true
-    })
-    await expect
-      .poll(() => browser.evaluate(() => performance.now() - (window as unknown as { e2eTourWatch: { start: number } }).e2eTourWatch.start), {
-        timeout: 75_000,
-        intervals: [1_000],
-      })
-      .toBeGreaterThanOrEqual(65_000)
-    expect(await browser.evaluate(() => (window as unknown as { e2eTourWatch: { changed: boolean } }).e2eTourWatch.changed)).toBe(false)
-    await expect(openStep).toBeVisible()
-    await expect(next).toBeEnabled()
-
     // Edit step: Next is disabled until the candidate types in the open file.
-    await next.click()
     await expect(tour.getByText(EDIT_STEP)).toBeVisible()
+    await expect(openStep).toBeHidden()
+    expect(await browser.evaluate(() => (window as unknown as { e2eOpenStepNext: boolean }).e2eOpenStepNext)).toBe(false)
     await expect(next).toBeDisabled()
     // While Next is held, a second line says why, and a press on the popup or
     // on the held Next leaves the caret in the file (L773).
@@ -192,7 +179,7 @@ test("Esc leaves the tour open inside the editor, and Next drops the typing (L74
   const original = await pageText(page)
   expect(original.length).toBeGreaterThan(0)
 
-  await next.click()
+  // The open step moves on by itself once the file is open (L775).
   await expect(tour.getByText(EDIT_STEP)).toBeVisible()
   await browser.keyboard.type(TOUR_TYPING)
   await expect(page).toContainText(TOUR_TYPING.trim())
@@ -248,7 +235,7 @@ test("Files stays open during the tour, and a reload brings the tour back from i
   const viewer = screen.getByRole("region", fileName)
   await expect(viewer.getByRole("heading", fileName, { level: 2 })).toBeVisible()
   await expect(viewer.getByRole("button", "Close file")).toBeDisabled()
-  await next.click()
+  // The open step moves on by itself once the file is open (L775).
   await expect(tour.getByText(EDIT_STEP)).toBeVisible()
   await expect(viewer.getByRole("button", "Close file")).toBeDisabled()
   await app.screenshot("tour-edit-step-files-held")
