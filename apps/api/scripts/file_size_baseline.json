@@ -60,7 +60,7 @@
  "apps/api/tests/test_candidate_workspace_submission.py": 63046,
  "apps/api/tests/test_candidate_workspace_tool_effect_persistence.py": 25101,
  "apps/api/tests/test_cohort_report.py": 44689,
- "apps/api/tests/test_db_scale_gate.py": 28765,
+ "apps/api/tests/test_db_scale_gate.py": 28284,
  "apps/api/tests/test_deck_html.py": 31682,
  "apps/api/tests/test_deploy_staging_workflow.py": 53758,
  "apps/api/tests/test_email_delivery_pipeline.py": 58910,

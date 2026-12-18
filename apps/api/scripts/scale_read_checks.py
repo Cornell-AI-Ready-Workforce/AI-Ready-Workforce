@@ -23,6 +23,7 @@ def participant_read(statement, frames):
         ("save_candidate_workspace_revision", "save_timebox"),
         ("list_timebox_events", "timebox"),
         ("first_served_feedback", "first_feedback"),
+        ("_lock_open", "chat_gate"),
         ("_closed", "chat_closed"),
         ("_served_payload", "chat_served"),
         ("availability", "chat_opened"),

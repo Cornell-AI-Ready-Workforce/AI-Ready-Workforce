@@ -407,7 +407,7 @@ def test_participant_hot_paths_at_scale(scale_report):
 
 @pytest.mark.parametrize("read", [
     "study_entry", "unique_event", "preflight", "save_timebox", "first_feedback",
-    "task_two", "chat_closed", "chat_served", "chat_opened", "participant_identity",
+    "task_two", "chat_closed", "chat_served", "chat_opened", "chat_gate", "participant_identity",
 ])
 def test_participant_read_plan_and_result_regression(scale_report, read):
     checks = scale_report["participant_reads"][read]
@@ -548,17 +548,6 @@ def test_buffer_growth_does_not_hide_generic_work_behind_custom_plan(missing):
     assert failure["kind"] == "buffer_growth"
     assert failure["plan_mode"] == "generic"
     assert failure["detail"] == ("Missing matching statement plan" if missing else "Shared blocks grew: 3 -> 30")
-
-
-def test_participant_work_growth_compares_each_plan_mode():
-    from scripts.scale_plans import compare_counts
-    reports = [{"sessions": size, "endpoints": {}, "failures": [], "expected_failures": [],
-                "participant_reads": {"preflight": {"peak_node_work": {"custom": 100, "generic": work}}}}
-               for size, work in ((2000, 1), (20000, 10))]
-    compare_counts(reports[1], reports[0])
-    failure, = reports[1]["failures"]
-    assert failure["kind"] == "node_work_growth"
-    assert failure["plan_mode"] == "generic"
 
 
 def test_write_table_work_growth_includes_triggers_and_skips_bounded_relations():

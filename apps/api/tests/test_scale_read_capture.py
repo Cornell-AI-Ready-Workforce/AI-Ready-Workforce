@@ -35,3 +35,22 @@ def test_session_setup_does_not_count_as_identity_evidence():
     assert scale_read_checks.participant_read("SELECT set_config('app.current_tenant_id', %s, true)", callers) is None
     lookup = "SELECT assessment_participants.id FROM assessment_participants WHERE assessment_participants.run_id = %s"
     assert scale_read_checks.participant_read(lookup, callers) == "participant_identity"
+
+
+def test_locked_chat_query_does_not_replace_the_availability_sample():
+    sql = "SELECT event_logs.event_type FROM event_logs WHERE event_logs.event_type IN (%s, %s)"
+    for outer in ("read_chat", "submit_message"):
+        frames = [SimpleNamespace(name=outer), SimpleNamespace(name="_lock_open")]
+        assert scale_read_checks.participant_read(sql, frames) == "chat_gate"
+    assert scale_read_checks.participant_read(sql, [SimpleNamespace(name="availability")]) == "chat_opened"
+
+
+def test_participant_work_growth_compares_each_plan_mode():
+    from scripts.scale_plans import compare_counts
+    reports = [{"sessions": size, "endpoints": {}, "failures": [], "expected_failures": [],
+                "participant_reads": {"preflight": {"peak_node_work": {"custom": 100, "generic": work}}}}
+               for size, work in ((2000, 1), (20000, 10))]
+    compare_counts(reports[1], reports[0])
+    failure, = reports[1]["failures"]
+    assert failure["kind"] == "node_work_growth"
+    assert failure["plan_mode"] == "generic"
