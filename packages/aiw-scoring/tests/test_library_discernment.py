@@ -12,6 +12,7 @@ from test_packets import event, render, trace, turn_event
 from unit_fixture import BINDING, RUBRIC
 
 from aiw_scoring.candidates_final import SIX_ITEMS
+from aiw_scoring.cards_b_data import card_steps, pick_next_step
 from aiw_scoring.engine_context import build_context
 from aiw_scoring.engine_packet import Packet
 from aiw_scoring.engine_score import PreparedSession, check_facts, derive_cell, facts_overlay
@@ -115,9 +116,43 @@ def test_protected_full_selection_preserves_passing_claim_and_checked_legacy_mar
     assert facts["must_not_share"]
     expected = derive_cell(base, DIM, fields, facts, req.context)
     assert expected["item_statuses"]["dis_1"] == "yes"
-    assert expected["item_statuses"]["dis_14"] == "no"
+    assert expected["item_statuses"]["dis_14"] == "cannot_assess"
     assert set(expected["item_statuses"]) == SIX_ITEMS
     assert derive_cell(lib, DIM, fields, facts, req.context) == expected
+
+
+@pytest.mark.parametrize("library", [False, True])
+def test_no_ai_file_gives_no_hand_edit_tip_after_a_person_resolves_an_issue(library):
+    files = selected_files() if library else plain_files()
+    spec = compile_unit(files, RUBRIC, BINDING).rubric
+    req = request("M1 A1 M2 X1 R3:person_edit S")
+    wire = answer(row("M2", dis_content_changes=True, dis_things=["T1"]), row("R3"))
+    fields, errors = validate(req, wire)
+    assert not errors
+    cell = derive_cell(spec, DIM, fields, req.facts, req.context)
+    assert cell["item_statuses"]["dis_14"] == "cannot_assess"
+    assert pick_next_step(card_steps(cell, spec.tiers)) is None
+    assert cell["level"] == 1 and cell["lower_bound"]
+
+
+def test_chat_alone_does_not_create_an_ai_file_to_edit(selected):
+    req = request("M1 A1 M2 S")
+    wire = answer(row("M2", dis_questions_claim=True))
+    fields, errors = validate(req, dict(wire, dis_final=[]))
+    assert not errors
+    cell = derive_cell(selected.rubric, DIM, fields, req.facts, req.context)
+    assert cell["item_statuses"]["dis_1"] == "yes"
+    assert cell["item_statuses"]["dis_14"] == "cannot_assess"
+
+
+def test_a_saved_edit_cannot_substitute_for_questioning_an_ai_claim(selected):
+    req = request("M1 A1 M2 X1 R3:person_edit S")
+    wire = answer(row("M2", dis_questions_claim=True), row("R3"))
+    fields, errors = validate(req, dict(wire, dis_final=[]))
+    assert not errors
+    fields["dis_questions_claim"][0]["act"] = "R3"
+    with pytest.raises(ValueError, match="^engine_score_validation_refused$"):
+        derive_cell(selected.rubric, DIM, fields, req.facts, req.context)
 
 
 @pytest.mark.parametrize(

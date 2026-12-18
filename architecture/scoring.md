@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-18
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -13,19 +13,26 @@ Status: canonical | Last verified: 2026-12-17
 Draft 13 and the L630 engine keep revision `draft_13` and the same items, tiers, level rule and binding, so receipts tell them
 apart by `rubric_sha256`.
 
-The Draft 15 library scores six Discernment items. The row converter can
-also mark legacy issue steps 8–10 as unavailable when evidence is missing
-or the Assistant fails before it revises a file. The engine validates those
-markers against the complete base rubric before selecting items. It keeps
-the original answer for replay and omits the legacy steps from scores and
-checkpoints. A duplicate, an unknown reference or a marker on a passing
-step still fails validation.
+The Draft 15 library scores six Discernment items. If an Assistant turn
+fails before any AI file revision, the row converter supplies failed-turn
+markers for unpassed legacy issue steps 8–10. A judge can also report
+missing records. The engine checks those markers against the full base
+rubric before it selects items. It keeps the original answer for replay.
+The six-item report and checkpoint exclude the legacy steps. A duplicate,
+an unknown reference or a marker on a passing step fails validation.
 
-A participant can question an earlier chat reply even if the Assistant never
-changes a file. Credit for a hand edit requires prior AI work on that file.
-If a file revision precedes a failed turn, the selected issue history still
-applies. A missing-record marker on a legacy step alone cannot make the
-hand edit unassessable.
+On both Draft 15 paths, the hand-edit step (`dis_14`) is `cannot_assess`
+when there is no AI file revision. The step gives no coaching tip in that
+case. A participant can still question an AI message or resolve an issue
+without an AI-written file. In particular, an issue resolved by hand
+cannot turn this step into `no`. Checking all the legacy steps before
+selection previously allowed that change on the library path.
+
+Once the Assistant revises a file, credit for a hand edit requires prior
+AI work on the edited file. If an AI file revision precedes a failed turn,
+the selected issue history still applies. A missing-record marker on a
+legacy step alone cannot make the hand edit unassessable. This rule does
+not recalculate stored scores.
 
 ### Old-hash table
 

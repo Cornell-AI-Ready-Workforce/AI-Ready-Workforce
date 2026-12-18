@@ -39,9 +39,12 @@ def _item(rule, evidence, data, facts, context, *, hand_edits=None):
         ]
         if not scored:
             raise ValueError("draft12_discernment_statuses_missing")
+        # A chat reply can support other Discernment steps. Only an AI file
+        # revision gives the person an opportunity to edit that file by hand.
+        no_ai_file = hand_edits is not None and context["code_facts"]["first_output"] is None
         result = (
             "cannot_assess"
-            if status == "cannot_assess"
+            if no_ai_file or status == "cannot_assess"
             else "yes"
             if selected
             else "cannot_assess"
