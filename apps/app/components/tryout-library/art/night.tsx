@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
-import { firs, hill, layer, many, r1, rng, vars, wave } from "./kit"
+import { vars } from "@/components/tryout-library/css-vars"
+import { firs, hill, layer, many, r1, rng, wave } from "./kit"
 
 // Review Customer Complaints: an observatory under a night sky with a constellation.
 

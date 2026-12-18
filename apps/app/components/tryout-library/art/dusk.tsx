@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
-import { bird, hill, layer, many, r1, rng, streak, vars, wave } from "./kit"
+import { vars } from "@/components/tryout-library/css-vars"
+import { bird, hill, layer, many, r1, rng, streak, wave } from "./kit"
 
 // Write a Public Notice: a lighthouse on a green headland at sunset.
 

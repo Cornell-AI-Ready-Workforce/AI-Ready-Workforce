@@ -83,7 +83,12 @@ They apply to that page only.
 The illustration code sets CSS custom properties for depth and stagger through
 `style`; that is its only inline styling. The preview sheet is a native modal
 `<dialog>`, so the view transition can morph the picture into the top layer.
-Esc closes it and focus goes back to the card. **Begin** is a plain link to
+Esc closes it and focus goes back to the card. A click on the backdrop also
+closes it: an `onClick` on the `<dialog>` element, a pointer-only shortcut
+beside Esc and Close, kept as a recorded exception to react-doctor's
+`no-noninteractive-element-interactions` rule. The cards use the shared
+`Button` primitive and `library.css` resets its layout classes on purpose, so
+a change to the primitive's base classes needs a look at this page. **Begin** is a plain link to
 `/tryout/<key>`: a visit creates the participant, so nothing prefetches it.
 All page text is in `content.ts`.
 

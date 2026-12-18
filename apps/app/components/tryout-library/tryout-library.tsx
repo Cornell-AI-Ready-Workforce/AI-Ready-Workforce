@@ -97,6 +97,8 @@ export function TryoutLibrary({ art }: { art: SceneArt }) {
           ))}
         </div>
       </main>
+      {/* A backdrop click closes the sheet; it is a pointer shortcut, and Esc and Close cover the keyboard (DESIGN.md, public scenario library). */}
+      {/* react-doctor-disable-next-line react-doctor/no-noninteractive-element-interactions */}
       <dialog
         ref={dialog}
         aria-labelledby="tl-sheet-title"

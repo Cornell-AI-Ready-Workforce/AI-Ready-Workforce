@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react"
 
-import { INK, bird, cloud, hill, layer, many, r1, rng, vars, wave, type Curve } from "./kit"
+import { vars } from "@/components/tryout-library/css-vars"
+import { INK, bird, cloud, hill, layer, many, r1, rng, wave, type Curve } from "./kit"
 
 // Write a Customer FAQ: a question balloon and an answer balloon over green hills.
 

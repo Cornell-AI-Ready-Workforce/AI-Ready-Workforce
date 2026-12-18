@@ -4,7 +4,7 @@ import type { PointerEvent, ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { viewBox, type Crop } from "@/components/tryout-library/art/crop"
 import type { Scenario, ScenarioKey } from "@/components/tryout-library/content"
-import { vars } from "@/components/tryout-library/art/kit"
+import { vars } from "@/components/tryout-library/css-vars"
 
 export function Picture({ scenarioKey, crop, body, extra, className }: { scenarioKey: ScenarioKey; crop: Crop; body: ReactNode; extra?: ReactNode; className: string }) {
   return (

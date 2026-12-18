@@ -1,4 +1,6 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
+
+import { vars } from "@/components/tryout-library/css-vars"
 
 // Shared drawing helpers for the scenario pictures. The pictures are flat
 // illustrations drawn in an 800 x 500 view box; each layer carries a depth
@@ -23,8 +25,6 @@ export const r1 = (n: number) => Math.round(n * 10) / 10
 export const wave = (y0: number, cs: [number, number, number][]): Curve => (x) =>
   y0 + cs.reduce((a, [amp, width, phase]) => a + amp * Math.sin((x / width) * 6.2832 + phase), 0)
 
-/** CSS custom properties for motion depth and stagger (DESIGN.md, public library page). */
-export const vars = (v: Record<string, string | number>) => v as CSSProperties
 
 export function hill(f: Curve, fill: string) {
   let d = "M-60 " + r1(f(-60))

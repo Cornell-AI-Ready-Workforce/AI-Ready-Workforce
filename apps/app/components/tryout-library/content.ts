@@ -1,6 +1,8 @@
 // All text on the public scenario library page (/tryout on the shared app host).
 // A wording change is a change to this file only.
 
+// A copy of the API's practice key list (OpenEntryRequest.key in apps/api/app/schemas/assessments.py):
+// this module is plain page text with no API import. A key out of step fails closed (no card, or the unavailable page).
 export type ScenarioKey = "recovery-day" | "customer-faq" | "public-notice" | "customer-complaints"
 
 export type Skill = "Delegation" | "Description" | "Discernment" | "Diligence"

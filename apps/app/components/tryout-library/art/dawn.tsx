@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react"
 
-import { INK, bird, fir, firs, hill, layer, litCloud, many, r1, rng, streak, vars, wave, type Curve } from "./kit"
+import { vars } from "@/components/tryout-library/css-vars"
+import { INK, bird, fir, firs, hill, layer, litCloud, many, r1, rng, streak, wave, type Curve } from "./kit"
 
 // Recovery Day: sunrise over a river city, with Mt Hood, an arch bridge and firs.
 
