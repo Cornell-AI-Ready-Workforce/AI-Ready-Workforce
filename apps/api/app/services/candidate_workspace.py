@@ -1050,8 +1050,11 @@ class CandidateWorkspaceService:
         ]
         if len(active_turns) > 1:
             malformed()
+        expiry = None
         try:
-            if active_turns and settle_orphaned_assistant_turn(UUID(session_id), active_turns[0][2]):
+            if active_turns:
+                expiry = settle_orphaned_assistant_turn(UUID(session_id), active_turns[0][2], stream.events)
+            if active_turns and expiry is None:
                 return self.conversation_items(session_id, tenant_id=tenant_id, session=session, history_only=history_only)
         except CandidateWorkspaceAssistantTurnError:
             malformed()
@@ -1067,9 +1070,7 @@ class CandidateWorkspaceService:
                 assistant_turn_id
             )
             if retry_of_assistant_turn_id is not None:
-                active_turn["retry_of_assistant_turn_id"] = (
-                    retry_of_assistant_turn_id
-                )
+                active_turn["retry_of_assistant_turn_id"] = retry_of_assistant_turn_id
         items: list[dict[str, Any]] = [
             {
                 "kind": "message",
@@ -1151,7 +1152,7 @@ class CandidateWorkspaceService:
         return {
             "items": sorted(items, key=lambda item: int(item["stream_position"])),
             "active_turn": active_turn,
-            # The live entry the active turn's progress used; the endpoint keys its validator on it.
+            "expiry": expiry,
             "live_progress": live_progress,
         }
 

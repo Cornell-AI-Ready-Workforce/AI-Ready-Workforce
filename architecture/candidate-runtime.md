@@ -1,6 +1,6 @@
 # Candidate runtime
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-18
 
 ## Conversation and permissioned writes
 
@@ -19,6 +19,15 @@ only when the unfinished request matches the last mutation and precedes
 expiry. A completed refusal still requires both preparation events.
 
 Orphaned turns:
+
+A turn can expire after 15 minutes and one full window without progress.
+The window covers a model call, a tool call and a 15-second margin, with
+a 90-second minimum. Each tool request, tool outcome, change preparation
+or resume claim for this turn and request restarts the inactivity window.
+Polling, a new user message and other turns cannot extend it. The
+conversation validator expires at the later deadline. Settlement checks
+the same events again under the session lock. A resume claim also checks
+for newer work, completion or cancellation before it starts a second worker.
 
 - The session row lock prevents duplicate terminals across polls, Stop, and completion. A completion that wins keeps its reply; an expiry that wins prevents late tool requests and replies. Tool requests recheck the terminal under the session lock before they write an invocation or event.
 

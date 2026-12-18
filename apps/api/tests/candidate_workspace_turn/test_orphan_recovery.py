@@ -43,6 +43,9 @@ def test_orphan_retry_original_message_starts_fresh_and_blocks_new_turn(
                 "files": [{"path": "outputs/draft.md", "content": "Draft ready."}],
             },
         )
+    # The pending request, like the old turn start, has been abandoned.
+    expired = datetime.now(timezone.utc) + turn_lifecycle._assistant_turn_stale_after()
+    monkeypatch.setattr(turn_lifecycle, "_now_utc", lambda: expired)
     url = f"/v1/sessions/{session_id}/workspace/assistant/turn"
     conversation_url = f"/v1/sessions/{session_id}/workspace/conversation"
     if poll_first:
@@ -110,6 +113,9 @@ def test_concurrent_expired_polls_settle_once_and_close_requested_tools(
         step_index=0, provider_tool_call_id="orphan-read", tool_name="read",
         arguments={"path": "sources/brief.md"},
     )
+    # The pending request, like the old turn start, has been abandoned.
+    expired = datetime.now(timezone.utc) + turn_lifecycle._assistant_turn_stale_after()
+    monkeypatch.setattr(turn_lifecycle, "_now_utc", lambda: expired)
     both_read = Barrier(2)
     real_started_at = turn_lifecycle._assistant_turn_started_at
 

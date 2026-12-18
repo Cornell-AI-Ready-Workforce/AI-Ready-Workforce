@@ -6,10 +6,15 @@ from uuid import UUID
 from app.core.workspace_errors import WorkspaceConflictError
 from app.services.candidate_workspace import workspace_service
 from app.repositories.runtime import session_repository
-from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssistantTurnError, _AssistantTurnCancelled
+from app.services.candidate_workspace_turn.errors import (
+    CandidateWorkspaceAssistantTurnError,
+    _AssistantTurnAlreadyCancelled,
+    _AssistantTurnAlreadyFinished,
+    _AssistantTurnCancelled,
+)
 from app.services.candidate_workspace_turn.events import _append_event, _event_position
 from app.services.candidate_workspace_turn.interaction_tools import _successful_question
-from app.services.candidate_workspace_turn.lifecycle import settle_orphaned_assistant_turn
+from app.services.candidate_workspace_turn.lifecycle import TURN_ACTIVITY, settle_orphaned_assistant_turn
 from app.services.candidate_workspace_turn.replay_validation import (
     _prepare_chain_validators,
     interrupted_prepare,
@@ -38,13 +43,7 @@ def _existing_outcome(
         "assistant_turn_cancelled",
         "assistant_turn_completed",
         "assistant_turn_failed",
-        "assistant_changeset_prepare_requested",
-        "assistant_changeset_prepare_completed",
-        "assistant_changeset_prepare_failed",
-        "assistant_workspace_tool_requested",
-        "assistant_workspace_tool_completed",
-        "assistant_workspace_tool_failed",
-        "assistant_turn_resume_claimed",
+        *TURN_ACTIVITY,
     }
     linked = [
         event
@@ -108,7 +107,7 @@ def _existing_outcome(
             )
         return {"kind": "cancelled", "turn_id": turn_id}
 
-    if not terminal_events and settle_orphaned_assistant_turn(session_id, started):
+    if not terminal_events and settle_orphaned_assistant_turn(session_id, started, linked) is None:
         return _existing_outcome(
             session_id=session_id,
             tenant_id=tenant_id,
@@ -252,13 +251,15 @@ def _existing_outcome(
             raise CandidateWorkspaceAssistantTurnError(
                 "assistant_turn_state_malformed"
             )
-        _claim_stale_resume(
-            session_id=session_id,
-            request_message_id=request_message_id,
-            turn_id=turn_id,
-            linked=linked,
-            rows=invocation_rows,
-        )
+        try:
+            _claim_stale_resume(
+                session_id=session_id, request_message_id=request_message_id, turn_id=turn_id,
+                linked=linked, rows=invocation_rows,
+            )
+        except (_AssistantTurnAlreadyCancelled, _AssistantTurnAlreadyFinished):
+            return _existing_outcome(
+                session_id=session_id, tenant_id=tenant_id, request_message_id=request_message_id, turn_id=turn_id,
+            )
         if resume_state.failed_error_code is not None:
             failed_row = invocation_rows[-1]
             failed_payload = {

@@ -10,7 +10,6 @@ from fastapi import Request
 
 from app.api.polling import poll_etag
 from app.core.security import UserContext
-from app.services.candidate_workspace_turn.lifecycle import assistant_turn_orphan_expires_at
 from app.services.candidate_workspace_turn.progress_view import live_turn_progress
 
 
@@ -19,13 +18,6 @@ def conversation_turn_etag(
 ) -> str:
     etag = poll_etag(version, session_id, user, "conversation", expiry, live)
     return f'{etag[:-1]};expires={expiry.isoformat()}"'
-
-
-def active_turn_etag(
-    version: str, session_id: UUID, user: UserContext, started_at: datetime, live: dict[str, Any] | None,
-) -> str:
-    """The validator of a body with an active turn expires when the turn can become orphaned."""
-    return conversation_turn_etag(version, session_id, user, assistant_turn_orphan_expires_at(started_at), live)
 
 
 def conversation_poll_etag(request: Request, version: str, session_id: UUID, user: UserContext) -> str:
