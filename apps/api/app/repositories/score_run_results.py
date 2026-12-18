@@ -37,6 +37,7 @@ def score_result_for_run(
             .where(ScoreResultModel.session_id == key)
             .where(ScoreResultModel.score_run_id == _to_storage_key(score_run_id))
             .where(ScoreRunModel.status == "completed")
+            .order_by(ScoreResultModel.id)
             .limit(1)
         ).scalar_one_or_none()
         return serialize_row(row) if row is not None else None

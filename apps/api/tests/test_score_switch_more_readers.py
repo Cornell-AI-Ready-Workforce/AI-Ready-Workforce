@@ -98,8 +98,11 @@ def test_completion_probe_does_not_count_promotion(client, operator_headers, adm
     assert after.status_code == 200 and after.json() == before.json()
 
 
-def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted):
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, duplicate):
     from app.models.assessments import AssessmentParticipantModel, EmployeeLinkModel, EmployeeUploadBatchModel, ScenarioAssignmentModel
+    from app.models.score_reports import ScoreResultModel
+    from app.models.score_runs import ScoreRunModel
     from app.services.org_dashboard import employee_population
 
     first, _, run_id = promoted
@@ -116,11 +119,19 @@ def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted):
         participant = db.scalar(select(AssessmentParticipantModel).where(AssessmentParticipantModel.session_id == str(first.id)))
         db.add(EmployeeLinkModel(participant_id=participant.id, tenant_id="tenant_a", batch_id=batch,
                                   email="p@example.test", row_number=1))
+        if duplicate:
+            current = db.scalars(select(ScoreResultModel).join(
+                ScoreRunModel, ScoreRunModel.id == ScoreResultModel.score_run_id
+            ).where(ScoreResultModel.session_id == str(first.id), ScoreRunModel.is_current.is_(True))).one()
+            values = {c.name: getattr(current, c.name) for c in ScoreResultModel.__table__.columns}
+            db.add(ScoreResultModel(**{**values, "id": "00000000-0000-0000-0000-000000000001",
+                                      "dimension_scores": {"diligence": .2}}))
     with SessionLocal() as db:
         rows = employee_population(db, "tenant_a")
     assert len(rows) == 1
     levels = dict.fromkeys(("delegation", "description", "discernment", "diligence"), 4)
-    assert rows[0].task_1 == rows[0].task_2 == levels
+    assert rows[0].task_1 == ({"diligence": 1} if duplicate else levels)
+    assert rows[0].task_2 == levels
     assert rows[0].retired_sessions == 0
 
 

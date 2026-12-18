@@ -8,16 +8,33 @@ from app.repositories.score_run_results import result_belongs_to_run
 from app.schemas.score_protocols import is_retired_protocol
 
 
-def serving_result_keys(tenant_id: str):
+def serving_result_keys(tenant_id: str, *, session_ids=None):
     # Group once per session so flattened integrity predicates reuse the serving
     # result and existence check instead of repeating correlated lookups (#425).
-    return select(
+    query = select(
         ScoreResultModel.session_id,
         func.min(ScoreResultModel.id).filter(ScoreRunModel.id.is_not(None)).label("serving_id"),
     ).outerjoin(ScoreRunModel, and_(
         result_belongs_to_run(),
         ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
-    )).where(ScoreResultModel.tenant_id == tenant_id).group_by(ScoreResultModel.session_id).subquery()
+    )).where(ScoreResultModel.tenant_id == tenant_id)
+    if session_ids is not None:
+        query = query.where(ScoreResultModel.session_id.in_(session_ids))
+    return query.group_by(ScoreResultModel.session_id).subquery()
+
+
+def serving_dimensions(tenant_id: str, *, session_ids=None):
+    """One score per session, using the same result order as a single report."""
+    keys = serving_result_keys(tenant_id, session_ids=session_ids)
+    return select(
+        ScoreResultModel.tenant_id,
+        ScoreResultModel.session_id,
+        ScoreResultModel.dimension_scores,
+        ScoreResultModel.scoring_protocol,
+    ).join(keys, and_(
+        ScoreResultModel.session_id == keys.c.session_id,
+        ScoreResultModel.id == keys.c.serving_id,
+    )).where(ScoreResultModel.tenant_id == tenant_id)
 
 
 def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> dict[str, dict]:
@@ -27,7 +44,7 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
     keys = session_ids if isinstance(session_ids, Select) else {str(key) for key in session_ids}
     if not isinstance(keys, Select) and not keys:
         return {}
-    results = serving_result_keys(tenant_id)
+    results = serving_result_keys(tenant_id, session_ids=None if isinstance(keys, Select) else keys)
     # Only a promoted run needs the original timestamp.
     # scored_at is non-null. A missing or ambiguous prior result yields NULL.
     prior_scored_at = select(func.max(ScoreResultModel.scored_at)).join(

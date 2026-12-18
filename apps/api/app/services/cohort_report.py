@@ -16,18 +16,16 @@ from app.models.assessments import (
     AssessmentParticipantModel,
     AssessmentRunModel,
 )
-from app.models.entities import (
-    ScoreResultModel,
-    ScoreRunModel,
-)
 from app.models.sessions import (
     SessionModel,
 )
-from app.repositories.score_run_results import result_belongs_to_run
+from app.repositories.serving_report_reads import serving_dimensions
 from app.schemas.contracts import (
     CohortFunnel,
     CohortGroupBreakdown,
     CohortReportResponse,
+    CohortScoreDistribution,
+    CohortScoreSpread,
     DeliverableQualityBandCounts,
 )
 from app.schemas.contracts import FluencyBand
@@ -357,21 +355,7 @@ def _load_cohort_data(
     Suppression in one scope depends on every other scope, so the rows always
     cover the whole tenant; ``assemble_cohort_report`` narrows them to the run.
     """
-    current_scores = (
-        select(
-            ScoreResultModel.tenant_id.label("tenant_id"),
-            ScoreResultModel.session_id.label("session_id"),
-            ScoreResultModel.dimension_scores.label("dimension_scores"),
-            ScoreResultModel.scoring_protocol.label("scoring_protocol"),
-        )
-        .join(
-            ScoreRunModel,
-            result_belongs_to_run(),
-        )
-        .where(ScoreRunModel.is_current.is_(True))
-        .where(ScoreRunModel.status == "completed")
-        .subquery()
-    )
+    current_scores = serving_dimensions(tenant_id).subquery()
     statement = (
         select(
             SessionModel.id,
@@ -514,14 +498,14 @@ def _breakdowns(
                     for dimension, distribution in aggregate.dimension_distributions.items()
                 },
                 dimension_distributions={
-                    dimension: {
+                    dimension: CohortScoreDistribution.model_validate({
                         f"score_{score}": count
                         for score, count in distribution.items()
-                    }
+                    })
                     for dimension, distribution in aggregate.dimension_distributions.items()
                 },
                 dimension_spreads={
-                    dimension: {"min": spread[0], "max": spread[1]}
+                    dimension: CohortScoreSpread(min=spread[0], max=spread[1])
                     for dimension, spread in aggregate.dimension_spreads.items()
                 },
                 dimension_scored_counts=aggregate.dimension_scored_counts,

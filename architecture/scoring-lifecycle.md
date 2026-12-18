@@ -27,8 +27,12 @@ the same lock order.
 
 A score result belongs to a run only when the tenant, session and run ID
 all match. Serving reads also require a completed current run. A report
-must name that run’s first result in result ID order. If a session has a
-result without a matching completed current run, the serving read raises an
+must name that run’s first result in result ID order. The cohort report,
+employee dashboard and historical run read use the same order. A second
+result with a higher ID cannot count a participant twice or change the
+displayed score. A reversal still requires exactly one original result.
+If a session has a result without a matching completed current run, the
+serving read raises an
 integrity error. A historical read can select an earlier completed run
 with the same tenant and session.
 

@@ -116,6 +116,32 @@ def test_report_run_belongs_to_the_same_session(projected_store, reader):
                 getattr(store, reader)(sid)
 
 
+@pytest.mark.parametrize('reader', ['history', 'cohort'])
+def test_duplicate_score_uses_one_result_in_report_order(projected_store, reader, monkeypatch):
+    from app.models.assessments import AssessmentRunModel
+    from app.services import cohort_report
+
+    factory, ((sid, rid, _), _) = projected_store
+    with factory.begin() as db:
+        AssessmentRunModel.__table__.create(db.get_bind())
+        row = db.get(ScoreResultModel, rid)
+        run = row.score_run_id
+        values = {c.name: getattr(row, c.name) for c in ScoreResultModel.__table__.columns}
+        # A later insert can have an earlier result ID. The two reads must agree.
+        first = str(UUID(int=1))
+        db.add(ScoreResultModel(**{**values, 'id': first, 'overall_score': .3,
+                                  'dimension_scores': {'diligence': .2}}))
+        db.get(ReportModel, sid).payload = {'score_result': {'id': first}}
+    store = SQLStore(session_factory=factory)
+    assert store.current_serving_report(sid)['score_result']['id'] == first
+    if reader == 'history':
+        assert str(store.score_result_for_run(sid, run)['id']) == first
+    else:
+        monkeypatch.setattr(cohort_report, 'get_session_for_tenant', lambda _key: factory())
+        data = cohort_report.build_cohort_report('tenant_a').participant_rows
+        assert [(item.session_id, item.dimension_scores) for item in data] == [(sid, {'diligence': .2})]
+
+
 @pytest.mark.parametrize('selected', [False, True])
 def test_current_report_matches_the_first_result_of_its_own_run(projected_store, selected):
     factory, ((sid, rid, _), (foreign, *_)) = projected_store
