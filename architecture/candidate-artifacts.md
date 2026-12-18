@@ -15,15 +15,29 @@ revision and retry. The overlap check still applies to that retry.
 
 The experimental `generic_v3` Assistant distinguishes a change already made,
 an independent edit it can apply, and a conflict that needs a choice.
-Other personas keep their existing recovery instructions. The prompt pack
+Other personas keep their existing retry instructions. The prompt pack
 version identifies the complete set of instructions across personas.
+
+On a stale save or an overlap, the model can receive `user_diff` with the
+participant's changes since the request. Minus marks removed text and
+plus marks added text. The positions count lines or HTML elements. The
+result can shorten long text with an explicit byte notice. A diff gives
+no read credit. A proposal that succeeds on the first try produces no
+diff.
+
+For stale saves, the server checks the affected outputs in the current
+session. A path must resolve to one writable file and the given base must
+belong to that file. The diff appears only in the next model request.
+For an overlap, the tool stores the first conflict with its diff and
+saved context. Retries and worker resumes repeat that result. The session
+event log contains neither the diff nor the saved text.
 
 For a stale edit or write to one output, the experimental Assistant can
 include the current file in the next model request. This requires a complete
 read of the specified base in the same turn, a matching file and path in
 the session, a writable output, and a complete new body within the tool
 result limit. Otherwise the error still requests an explicit read. The
-stored error and the event log omit the extra text. The replay record
+stored stale error and the event log omit the extra text. The replay record
 retains the exact request that included the file, as for an explicit read.
 Each resumed request checks visibility and the current revision again.
 This creates no new read action or scoring event.

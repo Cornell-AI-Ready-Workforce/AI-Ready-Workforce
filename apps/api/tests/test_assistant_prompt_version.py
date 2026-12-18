@@ -41,6 +41,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.11": "45ccbcf8ed8d2676c13b665cb588714f04bb0ebd6f29bdb1619018a1a8dc6b9c",
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
     "0.3.46": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
+    "0.3.47": "4b0bd2462ddf8c0ce31d77792c496bba120e080a9223c21568674a141f2f5f34",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -217,7 +218,9 @@ def assistant_prompt_fingerprint():
     parts.append(unread_file_result("reply.md", 12))
     parts.append(refreshed_stale_result("edit", dict(path="outputs/order.md", revision_id="rev", content="Friday.")))
     for removal in (True, False):
-        parts.append(participant_edit_conflict_result("reply.md", "Friday.", removal=removal))
+        parts.append(participant_edit_conflict_result(
+            "reply.md", "Friday.", removal=removal, user_diff="@@ -1,1 +1,1 @@\n-Monday.\n+Friday.",
+        ))
     for code in ("read_paths_invalid", "source_not_attached"):
         parts.append(recoverable_read_message(code, "brief.md"))
     exchange = AssistantToolExchange("call_1", "read", {"path": "sources/request.md"}, {"content": "Friday."})

@@ -53,6 +53,9 @@ def test_restored_inline_text_cannot_be_taken_from_a_sibling(monkeypatch, mode, 
     with pytest.raises(edit_conflict.ParticipantEditConflict) as refusal:
         check(monkeypatch, before, restored, adjacent.replace(second, ""), mode=mode, restore=True)
     assert refusal.value.result["saved_text"] == second
+    diff = refusal.value.result["user_diff"]
+    assert diff.endswith(f'\n-{second.replace("Keep.", "Original.")}\n+{second}')
+    assert 'data-id="p1"' not in diff
 
 
 @pytest.mark.parametrize("space", ["\u00a0", "\u2003"])

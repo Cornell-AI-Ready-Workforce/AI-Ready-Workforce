@@ -3,6 +3,7 @@
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 from typing import Any
 
 from app.services.ai_assistant_tools import AssistantChangesetCompileError
@@ -14,9 +15,10 @@ from app.services.candidate_workspace_turn.events import _event_position
 
 
 class ParticipantEditConflict(AssistantChangesetCompileError):
-    def __init__(self, path: str, text: str, *, removal: bool) -> None:
+    def __init__(self, path: str, text: str, *, removal: bool, user_diff: str) -> None:
         # Only the code may enter exception messages and event payloads.
-        super().__init__("saved_edit_conflict", result=participant_edit_conflict_result(path, text, removal=removal))
+        result = participant_edit_conflict_result(path, text, removal=removal, user_diff=user_diff)
+        super().__init__("saved_edit_conflict", result=result)
 
 
 def _ranks(positions: Iterable[int]) -> list[int]:
@@ -80,17 +82,42 @@ def _changes(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[ra
         start, left = end + 1, right + 1
 
 
-def participant_base(
+@dataclass
+class ParticipantEdits:
+    original: list[EditUnit]
+    current: list[EditUnit]
+    changes: list[tuple[range, range]]
+
+    def diff(self, path: str) -> str:
+        """Show the same line or element ranges that the guard compares."""
+        lines = [f"--- {path}", f"+++ {path}"]
+        for old, new in self.changes:
+            # Unified diff counts from one. An empty range follows the preceding unit.
+            start = old.start + 1 if old else old.start
+            at = new.start + 1 if new else new.start
+            lines.append(f"@@ -{start},{len(old)} +{at},{len(new)} @@")
+            for prefix, units, span in (("-", self.original, old), ("+", self.current, new)):
+                for i in span:
+                    lines.extend(prefix + line for line in units[i].text.split("\n"))
+        return "\n".join(lines)
+
+
+def participant_edits(
     revisions: list[dict[str, Any]], request_position: int, positions: dict[str, int],
-) -> str | None:
-    """Find the version before the first manual save or restore in this turn."""
+) -> ParticipantEdits | None:
+    """Compare the version before the first manual save or restore with the latest save."""
     # The save and its event commit together. A save absent from the initial
     # event snapshot arrived after the request. Revision one is the starting file.
     for i in range(1, len(revisions)):
         revision = revisions[i]
         position = positions.get(revision["revision_id"])
         if revision["created_by_actor"] == "candidate" and (position is None or position > request_position):
-            return revisions[i - 1]["content"]
+            before, after = revisions[i - 1]["content"], revisions[-1]["content"]
+            if before == after:
+                return None
+            original, current = edit_units(before), edit_units(after)
+            changes = list(_changes(original, current))
+            return ParticipantEdits(original, current, changes) if changes else None
     return None
 
 
@@ -147,11 +174,11 @@ def check_participant_edits(
         if head["revision_id"] != operation["base_revision_id"]:
             # A race after compilation belongs to the atomic apply's stale-base check.
             return
-        before = participant_base(revisions, positions[request["message_id"]], positions)
-        if before is None or before == head["content"]:
+        participant = participant_edits(revisions, positions[request["message_id"]], positions)
+        if participant is None:
             continue
-        current = edit_units(head["content"])
-        saved = (new for _, new in _changes(edit_units(before), current))
+        current = participant.current
+        saved = (new for _, new in participant.changes)
         proposed = edit_units(operation["operation_payload"]["content"])
         edits = (old for old, _ in _changes(current, proposed))
         touched: set[int] = set()
@@ -167,4 +194,4 @@ def check_participant_edits(
         if removal is not None:
             path = operation["operation_payload"]["metadata"]["path"]
             text = "\n".join(current[i].indent + current[i].text for i in sorted(touched))
-            raise ParticipantEditConflict(path, text, removal=removal)
+            raise ParticipantEditConflict(path, text, removal=removal, user_diff=participant.diff(path))

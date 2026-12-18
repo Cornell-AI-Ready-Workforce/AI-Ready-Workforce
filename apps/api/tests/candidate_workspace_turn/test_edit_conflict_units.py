@@ -1,15 +1,18 @@
 """Conflicts in canonical output HTML and in blocks that contain removals."""
 
+import json
+
 import pytest
 from output_html_helpers import doc
 from test_candidate_workspace_output_transactions import _artifact, save
 
 from app.repositories.runtime import session_repository
+from app.services.assistant_read_truncation import MAX_ASSISTANT_TOOL_RESULT_BYTES
 from app.services.candidate_workspace import workspace_service
 from app.services.candidate_workspace_turn.edit_conflict import check_participant_edits
 from workspace_turn_helpers import _operation
 
-from .test_participant_edit_conflict import MESSAGE, NOTE, OTHER, PATH, REMOVAL, call, response, turn as turn
+from .test_participant_edit_conflict import CODE, MESSAGE, NOTE, OTHER, PATH, REMOVAL, call, response, turn as turn
 
 OUTPUT = "outputs/file.html"
 FIRST = '<p data-id="p1">First.</p>'
@@ -150,6 +153,72 @@ def test_insertion_at_the_original_position_of_a_moved_correction(turn, two_save
     turn.run(turn.write(before + "\nThe kickoff is Tuesday."))
     turn.unchanged(revision)
     turn.conflict("Hi team,\nAgenda: budget.", REMOVAL)
+    assert turn.results[-1]["user_diff"] == (
+        f"--- {PATH}\n+++ {PATH}\n@@ -2,1 +1,0 @@\n-The kickoff is Monday."
+        "\n@@ -4,0 +4,1 @@\n+The kickoff is Tuesday."
+    )
+
+
+def test_stale_edit_shows_saves_before_and_after_the_base_read(turn):
+    turn.request()
+    base = turn.save("16\nB")
+    turn.save("16\nNow")
+    change = {"path": PATH, "base_revision_id": base, "old_text": "B", "new_text": "Later"}
+    turn.run(response(call("edit", {**NOTE, "changes": [change]})))
+    assert turn.results[0]["user_diff"].endswith("\n-20\n-B\n+16\n+Now")
+    assert "current_file" not in turn.results[0]
+    assert turn.head()["content"] == "16\nNow"
+
+
+def test_stale_write_shows_a_deletion_but_a_copy_elsewhere_can_still_pass(turn):
+    turn.save("Hi team,\nRoom: B2.\nAgenda: budget.")
+    turn.request()
+    stale = turn.write("Subject\nHi team,\nRoom: B2.\nAgenda: budget.")
+    turn.save("Hi team,\nAgenda: budget.")
+    proposed = "Room: B2.\nHi team,\nAgenda: budget."
+    result = turn.run(stale, turn.write(proposed, call_id="retry"))
+    assert turn.results[0]["user_diff"].endswith("@@ -2,1 +1,0 @@\n-Room: B2.")
+    assert result["changeset"]["status"] == "applied"
+    assert turn.head()["content"] == proposed
+
+
+@pytest.mark.parametrize("tenant", ["tenant_a", "tenant_b"])
+def test_a_base_from_another_session_cannot_request_a_diff(turn, tenant):
+    from helpers import create_frozen_session
+
+    other = workspace_service.create_artifact(
+        session_id=str(create_frozen_session(tenant_id=tenant, candidate_id="other").id),
+        artifact_type="report", title="Other file", content="Unrelated",
+        created_by_actor="candidate", metadata={"path": PATH},
+    )
+    turn.request()
+    turn.save("16\nB")
+    change = {"path": PATH, "base_revision_id": other["latest_revision_id"], "content": "12\nB"}
+    turn.run(response(call("write", {**NOTE, "files": [change]})))
+    stale, = turn.results
+    assert stale["error_code"] == "stale_base_revision"
+    assert "user_diff" not in stale and "current_file" not in stale
+    assert "Unrelated" not in str(stale)
+
+
+def test_long_conflict(turn, caplog):
+    turn.request()
+    text = "界" * 12000
+    revision = turn.save(text)
+    turn.run(turn.write("12"))
+    turn.unchanged(revision)
+    result, = turn.results
+    assert result["error_code"] == CODE
+    assert len(json.dumps(result, ensure_ascii=False).encode()) <= MAX_ASSISTANT_TOOL_RESULT_BYTES
+    prefix, marker = result["saved_text"].rsplit("\n", 1)
+    returned = len(prefix.encode())
+    assert 0 < returned < len(text.encode())
+    assert text.startswith(prefix)
+    assert prefix not in caplog.text
+    assert json.dumps(prefix)[1:-1] not in caplog.text
+    assert marker == f"[Content truncated at {returned} bytes of {len(text.encode())} total.]"
+    assert "\n-20\n-B\n+界" in result["user_diff"]
+    assert "[Content truncated at " in result["user_diff"]
 
 
 def test_manual_undo_leaves_no_change_to_protect(turn):

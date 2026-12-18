@@ -313,9 +313,9 @@ def _run_tool_steps(
             request_message_id=request_message_id,
             step_index=step_index,
         )
-        history = tuple(tool_history)
-        if assistant_persona == "generic_v3":
-            history = stale_read_context(str(session_id), history)
+        history = stale_read_context(
+            request_message, positions, tuple(tool_history), generic_v3=assistant_persona == "generic_v3",
+        )
         with observe_turn_cancellation(check_cancelled):
             output = prepared.reply.provider.workspace_turn(
                 prompt,
