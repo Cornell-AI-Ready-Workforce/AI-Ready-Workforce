@@ -17,15 +17,12 @@ import { readTaskEmail } from "./task-email"
 import type { ArtifactOpenOptions } from "./use-open-artifact-actions"
 
 // pending: the email has not been opened; the notification shows once it may.
-// window: the email shows in the middle of the chat. row: a message went out
-// first, so the email waits as one row at the top of the thread. done: the
-// email opened in the file pane, or the flow does not apply.
-type TaskEmailPhase = "pending" | "window" | "row" | "done"
+// window: the email shows in the empty chat. done: the email opened in the file
+// pane, or the flow does not apply.
+type TaskEmailPhase = "pending" | "window" | "done"
 
-// What the chat shows. reserve keeps the notification's place in the centred
-// chat while it may not show yet (the workspace loads, the tour runs, the page
-// is paused), so its arrival moves nothing.
-export type TaskEmailDisplay = "reserve" | "note" | "window" | "row"
+// What the empty chat shows: the notification or the email.
+export type TaskEmailDisplay = "note" | "window"
 
 // The pause before the notification arrives (the approved mock-up, 11 Dec 2026).
 const ARRIVAL_DELAY_MS = 700
@@ -62,27 +59,6 @@ export function playTaskEmailArrival(node: HTMLElement | null): void {
   )
 }
 
-// The assistant row and the composer after the email's place in the centred
-// chat. They move with the email, so one motion carries the change.
-function groupAfter(slot: HTMLElement): HTMLElement[] {
-  const group: HTMLElement[] = []
-  for (let node = slot.nextElementSibling; node; node = node.nextElementSibling) {
-    if (node instanceof HTMLElement) group.push(node)
-  }
-  return group
-}
-
-function shiftGroup(group: HTMLElement[], tops: number[]): void {
-  group.forEach((node, index) => {
-    const distance = tops[index] - node.getBoundingClientRect().top
-    if (Math.abs(distance) < 1 || !node.isConnected) return
-    node.animate([{ transform: `translateY(${distance}px)` }, { transform: "none" }], {
-      duration: motion.duration.drawer,
-      easing: motion.easing.standard,
-    })
-  })
-}
-
 // A copy of what leaves, faded out where it was, while the new layout shows at
 // once under it. Frames are dropped from the copy: it must not load a source.
 function fadeCopy(node: Element): void {
@@ -114,15 +90,16 @@ function fadeCopy(node: Element): void {
 
 /**
  * The task email's arrival (owner pick "B Notification", 11 Dec 2026). At the
- * start of a task whose primary source is an email, the centred chat shows a
- * notification from its sender; a click turns it into the email in the middle,
- * and its redirect button opens the email in the file pane and clears the
- * middle. A message sent before that turns it into one row at the top of the
- * thread. It shows on a fresh session only: never during the tour, or after a
+ * start of a task whose primary source is an email, the empty chat shows a
+ * notification from its sender above the composer (L764); a click turns it into
+ * the email in that place, and its redirect button opens the email in the file
+ * pane and clears the chat. The pane shows either only while the chat is empty,
+ * so the first message takes it away; the email stays in Sources and the brief
+ * link. It shows on a fresh session only: never during the tour, or after a
  * reload once a message went out, an output was worked, or the email was opened
  * (a local flag, like the tour's). A workspace that is not mutable shows none
  * of it and opens nothing through it, also when it turns read-only after the
- * notification or the row showed (time up, a submit).
+ * notification showed (time up, a submit).
  */
 export function useTaskEmail({
   storageKey,
@@ -157,10 +134,9 @@ export function useTaskEmail({
 }) {
   const [phase, setPhase] = useState<TaskEmailPhase>("pending")
   const slotRef = useRef<HTMLDivElement | null>(null)
-  const rowRef = useRef<HTMLButtonElement | null>(null)
   const closingRef = useRef(false)
-  // Set once the email read in the middle records its open, so a later open of
-  // the email (redirect, row, brief link) does not record a second one.
+  // Set once the email read in the chat records its open, so a later open of
+  // the email (redirect, brief link, Sources) does not record a second one.
   const openRecordedRef = useRef(false)
   const openedKey = `aiw:task-email-opened:${storageKey}`
   const opened = useSyncExternalStore(subscribeToNothing, () => readOpened(openedKey), () => false)
@@ -181,13 +157,10 @@ export function useTaskEmail({
     Boolean(email && artifact && primary) &&
     phase !== "done" &&
     (phase !== "pending" || (freshAtLoad === true && !opened))
-  // Until the workspace loads, the place is kept for any task with a primary
-  // source: the brief does not say whether that source is an email.
-  const reserving = workspaceMutable && phase === "pending" && !opened && !backendState && Boolean(primary)
   const display: TaskEmailDisplay | null = !flowOn
-    ? (reserving ? "reserve" : null)
+    ? null
     : phase === "pending"
-      ? (tourRunning || paused ? "reserve" : "note")
+      ? (tourRunning || paused ? null : "note")
       : phase
 
   // Opening the email records the open the brief link records: the detail read.
@@ -207,11 +180,9 @@ export function useTaskEmail({
   const openWindow = (event: MouseEvent) => {
     const slot = slotRef.current
     const note = slot?.firstElementChild
-    if ((display !== "note" && display !== "row") || !slot || !note) return
+    if (display !== "note" || !slot || !note) return
     const animate = !reducedMotion()
     const from = note.getBoundingClientRect()
-    const group = groupAfter(slot)
-    const tops = group.map((node) => node.getBoundingClientRect().top)
     if (animate) fadeCopy(note)
     flushSync(() => setPhase("window"))
     rememberOpened(openedKey)
@@ -238,23 +209,19 @@ export function useTaskEmail({
         fill: "backwards",
       })
     }
-    shiftGroup(group, tops)
   }
 
-  // Step 3: what shows in the middle fades out, then the email opens in the
-  // file pane. Nothing stays in the middle.
+  // Step 3: what shows in the chat fades out, then the email opens in the file
+  // pane. Nothing stays in the chat. After a message the chat shows nothing,
+  // and the email opens at once.
   const openInViewer = (keyboard: boolean) => {
     if (closingRef.current || !flowOn || !artifactId || !primary) return
-    const shown = display === "row" ? rowRef.current : display === "note" || display === "window" ? slotRef.current?.firstElementChild : null
+    const shown = slotRef.current?.firstElementChild
     const openRecorded = openRecordedRef.current
     let fade: Animation | null = null
     const finish = () => {
-      const slot = slotRef.current
-      const group = slot ? groupAfter(slot) : []
-      const tops = group.map((node) => node.getBoundingClientRect().top)
       rememberOpened(openedKey)
-      flushSync(() => setPhase("done"))
-      if (!reducedMotion()) shiftGroup(group, tops)
+      setPhase("done")
       if (keyboard) window.setTimeout(focusOpenFile, 0)
     }
     const commit = () => {
@@ -284,16 +251,6 @@ export function useTaskEmail({
     void fade.finished.then(commit, commit)
   }
 
-  // A send before the email opened: the notification, or the email in the
-  // middle, becomes one row at the top of the thread. The send's own motion
-  // puts the chat in its bottom layout and fades the thread in.
-  const toRow = () => {
-    if (!flowOn || (phase !== "pending" && phase !== "window")) return
-    const shown = slotRef.current?.firstElementChild
-    if (shown && !reducedMotion()) fadeCopy(shown)
-    setPhase("row")
-  }
-
   // Every open of the task email from elsewhere (the brief link, a Files row, a
   // link in the thread) ends the flow the way its redirect does.
   const openTaskArtifact = (id: string, title: string) => {
@@ -302,7 +259,7 @@ export function useTaskEmail({
       openArtifact(id, title)
       return
     }
-    if (display === "note" || display === "window" || display === "row") {
+    if (display) {
       openInViewer(false)
       return
     }
@@ -320,10 +277,8 @@ export function useTaskEmail({
     artifact,
     label: primary?.label ?? "",
     slotRef,
-    rowRef,
     openWindow,
     openInViewer,
-    toRow,
     openTaskArtifact,
   }
 }

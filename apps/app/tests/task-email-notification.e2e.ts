@@ -5,10 +5,10 @@ import { expect, type Screen } from "e2e"
 import { openSeededSession, seedCandidateSession } from "./support/candidate-session"
 import { adminToken } from "./support/operator-api"
 
-// The task email flow (owner pick "B Notification", 11 Dec 2026) on the seeded
-// Recovery Day v3 pack, whose primary source is an email. Needs `make qa-stack`;
-// each test seeds its own fresh session, so the tour runs first. The smoke
-// provider answers the send. No model calls.
+// The task email flow (owner pick "B Notification", 11 Dec 2026; L764) on the
+// seeded Recovery Day v3 pack, whose primary source is an email. Needs
+// `make qa-stack`; each test seeds its own fresh session, so the tour runs
+// first. The smoke provider answers the send. No model calls.
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url))
 const OPEN_STEP = /^Click (.+) to open it\.$/
 const EDIT_STEP = "You can make changes manually too! Try typing something."
@@ -48,12 +48,59 @@ async function expectOneOpenHolds(sessionId: string) {
   }
 }
 
-// The email's place in the centred chat: "reserve", "note" or "window".
+// The email's place in the empty chat: "note" or "window".
 const slot = (browser: Browser) => browser.locator("[data-task-email]")
 const notification = (screen: Screen) => screen.getByRole("article", /^New email from /)
+const SOURCE_LABEL = "Source · read only"
 
-// Seeds a fresh session, checks that the tour keeps the notification's place
-// without showing it, and walks the tour to Done.
+// The email's place is at rest: no animation runs in it, the fading copy of the
+// notification is gone, and the card shows at full opacity.
+const emailAtRest = (browser: Browser) =>
+  browser.evaluate(() => {
+    const place = document.querySelector("[data-task-email]")
+    const card = place?.firstElementChild
+    if (!place || !card) return false
+    return (
+      place.getAnimations({ subtree: true }).length === 0 &&
+      document.querySelectorAll('article[aria-hidden="true"][inert]').length === 0 &&
+      getComputedStyle(card).opacity === "1"
+    )
+  })
+
+async function expectEmailAtRest(browser: Browser) {
+  await expect.poll(() => emailAtRest(browser), { intervals: [100], timeout: 10_000 }).toBe(true)
+}
+
+// The top edge of the composer's draft box in the page, in px.
+const composerTop = (browser: Browser) =>
+  browser.evaluate(() => document.querySelector("#cowork-tour-composer form")!.getBoundingClientRect().top)
+
+async function expectComposerAt(browser: Browser, top: number) {
+  expect(Math.abs((await composerTop(browser)) - top), "composer top moved (px)").toBeLessThanOrEqual(1)
+}
+
+// Sends one message and checks that the composer did not move.
+async function sendAndKeepComposer(screen: Screen, browser: Browser, body: string) {
+  const top = await composerTop(browser)
+  const composer = screen.getByRole("textbox", "Ask the AI Assistant")
+  await composer.fill(body)
+  await composer.press("Enter")
+  await expect(screen.getByRole("main").getByText(body).first()).toBeVisible()
+  await expectComposerAt(browser, top)
+}
+
+// Nothing of the email is left in the chat: no notification, no email, no row.
+async function expectNoEmailInChat(screen: Screen, browser: Browser) {
+  await expect(slot(browser)).toHaveCount(0)
+  await expect(notification(screen)).toHaveCount(0)
+  await expect(screen.getByRole("button", REDIRECT)).toHaveCount(0)
+}
+
+// The brief's link to the primary source: the email.
+const briefLink = (screen: Screen) => screen.getByLabel("Task instructions").getByRole("button", /^Open /).first()
+
+// Seeds a fresh session, checks that the tour shows nothing of the email, and
+// walks the tour to Done. Returns the composer's top during the tour.
 async function openAndFinishTour(app: Parameters<typeof openSeededSession>[0], screen: Screen, browser: Browser) {
   const seeded = await seedCandidateSession(app.baseUrl, "fresh")
   await browser.setViewport({ width: 1440, height: 900 })
@@ -62,7 +109,7 @@ async function openAndFinishTour(app: Parameters<typeof openSeededSession>[0], s
   const tour = screen.getByRole("dialog", "Workspace tour")
   const next = tour.getByRole("button", "Next")
   await expect(tour).toBeVisible({ timeout: 60_000 })
-  await expect(slot(browser)).toHaveAttribute("data-task-email", "reserve")
+  await expect(slot(browser)).toHaveCount(0)
 
   await next.click()
   await next.click()
@@ -82,21 +129,26 @@ async function openAndFinishTour(app: Parameters<typeof openSeededSession>[0], s
     await expect(counter).toHaveText(`${step} of ${total}`)
   }
   // The notification waits for the tour's last step.
-  await expect(slot(browser)).toHaveAttribute("data-task-email", "reserve")
+  await expect(slot(browser)).toHaveCount(0)
+  const tourTop = await composerTop(browser)
   await tour.getByRole("button", "Done").click()
   await expect(tour).toBeHidden()
-  return seeded
+  return { seeded, tourTop }
 }
 
 test(
-  "the notification arrives after the tour, opens in the middle, then in the file pane, with one recorded open",
+  "the notification arrives after the tour, opens in the chat with no source label, then in the file pane, with one recorded open",
   { timeout: 300_000 },
   async ({ app, screen, browser }) => {
-    const seeded = await openAndFinishTour(app, screen, browser)
+    const { seeded, tourTop } = await openAndFinishTour(app, screen, browser)
 
     const note = notification(screen)
     await expect(note).toBeVisible({ timeout: 15_000 })
     await expect(slot(browser)).toHaveAttribute("data-task-email", "note")
+    await expect(screen.getByRole("main").getByText("AI Assistant", { exact: true })).toHaveCount(0)
+    // The composer is at the bottom from the start: the notification moves nothing.
+    await expectComposerAt(browser, tourTop)
+    await expectEmailAtRest(browser)
     await app.screenshot("task-email-notification")
 
     await note.getByRole("button", "Open email").click()
@@ -104,12 +156,17 @@ test(
     await expect(redirect).toBeVisible()
     const label = (await redirect.getAttribute("aria-label"))!.replace(REDIRECT, "$1")
     await expect(slot(browser)).toHaveAttribute("data-task-email", "window")
-    await expect(screen.getByRole("article", label)).toBeVisible()
+    const email = screen.getByRole("article", label)
+    await expect(email).toBeVisible()
+    await expect(email.getByText(SOURCE_LABEL)).toHaveCount(0)
+    await expectComposerAt(browser, tourTop)
+    await expectEmailAtRest(browser)
     await app.screenshot("task-email-window")
 
     await redirect.click()
     const viewer = screen.getByRole("region", label)
     await expect(viewer).toBeVisible()
+    await expect(viewer.getByText(SOURCE_LABEL)).toBeVisible()
     await expect(slot(browser)).toHaveCount(0)
     await expect(screen.getByRole("article", label)).toHaveCount(0)
     await expect(notification(screen)).toHaveCount(0)
@@ -134,60 +191,61 @@ test(
       .toBe("stayed absent")
 
     // One reading of the email, one recorded source open: the read in the
-    // middle records it, and the file pane does not read it again.
+    // chat records it, and the file pane does not read it again.
     await expectOneOpenHolds(seeded.sessionId)
+
+    // Without the notification the first send does not move the composer either.
+    await sendAndKeepComposer(screen, browser, "Where should I start?")
+    await app.screenshot("task-email-after-reload-send")
   },
 )
 
 test(
-  "a send before the email opens leaves one row at the top of the thread, and the row opens the email",
+  "a send before the email opens takes the notification away, leaves no row, and the brief link opens the email",
   { timeout: 300_000 },
   async ({ app, screen, browser }) => {
-    const seeded = await openAndFinishTour(app, screen, browser)
+    const { seeded } = await openAndFinishTour(app, screen, browser)
     await expect(notification(screen)).toBeVisible({ timeout: 15_000 })
 
-    const composer = screen.getByRole("textbox", "Ask the AI Assistant")
-    await composer.fill("Where should I start?")
-    await composer.press("Enter")
+    await sendAndKeepComposer(screen, browser, "Where should I start?")
+    await expectNoEmailInChat(screen, browser)
+    await app.screenshot("task-email-after-send")
+    const { sourceOpens } = await readOpenCounts(seeded.sessionId)
+    expect(sourceOpens, "a send records no source open").toBe(0)
 
-    const row = screen.getByRole("button", REDIRECT)
-    await expect(row).toHaveCount(1)
-    await expect(row).toBeVisible()
-    await expect(slot(browser)).toHaveCount(0)
-    await expect(notification(screen)).toHaveCount(0)
-    const label = (await row.getAttribute("aria-label"))!.replace(REDIRECT, "$1")
-    await app.screenshot("task-email-row")
-
-    await row.click()
-    await expect(screen.getByRole("region", label)).toBeVisible()
-    await expect(screen.getByRole("button", REDIRECT)).toHaveCount(0)
-    await app.screenshot("task-email-row-opened")
+    const link = briefLink(screen)
+    const label = (await link.getAttribute("aria-label"))!.replace(/^Open /, "")
+    await link.click()
+    const viewer = screen.getByRole("region", label)
+    await expect(viewer).toBeVisible()
+    await expect(viewer.getByText(SOURCE_LABEL)).toBeVisible()
+    await expectNoEmailInChat(screen, browser)
+    await app.screenshot("task-email-brief-opened")
     await expectOneOpenHolds(seeded.sessionId)
   },
 )
 
 test(
-  "a send while the email is open in the middle leaves the row, and the row opens the email with no second recorded open",
+  "a send while the email is open in the chat takes it away, and the brief link opens it with no second recorded open",
   { timeout: 300_000 },
   async ({ app, screen, browser }) => {
-    const seeded = await openAndFinishTour(app, screen, browser)
+    const { seeded } = await openAndFinishTour(app, screen, browser)
     const note = notification(screen)
     await expect(note).toBeVisible({ timeout: 15_000 })
     await note.getByRole("button", "Open email").click()
     await expect(slot(browser)).toHaveAttribute("data-task-email", "window")
 
-    const composer = screen.getByRole("textbox", "Ask the AI Assistant")
-    await composer.fill("Where should I start?")
-    await composer.press("Enter")
+    await sendAndKeepComposer(screen, browser, "Where should I start?")
+    await expectNoEmailInChat(screen, browser)
+    await app.screenshot("task-email-window-after-send")
 
-    await expect(slot(browser)).toHaveCount(0)
-    const row = screen.getByRole("button", REDIRECT)
-    await expect(row).toHaveCount(1)
-    const label = (await row.getAttribute("aria-label"))!.replace(REDIRECT, "$1")
-    await row.click()
+    const link = briefLink(screen)
+    const label = (await link.getAttribute("aria-label"))!.replace(/^Open /, "")
+    await expect(screen.getByRole("article", label)).toHaveCount(0)
+    await link.click()
     await expect(screen.getByRole("region", label)).toBeVisible()
-    await expect(screen.getByRole("button", REDIRECT)).toHaveCount(0)
-    await app.screenshot("task-email-window-row-opened")
+    await expectNoEmailInChat(screen, browser)
+    await app.screenshot("task-email-window-brief-opened")
 
     await expectOneOpenHolds(seeded.sessionId)
   },

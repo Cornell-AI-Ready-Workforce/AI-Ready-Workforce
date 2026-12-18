@@ -1,23 +1,18 @@
 "use client"
 
-import type { RefObject } from "react"
-
 import { Button } from "@/components/ui/button"
 import { isCandidateSessionPaused } from "@/lib/aiw/candidate-client"
 import { artifactBasename, ASSISTANT_NAME, type CoworkArtifact } from "@/lib/aiw/cowork-workspace"
 import type { CandidateWorkspaceDictationTranscription, WorkspaceDictationMode } from "@/lib/aiw/types"
-import { cn } from "@/lib/utils"
 
-import { AssistantHeader } from "./assistant-header"
 import { Composer } from "./chat-composer"
 import { ChatThread } from "./chat-thread"
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
-import { TaskEmailRow, TaskEmailSlot } from "./task-email-notice"
+import { TaskEmailSlot } from "./task-email-notice"
 import type { ConversationControlsState } from "./use-conversation-controls"
 import type { ConversationTurnsState } from "./use-conversation-turns"
 import type { WorkspaceBackend } from "./use-workspace-backend"
 import type { WorkspaceContextState } from "./use-workspace-context"
-import { useFirstSendMotion } from "./use-first-send-motion"
 import type { TaskEmailState } from "./use-task-email"
 
 type ConversationPaneProps = {
@@ -38,12 +33,10 @@ type ConversationPaneProps = {
   tourRunning: boolean
 }
 
-type FirstSendMotion = ReturnType<typeof useFirstSendMotion>
-
 // The center conversation: the connection and error strips, the thread, and
-// the composer. An empty chat puts the assistant row and the composer in the
-// middle of the card instead of the thread (L734), with the task email above
-// them while it waits to be opened.
+// the composer at the bottom from the first paint (L764). While the chat is
+// empty, the task email takes the thread's place above the composer; the
+// first message removes it at once.
 export function ConversationPane({ openArtifact, taskEmail, ...shared }: ConversationPaneProps) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
@@ -58,16 +51,9 @@ export function ConversationPane({ openArtifact, taskEmail, ...shared }: Convers
     drainQueuedDraft,
     syncConversationScroll,
   } = controls
-  const { centred, rowLeaving, rowTop, rowRef, composerRef, threadRef, send } = useFirstSendMotion({
-    empty: displayedItems.length === 0,
-    available: workspaceMutable,
-  })
-  const emailInMiddle = centred && taskEmail.display !== null
-  // A send before the email opened leaves it as a row at the top of the thread.
-  const sendFirst: FirstSendMotion["send"] = (run) => {
-    taskEmail.toRow()
-    return send(run)
-  }
+  // The email leaves at the send: also while an open draft saves before the
+  // message goes out. A send that fails first leaves the chat empty again.
+  const emailShown = displayedItems.length === 0 && !turns.savingDraftBeforeSend && taskEmail.display !== null
   return (
     <main
       // The turn that just ended is observed before a queued draft starts the next.
@@ -75,20 +61,12 @@ export function ConversationPane({ openArtifact, taskEmail, ...shared }: Convers
         observeTurnPaint(node)
         drainQueuedDraft(node)
       }}
-      data-chat-layout={centred ? "centred" : "bottom"}
-      // Relative: the leaving assistant row is placed over the thread (L734).
-      className="relative flex h-full min-w-0 flex-1 flex-col bg-[var(--color-surface-card)]">
-      <WorkspaceStrips backend={backend} centred={centred} />
+      className="flex h-full min-w-0 flex-1 flex-col bg-[var(--color-surface-card)]">
+      <WorkspaceStrips backend={backend} />
       <div
-        // A new callback on each render of this pane: the first-send steps
-        // re-render only the pane, and the sync must run on the commit that
-        // shows the thread.
-        ref={(node) => {
-          threadRef.current = node
-          syncConversationScroll(node)
-        }}
+        ref={syncConversationScroll}
         data-cowork-conversation-scroll
-        hidden={centred}
+        hidden={emailShown}
         className="min-h-0 flex-1 overflow-y-auto ops-scroll-region scrollbar-thin scrollbar-thumb-[var(--ops-border-strong)] scrollbar-track-transparent"
       >
         <ChatThread
@@ -103,20 +81,16 @@ export function ConversationPane({ openArtifact, taskEmail, ...shared }: Convers
           artifactById={artifactById}
           onArtifactOpen={openArtifact}
           onAddContext={context.addWorkspaceContext}
-          lead={!centred && taskEmail.display === "row" ? <TaskEmailRow taskEmail={taskEmail} /> : undefined}
         />
       </div>
-      {emailInMiddle ? <TaskEmailSlot taskEmail={taskEmail} /> : null}
-      {centred || rowLeaving ? <CentredAssistantRow rowRef={rowRef} leaving={rowLeaving} top={rowTop} belowEmail={emailInMiddle} /> : null}
-      {workspaceMutable ? <ConversationComposer {...shared} centred={centred} composerRef={composerRef} send={sendFirst} /> : null}
+      {emailShown ? <TaskEmailSlot taskEmail={taskEmail} /> : null}
+      {workspaceMutable ? <ConversationComposer {...shared} /> : null}
     </main>
   )
 }
 
-// The connection and error strips. Over the centred state the strips take no
-// space, so none moves the composer; they stack in one group, so none covers
-// another (L734).
-function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; centred: boolean }) {
+// The connection and error strips.
+function WorkspaceStrips({ backend }: { backend: WorkspaceBackend }) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
   const {
@@ -129,7 +103,7 @@ function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; cent
     workspaceContextIsError,
   } = backend
   return (
-    <div className={cn(centred && "absolute inset-x-0 top-0")}>
+    <div>
       {workspaceLoading ? <p role="status" className="border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-2 text-[14px] text-[var(--color-body)]">Loading your workspace…</p> : null}
       {workspaceReconnecting ? (
         <p role="status" className="flex items-center gap-2 border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-2 text-[14px] text-[var(--color-body)]">
@@ -164,31 +138,6 @@ function WorkspaceStrips({ backend, centred }: { backend: WorkspaceBackend; cent
   )
 }
 
-// The assistant row of an empty chat. After the first send the row leaves the
-// layout and fades out at the place it had; the same element stays, so its
-// fade starts at once.
-function CentredAssistantRow({ rowRef, leaving, top, belowEmail }: {
-  rowRef: RefObject<HTMLDivElement | null>
-  leaving: boolean
-  top: number
-  // The task email above takes the free space over the row.
-  belowEmail: boolean
-}) {
-  // Not compiled; see CoworkWorkspace.
-  "use no memo"
-  return (
-    <div
-      ref={rowRef}
-      data-leaving={leaving ? "" : undefined}
-      aria-hidden={leaving || undefined}
-      style={leaving ? { top } : undefined}
-      className={leaving ? "pointer-events-none absolute inset-x-0 flex justify-center" : cn("mx-auto mb-4 flex", !belowEmail && "mt-auto")}
-    >
-      <AssistantHeader name={ASSISTANT_NAME} />
-    </div>
-  )
-}
-
 // The + list shows `source` files only: no outputs (L346), and no `read_only`
 // file, which the backend refuses.
 function attachableSources(artifactById: ReadonlyMap<string, CoworkArtifact>) {
@@ -210,14 +159,11 @@ function ConversationComposer({
   dictationMode,
   startingPromptSuggestion,
   onDictationBusyChange,
-  centred,
-  composerRef,
-  send,
   tourRunning,
-}: Omit<ConversationPaneProps, "openArtifact" | "taskEmail"> & Pick<FirstSendMotion, "centred" | "composerRef" | "send">) {
+}: Omit<ConversationPaneProps, "openArtifact" | "taskEmail">) {
   // Not compiled; see CoworkWorkspace.
   "use no memo"
-  const { backendState, workspaceConnectionLost } = backend
+  const { workspaceConnectionLost } = backend
   const { pendingContextItems, removingContextId, removeWorkspaceContext } = context
   const {
     activeFreeTextQuestion,
@@ -230,14 +176,10 @@ function ConversationComposer({
   } = turns
   const { stopPending, queuedDraft, sendComposerMessage, changeQueuedDraft, stopAssistantTurn } = controls
   return (
-    <div
-      ref={composerRef}
-      inert={tourRunning}
-      className={cn("mx-auto flex w-[calc(100%-80px)] max-w-[720px] flex-col", centred ? "mb-auto" : "mb-[22px]")}
-    >
+    <div inert={tourRunning} className="mx-auto mb-[22px] flex w-[calc(100%-80px)] max-w-[720px] flex-col">
       <Composer
         id="cowork-tour-composer"
-        onSend={(body) => send(() => sendComposerMessage(body))}
+        onSend={sendComposerMessage}
         busy={effectiveResponding || savingDraftBeforeSend}
         disabled={workspaceConnectionLost}
         onStop={
@@ -250,7 +192,7 @@ function ConversationComposer({
         // Nothing queues behind a draft save: the drain would send it while the save runs.
         onQueueChange={savingDraftBeforeSend ? undefined : changeQueuedDraft}
         holdStatus={savingDraftBeforeSend ? "Saving revision…" : null}
-        placeholder={activeFreeTextQuestion?.body ?? (centred ? "How can I help?" : undefined)}
+        placeholder={activeFreeTextQuestion?.body}
         contextItems={pendingContextItems}
         removingContextId={removingContextId}
         onRemoveContext={removeWorkspaceContext}
@@ -260,13 +202,10 @@ function ConversationComposer({
           startingPromptSuggestion
             ? {
                 text: startingPromptSuggestion,
-                send: () => send(() => sendMessage(startingPromptSuggestion, { interaction_type: "starting_suggestion" })),
-                // Until the state loads, also while a fetch waits offline.
-                pending: Boolean(api) && !backendState,
+                send: () => sendMessage(startingPromptSuggestion, { interaction_type: "starting_suggestion" }),
               }
             : undefined
         }
-        hintBelow={centred}
         onDictationBusyChange={onDictationBusyChange}
         onTranscribeDictation={
           api?.transcribeWorkspaceDictation

@@ -221,7 +221,6 @@ export function ChatThread({
   artifactById,
   onArtifactOpen,
   onAddContext,
-  lead,
 }: {
   items: CoworkConversationRenderItem[]
   assistantName: string
@@ -234,8 +233,6 @@ export function ChatThread({
   artifactById?: ReadonlyMap<string, ChangedArtifactLabel>
   onArtifactOpen?: (artifactId: string, title: string, trigger: HTMLButtonElement) => void
   onAddContext?: AddWorkspaceContext
-  // Shown above the first item, in the thread's column.
-  lead?: React.ReactNode
 }) {
   const answersByQuestionId = new Map(
     items.flatMap((item) =>
@@ -249,7 +246,6 @@ export function ChatThread({
     : null
   return (
     <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 px-10 py-6 wrap-anywhere" aria-live="polite">
-      {lead}
       {items.map((item) => {
         if (item.kind === "message") {
           const message = item.message

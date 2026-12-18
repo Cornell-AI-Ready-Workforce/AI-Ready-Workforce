@@ -1,17 +1,21 @@
 /**
- * Task email notification (owner pick "B Notification", 11 Dec 2026). A fresh
- * task whose primary source is an email shows a notification from its sender
- * over the centred chat. A click turns it into the email in the middle and
- * records the open the brief link records; the redirect button opens the email
- * in the file pane and clears the middle. A message sent first leaves one row
- * at the top of the thread. No email primary source, a resumed session, or a
- * read-only workspace shows none of it.
+ * Task email notification (owner pick "B Notification", 11 Dec 2026; L764). A
+ * fresh task whose primary source is an email shows a notification from its
+ * sender in the empty chat, above the composer. A click turns it into the email
+ * in the chat, with no source label, and records the open the brief link
+ * records; the redirect button opens the email in the file pane, which keeps
+ * the label, and clears the chat. The first message takes the notification or
+ * the email out of the chat and leaves no row. No email primary source, a
+ * resumed session, or a read-only workspace shows none of it.
  */
+
+import { readFileSync } from "node:fs"
 
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 
 import { renderWithQuery as render } from "@/__tests__/render-with-query"
+import { appPath } from "@/__tests__/test-paths"
 import { finishTour } from "@/__tests__/components/cowork/finish-tour"
 import { buildCoworkApi, buildCoworkSnapshot, served } from "@/__tests__/factories/cowork-workspace"
 import { CoworkWorkspace, type CoworkWorkspaceApi } from "@/components/candidate/cowork/cowork-workspace"
@@ -89,6 +93,20 @@ function planArtifact(actor: "system" | "candidate", content = "Plan", revision 
   })
 }
 
+// A deck Output: its unsaved draft is saved before a message goes out.
+const deckBase = sourceArtifact(
+  "artifact-deck",
+  "workforce_plan.html",
+  "material-deck",
+  readFileSync(appPath("__tests__/fixtures/deck_v1/sample.html"), "utf8"),
+  "deck_html_v1",
+)
+const deck = served({
+  ...deckBase,
+  status: "active",
+  latest_revision: { ...deckBase.latest_revision!, metadata: { path: "outputs/workforce_plan.html", content_mode: "deck_html_v1" } },
+})
+
 const candidateMessage = {
   message_id: "msg-1",
   tenant_id: "tenant-a",
@@ -112,7 +130,7 @@ function renderWorkspace({
   status?: "in_progress" | "complete"
   overrides?: Partial<CoworkWorkspaceApi>
   tourKey?: string
-  outputs?: ReturnType<typeof planArtifact>[]
+  outputs?: (ReturnType<typeof planArtifact> | typeof deck)[]
 } = {}) {
   const files = [emailArtifact, csvArtifact, ...outputs]
   const api = buildCoworkApi({
@@ -143,12 +161,23 @@ function renderWorkspace({
 const notification = () => screen.findByRole("article", { name: `New email from ${SENDER}: ${SUBJECT}` })
 const slot = () => document.querySelector("[data-task-email]")
 const composer = () => screen.getByLabelText("Ask the AI Assistant") as HTMLTextAreaElement
+const composerBlock = () => document.getElementById("cowork-tour-composer")!.parentElement!
+const thread = () => document.querySelector<HTMLElement>("[data-cowork-conversation-scroll]")!
 const redirectName = `Open ${LABEL} in the viewer`
 
 // The workspace has loaded its files.
 async function loaded() {
   await screen.findByText("counts.csv")
-  await waitFor(() => expect(document.querySelector("[data-chat-layout]")).toHaveAttribute("data-chat-layout", "centred"))
+  await waitFor(() => expect(screen.queryByText("Loading your workspace…")).toBeNull())
+}
+
+// Nothing of the email is left in the chat: no notification, no email, no row.
+function expectNoEmailInChat() {
+  expect(slot()).toBeNull()
+  expect(screen.queryByRole("article", { name: `New email from ${SENDER}: ${SUBJECT}` })).toBeNull()
+  expect(screen.queryByRole("article", { name: LABEL })).toBeNull()
+  expect(screen.queryByRole("button", { name: redirectName })).toBeNull()
+  expect(within(screen.getByRole("main")).queryByText(SUBJECT)).toBeNull()
 }
 
 // Opens plan.txt and types a draft that is not saved.
@@ -167,10 +196,17 @@ function send(body: string) {
 }
 
 describe("task email notification", () => {
-  it("shows a notification from the email's sender over the centred chat", async () => {
+  it("shows a notification from the email's sender in the empty chat, above the composer", async () => {
     const api = renderWorkspace()
 
     const note = await notification()
+    // The notification takes the empty thread's place; the composer stays last.
+    expect(slot()).toHaveAttribute("data-task-email", "note")
+    expect(slot()).toHaveClass("flex-1", "justify-center")
+    expect(thread()).toHaveAttribute("hidden")
+    expect(slot()!.nextElementSibling).toBe(composerBlock())
+    expect(composer()).toHaveAttribute("placeholder", "Ask AI Assistant")
+    expect(within(screen.getByRole("main")).queryByText("AI Assistant")).toBeNull()
     expect(within(note).getByText(SENDER)).toBeInTheDocument()
     expect(within(note).getByText("08:15")).toBeInTheDocument()
     expect(within(note).getByText(SUBJECT)).toBeInTheDocument()
@@ -180,20 +216,22 @@ describe("task email notification", () => {
     expect(api.getWorkspaceArtifact).not.toHaveBeenCalled()
   })
 
-  it("opens the email in the middle and records the open the brief link records", async () => {
+  it("opens the email in the chat with no source label and records the open the brief link records", async () => {
     const api = renderWorkspace()
     fireEvent.click(within(await notification()).getByRole("button", { name: "Open email" }))
 
     const email = screen.getByRole("article", { name: LABEL })
-    expect(within(email).getByText("Source · read only")).toBeInTheDocument()
+    expect(within(email).queryByText("Source · read only")).toBeNull()
     expect(within(email).getByRole("button", { name: redirectName })).toBeInTheDocument()
     expect(slot()).toHaveAttribute("data-task-email", "window")
+    expect(slot()).toHaveClass("flex-1")
+    expect(slot()!.nextElementSibling).toBe(composerBlock())
     await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledWith("artifact-email"))
     expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1)
     expect(window.localStorage.getItem("aiw:task-email-opened:session-1")).toBe("1")
   })
 
-  it("opens the email in the file pane from the redirect button and clears the middle", async () => {
+  it("opens the email in the file pane from the redirect button, with the source label there, and clears the chat", async () => {
     const api = renderWorkspace()
     fireEvent.click(within(await notification()).getByRole("button", { name: "Open email" }))
 
@@ -202,30 +240,72 @@ describe("task email notification", () => {
     expect(slot()).toBeNull()
     expect(screen.queryByRole("article", { name: LABEL })).toBeNull()
     expect(await screen.findByRole("button", { name: "Close file" })).toBeInTheDocument()
-    // One reading, one recorded open: the read in the middle recorded it.
+    expect(within(screen.getByTestId("cowork-file-viewer")).getByText("Source · read only")).toBeInTheDocument()
+    // One reading, one recorded open: the read in the chat recorded it.
     expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1)
-    // The chat goes back to its own centred layout.
-    expect(document.querySelector("[data-chat-layout]")).toHaveAttribute("data-chat-layout", "centred")
+    // The empty thread takes the chat's free space again.
+    expect(thread()).not.toHaveAttribute("hidden")
   })
 
-  it("leaves one row at the top of the thread when a message goes out first", async () => {
+  it("takes the notification out of the chat on the first message, leaves no row and records no open", async () => {
     const api = renderWorkspace()
     await notification()
 
     send("Where do I start?")
 
-    expect(slot()).toBeNull()
-    const row = await screen.findByRole("button", { name: redirectName })
-    const thread = document.querySelector<HTMLElement>("[data-cowork-conversation-scroll]")!
-    expect(thread).toContainElement(row)
-    expect(within(row).getByText(SUBJECT)).toBeInTheDocument()
+    expectNoEmailInChat()
+    expect(within(thread()).getByText("Where do I start?")).toBeInTheDocument()
+    expect(thread()).not.toHaveAttribute("hidden")
+    await waitFor(() => expect(api.postWorkspaceMessage).toHaveBeenCalled())
+    expectNoEmailInChat()
     expect(api.getWorkspaceArtifact).not.toHaveBeenCalled()
+    expect(window.localStorage.getItem("aiw:task-email-opened:session-1")).toBeNull()
 
-    fireEvent.click(row)
-
-    expect(screen.queryByRole("button", { name: redirectName })).toBeNull()
-    await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledWith("artifact-email"))
+    // The brief link still opens the email, in the file pane.
+    fireEvent.click(briefLink())
     expect(await screen.findByRole("button", { name: "Close file" })).toBeInTheDocument()
+    await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledWith("artifact-email"))
+    expectNoEmailInChat()
+  })
+
+  it("takes the notification away at the send while an open deck draft saves first", async () => {
+    let finishSave!: (value: { artifact: typeof deck }) => void
+    const api = renderWorkspace({
+      outputs: [deck],
+      overrides: {
+        saveWorkspaceArtifactRevision: vi.fn(() => new Promise<{ artifact: typeof deck }>((resolve) => (finishSave = resolve))),
+      },
+    })
+    await notification()
+    fireEvent.click(await screen.findByRole("button", { name: "Open workforce_plan.html" }))
+    // jsdom cannot type into contenteditable: the text node changes and an input event announces it.
+    const bullet = (await screen.findByTestId("deck-canvas")).firstElementChild!.shadowRoot!.querySelector('[data-id="s3-b2"]') as HTMLElement
+    fireEvent.click(bullet)
+    ;(bullet.lastChild as Text).data = " roles open longer than 90 days"
+    fireEvent.input(bullet)
+    expect(screen.getByText("Unsaved changes")).toBeInTheDocument()
+
+    send("Where do I start?")
+
+    expect(await within(composer().form!).findByText("Saving revision…")).toBeInTheDocument()
+    expect(api.postWorkspaceMessage).not.toHaveBeenCalled()
+    expectNoEmailInChat()
+
+    finishSave({ artifact: { ...deck, latest_revision: { ...deck.latest_revision!, revision_id: "artifact-deck-rev-2", revision_number: 2 } } })
+    await waitFor(() => expect(api.postWorkspaceMessage).toHaveBeenCalled())
+    expectNoEmailInChat()
+    expect(api.getWorkspaceArtifact).not.toHaveBeenCalledWith("artifact-email")
+  })
+
+  it("brings the notification back when the first message fails before it is saved", async () => {
+    renderWorkspace({ overrides: { postWorkspaceMessage: vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) } })
+    await notification()
+
+    send("Where do I start?")
+    expectNoEmailInChat()
+
+    await waitFor(() => expect(composer().value).toBe("Where do I start?"))
+    expect(await notification()).toBeInTheDocument()
   })
 
   it("ends the flow when the brief link opens the email", async () => {
@@ -240,10 +320,10 @@ describe("task email notification", () => {
     expect(window.localStorage.getItem("aiw:task-email-opened:session-1")).toBe("1")
   })
 
-  it("keeps the notification's place during the tour and shows it once the tour ends", async () => {
+  it("shows nothing during the tour and the notification once the tour ends", async () => {
     renderWorkspace({ tourKey: "aiw:cowork-tour-seen:session-1" })
     await screen.findByRole("dialog", { name: "Workspace tour" })
-    expect(slot()).toHaveAttribute("data-task-email", "reserve")
+    expect(slot()).toBeNull()
     expect(screen.queryByRole("article", { name: `New email from ${SENDER}: ${SUBJECT}` })).toBeNull()
 
     await finishTour()
@@ -273,7 +353,7 @@ describe("task email notification", () => {
     expect(slot()).toBeNull()
   })
 
-  it("does not come back on a reload after a message went out, not even as a row on the next send", async () => {
+  it("does not come back on a reload after a message went out, not even on the next send", async () => {
     const api = renderWorkspace({
       overrides: {
         getWorkspaceConversation: vi.fn().mockResolvedValue({
@@ -287,8 +367,7 @@ describe("task email notification", () => {
     send("What comes next?")
 
     await waitFor(() => expect(api.postWorkspaceMessage).toHaveBeenCalled())
-    expect(slot()).toBeNull()
-    expect(screen.queryByRole("button", { name: redirectName })).toBeNull()
+    expectNoEmailInChat()
   })
 
   it("shows the notification at once when a reload after the finished tour has nothing to show", async () => {
@@ -346,20 +425,20 @@ describe("task email notification", () => {
     await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledWith("artifact-email"))
   })
 
-  it("records one open when the email read in the middle becomes a row and opens from it", async () => {
+  it("takes the email read in the chat away on the first message, and the brief link opens it with no second open", async () => {
     const api = renderWorkspace()
     fireEvent.click(within(await notification()).getByRole("button", { name: "Open email" }))
     await waitFor(() => expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1))
 
     send("Where do I start?")
-    await waitFor(() => expect(slot()).toBeNull())
-    fireEvent.click(await screen.findByRole("button", { name: redirectName }))
+    expectNoEmailInChat()
 
+    fireEvent.click(briefLink())
     expect(await screen.findByRole("button", { name: "Close file" })).toBeInTheDocument()
     expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1)
   })
 
-  it("takes the row away when the workspace turns read-only after it showed", async () => {
+  it("takes the notification away when the workspace turns read-only after it showed", async () => {
     let timeUp = false
     const progress = buildCoworkApi().getWorkspaceProgress!
     renderWorkspace({
@@ -371,13 +450,11 @@ describe("task email notification", () => {
       },
     })
     await notification()
-    send("Where do I start?")
-    await screen.findByRole("button", { name: redirectName })
 
     timeUp = true
     // The next poll ends the time: the composer goes with the workspace's writes.
     await waitFor(() => expect(screen.queryByLabelText("Ask the AI Assistant")).toBeNull(), { timeout: 6000 })
-    expect(document.querySelector(`[aria-label="${redirectName}"]`)).toBeNull()
+    expect(slot()).toBeNull()
   }, 10_000)
 
   it("shows nothing on a read-only workspace", async () => {

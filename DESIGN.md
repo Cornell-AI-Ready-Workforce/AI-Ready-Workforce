@@ -212,6 +212,13 @@ failures, and AI change cards stay in the center conversation. The assistant
 writes each change in the turn that makes it; there is no Apply or Discard step.
 Read/search and isolated computation cannot change live artifacts.
 
+The composer sits at the bottom of the chat card from the first paint, also
+while the chat is empty, so nothing moves on the first send (L764). Its
+placeholder is **Ask AI Assistant**; an open Assistant free-text question
+replaces it with the question text. The empty chat has no assistant row, no
+greeting and no prompt suggestions beyond the two-minute starting hint, which
+opens above the composer.
+
 Typed clarification questions have two or three compact answer actions only
 while unresolved. The chosen answer persists as a conversation receipt. Ordinary
 messages do not acquire generic answer buttons.
@@ -406,17 +413,21 @@ the list and asks to submit before the timer runs out.
 ### Task email
 
 When the brief's primary source is an email, a fresh session shows a
-notification from its sender above the centred empty chat: sender, time,
-subject, first body line, and **Open email**. Its place is kept from the first
-paint, so its arrival moves nothing. It arrives after the tour ends and does not
-arrive while the timer pause page shows. A click turns it into the email in the
-middle, drawn by the file pane's source view, and records the same open as the
-brief link. The email's redirect button opens it in the file pane and clears the
-middle. A message sent before the email opens leaves one row at the top of the
-thread that opens it in the file pane. An open from the brief or the Files list
-ends the flow too. The flow never shows on a read-only workspace, for a primary
-source that is not an email, or after a message, a worked output, or an open
-(a local flag, like the tour's seen flag).
+notification from its sender in the empty chat: sender, time, subject, first
+body line, and **Open email** (L764). It sits in the middle of the free space
+above the starting hint and the composer, in the composer's column, so its
+arrival moves nothing. It arrives after the tour ends and does not arrive while
+the timer pause page shows. A click turns it into the email, drawn by the file
+pane's source view, which fills the free space above the hint and the composer,
+and records the same open as the brief link. The email in the chat has no
+**Source · read only** label; the file pane keeps that label for every source,
+the email included. The email's redirect button opens it in the file pane and
+clears the chat. The first message takes the notification or the email out of
+the chat at once, with no motion, and records no open; no email row stays in
+the thread. The email stays in Sources and the brief link. An open from the
+brief or the Files list ends the flow too. The flow never shows on a read-only
+workspace, for a primary source that is not an email, or after a message, a
+worked output, or an open (a local flag, like the tour's seen flag).
 
 ### Timer pause
 
