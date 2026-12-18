@@ -26,7 +26,9 @@ and keeps serving. The permanent-failure path uses
 the same lock order.
 
 A score result belongs to a run only when the tenant, session and run ID
-all match. A scored session must have exactly one result for its completed
+all match. The database allows at most one result per tenant and run.
+Rescoring the same session creates a new run and preserves the previous result.
+A scored session must have exactly one result for its completed
 current run. Its report must name that result. If two results match, the
 score, report, dashboard and cohort readers refuse the ambiguous score
 regardless of ID order. Both the staff and operator dashboards return

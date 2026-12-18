@@ -16,12 +16,16 @@ from app.repositories.sql_store_domains.maps import SQLRowMap
 from app.services import employer_read_models
 from helpers import steps_score
 
+RUN_INDEX = next(i for i in ScoreResultModel.__table__.indexes if i.name == "uq_score_results_tenant_run")
+
 
 @pytest.fixture
 def projected_store():
     engine = create_engine('sqlite+pysqlite:///:memory:')
     for model in (SessionModel, ScoreRunModel, ScoreResultModel, ReportModel, AssessmentParticipantModel, ScorePromotionModel):
         model.__table__.create(engine)
+    # The reader tests exercise snapshots created before the per-run index.
+    RUN_INDEX.drop(engine)
     factory = sessionmaker(engine)
     identities = []
     for tenant in ('tenant_a', 'tenant_b'):
@@ -125,6 +129,23 @@ def duplicate_result(db, result_id, duplicate_id):
     values = {c.name: getattr(row, c.name) for c in ScoreResultModel.__table__.columns}
     db.add(ScoreResultModel(**{**values, "id": duplicate_id}))
     return row.score_run_id
+
+
+def legacy_duplicate(request, db, result_id, duplicate_id):
+    """Simulate the old database only for readers that must reject ambiguous scores."""
+    from app.db.session import engine
+
+    assert db.get_bind() is engine and engine.url.database.startswith("aiw_test_")
+
+    def restore_index():
+        with engine.begin() as conn:
+            table = ScoreResultModel.__table__
+            conn.execute(table.delete().where(table.c.id == duplicate_id))
+            RUN_INDEX.create(conn, checkfirst=True)
+
+    RUN_INDEX.drop(db.connection())
+    request.addfinalizer(restore_index)
+    duplicate_result(db, result_id, duplicate_id)
 
 
 @pytest.mark.parametrize('duplicate_id', DUPLICATE_IDS)

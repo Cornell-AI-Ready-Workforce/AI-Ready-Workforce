@@ -9,7 +9,7 @@ from app.db.session import SessionLocal
 from app.models.entities import CalibrationScoreModel, SubmissionReviewModel
 from app.repositories.runtime import scoring_repository
 from app.repositories.sql_store import ScoreServingIntegrityError
-from test_hot_json_reads import DUPLICATE_IDS, duplicate_result
+from test_hot_json_reads import DUPLICATE_IDS, legacy_duplicate
 from test_retired_staff_reads import _review
 from test_retired_mixed_statistics import _receipt
 from test_score_switch import imported_pair, switch
@@ -101,7 +101,7 @@ def test_completion_probe_does_not_count_promotion(client, operator_headers, adm
 
 
 @pytest.mark.parametrize("duplicate_id", [None, *DUPLICATE_IDS])
-def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, duplicate_id):
+def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, duplicate_id, request):
     from app.models.assessments import AssessmentParticipantModel, EmployeeLinkModel, EmployeeUploadBatchModel, ScenarioAssignmentModel
     from app.services.org_dashboard import employee_population
 
@@ -120,7 +120,7 @@ def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, du
         db.add(EmployeeLinkModel(participant_id=participant.id, tenant_id="tenant_a", batch_id=batch,
                                   email="p@example.test", row_number=1))
         if duplicate_id:
-            duplicate_result(db, scoring_repository.get_score(first.id).id, duplicate_id)
+            legacy_duplicate(request, db, scoring_repository.get_score(first.id).id, duplicate_id)
     with SessionLocal() as db:
         if duplicate_id:
             with pytest.raises(ScoreServingIntegrityError, match="^served_score_ambiguous$"):

@@ -193,7 +193,7 @@ def test_reverse_refuses_if_current_run_changed(client, operator_headers, monkey
     ("saved_payload", "score_switch_report_mismatch"),
     ("current_result", "score_switch_report_mismatch"),
 ])
-def test_reverse_checks_each_original_before_restoring_any_rows(client, operator_headers, monkeypatch, bad, code):
+def test_reverse_checks_each_original_before_restoring_any_rows(client, operator_headers, monkeypatch, bad, code, request):
     from app.models.score_promotions import ScorePromotionModel
 
     first, second, _, chunk = imported_pair(client, operator_headers, monkeypatch)
@@ -206,9 +206,9 @@ def test_reverse_checks_each_original_before_restoring_any_rows(client, operator
         elif bad == "prior_status":
             db.get(ScoreRunModel, saved.prior_run_id).status = "failed"
         elif bad == "prior_duplicate":
-            prior = db.get(ScoreResultModel, saved.saved_report["score_result_id"])
-            values = {column.key: getattr(prior, column.key) for column in inspect(ScoreResultModel).column_attrs}
-            db.add(ScoreResultModel(**{**values, "id": str(uuid4())}))
+            from test_hot_json_reads import legacy_duplicate
+
+            legacy_duplicate(request, db, saved.saved_report["score_result_id"], str(uuid4()))
         elif bad == "report_key":
             saved.saved_report = {**saved.saved_report, "session_id": other.session_id}
         elif bad == "report_tenant":

@@ -19,7 +19,7 @@ from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
 from test_feedback_chat import ChatProvider, reply, reply_job
 import test_feedback_condition
 from test_feedback_condition import _add_participant, _create_run, _launch
-from test_hot_json_reads import DUPLICATE_IDS, duplicate_result
+from test_hot_json_reads import DUPLICATE_IDS, legacy_duplicate
 from test_score_results_columns import running_job
 from test_steps_score_job import PERSON, _served, steps  # noqa: F401
 
@@ -44,7 +44,7 @@ def refusal(call):
 
 
 @pytest.mark.parametrize("duplicate_id", DUPLICATE_IDS)
-def test_two_results_for_the_served_run_block_chat_and_task_two(steps, duplicate_id):  # noqa: F811 - imported pytest fixture
+def test_two_results_for_the_served_run_block_chat_and_task_two(steps, duplicate_id, request):  # noqa: F811 - imported pytest fixture
     from app.db.session import SessionLocal
     from app.repositories.sql_store import ScoreServingIntegrityError
     from app.services.export_serialization import served_score_rows
@@ -55,7 +55,7 @@ def test_two_results_for_the_served_run_block_chat_and_task_two(steps, duplicate
     sid = scored_chat_session(lambda _: pair)
     score = scoring_repository.get_score(sid)
     with SessionLocal.begin() as db:
-        duplicate_result(db, score.id, duplicate_id)
+        legacy_duplicate(request, db, score.id, duplicate_id)
 
     # The archive retains each row. No consumer can pick a served score from the pair.
     manifest, _, records = archive_rows(pair["run"])

@@ -94,7 +94,7 @@
  "apps/api/tests/test_session_segments.py": 25823,
  "apps/api/tests/test_session_timebox.py": 46874,
  "apps/api/tests/test_source_packs_generation_gate.py": 25039,
- "apps/api/tests/test_staff_read_queries.py": 43684,
+ "apps/api/tests/test_staff_read_queries.py": 43391,
  "apps/api/tests/test_study_entry.py": 20615,
  "apps/api/tests/test_submission_review_and_calibration.py": 46305,
  "apps/api/tests/test_sync_family_script.py": 22149,
