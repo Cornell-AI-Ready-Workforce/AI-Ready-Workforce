@@ -11691,6 +11691,8 @@ export interface components {
             policy?: components["schemas"]["SessionReadPolicy"];
             /** Scenario Slug */
             scenario_slug: string | null;
+            /** Scoring Dimensions */
+            scoring_dimensions: ("description" | "delegation" | "discernment" | "diligence")[] | null;
             simulation_spec?: components["schemas"]["SimulationSpecV1"] | null;
             /** Simulation Spec Id */
             simulation_spec_id?: string | null;

@@ -12,6 +12,7 @@ from pydantic import (
 )
 from app.schemas.common import organization_id_field
 from app.schemas.cowork_brief import SessionReadPolicy
+from app.schemas.score_protocols import StepsDimension
 from app.schemas.simulation import SimulationSpecV1
 
 
@@ -64,6 +65,7 @@ class SessionSubmitResponse(Session):
 class SessionDetail(Session):
     policy: SessionReadPolicy = Field(default_factory=dict)
     scenario_slug: str | None
+    scoring_dimensions: list[StepsDimension] | None
     next_attempt_session_id: str | None = None
     task_prompt: str
     workspace_modes: list[str] = Field(default_factory=list)

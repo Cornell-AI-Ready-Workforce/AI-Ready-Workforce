@@ -23850,6 +23850,18 @@ components:
           - type: string
           - type: 'null'
           title: Scenario Slug
+        scoring_dimensions:
+          anyOf:
+          - items:
+              type: string
+              enum:
+              - description
+              - delegation
+              - discernment
+              - diligence
+            type: array
+          - type: 'null'
+          title: Scoring Dimensions
         next_attempt_session_id:
           anyOf:
           - type: string
@@ -23891,6 +23903,7 @@ components:
       - task_family_id
       - candidate_id
       - scenario_slug
+      - scoring_dimensions
       - task_prompt
       - timebox_deadline_at
       - timebox_state

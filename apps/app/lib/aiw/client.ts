@@ -24,7 +24,7 @@ import {
 } from "@/lib/aiw/types"
 import { AiwTransportError } from "@/lib/aiw/transport-error"
 
-type SessionDetail = SessionRecord & Pick<components["schemas"]["SessionDetail"], "scenario_slug">
+type SessionDetail = SessionRecord & Pick<components["schemas"]["SessionDetail"], "scenario_slug" | "scoring_dimensions">
 
 function requiredEnv(name: string): string {
   const value = process.env[name]
