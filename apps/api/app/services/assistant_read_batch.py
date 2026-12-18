@@ -83,7 +83,10 @@ def read_batch(
             item = _truncate_read_result(originals[path])
             if item.get("truncation", {}).get("content_bytes_returned") == 0:
                 # No character fits even with the entire single-read budget.
-                item = {"path": path, "ok": False, "error_code": "assistant_workspace_tool_result_too_large"}
+                item = {
+                    "path": path, "ok": False, "error_code": "assistant_workspace_tool_result_too_large",
+                    "message": "File metadata leaves no room to read this file, even on its own.",
+                }
             files.append(item)
         except AssistantToolError as exc:
             code = str(exc).partition(":")[0]
@@ -104,7 +107,7 @@ def read_batch(
                 # Large metadata can leave no space for a first character. Retry this path alone.
                 item = {
                     "path": paths[i], "ok": False, "error_code": "read_batch_item_too_large",
-                    "message": _RECOVERABLE_READ_TOOL_ERROR_MESSAGES["artifact_selector_invalid"],
+                    "message": "This file exceeds its share of the read limit. Read this path alone.",
                 }
                 size = len(_canonical_result_bytes(item))
             files[i] = item

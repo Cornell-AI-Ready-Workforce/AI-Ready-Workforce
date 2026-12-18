@@ -164,6 +164,7 @@ def test_large_metadata_does_not_fail_other_reads_or_offer_a_zero_byte_continuat
     visible.return_value[1] = _file("b.md", "x" * 49_000)
     rejected, successful = _read(paths=["a.md", "b.md"])["files"]
     assert rejected["error_code"] == "read_batch_item_too_large"
+    assert "alone" in rejected["message"]
     assert _read(path="a.md")["content"] == "Alpha"
     assert successful == _read(path="b.md")
 
@@ -217,3 +218,4 @@ def test_group_does_not_offer_a_stalled_continuation_when_even_one_read_cannot_a
     assert [item["error_code"] for item in result["files"]] == [
         "assistant_workspace_tool_result_too_large", "artifact_not_visible",
     ]
+    assert "metadata" in result["files"][0]["message"]
