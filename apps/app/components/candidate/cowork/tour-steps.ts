@@ -141,6 +141,30 @@ function isAnchorDisplayed(element: HTMLElement): boolean {
   return rect.width > 0 || rect.height > 0
 }
 
+// How long a step the tour opened the file for waits for its anchor once the
+// open reports the file ready. The viewer code is loaded before the open
+// resolves, so only the render of the opened file is left, and on a busy
+// machine that render can come after the next frame. One second covers a slow
+// first render several times over, and a real failure still shows Retry within
+// a second of the open.
+export const ANCHOR_WAIT_MS = 1000
+
+function nextFrame(): Promise<number> {
+  return new Promise((resolve) => window.requestAnimationFrame(resolve))
+}
+
+// The anchor once it is displayed, checked once per frame. Null when
+// ANCHOR_WAIT_MS of frames pass without it, or when the tour is dismissed.
+async function displayedAnchor(id: string, dismissed: { current: boolean }): Promise<HTMLElement | null> {
+  const start = await nextFrame()
+  for (let now = start; !dismissed.current; now = await nextFrame()) {
+    const element = document.getElementById(id)
+    if (element instanceof HTMLElement && isAnchorDisplayed(element)) return element
+    if (now - start >= ANCHOR_WAIT_MS) return null
+  }
+  return null
+}
+
 // Which step is live, and the handlers that move the tour on or end it.
 export function useTourSteps({
   seenKey,
@@ -235,10 +259,13 @@ export function useTourSteps({
       setPreparing(true)
       setPrepareError(false)
       const ready = fileOpen || await onPrepareFile().catch(() => false)
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
+      // A file that did not open fails after one frame. An open file can still
+      // be a render away from the screen, so its anchor gets ANCHOR_WAIT_MS.
+      let element: HTMLElement | null = null
+      if (ready) element = await displayedAnchor(stepTargetId(nextIndex, fileRowId), dismissed)
+      else await nextFrame()
       if (dismissed.current) return
-      const element = ready ? document.getElementById(stepTargetId(nextIndex, fileRowId)) : null
-      if (!(element instanceof HTMLElement) || !isAnchorDisplayed(element)) {
+      if (!element) {
         setPrepareError(true)
         setPreparing(false)
         return
