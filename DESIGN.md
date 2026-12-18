@@ -77,7 +77,7 @@ They apply to that page only.
   and mist, a tram, a sailboat, birds, glints), pointer parallax, a hover lift
   and a morph from the card picture into the sheet picture and back (a view
   transition: the picture changes to the other crop on the first frame, with
-  no cross-fade, then its box moves and grows or shrinks). These use the
+  no cross-fade, while its box moves and grows or shrinks). These use the
   page's own durations and an ease-out curve with no overshoot. With reduced
   motion the page is still: no animation and no transition.
 
