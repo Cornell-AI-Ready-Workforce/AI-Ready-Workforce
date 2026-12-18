@@ -12,12 +12,14 @@ from app.services.candidate_workspace_change_compilers import (
     compile_write_changeset,
 )
 from app.services.assistant_changeset_errors import changeset_compile_error_result  # noqa: F401 - public name
+from app.services.assistant_read_batch import _validate_artifact_pattern, batch_paths, read_batch
 from app.services.assistant_read_truncation import (
     AssistantToolError as AssistantToolError,
     _read_range, _truncate_grep_result, _truncate_read_result, resolve_tool_format,
 )
 from app.content.formats.refusals import CONTRACT_REFUSALS, assistant_write_code
 from app.services.candidate_workspace import (
+    artifact_path as _artifact_path,
     workspace_service,
 )
 from app.services.instrument_snapshot import require_instrument_snapshot
@@ -111,23 +113,6 @@ def _artifact_summary(artifact: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _artifact_path(artifact: dict[str, Any]) -> str:
-    latest = artifact.get("latest_revision")
-    metadata = latest.get("metadata") if isinstance(latest, dict) else None
-    path = metadata.get("path") if isinstance(metadata, dict) else None
-    normalized = str(path or artifact.get("title") or "").strip().replace("\\", "/")
-    return normalized
-
-
-def _validate_artifact_pattern(value: Any, *, field_name: str) -> str:
-    pattern = str(value or "").strip().replace("\\", "/")
-    if not pattern or len(pattern) > 256:
-        raise AssistantToolError(f"{field_name}_invalid")
-    if pattern.startswith("/") or any(part == ".." for part in pattern.split("/")):
-        raise AssistantToolError(f"{field_name}_invalid")
-    return pattern
-
-
 def _artifact_content_text(artifact: dict[str, Any]) -> str:
     latest = artifact.get("latest_revision")
     latest = latest if isinstance(latest, dict) else {}
@@ -159,6 +144,25 @@ def _artifact_read_result(artifact: dict[str, Any]) -> dict[str, Any]:
 def _unattached(artifact: dict[str, Any], attached: frozenset[str]) -> bool:
     """A source the participant has not attached is hidden from read, grep and shell (L346)."""
     return artifact["status"] == "source" and str(artifact["artifact_id"]) not in attached
+
+
+def _read_match(
+    artifacts: list[dict[str, Any]], attached: frozenset[str], *, artifact_id: str = "", path: str = "",
+) -> dict[str, Any]:
+    candidates = [
+        artifact
+        for artifact in artifacts
+        if (
+            str(artifact.get("artifact_id") or "") == artifact_id
+            if artifact_id
+            else _artifact_path(artifact) == path
+        )
+    ]
+    if len(candidates) != 1:
+        raise AssistantToolError("artifact_not_visible")
+    if _unattached(candidates[0], attached):
+        raise AssistantToolError(f"source_not_attached:{_artifact_path(candidates[0])}")
+    return _artifact_read_result(candidates[0])
 
 
 class AIAssistantHost:
@@ -276,6 +280,13 @@ class AIAssistantHost:
         return {"matches": matches}
 
     def _read(self, session_id: str, arguments: dict[str, Any], attached: frozenset[str]) -> dict[str, Any]:
+        if "paths" in arguments:
+            paths = batch_paths(arguments)
+            artifacts = self._visible_artifacts(session_id)
+            result = read_batch(paths, lambda path: _read_match(artifacts, attached, path=path))
+            count = sum("artifact_id" in entry for entry in result["files"])
+            self._record_context_read(session_id, tool="read", result_count=count)
+            return result
         artifact_id = str(arguments.get("artifact_id") or "").strip()
         raw_path = arguments.get("path")
         path = (
@@ -289,20 +300,9 @@ class AIAssistantHost:
         if window is None:
             raise AssistantToolError("read_range_invalid")
         artifacts = self._visible_artifacts(session_id)
-        candidates = [
-            artifact
-            for artifact in artifacts
-            if (
-                str(artifact.get("artifact_id") or "") == artifact_id
-                if artifact_id
-                else _artifact_path(artifact) == path
-            )
-        ]
-        if len(candidates) != 1:
-            raise AssistantToolError("artifact_not_visible")
-        if _unattached(candidates[0], attached):
-            raise AssistantToolError(f"source_not_attached:{_artifact_path(candidates[0])}")
-        result = _truncate_read_result(_artifact_read_result(candidates[0]), offset=window[0], length=window[1])
+        result = _truncate_read_result(
+            _read_match(artifacts, attached, artifact_id=artifact_id, path=path), offset=window[0], length=window[1],
+        )
         self._record_context_read(session_id, tool="read", result_count=1)
         return result
 

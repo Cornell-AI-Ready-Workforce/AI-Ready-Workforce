@@ -32,6 +32,7 @@ from app.services.candidate_workspace_tool_registry import (
 )
 from app.db.llm_call_records import link_llm_call_tool_invocation
 from app.services.assistant_interaction import PreparedAssistantInteraction
+from app.services.candidate_workspace_turn.edit_conflict import ParticipantEditConflict
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
     _RecordedCandidateWorkspaceAssistantTurnError,
@@ -79,6 +80,7 @@ def _run_tool_steps(
     prepared: PreparedAssistantInteraction,
     assistant_persona: str | None,
     request_message: dict[str, Any],
+    positions: dict[str, int],
     resume_state: _AssistantTurnResumeState | None,
     check_cancelled: Callable[[], None],
     append_turn_terminal: Callable[..., dict[str, Any] | None],
@@ -87,8 +89,13 @@ def _run_tool_steps(
     session: Any,
     remaining_seconds: Callable[[], float],
 ) -> dict[str, Any] | _AssistantTurnModelResult:
+    # Immediate policy replies never enter this loop.
+    llm_context = prepared.reply.llm_context
+    assert prepared.reply.provider is not None and prepared.reply.prompt is not None and llm_context is not None
     try:
-        tool_definitions = tool_definitions_for_provider(prepared.reply.provider)
+        tool_definitions = tool_definitions_for_provider(
+            prepared.reply.provider, assistant_persona=assistant_persona,
+        )
     except UnsupportedCandidateWorkspaceToolModelError as exc:
         raise CandidateWorkspaceAssistantTurnError(str(exc)) from exc
     visible_tool_names = {definition.name for definition in tool_definitions}
@@ -125,7 +132,7 @@ def _run_tool_steps(
 
     def link_invocation(row: dict[str, Any]) -> None:
         link_llm_call_tool_invocation(replace(
-            prepared.reply.llm_context,
+            llm_context,
             assistant_turn_id=turn_id,
             request_message_id=request_message_id,
             step_index=row["step_index"],
@@ -202,6 +209,7 @@ def _run_tool_steps(
             base_event_payload=base_event_payload,
             check_cancelled=check_cancelled,
             link_invocation=link_invocation,
+            positions=positions,
             prepared=prepared,
             request_message=request_message,
             request_message_id=request_message_id,
@@ -235,25 +243,46 @@ def _run_tool_steps(
     if tool_history and _successful_question(invocation_rows[len(tool_history) - 1]):
         return finalize_question(invocation_rows[len(tool_history) - 1])
 
+    def attempt_mutation(
+        row: dict[str, Any], *, provider_text: str | None = None, truncated: bool = False,
+    ) -> dict[str, Any] | None:
+        # A reread, resumed worker or second tool choice cannot undo the first refusal.
+        conflict = next((
+            exchange.output for exchange in tool_history
+            if exchange.tool_name in MUTATION_WORKSPACE_TOOL_NAMES
+            and exchange.output.get("error_code") == "saved_edit_conflict"
+        ), None)
+        if conflict is not None:
+            append_requested_event(row)
+            completed = complete_mutation_compile_error(row, error_code=conflict["error_code"], conflict=conflict)
+        elif truncated:
+            error_code = "assistant_changeset_prepare_failed"
+            append_requested_event(row)
+            persist_mutation_failure(row, error_code=error_code)
+            raise _RecordedCandidateWorkspaceAssistantTurnError(error_code)
+        else:
+            try:
+                return execute_mutation_row(row, provider_text=provider_text)
+            except AssistantChangesetCompileError as exc:
+                error_code, _, error_detail = str(exc).partition(":")
+                completed = complete_mutation_compile_error(
+                    row,
+                    error_code=error_code or "assistant_changeset_prepare_failed",
+                    error_detail=error_detail or None,
+                    refusal=output_refusal_fields(exc),
+                    conflict=exc.result if isinstance(exc, ParticipantEditConflict) else None,
+                )
+        exchange = invocation_exchange(completed)
+        tool_history.append(exchange)
+        provider_tool_call_ids.add(exchange.tool_call_id)
+        return None
+
     if resume_state is not None and resume_state.pending_invocation is not None:
         if resume_state.pending_invocation.get("tool_name") not in visible_tool_names:
             raise CandidateWorkspaceAssistantTurnError("assistant_turn_state_malformed")
         if resume_state.pending_invocation.get("tool_name") in MUTATION_WORKSPACE_TOOL_NAMES:
-            try:
-                result = execute_mutation_row(resume_state.pending_invocation)
-            except AssistantChangesetCompileError as exc:
-                error_code, _, error_detail = str(exc).partition(":")
-                error_code = error_code or "assistant_changeset_prepare_failed"
-                completed_row = complete_mutation_compile_error(
-                    resume_state.pending_invocation,
-                    error_code=error_code,
-                    error_detail=error_detail or None,
-                    refusal=output_refusal_fields(exc),
-                )
-                exchange = invocation_exchange(completed_row)
-                tool_history.append(exchange)
-                provider_tool_call_ids.add(exchange.tool_call_id)
-            else:
+            result = attempt_mutation(resume_state.pending_invocation)
+            if result is not None:
                 return result
         else:
             completed_row = execute_requested_row(resume_state.pending_invocation)
@@ -269,7 +298,7 @@ def _run_tool_steps(
     ):
         check_cancelled()
         step_context = replace(
-            prepared.reply.llm_context,
+            llm_context,
             assistant_turn_id=turn_id,
             request_message_id=request_message_id,
             step_index=step_index,
@@ -296,31 +325,12 @@ def _run_tool_steps(
                 output,
                 step_index=step_index,
             )
-            if output.finish_reason == "length":
-                error_code = "assistant_changeset_prepare_failed"
-                append_requested_event(invocation_row)
-                persist_mutation_failure(
-                    invocation_row,
-                    error_code=error_code,
-                )
-                raise _RecordedCandidateWorkspaceAssistantTurnError(error_code)
-            try:
-                result = execute_mutation_row(
-                    invocation_row,
-                    provider_text=output.text,
-                )
-            except AssistantChangesetCompileError as exc:
-                error_code, _, error_detail = str(exc).partition(":")
-                error_code = error_code or "assistant_changeset_prepare_failed"
-                completed_row = complete_mutation_compile_error(
-                    invocation_row,
-                    error_code=error_code,
-                    error_detail=error_detail or None,
-                    refusal=output_refusal_fields(exc),
-                )
-                tool_history.append(invocation_exchange(completed_row))
-                continue
-            return result
+            result = attempt_mutation(
+                invocation_row, provider_text=output.text, truncated=output.finish_reason == "length",
+            )
+            if result is not None:
+                return result
+            continue
         if not isinstance(
             output, AssistantTurnToolCallProviderOutput
         ) or output.tool_name not in CONTINUATION_WORKSPACE_TOOL_NAMES | {"question"}:

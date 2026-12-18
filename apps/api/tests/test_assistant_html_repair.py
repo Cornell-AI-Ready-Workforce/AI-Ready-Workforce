@@ -24,7 +24,8 @@ def test_inline_writes_repair_before_validation_and_canonical_storage(monkeypatc
     caplog.set_level('DEBUG')
     with compiler_workspace(monkeypatch, existing=existing), \
             patch.object(output_html, 'validate_output', wraps=output_html.validate_output) as validations:
-        compiled = compile_write(doc(FAULTS))
+        fields = {"base_revision_id": "revision"} if existing else {}
+        compiled = compile_write(doc(FAULTS), **fields)
     # An update also reads the previous body's preview; the new body validates once.
     assert validations.call_count == (2 if existing else 1)
     body = compiled.operations[0]['operation_payload']['content']

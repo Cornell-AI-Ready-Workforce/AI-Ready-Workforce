@@ -1,8 +1,32 @@
 # Candidate artifacts
 
-Status: canonical | Last verified: 2026-12-13
+Status: canonical | Last verified: 2026-12-18
 
 ## Artifacts and submission
+
+The Assistant compares participant saves to the request in session event order.
+A save that arrives after the initial snapshot counts as later. The first
+conflict blocks further changes in that turn, including on worker resume.
+The turn preserves the participant’s edit and asks which change to keep.
+The final atomic write checks the base revision again. If a save races
+with that check, the entire change rolls back. The Assistant receives
+the same stale-revision result as during compilation. It can read the new
+revision and retry. The overlap check still applies to that retry.
+
+The comparison tracks text lines, removed ranges and edited HTML elements.
+The Assistant may move a new line the participant saved if the exact text
+occurs once in each version. Reordering the original lines can itself be
+the participant's edit. Keep that order protected.
+When repeated lines hide the exact location of an edit, protect every
+possible position. A selection in History binds the element, so a participant
+can ask to restore older wording. The selected quote belongs to its saved
+revision. The current element can already have changed before the request.
+
+For each existing file, a whole-file write must supply the current
+`base_revision_id`. The compiler rejects a missing or stale revision before
+applying any file in that change. A new or staged file has no base revision.
+The schema is shared with new files, so the compiler enforces this condition
+after resolving the path. This applies to every Assistant persona.
 
 The validated deck renderer and the HTML deck v1 contract are in [HTML deck v1](deck-html-v1.md).
 
@@ -43,3 +67,11 @@ The `generic_v3` instruction blocks ([assistant_generic_v3.py](../apps/api/app/s
 
 - They name no deliverable type, except the rule that a plain text file linked to an email slot is submitted as written: the Files and slots block refers to "the file the user will submit for each slot" (L179).
 - The workspace-actions block offers the question card for any decision the person has to make. It does not tell the assistant when to act or when to ask, with one exception: a document changes only on the person's request for a change. A decision or an answer in chat, including one that answers the assistant's question, gets a one-sentence confirmation and no file change.
+
+The `generic_v3` [read tool](../apps/api/app/services/candidate_workspace_read_tool.py) can read two to four distinct paths in one invocation. It uses one workspace snapshot and checks visibility and source attachment for each path. The result lists each file or error in request order. All entries share the 64,000-byte limit, including the JSON envelope. A truncated file continues with a single-file read at the indicated byte offset. Later turns carry only successful reads of current revisions that remain visible and authorized. A smaller partial result never replaces a more complete read at the same offset.
+
+The generic Assistant supplies the change note in the required `note` field of
+`write`, `edit` and `patch`. The turn shows one note after a successful change. Without
+a shell, the Assistant receives only inline file operations. Staged outputs
+and the option to supersede pending changes are omitted from those schemas.
+The smoke provider follows the same schema.

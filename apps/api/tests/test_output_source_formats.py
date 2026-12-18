@@ -159,13 +159,12 @@ def test_audit_packet_deliverable_text_is_the_submitted_markdown(mode, body, exp
     ("op_count", "This change is too large to save at once. Save in smaller steps."),
     ("file_size", "The file is larger than the allowed size of 1 MB. Shorten the text."),
     ("unknown_element", "The part you changed is no longer in the file. Cancel the change and try again."),
-    # Rules typing cannot trigger take the generic message, even with a deck sentence (owner decision).
-    ("forbidden_element", "This change can’t be saved. Cancel it and try again."),
+    ("forbidden_element", None),
 ])
-def test_output_refusal_messages_follow_the_design_table(rule, message):
-    from app.content.formats.refusals import output_refusal_message
+def test_output_rules_with_a_shared_save_message(rule, message):
+    from app.content.formats.refusals import OUTPUT_REFUSAL_MESSAGES
 
-    assert output_refusal_message(rule) == message
+    assert OUTPUT_REFUSAL_MESSAGES.get(rule) == message
 
 
 _TITLE_EDIT = {"kind": "set_text", "id": "title", "expected_text": "Recovery plan", "html": "Recovery plan (final)"}

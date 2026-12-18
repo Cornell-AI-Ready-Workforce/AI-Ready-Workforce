@@ -127,11 +127,13 @@ def _fitted_read(result: dict[str, Any], content: str, *, total_bytes: int, offs
     )
 
 
-def _truncate_read_result(result: dict[str, Any], *, offset: int = 0, length: int | None = None) -> dict[str, Any]:
+def _truncate_read_result(
+    result: dict[str, Any], *, offset: int = 0, length: int | None = None,
+    budget: int = MAX_ASSISTANT_READ_RESULT_BYTES,
+) -> dict[str, Any]:
     """Return a read within the per-call budget; offset and length select a byte range of the read text."""
     spec = resolve_tool_format(result, result)  # An unknown format fails at any size.
     paged = offset != 0 or length is not None
-    budget = MAX_ASSISTANT_READ_RESULT_BYTES
     if not paged and not reads_as_projection(result) and len(_canonical_result_bytes(result)) <= budget:
         return result
     text = spec.read_text(result.get("content"))

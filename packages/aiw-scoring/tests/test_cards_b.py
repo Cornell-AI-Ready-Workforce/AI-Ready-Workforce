@@ -266,6 +266,36 @@ def test_an_empty_reply_counts_as_a_shape_failure(world):
     )
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_parallel_calls_outrank_failed_checks_in_session_order(world, reverse):
+    spec, session = world
+    if reverse:
+        session = dataclasses.replace(session, cells=dict(reversed(session.cells.items())))
+    stub = CardStub(
+        {
+            "description": [bad_shape, bad_shape],
+            "delegation": [Response(503)] * 4,
+            "discernment": [Response(400)],
+            "diligence": [bad_shape, bad_shape],
+        }
+    )
+    failure = "discernment:http_error" if reverse else "delegation:transport"
+    refused(f"cards_call_failed:{failure}", lambda: write(spec, session, stub))
+    assert len(stub.bodies) == 9
+
+
+def test_parallel_card_failures_cannot_hide_an_observer_error(world):
+    spec, session = world
+    stub = CardStub({"description": [bad_shape, bad_shape], "delegation": [Response(400)]})
+
+    def observe(dimension, stage, nonce):
+        if dimension == "diligence":
+            raise RuntimeError("observer_failed")
+
+    with pytest.raises(RuntimeError, match="^observer_failed$"):
+        write(spec, session, stub, observe_call=observe)
+
+
 def test_a_card_with_no_line_makes_no_call(world, caplog):
     spec, session = world
     cells = deepcopy(session.cells)

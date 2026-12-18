@@ -7,7 +7,14 @@ markers. Tier weights and level calculation remain the later scoring step.
 from copy import deepcopy
 
 from aiw_scoring.evidence_corrections import correct_evidence
-from aiw_scoring.evidence_markers import marker_field, reconcile_markers, row_policies
+from aiw_scoring.evidence_markers import (
+    EvidenceMarkerError,
+    discernment_markers,
+    marker_errors,
+    marker_field,
+    reconcile_markers,
+    row_policies,
+)
 from aiw_scoring.evidence_primitives import graded_steps, item_rows, predicates
 from aiw_scoring.library_selection import base_for, overlay_for
 
@@ -78,7 +85,14 @@ def derive_evidence(spec, dimension, data, facts, context):
     if spec.base is not None:
         from aiw_scoring.evidence_derivation import derive_overlay
 
-        evidence = derive_evidence(base_for(spec), dimension, data, facts, context)
+        full, selected = discernment_markers(spec, dimension, data, context)
+        base = spec.base if full else base_for(spec)
+        if selected is not data:
+            # Direct derivation also rejects invalid markers in the raw answer.
+            errors = marker_errors(spec.base, dimension, data, facts, context)
+            if errors:
+                raise EvidenceMarkerError(dimension, context, errors[0]["error"])
+        evidence = derive_evidence(base, dimension, selected, facts, context)
         return derive_overlay(overlay_for(spec, facts), dimension, evidence, data, facts, context)
     corrected, record = correct_evidence(spec, dimension, data, facts, context)
     record["marker_adjustments"] = reconcile_markers(

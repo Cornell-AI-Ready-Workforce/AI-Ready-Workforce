@@ -3,7 +3,10 @@
 from copy import deepcopy
 from functools import lru_cache
 
+from aiw_scoring.candidates_final import SIX_ITEMS
 from aiw_scoring.evidence_primitives import item_rows, predicates
+from aiw_scoring.library_runtime import runtime
+from aiw_scoring.library_selection import library_choice
 from aiw_scoring.rubric import read_json
 from aiw_scoring.rubric_generation import active, generation_plan
 
@@ -23,6 +26,39 @@ def marker_field(spec):
         for name, source in spec.specification["sources"].items()
         if source["wire"] == "markers"
     )
+
+
+def discernment_markers(spec, dim, data, context):
+    """Return whether to score the full base, and the fields for scoring."""
+    if (
+        dim != "discernment"
+        or not context
+        or library_choice(spec) is None
+        or dim not in runtime(spec).snapshot.get("fixed_dimensions", ())
+    ):
+        return False, data
+    # In case 1 the fixed row converter supplies markers for every unpassed
+    # legacy step. Validate them before projecting the six selected items.
+    if context.get("case") == 1:
+        return True, data
+    # Other cases keep the selected issue history. Excluded steps must not
+    # enter the hand-edit reducer's check for all selected items being unknown.
+    markers = data.get("cannot_assess_items")
+    if (not context.get("missing_refs") or not isinstance(markers, list)
+            or set(spec.inventory()["scored"][dim]) != SIX_ITEMS):
+        return False, data
+    kept = [
+        row for row in markers
+        if not (
+            isinstance(row, dict)
+            and row.get("item") in ("dis_8", "dis_9", "dis_10")
+            and row.get("reason") == "absent_record"
+            and row.get("ref") in context["missing_refs"]
+        )
+    ]
+    if len(kept) != len(markers):
+        return False, dict(data, cannot_assess_items=kept)
+    return False, data
 
 
 @lru_cache(maxsize=16)

@@ -12,7 +12,7 @@ from app.services.candidate_workspace import workspace_service
 from html_format_helpers import DOCUMENT
 from workspace_turn_helpers import _session
 
-GENERIC = "This change can’t be saved. Cancel it and try again."
+GENERIC = "The assistant’s change couldn’t be saved. Your files are unchanged. Ask again."
 SCOPE = "The assistant’s change edits text outside the part you selected. Ask again about that part only."
 
 

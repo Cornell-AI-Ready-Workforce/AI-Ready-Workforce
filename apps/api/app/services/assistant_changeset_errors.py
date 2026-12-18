@@ -4,13 +4,41 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.assistant_read_truncation import MAX_ASSISTANT_TOOL_RESULT_BYTES, _fitted_read
+
+
+_REMOVAL_MESSAGE = (
+    "The user removed text in {path} after sending this request. saved_text shows the current text around "
+    "the removal. Keep the removal. Reply now. Explain the conflict, ask which change to keep and say "
+    "that nothing from this request has been saved."
+)
 
 _CHANGESET_COMPILE_ERROR_MESSAGES = {
+    "saved_edit_conflict": (
+        "The user edited {path} after sending this request. saved_text shows their newer edit. Keep it. "
+        "Reply now. Explain which edit conflicts with the request, ask which change to keep and say that "
+        "nothing from this request has been saved."
+    ),
     "write_file_no_op": "The write call changed nothing: the content is the same as the current file. If the file already does what the user asked, say so in your reply. Otherwise send the changed content.",
     "stale_base_revision": "The {tool} call did not apply: the revision you sent is not the file's current revision. Use the current revision of the file from Current file reads or a new read, then send the {tool} call again.",
     "base_revision_id_invalid": "The {tool} call did not apply: base_revision_id must be a revision id with text. Send the revision id of the file from Current file reads or your latest read.",
     "output_contract_violation": "The {tool} call did not apply: it breaks the output HTML contract. rule, element_id, rule_detail and hint describe the first problem; violations lists up to 10 more. Fix every problem, then send the {tool} call again.",
 }
+
+
+def participant_edit_conflict_result(path: str, text: str, *, removal: bool) -> dict[str, Any]:
+    code = "saved_edit_conflict"
+    template = _REMOVAL_MESSAGE if removal else _CHANGESET_COMPILE_ERROR_MESSAGES[code]
+    result: dict[str, Any] = {
+        "ok": False, "error_code": code, "path": path, "message": template.format(path=path),
+    }
+    # Account for the longer field name when using the read tool's UTF-8 cut marker.
+    fitted = _fitted_read(
+        result, text, total_bytes=len(text.encode()), offset=0, paged=True,
+        budget=MAX_ASSISTANT_TOOL_RESULT_BYTES - (len("saved_text") - len("content")),
+    )
+    assert fitted is not None
+    return {**result, "saved_text": fitted["content"]}
 
 
 def changeset_compile_error_result(

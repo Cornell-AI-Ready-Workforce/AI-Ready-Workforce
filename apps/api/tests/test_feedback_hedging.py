@@ -17,6 +17,7 @@ from app.models.model_calls import LLMCallRecordModel
 from app.providers.litellm_provider import LiteLLMProvider
 from app.providers.llm_call_context import LLMCallAttempt, LLMCallContext
 from app.services import feedback_assistant as feedback
+from app.services.feedback_prompts import STEPS_TIP_CHECK_PROMPT
 from steps_chat_bundle import LABELS, steps_chat_bundle
 from test_feedback_assistant import CONTEXT, ObservedSmoke, tip
 from test_score_replay import _record_lookup_score_run
@@ -40,7 +41,7 @@ def records(context):
 
 
 def call(provider, context, traces, raw_answers):
-    return feedback.call_structured(provider, context, "feedback_assistant_tip_check", feedback.TIP_CHECK_PROMPT,
+    return feedback.call_structured(provider, context, "feedback_assistant_tip_check", STEPS_TIP_CHECK_PROMPT,
         {"feedback_labels": LABELS}, Output, feedback.TIP_CHECK_REQUEST, traces, raw_answers=raw_answers)
 
 
@@ -296,7 +297,7 @@ def test_card_hedges_start_at_worker_concurrency_ceiling(call_context, monkeypat
     provider = LiteLLMProvider(agent_type="evaluator", completion_fn=completion)
     with ThreadPoolExecutor(max_workers=count) as card_slots:
         futures = [card_slots.submit(feedback.call_structured, provider, call_context, "feedback_assistant_tip_check",
-            feedback.TIP_CHECK_PROMPT, {"feedback_labels": LABELS, "writer": index}, Output,
+            STEPS_TIP_CHECK_PROMPT, {"feedback_labels": LABELS, "writer": index}, Output,
             feedback.TIP_CHECK_REQUEST, []) for index in range(count)]
         try:
             assert all_hedges.wait(2), "card hedge queued behind another job's hedge"

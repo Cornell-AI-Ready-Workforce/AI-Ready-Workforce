@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from copy import deepcopy
+from dataclasses import replace
 from typing import Protocol
 
 from app.core.config import get_settings
 from app.providers.contracts import AssistantToolDefinition
 from app.providers.model_catalog import MODEL_CAPABILITIES
-from app.services.candidate_workspace_read_tool import READ_TOOL_DEFINITION
+from app.services.candidate_workspace_read_tool import GROUPED_READ_TOOL_DEFINITION, READ_TOOL_DEFINITION
 from app.services.candidate_workspace_write_tool import WRITE_TOOL_DEFINITION as _WRITE_TOOL_DEFINITION
 
 
@@ -252,6 +254,48 @@ _EDIT_TOOL_DEFINITION = AssistantToolDefinition(
     },
 )
 
+
+def _with_note(tool: AssistantToolDefinition) -> AssistantToolDefinition:
+    parameters = deepcopy(tool.parameters)
+    note = _WRITE_TOOL_DEFINITION.parameters["properties"]["note"]
+    parameters["properties"]["note"] = {**note, "minLength": 1}
+    parameters["required"].append("note")
+    return replace(tool, parameters=parameters)
+
+
+def _inline_mutation(tool: AssistantToolDefinition) -> AssistantToolDefinition:
+    """The model stages files through shell. The compiler already defaults supersede_pending to true."""
+    parameters = deepcopy(tool.parameters)
+    fields = parameters["properties"]
+    del fields["supersede_pending"]
+    if "files" in fields:
+        files = fields["files"]
+        item = files["items"]
+        del item["oneOf"], item["properties"]["staged_output_id"]
+        if tool.name == "write":
+            files["description"] = "Every file this write changes or creates."
+            item["required"].append("content")
+        else:
+            files["description"] = "Every file this call changes."
+            item["required"].extend(["base_revision_id", "hunks"])
+            del item["properties"]["artifact_type"], item["properties"]["title"]
+    return replace(tool, parameters=parameters)
+
+
+_GENERIC_WITH_SHELL = {
+    "read": GROUPED_READ_TOOL_DEFINITION,
+    "edit": _with_note(_EDIT_TOOL_DEFINITION),
+    "write": _with_note(_WRITE_TOOL_DEFINITION),
+    "patch": _with_note(_PATCH_TOOL_DEFINITION),
+}
+
+_GENERIC_WITHOUT_SHELL = {
+    "read": GROUPED_READ_TOOL_DEFINITION,
+    "edit": _inline_mutation(_GENERIC_WITH_SHELL["edit"]),
+    "write": _inline_mutation(_GENERIC_WITH_SHELL["write"]),
+    "patch": _inline_mutation(_GENERIC_WITH_SHELL["patch"]),
+}
+
 _DEFINITIONS_BY_NAME = {
     definition.name: definition
     for definition in (
@@ -317,5 +361,11 @@ def tool_definitions_for_model(model_id: str) -> tuple[AssistantToolDefinition, 
 
 def tool_definitions_for_provider(
     provider: CandidateWorkspaceToolProvider,
+    *,
+    assistant_persona: str | None = None,
 ) -> tuple[AssistantToolDefinition, ...]:
-    return tool_definitions_for_model(provider.model)
+    definitions = tool_definitions_for_model(provider.model)
+    if assistant_persona != "generic_v3":
+        return definitions
+    variants = _GENERIC_WITH_SHELL if _SHELL_TOOL_DEFINITION in definitions else _GENERIC_WITHOUT_SHELL
+    return tuple(variants.get(tool.name, tool) for tool in definitions)

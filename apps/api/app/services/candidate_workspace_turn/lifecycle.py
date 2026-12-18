@@ -340,8 +340,8 @@ def _assistant_retry_turn_id(
 def _original_assistant_turn_id(
     session_id: UUID,
     request_message_id: str,
+    events: list[dict[str, Any]],
 ) -> str:
-    events = session_repository.list_events(session_id)
     retry_turn_ids = {
         event["payload"].get("assistant_turn_id")
         for event in events

@@ -40,6 +40,37 @@ def test_write_top_level_revision_matches_entry_only(write_call, repeat_in_entry
     assert json.dumps(actual.operations) == json.dumps(expected.operations)
 
 
+def test_unversioned_write_cannot_adopt_a_participant_save(write_call):
+    session_id, revision_id, arguments = write_call
+    path = arguments["files"][0]["path"]
+    memo = next(file for file in workspace_service.list_artifacts(session_id) if artifact_path(file) == path)
+    current = workspace_service.append_revision(
+        artifact_id=memo["artifact_id"],
+        base_revision_id=revision_id,
+        content="Participant edit",
+        created_by_actor="candidate",
+        metadata={"path": path, "source": "candidate"},
+    )
+
+    with pytest.raises(AssistantChangesetCompileError, match="^base_revision_id_invalid$"):
+        ai_assistant_host.compile_changeset_tool_call(
+            session_id=session_id, tool_name="write", arguments=arguments,
+        )
+
+    saved = workspace_service.get_artifact(memo["artifact_id"])
+    assert saved["latest_revision_id"] == current["latest_revision_id"]
+    assert saved["latest_revision"]["content"] == "Participant edit"
+
+
+def test_mixed_write_cannot_replace_an_unversioned_file(write_call):
+    session_id, _, arguments = write_call
+    arguments["files"].insert(0, {"path": "outputs/new.md", "content": "New"})
+    with pytest.raises(AssistantChangesetCompileError, match="^base_revision_id_invalid$"):
+        ai_assistant_host.compile_changeset_tool_call(
+            session_id=session_id, tool_name="write", arguments=arguments,
+        )
+
+
 @pytest.mark.parametrize(
     ("top_level_id", "entry_fields", "error"),
     [

@@ -61,7 +61,7 @@ def _seed_turn(owner_engine, tenant_id: str, session_id: str, turn_id: str, now:
 
 def _ended_turn_steps(tenant_id: str, session_id: str, turn_id: str, records: list, now: datetime) -> list:
     """The steps of the turn's assistant_turn item, built from the given turn id."""
-    stream = SimpleNamespace(tenant_id=tenant_id, session_id=session_id, llm_call_records=records)
+    stream = SimpleNamespace(tenant_id=tenant_id, session_id=session_id, llm_call_records=records, events=[])
     starts = {turn_id: ("request", {"stream_position": 1, "occurred_at": now.isoformat()})}
     terminals = {turn_id: ("request", {"event_type": "assistant_turn_completed", "occurred_at": now.isoformat()})}
     items, _live = progress_view.turn_progress(
