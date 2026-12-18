@@ -12,7 +12,7 @@ import logging
 from time import perf_counter
 
 from aiw_scoring.engine_api import render_prompt
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings
 from app.providers.hedged_call import HedgeOutcome, hedged_call
@@ -20,8 +20,7 @@ from app.schemas.task_families import ModelInvocationTrace
 from app.content.file_extensions import KNOWN_FILE_EXTENSIONS
 from app.services.feedback_prose import balanced_quote_spans, verified_quote_spans
 from app.services.feedback_prompts import (
-    STEPS_TIP_REPAIR_PROMPT, TIP_CHECK_PROMPT, TIP_CHECK_REQUEST,
-    TIP_REPAIR_PROMPT, TIP_REPAIR_REQUEST, inline_schema, response_descriptions, steps_tip_check_prompt, uses_steps_evidence,
+    STEPS_TIP_REPAIR_PROMPT, TIP_CHECK_REQUEST, TIP_REPAIR_REQUEST, inline_schema, steps_tip_check_prompt,
 )
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 
@@ -58,31 +57,26 @@ CHAT_SPREADSHEET_SUFFIXES = {"xlsx", "xls", "csv", "tsv"}
 
 
 def feedback_reader_input(bundle, *, reader):
-    """Project the same frozen facts; chat receives reasons without hidden levels."""
+    """Select the frozen Steps evidence each reader can use."""
     bundle = {**bundle, "feedback_labels": feedback_labels_for_bundle(bundle),
               "moves": [{key: value for key, value in move.items() if key != "closest_message"}
                         for move in bundle["moves"]]}
     shared = ("version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources", "final_files")
     if reader == "tips":
         keys = shared + ("moves",)
-        if not uses_steps_evidence(bundle):
-            keys += ("plan_items",)
-        elif bundle["revisions"]:
+        if bundle["revisions"]:
             keys += ("revisions",)
         return {key: deepcopy(bundle[key]) for key in keys}
-    keys = shared + ("revisions", "events", "moves", "prompt_labels", "plan_items", "judges")
-    data = {key: deepcopy(bundle[key]) for key in keys}
-    if reader == "chat":
-        for source in data["sources"]:
-            _, dot, suffix = source["title"].rpartition(".")
-            if dot and suffix.lower() in CHAT_SPREADSHEET_SUFFIXES:
-                source["text"] = source["title"]
-        data["judges"] = {dimension: {"runs": [{key: run[key] for key in ("reason", "quotes")} for run in judge["runs"]]}
-                          for dimension, judge in bundle["judges"].items()}
-        data["scores"] = {key: {"shown": value["shown"]} for key, value in bundle["scores"].items() if key != "deliver"}
-        data["served_feedback"] = deepcopy(bundle["served_feedback"])
-    else:
+    if reader != "chat":
         raise ValueError("feedback_reader_invalid")
+    keys = shared + ("revisions", "events", "moves")
+    data = {key: deepcopy(bundle[key]) for key in keys}
+    for source in data["sources"]:
+        _, dot, suffix = source["title"].rpartition(".")
+        if dot and suffix.lower() in CHAT_SPREADSHEET_SUFFIXES:
+            source["text"] = source["title"]
+    data["scores"] = {key: {"shown": value["shown"]} for key, value in bundle["scores"].items() if key != "deliver"}
+    data["served_feedback"] = deepcopy(bundle["served_feedback"])
     return data
 
 
@@ -95,7 +89,7 @@ def _dict(value):
 
 class EvidenceRef(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    source_id: str = Field(description='The id of the text the span comes from: a message_id, a revision_id, a source_id, the slot_id of a final document, a plan item_id, or judge:<dimension> for a judge reason.')
+    source_id: str
     exact_span: str = Field(min_length=1, description='A substring copied without change from that text.')
     claim_field: str = Field(description='The name of the field that states the fact this span supports.')
 
@@ -105,32 +99,17 @@ class FactRef(EvidenceRef):
 
 
 class TipEvidenceRef(EvidenceRef):
-    source_id: str = Field(description='The id of the text the span comes from: a message_id, a revision_id, a source_id, the slot_id of a final document, or a plan item_id.')
-
-
-def steps_item_default(field: str):
-    """The event and repair records keep the null that Steps omits from its model contract."""
-    @model_validator(mode="before")
-    def fill(value, info):
-        if info.context and uses_steps_evidence(info.context) and isinstance(value, dict):
-            return {field: None, **value}
-        return value
-    return fill
+    source_id: str = Field(description="Source ID: the message_id, source_id, or revision_id (including earlier revisions) of the cited record, or a final document's revision_id or slot_id.")
 
 
 class Tip(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    _fill_plan_item = steps_item_default("plan_item_id")
-    move_id: str = Field(description='The move_id from selected_tips.')
-    kind: Literal["message", "action"] = Field(description='The kind from selected_tips: message or action.')
+    move_id: str = Field(description='The move_id from failed_tips[].tip, unchanged.')
+    kind: Literal["message", "action"] = Field(description='The kind from failed_tips[].tip, unchanged: message or action.')
     message: str | None = Field(description="For kind message: one or two sentences, each of at most 20 words, that you could send to the AI next time, at a point where the move's rule would be met. Null for kind action.")
     action: str | None = Field(description="For kind action: one short sentence on what to do in the workspace, for example open the final {deliverables_and} after the AI's last change and read them before you submit. Null for kind message.")
-    priority_reason: str = Field(min_length=1, description="One sentence on why this move matters here, from the plan item or judge's quote in priority_ref, or from the move rule when priority_ref is null.")
-    plan_item_id: str | None = Field(description='The item_id in priority_ref when it is a plan item. Null otherwise.')
+    priority_reason: str = Field(min_length=1, description='One sentence on why this move matters here, drawn from the move rule and the bundle evidence.')
     fact_refs: list[FactRef] = Field(description='One entry for every number, name, date or rule the message or action states, with claim_field "message" or "action". Empty when it states none.')
-
-    def for_model(self, bundle):
-        return self.model_dump(exclude={"plan_item_id"} if uses_steps_evidence(bundle) else None)
 
 
 class TipBatch(BaseModel):
@@ -144,7 +123,7 @@ class TipVerdict(BaseModel):
     rule_met: Literal["pass", "fail", "not_applicable"] = Field(description='Would the message earn the move under its rule? not_applicable for a kind action tip.')
     meaning_supported: Literal["pass", "fail", "not_applicable"] = Field(description="Does every fact in the tip keep the source's subject, value, unit and time? not_applicable when the tip states no fact.")
     options_allowed: Literal["pass", "fail", "not_applicable"] = Field(description='Is every alternative the tip proposes one the task offers for that decision? not_applicable when it proposes none.')
-    gap_exists: Literal["pass", "fail", "not_applicable"] = Field(description='Is the gap the tip names shown by a plan item with verdict wrong? not_applicable when the tip names no gap.')
+    gap_exists: Literal["pass", "fail", "not_applicable"] = Field(description='Does a concrete requirement in the person’s message or a source body call for a fact that the submitted final document leaves out or states incorrectly, as the tip says? not_applicable when the tip names no gap.')
     failed_conditions: list[str] = Field(description='One short phrase per failed question, naming what was missing or wrong. Empty when nothing failed.')
     evidence_refs: list[TipEvidenceRef] = Field(description='The exact spans used to decide, with claim_field the name of the question. Empty when every answer is not_applicable.')
 
@@ -157,12 +136,6 @@ class TipChecks(BaseModel):
 CARD_REWRITE_REQUEST = 'Your previous answer failed the checks in failed_checks. Write this answer again and fix every listed check. Each entry names the field that failed and what it needs. Copy every line that no entry names from previous_answer without change. Answer with one JSON object that matches the schema.'
 
 
-def _plan_item_texts(item):
-    conditions = item.get("conditions") or ()
-    return [condition["note"] for condition in conditions] + [
-        citation["quote"] for condition in conditions for citation in condition["citations"]]
-
-
 def evidence_texts(bundle):
     result = {source["source_id"]: (source["text"], "source") for source in bundle["sources"]}
     result.update({message["message_id"]: (message.get("body") or "", message["role"]) for message in bundle["messages"]})
@@ -172,9 +145,6 @@ def evidence_texts(bundle):
         result[item["revision_id"]] = (item.get("added_lines", text) if item["created_by_actor"] == "candidate" else text,
                                        item["created_by_actor"])
     result.update({item["slot_id"]: (item["text"], "final") for item in bundle["final_files"]})
-    result.update({item["item_id"]: (item["evidence"], "verdict") for item in bundle.get("plan_items", [])})
-    result.update({"judge:" + dimension: ("\n".join(run["reason"] for run in judge["runs"]), "judge")
-                   for dimension, judge in bundle.get("judges", {}).items()})
     for card in (bundle.get("served_feedback") or {}).get("cards", {}).values():
         for line in card.get("did_well", []) + card.get("improve", []):
             text = "\n".join(line[key] for key in ("line", "observation", "why") if line.get(key))
@@ -203,7 +173,7 @@ def _source_titles(source_id, bundle):
             for key in ("title", "plain_title")]
 
 
-def valid_ref(ref, bundle, *, candidate=False, fact=False, plan_item_text=False):
+def valid_ref(ref, bundle, *, candidate=False, fact=False):
     ref = _dict(ref)
     if not candidate and ref["exact_span"] and any(ref["exact_span"] in title
                                                 for title in _source_titles(ref["source_id"], bundle)):
@@ -211,17 +181,11 @@ def valid_ref(ref, bundle, *, candidate=False, fact=False, plan_item_text=False)
     if fact:
         return bool(ref["exact_span"] and ref["exact_span"] in fact_texts(bundle).get(ref["source_id"], ""))
     entry = evidence_texts(bundle).get(ref["source_id"])
-    if plan_item_text and entry and entry[1] == "verdict":
-        item = next(item for item in bundle["plan_items"] if item["item_id"] == ref["source_id"])
-        return bool(not candidate and ref["exact_span"]
-                    and any(ref["exact_span"] in text for text in _plan_item_texts(item)))
     return bool(entry and ref["exact_span"] and ref["exact_span"] in entry[0]
                 and (not candidate or entry[1] == "candidate"))
 
 
 def _unsupported_tokens(text, bundle, records):
-    if not uses_steps_evidence(bundle):
-        records = (body for body, kind in evidence_texts(bundle).values() if kind not in {"served_card", "served_tip"})
     pool = " ".join(records) + " " + bundle["task_prompt"]
     pool += " " + " ".join(move["rule"] for move in bundle["moves"])
     pool += " " + " ".join(source.get(key, "") for source in bundle["sources"] for key in ("plain_title", "title"))
@@ -247,9 +211,6 @@ def local_tip_failures(tip, bundle):
         failures.append("fact_ref")
     if tip.kind == "message" and _unsupported_tokens(text, bundle, records):
         failures.append("unsupported_token")
-    if tip.plan_item_id is not None and not any(
-            item["item_id"] == tip.plan_item_id and item["verdict"] == "wrong" for item in bundle.get("plan_items", [])):
-        failures.append("gap_item")
     if tip.kind == "action" and not bundle["final_files"]:
         failures.append("action_unavailable")
     return failures
@@ -257,9 +218,8 @@ def local_tip_failures(tip, bundle):
 
 def feedback_response_schema(model, bundle):
     labels = feedback_labels_for_bundle(bundle)
-    schema = inline_schema(response_descriptions(model, bundle), primary_label=labels["primary_label"])
+    schema = inline_schema(model.model_json_schema(), primary_label=labels["primary_label"])
     move_ids = [move["move_id"] for move in bundle.get("moves", [])]
-    item_ids = [item["item_id"] for item in bundle.get("plan_items", [])]
 
     def constrain(node):
         if isinstance(node, list):
@@ -269,9 +229,9 @@ def feedback_response_schema(model, bundle):
             if "description" in node:
                 node["description"] = render_feedback_labels(node["description"], labels)
             for name, prop in node.get("properties", {}).items():
-                if name in {"move_id", "flagged_move_id", "flagged_plan_item_id", "plan_item_id", "item_id"}:
-                    values = move_ids if name in {"move_id", "flagged_move_id"} else item_ids
-                    prop["enum"] = values + ([None] if any(option.get("type") == "null" for option in prop.get("anyOf", [])) else [])
+                if name in {"move_id", "flagged_move_id"}:
+                    nullable = any(option.get("type") == "null" for option in prop.get("anyOf", []))
+                    prop["enum"] = move_ids + ([None] if nullable else [])
                 elif name == "move_ids":
                     prop["items"]["enum"] = move_ids
             for child in node.values():
@@ -302,7 +262,7 @@ def _structured_attempt(provider, context, purpose, rules, data, schema, task, t
         )
         if collect_raw:
             value = (None, json.loads(output.content))
-        parsed = schema.model_validate_json(output.content, context=data.get("bundle", data))
+        parsed = schema.model_validate_json(output.content)
         return HedgeOutcome(value=(parsed, value[1] if collect_raw else None))
     except Exception as error:
         failure = "feedback_call_failed"
@@ -354,11 +314,8 @@ def _has_gap_requirement(refs, data):
 
 
 def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effort="low"):
-    steps = uses_steps_evidence(bundle)
     for tip in tips:
         normalize_tip(tip)
-        if steps:
-            tip.plan_item_id = None
     failures = {tip.move_id: local_tip_failures(tip, bundle) for tip in tips}
     checked = [tip for tip in tips if not failures[tip.move_id]]
     if not checked:
@@ -366,9 +323,9 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
     data = feedback_reader_input(bundle, reader="tips")
     _card_hedge_executor()
     try:
-        rules = steps_tip_check_prompt(checked) if steps else TIP_CHECK_PROMPT
+        rules = steps_tip_check_prompt(checked)
         response = call_structured(provider, context, "feedback_assistant_tip_check", rules,
-            {"bundle": data, "tips": [tip.for_model(bundle) for tip in checked]}, TipChecks, TIP_CHECK_REQUEST, traces, effort=effort)
+            {"bundle": data, "tips": [tip.model_dump() for tip in checked]}, TipChecks, TIP_CHECK_REQUEST, traces, effort=effort)
         if len(response.checks) != len(checked) or {check.move_id for check in response.checks} != {tip.move_id for tip in checked}:
             raise ValueError("tip_check_ids")
         for check in response.checks:
@@ -383,8 +340,8 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
                 reasons.append("checker_notes")
             # File evidence includes unchanged text.
             refs = [ref.model_dump() for ref in check.evidence_refs
-                    if valid_ref(ref, data, fact=steps, plan_item_text=not steps)]
-            needs_requirement = check.gap_exists == "pass" and steps
+                    if valid_ref(ref, data, fact=True)]
+            needs_requirement = check.gap_exists == "pass"
             if len(refs) != len(check.evidence_refs) or (needs_requirement and not _has_gap_requirement(refs, data)):
                 reasons.append("check_reference")
             if diagnoses is not None:
@@ -421,10 +378,9 @@ def validate_and_repair_tips(tips, bundle, provider, context, traces):
     if failed:
         _card_hedge_executor()
         try:
-            rules = STEPS_TIP_REPAIR_PROMPT if uses_steps_evidence(bundle) else TIP_REPAIR_PROMPT
-            repair = call_structured(provider, context, "feedback_assistant_tip_repair", rules,
+            repair = call_structured(provider, context, "feedback_assistant_tip_repair", STEPS_TIP_REPAIR_PROMPT,
                 {"bundle": feedback_reader_input(bundle, reader="tips"),
-                 "failed_tips": [{"tip": tip.for_model(bundle),
+                 "failed_tips": [{"tip": tip.model_dump(),
                      "failures": [code for code in final[tip.move_id] if code != "check_reference"],
                      **diagnoses.get(tip.move_id, dict(checker_notes=[], checker_refs=[]))} for tip in failed]},
                 TipBatch, TIP_REPAIR_REQUEST, traces, effort="low")

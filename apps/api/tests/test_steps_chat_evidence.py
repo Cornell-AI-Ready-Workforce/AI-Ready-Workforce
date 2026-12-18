@@ -1,4 +1,4 @@
-"""Steps chat links example gaps to citable evidence. Legacy plan verdicts keep their own contract."""
+"""Steps chat links example gaps to citable evidence."""
 
 import json
 
@@ -28,7 +28,7 @@ def test_steps_chat_and_both_tip_stages_request_only_available_evidence():
     def suggest(purpose, payload):
         nonlocal first_check
         if purpose.endswith("_chat"):
-            payload["suggestion"] = tip().model_dump(exclude={"plan_item_id"})
+            payload["suggestion"] = tip().model_dump()
         elif purpose.endswith("_check") and first_check:
             payload["checks"][0]["options_allowed"] = "fail"
             first_check = False
@@ -90,6 +90,32 @@ def _gap(bundle, refs, *, verdict="pass", example=None):
     item = example or tip(move_id="dis_1", message="The plan leaves out the safety briefing.")
     result, ledger = feedback.validate_and_repair_tips([item], bundle, provider, CONTEXT, [])
     return result, ledger[0], provider.calls
+
+
+@pytest.mark.parametrize("answer_kind", ["clicked_option", "typed_answer", None])
+def test_gap_evidence_can_use_a_chosen_requirement_but_not_an_offer_alone(answer_kind):
+    from app.services.steps_chat import _messages
+
+    # The choice is a request. The answer kind distinguishes who wrote the words.
+    requirement = "Include the safety briefing."
+    at = "2026-10-01T12:00:00+00:00"
+    rows = [dict(message_id="a1", created_at=at, seq=1, role="assistant", body=requirement,
+                 metadata={"question": {"options": [dict(label=requirement), dict(label="Omit it.")]}})]
+    if answer_kind:
+        rows.append(dict(message_id="c1", created_at=at, seq=2, role="candidate", body=requirement,
+                         metadata=dict(interaction_type="question_answer", question_message_id="a1",
+                                       selected_option_id="include" if answer_kind == "clicked_option" else None)))
+    data = steps_chat_bundle()
+    data["messages"] = _messages(rows)
+    result, entry, calls = _gap(data, [_ref("c1" if answer_kind else "a1", requirement)])
+    evidence = call_data(calls[0])["bundle"]["messages"]
+    assert evidence[0]["options"][0]["label"] == requirement
+    if answer_kind:
+        assert len(result) == len(calls) == 1
+        assert evidence[1]["answer_kind"] == answer_kind and evidence[1]["answers"] == "a1"
+    else:
+        assert not result and len(calls) == 2
+        assert entry["final_failures"] == ["check_reference"]
 
 
 @pytest.mark.parametrize("reference", [
@@ -178,28 +204,31 @@ def test_failed_gap_without_requirement_never_invents_a_reference_or_starts_repa
     assert entry["final_failures"] == ["gap_exists"]
 
 
-@pytest.mark.parametrize("item", ["", "date"])
-def test_steps_do_not_send_a_valid_suggestion_to_repair_for_an_obsolete_item(item):
-    def suggest(purpose, payload):
-        if purpose.endswith("_chat"):
-            payload["suggestion"] = tip(plan_item_id=item).model_dump()
+@pytest.mark.parametrize("item", [None, "", "date"])
+def test_chat_model_response_rejects_a_plan_item_field(item):
+    from test_feedback_chat import reply
 
-    _, example, calls = _chat(suggest)
-    assert example.model_dump() == tip().model_dump()
-    assert [call[0] for call in calls] == ["feedback_assistant_chat", "feedback_assistant_tip_check"]
-    assert "plan_item_id" not in call_data(calls[1])["tips"][0]
+    output = reply()
+    output["suggestion"] = {**tip().model_dump(), "plan_item_id": item}
+    checked = feedback_chat._check_reply(json.dumps(output), bundle=steps_chat_bundle(), history=[], call_id="fixture")
+    assert checked.failure_code == "invalid_output"
 
 
-@pytest.mark.parametrize("legacy", [False, True])
-def test_only_the_steps_request_omits_item_ids_on_served_card_lines(legacy):
+@pytest.mark.parametrize("version", [None, "feedback_v2"])
+def test_unknown_chat_records_fail_before_a_model_call(version):
     record = steps_chat_record()
-    if legacy:
-        record["feedback_bundle"]["version"] = "feedback_v2"
+    record["feedback_bundle"]["version"] = version
+    with pytest.raises(ValueError, match="^feedback_chat_bundle_unavailable$"):
+        feedback_chat.build_chat_prompt("", record, [])
+
+
+def test_chat_omits_item_ids_without_mutating_served_card_lines():
+    record = steps_chat_record()
     line = dict(line=tip().message, line_id="del_6", plan_item_id=None)
     record["cards"] = {"delegation": dict(did_well=[], improve=[line])}
     prompt = feedback_chat.build_chat_prompt("", record, [])
     projected = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
-    expected = line if legacy else dict(line=tip().message, line_id="del_6")
+    expected = dict(line=tip().message, line_id="del_6")
     assert projected["served_feedback"]["cards"]["delegation"]["improve"] == [expected]
     assert line["plan_item_id"] is None
 
@@ -210,27 +239,3 @@ def test_steps_gap_without_a_plan_item_reaches_the_checker():
     provider = ObservedSmoke()
     _, ledger = feedback.validate_and_repair_tips([example], data, provider, CONTEXT, [])
     assert ledger[0]['initial_failures'] == [] and [call[0] for call in provider.calls] == ['feedback_assistant_tip_check']
-
-
-def test_plan_evidence_keeps_its_verdict_and_condition_spans_for_legacy_checks():
-    bundle = steps_chat_bundle()
-    item = dict(item_id="date", verdict="wrong", evidence="date_set",
-                conditions=[dict(note="The plan is missing a date.", citations=[])])
-    bundle["plan_items"] = [item]
-    result, entry, calls = _gap(bundle, [_ref("date", item["conditions"][0]["note"])],
-                                example=tip(message=item["conditions"][0]["note"], plan_item_id="date"))
-    assert len(result) == len(calls) == 1 and entry["status"] == "passed"
-    assert call_data(calls[0])["bundle"]["plan_items"] == [item]
-    assert "plan item with verdict wrong" in calls[0][2]["system_message"]
-    assert "For a Description move," in calls[0][2]["system_message"]
-    assert "a plan item_id" in json.dumps(calls[0][2]["response_schema"])
-    model = feedback.feedback_response_schema(feedback.TipBatch, bundle)
-    assert model["properties"]["tips"]["items"]["properties"]["plan_item_id"]["enum"] == ["date", None]
-
-
-def test_legacy_version_with_no_items_still_receives_its_original_tip_contract():
-    bundle = steps_chat_bundle() | {"version": "feedback_v2"}
-    _, _, calls = _gap(bundle, [], verdict="fail")
-    assert call_data(calls[0])["bundle"]["plan_items"] == []
-    assert call_data(calls[0])["tips"][0]["plan_item_id"] is None
-    assert "plan item with verdict wrong" in calls[0][2]["system_message"]

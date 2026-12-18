@@ -76,7 +76,7 @@ def test_checker_and_repair_can_cite_an_earlier_revision():
     fields = check["response_schema"]["properties"]["checks"]["items"]["properties"]
     source = fields["evidence_refs"]["items"]["properties"]["source_id"]
     assert "earlier revisions" in source["description"]
-    assert "earlier revisions" not in feedback.TipEvidenceRef.model_fields["source_id"].description
+    assert source["description"] == feedback.TipEvidenceRef.model_fields["source_id"].description
 
 
 def test_a_visible_draft_can_support_a_number_without_crediting_its_last_editor():
@@ -108,4 +108,3 @@ def test_a_visible_draft_can_support_a_number_without_crediting_its_last_editor(
     checked, _ = feedback.validate_and_repair_tips([item], data, provider, CONTEXT, [])
     assert checked == [item] and [call[0] for call in provider.calls] == ["feedback_assistant_tip_check"]
     assert "unsupported_token" in feedback.local_tip_failures(item, data | {"revisions": [final]})
-    assert feedback.local_tip_failures(item, data | {"version": "feedback_v2"}) == ["unsupported_token"]

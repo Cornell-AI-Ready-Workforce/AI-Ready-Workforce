@@ -1,6 +1,6 @@
 # Steps feedback chat
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-18
 
 Deliverable roles:
 
@@ -8,14 +8,15 @@ Deliverable roles:
 
 Question answers (L181):
 
-- The chat and tip-check definitions credit a clicked option as the person's choice, not the person's wording.
+- An option the person selects counts as a request for the content it names (L194). Chat and tip checks describe it as a choice (L181). An option the AI offered alone cannot establish a requirement.
 
 Tip check:
 
-- The Steps writer, checker and repair use card lines, messages, sources and files. Their model requests omit plan items and item IDs. The stored response keeps its existing nullable fields.
+- Chat accepts the Steps record for the served score run. The writer receives the served cards, messages, sources, files, events and shown scores. The tip checker and repair receive the relevant steps, messages, sources and files.
+- The model schemas exclude plan items and their IDs. An unexpected response field fails validation. The saved feedback and event contracts keep their existing nullable fields.
 - Only the new-content step (`des_3`) requires an addition beyond the task brief. A source detail that the brief does not request can count. Each other Description example follows its own step.
 - The checker and repair can cite earlier revisions. Text in a revision can establish what a file said then. Only the participant's additions count as their own words.
-- A claim that a file omits or misstates a requirement needs a final file and an exact quote from a message or source body. A title alone, a prior draft or a task heading cannot supply that citation. For a misstatement the checker must also quote the incorrect final text. A missing or invalid requirement reference gets one recheck.
+- A claim that a file omits or misstates a requirement needs a final file and an exact quote from a message or source body. A title alone, a prior draft or a task heading cannot supply that citation. For a misstatement the checker must also quote the incorrect final text. A missing or invalid requirement reference gets one recheck only when it is the sole failure.
 - The repair receives the checker's phrases and evidence references for each failed tip. A tip that still fails, or for which the checker returned no valid check after the recheck, is dropped.
 - A malformed tip-checker answer (a tip not in the request, a missed tip, or a schema failure) gets one recheck at medium effort before any tip is dropped; a second malformed answer drops the tip, with no third call (L235).
 
@@ -35,7 +36,7 @@ Chat checks:
   use the single `off_topic` response. Code supplies the existing fixed reply.
 
 - No code gate reads the question or the reply for a later task, because the chat input holds no later-task content (L206). No prose word filter runs on the reply (L176), and the assistant governor does not run on feedback chat (L177).
-- A card reference covers the card line, its observation, and its reason. A judge's reason is never quotable. A reference to card, tip, judge, or AI text that the answer does not quote is removed.
+- A card reference covers the card line, its observation, and its reason. The writer cannot cite a judge's reason. It can quote a served card or example by its line ID.
 
 The smoke provider answers every `feedback_assistant_*` purpose with
 deterministic output.

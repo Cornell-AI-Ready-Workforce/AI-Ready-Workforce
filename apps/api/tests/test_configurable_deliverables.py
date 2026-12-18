@@ -173,7 +173,7 @@ def test_label_lists_name_every_deliverable(labels, expected):
 
 def test_chat_final_review_example_counts_the_deliverables():
     from app.services.feedback_labels import render_feedback_labels
-    from app.services.steps_chat import STEPS_CHAT_PROMPT
+    from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
 
     def needs(labels):
         return next(line for line in render_feedback_labels(STEPS_CHAT_PROMPT, labels).split("\n")
@@ -207,11 +207,10 @@ def test_recovery_day_renders_stay_byte_identical():
     from app.services.feedback_chat import ChatReply
     from app.services.feedback_labels import render_feedback_labels
     from app.services.feedback_prose import WRITING_STANDARD
-    from app.services.steps_chat import chat_system_message
+    from app.services.steps_chat_prompt import chat_system_message
 
     prompts = load_card_prompts()
-    bundle = {"version": STEPS_CHAT_VERSION, "feedback_labels": RD_LABELS, "moves": [{"move_id": "dil_6"}],
-              "plan_items": []}
+    bundle = {"version": STEPS_CHAT_VERSION, "feedback_labels": RD_LABELS, "moves": [{"move_id": "dil_6"}]}
 
     def tip_check(move_id):
         rules = steps_tip_check_prompt([Tip.model_construct(move_id=move_id)])

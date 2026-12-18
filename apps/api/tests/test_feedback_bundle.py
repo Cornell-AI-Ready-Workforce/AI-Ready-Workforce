@@ -28,15 +28,15 @@ def test_feedback_readers_keep_step_rules_and_omit_retained_closest_message(read
     assert bundle == snapshot
 
 
-def test_tip_schema_offers_only_bundle_step_ids_and_plan_items():
+def test_tip_schema_offers_only_bundle_step_ids():
     bundle = steps_chat_bundle()
     bundle["plan_items"] = [dict(item_id="date", verdict="wrong", evidence="date_set", conditions=[])]
     properties = feedback_response_schema(Tip, bundle)["properties"]
     assert properties["move_id"]["enum"] == ["des_1", "del_6", "dis_1", "dil_6", "dil_9"]
-    assert properties["plan_item_id"]["enum"] == ["date", None]
+    assert "plan_item_id" not in properties
 
 
-def test_chat_reader_projects_reasons_shown_scores_and_served_feedback_only():
+def test_chat_reader_projects_shown_scores_and_served_feedback_without_hidden_judging():
     bundle = steps_chat_bundle()
     bundle["judges"] = {"delegation": {"runs": [dict(level=1, reason="No evidence", quotes=["Draft the sign only."])]}}
     bundle["scores"]["delegation"]["level"] = 2
@@ -46,11 +46,11 @@ def test_chat_reader_projects_reasons_shown_scores_and_served_feedback_only():
     chat = feedback_reader_input(bundle, reader="chat")
     tips = feedback_reader_input(bundle, reader="tips")
     assert set(chat) == {"version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources",
-                         "final_files", "revisions", "events", "moves", "prompt_labels", "plan_items", "judges", "scores",
+                         "final_files", "revisions", "events", "moves", "scores",
                          "served_feedback"}
     assert chat["messages"] == tips["messages"] == snapshot["messages"]
     assert chat["sources"] == tips["sources"] == snapshot["sources"]
-    assert chat["judges"] == {"delegation": {"runs": [dict(reason="No evidence", quotes=["Draft the sign only."])]}}
+    assert "judges" not in tips
     assert chat["scores"] == {key: {"shown": value["shown"]} for key, value in snapshot["scores"].items() if key != "deliver"}
     assert chat["served_feedback"] == snapshot["served_feedback"]
     assert bundle == snapshot

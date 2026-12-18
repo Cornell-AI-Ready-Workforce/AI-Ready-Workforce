@@ -34,7 +34,6 @@ _BUNDLE = dict(
            _move("dis_1", "discernment", False),
            _move("dil_6", "diligence", False, final_review={"plan": [], "email": []}),
            _move("dil_9", "diligence", False)],
-    prompt_labels=[], plan_items=[], judges={},
     scores={"description": {"shown": 3}, "delegation": {"shown": 2}, "discernment": {"shown": 2},
             "diligence": {"shown": 2}, "overall": {"shown": 2}},
     served_feedback=None,

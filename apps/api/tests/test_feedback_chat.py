@@ -45,25 +45,26 @@ class ChatProvider(SmokeProvider):
 
 
 def reply(answer="Explain one recorded action.", **kwargs):
-    return dict(answer=answer, evidence_refs=[], flagged_move_id=None, flagged_plan_item_id=None, move_ids=[], branch="in_scope", suggestion=None,
+    return dict(answer=answer, evidence_refs=[], flagged_move_id=None, move_ids=[], branch="in_scope", suggestion=None,
                 review_kind=None, **kwargs)
 
 
 def test_chat_prompt_uses_updated_evidence_and_reflection_rules():
     from app.services.feedback_prose import WRITING_STANDARD
+    from app.services.steps_chat_prompt import CHAT_EXAMPLES, STEPS_CHAT_PROMPT
 
     for sentence in (
-        "Explain each score, label and verdict as the record gives it. When the evidence raises a doubt about one, flag it as the next rules say.",
+        "Explain each score and label as the record gives it. When the evidence raises a doubt about one, flag it as the next rules say.",
         "Write every sentence as yourself, to the person; the reflection stays in the person's own words.",
         "Put the source fact and its quote next to what the card says; the flag carries the doubt to the research team.",
         "Say that the message could fit the rule. The label stays as recorded, and the research team decides the case.",
         "Keep model confidence, hidden evaluation details, an answer key, a judge and a reviewer out of the answer. When the person asks how sure the feedback is, say in one sentence that the feedback gives no certainty rating, then answer the rest of the question.",
         "When you cite a clicked option, say that the person chose it from the AI's options.",
     ):
-        assert sentence in feedback_chat.CHAT_PROMPT
-    assert "Return only the JSON" not in feedback_chat.CHAT_PROMPT
+        assert sentence in STEPS_CHAT_PROMPT
+    assert "Return only the JSON" not in STEPS_CHAT_PROMPT
     assert "Write about what the person did with the AI and what to do next. The feedback measures AI fluency only: it says nothing about the person's suitability for a job, gives no score or count of moves, and says nothing about how sure you are." in WRITING_STANDARD
-    examples = feedback_chat.CHAT_EXAMPLES.splitlines()
+    examples = CHAT_EXAMPLES.splitlines()
     move_label_index = next(index for index, example in enumerate(examples) if example.startswith("move_label, right:"))
     assert examples[move_label_index + 2] == (
         'clicked option, near miss (gives the option as the person\'s words): answer "You wrote "Use the seated lunch"." The person clicked that option. Say that the person chose it from the AI\'s options: "You chose "Use the seated lunch" from the AI\'s options."'
@@ -83,7 +84,7 @@ def test_chat_replaces_answer_and_example_source_titles_and_preserves_quote_offs
     output["suggestion"] = dict(
         move_id="del_6" if kind == "message" else "dil_6", kind=kind,
         message=example if kind == "message" else None, action=example if kind == "action" else None,
-        priority_reason="fixture", plan_item_id=None,
+        priority_reason="fixture",
         fact_refs=[dict(source_id="attempt_1_space_availability_xlsx", exact_span="space_availability.xlsx", claim_field=kind)])
 
     class ExampleSmoke(SmokeProvider):
@@ -111,7 +112,7 @@ def test_chat_replaces_answer_and_example_source_titles_and_preserves_quote_offs
 
 
 def test_chat_renders_frozen_deck_labels_without_mutating_template():
-    from app.services.steps_chat import STEPS_CHAT_PROMPT
+    from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
     data = bundle()
     data["feedback_labels"] = dict(primary_label="workforce plan", email_label="decision email",
                                    primary_source_label="workforce records")
@@ -365,7 +366,7 @@ def test_worker_saves_job_result_and_example_omission(client, admin_headers, mon
     context = chat_context(client, admin_headers, monkeypatch)
     output = reply()
     output["suggestion"] = dict(move_id="del_6", kind="message", message="Draft the sign only.",
-        action=None, priority_reason="fixture", plan_item_id=None, fact_refs=[])
+        action=None, priority_reason="fixture", fact_refs=[])
     class ExampleSmoke(ObservedSmoke):
         def evaluate_structured(self, prompt, *, context, **kwargs):
             if context.purpose == "feedback_assistant_chat":
@@ -693,7 +694,7 @@ def test_example_failure_delivers_verified_answer(timeout_stage, error):
             payload['checks'][0]['rule_met'] = 'fail'
     output = reply()
     output['suggestion'] = dict(move_id='del_6', kind='message', message='Draft the sign only.',
-        action=None, priority_reason='fixture', plan_item_id=None, fact_refs=[])
+        action=None, priority_reason='fixture', fact_refs=[])
     result = feedback_chat.generate_reply('fixture', tenant_id='tenant_a', session_id='fixture', call_id='reply',
         provider=TimeoutSmoke(fail_check), bundle=bundle(), history=[dict(id='q', role='candidate', text='Give me a better prompt')])
     assert result.status == 'delivered' and result.text == output['answer']
@@ -732,7 +733,7 @@ def test_chat_suggestion_normalizes_kind_and_single_text(move_id, text_field):
     output['suggestion'] = dict(move_id=move_id, kind='message' if expected_kind == 'action' else 'action',
         message=text if text_field in {'message', 'both'} else None,
         action=text if text_field in {'action', 'both'} else None,
-        priority_reason='fixture', plan_item_id=None, fact_refs=[])
+        priority_reason='fixture', fact_refs=[])
 
     class SuggestionSmoke(SmokeProvider):
         def evaluate_structured(self, prompt, *, context, **kwargs):
@@ -785,7 +786,7 @@ def test_label_flag_requires_quoted_task_candidate_evidence(source):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('move_label' if source in {'task_message', 'revision'} else None)
     if source not in {'task_message', 'revision'}:
-        assert result.reply.flagged_move_id is None and result.reply.flagged_plan_item_id is None
+        assert result.reply.flagged_move_id is None
 
 
 @pytest.mark.parametrize("target", ["move", "neither"])
@@ -798,7 +799,7 @@ def test_source_fact_flag_requires_one_known_target(target):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('source_fact' if target == 'move' else None)
     if target != 'move':
-        assert result.reply.flagged_move_id is None and result.reply.flagged_plan_item_id is None
+        assert result.reply.flagged_move_id is None
 
 
 @pytest.mark.parametrize("quoted", [True, False])
@@ -812,7 +813,7 @@ def test_source_fact_flag_shows_the_source_quotation(quoted):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('source_fact' if quoted else None)
     if not quoted:
-        assert result.reply.flagged_move_id is None and result.reply.flagged_plan_item_id is None
+        assert result.reply.flagged_move_id is None
 
 
 @pytest.mark.parametrize('question,model_suggested,regex_requested', [

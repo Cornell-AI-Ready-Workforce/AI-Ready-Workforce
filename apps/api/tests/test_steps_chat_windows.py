@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.services import feedback_chat, steps_chat
+from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
 from steps_chat_bundle import steps_chat_bundle
 
 
@@ -41,7 +42,7 @@ def test_steps_chat_times_messages_by_the_first_ai_file_revision(monkeypatch, re
     score = SimpleNamespace(scorer_version="fixture", task_family_version="fixture")
     record = steps_chat.steps_chat_record(score, tenant_id="tenant_a", session_id="s", served=served)
     prompt = feedback_chat.build_chat_prompt("", record, [])
-    assert "before the first AI file change" in steps_chat.STEPS_CHAT_PROMPT
+    assert "before the first AI file change" in STEPS_CHAT_PROMPT
     data = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
     assert [(row["message_id"], row.get("window")) for row in data["messages"]] == [
         ("c1", "setup"), ("a1", None), ("c2", "setup"), ("c3", window), ("late", None), ("unplaced", None)]
