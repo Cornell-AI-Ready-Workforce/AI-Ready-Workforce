@@ -19,6 +19,7 @@ from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
 from test_feedback_chat import ChatProvider, reply, reply_job
 import test_feedback_condition
 from test_feedback_condition import _add_participant, _create_run, _launch
+from test_hot_json_reads import DUPLICATE_IDS, duplicate_result
 from test_score_results_columns import running_job
 from test_steps_score_job import PERSON, _served, steps  # noqa: F401
 
@@ -40,6 +41,35 @@ def refusal(call):
         call()
     assert caught.value.status_code == 409
     return caught.value.detail["error_code"]
+
+
+@pytest.mark.parametrize("duplicate_id", DUPLICATE_IDS)
+def test_two_results_for_the_served_run_block_chat_and_task_two(steps, duplicate_id):  # noqa: F811 - imported pytest fixture
+    from app.db.session import SessionLocal
+    from app.repositories.sql_store import ScoreServingIntegrityError
+    from app.services.export_serialization import served_score_rows
+    from app.services.steps_records import StepsRecordsError, steps_packet_inputs
+    from test_score_switch_export_selection import archive_rows
+
+    pair = steps("ai_feedback_chat")
+    sid = scored_chat_session(lambda _: pair)
+    score = scoring_repository.get_score(sid)
+    with SessionLocal.begin() as db:
+        duplicate_result(db, score.id, duplicate_id)
+
+    # The archive retains each row. No consumer can pick a served score from the pair.
+    manifest, _, records = archive_rows(pair["run"])
+    rows = [row for row in records["scores"] if row["session_id"] == str(sid)]
+    assert len(rows) == 2
+    with pytest.raises(ValueError, match="^served_score_ambiguous$"):
+        served_score_rows(rows, manifest, ValueError)
+    with pytest.raises(StepsRecordsError, match="^served_score_ambiguous$"):
+        steps_packet_inputs(tenant_id="tenant_a", session_id=str(pair["t2"]))
+    who = dict(session_id=sid, tenant_id="tenant_a", candidate_id=PERSON)
+    assert refusal(lambda: feedback_chat.read_chat(**who)) == "served_score_ambiguous"
+    assert all(event["event_type"] != "feedback_chat_opened" for event in session_repository.list_events(sid))
+    with pytest.raises(ScoreServingIntegrityError, match="^served_score_ambiguous$"):
+        feedback_chat.availability(session_repository.get_session(sid))
 
 
 def test_prompt_examples_use_steps_from_the_rubric():

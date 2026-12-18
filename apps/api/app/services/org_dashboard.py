@@ -43,6 +43,7 @@ def employee_population(db, tenant_id):
         AssessmentParticipantModel,
         AssessmentRunModel,
     )
+    from app.repositories.score_run_results import AmbiguousScoreResult
     from app.repositories.serving_report_reads import serving_dimensions
     from app.repositories.session_reads import session_gates
     from app.models.events import (
@@ -73,6 +74,8 @@ def employee_population(db, tenant_id):
         EventLogModel.producer == 'session_lifecycle', EventLogModel.actor == 'system',
         EventLogModel.trust_class == 'server_authoritative').group_by(EventLogModel.session_id)).all())
     results = db.execute(serving_dimensions(tenant_id, session_ids=session_ids)).all()
+    if any(row.serving_count > 1 for row in results):
+        raise AmbiguousScoreResult()
     # L541: a retired score counts as no score; each outcome counts its retired sessions.
     retired = {row.session_id for row in results if is_retired_protocol(row.scoring_protocol)}
     live = [row for row in results if row.session_id not in retired]

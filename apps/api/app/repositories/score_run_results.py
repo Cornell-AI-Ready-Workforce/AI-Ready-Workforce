@@ -9,6 +9,15 @@ from app.models.entities import ScoreResultModel, ScoreRunModel
 from app.repositories.sql_store_domains.values import _to_storage_key
 
 
+class ScoreServingIntegrityError(RuntimeError):
+    """The stored results and report cannot identify one serving score."""
+
+
+class AmbiguousScoreResult(ScoreServingIntegrityError):
+    def __init__(self) -> None:
+        super().__init__("served_score_ambiguous")
+
+
 def result_belongs_to_run():
     # Both foreign keys include the tenant, but neither enforces that
     # the result and the run refer to the same session.
@@ -28,7 +37,7 @@ def score_result_for_run(
 ) -> dict[str, Any] | None:
     key = _to_storage_key(session_id)
     with (session_factory() if db is None else nullcontext(db)) as connection:
-        row = connection.execute(
+        rows = connection.scalars(
             select(ScoreResultModel)
             .join(
                 ScoreRunModel,
@@ -37,7 +46,8 @@ def score_result_for_run(
             .where(ScoreResultModel.session_id == key)
             .where(ScoreResultModel.score_run_id == _to_storage_key(score_run_id))
             .where(ScoreRunModel.status == "completed")
-            .order_by(ScoreResultModel.id)
-            .limit(1)
-        ).scalar_one_or_none()
-        return serialize_row(row) if row is not None else None
+            .limit(2)
+        ).all()
+        if len(rows) > 1:
+            raise AmbiguousScoreResult()
+        return serialize_row(rows[0]) if rows else None

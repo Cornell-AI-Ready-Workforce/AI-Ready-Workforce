@@ -116,45 +116,61 @@ def test_report_run_belongs_to_the_same_session(projected_store, reader):
                 getattr(store, reader)(sid)
 
 
-@pytest.mark.parametrize('reader', ['history', 'cohort'])
-def test_duplicate_score_uses_one_result_in_report_order(projected_store, reader, monkeypatch):
+DUPLICATE_IDS = [pytest.param(str(UUID(int=1)), id="lower"), pytest.param(str(UUID(int=2**128 - 1)), id="higher")]
+
+
+def duplicate_result(db, result_id, duplicate_id):
+    # Change only the ID. Validation of the score payload must not cause the refusal.
+    row = db.get(ScoreResultModel, str(result_id))
+    values = {c.name: getattr(row, c.name) for c in ScoreResultModel.__table__.columns}
+    db.add(ScoreResultModel(**{**values, "id": duplicate_id}))
+    return row.score_run_id
+
+
+@pytest.mark.parametrize('duplicate_id', DUPLICATE_IDS)
+@pytest.mark.parametrize('reader', ['score', 'report', 'history', 'summary', 'selection', 'cohort'])
+def test_two_results_for_a_run_are_ambiguous(projected_store, duplicate_id, reader, monkeypatch):
     from app.models.assessments import AssessmentRunModel
     from app.services import cohort_report
 
-    factory, ((sid, rid, _), _) = projected_store
-    with factory.begin() as db:
-        AssessmentRunModel.__table__.create(db.get_bind())
-        row = db.get(ScoreResultModel, rid)
-        run = row.score_run_id
-        values = {c.name: getattr(row, c.name) for c in ScoreResultModel.__table__.columns}
-        # A later insert can have an earlier result ID. The two reads must agree.
-        first = str(UUID(int=1))
-        db.add(ScoreResultModel(**{**values, 'id': first, 'overall_score': .3,
-                                  'dimension_scores': {'diligence': .2}}))
-        db.get(ReportModel, sid).payload = {'score_result': {'id': first}}
-    store = SQLStore(session_factory=factory)
-    assert store.current_serving_report(sid)['score_result']['id'] == first
-    if reader == 'history':
-        assert str(store.score_result_for_run(sid, run)['id']) == first
-    else:
-        monkeypatch.setattr(cohort_report, 'get_session_for_tenant', lambda _key: factory())
-        data = cohort_report.build_cohort_report('tenant_a').participant_rows
-        assert [(item.session_id, item.dimension_scores) for item in data] == [(sid, {'diligence': .2})]
-
-
-@pytest.mark.parametrize('selected', [False, True])
-def test_current_report_matches_the_first_result_of_its_own_run(projected_store, selected):
     factory, ((sid, rid, _), (foreign, *_)) = projected_store
     with factory.begin() as db:
-        # Match the single-report reader's order when a completed run has two results.
-        first = db.get(ScoreResultModel, rid)
-        values = {column.name: getattr(first, column.name) for column in ScoreResultModel.__table__.columns}
-        db.add(ScoreResultModel(**{**values, 'id': str(UUID(int=(1 << 128) - 1)), 'overall_score': .2}))
-    ids = [sid, foreign] if not selected else select(SessionModel.id)
-    summaries = current_serving_reports(factory, ids, tenant_id='tenant_a')
+        AssessmentRunModel.__table__.create(db.get_bind())
+        run = duplicate_result(db, rid, duplicate_id)
+    store = SQLStore(session_factory=factory)
+    monkeypatch.setattr(cohort_report, 'get_session_for_tenant', lambda _key: factory())
+    reads = {
+        'score': lambda: store.current_score_result(sid),
+        'report': lambda: store.current_serving_report(sid),
+        'history': lambda: store.score_result_for_run(sid, run),
+        'summary': lambda: store.current_serving_reports([sid, foreign], tenant_id='tenant_a'),
+        'selection': lambda: store.current_serving_reports(select(SessionModel.id), tenant_id='tenant_a'),
+        'cohort': lambda: cohort_report.build_cohort_report('tenant_a'),
+    }
+    error = cohort_report.CohortReportStateError if reader == 'cohort' else ScoreServingIntegrityError
+    with pytest.raises(error, match='^served_score_ambiguous$'):
+        reads[reader]()
+
+
+def test_ambiguity_stays_with_the_selected_session_and_run(projected_store):
+    factory, ((sid, rid, _), (_, foreign, _)) = projected_store
+    with factory.begin() as db:
+        duplicate_result(db, foreign, str(uuid4()))
+        prior = str(uuid4())
+        db.add(ScoreRunModel(id=prior, tenant_id='tenant_a', session_id=sid, scorer_version='test',
+                             rubric_record_id='rubric', rubric_version='v1', is_current=False, status='completed'))
+        current = db.get(ScoreResultModel, rid)
+        values = {column.name: getattr(current, column.name) for column in ScoreResultModel.__table__.columns}
+        for _ in range(2):
+            db.add(ScoreResultModel(**{**values, 'id': str(uuid4()), 'score_run_id': prior}))
+    store = SQLStore(session_factory=factory)
+    assert str(store.current_score_result(sid)['id']) == rid
+    assert store.current_serving_report(sid)['score_result']['id'] == rid
+    summaries = store.current_serving_reports(select(SessionModel.id), tenant_id='tenant_a')
     assert list(summaries) == [sid]
     assert summaries[sid]['score_result']['id'] == rid
-    assert summaries[sid]['score_result']['overall_score'] == .7
+    with pytest.raises(ScoreServingIntegrityError, match='^served_score_ambiguous$'):
+        store.score_result_for_run(sid, prior)
 
 
 @pytest.mark.parametrize('prior', ['matching', 'missing', 'duplicate', 'unrelated_run', 'incomplete_run'])

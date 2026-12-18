@@ -4,43 +4,56 @@ from sqlalchemy import Select, and_, case, func, select
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.models.score_promotions import ScorePromotionModel
-from app.repositories.score_run_results import result_belongs_to_run
+from app.repositories.score_run_results import AmbiguousScoreResult, ScoreServingIntegrityError, result_belongs_to_run
 from app.schemas.score_protocols import is_retired_protocol
 
 
-def serving_result_keys(tenant_id: str, *, session_ids=None):
-    # Group once per session so flattened integrity predicates reuse the serving
-    # result and existence check instead of repeating correlated lookups (#425).
-    query = select(
-        ScoreResultModel.session_id,
-        func.min(ScoreResultModel.id).filter(ScoreRunModel.id.is_not(None)).label("serving_id"),
-    ).outerjoin(ScoreRunModel, and_(
+def _serving_identity():
+    # Count only matching current runs. Keep history in the outer join so
+    # readers can distinguish an unscored session from a broken current link.
+    count = func.count(ScoreRunModel.id)
+    only_id = func.max(ScoreResultModel.id).filter(ScoreRunModel.id.is_not(None))
+    return select(
+        count.label("serving_count"),
+        case((count == 1, only_id)).label("serving_id"),
+    ).select_from(ScoreResultModel).outerjoin(ScoreRunModel, and_(
         result_belongs_to_run(),
-        ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
-    )).where(ScoreResultModel.tenant_id == tenant_id)
+        ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
+    ))
+
+
+def session_result_key(session_id: str):
+    """One aggregate row, including when the tenant-scoped session has no results."""
+    return _serving_identity().add_columns(
+        func.count(ScoreResultModel.id).label("result_count"),
+    ).where(ScoreResultModel.session_id == session_id).subquery()
+
+
+def serving_result_keys(tenant_id: str, *, session_ids=None):
+    # Group once so report integrity checks reuse the same lookup (#425).
+    query = _serving_identity().add_columns(
+        ScoreResultModel.tenant_id, ScoreResultModel.session_id,
+    ).where(ScoreResultModel.tenant_id == tenant_id)
     if session_ids is not None:
         query = query.where(ScoreResultModel.session_id.in_(session_ids))
-    return query.group_by(ScoreResultModel.session_id).subquery()
+    return query.group_by(ScoreResultModel.tenant_id, ScoreResultModel.session_id).subquery()
 
 
 def serving_dimensions(tenant_id: str, *, session_ids=None):
-    """One score per session, using the same result order as a single report."""
+    """Keep ambiguous sessions visible to the caller without choosing either score."""
     keys = serving_result_keys(tenant_id, session_ids=session_ids)
     return select(
-        ScoreResultModel.tenant_id,
-        ScoreResultModel.session_id,
+        keys.c.tenant_id, keys.c.session_id, keys.c.serving_count,
         ScoreResultModel.dimension_scores,
         ScoreResultModel.scoring_protocol,
-    ).join(keys, and_(
+    ).select_from(keys).outerjoin(ScoreResultModel, and_(
+        ScoreResultModel.tenant_id == keys.c.tenant_id,
         ScoreResultModel.session_id == keys.c.session_id,
         ScoreResultModel.id == keys.c.serving_id,
-    )).where(ScoreResultModel.tenant_id == tenant_id)
+    )).where(keys.c.serving_count > 0)
 
 
 def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> dict[str, dict]:
-    # Import at call time because SQLStore owns the existing public error class.
-    from app.repositories.sql_store import ScoreServingIntegrityError
-
     keys = session_ids if isinstance(session_ids, Select) else {str(key) for key in session_ids}
     if not isinstance(keys, Select) and not keys:
         return {}
@@ -61,6 +74,7 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
              else_=ScoreResultModel.scored_at).label("scored_at"),
         ScorePromotionModel.session_id.label("promotion_id"),
         ScoreResultModel.needs_human_review, ScoreResultModel.trigger_codes,
+        results.c.serving_count,
         results.c.session_id.is_not(None).label("any_result"),
     ).outerjoin(ReportModel, and_(
         ReportModel.tenant_id == tenant_id, ReportModel.session_id == SessionModel.id,
@@ -74,6 +88,8 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
     summaries = {}
     with session_factory() as db:
         for row in db.execute(query):
+            if row.serving_count is not None and row.serving_count > 1:
+                raise AmbiguousScoreResult()
             if row.promotion_id is not None and row.scored_at is None:
                 raise ScoreServingIntegrityError("score_switch_prior_result_missing")
             if row.result_id is not None:

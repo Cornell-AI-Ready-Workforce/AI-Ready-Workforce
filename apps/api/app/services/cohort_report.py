@@ -350,24 +350,18 @@ def _load_cohort_data(
     tenant_id: str,
     run_id: str | None = None,
 ) -> tuple[list[CohortParticipantRow], int, list[str]]:
-    """Every tenant session with its run, the scope's invited count, and run order.
-
-    Suppression in one scope depends on every other scope, so the rows always
-    cover the whole tenant; ``assemble_cohort_report`` narrows them to the run.
-    """
+    """Load the whole tenant for suppression across runs and count invitations in scope."""
     current_scores = serving_dimensions(tenant_id).subquery()
     statement = (
         select(
             SessionModel.id,
             SessionModel.status,
-            *(
-                SessionModel.policy[field].label(field)
-                for field in _POLICY_FIELDS
-            ),
+            *(SessionModel.policy[field].label(field) for field in _POLICY_FIELDS),
             _JsonType(SessionModel.policy).label("policy_type"),
             _JsonType(SessionModel.policy, literal("attempt_index")).label(
                 "attempt_index_type"
             ),
+            current_scores.c.serving_count,
             current_scores.c.dimension_scores,
             current_scores.c.scoring_protocol,
             AssessmentParticipantModel.run_id,
@@ -430,6 +424,8 @@ def _load_cohort_data(
 
     participant_rows: list[CohortParticipantRow] = []
     for source in source_rows:
+        if source.serving_count is not None and source.serving_count > 1:
+            raise CohortReportStateError("served_score_ambiguous")
         scored = score_publication(score_available=source.dimension_scores is not None).score_available
         if source.status == "scored" and not scored:
             raise CohortReportStateError("cohort report cannot serve a scored session without a current score")

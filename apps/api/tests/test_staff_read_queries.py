@@ -203,6 +203,8 @@ def test_report_facts_plan_evaluates_score_lookups_once_per_session(client, view
 
 @pytest.mark.parametrize("state,error", [
     ("current", None),
+    ("duplicate_low", "served_score_ambiguous"),
+    ("duplicate_high", "served_score_ambiguous"),
     ("noncurrent", "has score results but no completed current run"),
     ("running", "has score results but no completed current run"),
     ("missing_report", "has a completed current result but no report"),
@@ -231,11 +233,11 @@ def test_report_facts_preserve_serving_and_any_result_integrity(client, state, e
             with get_session_for_tenant("tenant_a") as db:
                 db.execute(delete(model).where(model.tenant_id == "tenant_a", model.session_id == str(sid)))
                 db.commit()
+        elif state.startswith("duplicate"):
+            key = UUID(int=1 if state == "duplicate_low" else 2**128 - 1)
+            store.scores[key] = {**store.scores[result_id], "id": str(key)}
         else:
-            # Several results can reference one run. The first ID still wins.
-            lowest_id = UUID(int=1)
             score = store.scores[result_id]
-            store.scores[lowest_id] = {**score, "id": str(lowest_id)}
             historical = record_score_run(
                 tenant_id="tenant_a", session_id=str(sid), scorer_version=score["scorer_version"],
                 rubric=RubricProvenance(rubric_record_id="test-rubric", version=score["rubric_version"],
@@ -243,8 +245,6 @@ def test_report_facts_preserve_serving_and_any_result_integrity(client, state, e
                 status="completed", is_current=False,
             )
             store.scores[UUID(int=0)] = {**score, "id": str(UUID(int=0)), "score_run_id": historical["id"]}
-            store.reports[sid] = {**report, "score_result": {**report["score_result"], "id": str(lowest_id)}}
-            result_id = lowest_id
         if error:
             with pytest.raises(ScoreServingIntegrityError, match=error):
                 employer_read_models._report_facts("tenant_a")

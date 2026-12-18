@@ -8,6 +8,8 @@ from sqlalchemy import select
 from app.db.session import SessionLocal
 from app.models.entities import CalibrationScoreModel, SubmissionReviewModel
 from app.repositories.runtime import scoring_repository
+from app.repositories.sql_store import ScoreServingIntegrityError
+from test_hot_json_reads import DUPLICATE_IDS, duplicate_result
 from test_retired_staff_reads import _review
 from test_retired_mixed_statistics import _receipt
 from test_score_switch import imported_pair, switch
@@ -98,11 +100,9 @@ def test_completion_probe_does_not_count_promotion(client, operator_headers, adm
     assert after.status_code == 200 and after.json() == before.json()
 
 
-@pytest.mark.parametrize("duplicate", [False, True])
-def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, duplicate):
+@pytest.mark.parametrize("duplicate_id", [None, *DUPLICATE_IDS])
+def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, duplicate_id):
     from app.models.assessments import AssessmentParticipantModel, EmployeeLinkModel, EmployeeUploadBatchModel, ScenarioAssignmentModel
-    from app.models.score_reports import ScoreResultModel
-    from app.models.score_runs import ScoreRunModel
     from app.services.org_dashboard import employee_population
 
     first, _, run_id = promoted
@@ -119,18 +119,17 @@ def test_organization_dashboard_sql_reads_promoted_dimension_levels(promoted, du
         participant = db.scalar(select(AssessmentParticipantModel).where(AssessmentParticipantModel.session_id == str(first.id)))
         db.add(EmployeeLinkModel(participant_id=participant.id, tenant_id="tenant_a", batch_id=batch,
                                   email="p@example.test", row_number=1))
-        if duplicate:
-            current = db.scalars(select(ScoreResultModel).join(
-                ScoreRunModel, ScoreRunModel.id == ScoreResultModel.score_run_id
-            ).where(ScoreResultModel.session_id == str(first.id), ScoreRunModel.is_current.is_(True))).one()
-            values = {c.name: getattr(current, c.name) for c in ScoreResultModel.__table__.columns}
-            db.add(ScoreResultModel(**{**values, "id": "00000000-0000-0000-0000-000000000001",
-                                      "dimension_scores": {"diligence": .2}}))
+        if duplicate_id:
+            duplicate_result(db, scoring_repository.get_score(first.id).id, duplicate_id)
     with SessionLocal() as db:
+        if duplicate_id:
+            with pytest.raises(ScoreServingIntegrityError, match="^served_score_ambiguous$"):
+                employee_population(db, "tenant_a")
+            return
         rows = employee_population(db, "tenant_a")
     assert len(rows) == 1
     levels = dict.fromkeys(("delegation", "description", "discernment", "diligence"), 4)
-    assert rows[0].task_1 == ({"diligence": 1} if duplicate else levels)
+    assert rows[0].task_1 == levels
     assert rows[0].task_2 == levels
     assert rows[0].retired_sessions == 0
 

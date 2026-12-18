@@ -26,15 +26,16 @@ and keeps serving. The permanent-failure path uses
 the same lock order.
 
 A score result belongs to a run only when the tenant, session and run ID
-all match. Serving reads also require a completed current run. A report
-must name that run’s first result in result ID order. The cohort report,
-employee dashboard and historical run read use the same order. A second
-result with a higher ID cannot count a participant twice or change the
-displayed score. A reversal still requires exactly one original result.
-If a session has a result without a matching completed current run, the
-serving read raises an
-integrity error. A historical read can select an earlier completed run
-with the same tenant and session.
+all match. A scored session must have exactly one result for its completed
+current run. Its report must name that result. If two results match, the
+score, report, dashboard and cohort readers refuse the ambiguous score
+regardless of ID order. A missing current run also raises an integrity error.
+
+Feedback chat reads the run recorded on the feedback receipt. It and other
+explicit run reads require a single result for that completed run, even
+when a later run is current. A reversal requires one original result.
+Ordinary research archives retain the stored rows. The export score selector
+and the Task 2 packet reject multiple served results for one session.
 
 Feedback copy provenance (L318, L321):
 
