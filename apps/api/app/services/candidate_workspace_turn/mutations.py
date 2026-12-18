@@ -229,7 +229,8 @@ def _mutation_handlers(
                 str(exc).split(":", 1)[0]
                 or "assistant_changeset_prepare_failed"
             )
-            if error_code in ('deck_contract_violation', 'output_contract_violation'):
+            # A save after compilation can make a valid base stale under the apply lock.
+            if error_code in ('deck_contract_violation', 'output_contract_violation', 'stale_base_revision'):
                 raise AssistantChangesetCompileError(str(exc)) from exc
             persist_mutation_failure(row, error_code=error_code)
             raise _RecordedCandidateWorkspaceAssistantTurnError(

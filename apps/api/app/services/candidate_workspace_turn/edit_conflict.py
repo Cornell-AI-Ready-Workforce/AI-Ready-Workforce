@@ -10,6 +10,7 @@ from app.services.ai_assistant_tools import AssistantChangesetCompileError
 from app.services.assistant_changeset_errors import participant_edit_conflict_result
 from app.services.candidate_workspace import workspace_service
 from app.services.candidate_workspace_turn.edit_units import EditUnit, edit_units
+from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssistantTurnError
 from app.services.candidate_workspace_turn.events import _event_position
 
 
@@ -170,8 +171,11 @@ def event_positions(events: list[dict[str, Any]]) -> dict[str, int]:
         elif event["event_type"] in {"artifact_revision_saved", "artifact_revision_restored"}:
             positions[payload["revision_id"]] = _event_position(event)
         elif event["event_type"] == "changeset_applied":
-            for revision in payload["revisions"]:
-                positions[revision["revision_id"]] = _event_position(event)
+            try:
+                for revision in payload["revisions"]:
+                    positions[revision["revision_id"]] = _event_position(event)
+            except (KeyError, TypeError) as exc:
+                raise CandidateWorkspaceAssistantTurnError("assistant_turn_state_malformed") from exc
     return positions
 
 

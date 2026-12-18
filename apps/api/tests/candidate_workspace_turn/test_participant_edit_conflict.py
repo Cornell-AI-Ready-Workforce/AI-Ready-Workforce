@@ -128,16 +128,29 @@ def turn(client, candidate_headers, monkeypatch):
     return state
 
 
-def test_stale_then_conflict_and_replay(turn):
+@pytest.mark.parametrize("when", ["before_compile", "before_apply"])
+def test_stale_then_conflict_and_replay(turn, monkeypatch, when):
+    from app.services.candidate_workspace_turn import mutations
+
     turn.request()
     base = turn.head()["revision_id"]
 
-    def manual_save():
-        turn.save("16\nB")
+    def first_edit():
+        if when == "before_compile":
+            turn.save("16\nB")
         return edit(base, "20", "stale")
 
+    if when == "before_apply":
+        apply = mutations.complete_changeset_tool_invocation
+
+        def manual_save(*args, **kwargs):
+            turn.save("16\nB")
+            return apply(*args, **kwargs)
+
+        monkeypatch.setattr(mutations, "complete_changeset_tool_invocation", manual_save)
+
     result = turn.run(
-        response(call("read", {"path": PATH})), manual_save,
+        response(call("read", {"path": PATH})), first_edit,
         response(call("read", {"path": PATH}, "again")),
         lambda: edit(turn.head()["revision_id"], "16", "retry"),
     )
@@ -159,6 +172,32 @@ def test_stale_then_conflict_and_replay(turn):
     failures = [event["payload"] for event in events if event["event_type"] == "assistant_changeset_prepare_failed"]
     assert [payload["error_code"] for payload in failures] == ["stale_base_revision", CODE]
     assert all("saved_text" not in event["payload"] for event in events)
+
+
+def test_save_just_before_apply_rolls_back_both_files_and_allows_a_new_disjoint_change(turn, monkeypatch):
+    from app.services.candidate_workspace_turn import mutations
+
+    other = turn.create("Other", OTHER)
+    turn.request()
+    apply = mutations.complete_changeset_tool_invocation
+
+    def race(*args, **kwargs):
+        monkeypatch.setattr(mutations, "complete_changeset_tool_invocation", apply)
+        turn.save("16\nB")
+        return apply(*args, **kwargs)
+
+    monkeypatch.setattr(mutations, "complete_changeset_tool_invocation", race)
+    first = response(call("write", {**NOTE, "files": [
+        {"path": OTHER, "content": "New", "base_revision_id": workspace_service.get_artifact(other)["latest_revision_id"]},
+        {"path": PATH, "content": "20\nC", "base_revision_id": turn.head()["revision_id"]},
+    ]}))
+    result = turn.run(first, response(call("read", {"path": PATH}, "again")),
+                      lambda: edit(turn.head()["revision_id"], "B", "retry"))
+    assert result["changeset"]["status"] == "applied"
+    assert turn.results[0]["error_code"] == "stale_base_revision"
+    assert workspace_service.get_artifact(other)["latest_revision"]["content"] == "Other"
+    assert turn.head()["content"] == "16\n12"
+    assert turn.run()["changeset"] == result["changeset"]
 
 
 def test_different_line(turn):

@@ -8,7 +8,10 @@ The Assistant compares participant saves to the request in session event order.
 A save that arrives after the initial snapshot counts as later. The first
 conflict blocks further changes in that turn, including on worker resume.
 The turn preserves the participant’s edit and asks which change to keep.
-The final atomic write still checks the base revision to cover later races.
+The final atomic write checks the base revision again. If a save races
+with that check, the entire change rolls back. The Assistant receives
+the same stale-revision result as during compilation. It can read the new
+revision and retry. The overlap check still applies to that retry.
 
 The comparison tracks text lines, removed ranges and edited HTML elements.
 The Assistant may move a new line the participant saved if the exact text

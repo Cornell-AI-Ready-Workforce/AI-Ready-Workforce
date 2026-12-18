@@ -120,6 +120,15 @@ def test_first_conflict_selects_message(turn, removal_first):
     turn.conflict("A\nC\nX" if removal_first else "X\nB\nD", REMOVAL if removal_first else MESSAGE)
 
 
+@pytest.mark.parametrize("payload", [{}, {"revisions": [dict(artifact_id="file")]}])
+def test_incomplete_change_history_has_a_sanitized_error(payload):
+    from app.services.candidate_workspace_turn.edit_conflict import event_positions
+    from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssistantTurnError
+
+    with pytest.raises(CandidateWorkspaceAssistantTurnError, match="^assistant_turn_state_malformed$"):
+        event_positions([{"event_type": "changeset_applied", "stream_position": 1, "payload": payload}])
+
+
 @pytest.mark.parametrize("prior", ["participant", "assistant"])
 def test_skip_history_for_a_base_that_predates_the_request(turn, monkeypatch, prior):
     from uuid import UUID
