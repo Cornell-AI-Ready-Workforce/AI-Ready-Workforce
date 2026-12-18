@@ -383,18 +383,12 @@ def test_a_served_steps_v1_task1_row_without_served_cards_is_refused(pair):
     assert _refusal(pair["t2"]) == "steps_task1_cards_missing"
 
 
-def test_two_served_task1_rows_are_refused(pair):
-    # The database allows one current run per session; a second score row of that run is a second served row.
+def test_two_served_task1_rows_are_refused(pair, request):
+    from test_hot_json_reads import legacy_duplicate
+
     with SessionLocal.begin() as db:
-        db.add(
-            _score_row(
-                session_id=pair["t1"],
-                run_id=pair["served_run"],
-                protocol=MOVES,
-                session_record=MOVES_REPORT,
-                scorer_version=ENGINE_SHA,
-            )
-        )
+        result = db.query(ScoreResultModel).filter_by(score_run_id=pair["served_run"]).one()
+        legacy_duplicate(request, db, result.id, str(uuid4()))
     assert _refusal(pair["t2"]) == "served_score_ambiguous"
 
 
