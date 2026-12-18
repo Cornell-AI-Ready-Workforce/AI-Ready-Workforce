@@ -103,6 +103,16 @@ def validate_evidence(spec, dimension, data, facts, context, ids=None):
         rules = spec.specification.get('derivation', {})
         if (uses_hand_edits(rules.get('candidates_contract', {}).get('builder'), dimension)
                 and 'dis_hand_edits' in data):
+            # Deriving saved evidence can bypass the pre-call context check.
+            code = (context or {}).get("code_facts")
+            if not isinstance(code, dict) or "first_output" not in code:
+                return data, [dict(field="$", error="missing_code_facts")]
+            first = code["first_output"]
+            if first is not None and (
+                not isinstance(first, str)
+                or context.get("act_kinds", {}).get(first) != "ai_revision"
+            ):
+                return data, [dict(field="$", error="invalid_first_output")]
             # L670 code evidence is not a field in the unchanged legacy answer wire.
             fields = dict(data)
             edits = fields.pop('dis_hand_edits')

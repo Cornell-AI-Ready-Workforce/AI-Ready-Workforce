@@ -157,6 +157,19 @@ def test_chat_alone_does_not_create_an_ai_file_to_edit(selected):
     assert cell["item_statuses"]["dis_14"] == "cannot_assess"
 
 
+@pytest.mark.parametrize("code", [None, {}, {"first_output": "M1"}, {"first_output": "missing"}])
+def test_hand_edit_opportunity_needs_valid_code_evidence(selected, code):
+    req = request("M1 A1 M2 X1 R3:person_edit S")
+    wire = answer(row("M2", dis_content_changes=True, dis_things=["T1"]), row("R3"))
+    fields, errors = validate(req, wire)
+    assert not errors
+    if code is not None:
+        code = {k: v for k, v in req.context["code_facts"].items() if k != "first_output"} | code
+    context = dict(req.context, code_facts=code)
+    with pytest.raises(ValueError, match="^engine_score_validation_refused$"):
+        derive_cell(selected.rubric, DIM, fields, req.facts, context)
+
+
 def test_a_saved_edit_cannot_substitute_for_questioning_an_ai_claim(selected):
     req = request("M1 A1 M2 X1 R3:person_edit S")
     wire = answer(row("M2", dis_questions_claim=True), row("R3"))

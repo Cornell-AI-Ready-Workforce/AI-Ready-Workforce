@@ -32,7 +32,11 @@ Once the Assistant revises a file, credit for a hand edit requires prior
 AI work on the edited file. If an AI file revision precedes a failed turn,
 the selected issue history still applies. A missing-record marker on a
 legacy step alone cannot make the hand edit unassessable. This rule does
-not recalculate stored scores.
+not recalculate stored scores. The rule is part of the scoring engine.
+For an exact replay, use the engine commit recorded as `scorer_version`
+along with the original unit and rubric. The rubric hash alone cannot
+identify code-derived decisions. Missing evidence about the first AI
+revision is a validation error. An explicit null means no AI file exists.
 
 ### Old-hash table
 

@@ -44,8 +44,7 @@ def test_legacy_closure_still_opens_before_raise(draft):
 
 
 def test_present_starting_revision_closes_without_kind_test():
-    req = request()
-    req.context['act_kinds']['R3'] = 'starting'
+    req = request('A1:ai_change R3:starting M5 S')
     req.context['act_positions']['R3'] = -1
     fields, errors = validate(req, answer(row('M5', dis_questions_claim=True, dis_things=['T1'])))
     assert errors == []
