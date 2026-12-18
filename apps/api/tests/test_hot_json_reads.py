@@ -131,7 +131,7 @@ def test_current_report_matches_the_first_result_of_its_own_run(projected_store,
     assert summaries[sid]['score_result']['overall_score'] == .7
 
 
-@pytest.mark.parametrize('prior', ['matching', 'missing', 'duplicate'])
+@pytest.mark.parametrize('prior', ['matching', 'missing', 'duplicate', 'unrelated_run', 'incomplete_run'])
 def test_promoted_summary_requires_the_original_score_from_this_session(projected_store, prior):
     factory, identities = projected_store
     sid, result_id, _ = identities[0]
@@ -139,8 +139,15 @@ def test_promoted_summary_requires_the_original_score_from_this_session(projecte
     with factory.begin() as db:
         current = db.get(ScoreResultModel, result_id)
         prior_run = str(uuid4())
-        db.add(ScoreRunModel(id=prior_run, tenant_id='tenant_a', session_id=sid, scorer_version='test',
-                             rubric_record_id='rubric', rubric_version='v1', status='completed', is_current=False))
+        run_session = sid
+        if prior == 'unrelated_run':
+            run_session = str(uuid4())
+            session = db.get(SessionModel, sid)
+            values = {column.name: getattr(session, column.name) for column in SessionModel.__table__.columns}
+            db.add(SessionModel(**{**values, 'id': run_session}))
+        db.add(ScoreRunModel(id=prior_run, tenant_id='tenant_a', session_id=run_session, scorer_version='test',
+                             rubric_record_id='rubric', rubric_version='v1', is_current=False,
+                             status='failed' if prior == 'incomplete_run' else 'completed'))
         db.add(ScorePromotionModel(tenant_id='tenant_a', session_id=sid, prior_run_id=prior_run,
                                    promoted_run_id=current.score_run_id, saved_report={}))
         if prior != 'missing':

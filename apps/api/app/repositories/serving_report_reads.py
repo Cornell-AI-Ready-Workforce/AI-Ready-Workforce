@@ -1,12 +1,23 @@
 """Serving report identity checks and score summaries without report payloads."""
 from sqlalchemy import Select, and_, case, func, select
-from sqlalchemy.orm import aliased
 
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.models.score_promotions import ScorePromotionModel
 from app.repositories.score_run_results import result_belongs_to_run
 from app.schemas.score_protocols import is_retired_protocol
+
+
+def serving_result_keys(tenant_id: str):
+    # Group once per session so flattened integrity predicates reuse the serving
+    # result and existence check instead of repeating correlated lookups (#425).
+    return select(
+        ScoreResultModel.session_id,
+        func.min(ScoreResultModel.id).filter(ScoreRunModel.id.is_not(None)).label("serving_id"),
+    ).outerjoin(ScoreRunModel, and_(
+        result_belongs_to_run(),
+        ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
+    )).where(ScoreResultModel.tenant_id == tenant_id).group_by(ScoreResultModel.session_id).subquery()
 
 
 def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> dict[str, dict]:
@@ -16,19 +27,15 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
     keys = session_ids if isinstance(session_ids, Select) else {str(key) for key in session_ids}
     if not isinstance(keys, Select) and not keys:
         return {}
-    serving_result = select(ScoreResultModel.id).join(ScoreRunModel, result_belongs_to_run()).where(
-        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
-        ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
-    ).order_by(ScoreResultModel.id).limit(1).correlate(SessionModel).scalar_subquery()
-    any_result = select(ScoreResultModel.id).where(
-        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
-    ).correlate(SessionModel).exists()
-    prior = aliased(ScoreResultModel)
+    results = serving_result_keys(tenant_id)
     # Only a promoted run needs the original timestamp.
     # scored_at is non-null. A missing or ambiguous prior result yields NULL.
-    prior_scored_at = select(func.max(prior.scored_at)).where(
-        prior.tenant_id == tenant_id, prior.session_id == SessionModel.id,
-        prior.score_run_id == ScorePromotionModel.prior_run_id,
+    prior_scored_at = select(func.max(ScoreResultModel.scored_at)).join(
+        ScoreRunModel, result_belongs_to_run(),
+    ).where(
+        ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
+        ScoreResultModel.score_run_id == ScorePromotionModel.prior_run_id,
+        ScoreRunModel.status == "completed",
     ).having(func.count() == 1).correlate(SessionModel, ScorePromotionModel).scalar_subquery()
     query = select(
         SessionModel.id, ReportModel.session_id.label("report_session_id"), ReportModel.score_result_id,
@@ -37,14 +44,12 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
              else_=ScoreResultModel.scored_at).label("scored_at"),
         ScorePromotionModel.session_id.label("promotion_id"),
         ScoreResultModel.needs_human_review, ScoreResultModel.trigger_codes,
-        any_result.label("any_result"),
+        results.c.session_id.is_not(None).label("any_result"),
     ).outerjoin(ReportModel, and_(
         ReportModel.tenant_id == tenant_id, ReportModel.session_id == SessionModel.id,
-    )).outerjoin(ScoreResultModel, and_(
-        # Expose the session key to the planner. The correlated result ID alone
-        # can turn a single-session request into a hash of every tenant score.
+    )).outerjoin(results, results.c.session_id == SessionModel.id).outerjoin(ScoreResultModel, and_(
         ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.session_id == SessionModel.id,
-        ScoreResultModel.id == serving_result,
+        ScoreResultModel.id == results.c.serving_id,
     )).outerjoin(ScorePromotionModel, and_(
         ScorePromotionModel.tenant_id == tenant_id, ScorePromotionModel.session_id == SessionModel.id,
         ScorePromotionModel.promoted_run_id == ScoreResultModel.score_run_id,

@@ -21,7 +21,7 @@
  "apps/api/app/services/cohort_report.py": 25857,
  "apps/api/app/services/cowork_brief.py": 25085,
  "apps/api/app/services/demo_fixtures.py": 66953,
- "apps/api/app/services/employer_read_models.py": 64453,
+ "apps/api/app/services/employer_read_models.py": 63888,
  "apps/api/app/services/feedback_assistant.py": 20450,
  "apps/api/app/services/feedback_chat.py": 33533,
  "apps/api/app/services/generation.py": 59991,
