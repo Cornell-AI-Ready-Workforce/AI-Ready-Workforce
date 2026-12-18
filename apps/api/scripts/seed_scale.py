@@ -32,6 +32,34 @@ def write_private(path: Path, content: str) -> None:
     path.write_text(content)
 
 
+def seed_prior_result(db, *, tenant_id, session_id):
+    """Retain the live report and add a resolvable prior version to the disposable template."""
+    from uuid import uuid4
+    from sqlalchemy import select
+    from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
+    from app.models.score_promotions import ScorePromotionModel
+    from app.services.score_switch import _saved
+
+    runs, scores = ScoreRunModel.__table__, ScoreResultModel.__table__
+    current = db.execute(select(runs).where(
+        runs.c.tenant_id == tenant_id, runs.c.session_id == session_id, runs.c.is_current.is_(True),
+    )).mappings().one()
+    result = db.execute(select(scores).where(
+        scores.c.tenant_id == tenant_id, scores.c.session_id == session_id, scores.c.score_run_id == current["id"],
+    )).mappings().one()
+    prior_id, result_id = str(uuid4()), str(uuid4())
+    db.execute(runs.insert(), {**current, "id": prior_id, "is_current": False, "job_id": None,
+                               "job_attempt": None, "judge_checkpoint_provenance": None})
+    db.execute(scores.insert(), {**result, "id": result_id, "score_run_id": prior_id})
+    saved = _saved(db.scalars(select(ReportModel).where(
+        ReportModel.tenant_id == tenant_id, ReportModel.session_id == session_id,
+    )).one())
+    saved["score_result_id"] = result_id
+    saved["payload"]["score_result"].update(id=result_id, score_run_id=prior_id)
+    db.add(ScorePromotionModel(tenant_id=tenant_id, session_id=session_id, prior_run_id=prior_id,
+                               promoted_run_id=current["id"], saved_report=saved))
+
+
 def seed_optional_history(row: dict) -> None:
     """Populate optional growing relations, so empty-table plans cannot hide regressions."""
     from uuid import uuid4
@@ -58,6 +86,7 @@ def seed_optional_history(row: dict) -> None:
     common = {"tenant_id": row["tenant_id"], "session_id": row["session_id"]}
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
+        seed_prior_result(db, **common)
         revision = db.scalar(select(CandidateWorkspaceArtifactRevisionModel).where(
             CandidateWorkspaceArtifactRevisionModel.artifact_id == row["artifact_id"]
         ).order_by(CandidateWorkspaceArtifactRevisionModel.revision_number.desc()).limit(1))
@@ -95,6 +124,34 @@ def seed_optional_history(row: dict) -> None:
         db.commit()
 
 
+def seed_retry_checkpoints(conn):
+    """Exercise checkpoint indexes with inactive, future retries, never with a published job."""
+    from sqlalchemy import text
+    from aiw_scoring.engine_api import checkpoint_digest
+    from app.services.steps_checkpoint_store import VERSION
+
+    # Scale-only records test cardinality and linkage. Real checkpoint content is checked
+    # during the synthetic lifecycle, before successful publication clears it.
+    sample = {"source": "scale_history"}
+    conn.execute(text("""WITH interrupted AS (
+        INSERT INTO score_runs
+            (id, tenant_id, session_id, scorer_version, rubric_record_id, rubric_version, rubric_owner_tenant_id,
+             status, is_current, created_at, job_id, job_attempt, mode)
+        SELECT gen_random_uuid()::text, j.tenant_id, j.target_id, r.scorer_version, r.rubric_record_id,
+               r.rubric_version, r.rubric_owner_tenant_id, 'failed', false, j.created_at, j.id, j.attempt_count, 'live'
+        FROM job_runs j JOIN assessment_participants p ON p.tenant_id=j.tenant_id AND p.session_id=j.target_id
+        JOIN score_runs r ON r.tenant_id=p.tenant_id AND r.session_id=p.source_session_id AND r.is_current
+        WHERE j.tenant_id='scale-0' AND j.job_type='score' AND j.status='retrying' AND j.next_attempt_at > now()
+        RETURNING id, tenant_id, session_id, job_id, job_attempt, created_at
+    )
+    INSERT INTO steps_judge_checkpoints
+        (tenant_id, session_id, job_id, dimension, source_score_run_id, source_job_attempt, payload_version,
+         binding_sha256, binding_manifest, payload_sha256, payload, created_at)
+    SELECT tenant_id, session_id, job_id, 'description', id, job_attempt, :version,
+           :digest, CAST(:sample AS json), :digest, CAST(:sample AS json), created_at
+    FROM interrupted"""), dict(version=VERSION, digest=checkpoint_digest(sample), sample=json.dumps(sample)))
+
+
 def summarize_seed(engine, tables):
     """Set the history mix and measure the maintained seed database."""
     from sqlalchemy import func, select, text
@@ -113,8 +170,11 @@ def summarize_seed(engine, tables):
              created_by, attempt_count, max_attempts, next_attempt_at, created_at, updated_at)
             SELECT gen_random_uuid()::text, tenant_id, 'score',
                    CASE WHEN row_number() OVER (ORDER BY id) % 2 = 0 THEN 'failed_permanent' ELSE 'retrying' END,
-                   'session', id, '{}'::json, '{}'::json, 'scale-owner', 3, 3, now() + interval '365 days', created_at, created_at
+                   'session', id, '{}'::json, '{}'::json, 'scale-owner',
+                   CASE WHEN row_number() OVER (ORDER BY id) % 2 = 0 THEN 3 ELSE 2 END,
+                   3, now() + interval '365 days', created_at, created_at
             FROM sessions WHERE tenant_id='scale-0' AND status='submitted'"""))
+        seed_retry_checkpoints(conn)
         # Trigger updates leave live summary rows on tail pages; plain VACUUM cannot compact them.
         conn.execute(text("VACUUM (FULL, ANALYZE) job_dispatch_summary"))
         conn.execute(text("VACUUM (ANALYZE)"))

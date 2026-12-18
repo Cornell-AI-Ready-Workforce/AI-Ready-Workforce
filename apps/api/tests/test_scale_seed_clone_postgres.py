@@ -1,7 +1,6 @@
 """Exercise real template lifecycles and COPY against the database harness's migration head."""
 
 import random
-from uuid import uuid4
 
 import pytest
 from sqlalchemy import select, text
@@ -54,15 +53,6 @@ def cloned_history(client, monkeypatch, tmp_path):
         workload.score(row)
         workload.next_task(client, row)
         seed_optional_history(row)
-        # Exercise the newest FK graph even though a bench never promotes a score.
-        runs, promotions, reports = (Base.metadata.tables[name] for name in ("score_runs", "score_promotions", "reports"))
-        with engine.begin() as conn:
-            current = dict(conn.execute(select(runs).where(runs.c.session_id == row["session_id"])).mappings().one())
-            prior = {**current, "id": str(uuid4()), "is_current": False, "job_id": None}
-            conn.execute(runs.insert(), prior)
-            report = conn.execute(select(reports.c.payload).where(reports.c.session_id == row["session_id"])).scalar_one()
-            conn.execute(promotions.insert().values(session_id=row["session_id"], tenant_id=tenant,
-                prior_run_id=prior["id"], promoted_run_id=current["id"], saved_report=report))
         templates, catalog_ids = snapshot_templates(engine, tables, tenant)
         preview = clone_ids(identity_inputs(templates, tables, catalog_ids), tenant=tenant, number=1, rng=random.Random(0))
         unchanged_keys = sum(job["idempotency_key"] is not None and
@@ -110,6 +100,11 @@ def test_bulk_clone_constraints_and_dispatch_at_head(cloned_history):
             assert "steps_judge_checkpoints" not in history["templates"]
         assert conn.execute(text("SELECT count(*) FROM steps_judge_checkpoints")).scalar_one() == 0
         assert conn.execute(text("SELECT count(*) FROM score_promotions")).scalar_one() == 6
+        assert conn.execute(text("""
+            SELECT count(*) FROM score_promotions p JOIN score_results r
+              ON (p.tenant_id, p.session_id, p.prior_run_id) = (r.tenant_id, r.session_id, r.score_run_id)
+            WHERE p.saved_report ->> 'score_result_id' = r.id
+        """)).scalar_one() == 6
         assert conn.execute(text("SELECT count(*) FROM reports WHERE score_result_id <> payload->'score_result'->>'id'")).scalar_one() == 0
         assert conn.execute(text("SELECT count(*) FROM candidate_workspace_artifact_revisions WHERE format='output_html_v1'")).scalar_one() >= 12
         assert conn.execute(text("SELECT count(*) FROM assessment_participants WHERE study_entry_participant_id IS NULL")).scalar_one() == 0
@@ -167,7 +162,16 @@ def test_seed_history_mix_keeps_retries_in_the_future(cloned_history):
     _histories, tables = cloned_history
     totals, _sizes, _feedback, _states, _jobs = summarize_seed(engine, tables)
     assert totals["sessions"] == 12
+    assert totals["steps_judge_checkpoints"] == _jobs["retrying"] > 0
     with engine.connect() as conn:
+        assert conn.execute(text("""
+            SELECT count(*) FROM steps_judge_checkpoints c
+            JOIN job_runs j ON (c.tenant_id, c.job_id, c.session_id) = (j.tenant_id, j.id, j.target_id)
+            JOIN score_runs r ON (c.tenant_id, c.session_id, c.job_id, c.source_score_run_id, c.source_job_attempt)
+                               = (r.tenant_id, r.session_id, r.job_id, r.id, r.job_attempt)
+            WHERE j.status='retrying' AND j.next_attempt_at > now() AND j.attempt_count < j.max_attempts
+              AND r.status='failed' AND NOT r.is_current
+        """)).scalar_one() == _jobs["retrying"]
         assert conn.execute(text("SELECT count(*) FROM job_runs WHERE status='retrying' AND next_attempt_at > now()")).scalar_one() > 0
         assert conn.execute(text("SELECT count(*) FROM job_runs WHERE status='pending' OR (status='retrying' AND next_attempt_at <= now())")).scalar_one() == 0
         for tenant in ("scale-0", "scale-1"):
