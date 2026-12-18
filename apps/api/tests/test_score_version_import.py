@@ -205,6 +205,12 @@ ENTRY_REFUSALS = [
     ("score_version_entry_invalid", {}, lambda sid: entry(sid, task="1")),
     ("score_version_entry_invalid", {}, lambda sid: entry(sid, order_rule="random")),
     ("steps_record_dimensions_invalid", {}, lambda sid: entry(sid, dimension_order=ORDER[:3])),
+    # L760: a record may hold a unit's subset, but a Study 1 session scores all four dimensions.
+    (
+        "steps_record_dimensions_invalid",
+        {},
+        lambda sid: entry(sid, dimension_order=ORDER[:3], dimensions={name: dimension() for name in ORDER[:3]}),
+    ),
     (
         "steps_record_counts_invalid",
         {},

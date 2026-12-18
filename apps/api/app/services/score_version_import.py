@@ -31,7 +31,7 @@ from app.schemas.score_versions import (
 )
 from app.services.score_run import record_score_version
 from app.services.recovery_day_v3 import recovery_day_v3_pins
-from app.services.steps_binding import session_version_label
+from app.services.steps_binding import session_version_label, unit_dimensions
 
 FORMAT = "aiw-score-versions/1"
 VERSION_LABEL = "recovery_day_v1"
@@ -163,6 +163,9 @@ def _outcome(
     scenario_code = _scenario_code(session.instrument_snapshot)
     if scenario_code is not None:
         return "refused", scenario_code
+    # A record may hold a unit's subset (L760); the entry must hold the dimensions of the session's own unit.
+    if set(record.dimensions) != unit_dimensions(session.instrument_snapshot):
+        return "refused", "steps_record_dimensions_invalid"
     if participant is None or participant.attempt_index != entry["task"]:
         return "refused", "score_version_task_mismatch"
     # A Study 1 session keeps its stored served run; the version copies its lineage. A session served by

@@ -11,7 +11,9 @@ from app.db.router import get_session_for_tenant
 from app.models.entities import FairnessSmokeRunModel, ReportModel, ScoreResultModel
 from app.models.sessions import SessionModel
 from app.schemas.fairness import FairnessSmokeRun, FairnessSmokeRunCreate
-from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, ScoringProtocolRetiredError, is_retired_score
+from app.schemas.score_protocols import (
+    SCORING_PROTOCOL_RETIRED, STEPS_DIMENSIONS, ScoringProtocolRetiredError, is_retired_score,
+)
 from app.repositories.store import store
 from app.services.retired_copies import copy_protocols, fairness_copy
 
@@ -25,18 +27,25 @@ def _rate(numerator: int, denominator: int) -> float:
     return round(numerator / denominator, 3) if denominator else 0.0
 
 
+def _subset_record(record: object) -> bool:
+    """A steps_v1 record of a unit that names fewer than the 4 dimensions (L760); it has no overall score."""
+    dimensions = record.get("dimensions") if isinstance(record, dict) else None
+    return isinstance(dimensions, dict) and bool(dimensions) and set(dimensions) < STEPS_DIMENSIONS
+
+
 def _score_observations(
     tenant_id: str,
     *,
     target_session_id: UUID | None = None,
-) -> tuple[list[dict[str, float | bool | str]], int]:
-    """The served live scores in scope, and the count of sessions whose served score is retired (L541)."""
+) -> tuple[list[dict[str, float | bool | str]], int, int]:
+    """The served live scores in scope, and the counts of sessions left out: a retired served score (L541),
+    and a served score of a subset unit, which has no overall score (L760)."""
     observations: list[dict[str, float | bool | str]] = []
     invalid_session_ids: list[str] = []
-    retired_count = 0
+    retired_count = subset_count = 0
     query = select(
         SessionModel.id, ScoreResultModel.scoring_protocol, ScoreResultModel.overall_score,
-        ScoreResultModel.needs_human_review,
+        ScoreResultModel.needs_human_review, ScoreResultModel.session_record,
     ).join(ReportModel, and_(
         ReportModel.tenant_id == tenant_id, ReportModel.session_id == SessionModel.id,
     )).outerjoin(ScoreResultModel, and_(
@@ -47,9 +56,16 @@ def _score_observations(
         query = query.where(SessionModel.id == str(target_session_id))
     with get_session_for_tenant(tenant_id) as db:
         rows = db.execute(query).all()
-    for session_id, protocol, overall_score, needs_human_review in rows:
+    for session_id, protocol, overall_score, needs_human_review, record in rows:
         if is_retired_score(protocol):
             retired_count += 1
+            continue
+        if _subset_record(record):
+            # A subset row has no overall score by design; an overall score on one is bad data.
+            if overall_score is None:
+                subset_count += 1
+            else:
+                invalid_session_ids.append(str(session_id))
             continue
         if (
             isinstance(overall_score, bool)
@@ -71,7 +87,7 @@ def _score_observations(
         raise ValueError(
             f"fairness_score_data_invalid:{','.join(sorted(invalid_session_ids))}"
         )
-    return observations, retired_count
+    return observations, retired_count, subset_count
 
 
 def _overall_group_metrics(observations: list[dict[str, float | bool | str]]) -> dict[str, float | int]:
@@ -130,12 +146,15 @@ def create_fairness_smoke_run(
     submitted_job_id: UUID | None = None,
     request_id: str | None = None,
 ) -> FairnessSmokeRun:
-    observations, retired_count = _score_observations(tenant_id, target_session_id=payload.target_session_id)
+    observations, retired_count, subset_count = _score_observations(
+        tenant_id, target_session_id=payload.target_session_id,
+    )
     sample_size = len(observations)
 
     summary = {
         "sample_size": sample_size,
         "retired_score_excluded_count": retired_count,
+        "subset_score_excluded_count": subset_count,
         "scope_applied": {
             "scope": payload.scope,
             "target_session_id": str(payload.target_session_id) if payload.target_session_id is not None else None,

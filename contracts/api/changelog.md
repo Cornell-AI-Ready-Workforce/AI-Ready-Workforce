@@ -10,6 +10,7 @@ Last verified: 2026-12-17 (keyed tryouts; L760: ScoringUnit adds optional dimens
   The bundle import, push and check return 422 `validation_error` for an empty list, an unknown name or a repeat. They return 422 `scoring_dimensions_task2` for a unit that names fewer than four dimensions and has a Task 2, and 422 `scoring_dimension_unscored:<dimension>` for a named dimension with no scored step.
   For such a unit, the library refusals `scoring_gate_required:<gate>` and `scoring_unit_invalid` with `unit_dimension_items_minimum`, `unit_exclude_items_floor` or `unit_discernment_set_locked` apply only to the named dimensions. A library item or gate of another dimension returns 422 `scoring_item_dimension_undeclared:<item>`.
 - A steps_v1 score of a unit that names fewer than four dimensions stores `overall_score` null and a `session_record` with only the named dimensions. `AssessmentDebrief` returns one `fluency_sections` entry per named dimension, `overall_score` and `overall_score_out_of_5` null and `top_tip` null; `SelfReflectionStatus.overall_score_out_of_5` is null. These fields were already nullable. The participant export leaves the other dimensions' cells and the overall cells empty.
+  A fairness smoke run leaves such a score out of its overall metrics, and its `summary` adds `subset_score_excluded_count`. The operator score-version import refuses an entry whose dimensions are not those of the session's unit with `steps_record_dimensions_invalid`.
 
 ## Unreleased - 2026-11-29
 

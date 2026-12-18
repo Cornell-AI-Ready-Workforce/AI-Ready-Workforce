@@ -208,8 +208,8 @@ def test_fairness_report_lookup_cannot_read_another_tenant(filtered_store, monke
     monkeypatch.setattr(fairness, "get_session_for_tenant", lambda tenant: storage._tenant_session_factory())
     with with_principal(PrincipalContext(tenant_id=tenant_a, user_id="test", actor_type="staff", roles=("admin",))):
         assert len(fairness._score_observations(tenant_a)[0]) == 1
-        assert fairness._score_observations(tenant_b) == ([], 0)
-        assert fairness._score_observations(tenant_a, target_session_id=rows_b["job_runs"]["target_id"]) == ([], 0)
+        assert fairness._score_observations(tenant_b) == ([], 0, 0)
+        assert fairness._score_observations(tenant_a, target_session_id=rows_b["job_runs"]["target_id"]) == ([], 0, 0)
 
 
 def test_audit_tail_cannot_follow_or_select_another_tenant(filtered_store, owner_engine):
