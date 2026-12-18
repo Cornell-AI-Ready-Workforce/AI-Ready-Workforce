@@ -40,13 +40,16 @@
 //   !important value stays). The same step runs in OutputPage's measure; the
 //   frame cannot import it.
 // - A table that is its own scroll box (a document source's table) and runs
-//   more than 1 px past it gets a tab stop while it does, so a keyboard can
-//   scroll it, and the name of the app's table region (table-scroll.tsx,
-//   written out because the frame cannot import it) when it has no name of its
-//   own. It keeps its table role. The same measure runs it, and it takes back
-//   only what it added: the stored source is never changed. While the box has
-//   focus, the left and right arrow keys move it 80 px, as in the app's table
-//   region: WebKit does not scroll a focused box with them.
+//   more than 1 px past it gets a tab stop while it does, when it has none, so
+//   a keyboard can scroll it, and the name of the app's table region
+//   (table-scroll.tsx, written out because the frame cannot import it) when it
+//   has no name of its own (a caption, aria-label, aria-labelledby or title).
+//   It keeps its table role. The same measure runs it, and it takes back only
+//   what it added: the stored source is never changed. While a box that got
+//   something from the bridge has focus, the left and right arrow keys move it
+//   80 px, as in the app's table region, unless other code already handled the
+//   key: WebKit does not scroll a focused box with them. A table that has its
+//   own tab stop and name keeps the browser's keys.
 export const SOURCE_FRAME_BRIDGE_SCRIPT = `(() => {
 "use strict";
 const memoryStorage = () => {
@@ -172,10 +175,10 @@ const measureTables = () => {
     const added = tableStops.get(table);
     if (scrolls && !added) {
       const stop = !table.hasAttribute("tabindex");
-      const name = !table.caption && !table.hasAttribute("aria-label") && !table.hasAttribute("aria-labelledby");
+      const name = !table.caption && !table.hasAttribute("aria-label") && !table.hasAttribute("aria-labelledby") && !table.hasAttribute("title");
       if (stop) table.setAttribute("tabindex", "0");
       if (name) table.setAttribute("aria-label", "Scrollable table");
-      tableStops.set(table, { stop, name });
+      if (stop || name) tableStops.set(table, { stop, name });
     } else if (!scrolls && added) {
       if (added.stop) table.removeAttribute("tabindex");
       if (added.name) table.removeAttribute("aria-label");
@@ -186,7 +189,7 @@ const measureTables = () => {
 document.addEventListener("keydown", (event) => {
   const table = event.target;
   if (!tableStops.has(table) || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   table.scrollLeft += event.key === "ArrowRight" ? 80 : -80;
 });
