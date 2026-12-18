@@ -13,6 +13,21 @@ with that check, the entire change rolls back. The Assistant receives
 the same stale-revision result as during compilation. It can read the new
 revision and retry. The overlap check still applies to that retry.
 
+The experimental `generic_v3` Assistant distinguishes a change already made,
+an independent edit it can apply, and a conflict that needs a choice.
+Other personas keep their existing recovery instructions. The prompt pack
+version identifies the complete set of instructions across personas.
+
+For a stale edit or write to one output, the experimental Assistant can
+include the current file in the next model request. This requires a complete
+read of the specified base in the same turn, a matching file and path in
+the session, a writable output, and a complete new body within the tool
+result limit. Otherwise the error still requests an explicit read. The
+stored error and the event log omit the extra text. The replay record
+retains the exact request that included the file, as for an explicit read.
+Each resumed request checks visibility and the current revision again.
+This creates no new read action or scoring event.
+
 The comparison tracks text lines, removed ranges and edited HTML elements.
 The Assistant may move a new line the participant saved if the exact text
 occurs once in each version. A blank or repeated line can move with both

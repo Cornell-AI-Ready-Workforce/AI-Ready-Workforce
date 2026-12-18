@@ -117,6 +117,7 @@ def _mutation_handlers(
             tool_name=str(row["tool_name"]),
             error_code=error_code,
             error_detail=error_detail,
+            generic_v3=assistant_persona == "generic_v3",
         )
         if error_code in ('deck_contract_violation', 'output_contract_violation'):
             rule = (error_detail or '').split(';', 1)[0].strip()

@@ -14,7 +14,7 @@ from app.services.ai_assistant_tools import (
     AssistantChangesetCompileError,
     ai_assistant_host,
 )
-from app.services.assistant_file_reads import list_prior_read_results
+from app.services.assistant_file_reads import list_prior_read_results, stale_read_context
 from app.services.assistant_source_pack_reads import preload_attempt_source_pack_reads
 from app.services.workspace_source_attachments import attached_source_ids
 from app.content.candidate_workspace_identity import canonical_tool_result
@@ -311,11 +311,14 @@ def _run_tool_steps(
             request_message_id=request_message_id,
             step_index=step_index,
         )
+        history = tuple(tool_history)
+        if assistant_persona == "generic_v3":
+            history = stale_read_context(str(session_id), history)
         with observe_turn_cancellation(check_cancelled):
             output = prepared.reply.provider.workspace_turn(
                 prompt,
                 tools=tool_definitions,
-                tool_history=tuple(tool_history),
+                tool_history=history,
                 context=step_context,
                 retry_policy=QuickRetryPolicy(remaining_seconds=remaining_seconds),
                 progress=TurnProgressSink(step_context),

@@ -5,13 +5,17 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from sqlalchemy import select
 from helpers import create_frozen_session
+from test_assistant_persona_v3 import _v3_session
 from test_candidate_workspace_change_compilers import _shell_staged_output
 from workspace_turn_helpers import _patch_arguments, _post_message
 
 from app.core.config import get_settings
 from app.core.principal_context import PrincipalContext, with_principal
 from app.core.security import UserContext
+from app.db.session import SessionLocal
+from app.models.model_calls import LLMCallRecordModel
 from app.providers.registry import invalidate_tenant_provider_cache
 from app.repositories.runtime import session_repository
 from app.repositories.store import store
@@ -52,15 +56,10 @@ def edit(revision, old, call_id):
 
 
 class Turn:
-    def __init__(self, client, headers):
+    def __init__(self, client, headers, session):
         self.client = client
         self.headers = headers
-        self.session_id = str(create_frozen_session(status="active", policy={
-            "raw_content_opt_in": True,
-            "assistant_mode": "assessment_ai_assisted",
-            "workspace_runtime": "candidate_workspace",
-            "direct_edit_capability_version": "1.0",
-        }).id)
+        self.session_id = str(session.id)
         self.url = f"/v1/sessions/{self.session_id}/workspace"
         self.script = []
         self.results = []
@@ -118,14 +117,65 @@ class Turn:
         }
 
 
-@pytest.fixture
-def turn(client, candidate_headers, monkeypatch):
-    state = Turn(client, candidate_headers)
+def _turn(client, candidate_headers, monkeypatch, session):
+    state = Turn(client, candidate_headers, session)
     state.file = state.create("20\nB")
     monkeypatch.setattr("app.providers.litellm_provider._default_completion_fn", state.completion)
     monkeypatch.setattr(get_settings(), "model_assistant", "gemini/gemini-4-hydrogen")
     invalidate_tenant_provider_cache("tenant_a")
     return state
+
+
+@pytest.fixture
+def turn(client, candidate_headers, monkeypatch):
+    return _turn(client, candidate_headers, monkeypatch, create_frozen_session(status="active", policy={
+        "raw_content_opt_in": True,
+        "assistant_mode": "assessment_ai_assisted",
+        "workspace_runtime": "candidate_workspace",
+        "direct_edit_capability_version": "1.0",
+    }))
+
+
+def test_stale_recovery_shows_the_fresh_revision_in_one_model_request_only(client, candidate_headers, monkeypatch):
+    session = _v3_session()
+    session.policy["direct_edit_capability_version"] = "1.0"
+    session_repository.save_session(session)
+    turn = _turn(client, candidate_headers, monkeypatch, session)
+    turn.request()
+    base = turn.head()["revision_id"]
+
+    def race():
+        turn.save("16\nB")
+        return edit(base, "B", "stale")
+
+    def retry():
+        return edit(turn.results[1]["current_file"]["revision_id"], "B", "retry")
+
+    # A further tool call lets us check that the refreshed file disappears
+    # from history after the very next request. The successful edit ends the turn.
+    turn.run(response(call("read", {"path": PATH})), race, response(call("read", {"path": PATH}, "again")), retry)
+    assert len(turn.results) == 3
+    fresh = turn.results[1]["current_file"]
+    assert fresh == {"path": PATH, "revision_id": turn.results[2]["revision_id"], "content": "16\nB"}
+    assert turn.head()["content"] == "16\n12"
+    rows = store.candidate_workspace_tool_invocations.values_where(session_id=turn.session_id)
+    stale, = [row["result"] for row in rows if (row["result"] or {}).get("error_code") == "stale_base_revision"]
+    assert set(stale) == {"ok", "error_code", "message"} and "16" not in stale["message"]
+    events = session_repository.list_events(UUID(turn.session_id))
+    assert all("current_file" not in str(event["payload"]) for event in events)
+    with SessionLocal() as db:
+        records = db.scalars(select(LLMCallRecordModel).where(
+            LLMCallRecordModel.session_id == turn.session_id,
+        ).order_by(LLMCallRecordModel.created_at)).all()
+    assert len(records) == 4
+    in_request = [
+        [json.loads(message["content"])["current_file"] for message in record.request_params["prompt_messages"]
+         if message["role"] == "tool" and "current_file" in json.loads(message["content"])]
+        for record in records
+    ]
+    assert in_request == [[], [], [turn.results[1]["current_file"]], []]
+    turn.run()
+    assert len(turn.results) == 3
 
 
 @pytest.mark.parametrize("when", ["before_compile", "before_apply"])
@@ -156,6 +206,7 @@ def test_stale_then_conflict_and_replay(turn, monkeypatch, when):
     )
     assert turn.results[0]["content"] == "20\nB"
     assert turn.results[1]["error_code"] == "stale_base_revision"
+    assert "current_file" not in turn.results[1]  # The original persona keeps the stored error.
     assert turn.results[2]["content"] == "16\nB"
     assert result["kind"] == "assistant_message"
     turn.conflict("16")

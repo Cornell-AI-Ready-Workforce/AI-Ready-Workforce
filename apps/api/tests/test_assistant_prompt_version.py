@@ -20,7 +20,9 @@ from app.schemas.simulation import AssistantContextSnapshot, AssistantStageRef
 from app.services import assistant, assistant_context, assistant_generic_v3, assistant_interaction
 from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
-from app.services.assistant_changeset_errors import changeset_compile_error_result, participant_edit_conflict_result
+from app.services.assistant_changeset_errors import (
+    changeset_compile_error_result, participant_edit_conflict_result, refreshed_stale_result,
+)
 from app.services.assistant_read_batch import recoverable_read_message
 from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
 from app.services.candidate_workspace_turn import prompt as workspace_prompt
@@ -45,6 +47,8 @@ ASSISTANT_PROMPT_SHA256 = {
     # 0.3.20 tests complete reads before a whole-file write on a separate branch.
     "0.3.21": "3975165a07b3bfe8ffc5da7643c1578ba4e433682fd07deeac1f36c45fe706d9",
     "0.3.31-lab-stale": "6d0a541915384b896c52de427f23f7bb496593e37f82c2b226ed9c3c0dd72716",
+    "0.3.32-lab-current-file": "acabe47b66e1a0a03bf7e91264be782a7bb39a442000416e0c0959ab2359a181",
+    "0.3.34-lab-current-file-v3": "d7909d65bcf8c07704f7d65441ca2f58ba41492a9950119979e9b4460d627ce8",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -214,7 +218,11 @@ def assistant_prompt_fingerprint():
     for backend in ("docker", "disabled"):
         variants = _generic_tool_variants(backend)
         parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
-    parts.append(changeset_compile_error_result(tool_name="edit", error_code="stale_base_revision"))
+    for generic in (True, False):
+        parts.append(changeset_compile_error_result(
+            tool_name="edit", error_code="stale_base_revision", generic_v3=generic,
+        ))
+    parts.append(refreshed_stale_result("edit", dict(path="outputs/order.md", revision_id="rev", content="Friday.")))
     for removal in (True, False):
         parts.append(participant_edit_conflict_result("reply.md", "Friday.", removal=removal))
     for code in ("read_paths_invalid", "source_not_attached"):
@@ -233,6 +241,18 @@ def test_fingerprint_tracks_generic_tool_fields(monkeypatch, backend, tool, fiel
     variant = _generic_tool_variants(backend)[tool]
     monkeypatch.delitem(variant.parameters["properties"], field)
     assert assistant_prompt_fingerprint() != baseline
+
+
+def test_answer_to_stale_file_is_specific_to_the_current_assistant(monkeypatch):
+    from app.services import assistant_changeset_errors
+
+    before = assistant_prompt_fingerprint()
+    legacy = changeset_compile_error_result(tool_name="write", error_code="stale_base_revision")
+    assert "question tool" not in legacy["message"]
+    current = changeset_compile_error_result(tool_name="write", error_code="stale_base_revision", generic_v3=True)
+    assert "question tool" in current["message"]
+    monkeypatch.setattr(assistant_changeset_errors, "_STALE_GENERIC", "Different recovery.")
+    assert assistant_prompt_fingerprint() != before
 
 
 def test_fingerprint_covers_the_instruction_after_a_stale_write(monkeypatch):

@@ -30,6 +30,45 @@ def test_service_artifact_batch_read_is_principal_scoped(owner_engine, runtime_e
         assert workspace_service.list_artifacts(session_id) == []
 
 
+def test_stale_read_obeys_tenant_and_session_visibility(owner_engine, runtime_engine, monkeypatch):
+    from app.providers.contracts import AssistantToolExchange
+    from app.services.assistant_file_reads import stale_read_context
+
+    tenant = "tenant_stale_output"
+    session_id = _seed_session(owner_engine, tenant)
+    sibling = _seed_session(owner_engine, tenant)
+    revision = _seed_revision(owner_engine, tenant_id=tenant, session_id=session_id)
+    path = "outputs/candidate-memo.md"
+    target = PrincipalContext(tenant_id=tenant, user_id="cand", actor_type="candidate_session", roles=("candidate",))
+    other = PrincipalContext(tenant_id="another_tenant", user_id="cand", actor_type="candidate_session", roles=("candidate",))
+    with with_principal(PrincipalContext(tenant_id=tenant, user_id="seed", actor_type="staff", roles=())):
+        with _factory(owner_engine)() as db:
+            db.execute(
+                text("UPDATE candidate_workspace_artifacts SET title = :path WHERE artifact_id = :id"),
+                {"path": path, "id": revision["artifact_id"]},
+            )
+            db.commit()
+
+    monkeypatch.setattr(workspace_poll, "get_session_for_current_tenant", lambda: _factory(runtime_engine)())
+    history = (
+        AssistantToolExchange("one", "read", {"path": path}, {
+            "artifact_id": revision["artifact_id"], "revision_id": "prior", "content": "earlier",
+            "path": path, "status": "candidate_owned",
+        }),
+        AssistantToolExchange("two", "write", {"files": [{"path": path, "base_revision_id": "prior"}]},
+                              {"error_code": "stale_base_revision", "ok": False}),
+    )
+    with with_principal(target):
+        fresh = stale_read_context(session_id, history)
+        assert fresh[-1].output["current_file"] == {
+            "path": path, "revision_id": revision["revision_id"], "content": "sensitive revision body",
+        }
+        assert stale_read_context(sibling, history) == history
+    for principal in (other, None):
+        with with_principal(principal):
+            assert stale_read_context(session_id, history) == history
+
+
 def test_poll_reads_cannot_see_other_tenant_versions_or_artifacts(owner_engine, runtime_engine, monkeypatch):
     target = "tenant_poll_target"
     other = "tenant_poll_other"

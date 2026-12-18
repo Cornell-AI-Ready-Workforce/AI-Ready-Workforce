@@ -4,11 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from copy import deepcopy
+from dataclasses import replace
 from typing import Any
 
+from app.content.candidate_workspace_identity import canonical_tool_result
+from app.providers.contracts import AssistantToolExchange
 from app.repositories.store import store
+from app.services.assistant_changeset_errors import refreshed_stale_result
+from app.services.candidate_workspace import READ_ONLY_ARTIFACT_STATUSES, workspace_service
+from app.services.candidate_workspace_read_tool import reads_as_projection
 from app.services.ai_assistant_tools import _artifact_read_result
-from app.services.assistant_read_truncation import _truncate_read_result
+from app.services.assistant_read_truncation import MAX_ASSISTANT_TOOL_RESULT_BYTES, _truncate_read_result
 
 
 def _read_text_bytes(result: dict[str, Any]) -> bytes | None:
@@ -25,6 +31,48 @@ def read_results(result: dict[str, Any]) -> Iterator[dict[str, Any]]:
     for file in result.get("files", [result]):
         if file.get("ok") is not False:
             yield file
+
+
+def stale_read_context(
+    session_id: str, history: tuple[AssistantToolExchange, ...],
+) -> tuple[AssistantToolExchange, ...]:
+    """Include a fresh output in the next request only. Leave the failed tool receipt unchanged."""
+    if not history or history[-1].output.get("error_code") != "stale_base_revision":
+        return history
+    failed = history[-1]
+    key = {"edit": "changes", "write": "files"}.get(failed.tool_name)
+    entries = failed.arguments.get(key) if key else None
+    if not isinstance(entries, list) or len(entries) != 1:
+        return history
+    target = entries[0]
+    path = target["path"]
+    base = target.get("base_revision_id", failed.arguments.get("base_revision_id"))
+    if not path.startswith("outputs/") or not base:
+        return history
+    prior = next((
+        item for call in reversed(history[:-1]) if call.tool_name == "read"
+        for item in read_results(call.output)
+        if item.get("path") == path and item.get("revision_id") == base
+        and item.get("status") not in READ_ONLY_ARTIFACT_STATUSES
+        and isinstance(item.get("content"), str) and not reads_as_projection(item)
+        and not item.get("truncated") and not item.get("content_offset")
+    ), None)
+    if prior is None:
+        return history
+    for artifact in workspace_service.list_artifacts(session_id):
+        if artifact["artifact_id"] != prior["artifact_id"] or artifact["status"] in READ_ONLY_ARTIFACT_STATUSES:
+            continue
+        file = _artifact_read_result(artifact)
+        if (file["path"] != path or file["revision_id"] in (None, base)
+                or not isinstance(file["content"], str) or reads_as_projection(file)):
+            return history
+        current = _truncate_read_result(file)
+        if current.get("truncated"):
+            return history
+        output = refreshed_stale_result(failed.tool_name, current)
+        if len(canonical_tool_result(output).encode()) <= MAX_ASSISTANT_TOOL_RESULT_BYTES:
+            return (*history[:-1], replace(failed, output=output))
+    return history
 
 
 def list_prior_read_results(
