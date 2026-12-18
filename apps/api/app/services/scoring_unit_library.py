@@ -52,7 +52,7 @@ def check_library(unit: ScoringUnit) -> None:
                 raise ScoringUnitError(f'scoring_library_snapshot_pin_mismatch:{path}')
     try:
         compile_unit({path: text for path, text in unit.files.items() if path != unit.wording},
-                     unit.rubric, unit.binding)
+                     unit.rubric, unit.binding, unit.dimensions)
     except RubricError as exc:
         mapped = ENGINE_CODES.get(exc.code)
         if mapped is None:

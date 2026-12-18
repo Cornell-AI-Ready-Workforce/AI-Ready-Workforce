@@ -11,7 +11,7 @@ from aiw_ops_lib.core import INPUT, OpsError
 
 FOLDER, UNIT = 'scoring', 'unit.yaml'
 # The server's canonical form leaves these out when they are null; the folder form does the same.
-OPTIONAL = ('tiers', 'wording')
+OPTIONAL = ('tiers', 'wording', 'dimensions')
 
 
 def wording_review(unit: dict | None) -> dict:

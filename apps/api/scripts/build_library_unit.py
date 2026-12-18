@@ -39,13 +39,13 @@ def convert(source: Path, version_label: str) -> tuple[dict, dict[str, bytes]]:
         raise BuildRefusal("build_library_version_unchanged")
     unit_files = {path: value.decode("utf-8") for path, value in raw.items() if path != "unit.yaml"}
     resolved = compile_unit({path: text for path, text in unit_files.items() if path != metadata.get("wording")},
-                            metadata["rubric"], metadata["binding"])
+                            metadata["rubric"], metadata["binding"], metadata.get("dimensions"))
     upgrade(raw, metadata, resolved)
     metadata["version_label"] = version_label
     raw["unit.yaml"] = yaml.safe_dump(metadata, sort_keys=False).encode("utf-8")
     unit = {**metadata, "files": {path: value.decode("utf-8") for path, value in raw.items() if path != "unit.yaml"}}
     compile_unit({path: text for path, text in unit["files"].items() if path != unit.get("wording")},
-                 unit["rubric"], unit["binding"])
+                 unit["rubric"], unit["binding"], unit.get("dimensions"))
     return unit, raw
 
 
@@ -98,7 +98,8 @@ def main(argv: list[str] | None = None) -> int:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(value)
             resolved = compile_unit({path: text for path, text in unit["files"].items()
-                                     if path != unit.get("wording")}, unit["rubric"], unit["binding"])
+                                     if path != unit.get("wording")}, unit["rubric"], unit["binding"],
+                                    unit.get("dimensions"))
             manifest = staging / "manifest.yaml"
             manifest.write_bytes(repin_manifest(manifest.read_bytes(), resolved))
             scenario_check.check(SimpleNamespace(dir=staging))

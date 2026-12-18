@@ -32,6 +32,7 @@ from app.schemas.scoring_units import ScoringUnit
 from app.schemas.source_packs import SourcePackMaterial
 from app.schemas.task_families import TaskFamilyFlowConfig
 from app.services.feedback_labels import check_task_feedback_labels
+from app.services.scoring_unit_dimensions import check_dimensions
 from app.services.scoring_unit_library import check_judged_wording, check_library
 from app.services.scoring_unit_validation import ScoringUnitError, check_binding
 from app.services.steps_af_phrases import AF_PHRASES
@@ -213,7 +214,7 @@ def _compile(unit: ScoringUnit) -> ResolvedBinding:
     # The wording file is not a pin; the app reads it (steps_wording).
     files = {path: text for path, text in unit.files.items() if path != unit.wording}
     try:
-        return compile_unit(files, unit.rubric, unit.binding)
+        return compile_unit(files, unit.rubric, unit.binding, unit.dimensions)
     except RubricError as exc:
         code, location = exc.code, exc.location
         if code == 'reference_hash_mismatch' and (location or '').startswith(PACKAGE_PREFIX):
@@ -298,6 +299,7 @@ def check_scoring_unit(unit: ScoringUnit, flow_config: TaskFamilyFlowConfig,
     check_library(unit)
     resolved = _compile(unit)
     _compiled(unit, resolved)
+    check_dimensions(unit, resolved)
     check_binding(resolved, flow_config, materials, source_label=ENGINE_SOURCE_LABEL)
     _wording(unit, resolved, new)
 

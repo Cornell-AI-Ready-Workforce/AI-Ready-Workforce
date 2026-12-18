@@ -60,7 +60,7 @@ def main():
     session = next(row for row in fixture["tables"]["sessions"] if row["id"] == fixture["target_session_id"])
     unit = session["instrument_snapshot"]["scoring_unit"]
     files = {name: text for name, text in unit["files"].items() if name != unit.get("wording")}
-    resolved = compile_unit(files, unit["rubric"], unit["binding"])
+    resolved = compile_unit(files, unit["rubric"], unit["binding"], unit.get("dimensions"))
     source = subprocess.check_output(["git", "show", f"{args.reference}:packages/aiw-scoring/src/aiw_scoring/levels.py"])
     namespace = {"__name__": "reference_levels"}
     exec(compile(source, "reference_levels.py", "exec"), namespace)

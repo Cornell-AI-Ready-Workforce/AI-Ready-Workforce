@@ -8,6 +8,7 @@ import yaml
 from aiw_scoring.engine_api import ENGINE_RUBRICS, compile_unit, library_choice_for
 
 PREFIX = 'src/aiw_research/'
+DIMENSION_OF = {'des': 'description', 'del': 'delegation', 'dis': 'discernment', 'dil': 'diligence'}
 
 
 def upgrade(raw, metadata, resolved):
@@ -58,6 +59,10 @@ def upgrade(raw, metadata, resolved):
     choice = library_choice_for(plain)
     choice['items'] = {key: value for key, value in choice['items'].items()
                        if key.startswith('dis_') or key in chosen}
+    # L760: a unit that declares a subset carries only the items and gates of those dimensions.
+    if metadata.get('dimensions') is not None:
+        choice['items'] = {key: value for key, value in choice['items'].items()
+                           if DIMENSION_OF[key[:3]] in metadata['dimensions']}
     engine.pop('exclude_items', None)
     engine['library'] = choice
     raw[metadata['rubric']] = (json.dumps(engine, ensure_ascii=False, indent=2) + '\n').encode()

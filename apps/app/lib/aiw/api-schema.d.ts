@@ -11453,11 +11453,13 @@ export interface components {
         };
         /**
          * ScoringUnit
-         * @description The scoring section of a scenario bundle: the files that make one scenario scoreable. rubric, binding, tiers and wording name files: a key of files, or, for rubric only, the engine draft 13 rubric by its package pin path. files maps each unit file path to its text.
+         * @description The scoring section of a scenario bundle: the files that make one scenario scoreable. rubric, binding, tiers and wording name files: a key of files, or, for rubric only, the engine draft 13 rubric by its package pin path. files maps each unit file path to its text. dimensions names the steps dimensions the unit scores (L760); a unit without it scores all four.
          */
         ScoringUnit: {
             /** Binding */
             binding: string;
+            /** Dimensions */
+            dimensions?: ("description" | "delegation" | "discernment" | "diligence")[] | null;
             /** Files */
             files: {
                 [key: string]: string;
