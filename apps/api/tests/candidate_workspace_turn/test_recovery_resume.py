@@ -7,7 +7,7 @@ from uuid import UUID
 import pytest
 
 from app.events.registry import build_stream_events
-from app.content.formats.refusals import GENERIC_REFUSAL
+from app.content.output_html_rules import RULES
 from app.repositories.runtime import session_repository
 from app.repositories.store import store
 from app.services.candidate_workspace_tool_invocations import (
@@ -63,7 +63,7 @@ def test_resume_after_change(client, candidate_headers, monkeypatch, status, fir
     monkeypatch.setattr("app.services.candidate_workspace_turn.resume._assistant_turn_stale_after", timedelta)
     first = {"ok": False, "error_code": first_error} if first_error else {"status": "applied"}
     if first_error == "output_contract_violation":
-        first["refusal_message"] = GENERIC_REFUSAL
+        first["refusal_message"] = RULES["refusals"]["generic"]
     preceding = _failed_prepare_events(row, first_error) if first_error else []
     complete_tool_invocation(row["invocation_id"], result=first, preceding_events=preceding)
     second_id = _assistant_tool_invocation_id(turn_id, 1)
@@ -98,7 +98,7 @@ def test_resume_after_change(client, candidate_headers, monkeypatch, status, fir
         return
     assert response.status_code == 201, response.text
     message = response.json()["message"]
-    assert message["body"] == GENERIC_REFUSAL
+    assert message["body"] == RULES["refusals"]["generic"]
     assert resume().json()["message"] == message
     assert len(calls) == 1
     results = [message for message in calls[0]["messages"] if message["role"] == "tool"]

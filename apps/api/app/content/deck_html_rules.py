@@ -119,10 +119,6 @@ REFUSAL_MESSAGES = {
 }
 
 
-def deck_refusal_message(rule: str) -> str:
-    return REFUSAL_MESSAGES.get(rule, "This change can’t be saved. Cancel it and try again.")
-
-
 class DeckHTMLValidationError(ValueError):
     """A contract refusal without candidate content in its diagnostic."""
 
