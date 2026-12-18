@@ -65,7 +65,7 @@ The `generic_v3` instruction blocks ([assistant_generic_v3.py](../apps/api/app/s
 The `generic_v3` [read tool](../apps/api/app/services/candidate_workspace_read_tool.py) can read two to four distinct paths in one invocation. It uses one workspace snapshot and checks visibility and source attachment for each path. The result lists each file or error in request order. All entries share the 64,000-byte limit, including the JSON envelope. A truncated file continues with a single-file read at the indicated byte offset. Later turns carry only successful reads of current revisions that remain visible and authorized. A smaller partial result never replaces a more complete read at the same offset.
 
 The generic Assistant supplies the change note in the required `note` field of
-`write` and `edit`. The turn shows one note after a successful change. Without
+`write`, `edit` and `patch`. The turn shows one note after a successful change. Without
 a shell, the Assistant receives only inline file operations. Staged outputs
 and the option to supersede pending changes are omitted from those schemas.
 The smoke provider follows the same schema.

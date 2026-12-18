@@ -286,13 +286,14 @@ _GENERIC_WITH_SHELL = {
     "read": GROUPED_READ_TOOL_DEFINITION,
     "edit": _with_note(_EDIT_TOOL_DEFINITION),
     "write": _with_note(_WRITE_TOOL_DEFINITION),
+    "patch": _with_note(_PATCH_TOOL_DEFINITION),
 }
 
 _GENERIC_WITHOUT_SHELL = {
     "read": GROUPED_READ_TOOL_DEFINITION,
     "edit": _inline_mutation(_GENERIC_WITH_SHELL["edit"]),
     "write": _inline_mutation(_GENERIC_WITH_SHELL["write"]),
-    "patch": _inline_mutation(_PATCH_TOOL_DEFINITION),
+    "patch": _inline_mutation(_GENERIC_WITH_SHELL["patch"]),
 }
 
 _DEFINITIONS_BY_NAME = {

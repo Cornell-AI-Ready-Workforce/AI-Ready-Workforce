@@ -174,8 +174,8 @@ def _mutation_handlers(
         check_cancelled()
         append_requested_event(row)
         arguments = dict(row["arguments"])
-        if assistant_persona == "generic_v3" and row["tool_name"] == "edit":
-            # The turn publishes the note after apply. The edit compiler receives only the change.
+        if assistant_persona == "generic_v3":
+            # The turn publishes the note after apply. Compilers receive only the change.
             arguments.pop("note", None)
         try:
             compiled = ai_assistant_host.compile_changeset_tool_call(
@@ -346,9 +346,7 @@ def _mutation_handlers(
         provider_text: str | None,
     ) -> str | None:
         arguments = row.get("arguments")
-        accepts_note = row.get("tool_name") == "write" or (
-            assistant_persona == "generic_v3" and row.get("tool_name") == "edit"
-        )
+        accepts_note = assistant_persona == "generic_v3" or row["tool_name"] == "write"
         argument_note = arguments.get("note") if accepts_note and isinstance(arguments, dict) else None
         note_source = (
             argument_note

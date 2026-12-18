@@ -1,4 +1,4 @@
-"""Both generic tools carry the same consent-governed note through replay."""
+"""Generic change tools carry the same consent-governed note through replay."""
 
 import pytest
 from test_assistant_persona_v3 import _v3_session
@@ -12,10 +12,11 @@ from .test_attached_sources import _model, _send, _turn
 PATH = "outputs/notes.md"
 
 
-@pytest.mark.parametrize("tool", ["edit", "write"])
+@pytest.mark.parametrize("tool", ["edit", "write", "patch"])
 @pytest.mark.parametrize("opt_in", [True, False])
 def test_note_appears_once_on_an_applied_change_without_provider_text(client, candidate_headers, monkeypatch, tool, opt_in):
-    monkeypatch.setattr(get_settings(), "model_assistant", "gemini/gemini-4-hydrogen")
+    model = "gpt-5.3-codex" if tool == "patch" else "gemini/gemini-4-hydrogen"
+    monkeypatch.setattr(get_settings(), "model_assistant", model)
     row = _v3_session()
     row.policy.update(raw_content_opt_in=opt_in, direct_edit_capability_version="1.0")
     session_repository.save_session(row)
@@ -30,6 +31,9 @@ def test_note_appears_once_on_an_applied_change_without_provider_text(client, ca
     if tool == "edit":
         args["changes"] = [dict(path=PATH, base_revision_id=output["latest_revision_id"],
                                 old_text="Before", new_text="After")]
+    elif tool == "patch":
+        args["files"] = [dict(path=PATH, base_revision_id=output["latest_revision_id"],
+                              hunks=[dict(old_text="Before", new_text="After")])]
     else:
         args["files"] = [dict(path=PATH, base_revision_id=output["latest_revision_id"], content="After")]
     calls = _model(monkeypatch, (tool, args), "Done.")

@@ -157,8 +157,7 @@ def test_generic_mutations_offer_staged_files_only_with_shell(backend, model, na
     params = wire["function"]["parameters"]
     legacy = _tool_definition(model, name).parameters
     assert "supersede_pending" in legacy["properties"]
-    if name != "patch":
-        assert "note" in params["required"]
+    assert "note" in params["required"]
     assert ("supersede_pending" in json.dumps(wire)) == (backend == "docker")
     if name == "edit":
         assert params["properties"]["changes"] == legacy["properties"]["changes"]

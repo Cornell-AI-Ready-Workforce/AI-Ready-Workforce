@@ -49,7 +49,7 @@ No tool can take an external or irreversible action. Do not call a tool outside 
 GENERIC_V3_OUTPUT_DESCRIPTION = """## Change note
 The user sees one line about each change.
 The line says which files change and what changes. The user sees it only when the change succeeds, so write it as done, for example "Shortened the last sentence of the parent note."
-A successful write or edit ends the turn. If the tool returns an error, correct the call and send it again with the line. If you cannot correct it, say in chat that the change did not happen."""
+A successful file change ends the turn. If the tool returns an error, correct the call and send it again with the line. If you cannot correct it, say in chat that the change did not happen."""
 
 GENERIC_V3_DEFINITIONS = """## Files and slots
 The Visible workspace JSON lists deliverable_slots: each submission slot with the path, title and revision_id of the file linked to it. Use that list to find the file the user will submit for each slot. When two files have similar titles, the linked one is the final one.
