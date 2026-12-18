@@ -1,6 +1,7 @@
 """Library provenance for frozen sessions, read once within the export tenant."""
 from sqlalchemy import select
 from app.models.assessments import ScenarioAssignmentModel, ScenarioCopyModel
+from app.models.sessions import SessionModel
 
 
 RESEARCH_EXPORT_SCHEMA_VERSION = "1.12"
@@ -29,16 +30,30 @@ def family_version_fields(session, *, provenance):
     return {**{key: family.get(key) for key in FAMILY_VERSION_EXPORT_FIELDS}, **library_fields(session, provenance)}
 
 
+def _copies(tenant_id):
+    return (select(ScenarioCopyModel.task_family_id, ScenarioCopyModel.family_version,
+        ScenarioCopyModel.source_version, ScenarioAssignmentModel.scenario_id, ScenarioAssignmentModel.scenario_slug)
+        .join(ScenarioAssignmentModel, (ScenarioAssignmentModel.tenant_id == ScenarioCopyModel.tenant_id)
+              & (ScenarioAssignmentModel.id == ScenarioCopyModel.assignment_id))
+        .where(ScenarioCopyModel.tenant_id == tenant_id))
+
+
 def load_provenance(db, tenant_id, sessions):
     family_ids = {row.task_family_id for row in sessions}
     if not family_ids:
         return {}
-    copies = db.execute(select(ScenarioCopyModel.task_family_id, ScenarioCopyModel.family_version,
-        ScenarioCopyModel.source_version, ScenarioAssignmentModel.scenario_id, ScenarioAssignmentModel.scenario_slug)
-        .join(ScenarioAssignmentModel, (ScenarioAssignmentModel.tenant_id == ScenarioCopyModel.tenant_id)
-              & (ScenarioAssignmentModel.id == ScenarioCopyModel.assignment_id))
-        .where(ScenarioCopyModel.tenant_id == tenant_id, ScenarioCopyModel.task_family_id.in_(family_ids))).all()
+    copies = db.execute(_copies(tenant_id).where(ScenarioCopyModel.task_family_id.in_(family_ids)))
     return {row.task_family_id: row for row in copies}
+
+
+def packet_sessions(db, tenant_id, session_ids):
+    # Packets need at most two sessions. A run export reads the shared catalog separately.
+    copies = _copies(tenant_id).subquery()
+    rows = db.execute(select(SessionModel, copies)
+        .outerjoin(copies, copies.c.task_family_id == SessionModel.task_family_id)
+        .where(SessionModel.tenant_id == tenant_id, SessionModel.id.in_(session_ids))
+        .order_by(SessionModel.id)).all()
+    return [row[0] for row in rows], {row.task_family_id: row for row in rows if row.task_family_id is not None}
 
 
 def library_fields(session, provenance):

@@ -2,6 +2,14 @@
 
 Status: canonical | Last verified: 2026-12-18
 
+## Score history in the evidence packet
+
+The Task 2 packet keeps the Task 1 score history. Before selecting the served
+result, it checks any promotion against the same run, original result and
+report pointer as a research export. An inconsistent promotion raises
+`research_export_score_switch_serving_invalid`. A packet with no earlier
+task reads no score history.
+
 ## Live steps_v1 scoring
 
 The score job of a `steps_v1` session runs the [AI Fluency Scorer](../apps/api/app/services/steps_scoring.py):

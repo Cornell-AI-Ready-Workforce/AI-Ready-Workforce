@@ -127,6 +127,9 @@ def test_promoted_serving_inconsistency_has_a_named_refusal(client, operator_hea
             db.delete(db.scalar(select(ScoreResultModel).where(ScoreResultModel.score_run_id == run.id)))
     with SessionLocal() as db, pytest.raises(ValueError, match=f"^{INVALID_SERVING}$"):
         _report_records(db, tenant_id="tenant_a", session_ids=[str(first.id), str(second.id)])
+    with SessionLocal() as db, pytest.raises(ValueError, match=f"^{INVALID_SERVING}$"):
+        packet_session_records(db, tenant_id="tenant_a", session_ids=[str(first.id), str(second.id)],
+                               report_session_ids=[str(first.id)])
 
 
 @pytest.mark.usefixtures("research_export_storage")
