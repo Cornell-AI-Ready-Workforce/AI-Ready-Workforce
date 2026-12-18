@@ -8354,21 +8354,12 @@ paths:
       - assessment_runs
       summary: Open Entry
       operationId: open_entry_v1_assessment_open_entry_post
-      parameters:
-      - name: x-aiw-org-slug
-        in: header
-        required: false
-        schema:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: X-Aiw-Org-Slug
       requestBody:
-        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/OpenEntryRequest'
+        required: true
       responses:
         '201':
           description: Successful Response
@@ -19239,6 +19230,13 @@ components:
         only, its default (L539, L541).
     OpenEntryRequest:
       properties:
+        org_slug:
+          anyOf:
+          - type: string
+            maxLength: 63
+            pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+          - type: 'null'
+          title: Org Slug
         key:
           anyOf:
           - type: string

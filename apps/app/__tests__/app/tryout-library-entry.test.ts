@@ -26,6 +26,7 @@ function visit(key: string, headers = {}) {
   return GET(new Request("https://app.example.edu/tryout/" + key, { headers }), { params: Promise.resolve({ key }) })
 }
 
+// Exercise the published links independently of the route allowlist.
 it.each(["recovery-day", "customer-faq", "public-notice", "customer-complaints"])("launches %s on each visit", async key => {
   const url = "/assessment/start?token=test"
   openEntry.mockResolvedValue({ start_url: url })

@@ -103,6 +103,14 @@ def _audit(db, operator, org, action, key):
                                      target_tenant_id=org.id, outcome="success")
 
 
+def _replace_open_run(db, operator, org, run_id):
+    org.open_entry_run_id = run_id
+    org.updated_at = datetime.now(timezone.utc)
+    for action in ("organization_entry_read", "organization_entry_replace"):
+        append_operator_audit_in_session(db, actor_subject=operator.subject, action=action,
+                                         outcome="success", target_tenant_id=org.id)
+
+
 def remove_tryout(operator, key, *, dry_run):
     org = _organization()
     with operator_target(operator, org.id), shared_portal_session(org.id, write=True) as db:
@@ -116,11 +124,10 @@ def remove_tryout(operator, key, *, dry_run):
         result = _view(db, org, row, key=key, dry_run=dry_run)
         if not dry_run:
             if key == "recovery-day":
-                org.open_entry_run_id = None
-                org.updated_at = datetime.now(timezone.utc)
+                _replace_open_run(db, operator, org, None)
             else:
                 row.tryout_key = None
-            _audit(db, operator, org, "remove", key)
+                _audit(db, operator, org, "remove", key)
         return result
 
 
@@ -155,9 +162,5 @@ def set_tryout(operator, scenario_id, feedback, *, dry_run, key="recovery-day"):
             raise HTTPException(409, "Practice scenario requires its own key")
         elif not dry_run:
             # Update only this entry in the assignment transaction; preserve the other entry fields.
-            org.open_entry_run_id = assignment.run_id
-            org.updated_at = datetime.now(timezone.utc)
-            for action in ('organization_entry_read', 'organization_entry_replace'):
-                append_operator_audit_in_session(db, actor_subject=operator.subject, action=action,
-                    outcome='success', target_tenant_id=org.id)
+            _replace_open_run(db, operator, org, assignment.run_id)
         return _view(db, org, assignment, key=key, dry_run=dry_run, feedback=feedback)

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Header, Response, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.core.rate_limit import RATE_LIMIT_WINDOW_SECONDS, assessment_public_rate_limit, rate_limit
 from app.schemas.assessments import OpenEntryRequest, StudyEntryResponse
@@ -28,11 +28,9 @@ router = APIRouter()
         )
     ],
 )
-def open_entry(
-    payload: OpenEntryRequest, response: Response, x_aiw_org_slug: str | None = Header(default=None),
-) -> StudyEntryResponse:
+def open_entry(payload: OpenEntryRequest, response: Response) -> StudyEntryResponse:
     participant, created = enter_open_participant(
-        visitor_id=payload.visitor_id, key=payload.key, org_slug=x_aiw_org_slug,
+        visitor_id=payload.visitor_id, key=payload.key, org_slug=payload.org_slug,
     )
     if not created:
         response.status_code = status.HTTP_200_OK

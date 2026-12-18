@@ -232,6 +232,7 @@ def build_parser() -> argparse.ArgumentParser:
     tryout = command(sub, 'tryout').add_subparsers(dest='action', required=True, parser_class=Parser)
     command(tryout, 'show')
     command(tryout, 'list')
+    # Mirror TryoutKey so the standalone CLI can validate arguments without importing the API.
     tryout_keys = ('recovery-day', 'customer-faq', 'public-notice', 'customer-complaints')
     removal = command(tryout, 'remove')
     removal.add_argument('key', choices=tryout_keys)

@@ -61,11 +61,7 @@ def test_org_entry_ownership_under_runtime_role(migrated_database_url, runtime_r
                 assert response.status_code == 200, response.text
             rejected = client.put("/v1/operator/organizations/" + tenants[0] + "/entry", headers=headers, json={**empty, field: runs[1]})
             assert rejected.status_code == 422, rejected.text
-            def enter(slug):
-                if kind == "open":
-                    return client.post(path, json=payload, headers={"x-aiw-org-slug": slug})
-                return client.post(path, json={**payload, "org_slug": slug})
-            entries = [enter(slug) for slug in slugs]
+            entries = [client.post(path, json={**payload, "org_slug": slug}) for slug in slugs]
             for tenant, run, entry in zip(tenants, runs, entries):
                 assert entry.status_code == 201, entry.text
                 launch = client.post("/v1/assessment-launch", json={"token": entry.json()["start_url"].split("token=", 1)[1]})
@@ -75,7 +71,7 @@ def test_org_entry_ownership_under_runtime_role(migrated_database_url, runtime_r
             # B's known token must not resume through A after directory corruption.
             with owner.begin() as db:
                 db.execute(text("UPDATE organizations SET " + field + "=:run WHERE id=:tenant"), {"run": runs[1], "tenant": tenants[0]})
-            denied = enter(slugs[0])
+            denied = client.post(path, json={**payload, "org_slug": slugs[0]})
             assert denied.status_code == 404, denied.text
             with runtime.begin() as db:
                 db.execute(text("SELECT set_config('app.current_tenant_id', :tenant, true)"), {"tenant": tenants[0]})

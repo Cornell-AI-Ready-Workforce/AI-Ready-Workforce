@@ -187,12 +187,10 @@ export class AiwApiClient {
     return this.request<StudyEntryResponse>("/v1/assessment-open-entry", {
       method: "POST",
       forwardedFor,
-      headers: payload.orgSlug ? { "x-aiw-org-slug": payload.orgSlug } : undefined,
-      // An older API ignores the host header. An explicit null key makes it
-      // reject this request instead of creating a participant in the shared run.
       body: {
         visitor_id: payload.visitorId,
-        key: payload.key ?? (payload.orgSlug ? null : undefined),
+        ...(payload.orgSlug ? { org_slug: payload.orgSlug } : {}),
+        ...(payload.key ? { key: payload.key } : {}),
       },
     })
   }

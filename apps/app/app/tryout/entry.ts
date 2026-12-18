@@ -1,13 +1,23 @@
 import { NextResponse } from "next/server"
 
+import type { components } from "@/lib/aiw/api-schema"
 import { createAiwClientFromEnv } from "@/lib/aiw/client"
 import { forwardedClientIp } from "@/lib/aiw/client-ip"
 import { isSafeRelativePath, mapApiError, type FrontDoorReason } from "@/lib/aiw/front-door"
 import { AiwApiError } from "@/lib/aiw/types"
 
-function isTryoutKey(key: string) {
-  return key === "recovery-day" || key === "customer-faq" ||
-    key === "public-notice" || key === "customer-complaints"
+type TryoutKey = NonNullable<components["schemas"]["OpenEntryRequest"]["key"]>
+
+// The generated union has no runtime values, so validate URL segments against this exhaustive copy.
+const tryoutKeys: Record<TryoutKey, true> = {
+  "recovery-day": true,
+  "customer-faq": true,
+  "public-notice": true,
+  "customer-complaints": true,
+}
+
+function isTryoutKey(key: string): key is TryoutKey {
+  return Object.hasOwn(tryoutKeys, key)
 }
 
 export async function launchTryout(request: Request, key?: string) {

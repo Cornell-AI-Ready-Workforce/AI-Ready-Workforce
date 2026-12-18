@@ -49,6 +49,7 @@ def test_practice_entries_leave_default_run_and_each_other_alone(client, operato
 
     original = recovery_assignment()
     assert launch("recovery-day") == default
+    # Enumerate the public practice links independently to detect a missing key in the API.
     keys = ["customer-faq", "public-notice", "customer-complaints"]
     runs = {key: publish(key, key) for key in keys}
     assert len(set(runs.values()) | {default}) == 4
@@ -66,6 +67,12 @@ def test_practice_entries_leave_default_run_and_each_other_alone(client, operato
     assert client.delete(ENTRIES + "/recovery-day", headers=operator_headers).status_code == 200
     assert client.post(ENTRY, json={"visitor_id": str(uuid4()), "key": "recovery-day"}).status_code == 503
     assert launch("customer-complaints") == runs["customer-complaints"]
+    with SessionLocal() as db:
+        actions = db.scalars(select(PlatformOperatorAuditLogModel.action).where(
+            PlatformOperatorAuditLogModel.target_tenant_id == shared,
+        )).all()
+    assert actions.count("organization_entry_replace") == 2
+    assert "tryout_remove:recovery-day" not in actions
 
 
 def test_invalid_entry_never_selects_default_or_another_tenant(client, shared, operator_headers):
@@ -81,7 +88,9 @@ def test_invalid_entry_never_selects_default_or_another_tenant(client, shared, o
     assert client.post(ENTRY, json=entry).status_code == 503
     assert client.post(ENTRY, json={**entry, "key": "unknown"}).status_code == 422
     assert client.post(ENTRY, json={**entry, "org_slug": "tryout"}).status_code == 422
-    assert client.post(ENTRY, json=entry, headers={"x-aiw-org-slug": "tryout"}).status_code == 422
+    assert client.post(ENTRY, json=entry, headers={"x-aiw-org-slug": "other"}).status_code == 503
+    for slug in ("invalid_slug", "a" * 64):
+        assert client.post(ENTRY, json={"visitor_id": str(uuid4()), "org_slug": slug}).status_code == 422
 
 
 def test_tryout_cli_plans_and_audits_only_writes(client, operator_headers, shared, ops):

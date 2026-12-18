@@ -1,6 +1,6 @@
 # Organization portal (WS23)
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-17
 
 Roles and features:
 
@@ -79,6 +79,36 @@ Mutation/download routes are explicit BFF paths below
 
 ## Organization status
 
-Platform tryout (L604):
+Suspended and archived organizations refuse staff sign-in and new employee-link
+starts. Candidates who already started can continue.
 
-- The confirmed organization is Tryout, slug `tryout`. It is created during the separately authorized production sequence.
+## Platform tryout (L604)
+
+On the shared app host, the proxy rewrites `/tryout` to `/tryout/library`.
+This request creates no visitor, participant or session. Each visit to a
+configured `/tryout/<key>` link creates a fresh visitor ID. The app posts the
+ID and key to `/v1/assessment-open-entry` and returns a 303 to the start URL.
+An unknown or unconfigured key redirects to `/tryout/unavailable` with a reason.
+
+On an organization host, `/tryout` still enters the organization's open run
+directly. The proxy strips the incoming `x-aiw-org-slug` header and derives the
+slug from the host. The server sends `org_slug` in the open-entry request body.
+The API rejects a request containing both an organization slug and a key with 422.
+
+The API resolves keyed entries only in the organization configured by
+`AIW_OPEN_ENTRY_ORG_SLUG` (Tryout, slug `tryout`). The `recovery-day` key and
+the shared API default use `organizations.open_entry_run_id`. Each practice
+key matches its library slug. The nullable `scenario_assignments.tryout_key`
+is unique per tenant among active assignments. The assignment's composite
+foreign key keeps the run in that tenant. A missing practice mapping returns 503.
+
+| Operator API | CLI | Effect |
+|---|---|---|
+| `GET /v1/operator/tryout/entries` | `aiw_ops tryout list` | Lists configured entries with active assignments. |
+| `GET /v1/operator/tryout` | `aiw_ops tryout show` | Reads the shared default. |
+| `POST /v1/operator/tryout` | `aiw_ops tryout set <scenario> --key <key>` | Sets the selected entry. Omitting the key selects `recovery-day`. |
+| `DELETE /v1/operator/tryout/entries/{key}` | `aiw_ops tryout remove <key>` | Clears the mapping and keeps the assignment and run. |
+
+Both writes take the organization lock and record an operator audit event.
+Setting and clearing the default both record `organization_entry_replace`.
+Use `--dry-run` to preview a change and `--yes` to apply it.

@@ -5,9 +5,9 @@ import { AiwApiClient } from "@/lib/aiw/client"
 describe("AiwApiClient open entry", () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it.each([201])("posts the visitor id without authentication and accepts %s", async (status) => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      Response.json({ start_url: "/assessment/start?token=launch-1" }, { status }),
+  it.each([201])("sends the visitor, host slug or key in the open entry body and accepts %s", async (status) => {
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(Response.json({ start_url: "/assessment/start?token=launch-1" }, { status })),
     )
     vi.stubGlobal("fetch", fetchMock)
     const client = new AiwApiClient({
@@ -29,5 +29,15 @@ describe("AiwApiClient open entry", () => {
     expect(init.headers).toMatchObject({ "X-Forwarded-For": "198.51.100.7" })
     expect(JSON.parse(init.body)).toEqual({ visitor_id: visitorId })
     expect(init.cache).toBe("no-store")
+
+    for (const [entry, fields] of [
+      [{ orgSlug: "acme" }, { org_slug: "acme" }],
+      [{ key: "customer-faq" }, { key: "customer-faq" }],
+    ] as const) {
+      await client.openEntry({ visitorId, ...entry })
+      const request = fetchMock.mock.lastCall![1]
+      expect(JSON.parse(request.body)).toEqual({ visitor_id: visitorId, ...fields })
+      expect(new Headers(request.headers).has("x-aiw-org-slug")).toBe(false)
+    }
   })
 })

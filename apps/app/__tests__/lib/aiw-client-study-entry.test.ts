@@ -46,18 +46,14 @@ describe("AiwApiClient study entry", () => {
     })
   })
 
-  it("sends host context separately from public tryout keys", async () => {
+  it("serializes org_slug for both entry endpoints", async () => {
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(Response.json({ start_url: "/assessment/start?token=org-launch" })))
     vi.stubGlobal("fetch", fetchMock)
     await client().studyEntry({ participantId: "p", assignmentId: "a", projectId: "j", orgSlug: "cc" })
     await client().openEntry({ visitorId: "visitor", orgSlug: "cc" })
-    await client().openEntry({ visitorId: "other", key: "customer-faq" })
-    expect(fetchMock.mock.calls[1][1].headers["x-aiw-org-slug"]).toBe("cc")
-    expect(fetchMock.mock.calls[2][1].headers["x-aiw-org-slug"]).toBeUndefined()
     expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body))).toEqual([
       { participant_id: "p", assignment_id: "a", project_id: "j", org_slug: "cc" },
-      { visitor_id: "visitor", key: null },
-      { visitor_id: "other", key: "customer-faq" },
+      { visitor_id: "visitor", org_slug: "cc" },
     ])
   })
 

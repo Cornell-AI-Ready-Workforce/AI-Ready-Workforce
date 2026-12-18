@@ -9209,6 +9209,8 @@ export interface components {
         OpenEntryRequest: {
             /** Key */
             key?: ("recovery-day" | "customer-faq" | "public-notice" | "customer-complaints") | null;
+            /** Org Slug */
+            org_slug?: string | null;
             /** Visitor Id */
             visitor_id: string;
         };
@@ -13473,9 +13475,7 @@ export interface operations {
     open_entry_v1_assessment_open_entry_post: {
         parameters: {
             query?: never;
-            header?: {
-                "x-aiw-org-slug"?: string | null;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };

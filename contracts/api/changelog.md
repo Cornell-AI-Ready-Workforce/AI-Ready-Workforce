@@ -4,7 +4,7 @@ Last verified: 2026-12-17 (keyed tryouts; L730: model-options reports gemini-4-h
 
 ## Unreleased - 2026-12-17
 
-- `POST /v1/assessment-open-entry` accepts an optional `key` on the shared host. The keys are `recovery-day`, `customer-faq`, `public-notice` and `customer-complaints`. An unconfigured key returns 503. Organization hosts now pass `x-aiw-org-slug` from the proxy instead of `org_slug` in the body. Supplying both a key and the header returns 422.
+- `POST /v1/assessment-open-entry` accepts an optional `key` on the shared host. The keys are `recovery-day`, `customer-faq`, `public-notice` and `customer-complaints`. An unconfigured key returns 503. Organization hosts still send the host-derived `org_slug` in the request body. Supplying both `key` and `org_slug` returns 422. Omitting both selects the configured shared default.
 - `POST /v1/operator/tryout` accepts `key` (default `recovery-day`). Tryout responses include the key. `GET /v1/operator/tryout/entries` lists configured entries. `DELETE /v1/operator/tryout/entries/{key}` removes a link and keeps its assignment. Both writes support `dry_run`.
 
 ## Unreleased - 2026-11-29

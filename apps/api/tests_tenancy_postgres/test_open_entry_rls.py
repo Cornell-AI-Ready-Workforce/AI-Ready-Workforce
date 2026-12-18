@@ -77,6 +77,8 @@ def test_open_entry_mints_into_configured_tenant_only(
             return run.json()["id"]
 
         open_run_id = create_run({tenant_open_id!r})
+        practice_run_id = create_run({tenant_open_id!r})
+        assert practice_run_id != open_run_id
         ensure_organization({tenant_other_id!r})
 
         from app.db.session import SessionLocal
@@ -92,12 +94,12 @@ def test_open_entry_mints_into_configured_tenant_only(
         from app.models.assessments import AssessmentRunModel, ScenarioAssignmentModel
         owner = create_engine({migrated_database_url!r})
         with Session(owner) as db:
-            run = db.get(AssessmentRunModel, open_run_id)
+            run = db.get(AssessmentRunModel, practice_run_id)
             db.add(ScenarioAssignmentModel(
                 id=str(uuid4()), tenant_id={tenant_open_id!r}, scenario_id=str(uuid4()),
                 scenario_name="FAQ", scenario_slug="customer-faq", source_version=1,
                 tryout_key="customer-faq", mode="follow_latest", task_family_id=run.task_family_id,
-                run_id=open_run_id, task_count=1, assigned_by="test", idempotency_key=str(uuid4()),
+                run_id=practice_run_id, task_count=1, assigned_by="test", idempotency_key=str(uuid4()),
             ))
             db.commit()
         owner.dispose()
@@ -113,8 +115,15 @@ def test_open_entry_mints_into_configured_tenant_only(
         assert again.json()["start_url"] == start_url
 
         keyed = {{**visitor, "key": "customer-faq"}}
+        practice = client.post("/v1/assessment-open-entry", json=keyed)
+        assert practice.status_code == 201, practice.text
+        practice_url = practice.json()["start_url"]
+        assert practice_url != start_url
         replay = client.post("/v1/assessment-open-entry", json=keyed)
-        assert replay.status_code == 200 and replay.json()["start_url"] == start_url, replay.text
+        assert replay.status_code == 200 and replay.json()["start_url"] == practice_url, replay.text
+        missing = client.post("/v1/assessment-open-entry", json={{**visitor, "key": "public-notice"}})
+        assert missing.status_code == 503, missing.text
+        assert missing.json()["detail"] == "Tryout entry is not configured"
 
         # The row landed in the configured tenant, exactly once.
         open_list = client.get(
@@ -145,6 +154,12 @@ def test_open_entry_mints_into_configured_tenant_only(
         launch = client.post("/v1/assessment-launch", json={{"token": token}})
         assert launch.status_code == 201, launch.text
         assert launch.json()["organization_id"] == {tenant_open_id!r}
+        assert launch.json()["run_id"] == open_run_id
+        practice_token = practice_url.split("token=", 1)[1]
+        practice_launch = client.post("/v1/assessment-launch", json={{"token": practice_token}})
+        assert practice_launch.status_code == 201, practice_launch.text
+        assert practice_launch.json()["organization_id"] == {tenant_open_id!r}
+        assert practice_launch.json()["run_id"] == practice_run_id
 
         # Even a known token cannot resume after the configured tenant changes.
         settings.open_entry_org_slug = 'open-' + {tenant_other_id!r}
@@ -154,8 +169,8 @@ def test_open_entry_mints_into_configured_tenant_only(
             target.open_entry_run_id = open_run_id
         denied = client.post("/v1/assessment-open-entry", json=keyed)
         assert denied.status_code == 503, denied.text
-        spoofed = client.post("/v1/assessment-open-entry", json=keyed,
-                              headers={{"x-aiw-org-slug": "open-" + {tenant_open_id!r}}})
+        assert denied.json()["detail"] == "Tryout entry is not configured"
+        spoofed = client.post("/v1/assessment-open-entry", json={{**keyed, "org_slug": "another-org"}})
         assert spoofed.status_code == 422, spoofed.text
         wrong_tenant = client.post("/v1/assessment-open-entry", json=visitor)
         assert wrong_tenant.status_code == 503, wrong_tenant.text
