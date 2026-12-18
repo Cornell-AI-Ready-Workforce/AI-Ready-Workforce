@@ -70,6 +70,24 @@ describe("ChatThread long unbroken strings", () => {
     expect(wrapClassOf(screen.getByText(`Reading ${LINK}`))).toBe("wrap-anywhere")
   })
 
+  it("keeps a sent message with a long attached file name inside the column", () => {
+    // The message is never wider than the column, so the chip's name shortens
+    // with an ellipsis instead of widening the conversation; the full name
+    // shows on hover, as in the file lists.
+    const name = "Quarterly maintenance schedule for the riverside depot and annex - draft 3.pdf"
+    render(
+      <ChatThread
+        items={[{ kind: "message", message: { id: "msg-files", role: "user", body: "Which one lists the roof work?", createdAt: "10:00 AM", attachedArtifactIds: ["file-1"] } }]}
+        assistantName="AI Assistant"
+        artifactById={new Map([["file-1", { name: `sources/${name}`, ext: "pdf" }]])}
+      />,
+    )
+    const chipName = screen.getByText(name)
+    expect(chipName).toHaveClass("truncate")
+    expect(chipName).toHaveAttribute("title", name)
+    expect(document.getElementById(messageDomId("msg-files"))).toHaveClass("max-w-[min(660px,100%)]")
+  })
+
   it("wraps a long link in Assistant text outside the chat log, as in the feedback drawer", () => {
     render(<Prose body={`See ${LINK}`} variant="report" />)
     expect(wrapClassOf(screen.getByText(`See ${LINK}`))).toBe("wrap-anywhere")

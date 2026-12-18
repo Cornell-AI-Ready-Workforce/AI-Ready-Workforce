@@ -26,9 +26,10 @@ import { Prose } from "@/components/ui/prose"
 // Copy message action. Every item's text wraps with
 // overflow-wrap: anywhere, set once on the thread's column: a long link breaks
 // inside itself only when it cannot fit on a line, and its full width does not
-// widen an item past the column. An assistant reply is as wide as its content,
-// up to 660 px and never wider than the column, so a wide table scrolls inside
-// its own box and the conversation never scrolls sideways.
+// widen an item past the column. A message is as wide as its content, up to
+// 660 px and never wider than the column, so a wide table in a reply scrolls
+// inside its own box, a long attached file name shortens, and the conversation
+// never scrolls sideways.
 
 // A message and the sources sent with it (L346).
 export type CoworkThreadMessage = CoworkMessage & { attachedArtifactIds?: string[] }
@@ -48,7 +49,7 @@ function UserMessage({
   return (
     <div
       id={messageDomId(message.id)}
-      className="ml-auto flex max-w-[660px] flex-col items-end gap-1"
+      className="ml-auto flex max-w-[min(660px,100%)] flex-col items-end gap-1"
     >
       <span className="text-[12px] font-medium text-[var(--color-muted)]">
         You

@@ -31,13 +31,14 @@ export type ComposerAttachments = {
 export const ATTACHED_COUNT_LINE = "{count} attached"
 
 // An attached source: in the tray with a remove button and a fixed width cap
-// (L591), on a sent message without either.
+// (L591), on a sent message without either. A name wider than the chip ends in
+// an ellipsis, and the full name shows on hover.
 export function SourceChip({ file, onRemove }: { file: ChangedArtifactLabel; onRemove?: () => void }) {
   const name = artifactBasename(file.name)
   return (
     <span className={cn("inline-flex h-7 min-w-0 items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-accent-tint)] pl-2 text-[13px] text-[var(--color-heading)]", onRemove ? "max-w-48 pr-1" : "max-w-full pr-2")}>
       <FileTypeIcon ext={file.ext} deck={file.deck} className="mt-0 size-3.5 text-[var(--color-accent)]" />
-      <span className="min-w-0 truncate font-medium">{name}</span>
+      <span title={name} className="min-w-0 truncate font-medium">{name}</span>
       {onRemove ? (
         <Button
           type="button"
