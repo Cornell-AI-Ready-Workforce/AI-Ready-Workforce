@@ -38,6 +38,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { targetId: "cowork-tour-deliverables", body: "Link a finished output to each deliverable, then Submit before the timer runs out.", side: "right" },
 ]
 
+// The edit step's second line while it holds Next (owner's wording, L773).
+export const EDIT_STEP_WAIT_TEXT = "Type in the file to continue."
+
 // The open step's anchor is a Files-panel row, so its id is only known at
 // runtime; every other step carries its own.
 export function stepTargetId(index: number, fileRowId: string | null): string {
@@ -76,8 +79,23 @@ export function primaryControl({
   return {
     opensFile,
     label: prepareError ? "Retry" : isLast ? "Done" : "Next",
-    disabled: preparing || (doIt === "edit-output" && !draftDirty),
+    disabled: preparing || waitsForTyping(doIt, draftDirty),
   }
+}
+
+// Whether the edit step is holding Next for the candidate's first edit.
+export function waitsForTyping(doIt: DoItStep | null, draftDirty: boolean): boolean {
+  return doIt === "edit-output" && !draftDirty
+}
+
+// While the edit step holds Next, a press anywhere in its popup, the held Next
+// included, keeps the caret in the file instead of taking focus to the popup:
+// the caret goes to the end of the file body, so the keys typed next still
+// reach the file (L773). The press is a mousedown, the event whose default
+// action moves focus.
+export function keepCaretInFile(event: { preventDefault: () => void }, anchor: HTMLElement | null): void {
+  event.preventDefault()
+  if (anchor) focusOutputBodyEnd(anchor)
 }
 
 // A step the tour opens the file for before showing it. The open step is not

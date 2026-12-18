@@ -7,6 +7,7 @@ import { openSeededSession, seedCandidateSession } from "./support/candidate-ses
 // fresh session, so the tour runs on first open. No model calls.
 const OPEN_STEP = /^Click (.+) to open it\.$/
 const EDIT_STEP = "You can make changes manually too! Try typing something."
+const EDIT_WAIT = "Type in the file to continue."
 const TOUR_TYPING = " E2E TOUR TYPING"
 
 // The output page's text, its shadow tree included: the tour's typing must
@@ -102,11 +103,21 @@ test(
     await next.click()
     await expect(tour.getByText(EDIT_STEP)).toBeVisible()
     await expect(next).toBeDisabled()
-    // The step puts the caret at the end of the page's last body element, so
-    // the keys type into the page with no click.
+    // While Next is held, a second line says why, and a press on the popup or
+    // on the held Next leaves the caret in the file (L773).
+    const waitLine = tour.getByText(EDIT_WAIT)
+    await expect(waitLine).toBeVisible()
+    await app.screenshot("tour-edit-step-wait")
+    const nextBox = (await next.boundingBox())!
+    await screen.tapAt({ x: nextBox.x + nextBox.width / 2, y: nextBox.y + nextBox.height / 2 })
+    await tour.getByText(EDIT_STEP).click()
+    // The step puts the caret at the end of the page's last body element, and
+    // the presses above leave it there, so the keys type into the page with no
+    // click in it.
     await browser.keyboard.type(TOUR_TYPING)
     await expect(page).toContainText(TOUR_TYPING.trim())
     await expect(next).toBeEnabled()
+    await expect(waitLine).toBeHidden()
 
     // Finish the tour from the step counter.
     const counter = tour.getByText(/^\d+ of \d+$/)

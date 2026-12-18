@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-18
 
 ## 0. Sources and precedence
 
@@ -432,7 +432,11 @@ trigger it. A reload during the tour shows it again from the first step (L751).
 The tour ends only at its last step or at the server's tour limit (L751). While
 it runs, the Files toggle is disabled and no separator collapses Files, the
 open file's close button is disabled on the open and edit steps, and the
-composer, the deliverable links, and Submit are inert. A file open from the
+composer, the deliverable links, and Submit are inert. The edit step holds
+Next until the candidate's first edit. While it holds, a second line under the
+step text reads "Type in the file to continue.", and a press anywhere in the
+popup, the held Next included, keeps the caret at the end of the file body
+(L773). A file open from the
 brief or the Files list does nothing on a do-it step except the spotlighted
 row. When the tour leaves its do-it steps (Next on the edit step, or the tour
 limit), it discards its typing and closes the file it opened, so the task
