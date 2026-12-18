@@ -39,13 +39,41 @@ it.each(["recovery-day", "customer-faq", "public-notice", "customer-complaints"]
   expect(openEntry.mock.calls[0][0].visitorId).not.toBe(openEntry.mock.calls[1][0].visitorId)
 })
 
-it("refuses an unknown key, an organization host and a missing assignment", async () => {
-  openEntry.mockRejectedValue(new AiwApiError("unavailable", {
-    status: 503, errorCode: "http_error", errorDetail: "unavailable", requestId: null,
-  }))
-  for (const response of [await visit("unknown"), await visit("customer-faq", { "x-aiw-org-slug": "other" }), await visit("customer-faq")]) {
+it("redirects an unknown shared key without attempting a launch", async () => {
+  const response = await visit("nope")
+  expect(response.status).toBe(303)
+  expect(response.headers.get("location")).toBe("/tryout/unavailable?reason=scenario_unavailable")
+  expect(openEntry).not.toHaveBeenCalled()
+})
+
+it("keeps the existing response for keyed organization requests", async () => {
+  for (const key of ["nope", "customer-faq"]) {
+    const response = await visit(key, { "x-aiw-org-slug": "other" })
     expect(response.status).toBe(303)
     expect(response.headers.get("location")).toBe("/tryout/unavailable?reason=unavailable")
   }
-  expect(openEntry).toHaveBeenCalledTimes(1)
+  expect(openEntry).not.toHaveBeenCalled()
+})
+
+it.each([
+  [503, "scenario_unavailable", "scenario_unavailable"],
+  [503, "http_error", "unavailable"],
+  [500, "scenario_unavailable", "unavailable"],
+  [404, "http_error", "missing_fields"],
+  [422, "validation_error", "missing_fields"],
+  [429, "http_error", "rate_limited"],
+] as const)("maps shared entry %i %s to %s", async (status, errorCode, reason) => {
+  openEntry.mockRejectedValue(new AiwApiError("entry failed", {
+    status, errorCode, errorDetail: "entry failed", requestId: null,
+  }))
+  const response = await visit("customer-faq")
+  expect(response.status).toBe(303)
+  expect(response.headers.get("location")).toBe(`/tryout/unavailable?reason=${reason}`)
+})
+
+it("keeps transport failures separate from missing scenarios", async () => {
+  openEntry.mockRejectedValue(new Error("network failure"))
+  const response = await visit("customer-faq")
+  expect(response.status).toBe(303)
+  expect(response.headers.get("location")).toBe("/tryout/unavailable?reason=unavailable")
 })

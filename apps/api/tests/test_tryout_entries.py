@@ -62,10 +62,14 @@ def test_practice_entries_leave_default_run_and_each_other_alone(client, operato
     with SessionLocal() as db:
         assert db.get(OrganizationModel, shared).open_entry_run_id == default
     assert client.delete(ENTRIES + "/public-notice", headers=operator_headers).status_code == 200
-    assert client.post(ENTRY, json={"visitor_id": str(uuid4()), "key": "public-notice"}).status_code == 503
+    missing = client.post(ENTRY, json={"visitor_id": str(uuid4()), "key": "public-notice"})
+    assert missing.status_code == 503
+    assert missing.json()["error_code"] == "scenario_unavailable"
     assert launch("customer-faq") == runs["customer-faq"]
     assert client.delete(ENTRIES + "/recovery-day", headers=operator_headers).status_code == 200
-    assert client.post(ENTRY, json={"visitor_id": str(uuid4()), "key": "recovery-day"}).status_code == 503
+    missing = client.post(ENTRY, json={"visitor_id": str(uuid4()), "key": "recovery-day"})
+    assert missing.status_code == 503
+    assert missing.json()["error_code"] == "scenario_unavailable"
     assert launch("customer-complaints") == runs["customer-complaints"]
     with SessionLocal() as db:
         actions = db.scalars(select(PlatformOperatorAuditLogModel.action).where(

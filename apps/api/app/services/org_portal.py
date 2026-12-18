@@ -130,21 +130,12 @@ def update_organization(operator, organization_id, payload):
         raise
 
 
-def org_entry_target(org_slug, kind):
+def organization_entry_ids(org_slug, kind):
     # Resolve only the public directory before installing a tenant principal.
     with SessionLocal() as db:
         org = organization_by_slug(db, org_slug)
         run_id = getattr(org, f"{kind}_entry_run_id")
         tenant_id = org.id
-    with with_principal(PrincipalContext(
-        tenant_id=tenant_id, user_id=f"{kind}_entry", actor_type="candidate_launch",
-        roles=("candidate",), shared_tier_only=True,
-    )), shared_portal_session(tenant_id) as db:
-        if run_id is None:
-            raise HTTPException(503, f"{kind} entry is not configured for organization {org_slug}")
-        run = db.get(AssessmentRunModel, run_id)
-        if run is None or run.organization_id != tenant_id:
-            raise HTTPException(404, "assessment run not found")
     return tenant_id, run_id
 
 

@@ -4,6 +4,7 @@ import type { FrontDoorReason } from "@/lib/aiw/front-door"
 export const REASON_COPY: Record<FrontDoorReason, { heading: string }> = {
   missing_fields: { heading: "Invalid assessment link" },
   unavailable: { heading: "Connection failed" },
+  scenario_unavailable: { heading: "This scenario is not available" },
   closed: { heading: "This assessment has ended" },
   rate_limited: { heading: "Too many attempts" },
 }

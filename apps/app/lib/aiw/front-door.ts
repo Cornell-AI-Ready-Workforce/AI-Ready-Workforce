@@ -1,6 +1,6 @@
 import { AiwApiError } from "@/lib/aiw/types"
 
-export type FrontDoorReason = "missing_fields" | "unavailable" | "closed" | "rate_limited"
+export type FrontDoorReason = "missing_fields" | "unavailable" | "closed" | "rate_limited" | "scenario_unavailable"
 
 // The backend returns a same-origin relative path ("/assessment/start?token=…").
 // Anything else is refused so a compromised or misconfigured backend can't turn

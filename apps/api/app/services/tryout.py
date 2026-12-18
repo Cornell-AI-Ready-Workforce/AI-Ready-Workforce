@@ -14,7 +14,8 @@ from app.repositories.store import store
 from app.schemas.score_protocols import refuse_retired_protocol
 from app.schemas.task_families import TaskFamily
 from app.schemas.contracts import AssessmentRunPolicy
-from app.services.org_portal import organization_by_slug, org_entry_target, operator_target, shared_portal_session
+from app.services.org_entry import org_entry_target, scenario_unavailable
+from app.services.org_portal import organization_by_slug, operator_target, shared_portal_session
 from app.services.assessment_launch_insert import require_launchable_family
 from app.services.scenarios import assign_scenario
 from app.schemas.assessments import TryoutKey
@@ -35,7 +36,7 @@ def open_entry_target(slug, key=None):
         raise HTTPException(503, 'Open entry organization is not configured: AIW_OPEN_ENTRY_ORG_SLUG must be set')
     try:
         if key is None or key == "recovery-day":
-            return org_entry_target(slug, "open")
+            return org_entry_target(slug, "open", keyed_tryout=key is not None)
         with SessionLocal() as db:
             tenant_id = organization_by_slug(db, slug).id
         principal = PrincipalContext(tenant_id=tenant_id, user_id="open_entry", actor_type="candidate_launch",
@@ -43,7 +44,7 @@ def open_entry_target(slug, key=None):
         with with_principal(principal), shared_portal_session(tenant_id) as db:
             assignment = db.scalar(_active(tenant_id).where(ScenarioAssignmentModel.tryout_key == key))
             if assignment is None:
-                raise HTTPException(503, "Tryout entry is not configured")
+                raise scenario_unavailable()
             # The composite run FK prevents a key from referencing another tenant's run.
             return tenant_id, assignment.run_id
     except HTTPException as exc:

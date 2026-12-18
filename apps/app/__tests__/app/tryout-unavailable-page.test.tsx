@@ -5,6 +5,7 @@ import TryoutUnavailablePage, { metadata } from "@/app/tryout/unavailable/page"
 
 describe("open entry unavailable page", () => {
   it.each([
+    ["scenario_unavailable", "This scenario is not available"],
     ["missing_fields", "Invalid assessment link"],
     ["toString", "Connection failed"],
     [undefined, "Connection failed"],

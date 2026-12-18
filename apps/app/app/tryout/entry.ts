@@ -24,8 +24,11 @@ export async function launchTryout(request: Request, key?: string) {
   // Reading request.headers stops prerendering under Cache Components.
   const headers = request.headers
   const orgSlug = headers.get("x-aiw-org-slug")
-  if (key !== undefined && (orgSlug !== null || !isTryoutKey(key))) {
+  if (key !== undefined && orgSlug !== null) {
     return seeOther("/tryout/unavailable?reason=unavailable")
+  }
+  if (key !== undefined && !isTryoutKey(key)) {
+    return seeOther("/tryout/unavailable?reason=scenario_unavailable")
   }
   const visitorId = crypto.randomUUID()
   let reason: FrontDoorReason = "unavailable"
@@ -40,7 +43,11 @@ export async function launchTryout(request: Request, key?: string) {
       return seeOther(result.start_url)
     }
   } catch (error) {
-    reason = mapApiError(error)
+    if (key !== undefined && error instanceof AiwApiError && error.status === 503 && error.errorCode === "scenario_unavailable") {
+      reason = "scenario_unavailable"
+    } else {
+      reason = mapApiError(error)
+    }
     // The visitor id is a pseudonymous identifier — never log it.
     console.error("[open-entry] launch failed", {
       reason,

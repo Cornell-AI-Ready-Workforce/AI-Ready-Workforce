@@ -76,7 +76,7 @@ def enter_study_participant(
     tenant_id = settings.study_entry_tenant_id
     run_id_raw = settings.study_entry_run_id
     if org_slug is not None:
-        from app.services.org_portal import org_entry_target
+        from app.services.org_entry import org_entry_target
 
         tenant_id, run_id_raw = org_entry_target(org_slug, "study")
     if not tenant_id or not run_id_raw:
@@ -195,7 +195,7 @@ def enter_open_participant(
     """Find or create an open visitor on the server-configured tenant and run."""
     settings = get_settings()
     from app.services.tryout import open_entry_target
-    from app.services.org_portal import org_entry_target
+    from app.services.org_entry import org_entry_target
 
     if org_slug is not None:
         if key is not None:
