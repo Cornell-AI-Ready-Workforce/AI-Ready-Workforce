@@ -435,7 +435,7 @@ open file's close button is disabled on the open and edit steps, and the
 composer, the deliverable links, and Submit are inert. The edit step holds
 Next until the candidate's first edit. While it holds, a second line under the
 step text reads "Type in the file to continue.", and a press anywhere in the
-popup, the held Next included, keeps the caret at the end of the file body
+popup, the held Next included, puts the caret at the end of the file body
 (L773). A file open from the
 brief or the Files list does nothing on a do-it step except the spotlighted
 row. When the tour leaves its do-it steps (Next on the edit step, or the tour
