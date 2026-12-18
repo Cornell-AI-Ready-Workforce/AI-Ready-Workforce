@@ -119,7 +119,7 @@ def test_v3_recorded_prompt_excludes_private_context(
         workspace_service.append_message(
             session_id=session_id, role=role, body=f"History item {index}: " + "x" * 1800, created_by_actor=role
         )
-    expected_history, truncated = workspace_conversation(session.id)
+    expected_history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id)
     projection_calls = 0
     project = workspace_service.conversation_items
 
@@ -280,7 +280,7 @@ def test_v3_does_not_build_survey_suggestion_protocol(client, monkeypatch):
         template_id="tpl_assessment_survey_signal_v1",
     )
     assert prepared.immediate_outcome is None
-    assert prepared.workspace_context == "CONTEXT_MARKER"
+    assert prepared.prompt is not None and "CONTEXT_MARKER" in prepared.prompt
     assert prepared.prompt.endswith("REQUEST_MARKER")
 
 

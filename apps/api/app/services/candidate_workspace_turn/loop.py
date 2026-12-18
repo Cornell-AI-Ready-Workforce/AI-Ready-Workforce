@@ -31,7 +31,8 @@ from app.services.candidate_workspace_tool_registry import (
     tool_definitions_for_provider,
 )
 from app.db.llm_call_records import link_llm_call_tool_invocation
-from app.services.assistant_interaction import PreparedAssistantInteraction
+from app.services.assistant_context import render_visible_workspace_manifest
+from app.services.assistant_interaction import PreparedAssistantInteraction, with_open_file
 from app.services.candidate_workspace_turn.edit_conflict import ParticipantEditConflict
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
@@ -106,7 +107,14 @@ def _run_tool_steps(
     )
     attached = attached_source_ids(str(session_id), request_message_id)
     visible_workspace_manifest = _visible_workspace_manifest(visible_workspace, attached)
-    preloaded_source_pack_reads = preload_attempt_source_pack_reads(str(session_id), attached)
+    artifacts = visible_workspace["artifacts"]
+    preloaded_source_pack_reads = preload_attempt_source_pack_reads(session.instrument_snapshot, artifacts, attached)
+    workspace_context = None
+    if assistant_persona == "generic_v3":
+        workspace_context = with_open_file(
+            render_visible_workspace_manifest(artifacts, assistant_persona=assistant_persona),
+            artifacts, request_message.get("metadata"), attached, generic_v3=True,
+        )
     # An earlier read of a source that is not attached now is not carried into this turn.
     not_carried_ids = frozenset(str(artifact["artifact_id"])
         for artifact in visible_workspace_manifest["artifacts"] if artifact.get("attached") is False)
@@ -115,13 +123,13 @@ def _run_tool_steps(
         visible_workspace=visible_workspace_manifest,
         shell_available="shell" in visible_tool_names,
         candidate_request=prepared.message if assistant_persona == "generic_v3" else str(request_message["body"]),
-        workspace_context=prepared.reply.workspace_context,
+        workspace_context=workspace_context,
         conversation=prepared.reply.conversation,
         carried_file_reads=list_prior_read_results(
             tenant_id=user.tenant_id,
             session_id=str(session_id),
             exclude_assistant_turn_id=turn_id,
-            visible_artifacts=visible_workspace["artifacts"],
+            visible_artifacts=artifacts,
             exclude_artifact_ids=not_carried_ids,
             preloaded_reads=preloaded_source_pack_reads,
         ),

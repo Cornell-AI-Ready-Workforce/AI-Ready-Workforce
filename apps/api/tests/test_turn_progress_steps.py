@@ -79,7 +79,7 @@ def test_historical_todo_does_not_enter_chat_history_or_reviewer_messages(
     complete_tool_invocation(invocation_id, result=plan)
     _append(session_id, "assistant_turn_completed", turn_id, request_id)
 
-    assert assistant_interaction.workspace_conversation(UUID(session_id)) == ("User: Revise the memo.", False)
+    assert assistant_interaction.workspace_conversation(UUID(session_id), tenant_id="tenant_a") == ("User: Revise the memo.", False)
     after = client.get(url, headers=reviewer_headers)
     assert after.status_code == 200, after.text
     assert after.json() == before.json()
@@ -96,7 +96,7 @@ def test_nul_escape_in_tool_arguments_keeps_the_reads_working(client, candidate_
         ("tool", "Ran a read-only command — failed", False),
     ]
     # The next turn's history build reads the same conversation.
-    history, _truncated = assistant_interaction.workspace_conversation(UUID(session_id))
+    history, _truncated = assistant_interaction.workspace_conversation(UUID(session_id), tenant_id="tenant_a")
     assert history == "User: Revise the memo."
 
 

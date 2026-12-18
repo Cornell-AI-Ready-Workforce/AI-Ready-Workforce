@@ -129,12 +129,9 @@ def _prepared_prompt(**kwargs):
 
 
 def _conversation():
-    # The history reader is the production code; only its two data reads are fixed here.
-    with mock.patch.object(assistant_interaction.session_repository, "get_session",
-                           lambda _id: mock.Mock(tenant_id="tenant_fixture")), \
-            mock.patch.object(assistant_interaction.workspace_service, "conversation_items",
-                              lambda *_args, **_kwargs: {"items": _CONVERSATION_ITEMS}):
-        return assistant_interaction.workspace_conversation(_SESSION_ID)
+    with mock.patch.object(assistant_interaction.workspace_service, "conversation_items",
+                           lambda *_args, **_kwargs: {"items": _CONVERSATION_ITEMS}):
+        return assistant_interaction.workspace_conversation(_SESSION_ID, tenant_id="tenant_fixture")
 
 
 def _workspace_manifest(persona):

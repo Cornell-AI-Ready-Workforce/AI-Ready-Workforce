@@ -334,6 +334,16 @@ def _turn_steps(
     return steps
 
 
+def turn_labels(artifacts_by_id: dict[str, dict], session: dict) -> dict:
+    mode = str((session.get("policy") or {}).get("assistant_mode", "assessment")).strip().lower()
+    return {
+        "artifacts_by_id": artifacts_by_id,
+        "artifact_paths": {artifact_path(artifact) for artifact in artifacts_by_id.values()},
+        "assistant_mode": mode if mode in {"practice", "assessment_ai_assisted"} else "assessment",
+        "assistant_persona": (session.get("_instrument_snapshot") or {}).get("assistant_persona"),
+    }
+
+
 def turn_progress(
     stream: Any,
     starts: dict[str, tuple[str, dict[str, Any]]],

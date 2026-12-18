@@ -68,6 +68,13 @@ The `generic_v3` instruction blocks ([assistant_generic_v3.py](../apps/api/app/s
 - They name no deliverable type, except the rule that a plain text file linked to an email slot is submitted as written: the Files and slots block refers to "the file the user will submit for each slot" (L179).
 - The workspace-actions block offers the question card for any decision the person has to make. It does not tell the assistant when to act or when to ask, with one exception: a document changes only on the person's request for a change. A decision or an answer in chat, including one that answers the assistant's question, gets a one-sentence confirmation and no file change.
 
+The generic Assistant takes one file list for the first model request after
+claiming a turn. The open file, revision IDs, attached source contents and
+carried reads use that list. Submission slots use the metadata and lineage
+checks from the progress poll. Conversation history validates the message
+and change events without building display labels for tools. Each later
+tool read fetches current revisions again.
+
 The `generic_v3` [read tool](../apps/api/app/services/candidate_workspace_read_tool.py) can read two to four distinct paths in one invocation. It uses one workspace snapshot and checks visibility and source attachment for each path. The result lists each file or error in request order. All entries share the 64,000-byte limit, including the JSON envelope. A truncated file continues with a single-file read at the indicated byte offset. Later turns carry only successful reads of current revisions that remain visible and authorized. A smaller partial result never replaces a more complete read at the same offset.
 
 The generic Assistant supplies the change note in the required `note` field of

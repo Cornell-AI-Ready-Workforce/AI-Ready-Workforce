@@ -4,9 +4,10 @@ import math
 import re
 from copy import deepcopy
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Never
 from uuid import UUID, uuid4
 
+from app.schemas.sessions import Session
 from app.services.candidate_workspace_context import (
     MAX_CONTEXT_SEGMENTS, candidate_context_view, resolve_context_item,
 )
@@ -91,11 +92,11 @@ def artifact_path(artifact: dict[str, Any]) -> str:
     )
 
 
-def _session_tenant_id(session_id: str) -> str:
+def _require_session(session_id: str) -> Session:
     session = session_repository.get_session(session_id)
     if session is None:
         raise WorkspaceConflictError("session_not_found")
-    return session.tenant_id
+    return session
 
 
 def _event(
@@ -125,7 +126,7 @@ class CandidateWorkspaceService:
         status: str = "active",
         created_from_changeset_id: str | None = None,
     ) -> dict[str, Any]:
-        tenant_id = _session_tenant_id(session_id)
+        tenant_id = _require_session(session_id).tenant_id
         created_by_actor = _evidence_actor(created_by_actor)
         normalized_content, revision_format = workspace_canonical_write(
             deepcopy(content), metadata, {"artifact_type": artifact_type, "title": title})
@@ -359,7 +360,8 @@ class CandidateWorkspaceService:
             raise WorkspaceError("invalid_message_role")
         if not str(body or "").strip():
             raise WorkspaceError("message_body_required")
-        tenant_id = _session_tenant_id(session_id)
+        session = _require_session(session_id)
+        tenant_id = session.tenant_id
         message_metadata = deepcopy(metadata or {})
         context_item_ids = self._message_context_item_ids(
             role=role,
@@ -413,7 +415,6 @@ class CandidateWorkspaceService:
         if interaction_type is not None:
             payload["interaction_type"] = interaction_type
         if role == "candidate":
-            session = session_repository.get_session(session_id)
             policy = session.policy if isinstance(session.policy, dict) else {}
             if policy.get("raw_content_opt_in"):
                 # Capture the API body limit and mark any longer internal request.
@@ -727,6 +728,7 @@ class CandidateWorkspaceService:
         *,
         tenant_id: str,
         session: dict[str, Any] | None = None,
+        history_only: bool = False,
     ) -> dict[str, Any]:
         from app.projections import StreamSliceError, load_stream_slice
         from app.services.candidate_workspace_turn.errors import (
@@ -735,7 +737,7 @@ class CandidateWorkspaceService:
         from app.services.candidate_workspace_turn.lifecycle import (
             settle_orphaned_assistant_turn,
         )
-        from app.services.candidate_workspace_turn.progress_view import turn_progress
+        from app.services.candidate_workspace_turn.progress_view import turn_labels, turn_progress
 
         try:
             stream = load_stream_slice(session_id, tenant_id=tenant_id)
@@ -748,15 +750,6 @@ class CandidateWorkspaceService:
         session_candidate_id = str(session.get("candidate_id") or "").strip()
         if not session_candidate_id:
             raise WorkspaceConflictError("candidate_workspace_conversation_malformed")
-        assistant_persona = (session.get("_instrument_snapshot") or {}).get("assistant_persona")
-        raw_mode = str((session.get("policy") or {}).get("assistant_mode", "assessment")).strip().lower()
-        assistant_mode = raw_mode if raw_mode in {"practice", "assessment_ai_assisted"} else "assessment"
-
-        artifacts = self.list_artifacts(session_id)
-        artifacts_by_id = {
-            str(artifact["artifact_id"]): artifact for artifact in artifacts
-        }
-        artifact_paths = {artifact_path(artifact) for artifact in artifacts}
         messages = {str(row["message_id"]): row for row in stream.messages}
         changesets = {str(row["changeset_id"]): row for row in stream.change_sets}
         message_events: dict[str, dict[str, Any]] = {}
@@ -772,7 +765,7 @@ class CandidateWorkspaceService:
         assistant_tool_events: dict[str, list[dict[str, Any]]] = {}
         assistant_failure_items: list[dict[str, Any]] = []
 
-        def malformed() -> None:
+        def malformed() -> Never:
             raise WorkspaceConflictError("candidate_workspace_conversation_malformed")
 
         def payload_string(payload: dict[str, Any], key: str) -> str:
@@ -1059,7 +1052,7 @@ class CandidateWorkspaceService:
             malformed()
         try:
             if active_turns and settle_orphaned_assistant_turn(UUID(session_id), active_turns[0][2]):
-                return self.conversation_items(session_id, tenant_id=tenant_id, session=session)
+                return self.conversation_items(session_id, tenant_id=tenant_id, session=session, history_only=history_only)
         except CandidateWorkspaceAssistantTurnError:
             malformed()
         active_turn: dict[str, Any] | None = None
@@ -1100,20 +1093,23 @@ class CandidateWorkspaceService:
                 and item["assistant_turn_id"] not in assistant_retry_claims
             )
         changed_artifacts: dict[str, list[dict[str, Any]]] = {}
-        for revision in stream.artifact_revisions:
-            changeset_id = revision.get("created_from_changeset_id")
-            if (
-                changeset_id not in changesets
-                or revision.get("tenant_id") != tenant_id
-                or str(revision.get("session_id")) != session_id
-            ):
-                continue
-            artifact = artifacts_by_id[revision["artifact_id"]]
-            changed_artifacts.setdefault(changeset_id, []).append({
-                "artifact_id": artifact["artifact_id"],
-                "path": artifact_path({**artifact, "latest_revision": revision}),
-                "created": revision.get("parent_revision_id") is None,
-            })
+        if not history_only:
+            # Only the UI needs changed paths and progress labels. History uses the validated messages and notes.
+            artifacts_by_id = {str(a["artifact_id"]): a for a in self.list_artifacts(session_id)}
+            for revision in stream.artifact_revisions:
+                revision_change = revision.get("created_from_changeset_id")
+                if (
+                    revision_change not in changesets
+                    or revision.get("tenant_id") != tenant_id
+                    or str(revision.get("session_id")) != session_id
+                ):
+                    continue
+                artifact = artifacts_by_id[revision["artifact_id"]]
+                changed_artifacts.setdefault(revision_change, []).append({
+                    "artifact_id": artifact["artifact_id"],
+                    "path": artifact_path({**artifact, "latest_revision": revision}),
+                    "created": revision.get("parent_revision_id") is None,
+                })
         for changeset_id, changeset in changesets.items():
             created_event = created_events[changeset_id]
             request_message_id, request_position, completed_position = completed_links[changeset_id]
@@ -1145,14 +1141,13 @@ class CandidateWorkspaceService:
                 item["note"] = note
             items.append(item)
         items.extend(assistant_failure_items)
-        turn_items, live_progress = turn_progress(
-            stream, assistant_turn_starts, assistant_turn_terminals, active_turn,
-            tool_events=assistant_tool_events, label_context={
-                "artifacts_by_id": artifacts_by_id, "artifact_paths": artifact_paths,
-                "assistant_mode": assistant_mode, "assistant_persona": assistant_persona,
-            },
-        )
-        items.extend(turn_items)
+        live_progress = None
+        if not history_only:
+            turn_items, live_progress = turn_progress(
+                stream, assistant_turn_starts, assistant_turn_terminals, active_turn,
+                tool_events=assistant_tool_events, label_context=turn_labels(artifacts_by_id, session),
+            )
+            items.extend(turn_items)
         return {
             "items": sorted(items, key=lambda item: int(item["stream_position"])),
             "active_turn": active_turn,
@@ -1203,7 +1198,7 @@ class CandidateWorkspaceService:
             raise WorkspaceConflictError("candidate_workspace_time_limit_invalid")
 
         if events is None:
-            events = session_repository.list_events(session_id)
+            events = session_repository.list_events(UUID(session_id))
         started_event = next(
             (
                 event
@@ -1241,7 +1236,7 @@ class CandidateWorkspaceService:
         created_by_actor: str,
         metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        tenant_id = _session_tenant_id(session_id)
+        tenant_id = _require_session(session_id).tenant_id
         created_by_actor = _evidence_actor(created_by_actor)
         staged_output_id = _uuid()
         staged = {
