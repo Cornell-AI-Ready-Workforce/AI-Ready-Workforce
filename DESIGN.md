@@ -75,10 +75,11 @@ They apply to that page only.
 - Ambient motion: a load sequence (cards rise, scene layers rise by depth, the
   sun rises, city windows light in turn), slow ambient loops (drifting clouds
   and mist, a tram, a sailboat, birds, glints), pointer parallax, a hover lift
-  and a morph from the card picture into the sheet picture (a view
-  transition). These use the page's own durations and an ease-out curve with
-  no overshoot. With reduced motion the page is still: no animation and no
-  transition.
+  and a morph from the card picture into the sheet picture and back (a view
+  transition: the picture changes to the other crop on the first frame, with
+  no cross-fade, then its box moves and grows or shrinks). These use the
+  page's own durations and an ease-out curve with no overshoot. With reduced
+  motion the page is still: no animation and no transition.
 
 The illustration code sets CSS custom properties for depth and stagger through
 `style`; that is its only inline styling. The preview sheet is a native modal

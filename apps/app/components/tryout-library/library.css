@@ -139,11 +139,14 @@
   .tl .sbody > :nth-child(6) { animation-delay: 0.24s }
   .tl .sbody > :nth-child(7) { animation-delay: 0.28s }
   .tl .sbody > :nth-child(n + 8) { animation-delay: 0.32s }
-  /* The card and the sheet crop the picture differently; the clip keeps the fading
-     snapshot inside the morphing box, so no copy of it shows beside the box. */
+  /* The card and the sheet crop the picture differently. Only the picture the morph
+     goes to shows, from the first frame, so the two crops never show together; the
+     clip keeps it inside the moving box. */
   ::view-transition-group(tl-pic) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); overflow: clip }
   ::view-transition-old(tl-pic),
   ::view-transition-new(tl-pic) { width: 100%; height: 100%; object-fit: cover }
+  ::view-transition-old(tl-pic) { animation: none; opacity: 0 }
+  ::view-transition-new(tl-pic) { animation: none; opacity: 1 }
 }
 @keyframes tl-in { from { opacity: 0; transform: translateY(22px) } }
 @keyframes tl-rise { from { transform: translateY(calc(var(--d) * 70px + 8px)); opacity: 0 } }
