@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
+import { LaunchFeedbackSkills, type ScoringDimensions } from "@/components/candidate/launch-feedback-skills"
 import { Button } from "@/components/ui/button"
 import {
   assessmentSessionCookieNames,
@@ -235,10 +236,12 @@ export default async function CandidateSessionLaunchPage({
   let isGenuineResume = false
   let workspaceRedirectPath: string | null = null
   let sessionPolicy: SessionRecord["policy"] | undefined
+  let scoringDimensions: ScoringDimensions | undefined
   if (accessToken) {
     try {
       const session = await client.getSession(accessToken, id)
       sessionPolicy = session.policy
+      scoringDimensions = session.scoring_dimensions
       // Resume detection keys off the CURRENT attempt's candidate activity, never the
       // bare preflight acknowledgement: a fresh Attempt 2 inherits a
       // `candidate_preflight_acknowledged` event from Attempt 1 at launch, so
@@ -304,15 +307,7 @@ export default async function CandidateSessionLaunchPage({
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-[var(--color-border-default)] pt-7 text-[17px] leading-[1.65] text-[var(--color-label)]">
-          <p>
-            Feedback covers the quality of your deliverable and how you work with the AI assistant. We evaluate this using the 4D AI-fluency framework, which covers the following skills related to working with AI:
-          </p>
-          <p><strong className="font-semibold text-[var(--color-heading)]">Delegation:</strong> Decide wisely what to ask AI to do, what to do yourself, and when to take back control.</p>
-          <p><strong className="font-semibold text-[var(--color-heading)]">Description:</strong> Give the AI clear context, goals, constraints, and feedback so it can help effectively.</p>
-          <p><strong className="font-semibold text-[var(--color-heading)]">Discernment:</strong> Critically judge whether the AI’s responses are accurate, useful, and appropriate for the task.</p>
-          <p><strong className="font-semibold text-[var(--color-heading)]">Diligence:</strong> Verify, refine, and improve the AI’s work rather than accepting it at face value.</p>
-        </div>
+        <LaunchFeedbackSkills scoringDimensions={scoringDimensions} />
 
         <LaunchFacts timeLimitMinutes={timeLimitMinutes} secondTask={secondTask} />
 
