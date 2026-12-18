@@ -13,6 +13,14 @@ Status: canonical | Last verified: 2026-12-18
 Draft 13 and the L630 engine keep revision `draft_13` and the same items, tiers, level rule and binding, so receipts tell them
 apart by `rubric_sha256`.
 
+A judge repair and the score use the same compiled rubric. The provider
+schema and the Discernment row checks run first. The engine maps a row
+error back to the judge's row. Both live scoring and batch reruns admit
+the resulting evidence under the session's selected items. A missing
+required marker still needs a judge response. Removing a scored step
+can leave a prerequisite for another step, so the selected base includes
+the prerequisites. Direct derivation checks saved evidence independently.
+
 The Draft 15 library scores six Discernment items. If an Assistant turn
 fails before any AI file revision, the row converter supplies failed-turn
 markers for unpassed legacy issue steps 8–10. A judge can also report

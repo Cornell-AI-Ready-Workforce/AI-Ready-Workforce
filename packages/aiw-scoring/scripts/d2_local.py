@@ -308,7 +308,8 @@ def run(
             rubric = resolved[arm].rubric
             earlier = begin_retry(out, sid, name) if delegation else []
             request = DimensionRequest(
-                dimension, MODEL, "high", value["facts"], value["context"], check_scorer(rubric)
+                dimension, MODEL, "high", value["facts"], value["context"], check_scorer(rubric),
+                rubric=rubric,
             )
             body = bodies(rubric, value)[dimension]
             wire = RecordedTransport(out / "calls" / sid / name, transport)
