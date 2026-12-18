@@ -1,5 +1,3 @@
-import Link from "next/link"
-
 import { buttonVariants } from "@/components/ui/button-variants"
 import type { FrontDoorReason } from "@/lib/aiw/front-door"
 
@@ -23,10 +21,13 @@ export function FrontDoorNotice({ heading, link }: { heading: string; link?: { h
         <h1 className="text-[22px] font-medium leading-[1.25] tracking-[-0.012em] text-[var(--color-heading)]">
           {heading}
         </h1>
+        {/* A plain anchor, not next/link: a Next link prefetches when it comes
+            into view, and on an organization host /tryout is a route handler
+            that creates a participant on GET. */}
         {link ? (
-          <Link href={link.href} className={buttonVariants({ variant: "primary", size: "portal", className: "self-center" })}>
+          <a href={link.href} className={buttonVariants({ variant: "primary", size: "portal", className: "self-center" })}>
             {link.label}
-          </Link>
+          </a>
         ) : null}
       </div>
     </main>

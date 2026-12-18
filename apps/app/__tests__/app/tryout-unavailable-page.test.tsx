@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+const { mockNextLink } = vi.hoisted(() => ({ mockNextLink: vi.fn(() => null) }))
+vi.mock("next/link", () => ({ default: mockNextLink }))
 
 import TryoutUnavailablePage, { metadata } from "@/app/tryout/unavailable/page"
 
@@ -36,5 +39,18 @@ describe("open entry unavailable page", () => {
     expect(heading.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(screen.getByRole("main").textContent).toBe("This scenario is not availableSee all scenarios")
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  // On an organization host /tryout creates a participant on GET, so the link
+  // must be a plain anchor that Next never prefetches.
+  it("renders the library link as a plain anchor, not a prefetching Next link", async () => {
+    mockNextLink.mockClear()
+    await renderNotice("scenario_unavailable")
+
+    const link = screen.getByRole("link", { name: "See all scenarios" })
+    expect(mockNextLink).not.toHaveBeenCalled()
+    expect(link.tagName).toBe("A")
+    expect(link).toHaveAttribute("href", "/tryout")
+    expect(link.getAttributeNames().sort()).toEqual(["class", "href"])
   })
 })
