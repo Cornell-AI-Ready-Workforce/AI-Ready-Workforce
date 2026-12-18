@@ -159,6 +159,9 @@ class ScenarioAssignmentModel(Base):
         CheckConstraint("mode IN ('pinned','follow_latest')", name="ck_scenario_assignment_mode"),
         ForeignKeyConstraint(["tenant_id", "task_family_id"], ["task_families.tenant_id", "task_families.id"], name="fk_assignment_family"),
         ForeignKeyConstraint(["tenant_id", "run_id"], ["assessment_runs.tenant_id", "assessment_runs.id"], name="fk_assignment_run"),
+        Index("uq_active_tryout_key", "tenant_id", "tryout_key", unique=True,
+              postgresql_where=text("removed_at IS NULL AND tryout_key IS NOT NULL"),
+              sqlite_where=text("removed_at IS NULL AND tryout_key IS NOT NULL")),
         Index("uq_scenario_assignment_active", "tenant_id", "scenario_id", unique=True, postgresql_where=text("removed_at IS NULL"), sqlite_where=text("removed_at IS NULL")),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -167,6 +170,7 @@ class ScenarioAssignmentModel(Base):
     scenario_slug: Mapped[str] = mapped_column(String(120))
     scenario_name: Mapped[str] = mapped_column(String(255))
     source_version: Mapped[int] = mapped_column(Integer)
+    tryout_key: Mapped[str | None] = mapped_column(String(64))
     mode: Mapped[str] = mapped_column(Text, default='pinned', server_default='pinned')
     task_family_id: Mapped[str] = mapped_column(String(36))
     run_id: Mapped[str] = mapped_column(String(36))

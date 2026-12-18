@@ -29,7 +29,8 @@ JOB_DATABASE_REVISIONS = (
 
 
 def revision_refusal(predecessors):
-    return "alembic_version was not one of " + ", ".join((*predecessors, *JOB_DATABASE_REVISIONS)) + " before this one-shot"
+    accepted = (*predecessors, *JOB_DATABASE_REVISIONS, "20261217_0001_tryout_keys")
+    return "alembic_version was not one of " + ", ".join(accepted) + " before this one-shot"
 
 
 @contextmanager
