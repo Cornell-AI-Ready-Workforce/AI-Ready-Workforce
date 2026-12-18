@@ -2396,6 +2396,154 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+  /v1/operator/tryout/entries:
+    get:
+      tags:
+      - org-portal
+      summary: List Tryouts
+      operationId: list_tryouts_v1_operator_tryout_entries_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TryoutResponse'
+                type: array
+                title: Response List Tryouts V1 Operator Tryout Entries Get
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '410':
+          description: Gone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - HTTPBearer: []
+  /v1/operator/tryout/entries/{key}:
+    delete:
+      tags:
+      - org-portal
+      summary: Remove Tryout
+      operationId: remove_tryout_v1_operator_tryout_entries__key__delete
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          enum:
+          - recovery-day
+          - customer-faq
+          - public-notice
+          - customer-complaints
+          type: string
+          title: Key
+      - name: dry_run
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Dry Run
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TryoutResponse'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Gone
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Content
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
   /v1/operator/tryout:
     get:
       tags:
@@ -8206,12 +8354,21 @@ paths:
       - assessment_runs
       summary: Open Entry
       operationId: open_entry_v1_assessment_open_entry_post
+      parameters:
+      - name: x-aiw-org-slug
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Aiw-Org-Slug
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/OpenEntryRequest'
-        required: true
       responses:
         '201':
           description: Successful Response
@@ -19082,13 +19239,16 @@ components:
         only, its default (L539, L541).
     OpenEntryRequest:
       properties:
-        org_slug:
+        key:
           anyOf:
           - type: string
-            maxLength: 63
-            pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+            enum:
+            - recovery-day
+            - customer-faq
+            - public-notice
+            - customer-complaints
           - type: 'null'
-          title: Org Slug
+          title: Key
         visitor_id:
           type: string
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
@@ -25729,6 +25889,14 @@ components:
           - pinned
           - follow_latest
           title: Mode
+        key:
+          type: string
+          enum:
+          - recovery-day
+          - customer-faq
+          - public-notice
+          - customer-complaints
+          title: Key
         organization_id:
           type: string
           title: Organization Id
@@ -25760,6 +25928,7 @@ components:
       - source_version
       - run_id
       - mode
+      - key
       - organization_id
       - organization_slug
       - condition_assignment
@@ -25768,6 +25937,15 @@ components:
       title: TryoutResponse
     TryoutSetRequest:
       properties:
+        key:
+          type: string
+          enum:
+          - recovery-day
+          - customer-faq
+          - public-notice
+          - customer-complaints
+          title: Key
+          default: recovery-day
         scenario_id:
           type: string
           format: uuid

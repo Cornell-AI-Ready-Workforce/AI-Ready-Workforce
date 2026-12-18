@@ -87,6 +87,20 @@ def test_open_entry_mints_into_configured_tenant_only(
             target.slug = settings.open_entry_org_slug
             target.open_entry_run_id = open_run_id
 
+        from uuid import uuid4
+        from sqlalchemy.orm import Session
+        from app.models.assessments import AssessmentRunModel, ScenarioAssignmentModel
+        owner = create_engine({migrated_database_url!r})
+        with Session(owner) as db:
+            run = db.get(AssessmentRunModel, open_run_id)
+            db.add(ScenarioAssignmentModel(
+                id=str(uuid4()), tenant_id={tenant_open_id!r}, scenario_id=str(uuid4()),
+                scenario_name="FAQ", scenario_slug="customer-faq", source_version=1,
+                tryout_key="customer-faq", mode="follow_latest", task_family_id=run.task_family_id,
+                run_id=open_run_id, task_count=1, assigned_by="test", idempotency_key=str(uuid4()),
+            ))
+            db.commit()
+        owner.dispose()
         visitor = {{
             "visitor_id": "7f3b9921-179a-4b38-ab38-8bba067d7e4f",
         }}
@@ -97,6 +111,10 @@ def test_open_entry_mints_into_configured_tenant_only(
         again = client.post("/v1/assessment-open-entry", json=visitor)
         assert again.status_code == 200, again.text
         assert again.json()["start_url"] == start_url
+
+        keyed = {{**visitor, "key": "customer-faq"}}
+        replay = client.post("/v1/assessment-open-entry", json=keyed)
+        assert replay.status_code == 200 and replay.json()["start_url"] == start_url, replay.text
 
         # The row landed in the configured tenant, exactly once.
         open_list = client.get(
@@ -134,6 +152,11 @@ def test_open_entry_mints_into_configured_tenant_only(
             target = db.get(OrganizationModel, {tenant_other_id!r})
             target.slug = settings.open_entry_org_slug
             target.open_entry_run_id = open_run_id
+        denied = client.post("/v1/assessment-open-entry", json=keyed)
+        assert denied.status_code == 503, denied.text
+        spoofed = client.post("/v1/assessment-open-entry", json=keyed,
+                              headers={{"x-aiw-org-slug": "open-" + {tenant_open_id!r}}})
+        assert spoofed.status_code == 422, spoofed.text
         wrong_tenant = client.post("/v1/assessment-open-entry", json=visitor)
         assert wrong_tenant.status_code == 503, wrong_tenant.text
 

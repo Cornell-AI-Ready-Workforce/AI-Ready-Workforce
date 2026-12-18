@@ -184,10 +184,13 @@ class StudyEntryResponse(BaseModel):
     start_url: str
 
 
+TryoutKey = Literal["recovery-day", "customer-faq", "public-notice", "customer-complaints"]
+
+
 class OpenEntryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    org_slug: str | None = Field(default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=63)
+    key: TryoutKey | None = None
     visitor_id: str = Field(
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     )

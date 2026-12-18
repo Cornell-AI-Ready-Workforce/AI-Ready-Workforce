@@ -33,6 +33,7 @@ from app.schemas.org_portal import (
     EmployeeLinkInspectRequest,
 )
 from app.schemas.common import ErrorResponse
+from app.schemas.assessments import TryoutKey
 from app.services import org_portal, org_staff_list, staff_auth
 from app.db.platform_operator_audit import append_platform_operator_audit
 from app.core.staff_identity import WS23_ROLES
@@ -323,6 +324,18 @@ from app.schemas.scenarios import (ScenarioRegistrationRequest, ScenarioRead, Sc
 from app.services import scenarios
 
 
+@router.get("/v1/operator/tryout/entries")
+def list_tryouts(operator: Operator) -> list[TryoutResponse]:
+    from app.services.tryout import list_tryouts
+    return list_tryouts(operator)
+
+
+@router.delete("/v1/operator/tryout/entries/{key}")
+def remove_tryout(key: TryoutKey, operator: Operator, dry_run: bool = False) -> TryoutResponse:
+    from app.services.tryout import remove_tryout
+    return remove_tryout(operator, key, dry_run=dry_run)
+
+
 @router.get('/v1/operator/tryout')
 def show_tryout(operator: Operator) -> TryoutResponse:
     from app.services.tryout import show_tryout
@@ -332,7 +345,7 @@ def show_tryout(operator: Operator) -> TryoutResponse:
 @router.post('/v1/operator/tryout')
 def set_tryout(payload: TryoutSetRequest, operator: Operator) -> TryoutResponse:
     from app.services.tryout import set_tryout
-    return set_tryout(operator, payload.scenario_id, payload.feedback_condition, dry_run=payload.dry_run)
+    return set_tryout(operator, payload.scenario_id, payload.feedback_condition, dry_run=payload.dry_run, key=payload.key)
 
 IdempotencyKey = Annotated[str, Header(alias='Idempotency-Key', min_length=1, max_length=128)]
 

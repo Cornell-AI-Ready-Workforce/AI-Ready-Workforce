@@ -187,6 +187,9 @@ def test_tryout_show_refuses_an_assignment_on_a_retired_protocol(
         client, operator_headers, bundle_library, monkeypatch, protocol):
     _tryout_on_a_retired_family(client, operator_headers, monkeypatch, protocol)
     _refused(client.get('/v1/operator/tryout', headers=operator_headers), protocol)
+    entries = '/v1/operator/tryout/entries'
+    _refused(client.get(entries, headers=operator_headers), protocol)
+    _refused(client.delete(entries + '/recovery-day', headers=operator_headers), protocol)
 
 
 @pytest.mark.parametrize('protocol', RETIRED, ids=label)

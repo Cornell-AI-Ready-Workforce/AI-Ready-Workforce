@@ -3,6 +3,7 @@ from typing import Literal
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.assessments import TryoutKey
 from app.schemas.run_arms import ConditionAssignment, FeedbackCondition
 
 
@@ -117,6 +118,7 @@ class ScenarioAdoptResponse(BaseModel):
 
 
 class TryoutSetRequest(BaseModel):
+    key: TryoutKey = "recovery-day"
     model_config = ConfigDict(extra='forbid')
     scenario_id: UUID
     feedback_condition: FeedbackCondition = 'ai_feedback_chat'
@@ -132,6 +134,7 @@ class ScenarioAssignmentPlan(BaseModel):
 
 
 class TryoutResponse(ScenarioAssignmentPlan):
+    key: TryoutKey
     organization_id: str
     organization_slug: str
     condition_assignment: ConditionAssignment

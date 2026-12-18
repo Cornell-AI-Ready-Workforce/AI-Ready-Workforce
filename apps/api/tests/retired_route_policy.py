@@ -44,6 +44,8 @@ REFUSES = frozenset({
     "POST /v1/operator/organizations/{organization_id}/scenarios/{scenario_id}/adopt",
     # test_tryout_config.py::test_tryout_show_refuses_an_assignment_on_a_retired_protocol
     "GET /v1/operator/tryout",
+    "GET /v1/operator/tryout/entries",
+    "DELETE /v1/operator/tryout/entries/{key}",
     # test_tryout_config.py::test_tryout_set_refuses_an_existing_assignment_on_a_retired_protocol_before_any_write
     "POST /v1/operator/tryout",
     "GET /v1/reports/{session_id}",

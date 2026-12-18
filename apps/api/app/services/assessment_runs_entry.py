@@ -189,14 +189,20 @@ def enter_study_participant(
     return participant, True
 
 
-def enter_open_participant(*, visitor_id: str, org_slug: str | None = None) -> tuple[AssessmentParticipant, bool]:
+def enter_open_participant(
+    *, visitor_id: str, org_slug: str | None = None, key: str | None = None,
+) -> tuple[AssessmentParticipant, bool]:
     """Find or create an open visitor on the server-configured tenant and run."""
     settings = get_settings()
     from app.services.tryout import open_entry_target
     from app.services.org_portal import org_entry_target
 
-    tenant_id, run_id_raw = (org_entry_target(org_slug, 'open') if org_slug is not None
-                             else open_entry_target(settings.open_entry_org_slug))
+    if org_slug is not None:
+        if key is not None:
+            raise HTTPException(422, "Keyed entry requires the shared host")
+        tenant_id, run_id_raw = org_entry_target(org_slug, "open")
+    else:
+        tenant_id, run_id_raw = open_entry_target(settings.open_entry_org_slug, key)
     run_id = UUID(run_id_raw)
     token = derive_open_entry_launch_token(run_id=run_id, visitor_id=visitor_id)
     start_url = f"/assessment/start?token={token}"

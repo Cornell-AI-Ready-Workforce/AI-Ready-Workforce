@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from app.services.candidate_session_access import require_candidate_session_accessible
+from app.api.v1.endpoints import assessment_open_entry
 from app.api.deps import require_roles
 from app.api.research_export_response import download_research_export
 from app.api.post_submit_poll import poll_not_modified, read_poll_version, set_poll_etag
@@ -41,7 +42,6 @@ from app.schemas.assessments import (
     AssessmentParticipantCreateRequest,
     AssessmentParticipantRevokeRequest,
     AssessmentRunScoreRetryResponse,
-    OpenEntryRequest,
     StudyEntryRequest,
     StudyEntryResponse,
 )
@@ -76,7 +76,6 @@ from app.services.assessment_runs_lifecycle import (
     update_assessment_run,
 )
 from app.services.assessment_runs_entry import (
-    enter_open_participant,
     enter_study_participant,
 )
 from app.services.assessment_runs import (
@@ -674,32 +673,7 @@ def study_entry(
     return StudyEntryResponse(start_url=participant.start_url)
 
 
-@router.post(
-    "/v1/assessment-open-entry",
-    response_model=StudyEntryResponse,
-    status_code=status.HTTP_201_CREATED,
-    responses={
-        200: {"model": StudyEntryResponse, "description": "Repeat arrival resumed"},
-        404: {"description": "Unknown link or mismatched visitor id"},
-        409: {"description": "Assessment run is closed"},
-        429: {"description": "Rate limited"},
-        503: {"description": "Open entry is not configured"},
-    },
-    dependencies=[
-        Depends(
-            rate_limit(
-                "assessment_open_entry",
-                limit=assessment_public_rate_limit,
-                window_seconds=RATE_LIMIT_WINDOW_SECONDS,
-            )
-        )
-    ],
-)
-def open_entry(payload: OpenEntryRequest, response: Response) -> StudyEntryResponse:
-    participant, created = enter_open_participant(visitor_id=payload.visitor_id, org_slug=payload.org_slug)
-    if not created:
-        response.status_code = status.HTTP_200_OK
-    return StudyEntryResponse(start_url=participant.start_url)
+router.include_router(assessment_open_entry.router)
 
 
 @router.post(

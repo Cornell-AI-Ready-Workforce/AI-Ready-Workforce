@@ -112,8 +112,16 @@ def run(ops: Ops, args, url: str):
     if c == 'tryout':
         if args.action == 'show':
             return run_op(ops, args, 'show-tryout', [])
-        result = ops.request('POST', '/v1/operator/tryout', body={'scenario_id': ops.scenario_id(args.scenario),
-            'feedback_condition': args.feedback, 'dry_run': args.dry_run or not args.yes})
+        if args.action == 'list':
+            return ops.get('/v1/operator/tryout/entries')
+        dry_run = args.dry_run or not args.yes
+        if args.action == 'remove':
+            result = ops.request('DELETE', f'/v1/operator/tryout/entries/{args.key}', params={'dry_run': dry_run})
+        else:
+            result = ops.request('POST', '/v1/operator/tryout', body={
+                'scenario_id': ops.scenario_id(args.scenario), 'key': args.key,
+                'feedback_condition': args.feedback, 'dry_run': dry_run,
+            })
         if not args.yes and not args.dry_run:
             raise Confirm(result)
         return result
@@ -223,7 +231,13 @@ def build_parser() -> argparse.ArgumentParser:
     adopt.add_argument('--dry-run', action='store_true')
     tryout = command(sub, 'tryout').add_subparsers(dest='action', required=True, parser_class=Parser)
     command(tryout, 'show')
+    command(tryout, 'list')
+    tryout_keys = ('recovery-day', 'customer-faq', 'public-notice', 'customer-complaints')
+    removal = command(tryout, 'remove')
+    removal.add_argument('key', choices=tryout_keys)
+    removal.add_argument('--dry-run', action='store_true')
     setter = command(tryout, 'set', 'scenario')
+    setter.add_argument('--key', choices=tryout_keys, default='recovery-day')
     setter.add_argument('--feedback', choices=FEEDBACK_CONDITIONS, default='ai_feedback_chat')
     setter.add_argument('--dry-run', action='store_true')
 

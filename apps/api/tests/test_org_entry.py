@@ -41,6 +41,12 @@ def configure(client, operator_headers, **values):
     return response
 
 
+def org_request(kind, payload, slug):
+    if kind == "open":
+        return {"json": {**payload, "key": None}, "headers": {"x-aiw-org-slug": slug}}
+    return {"json": {**payload, "org_slug": slug}}
+
+
 @pytest.mark.parametrize("kind", ["study", "open"])
 def test_org_entry_scope_resume_and_platform_default(client, operator_headers, org_run, monkeypatch, kind):
     ensure_organization("tenant_b", slug="tenant-b")
@@ -62,9 +68,9 @@ def test_org_entry_scope_resume_and_platform_default(client, operator_headers, o
     configure(client, operator_headers, **{f"{kind}_entry_run_id": org_run})
     payload = CONNECT_IDS if kind == "study" else {"visitor_id": str(uuid4())}
     path = f"/v1/assessment-{kind}-entry"
-    org_entry = client.post(path, json={**payload, "org_slug": "tenant-a"})
+    org_entry = client.post(path, **org_request(kind, payload, "tenant-a"))
     assert org_entry.status_code == 201, org_entry.text
-    resumed = client.post(path, json={**payload, "org_slug": "tenant-a"})
+    resumed = client.post(path, **org_request(kind, payload, "tenant-a"))
     assert resumed.status_code == 200, resumed.text
     assert resumed.json() == org_entry.json()
     platform_entry = client.post(path, json=payload)
@@ -80,8 +86,8 @@ def test_org_entry_scope_resume_and_platform_default(client, operator_headers, o
 def test_org_entry_fails_closed(client, operator_headers, org_run, kind):
     payload = CONNECT_IDS if kind == "study" else {"visitor_id": str(uuid4())}
     path = f"/v1/assessment-{kind}-entry"
-    assert client.post(path, json={**payload, "org_slug": "unknown"}).status_code == 404
-    missing = client.post(path, json={**payload, "org_slug": "tenant-a"})
+    assert client.post(path, **org_request(kind, payload, "unknown")).status_code == 404
+    missing = client.post(path, **org_request(kind, payload, "tenant-a"))
     assert missing.status_code == 503
     assert f"{kind} entry is not configured" in missing.json()["detail"]
     assert "tenant-a" in missing.json()["detail"]
@@ -89,7 +95,7 @@ def test_org_entry_fails_closed(client, operator_headers, org_run, kind):
     for tier in ("isolated_data", "dedicated"):
         with SessionLocal.begin() as db:
             db.get(TenantConfigModel, "tenant_a").isolation_tier = tier
-        response = client.post(path, json={**payload, "org_slug": "tenant-a"})
+        response = client.post(path, **org_request(kind, payload, "tenant-a"))
         assert response.status_code == 409
         assert response.json()["error_code"] == "isolated_tenant_unsupported"
 
@@ -98,7 +104,7 @@ def test_org_entry_fails_closed(client, operator_headers, org_run, kind):
 def test_wrong_org_run_rejected_on_write_and_entry_even_for_existing_token(client, operator_headers, org_run, kind):
     payload = CONNECT_IDS if kind == "study" else {"visitor_id": str(uuid4())}
     configure(client, operator_headers, **{f"{kind}_entry_run_id": org_run})
-    assert client.post(f"/v1/assessment-{kind}-entry", json={**payload, "org_slug": "tenant-a"}).status_code == 201
+    assert client.post(f"/v1/assessment-{kind}-entry", **org_request(kind, payload, "tenant-a")).status_code == 201
     ensure_organization("tenant_b", slug="tenant-b")
     rejected = client.put("/v1/operator/organizations/tenant_b/entry", headers=operator_headers,
                           json={**EMPTY_ENTRY, f"{kind}_entry_run_id": org_run})
@@ -106,7 +112,7 @@ def test_wrong_org_run_rejected_on_write_and_entry_even_for_existing_token(clien
     # Simulate a corrupted directory row; token lookup must not bypass ownership.
     with SessionLocal.begin() as db:
         setattr(db.get(OrganizationModel, "tenant_b"), f"{kind}_entry_run_id", org_run)
-    denied = client.post(f"/v1/assessment-{kind}-entry", json={**payload, "org_slug": "tenant-b"})
+    denied = client.post(f"/v1/assessment-{kind}-entry", **org_request(kind, payload, "tenant-b"))
     assert denied.status_code == 404, denied.text
     assert len(list(store.assessment_participants.values())) == 1
 
