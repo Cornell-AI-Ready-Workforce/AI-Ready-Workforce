@@ -170,6 +170,15 @@ def test_different_line(turn):
     assert turn.head()["content"] == "16\n12"
 
 
+def test_shifted_saved_line_does_not_block_the_turn(turn):
+    turn.save("Hi team,\nThe kickoff is Monday.\nAgenda: budget.\nThanks")
+    turn.request()
+    turn.save("Hi team,\nThe kickoff is Tuesday.\nAgenda: budget.\nThanks")
+    text = "Subject: Kickoff\nHi team,\nThe kickoff is Tuesday.\nAgenda: budget."
+    assert turn.run(turn.write(text))["changeset"]["status"] == "applied"
+    assert turn.head()["content"] == text
+
+
 def test_replacement_over_newer_edit_then_safe_retry(turn):
     turn.request()
     revision = turn.save("16\nB")

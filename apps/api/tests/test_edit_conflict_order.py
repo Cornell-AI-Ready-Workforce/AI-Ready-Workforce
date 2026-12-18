@@ -67,3 +67,22 @@ def test_repeated_lines_allow_independent_changes(monkeypatch, proposed):
 
 def test_unrelated_removals_keep_separate_neighbors(monkeypatch):
     proposal(monkeypatch, "A\nX\nB\nC\nY\nD", "A\nB\nC\nD", "Y\nB\nC\nD")
+
+
+@pytest.mark.parametrize("lines", [
+    "Subject: Kickoff\nHi team,\nTuesday\nBudget",
+    "Budget\nThanks\nHi team,\nTuesday",
+    "Budget\nThanks\nHi team,\nTuesday\nP.S.",
+])
+def test_move_preserves_the_saved_line(monkeypatch, lines):
+    before = "Hi team,\nMonday\nBudget\nThanks"
+    saved = before.replace("Monday", "Tuesday")
+    proposal(monkeypatch, before, saved, lines)
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, before, saved, lines.replace("Tuesday", "Wednesday"))
+
+
+def test_reverting_the_persons_reordering_is_a_conflict(monkeypatch):
+    proposal_before = "First\nSecond\nLast"
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, proposal_before, "Second\nFirst\nLast", proposal_before)

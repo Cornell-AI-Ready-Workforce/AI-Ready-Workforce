@@ -21,7 +21,7 @@ class ParticipantEditConflict(AssistantChangesetCompileError):
 
 
 def _anchors(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[int, int]]:
-    """Only a stable element can move when the two versions have the same length."""
+    """Align substitutions by position unless a stable element anchors the span."""
     same_size = len(before) == len(after)
     counts = Counter(before)
     counts_after = Counter(after)
@@ -80,10 +80,21 @@ def _spans(before: list[EditUnit], after: list[EditUnit]) -> Iterator[tuple[str,
 @dataclass
 class _Protection:
     units: set[int] = field(default_factory=set)
+    original: list[EditUnit] = field(default_factory=list)
     # A run of duplicates can put the same removal at several gaps. Share its
     # text across those positions, keeping independent removals separate.
     gaps: dict[int, set[frozenset[str]]] = field(default_factory=dict)
     removed_ids: set[str] = field(default_factory=set)
+
+    def moved_lines(self, current: list[EditUnit], proposed: list[EditUnit]) -> set[EditUnit]:
+        # A reordering can itself be the participant's change. Only new,
+        # unambiguous text can move without losing that change.
+        before = Counter(current)
+        after = Counter(proposed)
+        moved = {line for line, n in before.items()
+                 if n == 1 and after[line] == 1 and not line.element_id and line.text.strip()}
+        moved.difference_update(self.original)
+        return moved
 
     def restored_gaps(self, start: int, end: int, added: set[str]) -> set[int]:
         """Compare once per removal even if it has many possible positions."""
@@ -115,6 +126,8 @@ def _protected_units(
             continue
 
         before = current if current is not None else edit_units(revisions[index - 1]["content"])
+        if current is None:
+            protected.original = before
         after = edit_units(revision["content"])
         if manual:
             protected.removed_ids.update(unit.element_id for unit in before if unit.element_id)
@@ -204,6 +217,9 @@ def check_participant_edits(
             elif tag == "replace" and protected.gaps:
                 added = {unit.text.strip() for unit in proposed[left:right]}
                 removals.update(protected.restored_gaps(start, end, added))
+        if touched:
+            kept = protected.moved_lines(current, proposed)
+            touched = {i for i in touched if current[i] not in kept}
         if touched or removals:
             # The gap at index i comes before unit i. Context never decides the message.
             removal = bool(removals) and (not touched or min(removals) <= min(touched))

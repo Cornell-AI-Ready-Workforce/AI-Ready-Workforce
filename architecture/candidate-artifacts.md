@@ -1,6 +1,6 @@
 # Candidate artifacts
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-18
 
 ## Artifacts and submission
 
@@ -11,6 +11,9 @@ The turn preserves the participant’s edit and asks which change to keep.
 The final atomic write still checks the base revision to cover later races.
 
 The comparison tracks text lines, removed ranges and edited HTML elements.
+The Assistant may move a new line the participant saved if the exact text
+occurs once in each version. Reordering the original lines can itself be
+the participant's edit. Keep that order protected.
 When repeated lines hide the exact location of an edit, protect every
 possible position. A selection in History binds the element, so a participant
 can ask to restore older wording. The selected quote belongs to its saved
