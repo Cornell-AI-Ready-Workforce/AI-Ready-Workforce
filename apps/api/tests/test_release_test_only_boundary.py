@@ -46,6 +46,7 @@ REVIEWED_REFERENCES: dict[str, tuple[set[str] | None, str]] = {
     }, "CI-only path selection and shared tenancy-helper inventory, never a deployed entrypoint."),
     "apps/api/scripts/scale_gate.py": ({
         "apps/api/tests/test_db_scale_gate.py",
+        "apps/api/tests/test_scale_read_capture.py",
     }, "Local scale gate launches pytest on the host."),
     "apps/api/scripts/scale_workload.py": ({
         "apps/api/tests",
