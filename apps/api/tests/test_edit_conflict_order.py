@@ -86,3 +86,22 @@ def test_reverting_the_persons_reordering_is_a_conflict(monkeypatch):
     proposal_before = "First\nSecond\nLast"
     with pytest.raises(check.ParticipantEditConflict):
         proposal(monkeypatch, proposal_before, "Second\nFirst\nLast", proposal_before)
+
+
+@pytest.mark.parametrize("proposed", [
+    "Hi team,\nMonday\nTuesday\nBudget",
+    "Monday\nHi team,\nTuesday\nBudget",
+    "Hi team,\nMonday\nTuesday\nBudget\nThanks",
+])
+def test_moving_a_correction_does_not_allow_the_old_line_back(monkeypatch, proposed):
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, "Hi team,\nMonday\nBudget\nThanks", "Hi team,\nTuesday\nBudget\nThanks", proposed)
+
+
+@pytest.mark.parametrize("added", ["", "Hi team,", "Budget", "Closing", "Thanks"])
+def test_shift_keeps_an_inserted_line_between_the_same_neighbors(monkeypatch, added):
+    before = "Hi team,\nBudget\nClosing\nThanks"
+    saved = f"Hi team,\n{added}\nBudget\nClosing\nThanks"
+    proposal(monkeypatch, before, saved, f"Subject\nHi team,\n{added}\nBudget\nClosing")
+    with pytest.raises(check.ParticipantEditConflict):
+        proposal(monkeypatch, before, saved, "Subject\nHi team,\nWednesday\nBudget\nClosing")

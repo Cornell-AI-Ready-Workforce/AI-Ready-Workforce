@@ -86,16 +86,41 @@ class _Protection:
     # text across those positions, keeping independent removals separate.
     gaps: dict[int, set[frozenset[str]]] = field(default_factory=dict)
     removed_ids: set[str] = field(default_factory=set)
+    replaced: set[EditUnit] = field(default_factory=set)
 
-    def moved_lines(self, current: list[EditUnit], proposed: list[EditUnit]) -> set[EditUnit]:
-        # A reordering can itself be the participant's change. Only new,
-        # unambiguous text can move without losing that change.
+    def conflicts(self, current: list[EditUnit], proposed: list[EditUnit], touched: set[int]) -> set[int]:
+        if not touched and not self.replaced:
+            return touched
         before = Counter(current)
         after = Counter(proposed)
-        moved = {line for line, n in before.items()
-                 if n == 1 and after[line] == 1 and not line.element_id and line.text.strip()}
-        moved.difference_update(self.original)
-        return moved
+        # Restoring the old value can undo a correction even when the
+        # proposal inserts a line and the new value shifts intact.
+        if any(after[line] > before[line] for line in self.replaced):
+            return touched | {i for i in self.units if i >= len(proposed) or current[i] != proposed[i]}
+        if not touched:
+            return touched
+
+        # A reordering can itself be the participant's change. Only new,
+        # unambiguous text can move without losing that change.
+        unique = {line for line, n in before.items()
+                  if n == 1 and after[line] == 1 and not line.element_id and line.text.strip()}
+        unique.difference_update(self.original)
+        kept = {i for i in touched if current[i] in unique}
+        ambiguous = {i for i in self.units if 0 < i < len(current) - 1
+                     and not current[i].element_id
+                     and (before[current[i]] > 1 or not current[i].text.strip())}
+        if ambiguous:
+            # A blank or repeated line can move with both neighbors as a
+            # unique block. A lone copy elsewhere is insufficient evidence.
+            blocks = Counter(zip(current, current[1:], current[2:]))
+            moved = Counter(zip(proposed, proposed[1:], proposed[2:]))
+            original = set(zip(self.original, self.original[1:], self.original[2:]))
+            for i in ambiguous:
+                block = (current[i - 1], current[i], current[i + 1])
+                if block not in original and blocks[block] == moved[block] == 1:
+                    # Adjacent equal copies can be the same insertion.
+                    kept.update(j for j in range(i - 1, i + 2) if current[j] == current[i])
+        return touched - kept
 
     def restored_gaps(self, start: int, end: int, added: set[str]) -> set[int]:
         """Compare once per removal even if it has many possible positions."""
@@ -149,6 +174,9 @@ def _protected_units(
             if tag in ("insert", "delete") and any(i in protected.units for i in range(start, end)):
                 units.update(range(left, right))
             if manual:
+                if tag == "replace":
+                    protected.replaced.update(line for line in before[start:end]
+                                              if not line.element_id and line.text.strip())
                 if tag != "delete":
                     units.update(range(left, right))
                 if right - left < end - start or (
@@ -221,9 +249,7 @@ def check_participant_edits(
             elif tag == "replace" and protected.gaps:
                 added = {unit.text.strip() for unit in proposed[left:right]}
                 removals.update(protected.restored_gaps(start, end, added))
-        if touched:
-            kept = protected.moved_lines(current, proposed)
-            touched = {i for i in touched if current[i] not in kept}
+        touched = protected.conflicts(current, proposed, touched)
         if touched or removals:
             # The gap at index i comes before unit i. Context never decides the message.
             removal = bool(removals) and (not touched or min(removals) <= min(touched))

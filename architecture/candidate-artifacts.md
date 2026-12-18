@@ -15,10 +15,12 @@ revision and retry. The overlap check still applies to that retry.
 
 The comparison tracks text lines, removed ranges and edited HTML elements.
 The Assistant may move a new line the participant saved if the exact text
-occurs once in each version. Reordering the original lines can itself be
-the participant's edit. Keep that order protected.
-When repeated lines hide the exact location of an edit, protect every
-possible position. A selection in History binds the element, so a participant
+occurs once in each version. A blank or repeated line can move with both
+neighbors when the three lines form a unique new block. A move that also
+restores a value the participant replaced counts as a conflict.
+Reordering the original lines can itself be the participant's edit.
+When repeated lines hide the location of a change, the Assistant protects
+every possible position. A selection in History binds the element, so a participant
 can ask to restore older wording. The selected quote belongs to its saved
 revision. The current element can already have changed before the request.
 
