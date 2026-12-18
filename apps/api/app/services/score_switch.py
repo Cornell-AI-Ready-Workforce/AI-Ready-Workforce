@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Never
 from uuid import UUID
 
 from sqlalchemy import inspect, select, update
@@ -26,7 +26,7 @@ from app.services.participant_identity import participant_identity_for_session
 from app.services.score_version_audit import ScoreVersionAudit
 
 
-def _fail(code: str) -> None:
+def _fail(code: str) -> Never:
     raise _refuse(409, code, code)
 
 
@@ -43,9 +43,10 @@ def _restore(db: DBSession, model: Any, saved: dict[str, Any]) -> None:
     for key in ("created_at", "updated_at"):
         if key in values:
             values[key] = datetime.fromisoformat(values[key])
-    restored = db.execute(update(model).where(model.session_id == saved["session_id"],
-                                             model.tenant_id == saved["tenant_id"]).values(**values))
-    if restored.rowcount == 0:
+    restored = db.execute(update(model).where(
+        model.session_id == saved["session_id"], model.tenant_id == saved["tenant_id"],
+    ).values(**values).returning(model.session_id))
+    if restored.scalar_one_or_none() is None:
         db.add(model(**values))
 
 
@@ -121,6 +122,44 @@ def _prepare(db: DBSession, session: SessionModel, request: ScoreSwitchPromote):
     return old_run, version, report, view, new_report.model_dump(mode="json"), new_view
 
 
+def _prepare_reverse(db: DBSession, session: SessionModel):
+    tenant_id, session_id = session.tenant_id, session.id
+    saved = db.get(ScorePromotionModel, session_id)
+    if saved is None or saved.tenant_id != tenant_id:
+        _fail("score_switch_saved_rows_missing")
+    current, result = _current(db, tenant_id, session_id)
+    if current.id != saved.promoted_run_id:
+        _fail("score_switch_current_run_changed")
+    report = db.get(ReportModel, session_id)
+    if report is None or report.tenant_id != tenant_id or report.score_result_id != result.id:
+        _fail("score_switch_report_mismatch")
+
+    # The foreign key on prior_run_id checks the tenant but allows a different session.
+    rows = db.execute(select(ScoreRunModel, ScoreResultModel.id).join(
+        ScoreResultModel, result_belongs_to_run(),
+    ).where(
+        ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.session_id == session_id,
+        ScoreRunModel.id == saved.prior_run_id, ScoreRunModel.is_current.is_(False),
+        ScoreRunModel.status == "completed",
+    )).all()
+    if len(rows) != 1:
+        _fail("score_switch_prior_result_missing")
+    prior, result_id = rows[0]
+    # The restore uses these saved row keys as its update targets.
+    snapshots = [saved.saved_report]
+    if saved.saved_view is not None:
+        snapshots.append(saved.saved_view)
+    for row in snapshots:
+        if not isinstance(row, dict) or row.get("tenant_id") != tenant_id or row.get("session_id") != session_id:
+            _fail("score_switch_saved_rows_missing")
+    payload = saved.saved_report.get("payload")
+    score = payload.get("score_result") if isinstance(payload, dict) else None
+    if (saved.saved_report.get("score_result_id") != result_id or not isinstance(score, dict)
+            or score.get("id") != result_id):
+        _fail("score_switch_report_mismatch")
+    return saved, current, prior
+
+
 def switch_scores(request: ScoreSwitchReverse, *, dry_run: bool, audit: ScoreVersionAudit) -> ScoreSwitchResponse:
     principal = get_current_principal()
     if not isinstance(principal, PrincipalContext) or principal.actor_type != "staff":
@@ -130,7 +169,7 @@ def switch_scores(request: ScoreSwitchReverse, *, dry_run: bool, audit: ScoreVer
     if len(ids) != len(set(ids)):
         raise _refuse(422, "score_switch_session_duplicate", "A session appears more than once.")
     promote = isinstance(request, ScoreSwitchPromote)
-    if promote and request.version_label != "recovery_day_v3":
+    if isinstance(request, ScoreSwitchPromote) and request.version_label != "recovery_day_v3":
         raise _refuse(422, "score_version_label_unknown", "Unknown score version label.")
     with get_session_for_tenant(tenant_id) as db:
         query = select(SessionModel).where(SessionModel.tenant_id == tenant_id,
@@ -147,15 +186,7 @@ def switch_scores(request: ScoreSwitchReverse, *, dry_run: bool, audit: ScoreVer
             if isinstance(request, ScoreSwitchPromote):
                 prepared.append(_prepare(db, session, request))
             else:
-                saved = db.get(ScorePromotionModel, session.id)
-                if saved is None or saved.tenant_id != tenant_id:
-                    _fail("score_switch_saved_rows_missing")
-                run, _ = _current(db, tenant_id, session.id)
-                if run.id != saved.promoted_run_id:
-                    _fail("score_switch_current_run_changed")
-                if db.get(ReportModel, session.id) is None:
-                    _fail("score_switch_report_mismatch")
-                prepared.append((saved,))
+                prepared.append(_prepare_reverse(db, session))
         response = ScoreSwitchResponse(dry_run=dry_run, count=len(ids), session_ids=request.session_ids)
         if dry_run:
             return response
@@ -177,10 +208,10 @@ def switch_scores(request: ScoreSwitchReverse, *, dry_run: bool, audit: ScoreVer
                 else:
                     view.payload = new_view
             else:
-                saved = item[0]
-                db.get(ScoreRunModel, saved.promoted_run_id).is_current = False
+                saved, current, prior = item
+                current.is_current = False
                 db.flush()
-                db.get(ScoreRunModel, saved.prior_run_id).is_current = True
+                prior.is_current = True
                 _restore(db, ReportModel, saved.saved_report)
                 if saved.saved_view is None:
                     view = db.get(EmployerSessionViewModel, saved.session_id)
