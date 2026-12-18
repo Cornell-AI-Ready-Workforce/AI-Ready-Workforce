@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-17
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -35,6 +35,7 @@ one measured count.
 
 [Library push checks](scoring-library-push.md) own the admission codes, wording review and assigned-copy preservation (L618).
 
+- A unit may name the subset of the four dimensions it scores (L760); see [Library push checks](scoring-library-push.md#dimension-set-l760) and [live steps scoring](steps-scoring.md).
 - The family stores the unit in `task_families.scoring_config`; `{}` means no unit. No family read carries it. Review, publication, activation and the assigned copy keep it. Launch freezes it with its `unit_sha256` in the instrument snapshot ([instruments and evidence](instruments-and-evidence.md)).
 - The Recovery Day one-shots hold production ids, so they are not in the public tree. A maintainer checkout adds them to `deploy/aws/one-shots/` as git-ignored files. The one-shot `recovery-day-unit.sql` writes the Recovery Day unit into the production Recovery Day family after the switch. [build_recovery_day_unit.py](../apps/api/scripts/build_recovery_day_unit.py) builds it from the package bytes of draft 13, the `study1` binding and its facts sheets, so its label and 6 pins equal the package path. A test validates the unit on the v3 form of the family. The unit one-shot has no revert one-shot: a family without a unit refuses every new session.
 - `recovery_day_v2` (L630) is the Recovery Day unit on the L630 engine. `build_recovery_day_unit.py --version-label recovery_day_v2` builds it; its label and 6 pins equal `recovery_day_v2_pins()`. The one-shot `recovery-day-unit-v2.sql` swaps the family from the exact generated v1 unit to v2. It is one generated file. `deploy/aws/release_fast_lane.sh schema-one-shot-recovery-day-unit-v2 <sha>` runs it, and the data-pack validate call follows.
@@ -58,7 +59,7 @@ version under the session row lock. It adds a completed `lab_import` run with
 Under `recovery_day_v3` the run takes `created_at` of the session's served run and the result takes
 `scored_at` of its result; under `recovery_day_v1` both are the import time.
 Its scores are `steps_scores` of the record: each dimension level / 5, and the mean of the
-4 levels / 5 as `overall_score`. `scorer_version` holds the short engine sha.
+4 levels / 5 as `overall_score`; a record with fewer than 4 dimensions (L760) has no `overall_score`. `scorer_version` holds the short engine sha.
 It inserts both rows itself and never uses `finalize_score_attempt`. The evaluator conformance
 scan (SLO probe) leaves out non-current `lab_import` rows, retired-protocol score rows and
 their reports before its row limit. `assert_evaluator_conformance` runs `check_score_record`.

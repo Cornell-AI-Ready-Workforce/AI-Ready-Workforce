@@ -30,7 +30,7 @@ from aiw_scoring.engine_api import (
 from pydantic import TypeAdapter, ValidationError
 
 from app.schemas.instrument_integrity import snapshot_scoring_unit
-from app.schemas.score_protocols import StepsVersionLabel
+from app.schemas.score_protocols import STEPS_DIMENSIONS, StepsVersionLabel
 from app.schemas.scoring_units import ScoringUnit
 
 from app.services.recovery_day_v3 import recovery_day_v3_pins
@@ -64,7 +64,7 @@ def _compiled(unit: ScoringUnit, sha256: str) -> ResolvedBinding:
         # The wording file is not a pin, and compile_unit refuses a file it does not read.
         files = {path: text for path, text in unit.files.items() if path != unit.wording}
         try:
-            resolved = compile_unit(files, unit.rubric, unit.binding)
+            resolved = compile_unit(files, unit.rubric, unit.binding, unit.dimensions)
         except RubricError as error:
             raise BindingResolutionError(f"scoring_unit_invalid:{str(error).partition(':')[0]}") from None
         with _UNITS_LOCK:
@@ -128,6 +128,17 @@ def unit_wording(instrument_snapshot: dict[str, Any]) -> Any:
         return json.loads(unit[0].files[unit[0].wording])
     except (KeyError, ValueError):
         raise ValueError("steps_wording_invalid") from None
+
+
+def unit_dimensions(instrument_snapshot: dict[str, Any]) -> frozenset[str]:
+    """The steps dimensions the session scores (L760): its unit's dimensions, else all 4.
+
+    A session without a unit, or with a unit that names no dimensions, scores the 4. Raises the
+    session_instrument_snapshot codes of a malformed or altered unit.
+    """
+    unit = snapshot_scoring_unit(instrument_snapshot)
+    declared = unit[0].dimensions if unit is not None else None
+    return STEPS_DIMENSIONS if declared is None else frozenset(declared)
 
 
 @lru_cache(maxsize=32)

@@ -24,10 +24,11 @@ STEPS_LEVEL_COLUMNS = [f"task{index}_{key}_level" for index in (1, 2) for key in
 
 
 def steps_levels(score: ScoreResult) -> dict[str, int]:
+    """The level of each dimension the record scored, in STEPS_KEYS order: the 4, or a unit's subset (L760)."""
     record = score.session_record
     if not isinstance(record, StepsSessionRecord):
         raise ValueError("steps_score_record_required")
-    return {key: record.dimensions[key].level for key in STEPS_KEYS}
+    return {key: record.dimensions[key].level for key in STEPS_KEYS if key in record.dimensions}
 
 
 def bonus_reminder_variant(score: ScoreResult) -> Literal["improve", "keep"]:

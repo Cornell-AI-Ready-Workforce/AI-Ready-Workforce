@@ -1,12 +1,13 @@
 # Live steps scoring
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-17
 
 ## Live steps_v1 scoring
 
 The score job of a `steps_v1` session runs the [AI Fluency Scorer](../apps/api/app/services/steps_scoring.py):
 
-- A retry reuses matching dimensions and judges only missing ones. Cards start only after all four dimensions are present. Binding, version, payload, or source mismatches emit a content-free `steps_checkpoint_refused` code, remove the refused row under the ownership fence, and judge that dimension afresh. Successful reuse logs dimension, original run/attempt, current run, and binding digest. This explicit replacement supersedes the earlier immutable-mismatch design.
+- The job scores the dimensions of the session's frozen unit: all four, or the subset its `dimensions` key names (L760). The packet header order is `session_dimension_order` with the other dimensions left out. A dimension outside the unit gets no judge call, no checkpoint and no card, and the record holds only the unit's dimensions. A subset record stores no overall score, so the report, the receipt, the feedback chat and the self-reflection status show none, and the report has no top tip. A subset session with a Task 2 fails with `steps_dimension_subset_task2`.
+- A retry reuses matching dimensions and judges only missing ones. Cards start only after every dimension of the unit is present. Binding, version, payload, or source mismatches emit a content-free `steps_checkpoint_refused` code, remove the refused row under the ownership fence, and judge that dimension afresh. Successful reuse logs dimension, original run/attempt, current run, and binding digest. This explicit replacement supersedes the earlier immutable-mismatch design.
 - Checkpoint reads, writes, report finalization, and feedback publication lock the session and prior Task 1 session before the job. They use the existing running-status, lease-owner, and attempt predicate, with coherent tenant/session/job/run identities. Elapsed lease time alone adds no rejection after the runtime cap. Raw-evidence digests are rechecked before report finalization and feedback serving. These reads remain under session locks: the prior Task 1 purge marker is not checked by the ownership fence, so hashing before its lock could miss a concurrent purge. This remains a lock-cost limit. Superseded or purged inputs cannot reuse, write, or serve new feedback. Finalization requires exactly the supported dimension set across disjoint acknowledged and explicitly skipped dimensions. Every acknowledged source must still have its matching row; skips cannot hide missing or foreign provenance. Forced RLS and tenant-composite foreign keys protect the checkpoint table. Tenant migration and deletion discover it through the model tenancy registry.
 - Production installs [judge-checkpoints.sql](../deploy/aws/one-shots/judge-checkpoints.sql) after assignment modes and before rolling API and worker. Its [runbook](../deploy/aws/one-shots/judge-checkpoints.md) covers the exact-head guard, atomic schema/version advance, forced RLS, and grants; PostgreSQL parity verifies equivalence with Alembic.
 
@@ -21,5 +22,5 @@ Before go-live, four checks run on staging: provider usage of a known stalled ca
 - Journals retain timing, safe model identifiers, numeric usage, failures, and structural decisions. They omit content, reasoning, quotes, notes, and error bodies.
 - Full-job terminal receipts include failures and elapsed time. Valid rewritten cards count as complete. Calls avoided by B3 are a separate deterministic result.
 
-A full job succeeds only with four validated judges and four valid cards. Jobs above 240 seconds miss the upper target; 180 seconds is preferred.
+A full job succeeds only with a validated judge and a valid card for each dimension of the unit. Jobs above 240 seconds miss the upper target; 180 seconds is preferred.
 One supervised transport pair gates further repeated comparisons. Production adoption requires reliability evidence; early stream activity alone is insufficient.

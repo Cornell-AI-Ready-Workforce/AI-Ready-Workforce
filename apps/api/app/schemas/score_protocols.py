@@ -3,8 +3,9 @@
 StepsSessionRecord is the session_record of a steps_v1 score_results row (AI Fluency Scorer).
 Its per-dimension names follow the engine output: aiw_scoring engine_score
 SessionScore.levels (level, lower_bound) and its derive_score cells (yes,
-medium_or_hard, hard, item_statuses, faults, cannot_assess). The record holds no
-answer, card or participant text, and no confidence or certainty.
+medium_or_hard, hard, item_statuses, faults, cannot_assess). It holds the 4 dimensions, or the
+subset that the session's scoring unit names (L760). The record holds no answer, card or
+participant text, and no confidence or certainty.
 """
 
 from __future__ import annotations
@@ -174,20 +175,21 @@ class StepsSessionRecord(BaseModel):
 
     @model_validator(mode="after")
     def check_dimensions(self) -> StepsSessionRecord:
+        # The 4 dimensions, or a unit's subset (L760): each scored dimension once, in the order and the records.
         order = self.dimension_order
-        if (
-            len(order) != len(STEPS_DIMENSIONS)
-            or set(order) != STEPS_DIMENSIONS
-            or set(self.dimensions) != STEPS_DIMENSIONS
-        ):
+        if not order or len(order) != len(set(order)) or set(order) != set(self.dimensions):
             raise ValueError("steps_record_dimensions_invalid")
         return self
 
 
-def steps_scores(record: StepsSessionRecord) -> tuple[dict[str, float], float]:
-    """The 0-1 scores of a steps_v1 row: each dimension's level / 5, and the mean of the 4 levels / 5."""
+def steps_scores(record: StepsSessionRecord) -> tuple[dict[str, float], float | None]:
+    """The 0-1 scores of a steps_v1 row: each dimension's level / 5, and the mean of the 4 levels / 5.
+
+    A record of fewer than the 4 dimensions has no overall score (L760): None.
+    """
     levels = {name: dimension.level for name, dimension in record.dimensions.items()}
-    return {name: level / 5 for name, level in levels.items()}, sum(levels.values()) / len(levels) / 5
+    overall = sum(levels.values()) / len(levels) / 5 if set(levels) == STEPS_DIMENSIONS else None
+    return {name: level / 5 for name, level in levels.items()}, overall
 
 
 def check_score_record(result: ScoreResult) -> None:

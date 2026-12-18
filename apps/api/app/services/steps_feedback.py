@@ -1,7 +1,8 @@
 """The AI Fluency Scorer report that a steps_v1 score job serves once (L501-L508).
 
-Each of the 4 dimensions shows its level as "N/5" (L502) and the card writer B lines.
-The overall "N/5" is the mean of the 4 levels with halves rounded up (L508). Task 1
+Each scored dimension shows its level as "N/5" (L502) and the card writer B lines.
+The overall "N/5" is the mean of the 4 levels with halves rounded up (L508). A unit that
+scores a subset of the 4 (L760) shows its cards with no overall and no top tip. Task 1
 keeps the LIVE bonus reminder variant (L507); Task 2 shows no bonus line (L506) and an
 Adaptive Flexibility card with the L505 change line, up to 2 steps that went from no to
 yes, and the L533 sentence that names them. A Task-1-only binding has no Adaptive
@@ -34,9 +35,10 @@ ONE_STEP = "In this task you {0}. In Task 1 you did not."
 TWO_STEPS = "In this task you {0} and {1}. In Task 1 you did neither."
 
 
-def overall_out_of_5(score: ScoreResult) -> int:
-    """L508: the mean of the 4 levels, halves rounded up, in integer arithmetic."""
-    return (sum(steps_levels(score).values()) + 2) // 4
+def overall_out_of_5(score: ScoreResult) -> int | None:
+    """L508: the mean of the 4 levels, halves rounded up, in integer arithmetic. None for a subset (L760)."""
+    levels = steps_levels(score)
+    return (sum(levels.values()) + 2) // 4 if len(levels) == len(STEPS_KEYS) else None
 
 
 def reminder_variant(score: ScoreResult, *, improvement_bonus: bool, task1_only: bool) -> Literal["improve", "keep"] | None:
@@ -94,11 +96,17 @@ def af_steps_line(steps: list[dict[str, str]], wording: StepsWording) -> str | N
     return (ONE_STEP if len(phrases) == 1 else TWO_STEPS).format(*phrases)
 
 
+def _top_tip(score: ScoreResult, cards: CardsPayload | None, task: int) -> str | None:
+    """The Task 1 top-tip dimension. L760: a subset report is its cards alone, so it has no top tip."""
+    full = len(steps_levels(score)) == len(STEPS_KEYS)
+    return cards.top_tip if task == 1 and cards is not None and full else None
+
+
 def _sections(score: ScoreResult, cards: CardsPayload | None, prior: dict[str, int] | None, task: int) -> list[dict]:
-    levels = steps_levels(score)
+    levels, tip = steps_levels(score), _top_tip(score, cards, task)
     sections = []
     for dim in FLUENCY_DIMENSIONS:
-        if dim.key not in STEPS_KEYS:
+        if dim.key not in levels:
             continue
         card = cards.cards[dim.key] if cards is not None else None
         did_well = [
@@ -110,7 +118,7 @@ def _sections(score: ScoreResult, cards: CardsPayload | None, prior: dict[str, i
         improve = [] if step is None else [
             FeedbackLine(move_id=None, line=step.line, quote=step.quote, observation=None, why=step.why,
                          try_message=step.try_message, line_id=step.step_id,
-                         is_top_tip=task == 1 and cards is not None and cards.top_tip == dim.key)
+                         is_top_tip=task == 1 and tip == dim.key)
         ]
         sections.append(FluencyDimensionSection(
             key=dim.key, label=dim.label, definition=dim.definition, subtitle=dim.subtitle,
@@ -122,8 +130,10 @@ def _sections(score: ScoreResult, cards: CardsPayload | None, prior: dict[str, i
 
 
 def _text(debrief: dict[str, Any]) -> str:
-    """The plain receipt of what the person saw: the overall level, each dimension, then Adaptive Flexibility."""
-    lines = [f"Overall: {debrief['overall_score_out_of_5']}"]
+    """The plain receipt of what the person saw: the overall level (none for a subset, L760), each dimension,
+    then Adaptive Flexibility."""
+    overall = debrief["overall_score_out_of_5"]
+    lines = [] if overall is None else [f"Overall: {overall}"]
     lines += [f"{section['label']}: {section['score_out_of_5']}" for section in debrief["fluency_sections"]]
     if debrief["top_tip"] is not None:
         lines.append("Top tip: " + debrief["top_tip"]["line"])
@@ -168,7 +178,8 @@ def steps_content(
         raise ValueError("steps_prior_record_required")
     prior_levels: dict[str, int] | None = (
         {key: prior.dimensions[key].level for key in STEPS_KEYS} if prior is not None else None)
-    top = cards.cards[cards.top_tip].next_step if task == 1 and cards is not None and cards.top_tip else None
+    tip = _top_tip(score, cards, task)
+    top = cards.cards[tip].next_step if cards is not None and tip else None
     adaptive = None
     if prior is not None and prior_levels is not None:
         dim = next(dim for dim in FLUENCY_DIMENSIONS if dim.key == "adaptive_flexibility")

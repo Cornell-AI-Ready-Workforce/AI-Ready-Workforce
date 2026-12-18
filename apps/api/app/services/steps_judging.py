@@ -56,7 +56,7 @@ def judge_steps(*, job: Any, inputs: Any, run_id: str, resolved: Any, records: A
             transport=transport, model=transport.route, reasoning_effort=steps.JUDGE_EFFORT, dimension_order=order,
             task1=task1, sleep=transport.sleep, budget=None, control=None,
             observe_call=partial(steps._observe_call, context), prepared=prepared, restored=restored,
-            on_validated=accepted,
+            on_validated=accepted, dimensions=order,
         )
     finally:
         rows = [row for run in scored.runs.values() for row in run.stages] if scored is not None else []

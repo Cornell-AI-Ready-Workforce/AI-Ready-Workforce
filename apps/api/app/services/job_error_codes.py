@@ -121,6 +121,7 @@ _JOB_ERROR_CODES = frozenset({
     "steps_score_record_required", "steps_score_record_mismatch",
     "steps_v1_fixture_mode_unsupported", "steps_v1_replay_mode_unsupported", "steps_v1_rescore_mode_unsupported",
     "steps_engine_sha_missing", "steps_version_pins_mismatch", "steps_binding_task_missing",
+    "steps_dimension_subset_task2",
     "steps_judge_failed", "steps_cards_call_failed", "steps_evidence_source_missing", "steps_evidence_role_missing",
     "steps_smoke_schema_unsupported", "steps_smoke_candidates_invalid",
     "steps_checkpoint_original_boundary_missing", "steps_checkpoint_event_boundary_invalid",

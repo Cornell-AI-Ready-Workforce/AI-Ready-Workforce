@@ -1,7 +1,7 @@
 """The steps_v1 branch of the score job: AI Fluency Scorer levels, then writer B cards.
 
 steps_records reads the session records and, for Task 2, the Task 1 context. The engine
-scores the 4 dimensions through steps_transport at reasoning effort high (L320). The
+scores the session's dimensions (the 4, or its unit's subset, L760) through steps_transport at reasoning effort high (L320). The
 transport ends every call at the job deadline, so the engine gets no attempt budget of its
 own. A dimension without an accepted answer fails the job with steps_judge_failed, which
 the worker retries. The record pins the 6 shas of the session's binding (unit_pins of its
@@ -57,6 +57,7 @@ from app.repositories.runtime import scoring_repository
 from app.schemas.contracts import Interpretation, Report, ScoreResult
 from app.schemas.score_protocols import (
     STEPS_CONFIDENCE,
+    STEPS_DIMENSIONS,
     STEPS_NEEDS_HUMAN_REVIEW,
     StepsDimension,
     StepsPins,
@@ -69,7 +70,9 @@ from app.services.feedback_instances import first_served_feedback, serve_feedbac
 from app.services.feedback_labels import feedback_labels_from_snapshot
 from app.services.feedback_prose import WRITING_STANDARD
 from app.services.session_evidence import document_text
-from app.services.steps_binding import RECOVERY_DAY_PINS, resolve_session_binding, session_version_label, unit_wording
+from app.services.steps_binding import (
+    RECOVERY_DAY_PINS, resolve_session_binding, session_version_label, unit_dimensions, unit_wording,
+)
 from app.services.steps_feedback import steps_content
 from app.services.steps_records import steps_packet_inputs
 from app.services.steps_smoke_transport import SmokeStepsTransport
@@ -223,17 +226,21 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
     # L505 compares the step answers of the two records, so both need the same rubric.
     if isinstance(prior, StepsSessionRecord) and prior.pins.rubric_sha256 != resolved.rubric.sha256:
         raise ValueError("steps_task1_rubric_mismatch")
+    dimensions = unit_dimensions(session.instrument_snapshot)
+    # L760: a subset unit has no overall, so no Task 2 rise to report; the unit check refuses its Task 2.
+    if records.task == 2 and dimensions != STEPS_DIMENSIONS:
+        raise ValueError("steps_dimension_subset_task2")
     context = LLMCallContext(tenant_id=job.tenant_id, purpose="steps_judge", session_id=str(session.id), job_id=job.id,
                              score_run_id=score_run_id, scorer_version=engine_sha, rubric_version=label)
     from app.services.steps_judging import judge_steps
-    order = session_dimension_order(str(session.id))
+    order = tuple(dim for dim in session_dimension_order(str(session.id)) if dim in dimensions)
     scored, route = judge_steps(job=job, inputs=inputs, run_id=score_run_id, resolved=resolved, records=records,
                          task1=task1, prior=prior, pins=pins, engine_sha=engine_sha, wording=wording,
                          context=context, order=order)
     entry = session_entry(
         str(session.id), records.task, order_rule="hash", dimension_order=order,
         packet_sha256=hashlib.sha256(scored.packet.text.encode()).hexdigest(), cells=scored.cells,
-        names=item_names(resolved.rubric),
+        names=item_names(resolved.rubric), dimensions=order,
     )
     record = StepsSessionRecord(
         version_label=label, order_rule="hash", dimension_order=cast(list[StepsDimension], list(order)),
@@ -249,7 +256,8 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
         scorer_version=engine_sha, rubric_version=label, task_family_version=inputs.task_family_version,
         model_id=record.pins.model_route, llm_traces=[],
     )
-    interpretation = Interpretation(summary=f"steps_v1 {label}: four dimension levels from binary steps.")
+    kind = "four dimension levels" if len(order) == 4 else "levels of " + ", ".join(order)
+    interpretation = Interpretation(summary=f"steps_v1 {label}: {kind} from binary steps.")
     condition = _session_feedback_condition(session)
     if records.task == 1 and condition == "self_reflection":
         return result, interpretation, None

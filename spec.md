@@ -223,9 +223,10 @@ Study 1 analysis reads the stored rows and a research data snapshot kept outside
 
 ### Steps protocol (`scoring_protocol: steps_v1`)
 
-Families that freeze `flow_config.scoring_protocol: steps_v1` and a `scoring_binding` are scored by the AI Fluency Scorer, the binary-rubric engine (L484, L525, L536). The score job of a live session runs the engine judge for Delegation, Description, Discernment and Diligence. It stores a `steps_v1` record of levels and step statuses, with no free text and no model certainty. The rubric version is the unit label `<scenario>_v<N>` for a session with a scenario scoring unit, and `recovery_day_v1` otherwise (L537).
+Families that freeze `flow_config.scoring_protocol: steps_v1` and a `scoring_binding` are scored by the AI Fluency Scorer, the binary-rubric engine (L484, L525, L536). The score job of a live session runs the engine judge for Delegation, Description, Discernment and Diligence, or for the subset its scoring unit names (L760). It stores a `steps_v1` record of levels and step statuses, with no free text and no model certainty. The rubric version is the unit label `<scenario>_v<N>` for a session with a scenario scoring unit, and `recovery_day_v1` otherwise (L537).
 
 - A binding with a Task 1 facts sheet only has no Adaptive Flexibility and no bonus (L500).
+- A practice scenario scores one skill (L760): its unit names that dimension in `dimensions`. A unit that names fewer than four dimensions has Task 1 only. Its record holds only those dimensions and no overall score. The person sees one card per named dimension and no overall score and no top tip, in the report, the receipt and the feedback chat.
 - The bonus is earned when the mean of the 4 levels rises, or when both tasks have every level at 5 (L497).
 - The run CSV keeps `task1_overall_shown` and `task2_overall_shown` empty for `steps_v1`. It adds `scoring_protocol` and one level column for each task and dimension (L498).
 - A staff preview gets the full score and cards. It stays out of research exports and is never the Task 1 of a Task 2 mask.

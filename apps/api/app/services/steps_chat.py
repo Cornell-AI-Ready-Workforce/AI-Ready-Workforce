@@ -121,8 +121,10 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
                 for row in sorted(records.events, key=lambda row: row["stream_position"])
                 if row["event_type"] in EVENT_TYPES],
         moves=moves, prompt_labels=[], plan_items=[], judges={},
+        # A subset report (L760) shows no overall, so the chat gets none.
         scores={**{section["key"]: {"shown": section["score_out_of_5"]} for section in debrief["fluency_sections"]},
-                "overall": {"shown": debrief["overall_score_out_of_5"]}},
+                **({} if debrief["overall_score_out_of_5"] is None else
+                   {"overall": {"shown": debrief["overall_score_out_of_5"]}})},
         served_feedback=None,
     )
     setup = [message["message_id"] for message in messages if message["role"] == "candidate" and message["message_id"] not in later]

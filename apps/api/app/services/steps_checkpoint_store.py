@@ -1,4 +1,7 @@
-"""Fenced per-dimension checkpoints. Session locks always precede job locks."""
+"""Fenced per-dimension checkpoints. Session locks always precede job locks.
+
+A session checkpoints each dimension it scores: the 4, or its unit's subset (L760, unit_dimensions).
+"""
 
 import json
 import logging
@@ -13,7 +16,7 @@ from app.models.events import EventLogModel
 from app.models.jobs import JobRunModel
 from app.models.judge_checkpoints import StepsJudgeCheckpointModel as Checkpoint
 from app.models.sessions import SessionModel
-from app.schemas.score_protocols import STEPS_DIMENSIONS as DIMENSIONS
+from app.services.steps_binding import unit_dimensions
 from app.services.steps_checkpoint_binding import EVENT_BOUNDARY_VERSION, check_protected, validate_event_boundaries
 
 VERSION = 1
@@ -180,7 +183,7 @@ def save(job: JobRunModel, run_id: str, manifest: dict, protected: str, dimensio
                         boundaries=boundaries)
         row = db.get(Checkpoint, (job.tenant_id, job.id, dimension))
         receipt = dict(run.judge_checkpoint_provenance or {})
-        if dimension not in DIMENSIONS:
+        if dimension not in unit_dimensions(session.instrument_snapshot):
             raise RuntimeError("steps_checkpoint_source_mismatch")
         if payload is None:
             if row is not None or dimension in receipt.get("dimensions", {}):
@@ -214,7 +217,7 @@ def finalize(db: Any, job: JobRunModel, run: Any, *, completed: bool = False) ->
     if (not isinstance(sources, dict) or not isinstance(skipped, list)
             or any(not isinstance(dim, str) for dim in skipped)
             or len(skipped) != len(set(skipped)) or set(sources) & set(skipped)
-            or set(sources) | set(skipped) != set(DIMENSIONS)):
+            or set(sources) | set(skipped) != unit_dimensions(session.instrument_snapshot)):
         raise RuntimeError("steps_checkpoint_source_mismatch")
     rows = db.scalars(select(Checkpoint).where(Checkpoint.tenant_id == run.tenant_id,
                       Checkpoint.job_id == run.job_id)).all()
