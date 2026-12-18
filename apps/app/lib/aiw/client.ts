@@ -181,13 +181,19 @@ export class AiwApiClient {
   }
 
   async openEntry(
-    payload: { visitorId: string; orgSlug?: string },
+    payload: { visitorId: string; orgSlug?: string; key?: components["schemas"]["OpenEntryRequest"]["key"] },
     forwardedFor?: string,
   ): Promise<StudyEntryResponse> {
     return this.request<StudyEntryResponse>("/v1/assessment-open-entry", {
       method: "POST",
       forwardedFor,
-      body: { visitor_id: payload.visitorId, ...(payload.orgSlug ? { org_slug: payload.orgSlug } : {}) },
+      headers: payload.orgSlug ? { "x-aiw-org-slug": payload.orgSlug } : undefined,
+      // An older API ignores the host header. An explicit null key makes it
+      // reject this request instead of creating a participant in the shared run.
+      body: {
+        visitor_id: payload.visitorId,
+        key: payload.key ?? (payload.orgSlug ? null : undefined),
+      },
     })
   }
 

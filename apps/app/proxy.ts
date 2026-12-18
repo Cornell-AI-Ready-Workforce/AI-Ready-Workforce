@@ -67,7 +67,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   requestHeaders.delete("x-aiw-org-slug")
   requestHeaders.set("x-aiw-pathname", pathname)
 
-  if (host.kind === "unknown") {
+  if (host.kind === "platform" && pathname === "/tryout") {
+    return NextResponse.rewrite(new URL("/tryout/library", request.url), {
+      request: { headers: requestHeaders },
+    })
+  }
+
+  if (host.kind === "unknown" || (host.kind === "organization" && pathname === "/tryout/library")) {
     return notFound(request, requestHeaders)
   }
 

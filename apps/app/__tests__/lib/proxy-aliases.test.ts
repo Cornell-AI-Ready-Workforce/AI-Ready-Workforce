@@ -42,7 +42,7 @@ it.each(["invalid host", "app.example.edu:invalid-port", "[invalid-ipv6]"])(
   "logs a fixed code and preserves platform routing with invalid configuration: %s", async (appDomain) => {
     vi.stubEnv("AIW_APP_BASE_DOMAIN", appDomain)
     const response = await proxy(new NextRequest("http://localhost:3000/tryout"))
-    expect(response.headers.get("x-middleware-next")).toBe("1")
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/tryout/library")
     expect(response.headers.get("location")).toBeNull()
     expect(console.error).toHaveBeenCalledExactlyOnceWith("aiw_proxy_invalid_AIW_APP_BASE_DOMAIN")
     expect(fetch).not.toHaveBeenCalled()
@@ -94,7 +94,7 @@ it.each(["ops.localhost", "operator.test", "www.test"])(
 it.each(["app.example.edu", "aiw.test"])("keeps canonical platform host %s without a self redirect", async (host) => {
   vi.stubEnv("AIW_APP_BASE_DOMAIN", host)
   const response = await proxy(new NextRequest(`https://${host}/tryout`))
-  expect(response.headers.get("x-middleware-next")).toBe("1")
+  expect(response.headers.get("x-middleware-rewrite")).toBe(`https://${host}/tryout/library`)
   expect(response.headers.get("location")).toBeNull()
   expect(fetch).not.toHaveBeenCalled()
 })

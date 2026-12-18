@@ -162,7 +162,7 @@ describe("proxy org routing", () => {
 
   it.each([
     ["development", "/tryout/unavailable"],
-    ["production", "/tryout"],
+    ["production", "/tryout/recovery-day"],
   ])("serves %s platform open entry at %s", async (mode, pathname) => {
     vi.stubEnv("NODE_ENV", mode)
     vi.stubEnv("AIW_APP_BASE_DOMAIN", "aiw.test")
