@@ -31,7 +31,10 @@ def test_service_artifact_batch_read_is_principal_scoped(owner_engine, runtime_e
 
 
 def test_stale_read_obeys_tenant_and_session_visibility(owner_engine, runtime_engine, monkeypatch):
+    from app.models.sessions import SessionModel
     from app.providers.contracts import AssistantToolExchange
+    from app.repositories.sql_store import SQLStore
+    from app.services import candidate_workspace
     from app.services.assistant_file_reads import stale_read_context
 
     tenant = "tenant_stale_output"
@@ -43,30 +46,51 @@ def test_stale_read_obeys_tenant_and_session_visibility(owner_engine, runtime_en
     other = PrincipalContext(tenant_id="another_tenant", user_id="cand", actor_type="candidate_session", roles=("candidate",))
     with with_principal(PrincipalContext(tenant_id=tenant, user_id="seed", actor_type="staff", roles=())):
         with _factory(owner_engine)() as db:
+            db.execute(update(SessionModel).where(
+                SessionModel.tenant_id == tenant, SessionModel.id == session_id,
+            ).values(policy={"direct_edit_capability_version": "1.0"}))
             db.execute(
                 text("UPDATE candidate_workspace_artifacts SET title = :path WHERE artifact_id = :id"),
                 {"path": path, "id": revision["artifact_id"]},
             )
             db.commit()
 
-    monkeypatch.setattr(workspace_poll, "get_session_for_current_tenant", lambda: _factory(runtime_engine)())
+    factory = _factory(runtime_engine)
+    runtime_store = SQLStore(session_factory=factory, tenant_session_factory=factory)
+    monkeypatch.setattr(workspace_poll, "get_session_for_current_tenant", factory)
+    monkeypatch.setattr(candidate_workspace, "store", runtime_store)
+    prior = revision["revision_id"]
+    with with_principal(target):
+        current = runtime_store.save_candidate_workspace_revision(
+            tenant_id=tenant, candidate_id=target.user_id, session_id=session_id,
+            artifact_id=revision["artifact_id"], base_revision_id=prior,
+            base_content_hash=revision["content_hash"], content="private correction", client_save_id=str(uuid4()),
+        )
     history = (
         AssistantToolExchange("one", "read", {"path": path}, {
-            "artifact_id": revision["artifact_id"], "revision_id": "prior", "content": "earlier",
+            "artifact_id": revision["artifact_id"], "revision_id": prior, "content": "sensitive revision body",
             "path": path, "status": "candidate_owned",
         }),
-        AssistantToolExchange("two", "write", {"files": [{"path": path, "base_revision_id": "prior"}]},
+        AssistantToolExchange("two", "write", {"files": [{"path": path, "base_revision_id": prior}]},
                               {"error_code": "stale_base_revision", "ok": False}),
     )
+
+    def refresh(sid):
+        return stale_read_context(
+            {"session_id": sid, "message_id": "request"}, {prior: 1, "request": 2, current: 3},
+            history, generic_v3=True,
+        )
+
     with with_principal(target):
-        fresh = stale_read_context(session_id, history)
+        fresh = refresh(session_id)
         assert fresh[-1].output["current_file"] == {
-            "path": path, "revision_id": revision["revision_id"], "content": "sensitive revision body",
+            "path": path, "revision_id": current, "content": "private correction",
         }
-        assert stale_read_context(sibling, history) == history
+        assert "private correction" in fresh[-1].output["user_diff"]
+        assert refresh(sibling) == history
     for principal in (other, None):
         with with_principal(principal):
-            assert stale_read_context(session_id, history) == history
+            assert refresh(session_id) == history
 
 
 def test_poll_reads_cannot_see_other_tenant_versions_or_artifacts(owner_engine, runtime_engine, monkeypatch):
