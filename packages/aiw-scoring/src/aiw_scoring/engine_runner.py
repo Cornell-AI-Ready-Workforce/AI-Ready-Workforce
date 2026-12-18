@@ -2,8 +2,7 @@
 
 The call policy applies the AttemptBudget limits, route-fallback rejection, and fatal
 401, 403 and TLS errors; step_scorer_http gives the rate-limit, retry-wait and response
-metadata helpers. Answers are checked by step_scorer_validation.validate_content at
-steps version 6, so the repair turn carries its error bytes. Call rows keep the
+metadata helpers. Scoring uses the bound rubric for repairs and derivation. Call rows keep the
 calls.jsonl shape and hold no prompt or answer text. The caller owns session ids, repeats,
 queue timing, derivation and the recovery pass: it passes ``RunResult.budget`` back when
 ``recoverable``.
@@ -15,13 +14,14 @@ import random
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Protocol, cast
+from typing import Protocol
 from uuid import uuid4
 
 from aiw_scoring.candidate_table import CandidateTable
 from aiw_scoring.candidates import rows_validator
 from aiw_scoring.engine_request import REASONING_EFFORTS, request_body
-from aiw_scoring.rubric import DIMENSIONS
+from aiw_scoring.evidence_validation import validate_evidence
+from aiw_scoring.rubric import DIMENSIONS, CompiledRubric
 from aiw_scoring.rubric_schemas import wire_schema
 from aiw_scoring.step_prompts_v6 import SCORERS
 from aiw_scoring.step_schema import compile_prompt
@@ -38,10 +38,9 @@ from aiw_scoring.step_scorer_retry import (
     ROUTE_FALLBACK_RETRIES,
     AttemptBudget,
 )
-from aiw_scoring.step_scorer_validation import validate_content
+from aiw_scoring.step_scorer_validation import parse_content
 
 STAGES = ("initial", "repair", "fresh")
-STEPS_VERSION = 6
 FATAL = frozenset({"authentication_failed", "tls_verify_failed"})
 RATE_LIMITS = ("http_429", "provider_rate_limit")
 
@@ -81,8 +80,8 @@ class Transport(Protocol):
 class DimensionRequest:
     """One judge cell: wire settings and the inputs the legacy validator reads.
 
-    ``scorer`` is the validation revision (draft_11 for draft 13). validator()
-    passes it to legacy validation.
+    A scoring unit binds its rubric. Standalone version 6 diagnostics use
+    only the explicit validation revision (draft_11 for draft 13).
     """
 
     dimension: str
@@ -91,6 +90,7 @@ class DimensionRequest:
     facts: Mapping
     context: Mapping
     scorer: str
+    rubric: CompiledRubric | None = field(default=None, kw_only=True)
     candidates: CandidateTable | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
@@ -98,6 +98,10 @@ class DimensionRequest:
             raise ValueError("engine_runner_dimension")
         if self.scorer not in SCORERS:
             raise ValueError("engine_runner_scorer")
+        if self.rubric is not None:
+            base = self.rubric.base or self.rubric
+            if base.specification["revision"] != self.scorer:
+                raise ValueError("engine_runner_scorer_mismatch")
         # The shared body builder refuses the same values; refuse before any call.
         if self.reasoning_effort not in REASONING_EFFORTS:
             raise ValueError("reasoning_effort_not_allowed")
@@ -126,13 +130,32 @@ class RunResult:
 
 
 def validator(request: DimensionRequest, schema: dict, *, wire: dict | None = None) -> Validator:
-    """The legacy-format answer check for one dimension and its wire schema."""
-    if request.candidates is not None:
-        return rows_validator(request, wire, schema)
+    """Validate the provider wire first, then the evidence the score will use."""
     prompt = compile_prompt(schema, "")
-    args = (request.dimension, prompt, cast(dict, request.facts),
-            cast(dict, request.context), STEPS_VERSION)
-    return lambda content: validate_content(content, *args, scorer=request.scorer)
+    dim, facts, context = request.dimension, request.facts, request.context
+
+    def check_fields(data, edits=None):
+        if request.rubric is not None:
+            if edits is not None:
+                data["dis_hand_edits"] = edits
+            data, errors = validate_evidence(request.rubric, dim, data, facts, context)
+        else:
+            from aiw_scoring.step_validation_v6 import validate_v6
+
+            data, errors = validate_v6(
+                dim, data, facts, context, prompt=prompt, scorer=request.scorer
+            )
+            if edits is not None and not errors:
+                data["dis_hand_edits"] = edits
+        return (None, errors) if errors else (data, [])
+
+    def validate(content):
+        data, errors = parse_content(content, prompt)
+        return (None, errors) if errors else check_fields(data)
+
+    if request.candidates is not None:
+        return rows_validator(request, wire, check_fields)
+    return validate
 
 
 def _headers(values):

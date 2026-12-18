@@ -3,8 +3,6 @@
 import json
 from copy import deepcopy
 
-import fastjsonschema
-
 Q_TO_STEP = dict(zip(("Q1", "Q2", "Q3", "Q4"), ("1_2", "2_3", "3_4", "4_5"), strict=True))
 STEP_ENUM_PATH = ("properties", "cannot_assess_steps", "items", "properties", "step", "enum")
 
@@ -45,11 +43,13 @@ def question_ids(data, schema, *, to_wire=False):
 
 
 def compile_prompt(schema, instructions):
+    from aiw_scoring.library_runtime import compiled_validator
+
     fields = schema_fields(schema)
     if not isinstance(schema, dict) or schema.get("type") != "object":
         raise ValueError("schema must describe a dimension object")
     try:
-        validate = fastjsonschema.compile(deepcopy(schema), use_default=False)
+        validate = compiled_validator(schema)
     except Exception as exc:
         raise ValueError("schema does not compile") from exc
     return dict(instructions=instructions, schema=schema, validate=validate, fields=fields)

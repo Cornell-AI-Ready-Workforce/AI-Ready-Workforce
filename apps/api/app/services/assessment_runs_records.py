@@ -20,7 +20,8 @@ from app.models.organizations import (
 )
 
 from app.repositories.runtime import session_repository
-from app.repositories.session_reads import lock_session
+from app.repositories.session_reads import get_candidate_assessment, lock_session
+from app.schemas.sessions import Session
 from app.repositories.session_writes import transition_session_status
 from app.repositories.store import store
 from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
@@ -287,6 +288,16 @@ def _update_active_participant(
         payload = _participant_payload_from_row(row)
         db.commit()
         return payload, True
+
+
+def _candidate_assessment(
+    session_id: UUID, *, tenant_id: str, candidate_id: str,
+) -> tuple[dict[str, Any], Session]:
+    pair = get_candidate_assessment(session_id, tenant_id=tenant_id, candidate_id=candidate_id)
+    if pair is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="assessment session not found")
+    participant, session = pair
+    return _participant_payload_from_row(participant), session
 
 
 def _find_participant_by_session(session_id: UUID, *, tenant_id: str) -> dict[str, Any]:

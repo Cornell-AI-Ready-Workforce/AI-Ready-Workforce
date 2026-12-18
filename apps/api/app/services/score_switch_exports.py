@@ -13,33 +13,37 @@ def _stored_records(db, tenant_id, session_ids):
     # The record shapes and table registry stay with the research export schema.
     from app.services.research_exports import _ordered_rows
 
+    if not session_ids:
+        return [], [], []
     stored_runs = _ordered_rows(db, "score_runs", tenant_id=tenant_id, session_ids=session_ids)
     stored_scores = _ordered_rows(db, "scores", tenant_id=tenant_id, session_ids=session_ids)
     saved = db.scalars(select(ScorePromotionModel).where(ScorePromotionModel.tenant_id == tenant_id,
                                                         ScorePromotionModel.session_id.in_(session_ids))).all()
+    if not saved:
+        return stored_runs, stored_scores, saved
+
+    # A scoring packet keeps history, but must agree with the export about the served run.
+    reports = dict(db.execute(select(ReportModel.session_id, ReportModel.score_result_id).where(
+        ReportModel.tenant_id == tenant_id, ReportModel.session_id.in_([row.session_id for row in saved]))).all())
+    by_run = {row.id: row for row in stored_runs}
+    for promotion in saved:
+        current = [row for row in stored_runs if row.session_id == promotion.session_id and row.is_current]
+        results = [row for row in stored_scores if row.score_run_id == promotion.promoted_run_id]
+        original = [row for row in stored_scores if row.score_run_id == promotion.prior_run_id]
+        prior = by_run.get(promotion.prior_run_id)
+        if (len(current) != 1 or current[0].id != promotion.promoted_run_id or current[0].status != "completed"
+                or len(results) != 1 or results[0].session_id != promotion.session_id
+                or reports.get(promotion.session_id) != results[0].id
+                or prior is None or prior.session_id != promotion.session_id
+                or len(original) != 1 or original[0].session_id != promotion.session_id):
+            raise ValueError("research_export_score_switch_serving_invalid")
     return stored_runs, stored_scores, saved
 
 
 def report_records(db, *, tenant_id: str, session_ids: list[str]):
     """score_runs, scores and feedback_chat_messages rows. Each scores row carries its run's served flag and mode."""
     stored_runs, stored_scores, saved = _stored_records(db, tenant_id, session_ids)
-    reports = {row.session_id: row for row in db.scalars(select(ReportModel).where(
-        ReportModel.tenant_id == tenant_id, ReportModel.session_id.in_([row.session_id for row in saved])))}
-    by_run = {row.id: row for row in stored_runs}
-    promoted_runs = set()
-    for promotion in saved:
-        current = [row for row in stored_runs if row.session_id == promotion.session_id and row.is_current]
-        results = [row for row in stored_scores if row.score_run_id == promotion.promoted_run_id]
-        original = [row for row in stored_scores if row.score_run_id == promotion.prior_run_id]
-        prior = by_run.get(promotion.prior_run_id)
-        report = reports.get(promotion.session_id)
-        if (len(current) != 1 or current[0].id != promotion.promoted_run_id or current[0].status != "completed"
-                or len(results) != 1 or results[0].session_id != promotion.session_id
-                or report is None or report.score_result_id != results[0].id
-                or prior is None or prior.session_id != promotion.session_id
-                or len(original) != 1 or original[0].session_id != promotion.session_id):
-            raise ValueError("research_export_score_switch_serving_invalid")
-        promoted_runs.add(promotion.promoted_run_id)
+    promoted_runs = {row.promoted_run_id for row in saved}
     promoted_sessions = {row.session_id for row in saved}
     runs = [row for row in stored_runs if row.session_id not in promoted_sessions or row.id in promoted_runs]
     scores = [row for row in stored_scores if row.session_id not in promoted_sessions or row.score_run_id in promoted_runs]

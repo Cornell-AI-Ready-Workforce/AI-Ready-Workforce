@@ -1,27 +1,54 @@
 """Smoke replies must score synthetic records on both shipped Recovery Day units."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 from aiw_scoring.engine_api import (
-    compile_unit, score_session, session_dimension_order, source_title, step_questions, write_cards,
+    Response, compile_unit, score_session, session_dimension_order, source_title, step_questions, write_cards,
 )
 
+from app.providers.llm_call_context import LLMCallContext
+from app.services import jobs, steps_scoring
 from app.services.feedback_assistant import CARD_REWRITE_REQUEST
 from app.services.feedback_prose import WRITING_STANDARD
+from app.services.job_errors import job_error_detail
 from app.services.steps_smoke_transport import SMOKE_ROUTE, SmokeStepsTransport
+from app.services.steps_wording import steps_wording
 from scripts.build_recovery_day_unit import recovery_day_unit
 from test_aiw_scoring_package import event, records
 
 
-@pytest.mark.parametrize("label", ["recovery_day_v1", "recovery_day_v3"])
-def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
+def _smoke_score(label, transport):
     unit = recovery_day_unit(label)
     resolved = compile_unit(unit["files"], unit["rubric"], unit["binding"])
     session = records()
     # A person message after AI output creates a Discernment candidate row in draft 15.
     session.events.insert(-1, event(7, "workspace_message_appended", message_id="m2"))
     session.workspace_messages.append({**session.workspace_messages[0], "message_id": "m2"})
+    scored = score_session(
+        session, facts=resolved.facts[session.task], rubric=resolved.rubric, scenario_id=resolved.scenario_id,
+        transport=transport, model=SMOKE_ROUTE, reasoning_effort="high",
+        dimension_order=session_dimension_order(session.session_id), sleep=lambda _delay: None,
+        jitter="low", budget=None, control=None,
+    )
+    return resolved, session, scored
+
+
+def _card_evidence(session, scored):
+    source, _seed, final = session.artifact_revisions
+    return dict(
+        task_prompt=session.sessions[0]["policy"]["cowork_brief"]["objective"],
+        feedback_labels=dict(primary_label="plan", email_label="email", primary_source_label="request email"),
+        sources=[dict(source_id=f"source-{index}", title=source_title(row["title"]),
+                      plain_title=f"source {index}", text=source["content"])
+                 for index, row in enumerate(scored.facts["sources"])],
+        final_files=[dict(slot_id="plan", revision_id=final["revision_id"], role="primary")],
+    )
+
+
+@pytest.mark.parametrize("label", ["recovery_day_v1", "recovery_day_v3"])
+def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
     transport, sent = SmokeStepsTransport("steps_judge"), []
     original = transport.send
 
@@ -30,12 +57,7 @@ def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
         return original(body)
 
     monkeypatch.setattr(transport, "send", send)
-    scored = score_session(
-        session, facts=resolved.facts[session.task], rubric=resolved.rubric, scenario_id=resolved.scenario_id,
-        transport=transport, model=SMOKE_ROUTE, reasoning_effort="high",
-        dimension_order=session_dimension_order(session.session_id), sleep=lambda _delay: None,
-        jitter="low", budget=None, control=None,
-    )
+    resolved, session, scored = _smoke_score(label, transport)
     failures = {dimension: run.failure for dimension, run in scored.runs.items() if run.failure is not None}
     assert failures == {}, {dimension: (failure, scored.runs[dimension].stages[-1]["errors"])
                             for dimension, failure in failures.items()}
@@ -44,15 +66,7 @@ def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
     assert {dimension: row["level"] for dimension, row in scored.levels.items()} == dict.fromkeys(scored.cells, 1)
     assert len(sent) == 4 and all(json.loads(body)["reasoning_effort"] == "high" for body in sent)
     assert all(original(body) == SmokeStepsTransport("steps_judge").send(body) for body in reversed(sent))
-    source, _seed, final = session.artifact_revisions
-    evidence = dict(
-        task_prompt=session.sessions[0]["policy"]["cowork_brief"]["objective"],
-        feedback_labels=dict(primary_label="plan", email_label="email", primary_source_label="request email"),
-        sources=[dict(source_id=f"source-{index}", title=source_title(row["title"]),
-                      plain_title=f"source {index}", text=source["content"])
-                 for index, row in enumerate(scored.facts["sources"])],
-        final_files=[dict(slot_id="plan", revision_id=final["revision_id"], role="primary")],
-    )
+    evidence = _card_evidence(session, scored)
     card_rows = []
     cards = write_cards(
         scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence, step_questions=step_questions(),
@@ -63,6 +77,47 @@ def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
     assert set(cards.cards) == set(scored.cells)
     assert all(not card.rewritten for card in cards.cards.values())
     assert len(card_rows) == 4 and all(row["stage"] == "initial" for row in card_rows)
+
+
+@pytest.mark.parametrize("recover", [False, True])
+def test_mixed_card_failures_use_the_remaining_job_attempt(monkeypatch, recover):
+    resolved, session, scored = _smoke_score("recovery_day_v3", SmokeStepsTransport("steps_judge"))
+    check, call = list(scored.cells)[:2]
+    transport = SmokeStepsTransport("steps_cards")
+    valid = transport.send
+    dimensions = {}
+
+    def observe(context, dimension, stage, nonce):
+        dimensions[nonce] = dimension
+
+    def mixed(body):
+        dim = dimensions[json.loads(body)["metadata"]["nonce"]]
+        if dim == check:
+            return Response(200, b'{"choices": []}')
+        if dim == call:
+            return Response(503)
+        return valid(body)
+
+    monkeypatch.setattr(steps_scoring, "cards_evidence", lambda *_: _card_evidence(session, scored))
+    monkeypatch.setattr(steps_scoring, "_observe_call", observe)
+    monkeypatch.setattr(steps_scoring, "open_steps_transport", lambda **_: transport)
+    monkeypatch.setattr(transport, "send", mixed)
+    context = LLMCallContext(tenant_id="synthetic", purpose="steps_judge", session_id=session.session_id)
+    job = SimpleNamespace(attempt_count=1, max_attempts=2)
+
+    def write():
+        return steps_scoring._write_cards(scored, resolved, session, {}, context, job, steps_wording(None))
+
+    with pytest.raises(RuntimeError, match=f"^steps_cards_call_failed:{call}:transport$") as caught:
+        write()
+    category = jobs._classify_error(caught.value)
+    assert not jobs._is_permanent_job_error("score", category, job_error_detail(caught.value))
+    job.attempt_count += 1
+    if recover:
+        monkeypatch.setattr(transport, "send", valid)
+        assert set(write().cards) == set(scored.cells)
+    else:
+        assert write() is None
 
 
 def test_smoke_refuses_a_schema_type_it_cannot_answer():

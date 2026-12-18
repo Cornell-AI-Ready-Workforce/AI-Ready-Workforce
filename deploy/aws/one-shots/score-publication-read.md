@@ -1,6 +1,6 @@
 # Score publication read (no schema change)
 
-Last verified: 2026-12-17
+Last verified: 2026-12-18
 
 `score-publication-read.sql` is read only and ends in `ROLLBACK`. It counts
 the sessions whose score is available while its feedback is unpublished: the
@@ -12,7 +12,7 @@ jobs. The owner uses the counts to decide whether the publication repair
 
 It requires `20261111_0001_judge_checkpoints`,
 `20261115_0001_score_promotions`,
-`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, `20261209_0003_dispatch_summary` and `20261217_0001_tryout_keys`
+`20261113_0001_call_metrics` or `20261202_0001_query_indexes` or one of `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, `20261209_0003_dispatch_summary`, `20261217_0001_tryout_keys` and `20261218_0001_result_per_run`
 and does not change `alembic_version`.
 
 ## Counts

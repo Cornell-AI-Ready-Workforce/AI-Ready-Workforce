@@ -183,6 +183,7 @@ def overlay_for(spec, facts):
         return state.overlays[key]
     value = thaw(spec.specification)
     choice = library_choice(spec)
+    from aiw_scoring.library_bodies import fixed_exclusions
     from aiw_scoring.library_triggers import trigger_on
 
     rules = value["derivation"]
@@ -192,6 +193,7 @@ def overlay_for(spec, facts):
     rules["items"] = [row for row in rules["items"] if row["id"] in chosen]
     rules["code_faults"] = [row for row in rules.get("code_faults", ())
                             if row["id"] in chosen]
-    rules["exclude_items"] = sorted(set(state.snapshot["items"]) - chosen)
+    fixed = fixed_exclusions(spec.base.specification, state.snapshot, state.entries)
+    rules["exclude_items"] = sorted((set(state.snapshot["items"]) - chosen) | fixed)
     state.overlays[key] = replace(spec, specification=_freeze(value))
     return state.overlays[key]

@@ -456,43 +456,6 @@ def test_write_existing_artifact_still_rejects_artifact_type_mismatch(
         )
 
 
-def test_write_without_base_revision_pins_existing_file_to_current_head(client):
-    session_id = _session()
-    memo = _text_artifact(
-        session_id,
-        path="outputs/memo.md",
-        content="Initial memo\n",
-        title="Memo",
-    )
-    current = workspace_service.append_revision(
-        artifact_id=memo["artifact_id"],
-        base_revision_id=memo["latest_revision_id"],
-        content="Current memo\n",
-        created_by_actor="candidate",
-        metadata={"path": "outputs/memo.md", "source": "candidate"},
-    )
-
-    compiled = ai_assistant_host.compile_changeset_tool_call(
-        session_id=session_id,
-        tool_name="write",
-        arguments={
-            "summary": "Finish memo",
-            "rationale": "Prepare the requested revision for approval.",
-            "files": [
-                {
-                    "path": "outputs/memo.md",
-                    "content": "Final memo\n",
-                }
-            ],
-        },
-    )
-
-    assert compiled.operations[0]["operation_type"] == "update_artifact"
-    assert compiled.operations[0]["base_revision_id"] == current["latest_revision_id"]
-    assert compiled.operations[0]["before_preview"] == "Current memo\n"
-    assert compiled.operations[0]["operation_payload"]["content"] == "Final memo\n"
-
-
 def test_write_with_present_bogus_base_revision_still_errors(client):
     session_id = _session()
     _text_artifact(
@@ -1245,7 +1208,7 @@ def test_deck_write_canonicalizes_payload_and_projects_previews(client):
     edited = source.replace('Q3 workforce plan', 'Q4 workforce plan').replace('data-id="s1"', "data-id='s1'")
     result = _compile_tool(session_id=session_id, tool_name='write', arguments={
         'summary': 'Edit deck', 'rationale': 'Requested edit',
-        'files': [{'path': 'deck.html', 'content': edited}],
+        'files': [{'path': 'deck.html', 'base_revision_id': artifact['latest_revision_id'], 'content': edited}],
     })
     assert workspace_service.get_artifact(artifact['artifact_id'])['latest_revision']['content'] == source
     operation = result['operations'][0]
@@ -1452,10 +1415,10 @@ def test_write_html_without_deck_deliverable_keeps_main_behavior(client, content
 
 @pytest.mark.parametrize('content', [''])
 def test_write_deck_session_keeps_existing_html_text_file_mode(deck_write_session, content):
-    _text_artifact(deck_write_session, path='existing.html', content='Before', title='Existing')
+    existing = _text_artifact(deck_write_session, path='existing.html', content='Before', title='Existing')
     compiled = _compile_tool(session_id=deck_write_session, tool_name='write', arguments={
         'summary': 'Update file', 'rationale': 'Requested file',
-        'files': [{'path': 'existing.html', 'content': content}],
+        'files': [{'path': 'existing.html', 'base_revision_id': existing['latest_revision_id'], 'content': content}],
     })
     complete_workspace_changeset(**compiled)
     artifact = next(a for a in workspace_service.list_artifacts(deck_write_session) if a['latest_revision']['metadata'].get('path') == 'existing.html')
@@ -1471,7 +1434,8 @@ def test_write_empty_existing_deck_refuses_instead_of_resetting_template(deck_wr
     with pytest.raises(AssistantToolError, match='deck_contract_violation:html_input'):
         _compile_tool(session_id=deck_write_session, tool_name='write', arguments={
             'summary': 'Update file', 'rationale': 'Requested file',
-            'files': [{'path': before['metadata']['path'], 'content': ''}],
+            'files': [{'path': before['metadata']['path'], 'base_revision_id': artifact['latest_revision_id'],
+                       'content': ''}],
         })
     assert workspace_service.get_artifact(artifact['artifact_id'])['latest_revision'] == before
 

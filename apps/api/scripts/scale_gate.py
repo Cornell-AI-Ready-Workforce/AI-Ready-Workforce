@@ -182,7 +182,8 @@ def main():
         if args.mode == "plans":
             plan_report = args.output / "plans.json"
             plan_report.unlink(missing_ok=True)
-            run([sys.executable, "-m", "pytest", "apps/api/tests/test_db_scale_gate.py", "-q"], env={
+            run([sys.executable, "-m", "pytest", "apps/api/tests/test_db_scale_gate.py",
+                 "apps/api/tests/test_scale_read_capture.py", "-q"], env={
                 **os.environ, "AIW_SCALE_DB_URL": runtime,
                 "AIW_GIT_SHA": revision,
                 "AIW_SCALE_MANIFEST": str(args.output / "participants.json"), "AIW_SCALE_OUTPUT": str(args.output),

@@ -246,6 +246,10 @@ neutral composer, without Ask/Request change modes. Requests, clarification,
 failures, and AI change cards stay in the center conversation. The assistant
 writes each change in the turn that makes it; there is no Apply or Discard step.
 Read/search and isolated computation cannot change live artifacts.
+A grouped read has one progress step. It names only visible files. The finished
+label describes the request because individual reads can fail. A refused
+change shows the same failure suffix as a failed tool call, even when the
+Assistant can try again.
 
 The composer sits at the bottom of the chat card from the first paint, also
 while the chat is empty, so nothing moves on the first send (L764). Its
@@ -259,6 +263,16 @@ notification.
 Typed clarification questions have two or three compact answer actions only
 while unresolved. The chosen answer persists as a conversation receipt. Ordinary
 messages do not acquire generic answer buttons.
+
+When the Assistant would overwrite an edit the participant saved after
+sending the request, the turn preserves the edit. The Assistant asks
+which version to keep. A pre-existing fixed refusal for the turn still
+takes precedence. A selection from History may restore earlier wording
+within the selected element.
+
+For a generic deck or output refusal that leaves files unchanged, the
+chat message is “The assistant’s change couldn’t be saved. Your files are unchanged. Ask again.”
+The editor keeps its own generic message in the tables below.
 
 ### AI change card
 

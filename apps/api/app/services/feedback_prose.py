@@ -2,6 +2,8 @@
 import re
 import logging
 
+from app.content.file_extensions import KNOWN_FILE_EXTENSIONS
+
 WRITING_STANDARD = """Writing standard for your own text, in every field except quote:
 Write for a tired reader who reads each sentence once.
 Write about what the person did with the AI and what to do next. The feedback measures AI fluency only: it says nothing about the person's suitability for a job, gives no score or count of moves, and says nothing about how sure you are.
@@ -76,3 +78,30 @@ def verified_quote_spans(text, evidence_texts):
     return [span for span in balanced_quote_spans(text)
             if quote_is_admissible(text[span["start"] + 1:span["end"] - 1])
             and any(text[span["start"] + 1:span["end"] - 1] in evidence for evidence in evidence_texts)]
+
+
+def replace_source_titles(text, sources, *, counts=None):
+    """Use plain source titles outside quote spans; tally matched names when requested."""
+    titles = {}
+    for source in sources:
+        title, plain_title = source["title"], source["plain_title"]
+        stem, dot, suffix = title.rpartition(".")
+        known_extension = dot and suffix.strip().lower() in KNOWN_FILE_EXTENSIONS
+        if title == plain_title or (not known_extension and "_" not in title and "-" not in title):
+            continue
+        titles[title] = plain_title
+        if known_extension and ("_" in stem or "-" in stem):
+            titles[stem] = plain_title
+    if not titles:
+        return text
+    names = sorted(titles, key=len, reverse=True)
+    pattern = re.compile(r"(?<![\w.-])(?:" + "|".join(f"({re.escape(name)})" for name in names)
+                         + r")(?![\w-]|\.\w)", re.I)
+    parts, cursor = [], 0
+    for span in [*balanced_quote_spans(text), dict(start=len(text), end=len(text))]:
+        part, count = pattern.subn(lambda match: titles[names[match.lastindex - 1]], text[cursor:span["start"]])
+        if counts is not None:
+            counts[0] += count
+        parts.extend((part, text[span["start"]:span["end"]]))
+        cursor = span["end"]
+    return "".join(parts)

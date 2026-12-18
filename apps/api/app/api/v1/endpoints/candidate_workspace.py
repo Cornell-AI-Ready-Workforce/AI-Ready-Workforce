@@ -18,7 +18,7 @@ from app.api.workspace_access import _require_workspace_mutable, _require_worksp
 from app.api.polling import poll_etag, poll_not_modified
 from app.api.workspace_payloads import artifact_payloads, revision_payloads, save_body, stale_revision_conflict
 from app.api.workspace_progress_poll import progress_etag, progress_not_modified
-from app.api.workspace_conversation_poll import active_turn_etag, conversation_poll_etag
+from app.api.workspace_conversation_poll import conversation_turn_etag, conversation_poll_etag
 from app.api.workspace_assistant_turn import _TURN_WAIT_SECONDS, TURN_RESPONSES, wait_turn
 from app.api.v1.endpoints.session_access import get_session_for_access
 from app.core.config import get_settings
@@ -508,8 +508,8 @@ def get_workspace_conversation(
     except WorkspaceError as exc:
         raise _workspace_exception(exc) from exc
     body = CandidateWorkspaceConversationResponse.model_validate(conversation)
-    if body.active_turn is not None:
-        etag = active_turn_etag(version, session_id, user, body.active_turn.started_at, conversation["live_progress"])
+    if expiry := conversation["expiry"]:
+        etag = conversation_turn_etag(version, session_id, user, expiry, conversation["live_progress"])
     _set_poll_etag(response, etag, version, session_id, user)
     return body
 

@@ -13,26 +13,38 @@ from uuid import UUID
 import pytest
 import yaml
 
+from app.core.config import get_settings
 from app.providers.contracts import AssistantToolExchange
 from app.providers.workspace_turn_messages import _workspace_messages, _workspace_tool_wire
 from app.schemas.simulation import AssistantContextSnapshot, AssistantStageRef
 from app.services import assistant, assistant_context, assistant_generic_v3, assistant_interaction
 from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
-from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME
+from app.services.assistant_changeset_errors import (
+    changeset_compile_error_result, participant_edit_conflict_result, refreshed_stale_result, unread_file_result,
+    with_user_diff,
+)
+from app.services.assistant_read_batch import recoverable_read_message
+from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
 from app.services.candidate_workspace_turn import prompt as workspace_prompt
+from app.services.candidate_workspace_turn.edit_conflict import participant_edits
 
 
 API_ROOT = Path(__file__).resolve().parents[1]
 # Append a new pair when the Assistant's fixed prompt text changes, and set the same label in
 # assistant_policy.yaml. Never replace a published label's hash: stored llm_call_records keep it.
 # 0.3.6 and earlier predate this pin; 0.3.6 covered several prompt changes after 2026-10-10.
+# Reserve 0.3.13 through 0.3.45 for the experiments. Identify those runs
+# by commit and fingerprint because a lab label can name more than one text.
 ASSISTANT_PROMPT_SHA256 = {
     "0.3.7": "aed708c5651efa198562f7d6c7c6ccb9994a9d181141ceb40956a6479beebd56",
     "0.3.9": "2742b9304e1e6601a30e1be05fc9c5d5c0ee9e13b522cf2b08cb484f7af5b143",
     "0.3.10": "c919130ac29b8661b56b82df1ac8953c54ce01bd6df10e487a200eb6dec660e6",
     "0.3.11": "45ccbcf8ed8d2676c13b665cb588714f04bb0ebd6f29bdb1619018a1a8dc6b9c",
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
+    "0.3.46": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
+    "0.3.47": "4b0bd2462ddf8c0ce31d77792c496bba120e080a9223c21568674a141f2f5f34",
+    "0.3.48": "261004bd50249d11dc72972db876101b9c47b7b0e552c5c8cc7b03d38633e86b",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -118,12 +130,9 @@ def _prepared_prompt(**kwargs):
 
 
 def _conversation():
-    # The history reader is the production code; only its two data reads are fixed here.
-    with mock.patch.object(assistant_interaction.session_repository, "get_session",
-                           lambda _id: mock.Mock(tenant_id="tenant_fixture")), \
-            mock.patch.object(assistant_interaction.workspace_service, "conversation_items",
-                              lambda *_args, **_kwargs: {"items": _CONVERSATION_ITEMS}):
-        return assistant_interaction.workspace_conversation(_SESSION_ID)
+    with mock.patch.object(assistant_interaction.workspace_service, "conversation_items",
+                           lambda *_args, **_kwargs: {"items": _CONVERSATION_ITEMS}):
+        return assistant_interaction.workspace_conversation(_SESSION_ID, tenant_id="tenant_fixture")
 
 
 def _workspace_manifest(persona):
@@ -141,11 +150,21 @@ def _workspace_manifest(persona):
         )
 
 
+def _generic_tool_variants(backend):
+    with mock.patch.object(get_settings(), "session_executor_backend", backend):
+        return {
+            tool.name: tool
+            for model in ("gemini/gemini-4-hydrogen", "gpt-5.3-codex")
+            for tool in tool_definitions_for_provider(mock.Mock(model=model), assistant_persona="generic_v3")
+            if tool != _DEFINITIONS_BY_NAME[tool.name]
+        }
+
+
 def assistant_prompt_fingerprint():
     """Hash the prompt text the Assistant sends, rendered by the production code over a fixed fixture.
 
-    architecture/model-calls-and-telemetry.md lists what this covers and what it leaves out.
-    It leaves out the fallback literals `untitled` and `unknown` and the missing-revision `none`
+    Include both the standard tool definitions and the overrides sent to the generic Assistant.
+    Leave out the fallback literals `untitled` and `unknown` and the missing-revision `none`
     in assistant_context.py.
     """
     parts = [
@@ -192,9 +211,60 @@ def assistant_prompt_fingerprint():
     parts.append(assistant_interaction.HISTORY_TRUNCATED_NOTE)
     parts.extend(assistant_context.render_visible_workspace_context(artifacts) for artifacts in (_ARTIFACTS, [], _LONG_SOURCES))
     parts.append([_workspace_tool_wire(definition) for _, definition in sorted(_DEFINITIONS_BY_NAME.items())])
+    for backend in ("docker", "disabled"):
+        variants = _generic_tool_variants(backend)
+        parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
+    edits = participant_edits([
+        dict(revision_id="a", created_by_actor="system", content="Monday."),
+        dict(revision_id="b", created_by_actor="candidate", content="Friday."),
+    ], 1, {"a": 0, "b": 2})
+    assert edits is not None
+    diff = edits.diff("reply.md")
+    for generic in (True, False):
+        stale = changeset_compile_error_result(tool_name="edit", error_code="stale_base_revision", generic_v3=generic)
+        parts.extend([stale, with_user_diff(stale, diff)])
+    parts.append(unread_file_result("reply.md", 12))
+    parts.append(refreshed_stale_result("edit", dict(path="outputs/order.md", revision_id="rev", content="Friday.")))
+    for removal in (True, False):
+        parts.append(participant_edit_conflict_result(
+            "reply.md", "Friday.", removal=removal, user_diff=diff,
+        ))
+    for code in ("read_paths_invalid", "source_not_attached"):
+        parts.append(recoverable_read_message(code, "brief.md"))
     exchange = AssistantToolExchange("call_1", "read", {"path": "sources/request.md"}, {"content": "Friday."})
     parts.append(_workspace_messages("PROMPT", (exchange,), continuation_from="Partial reply", system_message="SYSTEM"))
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+@pytest.mark.parametrize(("backend", "tool", "field"), [
+    ("docker", "patch", "note"), ("docker", "read", "paths"), ("docker", "edit", "note"), ("docker", "write", "note"),
+    ("disabled", "patch", "files"), ("disabled", "edit", "note"), ("disabled", "write", "files"),
+])
+def test_fingerprint_tracks_generic_tool_fields(monkeypatch, backend, tool, field):
+    baseline = assistant_prompt_fingerprint()
+    variant = _generic_tool_variants(backend)[tool]
+    monkeypatch.delitem(variant.parameters["properties"], field)
+    assert assistant_prompt_fingerprint() != baseline
+
+
+def test_answer_to_stale_file_is_specific_to_the_current_assistant(monkeypatch):
+    from app.services import assistant_changeset_errors
+
+    before = assistant_prompt_fingerprint()
+    legacy = changeset_compile_error_result(tool_name="write", error_code="stale_base_revision")
+    assert "question tool" not in legacy["message"]
+    current = changeset_compile_error_result(tool_name="write", error_code="stale_base_revision", generic_v3=True)
+    assert "question tool" in current["message"]
+    monkeypatch.setattr(assistant_changeset_errors, "_STALE_GENERIC", "Different recovery.")
+    assert assistant_prompt_fingerprint() != before
+
+
+def test_fingerprint_covers_the_instruction_after_a_stale_write(monkeypatch):
+    from app.services.assistant_changeset_errors import _CHANGESET_COMPILE_ERROR_MESSAGES
+
+    before = assistant_prompt_fingerprint()
+    monkeypatch.setitem(_CHANGESET_COMPILE_ERROR_MESSAGES, "stale_base_revision", "Different recovery.")
+    assert assistant_prompt_fingerprint() != before
 
 
 def test_prompt_pack_version_names_the_prompt_text():
@@ -211,9 +281,9 @@ def test_fingerprint_is_stable_across_processes():
     values = {
         subprocess.run(
             [sys.executable, "-c", script], cwd=API_ROOT, check=True, capture_output=True, text=True,
-            env={**os.environ, "PYTHONHASHSEED": seed},
+            env={**os.environ, "PYTHONHASHSEED": seed, "AIW_SESSION_EXECUTOR_BACKEND": backend},
         ).stdout.strip()
-        for seed in ("1", "2")
+        for seed, backend in (("1", "docker"), ("2", "disabled"))
     }
     assert values == {assistant_prompt_fingerprint()}
 

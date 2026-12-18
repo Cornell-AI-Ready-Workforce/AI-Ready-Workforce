@@ -11,6 +11,7 @@ from app.repositories.runtime import session_repository
 from app.services import feedback_chat, steps_chat
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 from app.services.steps_records import StepsRecordsError
+from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
 from test_feedback_chat import ChatProvider, reply, reply_job
 from test_steps_chat import scored_chat_session
 from test_steps_score_job import PERSON, _served, steps  # noqa: F401
@@ -54,7 +55,7 @@ def test_a_final_read_step_tip_stays_an_action(steps):  # noqa: F811
     assert "dil_6" in {move["move_id"] for move in data["moves"]}
     output = {**reply("This step needs the final plan read again after the AI's last change."), "move_ids": ["dil_6"],
               "suggestion": dict(move_id="dil_6", kind="action", message=None, action=ACTION,
-                                 priority_reason="fixture", plan_item_id=None, fact_refs=[])}
+                                 priority_reason="fixture", fact_refs=[])}
 
     class ActionSmoke(SmokeProvider):
         def evaluate_structured(self, prompt, *, context, **kwargs):
@@ -73,12 +74,38 @@ def test_a_final_read_step_tip_stays_an_action(steps):  # noqa: F811
 
 def test_a_steps_bundle_receives_the_steps_chat_prompt(steps):  # noqa: F811
     data = steps_bundle(scored_chat_session(steps))
-    own, other = steps_chat.STEPS_CHAT_PROMPT, feedback_chat.CHAT_PROMPT
     provider = ChatProvider(reply())
     history = [dict(id="q1", role="candidate", text="Explain my feedback.")]
     result = feedback_chat.generate_reply("prompt", tenant_id="tenant_a", session_id="fixture", call_id="r1",
                                           provider=provider, bundle=data, history=history)
     assert result.status == "delivered"
     labels = feedback_labels_for_bundle(data)
-    assert provider.calls[0][2]["system_message"] == render_feedback_labels(own, labels)
-    assert render_feedback_labels(own, labels) != render_feedback_labels(other, labels)
+    assert provider.calls[0][2]["system_message"] == render_feedback_labels(STEPS_CHAT_PROMPT, labels)
+
+
+def test_feedback_reply_reads_one_snapshot_while_holding_the_session_lock(steps):  # noqa: F811 - imported pytest fixture
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+
+    from app.db.router import get_session_for_tenant
+
+    sid = scored_chat_session(steps)
+    exchange = feedback_chat.submit_message(
+        session_id=sid, tenant_id="tenant_a", candidate_id=PERSON, text="Why did I get this step?",
+    )
+    snapshots = []
+
+    def record_transaction(session, transaction, connection):
+        if not transaction.nested:
+            snapshots.append((session, connection.get_isolation_level()))
+
+    with get_session_for_tenant("tenant_a") as db:
+        event.listen(Session, "after_begin", record_transaction)
+        try:
+            _, _, history = feedback_chat._reply_inputs(
+                db, session_id=str(sid), tenant_id="tenant_a", message_id=str(exchange.message.id),
+            )
+        finally:
+            event.remove(Session, "after_begin", record_transaction)
+        assert history[-1]["text"] == "Why did I get this step?"
+        assert snapshots == [(db, "REPEATABLE READ")]

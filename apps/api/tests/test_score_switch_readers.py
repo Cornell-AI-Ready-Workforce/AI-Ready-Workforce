@@ -31,6 +31,25 @@ def promoted(client, operator_headers, monkeypatch):
     return first, second, run_id
 
 
+def test_promoted_summary_rejects_a_real_prior_run_from_another_session(promoted):
+    from contextlib import nullcontext
+
+    from app.models.score_promotions import ScorePromotionModel
+    from app.repositories.serving_report_reads import current_serving_reports
+    from app.repositories.sql_store import ScoreServingIntegrityError
+
+    first, second, _ = promoted
+    with SessionLocal() as db:
+        own = db.get(ScorePromotionModel, str(first.id))
+        other = db.get(ScorePromotionModel, str(second.id))
+        assert own.tenant_id == other.tenant_id == "tenant_a"
+        # Both foreign keys are valid, but the original timestamp belongs to another session.
+        own.prior_run_id = other.prior_run_id
+        db.flush()
+        with pytest.raises(ScoreServingIntegrityError, match="score_switch_prior_result_missing"):
+            current_serving_reports(lambda: nullcontext(db), [first.id], tenant_id="tenant_a")
+
+
 def no_marker(value):
     body = json.dumps(value, default=str).lower()
     assert all(marker not in body for marker in ("lab_import", "lab-run-1", "refresh", "old score hidden"))

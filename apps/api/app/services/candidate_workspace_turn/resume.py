@@ -19,13 +19,16 @@ from app.services.candidate_workspace_tool_registry import (
     PERSISTED_WORKSPACE_TOOL_NAMES,
 )
 from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssistantTurnError
-from app.services.candidate_workspace_turn.events import _append_event, _event_position
+from app.services.candidate_workspace_turn.events import _append_event, _event_position, _reject_if_terminal
 from app.services.candidate_workspace_turn.interaction_tools import (
     _interaction_tool_error_result,
     _normalize_question_arguments,
     _successful_question,
 )
-from app.services.candidate_workspace_turn.lifecycle import _assistant_tool_invocation_id, _assistant_turn_stale_after
+from app.services.candidate_workspace_turn.replay_validation import recoverable_change
+from app.services.candidate_workspace_turn.lifecycle import (
+    TURN_ACTIVITY, _assistant_tool_invocation_id, _assistant_turn_stale_after, _coerce_datetime, _event_occurred_at,
+)
 
 
 @dataclass(frozen=True)
@@ -34,20 +37,6 @@ class _AssistantTurnResumeState:
     tool_history: tuple[AssistantToolExchange, ...]
     pending_invocation: dict[str, Any] | None = None
     failed_error_code: str | None = None
-
-
-def _coerce_datetime(raw: Any) -> datetime:
-    try:
-        value = raw if isinstance(raw, datetime) else datetime.fromisoformat(str(raw))
-    except (TypeError, ValueError) as exc:
-        raise CandidateWorkspaceAssistantTurnError(
-            "assistant_turn_state_malformed"
-        ) from exc
-    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
-
-
-def _event_occurred_at(event: dict[str, Any]) -> datetime:
-    return _coerce_datetime(event.get("occurred_at") or event.get("created_at"))
 
 
 def _tool_resume_state(
@@ -101,10 +90,7 @@ def _tool_resume_state(
     failed_error_code: str | None = None
     seen_provider_calls: set[str] = set()
     for step_index, row in enumerate(rows):
-        if history and (
-            history[-1].tool_name in MUTATION_WORKSPACE_TOOL_NAMES
-            or _successful_question(rows[step_index - 1])
-        ):
+        if history and _successful_question(rows[step_index - 1]):
             raise CandidateWorkspaceAssistantTurnError(
                 "assistant_turn_state_malformed"
             )
@@ -172,6 +158,7 @@ def _tool_resume_state(
                 or step_index != len(history)
                 or (
                     tool_name in MUTATION_WORKSPACE_TOOL_NAMES
+                    and not recoverable_change(row)
                     and step_index != len(rows) - 1
                 )
             ):
@@ -188,6 +175,7 @@ def _tool_resume_state(
                     raise CandidateWorkspaceAssistantTurnError(
                         "assistant_turn_state_malformed"
                     )
+                expected_result: dict[str, Any] | None
                 try:
                     expected_result = _normalize_question_arguments(arguments)
                 except CandidateWorkspaceAssistantTurnError as exc:
@@ -291,6 +279,17 @@ def _claim_stale_resume(
             "assistant_turn_in_progress"
         )
 
+    last_position = max(map(_event_position, linked))
+
+    def still_stale(current: list[dict[str, Any]]) -> None:
+        _reject_if_terminal(turn_id=turn_id)(current)
+        # The worker may have continued between the event snapshot and the claim.
+        for event in reversed(current):
+            if _event_position(event) <= last_position:
+                break
+            if event["event_type"] in TURN_ACTIVITY and event["payload"].get("assistant_turn_id") == turn_id:
+                raise CandidateWorkspaceAssistantTurnError("assistant_turn_in_progress")
+
     generation = len(resume_events) + 1
     inserted = _append_event(
         session_id,
@@ -301,9 +300,8 @@ def _claim_stale_resume(
             "request_message_id": request_message_id,
             "resume_generation": generation,
         },
-        producer_event_id=(
-            f"assistant-turn-resume:{turn_id}:{generation}"
-        ),
+        producer_event_id=f"assistant-turn-resume:{turn_id}:{generation}",
+        guard=still_stale,
     )
     if inserted != 1:
         raise CandidateWorkspaceAssistantTurnError(

@@ -11,6 +11,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import and_, case, func, or_, select, text
 
 from app.db.router import get_session_for_tenant
+from app.repositories.serving_report_reads import serving_result_keys
 from app.repositories.session_reads import CaseIdentity, SessionIndexRead, recent_sessions, session_index
 from app.schemas.instrument_integrity import validated_snapshot_case
 from app.schemas.employer_report_stats import EmployerReportStats
@@ -24,7 +25,6 @@ from app.models.entities import (
     ReportModel,
     ReviewQueueModel,
     ScoreResultModel,
-    ScoreRunModel,
     SubmissionReviewModel,
 )
 from app.models.jobs import (
@@ -372,15 +372,7 @@ def _rubric_dimensions_for_case(case: CaseSpec, families: list[TaskFamily]) -> l
 
 
 def _report_facts(tenant_id: str, *, session_ids=None, include_revoked: bool = False):
-    # Group once per session so flattened integrity predicates reuse the serving
-    # result and existence check instead of repeating correlated lookups (#425).
-    results = select(
-        ScoreResultModel.session_id,
-        func.min(ScoreResultModel.id).filter(ScoreRunModel.id.is_not(None)).label("serving_id"),
-    ).outerjoin(ScoreRunModel, and_(
-        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id, ScoreRunModel.id == ScoreResultModel.score_run_id,
-        ScoreRunModel.tenant_id == tenant_id, ScoreRunModel.is_current.is_(True), ScoreRunModel.status == "completed",
-    )).where(ScoreResultModel.tenant_id == tenant_id).group_by(ScoreResultModel.session_id).subquery()
+    results = serving_result_keys(tenant_id)
     retired = retired_protocol_clause(ScoreResultModel.scoring_protocol)
     query = select(
         SessionModel.id.label("session_id"), SessionModel.instrument_case_id.label("case_id"),

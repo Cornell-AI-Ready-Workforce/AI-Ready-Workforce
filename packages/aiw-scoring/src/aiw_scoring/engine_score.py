@@ -134,7 +134,7 @@ def check_facts(rubric, task: int, facts: Mapping, overlay: Mapping) -> dict:
 
 
 def check_scorer(rubric) -> str:
-    """The rubric's validation revision, passed explicitly to legacy validation."""
+    """The validation revision shared by the rubric and its candidate converter."""
     requested = (rubric.base or rubric).specification["revision"]
     if requested not in SCORERS:
         raise ValueError("engine_score_scorer_unknown")
@@ -325,7 +325,7 @@ def score_session(
         candidates = (BUILDERS[package.builder](prepared.parsed["trace"])
                       if dim in package.wires else None)
         request = DimensionRequest(dim, model, reasoning_effort, effective, context, scorer,
-                                   candidates=candidates)
+                                   candidates=candidates, rubric=rubric)
         messages = build_messages(rubric, dim, effective, packet.text)
         result = run_dimension(
             request,

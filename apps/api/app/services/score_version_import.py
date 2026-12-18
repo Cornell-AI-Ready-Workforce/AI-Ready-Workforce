@@ -14,12 +14,13 @@ from uuid import UUID
 from aiw_scoring.engine_api import BindingResolutionError, entry_sha256, version_pins
 from fastapi import HTTPException
 from pydantic import ValidationError
-from sqlalchemy import and_, select
+from sqlalchemy import select
 
 from app.db.router import get_session_for_tenant
 from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
+from app.repositories.score_run_results import result_belongs_to_run
 from app.schemas.instrument_integrity import InstrumentSnapshotError
 from app.schemas.score_protocols import STEPS_DIMENSIONS, StepsSessionRecord
 from app.schemas.score_versions import (
@@ -210,10 +211,7 @@ def import_versions(*, tenant_id: str, bundle: ScoreVersionBundle, dry_run: bool
                 select(ScoreRunModel, ScoreResultModel)
                 .join(
                     ScoreResultModel,
-                    and_(
-                        ScoreResultModel.tenant_id == ScoreRunModel.tenant_id,
-                        ScoreResultModel.score_run_id == ScoreRunModel.id,
-                    ),
+                    result_belongs_to_run(),
                 )
                 .where(
                     ScoreRunModel.tenant_id == tenant_id,

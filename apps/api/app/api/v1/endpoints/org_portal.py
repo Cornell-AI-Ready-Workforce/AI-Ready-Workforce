@@ -10,6 +10,7 @@ from app.core.principal_context import PlatformOperatorContext
 from app.core.security import UserContext, get_platform_operator_context, get_user_context
 from app.db.router import get_session_for_current_tenant
 from app.db.session import SessionLocal
+from app.repositories.score_run_results import AmbiguousScoreResult
 from app.schemas.org_portal import (
     OrgEntryConfig,
     OrgCreateRequest,
@@ -137,7 +138,7 @@ def dashboard(
             db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
             db.execute(text("SET TRANSACTION READ ONLY"))
             return read_dashboard(db, user.organization_id, range_days=range, group=group)
-    except CohortReportStateError as exc:
+    except (CohortReportStateError, AmbiguousScoreResult) as exc:
         raise HTTPException(409, _DASHBOARD_INCONSISTENT) from exc
 
 
@@ -154,7 +155,7 @@ def view_dashboard(
     try:
         with org_portal.portal_view_session(operator, organization_id, "dashboard") as db:
             return read_dashboard(db, organization_id, range_days=range, group=group)
-    except CohortReportStateError as exc:
+    except (CohortReportStateError, AmbiguousScoreResult) as exc:
         raise HTTPException(409, _DASHBOARD_INCONSISTENT) from exc
 
 

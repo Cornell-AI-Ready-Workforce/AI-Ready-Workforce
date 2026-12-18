@@ -7,6 +7,7 @@ from uuid import UUID
 from app.events.registry import build_stream_events
 from app.core.security import UserContext
 from app.providers.contracts import (
+    AssistantToolExchange,
     AssistantTurnToolCallProviderOutput,
 )
 from app.services.ai_assistant_tools import (
@@ -37,12 +38,14 @@ from app.services.candidate_workspace_tool_invocations import (
 from app.services.candidate_workspace_tool_registry import (
     MUTATION_WORKSPACE_TOOL_NAMES,
 )
-from app.content.deck_html_rules import deck_refusal_message
+from app.content.deck_html_rules import REFUSAL_MESSAGES as DECK_REFUSAL_MESSAGES
 from app.content.formats.output_html_v1 import shared_parses
-from app.content.formats.refusals import output_refusal_message
+from app.content.formats.refusals import OUTPUT_REFUSAL_MESSAGES
 from app.services.assistant_interaction import (
     PreparedAssistantInteraction,
 )
+from app.services.candidate_workspace_turn.edit_conflict import check_participant_edits
+from app.services.assistant_file_reads import check_write_reads
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
     _RecordedCandidateWorkspaceAssistantTurnError,
@@ -62,8 +65,10 @@ def _mutation_handlers(
     append_requested_event: Callable[[dict[str, Any]], None],
     assistant_persona: str | None,
     base_event_payload: dict[str, Any],
+    carried_file_reads: list[dict[str, Any]],
     check_cancelled: Callable[[], None],
     link_invocation: Callable[[dict[str, Any]], None],
+    positions: dict[str, int],
     prepared: PreparedAssistantInteraction,
     request_message: dict[str, Any],
     request_message_id: str,
@@ -108,41 +113,40 @@ def _mutation_handlers(
         error_code: str,
         error_detail: str | None = None,
         refusal: dict[str, Any] | None = None,
+        tool_result: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         check_cancelled()
-        result = changeset_compile_error_result(
+        result = tool_result if tool_result is not None else changeset_compile_error_result(
             tool_name=str(row["tool_name"]),
             error_code=error_code,
             error_detail=error_detail,
+            generic_v3=assistant_persona == "generic_v3",
         )
         if error_code in ('deck_contract_violation', 'output_contract_violation'):
             rule = (error_detail or '').split(';', 1)[0].strip()
-            result['refusal_message'] = (deck_refusal_message if error_code == 'deck_contract_violation'
-                                         else output_refusal_message)(rule)
+            messages = DECK_REFUSAL_MESSAGES if error_code == "deck_contract_violation" else OUTPUT_REFUSAL_MESSAGES
+            result["refusal_message"] = messages.get(
+                rule, "The assistant’s change couldn’t be saved. Your files are unchanged. Ask again.",
+            )
         if error_code == 'output_contract_violation':
             # rule, element_id, rule_detail, hint and violations: the model fixes every problem in one retry.
             result.update(refusal or {})
-        _append_event(
-            session_id,
-            "assistant_changeset_prepare_requested",
-            {
-                **tool_event_payload(row),
-                "instruction_length": len(str(request_message["body"])),
-            },
-            producer="assistant_changeset",
-            producer_event_id=(
-                "assistant-turn-prepare-requested:"
-                f"{turn_id}:{row['step_index']}"
-            ),
-        )
+        identity = tool_event_payload(row)
         completed_row = complete_tool_invocation(
             str(row["invocation_id"]),
             result=result,
-            preceding_events=build_stream_events([{
-                "event_type": "assistant_changeset_prepare_failed",
-                "payload": {**tool_event_payload(row), "error_code": error_code},
-                "producer_event_id": f"assistant-turn-prepare-failed:{turn_id}:{row['step_index']}",
-            }], producer="assistant_changeset"),
+            preceding_events=build_stream_events([
+                {
+                    "event_type": "assistant_changeset_prepare_requested",
+                    "payload": {**identity, "instruction_length": len(str(request_message["body"]))},
+                    "producer_event_id": f"assistant-turn-prepare-requested:{turn_id}:{row['step_index']}",
+                },
+                {
+                    "event_type": "assistant_changeset_prepare_failed",
+                    "payload": {**identity, "error_code": error_code},
+                    "producer_event_id": f"assistant-turn-prepare-failed:{turn_id}:{row['step_index']}",
+                },
+            ], producer="assistant_changeset"),
         )
         record_assistant_tool_outcome(
             prepared,
@@ -161,23 +165,29 @@ def _mutation_handlers(
         row: dict[str, Any],
         *,
         provider_text: str | None = None,
+        history: tuple[AssistantToolExchange, ...] = (),
     ) -> dict[str, Any]:
         # Compilation, preview and the storage transaction of one change share each output parse.
         with shared_parses():
-            return apply_mutation_row(row, provider_text=provider_text)
+            return apply_mutation_row(row, history=history, provider_text=provider_text)
 
     def apply_mutation_row(
         row: dict[str, Any],
         *,
         provider_text: str | None,
+        history: tuple[AssistantToolExchange, ...],
     ) -> dict[str, Any]:
         check_cancelled()
         append_requested_event(row)
+        arguments = dict(row["arguments"])
+        if assistant_persona == "generic_v3":
+            # The turn publishes the note after apply. Compilers receive only the change.
+            arguments.pop("note", None)
         try:
             compiled = ai_assistant_host.compile_changeset_tool_call(
                 session_id=str(session_id),
                 tool_name=str(row["tool_name"]),
-                arguments=dict(row["arguments"]),
+                arguments=arguments,
             )
         except AssistantChangesetCompileError:
             raise
@@ -191,6 +201,9 @@ def _mutation_handlers(
                 error_code
             ) from exc
         check_cancelled()
+        check_participant_edits(request_message, compiled.operations, positions)
+        if assistant_persona == "generic_v3" and row["tool_name"] == "write":
+            check_write_reads(compiled.operations, carried_file_reads, history)
         changeset_id = changeset_id_for_invocation(row["invocation_id"])
         note = governed_changeset_note(row, provider_text)
         completed_payload = {
@@ -224,7 +237,8 @@ def _mutation_handlers(
                 str(exc).split(":", 1)[0]
                 or "assistant_changeset_prepare_failed"
             )
-            if error_code in ('deck_contract_violation', 'output_contract_violation'):
+            # A save after compilation can make a valid base stale under the apply lock.
+            if error_code in ('deck_contract_violation', 'output_contract_violation', 'stale_base_revision'):
                 raise AssistantChangesetCompileError(str(exc)) from exc
             persist_mutation_failure(row, error_code=error_code)
             raise _RecordedCandidateWorkspaceAssistantTurnError(
@@ -341,11 +355,8 @@ def _mutation_handlers(
         provider_text: str | None,
     ) -> str | None:
         arguments = row.get("arguments")
-        argument_note = (
-            arguments.get("note")
-            if row.get("tool_name") == "write" and isinstance(arguments, dict)
-            else None
-        )
+        accepts_note = assistant_persona == "generic_v3" or row["tool_name"] == "write"
+        argument_note = arguments.get("note") if accepts_note and isinstance(arguments, dict) else None
         note_source = (
             argument_note
             if (

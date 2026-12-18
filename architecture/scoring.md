@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-18
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -12,6 +12,46 @@ Status: canonical | Last verified: 2026-12-17
 
 Draft 13 and the L630 engine keep revision `draft_13` and the same items, tiers, level rule and binding, so receipts tell them
 apart by `rubric_sha256`.
+
+A judge repair and the score use the same compiled rubric. The provider
+schema and the Discernment row checks run first. The engine maps a row
+error back to the judge's row. Both live scoring and batch reruns admit
+the resulting evidence under the session's selected items. A missing
+required marker still needs a judge response. Removing a scored step
+can leave a prerequisite for another step, so the selected base includes
+the prerequisites. Direct derivation checks saved evidence independently.
+
+If a library unit keeps the source check (`dil_9`) and removes the specific
+check (`dil_1`), the judge still reports named checks. A failed turn with
+no prior AI file and no named check gives the source step the unknown
+status of its prerequisite under the current rule. The engine requests no
+label for the removed step. It leaves the reply, marker list and correction
+record intact. A missing label for a selected step still fails validation.
+
+The Draft 15 library scores six Discernment items. If an Assistant turn
+fails before any AI file revision, the row converter supplies failed-turn
+markers for unpassed legacy issue steps 8–10. A judge can also report
+missing records. The engine checks those markers against the full base
+rubric before it selects items. It keeps the original answer for replay.
+The six-item report and checkpoint exclude the legacy steps. A duplicate,
+an unknown reference or a marker on a passing step fails validation.
+
+On both Draft 15 paths, the hand-edit step (`dis_14`) is `cannot_assess`
+when there is no AI file revision. The step gives no coaching tip in that
+case. A participant can still question an AI message or resolve an issue
+without an AI-written file. In particular, an issue resolved by hand
+cannot turn this step into `no`. Checking all the legacy steps before
+selection previously allowed that change on the library path.
+
+Once the Assistant revises a file, credit for a hand edit requires prior
+AI work on the edited file. If an AI file revision precedes a failed turn,
+the selected issue history still applies. A missing-record marker on a
+legacy step alone cannot make the hand edit unassessable. This rule does
+not recalculate stored scores. The rule is part of the scoring engine.
+For an exact replay, use the engine commit recorded as `scorer_version`
+along with the original unit and rubric. The rubric hash alone cannot
+identify code-derived decisions. Missing evidence about the first AI
+revision is a validation error. An explicit null means no AI file exists.
 
 ### Old-hash table
 

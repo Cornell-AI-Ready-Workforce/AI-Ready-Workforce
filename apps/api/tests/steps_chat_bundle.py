@@ -34,7 +34,6 @@ _BUNDLE = dict(
            _move("dis_1", "discernment", False),
            _move("dil_6", "diligence", False, final_review={"plan": [], "email": []}),
            _move("dil_9", "diligence", False)],
-    prompt_labels=[], plan_items=[], judges={},
     scores={"description": {"shown": 3}, "delegation": {"shown": 2}, "discernment": {"shown": 2},
             "diligence": {"shown": 2}, "overall": {"shown": 2}},
     served_feedback=None,
@@ -45,7 +44,7 @@ def steps_chat_bundle():
     return deepcopy(_BUNDLE)
 
 
-def steps_chat_record(bundle=None, *, setup=("c1",), later=()):
+def steps_chat_record(bundle=None):
     """The chat record that feedback_chat reads: the bundle, the message windows and the served cards."""
     return dict(feedback_bundle=steps_chat_bundle() if bundle is None else bundle,
-                scoring_evidence=dict(setup_prompt_ids=list(setup), later_prompt_ids=list(later)), cards={})
+                message_windows={"c1": {"window": "setup", "ai_changed_files": []}}, cards={})

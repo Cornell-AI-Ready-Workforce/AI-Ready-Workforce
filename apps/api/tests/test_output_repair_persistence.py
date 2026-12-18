@@ -26,7 +26,11 @@ def test_repaired_write_receipt_and_revision_survive_replay(client, existing, fa
         'mechanical': '<section data-id="stray"><p><code>Value</code></p></section>',
         'nested-list': '<ul><li data-id="a">Alpha<ul><li data-id="b">B</li></ul>Beta</li></ul>',
     }[fault])
-    arguments = {'summary': 'Edit', 'rationale': 'Requested', 'files': [{'path': 'outputs/plan.html', 'content': content}]}
+    entry = {'path': 'outputs/plan.html', 'content': content}
+    if existing:
+        entry['base_revision_id'] = next(row['latest_revision_id'] for row in workspace_service.list_artifacts(session_id)
+                                         if row['latest_revision']['metadata'].get('path') == entry['path'])
+    arguments = {'summary': 'Edit', 'rationale': 'Requested', 'files': [entry]}
     invocation = seed_requested_tool_invocation(invocation_id=invocation_id, tenant_id='tenant_a', session_id=session_id,
         assistant_turn_id=str(uuid4()), request_message_id=str(uuid4()), step_index=0,
         provider_tool_call_id='write-repair', tool_name='write', arguments=arguments)

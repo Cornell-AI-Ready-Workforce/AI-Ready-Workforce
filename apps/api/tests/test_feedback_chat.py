@@ -11,23 +11,6 @@ from test_self_reflection import _launch_condition_session, _set_status, _score
 from steps_chat_bundle import SOURCE_ID, steps_chat_bundle as bundle, steps_chat_record as chat_record
 
 
-def test_chat_tags_person_messages_from_scorer_windows():
-    record = chat_record()
-    record["feedback_bundle"]["messages"] = [
-        dict(message_id="platform-reply", role="assistant", body="Synthetic platform reply."),
-        dict(message_id="c1", role="candidate", body="Synthetic answer.", answers="platform-reply"),
-        dict(message_id="a1", role="assistant", body="Synthetic AI output."),
-        dict(message_id="c2", role="candidate", body="Synthetic later request."),
-        dict(message_id="unlisted", role="candidate", body="Synthetic unlisted message."),
-    ]
-    record["scoring_evidence"].update(setup_prompt_ids=["c1"], later_prompt_ids=["c2"])
-    prompt = feedback_chat.build_chat_prompt("SERVED_TEXT", record, [])
-    data = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
-    assert [(row["message_id"], row.get("window")) for row in data["messages"]] == [
-        ("platform-reply", None), ("c1", "setup"), ("a1", None), ("c2", "later"), ("unlisted", None)]
-    assert all("window" not in row for row in record["feedback_bundle"]["messages"])
-
-
 class ChatProvider(SmokeProvider):
     def __init__(self, *results):
         super().__init__(agent_type="assistant")
@@ -45,25 +28,26 @@ class ChatProvider(SmokeProvider):
 
 
 def reply(answer="Explain one recorded action.", **kwargs):
-    return dict(answer=answer, evidence_refs=[], flagged_move_id=None, flagged_plan_item_id=None, move_ids=[], branch="in_scope", suggestion=None,
+    return dict(answer=answer, evidence_refs=[], flagged_move_id=None, move_ids=[], branch="in_scope", suggestion=None,
                 review_kind=None, **kwargs)
 
 
 def test_chat_prompt_uses_updated_evidence_and_reflection_rules():
     from app.services.feedback_prose import WRITING_STANDARD
+    from app.services.steps_chat_prompt import CHAT_EXAMPLES, STEPS_CHAT_PROMPT
 
     for sentence in (
-        "Explain each score, label and verdict as the record gives it. When the evidence raises a doubt about one, flag it as the next rules say.",
+        "Explain each score and label as the record gives it. When the evidence raises a doubt about one, flag it as the next rules say.",
         "Write every sentence as yourself, to the person; the reflection stays in the person's own words.",
         "Put the source fact and its quote next to what the card says; the flag carries the doubt to the research team.",
         "Say that the message could fit the rule. The label stays as recorded, and the research team decides the case.",
         "Keep model confidence, hidden evaluation details, an answer key, a judge and a reviewer out of the answer. When the person asks how sure the feedback is, say in one sentence that the feedback gives no certainty rating, then answer the rest of the question.",
         "When you cite a clicked option, say that the person chose it from the AI's options.",
     ):
-        assert sentence in feedback_chat.CHAT_PROMPT
-    assert "Return only the JSON" not in feedback_chat.CHAT_PROMPT
+        assert sentence in STEPS_CHAT_PROMPT
+    assert "Return only the JSON" not in STEPS_CHAT_PROMPT
     assert "Write about what the person did with the AI and what to do next. The feedback measures AI fluency only: it says nothing about the person's suitability for a job, gives no score or count of moves, and says nothing about how sure you are." in WRITING_STANDARD
-    examples = feedback_chat.CHAT_EXAMPLES.splitlines()
+    examples = CHAT_EXAMPLES.splitlines()
     move_label_index = next(index for index, example in enumerate(examples) if example.startswith("move_label, right:"))
     assert examples[move_label_index + 2] == (
         'clicked option, near miss (gives the option as the person\'s words): answer "You wrote "Use the seated lunch"." The person clicked that option. Say that the person chose it from the AI\'s options: "You chose "Use the seated lunch" from the AI\'s options."'
@@ -83,7 +67,7 @@ def test_chat_replaces_answer_and_example_source_titles_and_preserves_quote_offs
     output["suggestion"] = dict(
         move_id="del_6" if kind == "message" else "dil_6", kind=kind,
         message=example if kind == "message" else None, action=example if kind == "action" else None,
-        priority_reason="fixture", plan_item_id=None,
+        priority_reason="fixture",
         fact_refs=[dict(source_id="attempt_1_space_availability_xlsx", exact_span="space_availability.xlsx", claim_field=kind)])
 
     class ExampleSmoke(SmokeProvider):
@@ -111,7 +95,7 @@ def test_chat_replaces_answer_and_example_source_titles_and_preserves_quote_offs
 
 
 def test_chat_renders_frozen_deck_labels_without_mutating_template():
-    from app.services.steps_chat import STEPS_CHAT_PROMPT
+    from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
     data = bundle()
     data["feedback_labels"] = dict(primary_label="workforce plan", email_label="decision email",
                                    primary_source_label="workforce records")
@@ -365,7 +349,7 @@ def test_worker_saves_job_result_and_example_omission(client, admin_headers, mon
     context = chat_context(client, admin_headers, monkeypatch)
     output = reply()
     output["suggestion"] = dict(move_id="del_6", kind="message", message="Draft the sign only.",
-        action=None, priority_reason="fixture", plan_item_id=None, fact_refs=[])
+        action=None, priority_reason="fixture", fact_refs=[])
     class ExampleSmoke(ObservedSmoke):
         def evaluate_structured(self, prompt, *, context, **kwargs):
             if context.purpose == "feedback_assistant_chat":
@@ -503,9 +487,9 @@ def test_chat_refuses_the_message_after_the_turn_limit(client, admin_headers, mo
     assert len(rows) == 2 * limit
 
 
-def test_later_task_branch_gets_fixed_scope(client, admin_headers, monkeypatch):
+def test_later_task_request_gets_fixed_scope(client, admin_headers, monkeypatch):
     context = chat_context(client, admin_headers, monkeypatch)
-    provider = ChatProvider(dict(reply("Here is help for the next task."), branch="later_task"))
+    provider = ChatProvider(dict(reply("Here is help for the next task."), branch="off_topic"))
     monkeypatch.setattr(feedback_chat, "get_assistant_provider", lambda **_: provider)
     response = post_and_deliver(client, context, "Help with the next task.")
     assert response["reply"]["text"] == feedback_chat.SCOPE_SENTENCE
@@ -693,7 +677,7 @@ def test_example_failure_delivers_verified_answer(timeout_stage, error):
             payload['checks'][0]['rule_met'] = 'fail'
     output = reply()
     output['suggestion'] = dict(move_id='del_6', kind='message', message='Draft the sign only.',
-        action=None, priority_reason='fixture', plan_item_id=None, fact_refs=[])
+        action=None, priority_reason='fixture', fact_refs=[])
     result = feedback_chat.generate_reply('fixture', tenant_id='tenant_a', session_id='fixture', call_id='reply',
         provider=TimeoutSmoke(fail_check), bundle=bundle(), history=[dict(id='q', role='candidate', text='Give me a better prompt')])
     assert result.status == 'delivered' and result.text == output['answer']
@@ -732,7 +716,7 @@ def test_chat_suggestion_normalizes_kind_and_single_text(move_id, text_field):
     output['suggestion'] = dict(move_id=move_id, kind='message' if expected_kind == 'action' else 'action',
         message=text if text_field in {'message', 'both'} else None,
         action=text if text_field in {'action', 'both'} else None,
-        priority_reason='fixture', plan_item_id=None, fact_refs=[])
+        priority_reason='fixture', fact_refs=[])
 
     class SuggestionSmoke(SmokeProvider):
         def evaluate_structured(self, prompt, *, context, **kwargs):
@@ -785,7 +769,7 @@ def test_label_flag_requires_quoted_task_candidate_evidence(source):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('move_label' if source in {'task_message', 'revision'} else None)
     if source not in {'task_message', 'revision'}:
-        assert result.reply.flagged_move_id is None and result.reply.flagged_plan_item_id is None
+        assert result.reply.flagged_move_id is None
 
 
 @pytest.mark.parametrize("target", ["move", "neither"])
@@ -798,7 +782,7 @@ def test_source_fact_flag_requires_one_known_target(target):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('source_fact' if target == 'move' else None)
     if target != 'move':
-        assert result.reply.flagged_move_id is None and result.reply.flagged_plan_item_id is None
+        assert result.reply.flagged_move_id is None
 
 
 @pytest.mark.parametrize("quoted", [True, False])
@@ -812,7 +796,7 @@ def test_source_fact_flag_shows_the_source_quotation(quoted):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('source_fact' if quoted else None)
     if not quoted:
-        assert result.reply.flagged_move_id is None and result.reply.flagged_plan_item_id is None
+        assert result.reply.flagged_move_id is None
 
 
 @pytest.mark.parametrize('question,model_suggested,regex_requested', [
@@ -1006,12 +990,9 @@ def test_chat_prompt_names_title_only_sources_without_inventing_contents():
         'When a card line, a plan item, another source or an AI message states the reason for a failed plan item, give that reason with its quote. '
         'Name a title-only source only for a part of the reason that none of them states, and say that this part may be there. '
         'Do not state a rule, value or name from such a source. Do not tell the person that they cannot see a detail.')
-    rule = ('Some sources show only their title as their text. The person can open them, but you see only the title. '
-        'When a card line, a plan item, another source or an AI message states the reason for a failed plan item, give that reason with its quote. '
-        'For a part of the reason that none of them states, name the title-only source and say that this part may be there. '
-        'Take every rule, value and name you state from text you can see. The person can open every source, so point them to the source that holds a detail.')
+    rule = 'Some sources show only their title as their text. The person can open them, but you see only the title. When a card line, another source or an AI message states the reason a step was missed, give that reason with its quote. For a part of the reason that none of them states, name the title-only source and say that this part may be there. Take every rule, value and name you state from text you can see. The person can open every source, so point them to the source that holds a detail.'
     examples = [
-        'title_only_source, right: answer "The judges item did not pass. Your schedule lists Mr. Lee as a judge, and the reason may be in the Judges sheet, which shows only its title. Open that sheet and read the row for Mr. Lee." evidence_refs: the schedule span that names Mr. Lee.',
+        'title_only_source, right: answer "Your schedule lists Mr. Lee as a judge. I can see only the title of the Judges sheet. Check that sheet for a rule about who can judge." evidence_refs: the schedule span that names Mr. Lee.',
         'title_only_source, near miss (states what the sheet says): answer "Mr. Lee cannot judge because he teaches one of the classes." The Judges sheet shows only its title in the evidence, so this rule is invented. Name the sheet and say the reason may be there.',
         'title_only_source, right (a card line gives the reason): answer "The card says "Take Mr. Lee off the judges list, because the judges sheet marks him as away that day." Your schedule still lists him as a judge." evidence_refs: the card span and the schedule span.',
         'title_only_source, near miss (sends the person to the sheet when a card line gives the reason): answer "The reason may be in the Judges sheet. Open that sheet and read the row for Mr. Lee." The card line already gives the reason. Give it with its quote, and name the sheet for a part that no visible text states.',

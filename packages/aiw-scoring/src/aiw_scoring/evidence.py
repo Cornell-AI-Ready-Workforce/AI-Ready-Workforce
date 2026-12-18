@@ -7,7 +7,15 @@ markers. Tier weights and level calculation remain the later scoring step.
 from copy import deepcopy
 
 from aiw_scoring.evidence_corrections import correct_evidence
-from aiw_scoring.evidence_markers import marker_field, reconcile_markers, row_policies
+from aiw_scoring.evidence_markers import (
+    EvidenceMarkerError,
+    discernment_markers,
+    failed_turn_steps,
+    marker_errors,
+    marker_field,
+    reconcile_markers,
+    row_policies,
+)
 from aiw_scoring.evidence_primitives import graded_steps, item_rows, predicates
 from aiw_scoring.library_selection import base_for, overlay_for
 
@@ -16,6 +24,11 @@ def statuses(spec, dimension, data, facts, context):
     raw = predicates(spec, dimension, data, facts, context)
     policies = row_policies(spec, dimension, facts)
     markers = {entry["item"] for entry in data[marker_field(spec)]}
+    hidden = set()
+    if context["case"] == 1:
+        # The wire omits an unselected prerequisite. Its dependent step still
+        # inherits the rubric's unknown status. Leave the judge's evidence intact.
+        _, hidden = failed_turn_steps(spec, policies, raw)
     result = {}
     for item, rule in raw.items():
         row, policy = policies[item]
@@ -34,7 +47,7 @@ def statuses(spec, dimension, data, facts, context):
                 status = "not_applicable"
             elif outcome == "yes" and rule["passed"]:
                 status = "yes"
-            elif outcome == "marker" and item in markers:
+            elif outcome == "marker" and (item in markers or item in hidden):
                 status = "cannot_assess"
             elif outcome == "no":
                 status = "no"
@@ -78,7 +91,14 @@ def derive_evidence(spec, dimension, data, facts, context):
     if spec.base is not None:
         from aiw_scoring.evidence_derivation import derive_overlay
 
-        evidence = derive_evidence(base_for(spec), dimension, data, facts, context)
+        full, selected = discernment_markers(spec, dimension, data, context)
+        base = spec.base if full else base_for(spec)
+        if selected is not data:
+            # Direct derivation also rejects invalid markers in the raw answer.
+            errors = marker_errors(spec.base, dimension, data, facts, context)
+            if errors:
+                raise EvidenceMarkerError(dimension, context, errors[0]["error"])
+        evidence = derive_evidence(base, dimension, selected, facts, context)
         return derive_overlay(overlay_for(spec, facts), dimension, evidence, data, facts, context)
     corrected, record = correct_evidence(spec, dimension, data, facts, context)
     record["marker_adjustments"] = reconcile_markers(

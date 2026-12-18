@@ -215,6 +215,7 @@ class Rerun:
             facts,
             context,
             self.config["scorer"],
+            rubric=self.plan.spec,
             candidates=self.plan.tables.get(sid),
         )
 

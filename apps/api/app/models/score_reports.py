@@ -1,7 +1,7 @@
 """Score and report rows, including app-populated JSON projections."""
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKeyConstraint, Integer, JSON, String, event
+from sqlalchemy import Boolean, DateTime, Float, ForeignKeyConstraint, Index, Integer, JSON, String, event
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -16,12 +16,8 @@ class ScoreResultModel(Base):
             ["sessions.tenant_id", "sessions.id"],
             name="fk_score_results_session_tenant",
         ),
-        # WS10 A3: score results are append-only across runs. A session can
-        # carry more than one result row (one per score attempt); the serving
-        # row is the one whose ``score_run`` is ``is_current=True``. The
-        # per-session uniqueness that enforced overwrite semantics is dropped,
-        # and each result points at its owning run via a composite tenant-scoped
-        # FK (extends ADR 0006 / ADR 0012 D25).
+        # A rescore creates a new run. Each run can store at most one result.
+        Index("uq_score_results_tenant_run", "tenant_id", "score_run_id", unique=True),
         ForeignKeyConstraint(
             ["tenant_id", "score_run_id"],
             ["score_runs.tenant_id", "score_runs.id"],

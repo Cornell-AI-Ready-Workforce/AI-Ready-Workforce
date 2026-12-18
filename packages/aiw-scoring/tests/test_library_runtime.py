@@ -19,6 +19,7 @@ from aiw_scoring.evidence_validation import _validator
 from aiw_scoring.judge_checkpoint import FOCUS, project_dimension, restore_dimension
 from aiw_scoring.library_selection import base_for, library_choice, library_choice_for
 from aiw_scoring.prompts import generate_prompts
+from aiw_scoring.step_schema import compile_prompt
 from aiw_scoring.unit import compile_unit
 
 
@@ -123,8 +124,22 @@ def test_compiled_units_need_no_library_reads_or_validator_rebuild(monkeypatch):
         generate_prompts(spec, facts)
     monkeypatch.setattr("fastjsonschema.compile", forbidden)
     for spec in (selected, legacy):
-        generate_prompts(spec, facts)
+        package = generate_prompts(spec, facts)
+        for schema in (*package.schemas.values(), *package.wires.values()):
+            compile_prompt(schema, "")
     assert _validator(base_for(selected), "description", facts) is validate
+
+
+def test_changed_schema_does_not_reuse_old_answer_choices():
+    choices = ["yes", "no"]
+    schema = {"type": "object", "properties": {"answer": {"enum": choices}}}
+    first = compile_prompt(schema, "")["validate"]
+    choices.append("cannot_assess")
+    second = compile_prompt(schema, "")["validate"]
+    reply = {"answer": "cannot_assess"}
+    with pytest.raises(ValueError):
+        first(reply)
+    assert second(reply) == reply
 
 
 def test_legacy_excluded_focus_keeps_main_checkpoint_keys(tmp_path):

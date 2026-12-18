@@ -53,9 +53,9 @@ def test_feedback_chat_table_and_endpoints_isolate_tenants(migrated_database_url
         def headers(tenant):
             return {"Authorization": "Bearer " + issue_access_token(role="candidate", user_id="candidate_1", tenant_id=tenant).access_token}
         from app.services import feedback_chat
-        # The persisted bundle is exercised by the ordinary API integration test.
-        feedback_chat._session_record = lambda _, **kw: {"feedback_bundle": {
-            "messages": [], "sources": [], "final_files": [], "revisions": [], "plan_items": [], "judges": {}}}
+        from steps_chat_bundle import steps_chat_record
+        # The API integration test covers loading the record. These checks isolate access to messages.
+        feedback_chat._session_record = lambda _, **kw: steps_chat_record()
         with principal(home), get_session_for_tenant(home) as db:
             feedback_chat._append_locked(db, session.id, home, "feedback_chat_label_flagged",
                 {"message_id": message_id, "move_id": "del_6", "review_kind": "move_label", "plan_item_id": None})

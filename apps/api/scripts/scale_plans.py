@@ -8,7 +8,6 @@ import json
 import os
 import re
 import hashlib
-import traceback
 from pathlib import Path
 import sys
 import time
@@ -16,23 +15,12 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import scale_workload as workload
-from scripts.scale_read_checks import check_read, participant_read
+from scripts.scale_read_checks import capture_statement, check_read
+from scripts.scale_plan_nodes import (
+    BOUNDED_SCANS, MAX_SELECT_ROWS, MAX_SHARED_BLOCKS, SCENARIO_CATALOGS, nodes, peak_node_work,
+    plan_failures, safe_plan, shared_blocks,
+)
 
-# Catalogs are bounded by configured tenants/families/workers, not sessions.
-BOUNDED_SCANS = {
-    "organizations": "one row per configured tenant",
-    "tenant_configs": "one row per configured tenant",
-    "tenant_public_profiles": "one row per configured tenant",
-    "task_families": "published instrument catalog",
-    "case_specs": "published instrument catalog",
-    "source_packs": "authored instrument catalog",
-    "rubrics": "versioned instrument catalog",
-    "assessment_runs": "configured batch catalog",
-    "worker_heartbeats": "one row per worker",
-    "admin_policies": "operator policy catalog",
-    "tenant_databases": "one routing record per configured tenant",
-    "job_dispatch_summary": "one scheduler record per configured tenant",
-}
 # Absolute ceilings leave small headroom; cross-size equality is the growth gate.
 STATEMENT_BUDGETS = {
     "entry": 35, "launch": 130, "preflight": 365, "ready": 5,
@@ -44,8 +32,6 @@ STATEMENT_BUDGETS = {
     "feedback_chat_post": 46, "feedback_chat_worker": 60, "task_2_launch": 250,
     "staff_run": 95, "staff_sessions": 35, "staff_cohorts": 130,
 }
-MAX_SELECT_ROWS = 500
-MAX_SHARED_BLOCKS = 1000
 BUFFER_GROWTH_FLOOR = 8
 # One non-HOT insert per index of assessment_participants (widest: 14 indexes),
 # at about 4 blocks each, rounded up.
@@ -88,6 +74,10 @@ def compare_counts(report, baseline):
     if baseline["sessions"] != 2000 or report["sessions"] != 20000:
         add_failure(report, "comparison", "invariance", "Require 2k baseline and 20k report")
         return
+    if "scenario_catalog_rows" in report and "scenario_catalog_rows" not in baseline:
+        add_failure(report, "comparison", "invariance", "Missing scenario catalog counts, regenerate the 2k baseline")
+    elif baseline.get("scenario_catalog_rows") != report.get("scenario_catalog_rows"):
+        add_failure(report, "comparison", "invariance", "Scenario catalog size changed")
     for name in set(baseline["endpoints"]) | set(report["endpoints"]):
         small = baseline["endpoints"].get(name, {}).get("statement_count")
         large = report["endpoints"].get(name, {}).get("statement_count")
@@ -149,58 +139,6 @@ def compare_counts(report, baseline):
                 add_failure(report, read, "node_work_growth", f"Peak node work grew: {small.get(mode)} -> {work}",
                             plan_mode=mode)
     report["invariance_checked"] = True
-
-
-def plan_failures(plan):
-    failures = []
-    if shared_blocks(plan) > MAX_SHARED_BLOCKS:
-        failures.append(("buffers", f"Shared blocks exceed {MAX_SHARED_BLOCKS}: {shared_blocks(plan)}"))
-    for node in nodes(plan):
-        table = node.get("Relation Name")
-        if table in BOUNDED_SCANS:
-            continue
-        rows = node.get("Actual Rows", 0) * node.get("Actual Loops", 1)
-        removed = node.get("Rows Removed by Filter", 0) * node.get("Actual Loops", 1)
-        if max(rows, removed) > MAX_SELECT_ROWS:
-            failures.append(("rows", f"{table or node['Node Type']}: rows={rows}, removed={removed}"))
-        if node["Node Type"] in {"Seq Scan", "Parallel Seq Scan"}:
-            failures.append(("seq_scan", f"Sequential scan on {table}"))
-    return failures
-
-
-def shared_blocks(plan):
-    # The top node already includes child work. Summing nodes double-counts it.
-    return plan.get("Shared Hit Blocks", 0) + plan.get("Shared Read Blocks", 0)
-
-
-def nodes(plan):
-    yield plan
-    for child in plan.get("Plans", []):
-        yield from nodes(child)
-
-
-def peak_node_work(plan):
-    # Bitmap index rows count TIDs, including dead versions. Use heap work;
-    # shared-block gates still cover index traversal cost.
-    return max((
-        max(node.get("Actual Rows", 0), node.get("Rows Removed by Filter", 0),
-            node.get("Rows Removed by Index Recheck", 0))
-        * node.get("Actual Loops", 1) for node in nodes(plan)
-        if node.get("Relation Name") not in BOUNDED_SCANS
-        and node["Node Type"] != "Bitmap Index Scan"
-    ), default=0)
-
-
-def safe_plan(plan):
-    # PostgreSQL embeds bound values in Filter/Index Cond/Output. Keep structure
-    # and measurements only, so neither report serializes parameter values.
-    keep = {"Node Type", "Relation Name", "Index Name", "Actual Startup Time", "Actual Total Time",
-            "Actual Rows", "Actual Loops", "Plan Rows", "Shared Hit Blocks", "Shared Read Blocks",
-            "Temp Read Blocks", "Temp Written Blocks", "Rows Removed by Filter", "Rows Removed by Index Recheck"}
-    result = {k: v for k, v in plan.items() if k in keep}
-    if "Plans" in plan:
-        result["Plans"] = [safe_plan(p) for p in plan["Plans"]]
-    return result
 
 
 def table_work(conn):
@@ -308,11 +246,14 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
               "time_budget_ms": time_budget_ms, "max_node_rows": MAX_SELECT_ROWS,
               "max_shared_blocks": MAX_SHARED_BLOCKS, "buffer_growth_floor": BUFFER_GROWTH_FLOOR,
               "buffer_growth_ratio": 2,
+              # A missing count keeps the strict scan policy for that table.
+              "scenario_catalog_rows": {name: seed.get("rows", {}).get(name) for name in SCENARIO_CATALOGS},
               "bounded_scan_allowlist": BOUNDED_SCANS, "expected_failure_allowlist": EXPECTED_FAILURES,
               "endpoints": {}, "failures": [], "expected_failures": [], "invariance_checked": False,
               "latency_observations": [], "participant_reads": {},
               "routing_cache": "cold per operation; fixed cache clock during the operation"}
-    active, failed_route, captured, count = None, None, {}, 0
+    captured: dict = {}
+    active, failed_route, count = None, None, 0
 
     def begin(conn):
         conn.info["scale_settings"] = {}
@@ -346,24 +287,7 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
         if item is None:
             return
         item["returned_rows"] = max(0, cursor.rowcount)
-        # Aggregate repetitions, but retain the highest-row/slowest sample for
-        # EXPLAIN. Counts include every execution, including staff N+1 reads.
-        key = (statement, tuple(sorted(item["settings"].items())))
-        prior = captured.get(key)
-        if prior is None:
-            frames = [f for f in traceback.extract_stack() if "/apps/api/app/" in f.filename]
-            item["source"] = (frames[-1].filename.split("/apps/api/")[-1] + ":" + str(frames[-1].lineno)) if frames else "scripts"
-            item["participant_read"] = participant_read(statement, frames)
-            item["executions"] = 1
-            captured[key] = item
-        else:
-            item["source"] = prior["source"]
-            item["participant_read"] = prior["participant_read"]
-            item["executions"] = prior["executions"] + 1
-            if (item["returned_rows"], item["elapsed_ms"]) > (prior["returned_rows"], prior["elapsed_ms"]):
-                captured[key] = item
-            else:
-                prior["executions"] += 1
+        capture_statement(captured, item)
 
     @contextmanager
     def measure(name):
@@ -420,7 +344,7 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
                     evidence["shared_blocks"] = entry["shared_blocks"] = shared_blocks(plan["Plan"])
                     session_count = report["staff_tenant_sessions"] if name in STAFF_BUFFER_ROUTES else report["sessions"]
                     entry["blocks_per_session"] = entry["shared_blocks"] / session_count
-                    for kind, detail in plan_failures(plan["Plan"]):
+                    for kind, detail in plan_failures(plan["Plan"], report["scenario_catalog_rows"]):
                         add_failure(report, name, kind, detail, **evidence)
                     if plan["Execution Time"] > time_budget_ms:
                         report["latency_observations"].append({"route": name, "phase": "EXPLAIN", **evidence})
@@ -431,7 +355,7 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
                             "cross_tenant_denied": True, "peak_node_work": {}, "plan_failures": [],
                         })
                         checks["samples"] += 1
-                        checks["plan_failures"].extend(plan_failures(plan["Plan"]))
+                        checks["plan_failures"].extend(plan_failures(plan["Plan"], report["scenario_catalog_rows"]))
                         checks["peak_node_work"][mode] = max(checks["peak_node_work"].get(mode, 0), peak_node_work(plan["Plan"]))
                         if mode == "custom":
                             result = check_read(explain_engine, item)

@@ -1,5 +1,6 @@
 """Replay participant reads for result parity and forced-RLS negatives (#406)."""
 import json
+import traceback
 
 
 def participant_read(statement, frames):
@@ -7,11 +8,11 @@ def participant_read(statement, frames):
         return None
     where = statement.partition("WHERE")[2]
     functions = {frame.name for frame in frames}
-    if "_assessment_identities" in functions:
+    if "_assessment_identities" in functions and "assessment_participants." in where:
         return "participant_identity"
     if "_find_existing" in functions and ("launch_metadata" in where or "study_entry_participant_id" in where):
         return "study_entry"
-    if "_task_two_launched" in functions:
+    if "_task_two_launched" in functions and "assessment_participants." in where:
         return "task_two"
     if "event_logs.event_type" not in where:
         return None
@@ -22,13 +23,33 @@ def participant_read(statement, frames):
         ("save_candidate_workspace_revision", "save_timebox"),
         ("list_timebox_events", "timebox"),
         ("first_served_feedback", "first_feedback"),
+        ("_lock_open", "chat_gate"),
         ("_closed", "chat_closed"),
         ("_served_payload", "chat_served"),
         ("availability", "chat_opened"),
+        ("read_chat", "chat_opened"),
     ):
         if function in functions:
             return name
     return None
+
+
+def capture_statement(captured, item):
+    # Different participant operations can execute identical SQL with different event types.
+    frames = [f for f in traceback.extract_stack() if "/apps/api/app/" in f.filename]
+    read = participant_read(item["sql"], frames)
+    key = (item["sql"], tuple(sorted(item["settings"].items())), read)
+    prior = captured.get(key)
+    if prior is not None:
+        prior["executions"] += 1
+        # EXPLAIN the highest-row sample, then the slowest on a tie.
+        if (item["returned_rows"], item["elapsed_ms"]) <= (prior["returned_rows"], prior["elapsed_ms"]):
+            return
+    source = (frames[-1].filename.split("/apps/api/")[-1] + ":" + str(frames[-1].lineno)) if frames else "scripts"
+    item["source"] = prior["source"] if prior else source
+    item["participant_read"] = read
+    item["executions"] = prior["executions"] if prior is not None else 1
+    captured[key] = item
 
 
 def check_read(engine, item):

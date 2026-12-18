@@ -114,7 +114,10 @@ def test_tool_receipt_and_event_are_atomic(
         )
         absent = {event_type} - {"assistant_workspace_tool_failed"}
         if tool_name == "patch" and tool_error:
-            absent.update({"assistant_changeset_prepare_failed", "assistant_workspace_tool_completed"})
+            absent.update({
+                "assistant_changeset_prepare_requested", "assistant_changeset_prepare_failed",
+                "assistant_workspace_tool_completed",
+            })
         assert not any(item["event_type"] in absent for item in events)
         if fault == "terminal_rollback":
             assert terminal_faults == [True]

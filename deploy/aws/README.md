@@ -1,6 +1,6 @@
 # AWS synthetic staging deployment
 
-Last verified: 2026-11-11
+Last verified: 2026-12-18
 
 This directory contains the repository-owned deployment contract for the
 non-HA, synthetic-only AI-Ready Workforce staging environment on ECS/Fargate.
@@ -268,7 +268,12 @@ Startup requires a non-superuser runtime role without BYPASSRLS, forced RLS, and
 The plan gate fails on node work above 500 rows.
 SQL, EXPLAIN execution, and trigger times are diagnostic on the shared host; they do not fail the gate.
 `AIW_SCALE_SQL_BUDGET_MS` sets only the threshold for `latency_observations`; its default is 50 ms.
-Sequential scans outside `BOUNDED_SCANS`, statement-ceiling breaches, and unequal statement counts between 2k and 20k fail the gate.
+Statement-ceiling breaches and unequal statement counts between 2k and 20k fail the gate.
+Outside `BOUNDED_SCANS`, the gate rejects sequential scans with one read-only exception.
+The two-tenant fixture has one scenario assignment and at most one scenario copy per tenant.
+A scan of `scenario_assignments` or `scenario_copies` must fit the recorded size of that table, at most two rows.
+Both table counts must stay fixed between 2k and 20k. Returned and filtered rows across loops must total at most 500.
+The buffer checks and all write checks still apply.
 Write EXPLAIN measures `pg_stat_xact_user_tables` before and after execution within the same rolled-back transaction.
 Deltas include `seq_scan`, `seq_tup_read`, and `idx_tup_fetch`.
 The deltas include AFTER-trigger work only for writes whose replay changes rows; a write whose replay matches no rows has no trigger work measured.

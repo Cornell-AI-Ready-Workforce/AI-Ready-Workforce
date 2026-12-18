@@ -1,6 +1,6 @@
 # Scoring input and serving reads
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-18
 
 ## Input and call flow
 
@@ -24,6 +24,22 @@ keeps the last successful current result. The failed write moves only a
 an error (a lost commit acknowledgement), the run stays completed and current
 and keeps serving. The permanent-failure path uses
 the same lock order.
+
+A score result belongs to a run only when the tenant, session and run ID
+all match. The database allows at most one result per tenant and run.
+Rescoring the same session creates a new run and preserves the previous result.
+A scored session must have exactly one result for its completed
+current run. Its report must name that result. If two results match, the
+score, report, dashboard and cohort readers refuse the ambiguous score
+regardless of ID order. Both the staff and operator dashboards return
+HTTP 409 with the same data consistency message and no score details.
+A missing current run also raises an integrity error.
+
+Feedback chat reads the run recorded on the feedback receipt. It and other
+explicit run reads require a single result for that completed run, even
+when a later run is current. A reversal requires one original result.
+Ordinary research archives retain the stored rows. The export score selector
+and the Task 2 packet reject multiple served results for one session.
 
 Feedback copy provenance (L318, L321):
 

@@ -176,20 +176,30 @@ def test_output_selection_refuses_non_text_elements(client, candidate_headers):
     assert response.status_code == 409 and response.json()["detail"] == "candidate_workspace_context_range_invalid"
 
 
-@pytest.mark.parametrize(("change", "error"), [
-    ({"Revenue grew": "Revenue fell"}, None),
-    ({"Revenue grew": "Revenue fell", "Recovery plan": "Other title"}, "output_contract_violation:element_scope"),
+@pytest.mark.parametrize(("intervening", "change", "error"), [
+    (None, {"Revenue grew": "Revenue fell"}, None),
+    (None, {"Revenue grew": "Revenue fell", "Recovery plan": "Other title"}, "output_contract_violation:element_scope"),
+    (("Recovery plan", "Other title"), {"Revenue grew": "Revenue fell"}, None),
+    (("Revenue grew", "Revenue fell"), {"Revenue fell": "Revenue grew"}, None),
+    (("Revenue grew", "Q2 Revenue grew"), {"Revenue grew": "Revenue fell"}, None),
+    (("Revenue grew", "Revenue fell"), {"Revenue fell": "Revenue grew", "Recovery plan": "Other title"},
+     "output_contract_violation:element_scope"),
 ])
-def test_assistant_change_stays_inside_the_bound_output_element(client, candidate_headers, change, error):
+def test_assistant_change_stays_inside_the_bound_output_element(client, candidate_headers, intervening, change, error):
     from app.services.candidate_workspace_tool_invocations import CandidateWorkspaceToolInvocationError
     from workspace_helpers import complete_workspace_changeset
 
     session_id = _session()
     output = _output(session_id, DOCUMENT)
     payload = _item(output, [_element_segment("p1", "Revenue grew")])
-    assert _add(client, candidate_headers, session_id, payload).status_code == 201
+    if intervening:
+        output = workspace_service.append_revision(
+            artifact_id=output["artifact_id"], base_revision_id=output["latest_revision_id"],
+            content=DOCUMENT.replace(*intervening), created_by_actor="candidate")
+    added = _add(client, candidate_headers, session_id, payload)
+    assert added.status_code == 201 and added.json()["resolved_quote"] == "Revenue grew"
     message_id = _send(client, candidate_headers, session_id, [payload["context_item_id"]])
-    content = DOCUMENT
+    content = output["latest_revision"]["content"]
     for old, new in change.items():
         content = content.replace(old, new)
     operation = {"operation_type": "update_artifact", "target_artifact_id": output["artifact_id"],
@@ -207,7 +217,9 @@ def test_assistant_change_stays_inside_the_bound_output_element(client, candidat
     else:
         complete()
         latest = workspace_service.get_artifact(output["artifact_id"])["latest_revision"]
-        assert "Revenue fell" in latest["content"]
+        assert all(value in latest["content"] for value in change.values())
+        if intervening and intervening[1].startswith("Q2"):
+            assert "Q2 Revenue fell" in latest["content"]
         assert (latest["metadata"]["content_mode"], latest["format"]) == ("output_html_v1", "output_html_v1")
 
 

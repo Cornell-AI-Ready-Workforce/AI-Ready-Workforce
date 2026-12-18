@@ -79,7 +79,7 @@ from app.db.llm_call_records import PROMPT_MESSAGES_REQUEST_PARAM
 
 
 from app.services.research_export_provenance import (RESEARCH_EXPORT_SCHEMA_VERSION, RESEARCH_EXPORT_LAYOUT,
-    RESEARCH_EXPORT_README, LIBRARY_COLUMNS, family_version_fields, load_provenance)
+    RESEARCH_EXPORT_README, LIBRARY_COLUMNS, family_version_fields, load_provenance, packet_sessions)
 
 logger = logging.getLogger("aiw.research_exports")
 
@@ -714,8 +714,8 @@ def packet_session_records(
     session and its snapshot isolation.
     """
     report = _packet_records(db, tenant_id=tenant_id, session_ids=report_session_ids)
-    rows = _sessions(db, tenant_id=tenant_id, session_ids=session_ids)
-    sessions = _raw_scope_records(participants=[], sessions=rows, provenance=load_provenance(db, tenant_id, rows))
+    rows, provenance = packet_sessions(db, tenant_id, session_ids)
+    sessions = _raw_scope_records(participants=[], sessions=rows, provenance=provenance)
     return {"sessions": sessions["sessions"], "scores": report["scores"],
             "feedback_chat_messages": report["feedback_chat_messages"],
             **_serialized(db, PACKET_RAW_RECORD_CLASSES, tenant_id=tenant_id, session_ids=session_ids)}

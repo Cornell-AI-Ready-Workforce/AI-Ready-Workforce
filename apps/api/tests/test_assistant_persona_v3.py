@@ -47,7 +47,7 @@ def test_v3_history_includes_successful_writing_turn_once(client, candidate_head
     )
     assert response.status_code == 201, response.text
     change = response.json()["changeset"]
-    history, _ = workspace_conversation(sid)
+    history, _ = workspace_conversation(sid, tenant_id="tenant_a")
     assert history.count(argument_note or change["summary"]) == 1
     assert "Assistant [" in history
     assert "status=applied" in history
@@ -74,13 +74,13 @@ def test_v3_history_retains_all_roles_and_cuts_at_24000(client):
                 created_by_actor=role,
             )
         )
-    history, truncated = workspace_conversation(session.id)
+    history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id)
     expected = "\n".join(f"{'User' if m['role'] == 'candidate' else 'Assistant'}: {m['body']}" for m in messages)
     assert history == expected[-24000:].split("\n", 1)[1]
     assert history.splitlines()[0].startswith(("User:", "Assistant:"))
     assert len(history) <= 24000
     assert truncated is True
-    history, truncated = workspace_conversation(session.id, before_message_id=messages[4]["message_id"])
+    history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id, before_message_id=messages[4]["message_id"])
     assert history == "\n".join(expected.splitlines()[:4])
     assert truncated is False
 
@@ -91,7 +91,7 @@ def test_v3_history_retains_all_roles_and_cuts_at_24000(client):
         body=oversized_body,
         created_by_actor="candidate",
     )
-    history, truncated = workspace_conversation(session.id)
+    history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id)
     assert history == "User: " + oversized_body[-23_994:]
     assert len(history) == 24_000
     assert truncated is True
@@ -133,12 +133,11 @@ def test_v3_reply_is_served_unchanged(client, candidate_headers, monkeypatch, ca
 
 @pytest.mark.parametrize("tool_name", ["write", "edit"])
 def test_v3_document_change_keeps_phrases(client, candidate_headers, monkeypatch, tool_name):
-    import json
     from app.core.config import get_settings
     from app.providers.registry import invalidate_tenant_provider_cache
     from app.services.candidate_workspace import workspace_service
     from app.repositories.runtime import session_repository
-    from workspace_turn_helpers import _post_message
+    from workspace_turn_helpers import _post_message, _read_then_change
 
     session_id = str(_v3_session().id)
     text = "Criteria for scoring the venues: ground truth and expected answer."
@@ -156,12 +155,8 @@ def test_v3_document_change_keeps_phrases(client, candidate_headers, monkeypatch
         arguments = {"changes": [file]}
     arguments.update(summary="Revise venue plan", rationale="Requested edit.", supersede_pending=True)
     request_id = _post_message(client, candidate_headers, session_id, "Revise the venue plan.")
-    monkeypatch.setattr("app.providers.litellm_provider._default_completion_fn", lambda **kwargs: {
-        "choices": [{"message": {"content": None, "tool_calls": [{
-            "id": "call_venue_plan", "type": "function",
-            "function": {"name": tool_name, "arguments": json.dumps(arguments)},
-        }]}}],
-    })
+    monkeypatch.setattr("app.providers.litellm_provider._default_completion_fn",
+                        _read_then_change(artifact, tool_name, arguments))
     monkeypatch.setattr(get_settings(), "model_assistant", "gemini/gemini-3.7-flash")
     invalidate_tenant_provider_cache("tenant_a")
     response = client.post(

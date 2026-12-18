@@ -86,13 +86,10 @@ def _assistant_request_content(
                 "assistant_turn_state_malformed"
             ) from exc
         question_metadata = question_message.get("metadata")
-        question = (
-            question_metadata.get("question")
-            if isinstance(question_metadata, dict)
-            and isinstance(question_metadata.get("question"), dict)
-            else None
-        )
-        prompt = question.get("prompt") if isinstance(question, dict) else None
+        question = question_metadata.get("question") if isinstance(question_metadata, dict) else None
+        if not isinstance(question, dict):
+            raise CandidateWorkspaceAssistantTurnError("assistant_turn_state_malformed")
+        prompt = question.get("prompt")
         if (
             str(question_message.get("tenant_id")) != tenant_id
             or str(question_message.get("session_id")) != str(session_id)
@@ -275,7 +272,7 @@ def _visible_workspace_manifest(
 
         by_id = {item["artifact_id"]: item for item in artifacts}
         for slot in cowork_deliverable_progress(
-            session.instrument_snapshot, session_id=str(session.id), tenant_id=session.tenant_id,
+            session.instrument_snapshot, session_id=str(session.id), tenant_id=session.tenant_id, progress_poll=True,
         ):
             linked = by_id.get(slot["selected_artifact_id"], {})
             slots.append({

@@ -61,7 +61,8 @@ def test_200_reads_full_session_once_without_light_read(access, monkeypatch, rou
     monkeypatch.setattr(session_access.session_repository, "get_session", lambda sid: reads.append("full") or full)
     monkeypatch.setattr(session_access, "require_instrument_snapshot", lambda snapshot: snapshot)
     monkeypatch.setattr(endpoint, "read_workspace_artifacts", lambda *args, **kwargs: [])
-    monkeypatch.setattr(endpoint.workspace_service, "conversation_items", lambda *args, **kwargs: {"items": [], "active_turn": None})
+    conversation = {"items": [], "active_turn": None, "expiry": None, "live_progress": None}
+    monkeypatch.setattr(endpoint.workspace_service, "conversation_items", lambda *args, **kwargs: conversation)
     monkeypatch.setattr(endpoint.session_repository, "list_events", lambda sid: [])
     monkeypatch.setattr(projections, "load_stream_slice", lambda *args, **kwargs: SimpleNamespace(events=[]))
     monkeypatch.setattr(projections, "session_progress", lambda *args, **kwargs: [])

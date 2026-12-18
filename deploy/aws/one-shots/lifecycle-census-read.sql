@@ -30,7 +30,8 @@ DO $$ BEGIN
                 '20261209_0001_job_status_checks',
                 '20261209_0002_job_attempt_rules',
                 '20261209_0003_dispatch_summary',
-                '20261217_0001_tryout_keys'
+                '20261217_0001_tryout_keys',
+                '20261218_0001_result_per_run'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING MESSAGE = 'alembic_version was not one of '
             || '20261110_0002_job_idempotency, '
@@ -42,7 +43,8 @@ DO $$ BEGIN
             || '20261209_0001_job_status_checks, '
             || '20261209_0002_job_attempt_rules, '
             || '20261209_0003_dispatch_summary, '
-            || '20261217_0001_tryout_keys before this one-shot';
+            || '20261217_0001_tryout_keys, '
+            || '20261218_0001_result_per_run before this one-shot';
     END IF;
 END $$;
 

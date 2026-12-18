@@ -1,13 +1,9 @@
 """Discernment trace candidates, row admission and the existing answer-field contract."""
 
-import json
-
-import fastjsonschema
-
 from aiw_scoring import candidates_final
 from aiw_scoring.candidate_table import CandidateTable
 from aiw_scoring.step_schema import compile_prompt
-from aiw_scoring.step_scorer_validation import validate_content
+from aiw_scoring.step_scorer_validation import parse_content
 
 BUILDERS = {'discernment_table': candidates_final.build_table}
 
@@ -16,30 +12,21 @@ def render_block(table: CandidateTable) -> bytes:
     return candidates_final.render_block(table)
 
 
-def rows_validator(request, wire, schema):
-    row_prompt, prompt = compile_prompt(wire, ''), compile_prompt(schema, '')
+def rows_validator(request, wire, check_fields):
+    row_prompt = compile_prompt(wire, '')
 
     def validate(content):
-        try:
-            answer = json.loads(content)
-        except (ValueError, TypeError):
-            return None, [dict(field='$', error='invalid_json')]
-        try:
-            row_prompt['validate'](answer)
-        except fastjsonschema.JsonSchemaValueException as exc:
-            path = [x if x in row_prompt['fields'] or x.isdigit() else '$' for x in exc.path[1:]]
-            field = '.'.join(path) or '$'
-            if exc.rule == 'required' and isinstance(exc.value, dict):
-                return None, [dict(field=f'{field}.{name}', error='required')
-                              for name in exc.rule_definition if name not in exc.value]
-            return None, [dict(field=field, error=f'schema:{exc.rule}')]
+        answer, errors = parse_content(content, row_prompt)
+        if errors:
+            return None, errors
         errors = candidates_final.row_errors(answer, request.candidates, request.context)
         if errors:
             return None, errors
         fields, provenance = candidates_final.rows_to_fields(
             answer, request.candidates, request.facts, request.context, request.scorer)
-        data, errors = validate_content(json.dumps(fields), request.dimension, prompt,
-                                        request.facts, request.context, 6, scorer=request.scorer)
+        # Row identity and attribution are checked before admitting derived fields.
+        edits = candidates_final.hand_edits(answer, request.candidates)
+        data, errors = check_fields(fields, edits)
         # Legacy citation checks report a leaf name, unlike membership and issue checks.
         # Resolve those unknown ids before applying the row provenance.
         unknown_paths = {}
@@ -63,9 +50,6 @@ def rows_validator(request, wire, schema):
             if prefix is not None:
                 field = provenance[prefix] + field[len(prefix):]
             mapped.append(dict(error, field=field))
-        if not mapped:
-            # Keep fact rows intact; L670 hand credit is separate from fact membership.
-            data['dis_hand_edits'] = candidates_final.hand_edits(answer, request.candidates)
         return (None, mapped) if mapped else (data, [])
 
     return validate

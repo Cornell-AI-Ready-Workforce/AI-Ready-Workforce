@@ -91,7 +91,8 @@ from app.models.organizations import (
     TenantDatabaseRegistryModel,
 )
 from app.repositories.session_reads import lock_session
-from app.repositories.score_run_results import score_result_for_run
+from app.repositories.score_run_results import AmbiguousScoreResult, ScoreServingIntegrityError, score_result_for_run
+from app.repositories.serving_report_reads import session_result_key
 from app.repositories.sql_store_domains.audit import SQLAuditLogList
 from app.repositories.sql_store_domains.events import SQLEventMap
 from app.repositories.sql_store_domains.idempotency import SQLIdempotencyCache
@@ -107,10 +108,6 @@ from app.repositories.sql_store_domains.workspace_changesets import SQLWorkspace
 from app.repositories.sql_store_domains.workspace_revisions import SQLWorkspaceRevisionsMixin
 from app.repositories.sql_store_domains.workspace_operations import SQLWorkspaceOperationsMixin
 from app.repositories.sql_store_domains.workspace_staging import SQLWorkspaceStagingMixin
-
-
-class ScoreServingIntegrityError(RuntimeError):
-    """A session has score results but none map to a completed current run."""
 
 
 class ScoreAttemptSupersededError(RuntimeError):
@@ -543,40 +540,23 @@ class SQLStore(
         return payloads
 
     def current_score_result(self, session_id: Any) -> dict[str, Any] | None:
-        """Return the serving score result for a session (WS10 A3).
-
-        Serving = the result whose ``score_run`` is ``status='completed'`` and
-        ``is_current=true`` (there is no runless fallback). Returns
-        ``None`` when the session has no results at all; raises a
-        ``ScoreServingIntegrityError`` if results exist but none map to a
-        completed current run (rule 6 — surface the corruption, never serve a
-        stale non-current row).
-        """
+        """A scored session must have one result for its completed current run."""
         key = _to_storage_key(session_id)
         with self._scores_session_factory() as db:
             if db.get_bind().dialect.name == "postgresql" and not db.in_transaction():
                 db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            row = db.execute(
-                select(ScoreResultModel, ScoreRunModel.id)
-                .outerjoin(
-                    ScoreRunModel,
-                    and_(
-                        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                        ScoreRunModel.id == ScoreResultModel.score_run_id,
-                        ScoreRunModel.is_current.is_(True),
-                        ScoreRunModel.status == "completed",
-                    ),
-                )
-                .where(ScoreResultModel.session_id == key)
-                # Prefer the serving row, but retain a non-serving row to detect
-                # corruption in the same statement snapshot as the serving check.
-                .order_by(ScoreRunModel.id.is_not(None).desc(), ScoreResultModel.id)
-                .limit(1)
-            ).one_or_none()
-            if row is None:
+            identity = session_result_key(key)
+            result, serving_count, total = db.execute(
+                select(ScoreResultModel, identity.c.serving_count, identity.c.result_count)
+                .select_from(identity).outerjoin(ScoreResultModel, and_(
+                    ScoreResultModel.session_id == key, ScoreResultModel.id == identity.c.serving_id,
+                ))
+            ).one()
+            if serving_count > 1:
+                raise AmbiguousScoreResult()
+            if not total:
                 return None
-            result, serving_run_id = row
-            if serving_run_id is not None:
+            if result is not None:
                 from app.repositories.score_promotion_reads import serving_score_payload
 
                 return serving_score_payload(db, result, self.scores._serialize_row(result))
@@ -584,9 +564,9 @@ class SQLStore(
                 f"session {key} has score results but no completed current run"
             )
 
-    def score_result_for_run(self, session_id: Any, score_run_id: Any) -> dict[str, Any] | None:
-        """Return the result a completed run produced for a session, current or not (L161)."""
-        return score_result_for_run(self._scores_session_factory, self.scores._serialize_row, session_id, score_run_id)
+    def score_result_for_run(self, session_id: Any, score_run_id: Any, *, db=None) -> dict[str, Any] | None:
+        """Read the specified completed run (L161)."""
+        return score_result_for_run(self._scores_session_factory, self.scores._serialize_row, session_id, score_run_id, db=db)
 
     def current_serving_report(self, session_id: Any) -> dict[str, Any] | None:
         """Return the serving report for a session (WS10 A3 finding 4).
@@ -603,33 +583,18 @@ class SQLStore(
         """
         key = _to_storage_key(session_id)
         with self._scores_session_factory() as db:
-            serving_result = (
-                select(ScoreResultModel.id)
-                .join(
-                    ScoreRunModel,
-                    and_(
-                        ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                        ScoreRunModel.id == ScoreResultModel.score_run_id,
-                    ),
-                )
-                .where(ScoreResultModel.session_id == key)
-                .where(ScoreRunModel.is_current.is_(True))
-                .where(ScoreRunModel.status == "completed")
-                .order_by(ScoreResultModel.id)
-                .limit(1)
-                .scalar_subquery()
-            )
+            identity = session_result_key(key)
             # Finalize writes all three together; read them in one statement so
             # READ COMMITTED cannot mix states from different score attempts.
-            serving_result_id, report_payload, any_result = db.execute(
+            serving_result_id, serving_count, total, report_payload = db.execute(
                 select(
-                    serving_result,
+                    identity.c.serving_id, identity.c.serving_count, identity.c.result_count,
                     select(ReportModel.payload).where(ReportModel.session_id == key).limit(1).scalar_subquery(),
-                    select(ScoreResultModel.id).where(ScoreResultModel.session_id == key).exists(),
                 )
             ).one()
-
-            return self._validated_serving_report(key, serving_result_id, report_payload, any_result)
+            if serving_count > 1:
+                raise AmbiguousScoreResult()
+            return self._validated_serving_report(key, serving_result_id, report_payload, bool(total))
 
     def current_serving_reports(self, session_ids: Iterable[Any] | Select, *, tenant_id: str) -> dict[str, dict[str, Any]]:
         from app.repositories.serving_report_reads import current_serving_reports

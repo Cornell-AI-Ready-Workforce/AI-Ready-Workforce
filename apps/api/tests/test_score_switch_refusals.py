@@ -182,6 +182,52 @@ def test_reverse_refuses_if_current_run_changed(client, operator_headers, monkey
     assert rows_bytes(*before) == before
 
 
+@pytest.mark.parametrize(("bad", "code"), [
+    ("prior_run", "score_switch_prior_result_missing"),
+    ("prior_status", "score_switch_prior_result_missing"),
+    ("prior_duplicate", "score_switch_prior_result_missing"),
+    ("report_key", "score_switch_saved_rows_missing"),
+    ("report_tenant", "score_switch_saved_rows_missing"),
+    ("view_key", "score_switch_saved_rows_missing"),
+    ("saved_result", "score_switch_report_mismatch"),
+    ("saved_payload", "score_switch_report_mismatch"),
+    ("current_result", "score_switch_report_mismatch"),
+])
+def test_reverse_checks_each_original_before_restoring_any_rows(client, operator_headers, monkeypatch, bad, code, request):
+    from app.models.score_promotions import ScorePromotionModel
+
+    first, second, _, chunk = imported_pair(client, operator_headers, monkeypatch)
+    assert switch(client, operator_headers, chunk).status_code == 200
+    with SessionLocal.begin() as db:
+        saved = db.get(ScorePromotionModel, str(first.id))
+        other = db.get(ScorePromotionModel, str(second.id))
+        if bad == "prior_run":
+            saved.prior_run_id = other.prior_run_id
+        elif bad == "prior_status":
+            db.get(ScoreRunModel, saved.prior_run_id).status = "failed"
+        elif bad == "prior_duplicate":
+            from test_hot_json_reads import legacy_duplicate
+
+            legacy_duplicate(request, db, saved.saved_report["score_result_id"], str(uuid4()))
+        elif bad == "report_key":
+            saved.saved_report = {**saved.saved_report, "session_id": other.session_id}
+        elif bad == "report_tenant":
+            saved.saved_report = {**saved.saved_report, "tenant_id": "tenant_b"}
+        elif bad == "view_key":
+            saved.saved_view = {"session_id": other.session_id, "tenant_id": other.tenant_id}
+        elif bad == "saved_result":
+            saved.saved_report = {**saved.saved_report, "score_result_id": other.saved_report["score_result_id"]}
+        elif bad == "saved_payload":
+            saved.saved_report = {**saved.saved_report, "payload": other.saved_report["payload"]}
+        else:
+            db.get(ReportModel, saved.session_id).payload = other.saved_report["payload"]
+    before = rows_bytes("score_runs", "reports", "employer_session_views", "score_promotions")
+    for dry_run in (True, False):
+        response = switch(client, operator_headers, chunk, dry_run=dry_run, reverse=True)
+        assert response.status_code == 409 and response.json()["error_code"] == code
+        assert rows_bytes(*before) == before
+
+
 def test_reverse_refuses_without_saved_rows_and_promote_refuses_twice(client, operator_headers, monkeypatch):
     _, _, _, chunk = imported_pair(client, operator_headers, monkeypatch)
     response = switch(client, operator_headers, chunk, reverse=True)

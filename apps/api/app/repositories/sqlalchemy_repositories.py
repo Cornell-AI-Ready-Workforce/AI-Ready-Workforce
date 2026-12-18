@@ -361,8 +361,8 @@ class SQLAlchemyScoringRepository(ScoreMaterializationRepository):
     def get_score(self, session_id: UUID) -> ScoreResult | None:
         return _served_score(self._store.current_score_result(session_id))
 
-    def get_score_for_run(self, session_id: UUID, score_run_id: UUID | str) -> ScoreResult | None:
-        return _served_score(self._store.score_result_for_run(session_id, score_run_id))
+    def get_score_for_run(self, session_id: UUID, score_run_id: UUID | str, *, db=None) -> ScoreResult | None:
+        return _served_score(self._store.score_result_for_run(session_id, score_run_id, db=db))
 
     def save_report(self, report: Report) -> Report:
         refuse_retired_protocol(report.score_result.scoring_protocol)

@@ -258,7 +258,7 @@ def test_conversation_reuses_authorized_session(monkeypatch):
     monkeypatch.setattr(session_repository, "get_session", unexpected)
     assert workspace_service.conversation_items(str(uuid4()), tenant_id="tenant_a", session={
         "candidate_id": "candidate_a", "policy": {}, "_instrument_snapshot": {},
-    }) == {"items": [], "active_turn": None, "live_progress": None}
+    }) == {"items": [], "active_turn": None, "expiry": None, "live_progress": None}
 
 
 def test_the_projection_and_the_python_rule_agree_on_each_stored_protocol_shape_in_sqlite(rows, monkeypatch):

@@ -16,17 +16,16 @@ from app.models.assessments import (
     AssessmentParticipantModel,
     AssessmentRunModel,
 )
-from app.models.entities import (
-    ScoreResultModel,
-    ScoreRunModel,
-)
 from app.models.sessions import (
     SessionModel,
 )
+from app.repositories.serving_report_reads import serving_dimensions
 from app.schemas.contracts import (
     CohortFunnel,
     CohortGroupBreakdown,
     CohortReportResponse,
+    CohortScoreDistribution,
+    CohortScoreSpread,
     DeliverableQualityBandCounts,
 )
 from app.schemas.contracts import FluencyBand
@@ -351,41 +350,18 @@ def _load_cohort_data(
     tenant_id: str,
     run_id: str | None = None,
 ) -> tuple[list[CohortParticipantRow], int, list[str]]:
-    """Every tenant session with its run, the scope's invited count, and run order.
-
-    Suppression in one scope depends on every other scope, so the rows always
-    cover the whole tenant; ``assemble_cohort_report`` narrows them to the run.
-    """
-    current_scores = (
-        select(
-            ScoreResultModel.tenant_id.label("tenant_id"),
-            ScoreResultModel.session_id.label("session_id"),
-            ScoreResultModel.dimension_scores.label("dimension_scores"),
-            ScoreResultModel.scoring_protocol.label("scoring_protocol"),
-        )
-        .join(
-            ScoreRunModel,
-            and_(
-                ScoreRunModel.tenant_id == ScoreResultModel.tenant_id,
-                ScoreRunModel.id == ScoreResultModel.score_run_id,
-            ),
-        )
-        .where(ScoreRunModel.is_current.is_(True))
-        .where(ScoreRunModel.status == "completed")
-        .subquery()
-    )
+    """Load the whole tenant for suppression across runs and count invitations in scope."""
+    current_scores = serving_dimensions(tenant_id).subquery()
     statement = (
         select(
             SessionModel.id,
             SessionModel.status,
-            *(
-                SessionModel.policy[field].label(field)
-                for field in _POLICY_FIELDS
-            ),
+            *(SessionModel.policy[field].label(field) for field in _POLICY_FIELDS),
             _JsonType(SessionModel.policy).label("policy_type"),
             _JsonType(SessionModel.policy, literal("attempt_index")).label(
                 "attempt_index_type"
             ),
+            current_scores.c.serving_count,
             current_scores.c.dimension_scores,
             current_scores.c.scoring_protocol,
             AssessmentParticipantModel.run_id,
@@ -448,6 +424,8 @@ def _load_cohort_data(
 
     participant_rows: list[CohortParticipantRow] = []
     for source in source_rows:
+        if source.serving_count is not None and source.serving_count > 1:
+            raise CohortReportStateError("served_score_ambiguous")
         scored = score_publication(score_available=source.dimension_scores is not None).score_available
         if source.status == "scored" and not scored:
             raise CohortReportStateError("cohort report cannot serve a scored session without a current score")
@@ -516,14 +494,14 @@ def _breakdowns(
                     for dimension, distribution in aggregate.dimension_distributions.items()
                 },
                 dimension_distributions={
-                    dimension: {
+                    dimension: CohortScoreDistribution.model_validate({
                         f"score_{score}": count
                         for score, count in distribution.items()
-                    }
+                    })
                     for dimension, distribution in aggregate.dimension_distributions.items()
                 },
                 dimension_spreads={
-                    dimension: {"min": spread[0], "max": spread[1]}
+                    dimension: CohortScoreSpread(min=spread[0], max=spread[1])
                     for dimension, spread in aggregate.dimension_spreads.items()
                 },
                 dimension_scored_counts=aggregate.dimension_scored_counts,

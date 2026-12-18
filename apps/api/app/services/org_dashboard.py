@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
 from statistics import mean, median
+from typing import get_args
 
 from app.schemas.contracts import FluencyBand
 from app.schemas.org_portal import (
@@ -28,7 +29,7 @@ from app.services.cohort_report import band_counts, display_dimension_score
 from fastapi import HTTPException
 from sqlalchemy import literal
 
-DIMENSIONS = DimensionKey.__args__
+DIMENSIONS = get_args(DimensionKey)
 PRIMARY = DIMENSIONS[:4]
 # Generic plans need the literal event type to match ix_event_logs_session_started.
 SESSION_STARTED = literal("session_started", literal_execute=True)
@@ -42,13 +43,11 @@ def employee_population(db, tenant_id):
         AssessmentParticipantModel,
         AssessmentRunModel,
     )
+    from app.repositories.score_run_results import AmbiguousScoreResult
+    from app.repositories.serving_report_reads import serving_dimensions
     from app.repositories.session_reads import session_gates
     from app.models.events import (
         EventLogModel,
-    )
-    from app.models.entities import (
-        ScoreRunModel,
-        ScoreResultModel,
     )
 
     roots = list(db.execute(select(AssessmentParticipantModel, EmployeeUploadBatchModel, AssessmentRunModel)
@@ -74,10 +73,9 @@ def employee_population(db, tenant_id):
         EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids), EventLogModel.event_type == SESSION_STARTED,
         EventLogModel.producer == 'session_lifecycle', EventLogModel.actor == 'system',
         EventLogModel.trust_class == 'server_authoritative').group_by(EventLogModel.session_id)).all())
-    results = list(db.scalars(select(ScoreResultModel).join(ScoreRunModel,
-            (ScoreRunModel.tenant_id == ScoreResultModel.tenant_id) & (ScoreRunModel.id == ScoreResultModel.score_run_id) &
-            (ScoreRunModel.session_id == ScoreResultModel.session_id)).where(ScoreRunModel.tenant_id == tenant_id,
-            ScoreRunModel.session_id.in_(session_ids), ScoreRunModel.is_current.is_(True), ScoreRunModel.status == 'completed')))
+    results = db.execute(serving_dimensions(tenant_id, session_ids=session_ids)).all()
+    if any(row.serving_count > 1 for row in results):
+        raise AmbiguousScoreResult()
     # L541: a retired score counts as no score; each outcome counts its retired sessions.
     retired = {row.session_id for row in results if is_retired_protocol(row.scoring_protocol)}
     live = [row for row in results if row.session_id not in retired]
