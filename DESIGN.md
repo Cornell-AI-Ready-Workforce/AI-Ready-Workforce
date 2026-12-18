@@ -58,6 +58,35 @@ follows the series, never its rank, and any further series uses
 theme. Non-adjacent pairs can be close, so a legend and a per-day tooltip
 always name each series.
 
+### Public scenario library
+
+The public scenario library (`/tryout` on the shared app host,
+`apps/app/components/tryout-library/`) adds three things to this contract.
+They apply to that page only.
+
+- Display type: the page title, the featured title and the sheet title use a
+  system serif stack (Iowan Old Style, Palatino, Georgia). The page loads no
+  font file for it. Other text uses the candidate register fonts.
+- Illustration: each scenario has a flat illustration, drawn as inline SVG at
+  render time from code in `art/`. The illustration keeps its own palette and
+  makes no network request. The featured card stays dark fir green in both
+  themes, because its fir wedge is part of the picture. Page chrome reads the
+  theme tokens.
+- Ambient motion: a load sequence (cards rise, scene layers rise by depth, the
+  sun rises, city windows light in turn), slow ambient loops (drifting clouds
+  and mist, a tram, a sailboat, birds, glints), pointer parallax, a hover lift
+  and a morph from the card picture into the sheet picture (a view
+  transition). These use the page's own durations and an ease-out curve with
+  no overshoot. With reduced motion the page is still: no animation and no
+  transition.
+
+The illustration code sets CSS custom properties for depth and stagger through
+`style`; that is its only inline styling. The preview sheet is a native modal
+`<dialog>`, so the view transition can morph the picture into the top layer.
+Esc closes it and focus goes back to the card. **Begin** is a plain link to
+`/tryout/<key>`: a visit creates the participant, so nothing prefetches it.
+All page text is in `content.ts`.
+
 ## 2. Hard constraints
 
 ### Visual rules
