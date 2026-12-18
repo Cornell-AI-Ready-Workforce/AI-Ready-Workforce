@@ -186,9 +186,10 @@ def test_chat_final_review_example_counts_the_deliverables():
 # sha256 of the pre-L547 Recovery Day renders: the card system text, the chat system text, the
 # tip check and repair texts, and the three response schemas (sort_keys JSON).
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
+# chat_system carries the steps line on card steps (D6, fix round 4): the "Move:" line of the steps chat prompt.
 RD_RENDER_SHA256 = {
     "card_system": "8bcaf39661761332469a9631c582a802d5b3aed0e64639acd150132195220524",
-    "chat_system": "e34579d4e4354c7b01deef8c8f76b27701a9059d87db016f528ac6330020a402",
+    "chat_system": "ec9aa5225f96e7e6108e680fee6cadb8646dc59b498bf70a49c8525478a4d5e8",
     "tip_check": "7da5aa025205d2ddd4010a23bb6f0e44c4df708714ed8eb99d0974c9fc1e99d0",
     "tip_repair": "375d389d8f1a093b7e88b46d160b979bdf19561f43ff3af42bdaa53528054b05",
     "chat_schema": "8ade580bfeda07c41918d6c1db0890541fbb43f60c2d43b90e296e669a0ed3e2",

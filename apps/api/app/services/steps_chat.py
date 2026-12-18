@@ -40,6 +40,10 @@ FINAL_ACTS = {"opened": "opened", "viewed": "viewed", "person_edit": "saved", "p
 # The steps copy of the LIVE chat prompt (L547 adds the count word). Each edit names the start of exactly one LIVE line: the
 # full new line replaces it, and None removes it.
 STEPS_PROMPT_EDITS: tuple[tuple[str, str | None], ...] = (
+    ("Move:",
+     "Move: an entry in moves; made says whether the person earned it; rule says what earns it; quote is the evidence "
+     "when made. moves holds only the steps on the person's cards, and a skill has more steps than its card shows. "
+     "Refer to them as the steps on the card; state a count only as a count of card steps."),
     ("Take the order of events from final_review,",
      "Take the order of events from final_review, the message windows or a quoted text. When none of them gives the "
      "order, state what happened and leave out when it happened."),

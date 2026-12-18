@@ -28,6 +28,11 @@ from test_steps_score_job import PERSON, _served, steps  # noqa: F401
 LIVE_PROMPT_SHA256 = "1d8f15eae4ea50ed784f2afa7e855bf57a87144d30f89669b49b4bea8dc24126"
 # The full text of each edited line of the steps chat prompt (S11 owner picks, and the L547 count word), in prompt
 # order.
+# D6: the chat took the three steps of a card for the whole skill.
+CARD_STEPS_LINE = (
+    "Move: an entry in moves; made says whether the person earned it; rule says what earns it; quote is the evidence "
+    "when made. moves holds only the steps on the person's cards, and a skill has more steps than its card shows. "
+    "Refer to them as the steps on the card; state a count only as a count of card steps.")
 STEPS_LINES = [
     "Take the order of events from final_review, the message windows or a quoted text. When none of them gives the "
     "order, state what happened and leave out when it happened.",
@@ -35,6 +40,7 @@ STEPS_LINES = [
     "source_fact. Set flagged_move_id to the step the card line is about. When the fact concerns no step, state it and "
     "leave review_kind null. Put the source fact and its quote next to what the card says; the flag carries the doubt "
     "to the research team. The system adds the flag sentence after your answer; do not write it yourself.",
+    CARD_STEPS_LINE,
     "Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did "
     "with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they "
     "happened. An empty list means the record shows no such act for that file.",
@@ -73,13 +79,21 @@ def test_steps_prompt_differs_from_the_live_prompt_only_in_the_owner_picks():
     diff = list(difflib.ndiff(feedback_chat.CHAT_PROMPT.split("\n"), steps_chat.STEPS_CHAT_PROMPT.split("\n")))
     removed = [line[2:] for line in diff if line.startswith("- ")]
     added = [line[2:] for line in diff if line.startswith("+ ")]
-    starts = ["Take the order of events from final_review,", "When a source contradicts a card line,", "Plan item:",
+    starts = ["Take the order of events from final_review,", "When a source contradicts a card line,", "Move:", "Plan item:",
               "Judge's detail:", "Final review:", "final_review, right (one document read again):",
               "example request, right:"]
     assert len(removed) == len(starts) and all(line.startswith(start) for line, start in zip(removed, starts))
     assert added == STEPS_LINES
     assert {"dil_6", "dil_7", "dil_9"} <= step_questions().keys()
     assert "diligence." not in steps_chat.STEPS_CHAT_PROMPT
+
+
+def test_the_steps_prompt_says_moves_hold_only_the_card_steps():
+    live = ("Move: an entry in moves; made says whether the person earned it; rule says what earns it; quote is the "
+            "evidence when made.")
+    steps_lines, live_lines = steps_chat.STEPS_CHAT_PROMPT.split("\n"), feedback_chat.CHAT_PROMPT.split("\n")
+    assert CARD_STEPS_LINE in steps_lines and live not in steps_lines
+    assert live in live_lines and CARD_STEPS_LINE not in live_lines
 
 
 def test_steps_chat_opens_and_replies_end_to_end(steps, monkeypatch):  # noqa: F811
