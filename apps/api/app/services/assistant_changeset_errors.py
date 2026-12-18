@@ -8,18 +8,16 @@ from app.services.assistant_read_truncation import MAX_ASSISTANT_TOOL_RESULT_BYT
 
 
 _REMOVAL_MESSAGE = (
-    "The participant removed text from this part of {path} after they sent this request, so nothing was "
-    "saved. participant_text holds the text around the removal as it is now. Leave it as it is. Reply now "
-    "without another change call: tell the participant that the request conflicts with their removal, ask "
-    "which one to keep, and say that nothing from this request is saved yet."
+    "The user removed text in {path} after sending this request. saved_text shows the current text around "
+    "the removal. Keep the removal. Reply now. Explain the conflict, ask which change to keep and say "
+    "that nothing from this request has been saved."
 )
 
 _CHANGESET_COMPILE_ERROR_MESSAGES = {
-    "participant_edit_conflict": (
-        "The participant edited this part of {path} after they sent this request, so nothing was saved. Their "
-        "newer text is in participant_text. Leave it as it is. Reply now without another change call: tell the "
-        "participant which newer edit of theirs conflicts with the request, ask which one to keep, and say that "
-        "nothing from this request is saved yet."
+    "saved_edit_conflict": (
+        "The user edited {path} after sending this request. saved_text shows their newer edit. Keep it. "
+        "Reply now. Explain which edit conflicts with the request, ask which change to keep and say that "
+        "nothing from this request has been saved."
     ),
     "write_file_no_op": "The write call changed nothing: the content is the same as the current file. If the file already does what the user asked, say so in your reply. Otherwise send the changed content.",
     "stale_base_revision": "The {tool} call did not apply: the revision you sent is not the file's current revision. Use the current revision of the file from Current file reads or a new read, then send the {tool} call again.",
@@ -29,7 +27,7 @@ _CHANGESET_COMPILE_ERROR_MESSAGES = {
 
 
 def participant_edit_conflict_result(path: str, text: str, *, removal: bool) -> dict[str, Any]:
-    code = "participant_edit_conflict"
+    code = "saved_edit_conflict"
     template = _REMOVAL_MESSAGE if removal else _CHANGESET_COMPILE_ERROR_MESSAGES[code]
     result: dict[str, Any] = {
         "ok": False, "error_code": code, "path": path, "message": template.format(path=path),
@@ -37,10 +35,10 @@ def participant_edit_conflict_result(path: str, text: str, *, removal: bool) -> 
     # Account for the longer field name when using the read tool's UTF-8 cut marker.
     fitted = _fitted_read(
         result, text, total_bytes=len(text.encode()), offset=0, paged=True,
-        budget=MAX_ASSISTANT_TOOL_RESULT_BYTES - (len("participant_text") - len("content")),
+        budget=MAX_ASSISTANT_TOOL_RESULT_BYTES - (len("saved_text") - len("content")),
     )
     assert fitted is not None
-    return {**result, "participant_text": fitted["content"]}
+    return {**result, "saved_text": fitted["content"]}
 
 
 def changeset_compile_error_result(

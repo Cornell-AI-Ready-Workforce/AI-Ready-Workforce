@@ -79,7 +79,7 @@ def list_prior_read_results(
             range_offset = offset if result.get("status") == "source" else 0
             prior = latest_by_range.get((artifact_id, range_offset))
             # Grouped reads can return a shorter head for a revision we have already seen.
-            if prior is not None and "content_offset" not in prior and "content_offset" not in result:
+            if prior is not None and prior.get("content_offset", 0) == offset:
                 if result.get("truncated") and (
                     not prior.get("truncated")
                     or prior["truncation"]["content_bytes_returned"] >= result["truncation"]["content_bytes_returned"]

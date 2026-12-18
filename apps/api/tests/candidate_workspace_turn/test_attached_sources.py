@@ -80,7 +80,7 @@ def test_read_of_an_unattached_source_returns_an_error_the_model_can_act_on(clie
 
     assert json.loads(calls[1]["messages"][-1]["content"]) == {
         "ok": False, "error_code": "source_not_attached",
-        "message": "sources/latency-source-2.md is not attached. Name it, ask the participant to attach it, "
+        "message": "sources/latency-source-2.md is not attached. Name it, ask the user to attach it, "
                    "and answer from the attached sources.",
     }
     assert all(BETA not in json.dumps(call["messages"]) for call in calls)

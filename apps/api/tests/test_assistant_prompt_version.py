@@ -20,6 +20,8 @@ from app.schemas.simulation import AssistantContextSnapshot, AssistantStageRef
 from app.services import assistant, assistant_context, assistant_generic_v3, assistant_interaction
 from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
+from app.services.assistant_changeset_errors import participant_edit_conflict_result
+from app.services.assistant_read_batch import recoverable_read_message
 from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
 from app.services.candidate_workspace_turn import prompt as workspace_prompt
 
@@ -28,6 +30,7 @@ API_ROOT = Path(__file__).resolve().parents[1]
 # Append a new pair when the Assistant's fixed prompt text changes, and set the same label in
 # assistant_policy.yaml. Never replace a published label's hash: stored llm_call_records keep it.
 # 0.3.6 and earlier predate this pin; 0.3.6 covered several prompt changes after 2026-10-10.
+# Separate experiments used 0.3.13 and 0.3.14. Keep their labels distinct from this branch.
 ASSISTANT_PROMPT_SHA256 = {
     "0.3.7": "aed708c5651efa198562f7d6c7c6ccb9994a9d181141ceb40956a6479beebd56",
     "0.3.9": "2742b9304e1e6601a30e1be05fc9c5d5c0ee9e13b522cf2b08cb484f7af5b143",
@@ -38,6 +41,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.16": "3e0b3ac58ddacd7b9f4218dba20fba56a53ad7065848ca7aeb3031e85c644ff0",
     "0.3.17": "0730ec8a523a20c27b5415daa3754e49278116cb702a4adecdf86659277b07e0",
     "0.3.18": "8807b7af2c408aa9883e08a03b2caa670d873ddbbcf3948bf074ee25c1f849a8",
+    "0.3.19": "6106c23c5d74a26095f54618eaa2559a73a37b2307984c44f7c6eadf7eeb6b1d",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -210,6 +214,10 @@ def assistant_prompt_fingerprint():
     for backend in ("docker", "disabled"):
         variants = _generic_tool_variants(backend)
         parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
+    for removal in (True, False):
+        parts.append(participant_edit_conflict_result("reply.md", "Friday.", removal=removal))
+    for code in ("read_paths_invalid", "source_not_attached"):
+        parts.append(recoverable_read_message(code, "brief.md"))
     exchange = AssistantToolExchange("call_1", "read", {"path": "sources/request.md"}, {"content": "Friday."})
     parts.append(_workspace_messages("PROMPT", (exchange,), continuation_from="Partial reply", system_message="SYSTEM"))
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

@@ -151,7 +151,7 @@ def test_repeated_inline_run_in_one_text_element(turn):
     proposed = head["content"].replace(saved, inline("A" * 4 + "C" + "B" * 12))
     turn.run(turn.write(proposed))
     turn.unchanged(head["revision_id"])
-    assert turn.results[-1]["error_code"] == "participant_edit_conflict"
+    assert turn.results[-1]["error_code"] == "saved_edit_conflict"
 
 
 @pytest.mark.parametrize("tool", ["edit", "write"])
@@ -180,7 +180,7 @@ def test_identical_inline_text_belongs_to_its_own_paragraph(turn, tool, target, 
         assert turn.head()["content"] == proposed
     else:
         turn.unchanged(head["revision_id"])
-        assert turn.results[-1]["error_code"] == "participant_edit_conflict"
+        assert turn.results[-1]["error_code"] == "saved_edit_conflict"
 
 
 @pytest.mark.parametrize(("after", "inserted"), [

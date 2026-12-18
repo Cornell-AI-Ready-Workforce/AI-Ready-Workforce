@@ -12,6 +12,11 @@ from app.services.assistant_read_truncation import (
 from app.services.candidate_workspace_read_tool import MAX_READ_PATHS
 
 _RECOVERABLE_READ_TOOL_ERROR_MESSAGES = {
+    "read_paths_invalid": (
+        f"Send paths alone as a list of 2 to {MAX_READ_PATHS} distinct paths from the Visible workspace JSON. "
+        "Each path has 1 to 256 characters, no leading slash and no '..' part. "
+        "For one file or a range, send path with optional offset and length."
+    ),
     "artifact_selector_invalid": (
         "Send exactly one of artifact_id or path. Copy it from the Visible workspace JSON. "
         "A path has 1 to 256 characters, no leading slash and no '..' part."
@@ -37,7 +42,7 @@ _RECOVERABLE_READ_TOOL_ERROR_MESSAGES = {
     ),
 }
 SOURCE_NOT_ATTACHED_MESSAGE = (
-    "{path} is not attached. Name it, ask the participant to attach it, and answer from the attached sources."
+    "{path} is not attached. Name it, ask the user to attach it, and answer from the attached sources."
 )
 
 
@@ -64,10 +69,10 @@ def batch_paths(arguments: dict[str, Any]) -> list[str]:
         or not 2 <= len(raw) <= MAX_READ_PATHS
         or not all(isinstance(path, str) for path in raw)
     ):
-        raise AssistantToolError("artifact_selector_invalid")
-    paths = [_validate_artifact_pattern(path, field_name="artifact_selector") for path in raw]
+        raise AssistantToolError("read_paths_invalid")
+    paths = [_validate_artifact_pattern(path, field_name="read_paths") for path in raw]
     if len(paths) != len(set(paths)):
-        raise AssistantToolError("artifact_selector_invalid")
+        raise AssistantToolError("read_paths_invalid")
     return paths
 
 

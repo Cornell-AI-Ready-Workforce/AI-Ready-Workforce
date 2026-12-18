@@ -83,7 +83,7 @@ def test_grouped_read_never_disambiguates_by_attachment_and_projects_source_html
     {"paths": ["a.md", "b.md"], "length": 1}, {"paths": ["a.md", "b.md"], "offset": 0},
 ])
 def test_bad_batch_selector_rejects_the_entire_request(workspace, args):
-    with pytest.raises(AssistantToolError, match="^artifact_selector_invalid$"):
+    with pytest.raises(AssistantToolError, match="^read_paths_invalid$"):
         _read(**args)
     workspace[0].assert_not_called()
     workspace[1].assert_not_called()
@@ -152,6 +152,22 @@ def test_only_generic_turns_execute_a_grouped_read(persona, workspace, monkeypat
         workspace[0].assert_not_called()
 
 
+def test_grouped_read_explains_how_to_correct_the_request(workspace, monkeypatch):
+    complete = Mock()
+    monkeypatch.setattr(tools, "complete_tool_invocation", complete)
+    execute = tools._requested_row_executor(
+        append_requested_event=Mock(), assistant_persona="generic_v3", attached_source_ids=frozenset(),
+        check_cancelled=Mock(), execute_mutation_row=Mock(), prepared=Mock(), session_id="ours",
+    )
+    execute({"invocation_id": "one", "tool_name": "read", "arguments": {"paths": ["a.md", "a.md"]}})
+    result = complete.call_args.kwargs["result"]
+    assert result["error_code"] == "read_paths_invalid"
+    assert "2 to 4 distinct" in result["message"] and "offset" in result["message"]
+    execute({"invocation_id": "two", "tool_name": "read", "arguments": {"paths": ["a.md", "b.md"]}})
+    assert [r["content"] for r in complete.call_args.kwargs["result"]["files"]] == ["Alpha", "Beta"]
+    workspace[0].assert_called_once()
+
+
 def test_grouped_read_still_needs_an_explicit_attachment_set(workspace):
     with pytest.raises(AssistantToolError, match="^attached_source_ids_required$"):
         _read(paths=["a.md", "b.md"], attached=None)
@@ -169,17 +185,18 @@ def test_large_metadata_does_not_fail_other_reads_or_offer_a_zero_byte_continuat
     assert successful == _read(path="b.md")
 
 
-@pytest.mark.parametrize("previous", ["write", "read"])
+@pytest.mark.parametrize("previous", ["write", "read", "explicit_length"])
 def test_grouped_head_does_not_shorten_an_earlier_complete_read(workspace, monkeypatch, previous):
     visible, _ = workspace
     visible.return_value = [_file("a.md", "x" * 50_000), _file("b.md", "y" * 50_000)]
     receipts = []
+    original = _read(path="a.md", **({"length": 50_000} if previous == "explicit_length" else {}))
     if previous == "write":
         visible.return_value[0]["latest_revision"].update(
             created_by_actor="assistant", created_from_changeset_id="change",
         )
     else:
-        receipts.append({"result": _read(path="a.md"), "completed_at": 1})
+        receipts.append({"result": original, "completed_at": 1})
     later = _read(paths=["a.md", "b.md"])
     assert later["files"][0]["truncated"]
     receipts.append({"result": later, "completed_at": 2})
@@ -192,7 +209,7 @@ def test_grouped_head_does_not_shorten_an_earlier_complete_read(workspace, monke
         visible_artifacts=visible.return_value,
     )
 
-    assert carried == [_read(path="a.md"), later["files"][1]]
+    assert carried == [original, later["files"][1]]
 
 
 def test_budget_reserves_space_for_the_source_projection_only(workspace):

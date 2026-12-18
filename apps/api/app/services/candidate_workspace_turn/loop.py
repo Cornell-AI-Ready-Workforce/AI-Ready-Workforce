@@ -250,7 +250,7 @@ def _run_tool_steps(
         conflict = next((
             exchange.output for exchange in tool_history
             if exchange.tool_name in MUTATION_WORKSPACE_TOOL_NAMES
-            and exchange.output.get("error_code") == "participant_edit_conflict"
+            and exchange.output.get("error_code") == "saved_edit_conflict"
         ), None)
         if conflict is not None:
             append_requested_event(row)

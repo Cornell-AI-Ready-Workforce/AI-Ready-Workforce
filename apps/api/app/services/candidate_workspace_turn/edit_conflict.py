@@ -16,7 +16,7 @@ from app.services.candidate_workspace_turn.events import _event_position
 class ParticipantEditConflict(AssistantChangesetCompileError):
     def __init__(self, path: str, text: str, *, removal: bool) -> None:
         # Only the code may enter exception messages and event payloads.
-        super().__init__("participant_edit_conflict")
+        super().__init__("saved_edit_conflict")
         self.result = participant_edit_conflict_result(path, text, removal=removal)
 
 

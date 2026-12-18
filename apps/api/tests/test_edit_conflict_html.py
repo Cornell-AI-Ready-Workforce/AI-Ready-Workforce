@@ -52,7 +52,7 @@ def test_restored_inline_text_cannot_be_taken_from_a_sibling(monkeypatch, mode, 
     check(monkeypatch, before, restored, adjacent, mode=mode, restore=True)
     with pytest.raises(edit_conflict.ParticipantEditConflict) as refusal:
         check(monkeypatch, before, restored, adjacent.replace(second, ""), mode=mode, restore=True)
-    assert refusal.value.result["participant_text"] == second
+    assert refusal.value.result["saved_text"] == second
 
 
 @pytest.mark.parametrize("space", ["\u00a0", "\u2003"])

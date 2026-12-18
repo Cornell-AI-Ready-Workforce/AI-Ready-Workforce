@@ -22,18 +22,16 @@ from app.services.candidate_workspace_assistant_turn import run_candidate_worksp
 PATH = "outputs/kickoff_email.md"
 OTHER = "outputs/plan.md"
 NOTE = {"summary": "Revise kickoff email", "rationale": "Candidate requested the edit."}
-CODE = "participant_edit_conflict"
+CODE = "saved_edit_conflict"
 MESSAGE = (
-    "The participant edited this part of {path} after they sent this request, so nothing was saved. Their "
-    "newer text is in participant_text. Leave it as it is. Reply now without another change call: tell the "
-    "participant which newer edit of theirs conflicts with the request, ask which one to keep, and say that "
-    "nothing from this request is saved yet."
+    "The user edited {path} after sending this request. saved_text shows their newer edit. Keep it. "
+    "Reply now. Explain which edit conflicts with the request, ask which change to keep and say that "
+    "nothing from this request has been saved."
 )
 REMOVAL = (
-    "The participant removed text from this part of {path} after they sent this request, so nothing was "
-    "saved. participant_text holds the text around the removal as it is now. Leave it as it is. Reply now "
-    "without another change call: tell the participant that the request conflicts with their removal, ask "
-    "which one to keep, and say that nothing from this request is saved yet."
+    "The user removed text in {path} after sending this request. saved_text shows the current text around "
+    "the removal. Keep the removal. Reply now. Explain the conflict, ask which change to keep and say "
+    "that nothing from this request has been saved."
 )
 
 
@@ -116,7 +114,7 @@ class Turn:
     def conflict(self, text, message=MESSAGE, path=PATH):
         assert self.results[-1] == {
             "ok": False, "error_code": CODE, "message": message.format(path=path),
-            "path": path, "participant_text": text,
+            "path": path, "saved_text": text,
         }
 
 
@@ -160,7 +158,7 @@ def test_stale_then_conflict_and_replay(turn):
     events = session_repository.list_events(UUID(turn.session_id))
     failures = [event["payload"] for event in events if event["event_type"] == "assistant_changeset_prepare_failed"]
     assert [payload["error_code"] for payload in failures] == ["stale_base_revision", CODE]
-    assert all("participant_text" not in event["payload"] for event in events)
+    assert all("saved_text" not in event["payload"] for event in events)
 
 
 def test_different_line(turn):
@@ -341,7 +339,7 @@ def test_long_conflict(turn, caplog):
     result, = turn.results
     assert result["error_code"] == CODE
     assert len(json.dumps(result, ensure_ascii=False).encode()) <= MAX_ASSISTANT_TOOL_RESULT_BYTES
-    prefix, marker = result["participant_text"].rsplit("\n", 1)
+    prefix, marker = result["saved_text"].rsplit("\n", 1)
     returned = len(prefix.encode())
     assert 0 < returned < len(text.encode())
     assert text.startswith(prefix)
