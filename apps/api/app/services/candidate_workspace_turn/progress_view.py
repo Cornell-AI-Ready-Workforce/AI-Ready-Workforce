@@ -24,6 +24,8 @@ from app.core.workspace_errors import WorkspaceConflictError
 from app.db.router import get_session_for_tenant
 from app.models.events import EventLogModel
 from app.models.workspace import CandidateWorkspaceToolInvocationModel
+from app.services.assistant_read_batch import batch_paths
+from app.services.assistant_read_truncation import AssistantToolError
 from app.services.candidate_workspace import artifact_path
 from app.services.candidate_workspace_turn import turn_progress_store
 
@@ -61,6 +63,16 @@ def _read_path(arguments: dict[str, Any], artifacts_by_id: dict[str, dict[str, A
     return path if path in artifact_paths else ""
 
 
+def _read_names(arguments: dict[str, Any], artifacts_by_id: dict[str, dict[str, Any]], paths: set[str]) -> str:
+    if "paths" not in arguments:
+        return _read_path(arguments, artifacts_by_id, paths).rsplit("/", 1)[-1]
+    try:
+        requested = batch_paths(arguments)
+    except AssistantToolError:
+        return ""
+    return ", ".join(path.rsplit("/", 1)[-1] for path in requested if path in paths)
+
+
 def _active_assistant_activity_label(
     *,
     tool_name: str,
@@ -73,8 +85,8 @@ def _active_assistant_activity_label(
     fallback = "Working"
     if tool_name == "read":
         fallback = "Reading a file"
-        basename = _read_path(arguments, artifacts_by_id, artifact_paths).rsplit("/", 1)[-1]
-        label = f"Reading {basename}" if basename else fallback
+        names = _read_names(arguments, artifacts_by_id, artifact_paths)
+        label = f"Reading {names}" if names else fallback
     elif tool_name in {"edit", "patch", "write"}:
         fallback = "Drafting changes"
         label = fallback
@@ -137,17 +149,21 @@ def _finished_activity_label(
     fallback = FINISHED_FALLBACK_LABELS.get(tool_name, "Worked") + suffix
     raw_paths: list[Any]
     if tool_name == "read":
-        prefix, raw_paths = "Read ", [_read_path(arguments, artifacts_by_id, artifact_paths)]
+        names = _read_names(arguments, artifacts_by_id, artifact_paths)
+        if not names:
+            return fallback
+        prefix = "Read request for " if "paths" in arguments else "Read "
+        label = prefix + names + suffix
     elif tool_name in {"write", "edit", "patch"}:
         entries = arguments.get("changes" if tool_name == "edit" else "files")
         prefix = PROPOSED_CHANGES
         raw_paths = [entry.get("path") for entry in entries if isinstance(entry, dict)] if isinstance(entries, list) else []
+        paths = dict.fromkeys(path.strip() for path in raw_paths if isinstance(path, str) and path.strip())
+        if not paths:
+            return fallback
+        label = prefix + ", ".join(path.rsplit("/", 1)[-1] for path in paths) + suffix
     else:
         return fallback
-    paths = dict.fromkeys(path.strip() for path in raw_paths if isinstance(path, str) and path.strip())
-    if not paths:
-        return fallback
-    label = prefix + ", ".join(path.rsplit("/", 1)[-1] for path in paths) + suffix
     if assistant_persona == "generic_v3":
         return label
     return _candidate_label(label, mode=assistant_mode) or fallback
@@ -222,7 +238,8 @@ def _tool_step(row: dict[str, Any], label_context: dict[str, Any], interrupted: 
         return {"kind": "tool", "label": label, "started_at": row["created_at"], "ended_at": None}
     # An ended turn shows an interrupted call by its finished label and no end; the read marks it stopped.
     label = _finished_activity_label(
-        tool_name=row["tool_name"], arguments=arguments, failed=not interrupted and row["status"] == "failed",
+        tool_name=row["tool_name"], arguments=arguments,
+        failed=not interrupted and (row["status"] == "failed" or row.get("refused", False)),
         **label_context,
     )
     return {
@@ -317,6 +334,16 @@ def _turn_steps(
     return steps
 
 
+def turn_labels(artifacts_by_id: dict[str, dict], session: dict) -> dict:
+    mode = str((session.get("policy") or {}).get("assistant_mode", "assessment")).strip().lower()
+    return {
+        "artifacts_by_id": artifacts_by_id,
+        "artifact_paths": {artifact_path(artifact) for artifact in artifacts_by_id.values()},
+        "assistant_mode": mode if mode in {"practice", "assessment_ai_assisted"} else "assessment",
+        "assistant_persona": (session.get("_instrument_snapshot") or {}).get("assistant_persona"),
+    }
+
+
 def turn_progress(
     stream: Any,
     starts: dict[str, tuple[str, dict[str, Any]]],
@@ -334,6 +361,17 @@ def turn_progress(
         if record["assistant_turn_id"] in starts and record["step_index"] is not None:
             records.setdefault(record["assistant_turn_id"], []).append(record)
     invocations = _invocations_by_turn(stream.tenant_id, stream.session_id) if starts else {}
+    # A refused change completes its invocation so the model can retry. Its prepare event
+    # marks the failed step without loading the full tool results into every poll.
+    refused = {
+        event["payload"]["assistant_tool_invocation_id"]
+        for event in stream.events
+        if event["event_type"] == "assistant_changeset_prepare_failed"
+        and event["payload"].get("assistant_tool_invocation_id")
+    }
+    for rows in invocations.values():
+        for row in rows:
+            row["refused"] = row["invocation_id"] in refused
     live = None
     if active_turn is not None:
         turn_id = active_turn["assistant_turn_id"]

@@ -102,12 +102,11 @@ def recent_assistant_exchanges(session_id: UUID) -> list[tuple[str, str]]:
 HISTORY_TRUNCATED_NOTE = "Earlier messages were cut from this history. Do not guess what they said."
 
 def workspace_conversation(
-    session_id: UUID, *, before_message_id: str | None = None,
+    session_id: UUID, *, tenant_id: str, before_message_id: str | None = None,
 ) -> tuple[str, bool]:
     """Keep up to 24,000 characters, starting at a retained message's role label."""
     lines = []
-    session = session_repository.get_session(session_id)
-    items = workspace_service.conversation_items(str(session_id), tenant_id=session.tenant_id)["items"]
+    items = workspace_service.conversation_items(str(session_id), tenant_id=tenant_id, history_only=True)["items"]
     for item in items:
         if item["kind"] == "change_set":
             change = item["changeset"]
@@ -181,6 +180,24 @@ def open_artifact_line(path: str, *, generic_v3: bool = True) -> str:
     return f"{'User' if generic_v3 else 'Candidate'} currently has {path} open."
 
 
+def with_open_file(
+    context: str,
+    artifacts: list[dict[str, Any]],
+    metadata: dict[str, Any] | None,
+    attached: frozenset[str],
+    *,
+    generic_v3: bool,
+) -> str:
+    """Only name an open file that the Assistant can read (L346)."""
+    path = metadata.get("open_artifact_path") if isinstance(metadata, dict) else None
+    if isinstance(path, str) and path and any(
+        artifact_path(row) == path and (row["status"] != "source" or str(row["artifact_id"]) in attached)
+        for row in artifacts
+    ):
+        return f"{open_artifact_line(path, generic_v3=generic_v3)}\n{context}"
+    return context
+
+
 def prepare_assistant_interaction(
     *,
     session_id: UUID,
@@ -244,9 +261,9 @@ def prepare_assistant_interaction(
             }
         )
     if generic_v3:
-        simulation_context = ""
+        # The workspace turn reads the open file, manifest and attachments together after claiming the turn.
+        context = ""
         assembled = AssembledMemoryContext("", [], [], {}, message, 0)
-        fallback_context = ""
     else:
         simulation_context = render_assistant_context(assistant_context_snapshot)
         session_digest_service.refresh(session_id, tenant_id=user.tenant_id, force=False)
@@ -259,49 +276,20 @@ def prepare_assistant_interaction(
                 session_id=session_id,
             )
         )
-        fallback_context = str(case_payload.get("scenario") or "")
-    workspace_artifacts = workspace_service.list_artifacts(str(session_id))
-    visible_workspace_context = (
-        render_visible_workspace_manifest(workspace_artifacts, assistant_persona="generic_v3" if generic_v3 else None)
-        if purpose == "candidate_workspace_assistant_turn"
-        else render_visible_workspace_context(workspace_artifacts)
-    )
-    open_artifact_path = (
-        request_message_metadata.get("open_artifact_path")
-        if isinstance(request_message_metadata, dict)
-        else None
-    )
-    # The open file is named to the Assistant unless it is a source the participant has not attached (L346).
-    if (
-        isinstance(open_artifact_path, str)
-        and open_artifact_path
-        and any(
-            artifact_path(artifact) == open_artifact_path
-            and (
-                artifact["status"] != "source"
-                or (
-                    bool(request_message_id)
-                    and str(artifact["artifact_id"]) in attached_source_ids(str(session_id), str(request_message_id))
-                )
-            )
-            for artifact in workspace_artifacts
+        artifacts = workspace_service.list_artifacts(str(session_id))
+        visible = (
+            render_visible_workspace_manifest(artifacts)
+            if purpose == "candidate_workspace_assistant_turn"
+            else render_visible_workspace_context(artifacts)
         )
-    ):
-        visible_workspace_context = (
-            f"{open_artifact_line(open_artifact_path, generic_v3=generic_v3)}\n"
-            f"{visible_workspace_context}"
-        )
-    context = "\n\n".join(
-        part
-        for part in [
-            visible_workspace_context,
-            simulation_context,
-            assembled.context_text or fallback_context,
-        ]
-        if part
-    )
+        if request_message_metadata and request_message_metadata.get("open_artifact_path"):
+            attached = attached_source_ids(str(session_id), request_message_id) if request_message_id else frozenset()
+            visible = with_open_file(visible, artifacts, request_message_metadata, attached, generic_v3=False)
+        context = "\n\n".join(part for part in (
+            visible, simulation_context, assembled.context_text or str(case_payload.get("scenario") or ""),
+        ) if part)
     conversation, history_truncated = (
-        workspace_conversation(session_id, before_message_id=request_message_id)
+        workspace_conversation(session_id, tenant_id=user.tenant_id, before_message_id=request_message_id)
         if generic_v3 else ("", False)
     )
     if history_truncated:
@@ -401,7 +389,7 @@ def record_assistant_interaction_trace(
         policy_version=policy_version,
         memory_entry_ids=assembled.memory_entry_ids,
         chunk_ids=assembled.chunk_ids,
-        ranking_features=assembled.ranking_features,
+        ranking_features=dict(assembled.ranking_features),
         query_text=assembled.query_text,
         token_budget=assembled.token_budget,
     )

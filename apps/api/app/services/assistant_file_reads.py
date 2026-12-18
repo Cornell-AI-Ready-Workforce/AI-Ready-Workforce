@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from copy import deepcopy
 from typing import Any
 
@@ -17,6 +18,13 @@ def _read_text_bytes(result: dict[str, Any]) -> bytes | None:
     encoded = content.encode("utf-8")
     returned = result.get("truncation", {}).get("content_bytes_returned")
     return encoded[:returned]
+
+
+def read_results(result: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """Yield individual successful reads, whether requested alone or in a group."""
+    for file in result.get("files", [result]):
+        if file.get("ok") is not False:
+            yield file
 
 
 def list_prior_read_results(
@@ -50,8 +58,7 @@ def list_prior_read_results(
     )
     preloaded = {str(result["artifact_id"]): result for result in preloaded_reads or ()}
     latest_by_range: dict[tuple[str, int], dict[str, Any]] = {}
-    for row in rows:
-        result = row["result"]
+    for result in (file for row in rows for file in read_results(row["result"])):
         artifact_id = str(result.get("artifact_id") or "")
         revision_id = str(result.get("revision_id") or "")
         if (
@@ -70,6 +77,14 @@ def list_prior_read_results(
                 if returned is not None and offset + returned <= supplied["truncation"]["content_bytes_returned"]:
                     continue
             range_offset = offset if result.get("status") == "source" else 0
+            prior = latest_by_range.get((artifact_id, range_offset))
+            # Grouped reads can return a shorter head for a revision we have already seen.
+            if prior is not None and prior.get("content_offset", 0) == offset:
+                if result.get("truncated") and (
+                    not prior.get("truncated")
+                    or prior["truncation"]["content_bytes_returned"] >= result["truncation"]["content_bytes_returned"]
+                ):
+                    continue
             latest_by_range[artifact_id, range_offset] = deepcopy(result)
 
     default_reads = []
@@ -89,7 +104,11 @@ def list_prior_read_results(
             continue
         prior = latest_by_range.get((artifact_id, 0))
         if prior is not None and "content_offset" not in prior:
-            continue
+            if not prior.get("truncated"):
+                continue
+            # An applied write entitles the next turn to the full single-file read budget.
+            del latest_by_range[artifact_id, 0]
+            prior = None
 
         default = _truncate_read_result(_artifact_read_result(artifact))
         if prior is not None:

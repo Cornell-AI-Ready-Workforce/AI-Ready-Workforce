@@ -1,5 +1,4 @@
-"""Refused Assistant writes: the sanitized code compilation and apply share, the model-facing
-output refusal fields, and the candidate output message."""
+"""Sanitized Assistant write errors and the rule messages shared with the editor."""
 
 from __future__ import annotations
 
@@ -11,19 +10,8 @@ from app.content.formats.spec import FormatError
 from app.content.output_html_rules import RULES, OutputHTMLValidationError
 from app.core.output_html import parse_output
 
-GENERIC_REFUSAL: str = RULES["refusals"]["generic"]
-# DESIGN.md § Files, editing, and selection (H27). Only rules a candidate can trigger by typing,
-# pasting, a toolbar action, a save beside a parallel revision or a scoped Assistant request
-# have their own message; every other rule (css_*, svg_*, color_literal, slide_*, notes_*,
-# structure, span and size rules, attribute_size) gets the generic message (owner decision).
-# The sentences live in the shared rule table, which the browser reads too.
+# The Assistant and editor share the named messages. Their generic failed-save messages differ.
 OUTPUT_REFUSAL_MESSAGES: dict[str, str] = RULES["refusals"]["messages"]
-
-
-def output_refusal_message(rule: str) -> str:
-    """The candidate-facing message for a refused output change."""
-    return OUTPUT_REFUSAL_MESSAGES.get(rule, GENERIC_REFUSAL)
-
 
 # The contract refusals that assistant_write_code names.
 CONTRACT_REFUSALS = (DeckHTMLValidationError, FormatError, OutputHTMLValidationError)

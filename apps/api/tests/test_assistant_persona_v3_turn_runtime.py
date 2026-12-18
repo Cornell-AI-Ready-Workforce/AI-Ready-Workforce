@@ -84,6 +84,9 @@ def test_v3_recorded_prompt_excludes_private_context(
     def completion(**kwargs):
         assert kwargs["extra_body"]["reasoning_effort"] == "medium"
         assert not {"temperature", "top_p", "top_k", "thinking_budget"} & kwargs.keys()
+        model_input = json.dumps([kwargs["messages"], kwargs.get("tools")]).casefold()
+        for framing in ("candidate", "assessment", "participant"):
+            assert framing not in model_input
         sent_messages.append(kwargs["messages"])
         if attempt_index == 2 and len(sent_messages) == 1:
             return {
@@ -116,7 +119,7 @@ def test_v3_recorded_prompt_excludes_private_context(
         workspace_service.append_message(
             session_id=session_id, role=role, body=f"History item {index}: " + "x" * 1800, created_by_actor=role
         )
-    expected_history, truncated = workspace_conversation(session.id)
+    expected_history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id)
     projection_calls = 0
     project = workspace_service.conversation_items
 
@@ -176,8 +179,6 @@ def test_v3_recorded_prompt_excludes_private_context(
             assert forbidden not in prompt
         assert "Shared source evidence." in prompt
         assert "User currently has source_evidence.md open." in prompt
-        for framing in ("candidate", "Candidate", "assessment", "assessment_ai_assisted"):
-            assert framing not in prompt
         assert expected_history in messages[1]["content"]
         assert messages[1]["content"].count("What date is listed?") == 1
         if history_size:
@@ -279,7 +280,7 @@ def test_v3_does_not_build_survey_suggestion_protocol(client, monkeypatch):
         template_id="tpl_assessment_survey_signal_v1",
     )
     assert prepared.immediate_outcome is None
-    assert prepared.workspace_context == "CONTEXT_MARKER"
+    assert prepared.prompt is not None and "CONTEXT_MARKER" in prepared.prompt
     assert prepared.prompt.endswith("REQUEST_MARKER")
 
 

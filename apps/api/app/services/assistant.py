@@ -159,7 +159,6 @@ class PreparedAssistantReply:
     llm_context: LLMCallContext | None
     immediate_outcome: AssistantReplyOutcome | None = None
     system_message: str | None = None
-    workspace_context: str | None = None
     conversation: str | None = None
 
 
@@ -529,7 +528,6 @@ def prepare_assistant_reply(
         llm_context=llm_context,
         system_message=(GENERIC_V3_SYSTEM_MESSAGE.format(company=company) + "\n\n" + instructions
                         if assistant_persona == "generic_v3" else None),
-        workspace_context=session_context if assistant_persona == "generic_v3" else None,
         conversation=conversation if assistant_persona == "generic_v3" else None,
     )
 

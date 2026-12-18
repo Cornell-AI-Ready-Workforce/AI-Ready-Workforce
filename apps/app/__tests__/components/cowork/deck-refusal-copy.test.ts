@@ -102,7 +102,7 @@ describe("output refusal copy", () => {
     for (const rule of Object.keys(OUTPUT_REFUSAL_MESSAGES)) expect(OUTPUT_RAISED_RULES.has(rule), rule).toBe(true)
   })
 
-  it("reads the server's sentences from the shared rule table and keeps the deck fallback", () => {
+  it("reads the shared rule sentences and uses the same fallback as the deck editor", () => {
     // refusals.py reads the same table (RULES["refusals"]).
     const rulesJson = JSON.parse(readFileSync(path.join(repoRoot, "apps/api/app/resources/output_html_rules.json"), "utf8"))
     const serverOwn: Record<string, string> = rulesJson.refusals.messages
@@ -111,7 +111,6 @@ describe("output refusal copy", () => {
     expect(serverOwn).toEqual(OUTPUT_REFUSAL_MESSAGES)
     expect(generic).toBe(OUTPUT_REFUSAL_FALLBACK)
     expect(OUTPUT_REFUSAL_FALLBACK).toBe(DECK_REFUSAL_FALLBACK)
-    // refusals.py output_refusal_message: the rule's own sentence, else the generic one.
     const rules = new Set([...OUTPUT_RAISED_RULES, ...Object.keys(DECK_REFUSAL_MESSAGES), "not_a_rule"])
     for (const rule of rules) expect(outputRefusalMessage(rule), rule).toBe(serverOwn[rule] ?? generic)
     // Rules typing cannot trigger show the fallback, even where the deck has a sentence (owner decision).

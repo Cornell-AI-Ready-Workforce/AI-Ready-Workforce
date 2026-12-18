@@ -10,6 +10,85 @@ from app.services.candidate_workspace_tool_registry import (
     MUTATION_WORKSPACE_TOOL_NAMES,
 )
 from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssistantTurnError
+from app.services.candidate_workspace_turn.events import _event_position
+
+
+def recoverable_change(row: dict[str, Any]) -> bool:
+    return (
+        row.get("tool_name") in MUTATION_WORKSPACE_TOOL_NAMES
+        and row.get("status") == "completed"
+        and isinstance(row.get("result"), dict)
+        and row["result"].get("ok") is False
+    )
+
+
+def _prepare_identity(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "assistant_tool_invocation_id": row["invocation_id"],
+        "provider_tool_call_id": row["provider_tool_call_id"],
+        "step_index": row["step_index"],
+        "tool_name": row["tool_name"],
+    }
+
+
+def terminal_prepare_events(
+    rows: list[dict[str, Any]],
+    requested: list[dict[str, Any]],
+    failed: list[dict[str, Any]],
+    position: Callable[[dict[str, Any]], int],
+    started: dict[str, Any],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Validate each recovered attempt separately. Only the final attempt can settle the turn."""
+    for row in rows:
+        if not recoverable_change(row):
+            continue
+        identity = _prepare_identity(row)
+        requests = [event for event in requested if event["payload"].get("step_index") == row["step_index"]]
+        failures = [event for event in failed if event["payload"].get("step_index") == row["step_index"]]
+        if (
+            len(requests) != 1 or len(failures) != 1
+            or any(event["payload"].get(key) != value
+                   for event in (*requests, *failures) for key, value in identity.items())
+            or not row["result"].get("error_code")
+            or failures[0]["payload"].get("error_code") != row["result"].get("error_code")
+            or not position(started) < position(requests[0]) < position(failures[0])
+        ):
+            raise CandidateWorkspaceAssistantTurnError("assistant_turn_state_malformed")
+        requested.remove(requests[0])
+        failed.remove(failures[0])
+    return requested, failed
+
+
+def interrupted_prepare(
+    row: dict[str, Any],
+    request: dict[str, Any],
+    terminal: dict[str, Any],
+    linked: list[dict[str, Any]],
+) -> bool:
+    """Expiry can close a mutation between a standalone prepare request and its result."""
+    code = terminal["payload"].get("error_code")
+    if (
+        code not in ("assistant_turn_orphaned", "candidate_workspace_mutation_closed")
+        or row["tool_name"] not in MUTATION_WORKSPACE_TOOL_NAMES
+        or row["status"] != "failed" or row["error_code"] != code
+        or type(request["payload"].get("step_index")) is not int
+    ):
+        return False
+    identity = _prepare_identity(row)
+    if any(request["payload"].get(k) != v or terminal["payload"].get(k, v) != v for k, v in identity.items()):
+        return False
+    # _tool_resume_state has already checked the identity and uniqueness of the tool events.
+    positions = {
+        event["event_type"]: _event_position(event)
+        for event in linked
+        if event["payload"].get("assistant_tool_invocation_id") == row["invocation_id"]
+    }
+    opened = positions.get("assistant_workspace_tool_requested")
+    failed = positions.get("assistant_workspace_tool_failed")
+    return (
+        opened is not None and failed is not None
+        and opened < _event_position(request) < failed < _event_position(terminal)
+    )
 
 
 def _prepare_chain_validators(
@@ -55,7 +134,7 @@ def _prepare_chain_validators(
         mutation_rows = [
             row
             for row in invocation_rows
-            if row.get("tool_name") in MUTATION_WORKSPACE_TOOL_NAMES
+            if row.get("tool_name") in MUTATION_WORKSPACE_TOOL_NAMES and not recoverable_change(row)
         ]
         if (
             len(mutation_rows) != 1
@@ -72,12 +151,7 @@ def _prepare_chain_validators(
             requested_payload.get("provider_tool_call_id") or ""
         ).strip()
         changeset_id = str(completed_payload.get("changeset_id") or "").strip()
-        expected_tool_payload = {
-            "assistant_tool_invocation_id": mutation_row["invocation_id"],
-            "provider_tool_call_id": mutation_row["provider_tool_call_id"],
-            "step_index": mutation_row["step_index"],
-            "tool_name": mutation_row["tool_name"],
-        }
+        expected_tool_payload = _prepare_identity(mutation_row)
         if (
             not tool_call_id
             or completed_payload.get("provider_tool_call_id") != tool_call_id

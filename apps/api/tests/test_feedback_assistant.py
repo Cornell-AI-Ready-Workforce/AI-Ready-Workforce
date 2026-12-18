@@ -7,11 +7,11 @@ import pytest
 from app.providers.llm_call_context import LLMCallContext
 from app.providers.smoke_provider import SmokeProvider
 from app.services import feedback_assistant as feedback
-from app.services import feedback_chat
+from app.services import feedback_chat, feedback_prompts as prompts
 from app.services.steps_chat import STEPS_CHAT_VERSION
 from steps_chat_bundle import SOURCE_ID, steps_chat_bundle
 
-CONTEXT = LLMCallContext(tenant_id="tenant_a", session_id="fixture", job_id="job", score_run_id="report", purpose="feedback_assistant_cards")
+CONTEXT = LLMCallContext(tenant_id="tenant_a", session_id="fixture", job_id="job", score_run_id="report", purpose="feedback_assistant_chat")
 
 
 def call_data(call):
@@ -35,7 +35,7 @@ def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():
     data = steps_chat_bundle()
     data["feedback_labels"] = dict(primary_label="workforce plan", email_label="decision email",
                                    primary_source_label="workforce records")
-    constants = {name: getattr(feedback, name) for name in ("WRITING_STANDARD", "TIP_CHECK_PROMPT", "TIP_REPAIR_PROMPT")}
+    constants = {name: getattr(prompts, name) for name in ("WRITING_STANDARD", "STEPS_TIP_CHECK_PROMPT", "STEPS_TIP_REPAIR_PROMPT")}
     descriptions = (feedback.Tip.model_json_schema(), feedback.TipChecks.model_json_schema())
     checks = 0
 
@@ -55,23 +55,8 @@ def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():
         assert all("{" + name + "}" not in json.dumps((prompt, options)) for name in data["feedback_labels"])
         assert "workforce plan" in options["system_message"]
         assert "workforce records" in options["system_message"]
-    assert constants == {name: getattr(feedback, name) for name in constants}
+    assert constants == {name: getattr(prompts, name) for name in constants}
     assert descriptions == (feedback.Tip.model_json_schema(), feedback.TipChecks.model_json_schema())
-
-
-@pytest.fixture
-def plan_item():
-    return {
-        "item_id": "t1_attendees", "verdict": "wrong", "evidence": "t1_attendees_required_people",
-        "ai_miss_credited": False,
-        "conditions": [
-            {"condition_id": "t1_attendees_required_people", "status": "missing", "citations": [],
-             "note": "The plan does not include an attendee list or list by team and omits several required participants."},
-            {"condition_id": "t1_attendees_in_person_count", "status": "met",
-             "citations": [{"document_id": "plan", "quote": "Cost breakdown (19 in-person attendees):"}],
-             "note": "The plan bases catering on 19 in-person attendees, correctly excluding Grace Okafor."},
-        ],
-    }
 
 
 class ObservedSmoke(SmokeProvider):
@@ -90,24 +75,23 @@ class ObservedSmoke(SmokeProvider):
 
 
 @pytest.mark.parametrize('model,field,accepted_count', [
-    (feedback.Tip, 'fact_refs', 4), (feedback.TipVerdict, 'evidence_refs', 5),
-    (feedback_chat.ChatReply, 'evidence_refs', 7), (feedback_chat.ChatTip, 'fact_refs', 4),
+    (feedback.Tip, 'fact_refs', 4), (feedback.TipVerdict, 'evidence_refs', 4),
+    (feedback_chat.ChatReply, 'evidence_refs', 6), (feedback_chat.ChatTip, 'fact_refs', 4),
 ])
-def test_ref_source_description_matches_field_validator(model, field, accepted_count, plan_item):
+def test_ref_source_description_matches_field_validator(model, field, accepted_count):
     data = steps_chat_bundle()
     span = 'Synthetic evidence for reference validation.'
     data['messages'][0]['body'] = span
     data['final_files'][0]['text'] = span
     data['sources'][0]['text'] = span
-    item = {**plan_item, 'evidence': span, 'verdict': 'right',
-            'conditions': [dict(note=span, citations=[dict(document_id='plan', quote=span)])]}
-    data['plan_items'] = [item]
+    data['plan_items'] = [dict(item_id="obsolete", evidence=span, verdict="right",
+                                conditions=[dict(note=span, citations=[dict(document_id="plan", quote=span)])])]
     data['judges'] = {'delegation': {'runs': [dict(reason=span, quotes=[])]}}
     data['served_feedback'] = dict(cards=dict(delegation=dict(
         did_well=[dict(line_id='fixture', line=span, try_message=span)], improve=[])))
     cases = [
         ('a message_id', 'c1'), ('a revision_id', 'r2'), ('a source_id', SOURCE_ID),
-        ('the slot_id of a final document', 'plan'), ('a plan item_id', item['item_id']),
+        ('the slot_id of a final document', 'plan'), ('a plan item_id', 'obsolete'),
         ('judge:<dimension> for a judge reason', 'judge:delegation'),
         ('card:<line_id> for a served card line', 'card:fixture'),
         ('tip:<line_id> for a served example message', 'tip:fixture'),
@@ -122,7 +106,7 @@ def test_ref_source_description_matches_field_validator(model, field, accepted_c
         if model is feedback_chat.ChatReply:
             checked = feedback_chat._check_reply(json.dumps(dict(answer='The evidence says "' + span + '".',
                 evidence_refs=[{**ref, 'claim_field': 'answer'}], move_ids=[], branch='in_scope', suggestion=None,
-                review_kind=None, flagged_move_id=None, flagged_plan_item_id=None)),
+                review_kind=None, flagged_move_id=None)),
                 bundle=data, history=[], call_id='fixture')
             valid = isinstance(checked, feedback_chat.ChatReply) and bool(checked.evidence_refs)
         elif model is feedback.TipVerdict:
@@ -133,14 +117,18 @@ def test_ref_source_description_matches_field_validator(model, field, accepted_c
         if valid:
             accepted.append(kind)
 
-    expected = [kind for kind, _ in cases if not (model is feedback_chat.ChatReply and kind.startswith('judge:'))]
+    expected = [kind for kind, _ in cases if kind != 'a plan item_id' and not kind.startswith('judge:')]
     assert accepted == expected[:accepted_count]
     schema = feedback.feedback_response_schema(model, data)['properties'][field]
     ref_schema = schema['items'] if schema.get('type') == 'array' else next(
         option for option in schema['anyOf'] if option.get('type') != 'null')
     assert set(ref_schema['properties']) == {'source_id', 'exact_span', 'claim_field'}
-    assert ref_schema['properties']['source_id']['description'] == (
-        'The id of the text the span comes from: ' + ', '.join(accepted[:-1]) + ', or ' + accepted[-1] + '.')
+    description = ref_schema['properties']['source_id']['description']
+    for kind in ('message_id', 'revision_id', 'source_id', 'slot_id'):
+        assert kind in description
+    assert 'item_id' not in description and 'judge:' not in description
+    for prefix in ('card:', 'tip:'):
+        assert (prefix in description) is (model is feedback_chat.ChatReply)
 
 
 @pytest.mark.parametrize('malformed', ['unknown', 'missing', 'schema'])
@@ -232,7 +220,7 @@ def test_tip_quotes_require_admissible_fact_spans(field, quote, in_facts, accept
                   kind="action" if field == "action" else "message",
                   message=None if field == "action" else "Check the plan.",
                   action="Check the plan." if field == "action" else None,
-                  priority_reason="Check one value.", plan_item_id=None, fact_refs=[])
+                  priority_reason="Check one value.", fact_refs=[])
     values[field] = f'Check "{quote}".'
     assert ("quote" not in feedback.local_tip_failures(feedback.Tip(**values), data)) is accepted
 
@@ -263,17 +251,16 @@ def test_plain_language_measures_instructions_descriptions_and_filler_without_te
     pytest.param('Choose a room with video for Marcus Bell’s session.', 'Marcus Bell', True, id='Choose a room with video for Marcus Bell’s session.-Marcus Bell-True'),
     pytest.param('Hal presents for 45 minutes.', 'Hal presents.', False, id='Hal presents for 45 minutes.-Hal presents.-False'),
 ])
-def test_number_punctuation_is_checked_in_tips(line, evidence, supported, plan_item):
+def test_number_punctuation_is_checked_in_tips(line, evidence, supported):
     data = steps_chat_bundle()
     data['sources'][0]['text'] = evidence
-    plan_item['conditions'][0]['note'] = '$1,371.90 2026'
-    data['plan_items'] = [{**plan_item, 'verdict': 'right'}]
+    data['plan_items'] = [dict(item_id="obsolete", evidence='$1,371.90 2026', verdict='right')]
     assert ('unsupported_token' not in feedback.local_tip_failures(tip(message=line), data)) is supported
 
 
 def tip(**overrides):
     return feedback.Tip.model_validate(dict(move_id="del_6", kind="message", message="Draft the sign only.",
-        action=None, priority_reason="fixture", plan_item_id=None, fact_refs=[]) | overrides)
+        action=None, priority_reason="fixture", fact_refs=[]) | overrides)
 
 
 def source_name_bundle():
@@ -282,7 +269,7 @@ def source_name_bundle():
         sources=[dict(source_id="attempt_1_space_availability_xlsx", title="space_availability.xlsx",
                       plain_title="space availability", text="The room is open.")],
         final_files=[dict(slot_id="plan", revision_id="r1", text="The plan lists Willamette Room.")],
-        messages=[], revisions=[], moves=[], plan_items=[],
+        messages=[], revisions=[], moves=[],
         served_feedback={"cards": {"diligence": {"did_well": [], "improve": [
             dict(line_id="room", line="space availability", try_message="space availability")]}}})
 
@@ -323,40 +310,26 @@ def test_tip_checker_accepts_source_names(span):
     assert feedback.check_tips([item], source_name_bundle(), ObservedSmoke(mutate), CONTEXT, []) == {item.move_id: []}
 
 
-@pytest.mark.parametrize("case,expected", [
-    ("notes", []), ("citation", []), ("missing", ["check_reference"]),
-    ("other_item", ["check_reference"]), ("condition_id", ["check_reference"]),
-    ("joined", ["check_reference"]), ("no_conditions", ["check_reference"]),
-])
-def test_tip_check_plan_item_references(case, expected, plan_item):
+@pytest.mark.parametrize("source_id", ["retired_item", "judge:description"])
+def test_checker_rejects_references_outside_the_projected_evidence(source_id):
     data = steps_chat_bundle()
-    data["plan_items"] = [dict(item_id="date", verdict="wrong", evidence="date_set", conditions=[
-        dict(condition_id="date_set", status="missing", citations=[], note="The plan names no date.")]), plan_item]
-    notes = [condition["note"] for condition in plan_item["conditions"]]
-    spans = {
-        "notes": notes,
-        "citation": [plan_item["conditions"][1]["citations"][0]["quote"]],
-        "missing": ["NOT_IN_ITEM"],
-        "other_item": [notes[0]],
-        "condition_id": [plan_item["evidence"]],
-        "joined": ["\n".join(notes)],
-        "no_conditions": [notes[0]],
-    }[case]
-    if case == "no_conditions":
-        plan_item.pop("conditions")
-    source_id = data["plan_items"][0]["item_id"] if case == "other_item" else plan_item["item_id"]
+    span = "The plan names no date."
+    data["plan_items"] = [dict(item_id="retired_item", evidence=span, verdict="wrong",
+                               conditions=[dict(note=span, citations=[])])]
+    data["judges"] = {"description": {"runs": [dict(reason=span, quotes=[])]}}
+
     def mutate(purpose, payload):
-        payload["checks"][0]["evidence_refs"] = [
-            dict(source_id=source_id, exact_span=span, claim_field="gap_exists") for span in spans]
+        payload["checks"][0]["evidence_refs"] = [dict(source_id=source_id, exact_span=span, claim_field="rule_met")]
+
     provider = ObservedSmoke(mutate)
-    item = tip()
-    assert feedback.check_tips([item], data, provider, CONTEXT, []) == {item.move_id: expected}
+    assert feedback.check_tips([tip()], data, provider, CONTEXT, []) == {"del_6": ["check_reference"]}
+    assert span not in provider.calls[0][1]
 
 
 def test_tips_reader_and_prompt_inputs_have_only_tip_evidence():
     data = steps_chat_bundle()
     data["moves"][0]["closest_message"] = dict(message_id="c1", body="Draft the sign only.")
-    allowed = {"version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources", "final_files", "moves", "plan_items"}
+    allowed = {"version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources", "final_files", "moves"}
     projected = feedback.feedback_reader_input(data, reader="tips")
     assert set(projected) == allowed
     expected = {key: data[key] for key in allowed}
@@ -367,11 +340,11 @@ def test_tips_reader_and_prompt_inputs_have_only_tip_evidence():
             payload['checks'][0]['rule_met'] = 'fail'
     provider = ObservedSmoke(mutate)
     feedback.validate_and_repair_tips([tip()], data, provider, CONTEXT, [])
-    for purpose, prompt, options in provider.calls:
-        inputs = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
-        assert set(inputs['bundle']) == allowed
+    for call in provider.calls:
+        purpose, _, options = call
+        assert call_data(call)["bundle"] == projected
         assert options['reasoning_effort'] == 'low'
-        template = feedback.TIP_REPAIR_PROMPT if purpose.endswith('_repair') else feedback.TIP_CHECK_PROMPT
+        template = prompts.STEPS_TIP_REPAIR_PROMPT if purpose.endswith('_repair') else prompts.STEPS_TIP_CHECK_PROMPT
         assert options['system_message'] == feedback.render_feedback_labels(template, data['feedback_labels'])
 
 
@@ -380,10 +353,11 @@ def test_local_failure_goes_only_to_repair_while_clean_tip_is_checked():
     bad = tip(message='Check "invented words".')
     clean = tip(move_id="dis_1")
     _, ledger = feedback.validate_and_repair_tips([bad, clean], steps_chat_bundle(), provider, CONTEXT, [])
-    initial = json.loads(provider.calls[0][1].split("## Evidence\n")[1].split("\n## Task")[0])
+    initial = call_data(provider.calls[0])
     assert [item['move_id'] for item in initial['tips']] == [clean.move_id]
-    repair = json.loads(provider.calls[1][1].split("## Evidence\n")[1].split("\n## Task")[0])
-    assert repair['failed_tips'] == [dict(tip=bad.model_dump(), failures=['quote'], checker_notes=[], checker_refs=[])]
+    repair = call_data(provider.calls[1])
+    assert repair['failed_tips'] == [dict(tip=bad.model_dump(),
+                                          failures=['quote'], checker_notes=[], checker_refs=[])]
     assert ledger[0]['status'] == 'dropped' and ledger[1]['status'] == 'passed'
 
 
@@ -462,23 +436,6 @@ def test_repaired_tip_misquoted_by_checker_is_rechecked_once(second_failure):
     assert [call[2]['reasoning_effort'] for call in provider.calls] == ['low', 'low', 'low', 'medium']
 
 
-def test_gap_item_tip_goes_to_repair_unless_its_plan_item_is_wrong(plan_item):
-    data = steps_chat_bundle()  # no plan items
-    gap_tip = tip(move_id="dis_1", message="The plan is missing a date.", plan_item_id=plan_item["item_id"])
-    provider = ObservedSmoke()
-    survivors, ledger = feedback.validate_and_repair_tips([gap_tip], data, provider, CONTEXT, [])
-    assert ledger[0]['initial_failures'] == ['gap_item'] and survivors == []
-    assert [call[0] for call in provider.calls] == ['feedback_assistant_tip_repair']  # repair, not a drop
-    other = tip(message="The plan is missing a date.")
-    provider = ObservedSmoke()
-    _, ledger = feedback.validate_and_repair_tips([other], data, provider, CONTEXT, [])
-    assert ledger[0]['initial_failures'] == [] and [call[0] for call in provider.calls] == ['feedback_assistant_tip_check']
-    data['plan_items'] = [plan_item]  # verdict wrong
-    provider = ObservedSmoke()
-    _, ledger = feedback.validate_and_repair_tips([gap_tip], data, provider, CONTEXT, [])
-    assert ledger[0]['initial_failures'] == [] and [call[0] for call in provider.calls] == ['feedback_assistant_tip_check']
-
-
 def test_checker_notes_code_and_valid_references_reach_repair():
     def mutate(purpose, payload):
         if purpose.endswith('_check'):
@@ -488,8 +445,9 @@ def test_checker_notes_code_and_valid_references_reach_repair():
                 dict(source_id=SOURCE_ID, exact_span='NOT_IN_SOURCE', claim_field='rule_met')]
     provider = ObservedSmoke(mutate)
     _, ledger = feedback.validate_and_repair_tips([tip()], steps_chat_bundle(), provider, CONTEXT, [])
-    repair = json.loads(provider.calls[1][1].split("## Evidence\n")[1].split("\n## Task")[0])['failed_tips'][0]
-    assert repair['failures'] == ['checker_notes', 'check_reference']
+    repair = call_data(provider.calls[1])['failed_tips'][0]
+    assert ledger[0]['initial_failures'] == ['checker_notes', 'check_reference']
+    assert repair['failures'] == ['checker_notes']
     assert repair['checker_notes'] == ['fixture diagnosis']
     assert repair['checker_refs'] == [dict(source_id=SOURCE_ID, exact_span='The display can hold 12 books.', claim_field='rule_met')]
     assert ledger[0]['checker_notes'] == ['fixture diagnosis']

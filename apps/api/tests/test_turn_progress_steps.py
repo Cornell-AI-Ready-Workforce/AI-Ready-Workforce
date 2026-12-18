@@ -37,15 +37,22 @@ def _turn_item(client, headers, session_id: str) -> dict:
     ("todo", {"items": [{"content": "Outline the memo", "status": "pending"}]}, "Working", "Planned work"),
     ("question", {"question": "Which quarter?"}, "Preparing a question", "Asked a question"),
     ("read", {"path": "outputs/missing.md"}, "Reading a file", "Read a file"),
+    ("read", {"paths": [MEMO, "outputs/missing.md", "outputs/plan.md"]},
+     "Reading candidate-memo.md, plan.md", "Read request for candidate-memo.md, plan.md"),
+    ("read", {"paths": [MEMO, HIDDEN]}, "Reading a file", "Read a file"),
     ("read", {"path": HIDDEN}, "Reading a file", "Read a file"),
     ("patch", {"files": [{"path": MEMO, "content": "After"}, {"path": "outputs/plan.md", "content": "Plan"}]},
      "Drafting changes", "Proposed changes to candidate-memo.md, plan.md"),
-], ids=["todo", "question", "read-outside-paths", "read-policy-dropped", "multi-file-patch"])
+], ids=["todo", "question", "read-outside-paths", "group", "group-policy-dropped", "read-policy-dropped", "multi-file-patch"])
 def test_each_tool_call_is_one_step(client, candidate_headers, live_store, tool_name, arguments, running, finished):
     session_id, request_message_id, turn_id = _start_turn(client, candidate_headers)
     workspace_service.create_artifact(
         session_id=session_id, artifact_type="report", title="Notes", content="Notes",
         created_by_actor="candidate", metadata={"path": HIDDEN},
+    )
+    workspace_service.create_artifact(
+        session_id=session_id, artifact_type="report", title="Plan", content="Plan",
+        created_by_actor="candidate", metadata={"path": "outputs/plan.md"},
     )
     invocation_id = _tool(session_id, request_message_id, turn_id, 0, tool_name=tool_name, arguments=arguments)
 
@@ -72,7 +79,7 @@ def test_historical_todo_does_not_enter_chat_history_or_reviewer_messages(
     complete_tool_invocation(invocation_id, result=plan)
     _append(session_id, "assistant_turn_completed", turn_id, request_id)
 
-    assert assistant_interaction.workspace_conversation(UUID(session_id)) == ("User: Revise the memo.", False)
+    assert assistant_interaction.workspace_conversation(UUID(session_id), tenant_id="tenant_a") == ("User: Revise the memo.", False)
     after = client.get(url, headers=reviewer_headers)
     assert after.status_code == 200, after.text
     assert after.json() == before.json()
@@ -89,7 +96,7 @@ def test_nul_escape_in_tool_arguments_keeps_the_reads_working(client, candidate_
         ("tool", "Ran a read-only command — failed", False),
     ]
     # The next turn's history build reads the same conversation.
-    history, _truncated = assistant_interaction.workspace_conversation(UUID(session_id))
+    history, _truncated = assistant_interaction.workspace_conversation(UUID(session_id), tenant_id="tenant_a")
     assert history == "User: Revise the memo."
 
 

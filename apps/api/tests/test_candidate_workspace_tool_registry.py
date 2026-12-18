@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 import pytest
 
 from app.core.config import get_settings
 from app.providers.model_catalog import SUPPORTED_MODEL_IDS
+from app.providers.workspace_turn_messages import _workspace_tool_wire
 from app.services.candidate_workspace_tool_registry import (
     CandidateWorkspaceToolRegistryError,
     UnsupportedCandidateWorkspaceToolModelError,
@@ -128,6 +130,51 @@ def test_edit_schema_matches_the_targeted_change_compiler_contract() -> None:
         "new_text",
     ]
     assert "replace_all" in item_schema["properties"]
+
+
+def test_generic_edits_and_writes_request_the_same_note() -> None:
+    provider = _Provider(model="gemini/gemini-4-hydrogen")
+    tools = {d.name: d.parameters for d in tool_definitions_for_provider(provider, assistant_persona="generic_v3")}
+    for key in ("edit", "write"):
+        spec = tools[key]
+        assert "note" in spec["required"]
+        assert spec["properties"]["note"]["minLength"] == 1
+        assert spec["properties"]["note"] == tools["write"]["properties"]["note"]
+    assert "note" not in _tool_definition(provider.model, "edit").parameters["properties"]
+    assert "note" not in _tool_definition(provider.model, "write").parameters["required"]
+
+
+@pytest.mark.parametrize("backend", ("disabled", "local_subprocess", "docker"))
+@pytest.mark.parametrize(("model", "name"), [
+    ("gemini/gemini-4-hydrogen", "write"),
+    ("gemini/gemini-4-hydrogen", "edit"),
+    ("gpt-5.3-codex", "patch"),
+])
+def test_generic_mutations_offer_staged_files_only_with_shell(backend, model, name, monkeypatch):
+    _set_executor_backend(monkeypatch, backend)
+    tools = tool_definitions_for_provider(_Provider(model), assistant_persona="generic_v3")
+    wire = _workspace_tool_wire(next(tool for tool in tools if tool.name == name))
+    params = wire["function"]["parameters"]
+    legacy = _tool_definition(model, name).parameters
+    assert "supersede_pending" in legacy["properties"]
+    assert "note" in params["required"]
+    assert ("supersede_pending" in json.dumps(wire)) == (backend == "docker")
+    if name == "edit":
+        assert params["properties"]["changes"] == legacy["properties"]["changes"]
+        return
+    files = params["properties"]["files"]
+    assert "staged_output_id" in legacy["properties"]["files"]["items"]["properties"]
+    if backend == "docker":
+        assert files == legacy["properties"]["files"]
+        return
+    assert "staged_output_id" not in json.dumps(wire)
+    item = files["items"]
+    assert "oneOf" not in item and item["additionalProperties"] is False
+    if name == "write":
+        assert set(item["required"]) == {"path", "content"}
+        assert set(item["properties"]) == {"path", "content", "base_revision_id", "title", "artifact_type"}
+    else:
+        assert set(item["required"]) == set(item["properties"]) == {"path", "base_revision_id", "hunks"}
 
 
 def test_write_schema_matches_the_full_content_change_compiler_contract() -> None:

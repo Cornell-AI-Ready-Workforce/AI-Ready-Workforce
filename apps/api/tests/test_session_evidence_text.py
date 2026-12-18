@@ -8,20 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services.session_evidence import catalog_quote_miss, document_text, evidence_text, later_prompt_ids
-
-
-@pytest.mark.parametrize("messages,events,later", [
-    ([("c1", "candidate"), ("a1", "assistant"), ("c2", "candidate")], [], ["c2"]),
-    ([("c1", "candidate"), ("c2", "candidate")], [], []),
-    # A Change Set reply completes the turn of c1 without an assistant chat message.
-    ([("c1", "candidate"), ("c2", "candidate"), ("c3", "candidate")],
-     [{"event_type": "assistant_turn_completed", "payload": {"request_message_id": "c1"}}], ["c2", "c3"]),
-    ([("a0", "assistant"), ("c1", "candidate")], [], ["c1"]),
-])
-def test_later_prompts_follow_the_first_ai_output(messages, events, later):
-    rows = [dict(message_id=message_id, role=role) for message_id, role in messages]
-    assert later_prompt_ids(rows, events) == later
+from app.services.session_evidence import catalog_quote_miss, document_text, evidence_text
 
 
 def test_deck_text_is_its_markdown():

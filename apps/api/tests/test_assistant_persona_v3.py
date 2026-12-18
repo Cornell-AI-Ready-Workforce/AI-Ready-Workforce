@@ -47,7 +47,7 @@ def test_v3_history_includes_successful_writing_turn_once(client, candidate_head
     )
     assert response.status_code == 201, response.text
     change = response.json()["changeset"]
-    history, _ = workspace_conversation(sid)
+    history, _ = workspace_conversation(sid, tenant_id="tenant_a")
     assert history.count(argument_note or change["summary"]) == 1
     assert "Assistant [" in history
     assert "status=applied" in history
@@ -74,13 +74,13 @@ def test_v3_history_retains_all_roles_and_cuts_at_24000(client):
                 created_by_actor=role,
             )
         )
-    history, truncated = workspace_conversation(session.id)
+    history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id)
     expected = "\n".join(f"{'User' if m['role'] == 'candidate' else 'Assistant'}: {m['body']}" for m in messages)
     assert history == expected[-24000:].split("\n", 1)[1]
     assert history.splitlines()[0].startswith(("User:", "Assistant:"))
     assert len(history) <= 24000
     assert truncated is True
-    history, truncated = workspace_conversation(session.id, before_message_id=messages[4]["message_id"])
+    history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id, before_message_id=messages[4]["message_id"])
     assert history == "\n".join(expected.splitlines()[:4])
     assert truncated is False
 
@@ -91,7 +91,7 @@ def test_v3_history_retains_all_roles_and_cuts_at_24000(client):
         body=oversized_body,
         created_by_actor="candidate",
     )
-    history, truncated = workspace_conversation(session.id)
+    history, truncated = workspace_conversation(session.id, tenant_id=session.tenant_id)
     assert history == "User: " + oversized_body[-23_994:]
     assert len(history) == 24_000
     assert truncated is True

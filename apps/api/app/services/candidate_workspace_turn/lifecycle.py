@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime, timedelta, timezone
 from math import ceil
 from typing import Any, Callable
@@ -68,6 +69,20 @@ def _active_assistant_turn_starts(events: list[dict[str, Any]]) -> list[dict[str
     return active
 
 
+def _coerce_datetime(raw: Any) -> datetime:
+    try:
+        value = raw if isinstance(raw, datetime) else datetime.fromisoformat(str(raw))
+    except (TypeError, ValueError) as exc:
+        raise CandidateWorkspaceAssistantTurnError(
+            "assistant_turn_state_malformed"
+        ) from exc
+    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+
+
+def _event_occurred_at(event: dict[str, Any]) -> datetime:
+    return _coerce_datetime(event.get("occurred_at") or event.get("created_at"))
+
+
 def _assistant_turn_started_at(event: dict[str, Any]) -> datetime:
     occurred_at = event.get("occurred_at")
     if isinstance(occurred_at, datetime):
@@ -91,19 +106,27 @@ def _assistant_turn_started_at(event: dict[str, Any]) -> datetime:
 
 
 def assistant_turn_orphan_expires_at(started_at: datetime) -> datetime:
-    return started_at.astimezone(timezone.utc) + ASSISTANT_TURN_ORPHAN_TTL
+    return started_at.astimezone(timezone.utc) + max(ASSISTANT_TURN_ORPHAN_TTL, _assistant_turn_stale_after())
 
 
-def assistant_turn_is_orphaned(event: dict[str, Any]) -> bool:
-    return _now_utc() >= assistant_turn_orphan_expires_at(_assistant_turn_started_at(event))
+TURN_ACTIVITY = {
+    "assistant_workspace_tool_requested", "assistant_workspace_tool_completed", "assistant_workspace_tool_failed",
+    "assistant_changeset_prepare_requested", "assistant_changeset_prepare_completed", "assistant_changeset_prepare_failed",
+    "assistant_turn_resume_claimed",
+}
+
+
+class _TurnAdvanced(Exception):
+    """Work committed after the reader loaded an apparently abandoned turn."""
 
 
 def _guard_assistant_turn_start(session_id: UUID) -> None:
-    active_starts = _active_assistant_turn_starts(session_repository.list_events(session_id))
+    events = session_repository.list_events(session_id)
+    active_starts = _active_assistant_turn_starts(events)
     if not active_starts:
         return
     active_start = active_starts[0]
-    if not settle_orphaned_assistant_turn(session_id, active_start):
+    if settle_orphaned_assistant_turn(session_id, active_start, events) is not None:
         raise CandidateWorkspaceAssistantTurnError(
             "assistant_turn_in_progress"
         )
@@ -142,10 +165,10 @@ def _reject_start_if_other_turn_active(
 def settle_orphaned_assistant_turn(
     session_id: UUID,
     active_start: dict[str, Any],
-) -> bool:
-    """Settle an expired snapshot under the terminal lock; callers must reload."""
-    if not assistant_turn_is_orphaned(active_start):
-        return False
+    events: Iterable[dict[str, Any]],
+) -> datetime | None:
+    """Return the active deadline. On settlement or a concurrent advance, reload the turn."""
+    earliest = assistant_turn_orphan_expires_at(_assistant_turn_started_at(active_start))
     payload = active_start["payload"]
     assistant_turn_id = str(payload["assistant_turn_id"])
     request_message_id = payload.get("request_message_id")
@@ -153,6 +176,26 @@ def settle_orphaned_assistant_turn(
         raise CandidateWorkspaceAssistantTurnError(
             "assistant_turn_state_malformed"
         )
+
+    def deadline(rows: Iterable[dict[str, Any]]) -> datetime:
+        latest = max((
+            _event_occurred_at(row) for row in rows
+            if row["event_type"] in TURN_ACTIVITY
+            and isinstance(data := row.get("payload"), dict)
+            and data.get("assistant_turn_id") == assistant_turn_id
+            and data.get("request_message_id") == request_message_id
+        ), default=None)
+        return max(earliest, latest + _assistant_turn_stale_after()) if latest else earliest
+
+    expiry = deadline(events)
+    if _now_utc() < expiry:
+        return expiry
+
+    def still_idle(current: list[dict[str, Any]]) -> None:
+        _reject_if_terminal(turn_id=assistant_turn_id)(current)
+        if _now_utc() < deadline(current):
+            raise _TurnAdvanced
+
     try:
         _append_event(
             session_id,
@@ -164,12 +207,11 @@ def settle_orphaned_assistant_turn(
                 "error_code": "assistant_turn_orphaned",
             },
             producer_event_id=f"assistant-turn-terminal:{assistant_turn_id}",
-            guard=_reject_if_terminal(turn_id=assistant_turn_id),
+            guard=still_idle,
         )
-    except (_AssistantTurnAlreadyCancelled, _AssistantTurnAlreadyFinished):
-        # Another terminal won the lock; reload its outcome instead.
+    except (_AssistantTurnAlreadyCancelled, _AssistantTurnAlreadyFinished, _TurnAdvanced):
         pass
-    return True
+    return None
 
 
 def _require_request_message(
@@ -340,8 +382,8 @@ def _assistant_retry_turn_id(
 def _original_assistant_turn_id(
     session_id: UUID,
     request_message_id: str,
+    events: list[dict[str, Any]],
 ) -> str:
-    events = session_repository.list_events(session_id)
     retry_turn_ids = {
         event["payload"].get("assistant_turn_id")
         for event in events

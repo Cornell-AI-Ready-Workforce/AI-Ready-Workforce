@@ -1,16 +1,13 @@
 """The feedback chat of a steps_v1 (AI Fluency Scorer) Task 1 session (L504).
 
-The chat sends STEPS_CHAT_PROMPT: the LIVE chat prompt (feedback_chat.CHAT_PROMPT) with the steps edits below, the L547
-count word ("both" or "all" final documents), and every other line unchanged. Its data comes from steps records:
+The prompt uses the session's deliverable labels and count word (L547). Its data comes from Steps records.
 - moves are the steps of the writer B cards the person saw, read from the served instance whose run the chat reads
   (L161). A did-well step is made, with its card quote; a card's next step is not made. rule is the step's plain
   question (L504). A final-read step (dil_6, dil_7) carries final_review from the scorer's final_file_access acts.
 - the brief, labels and sources are the card writer evidence (steps_scoring.cards_evidence); final_files add the text
   of each submitted revision.
 - messages, revisions and events come from the export rows of the scorer packet (steps_records.steps_packet_inputs).
-The AI Fluency Scorer has no plan items (L489), no judges and no prompt labels. The bundle keeps them empty for the
-LIVE reply checks, and the model input leaves them out. With no plan items, the LIVE check drops a flag that names a
-plan item, so flagged_plan_item_id stays null.
+The chat and tip models use the served Steps evidence. They neither read nor supply plan item IDs.
 Every refusal raises ValueError with a code; feedback_chat returns it as a 409.
 """
 
@@ -21,77 +18,36 @@ from typing import Any
 
 from aiw_scoring.engine_api import final_reads
 
-from app.services.feedback_chat import CHAT_PROMPT
+from app.services.feedback_assistant import feedback_reader_input
+from app.services.feedback_prompts import STEPS_CHAT_VERSION
 from app.services.scoring import ScoringEvidenceOverflow
-from app.services.session_evidence import _time, bounded_evidence, document_text, later_prompt_ids
+from app.services.session_evidence import _time, bounded_evidence, document_text
 from app.services.steps_binding import resolve_session_binding, unit_wording
 from app.services.steps_records import StepsRecordsError, steps_packet_inputs
 from app.services.steps_scoring import cards_evidence
 from app.services.steps_wording import steps_wording
 
-STEPS_CHAT_VERSION = "steps_chat_v1"
 EVENT_TYPES = {"workspace_artifact_opened", "artifact_revision_saved"}
 EVENT_KEYS = {"artifact_id", "revision_id", "actor_type", "trigger"}
 # Opens the final version of at least one, or of every, AI-changed file: the steps that the scorer decides from the
 # final_file_access code rule (diligence.coverage.txt items 6 and 7).
 FINAL_READ_STEPS = ("dil_6", "dil_7")
-# The LIVE final_review names: a person edit or restore of the final file is a save.
+# A person edit or restore of the final file is a save.
 FINAL_ACTS = {"opened": "opened", "viewed": "viewed", "person_edit": "saved", "person_restore": "saved"}
-# The steps copy of the LIVE chat prompt (L547 adds the count word). Each edit names the start of exactly one LIVE line: the
-# full new line replaces it, and None removes it.
-STEPS_PROMPT_EDITS: tuple[tuple[str, str | None], ...] = (
-    ("Move:",
-     "Move: an entry in moves; made says whether the person earned it; rule says what earns it; quote is the evidence "
-     "when made. moves holds only the steps on the person's cards, and a skill has more steps than its card shows. "
-     "Refer to them as the steps on the card; state a count only as a count of card steps."),
-    ("Take the order of events from final_review,",
-     "Take the order of events from final_review, the message windows or a quoted text. When none of them gives the "
-     "order, state what happened and leave out when it happened."),
-    ("When a source contradicts a card line,",
-     "When a source contradicts a card line: state the fact from the source with its exact quote and set review_kind "
-     "source_fact. Set flagged_move_id to the step the card line is about. When the fact concerns no step, state it and "
-     "leave review_kind null. Put the source fact and its quote next to what the card says; the flag carries the doubt "
-     "to the research team. The system adds the flag sentence after your answer; do not write it yourself."),
-    ("Plan item:", None),
-    ("Judge's detail:", None),
-    ("Final review:",
-     "Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did "
-     "with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they "
-     "happened. An empty list means the record shows no such act for that file."),
-    ("final_review, right (one document read again):",
-     'final_review, right (one document read again): answer "After the AI\'s last change, you opened the plan again '
-     'but not the email. This move needs {both_or_all} final documents read again before you submit."'),
-    ("example request, right:",
-     'example request, right: answer "A message earns this step when it names a value and the source to check it '
-     'against." suggestion: move_id dil_9, kind message, message "The plan lists 14 tables. Check that against the '
-     'booking sheet."'),
-)
-
-
-def _steps_prompt(live: str) -> str:
-    lines = live.split("\n")
-    for start, new in STEPS_PROMPT_EDITS:
-        hits = [index for index, line in enumerate(lines) if line.startswith(start)]
-        if len(hits) != 1:
-            raise RuntimeError("steps_chat_prompt_edit_unmatched")
-        if new is None:
-            del lines[hits[0]]
-        else:
-            lines[hits[0]] = new
-    return "\n".join(lines)
-
-
-STEPS_CHAT_PROMPT = _steps_prompt(CHAT_PROMPT)
-
 
 def tip_kind(move_id: str) -> str:
     """A tip on a final-read step is an action in the workspace; every other tip is a message to the AI."""
     return "action" if move_id in FINAL_READ_STEPS else "message"
 
 
-def steps_reader_input(data: dict[str, Any]) -> dict[str, Any]:
-    """The chat model input of a steps bundle, without the lists that steps_v1 does not have (owner pick B2)."""
-    return {key: value for key, value in data.items() if key not in ("plan_items", "judges", "prompt_labels")}
+def steps_reader_input(bundle: dict[str, Any], served_text: str, cards: dict) -> dict[str, Any]:
+    """Project the served lines without altering the saved feedback. Final reads already carry final_review."""
+    served = {"text": served_text, "cards": cards}
+    data = feedback_reader_input({**bundle, "served_feedback": served}, reader="chat")
+    for card in data["served_feedback"]["cards"].values():
+        for line in card.get("did_well", []) + card.get("improve", []):
+            line.pop("plan_item_id", None)
+    return data
 
 
 def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tuple[dict, dict]) -> dict[str, Any]:
@@ -107,7 +63,7 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     cards = {section["key"]: {"did_well": section["did_well"], "improve": section["improve"]}
              for section in debrief["fluency_sections"]}
     messages = _messages(records.workspace_messages)
-    later = later_prompt_ids(messages, records.events)
+    events = sorted(records.events, key=lambda row: row["stream_position"])
     final_files = _final_files(evidence["final_files"], records.artifact_revisions)
     sources = [{**source, "version": score.task_family_version} for source in evidence["sources"]]
     moves = _card_moves(cards, steps_wording(unit_wording(instrument)).questions)
@@ -122,18 +78,38 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
         sources=sources, final_files=final_files, revisions=_revisions(records, messages, sources, final_files),
         events=[dict(event_type=row["event_type"], occurred_at=_time(row).isoformat(),
                      payload={key: value for key, value in (row.get("payload") or {}).items() if key in EVENT_KEYS})
-                for row in sorted(records.events, key=lambda row: row["stream_position"])
-                if row["event_type"] in EVENT_TYPES],
-        moves=moves, prompt_labels=[], plan_items=[], judges={},
+                for row in events if row["event_type"] in EVENT_TYPES],
+        moves=moves,
         # A subset report (L760) shows no overall, so the chat gets none.
         scores={**{section["key"]: {"shown": section["score_out_of_5"]} for section in debrief["fluency_sections"]},
                 **({} if debrief["overall_score_out_of_5"] is None else
                    {"overall": {"shown": debrief["overall_score_out_of_5"]}})},
         served_feedback=None,
     )
-    setup = [message["message_id"] for message in messages if message["role"] == "candidate" and message["message_id"] not in later]
-    return {"feedback_bundle": bundle, "scoring_evidence": {"setup_prompt_ids": setup, "later_prompt_ids": later},
-            "cards": cards}
+    return {"feedback_bundle": bundle, "message_windows": _prompt_windows(messages, events, final_files), "cards": cards}
+
+
+def _prompt_windows(messages: list[dict], events: list[dict], final_files: list[dict]) -> dict[str, dict]:
+    """Snapshot the submitted files already changed by the AI at each request, in stream order."""
+    candidates = {row["message_id"] for row in messages if row["role"] == "candidate" and row["body"] is not None}
+    windows = {}
+    changed: set[str] = set()
+    for event in events:
+        kind = event["event_type"]
+        if kind == "session_submitted":
+            break
+        payload = event.get("payload") or {}
+        if kind == "changeset_applied":
+            try:
+                changed.update(row["artifact_id"] for row in payload["revisions"])
+            except KeyError, TypeError:
+                raise ValueError("feedback_chat_steps_changeset_invalid") from None
+        elif kind == "workspace_message_appended" and payload.get("message_id") in candidates:
+            windows[payload["message_id"]] = {
+                "ai_changed_files": sorted(f["slot_id"] for f in final_files if f["artifact_id"] in changed),
+                "window": "later" if changed else "setup",
+            }
+    return windows
 
 
 def _card_moves(cards: dict[str, dict], questions: Mapping[str, str]) -> list[dict[str, Any]]:
@@ -150,7 +126,7 @@ def _card_moves(cards: dict[str, dict], questions: Mapping[str, str]) -> list[di
 
 
 def _final_review(reads: dict[str, list[str]], final_files: list[dict]) -> dict[str, list[str]]:
-    """final_review as the LIVE chat builds it: each act once, in order, keyed by the final file's slot."""
+    """List each final read once, in order, keyed by the final file's slot."""
     slots = {item["revision_id"]: item["slot_id"] for item in final_files}
     if not reads.keys() <= slots.keys():
         raise ValueError("feedback_chat_steps_final_review_unmatched")

@@ -398,7 +398,7 @@ def test_setup_failure_preserves_in_progress(client, candidate_headers, monkeypa
     message_id = _post_message(client, candidate_headers, str(session_id), "Check again.")
     events._append_event(session_id, "assistant_turn_started", {
         "actor_type": "assistant", "candidate_id": "candidate_1",
-        "assistant_turn_id": lifecycle._original_assistant_turn_id(session_id, active_message),
+        "assistant_turn_id": lifecycle._assistant_turn_id(session_id, active_message),
         "request_message_id": active_message,
     })
     before = session_repository.list_events(session_id)
@@ -483,7 +483,7 @@ def test_turn_failure_preserves_malformed_cancel_state(client, candidate_headers
 
     def fail(*args, **kwargs):
         events._append_event(session_id, "assistant_turn_cancelled", {
-            "assistant_turn_id": lifecycle._original_assistant_turn_id(session_id, message_id),
+            "assistant_turn_id": lifecycle._assistant_turn_id(session_id, message_id),
             "request_message_id": "wrong-message", "stage": "endpoint",
             "cancelled_at": lifecycle._now_utc().isoformat(),
         })

@@ -42,7 +42,7 @@ WRITE_TOOL_DEFINITION = AssistantToolDefinition(
                         "path": {"description": 'The workspace path of the file.', "type": "string", "minLength": 1, "maxLength": 256},
                         "content": {"description": 'The complete text of the file: complete HTML for a file whose path ends in .html or that has a content_mode, Markdown for any other file.', "type": "string", "maxLength": 200_000},
                         "staged_output_id": {"description": 'The id of a file made by a staging tool. Not together with content.', "type": "string", "minLength": 1},
-                        "base_revision_id": {"description": 'The current revision of an existing file, from your latest read. Never for a new path.', "type": "string", "minLength": 1},
+                        "base_revision_id": {"description": 'Required for an existing file. Use the revision ID from your latest read. Omit for a new file.', "type": "string", "minLength": 1},
                         "artifact_type": {"description": 'The kind of a new file.',
                             "type": "string",
                             "minLength": 1,

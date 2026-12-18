@@ -157,6 +157,48 @@ def test_mixed_deck_smoke_new_html_write_uses_output_document(client, admin_head
     assert parse_output(artifact['latest_revision']['content']).get('data-profile') == 'document'
 
 
+@pytest.mark.parametrize("backend", ["disabled", "docker"])
+@pytest.mark.parametrize("persona", [None, "generic_v3"])
+def test_smoke_write_adds_a_note_only_when_required(persona, backend, monkeypatch):
+    monkeypatch.setattr(get_settings(), "session_executor_backend", backend)
+    provider = SmokeProvider(agent_type="assistant")
+    tools = tool_definitions_for_provider(provider, assistant_persona=persona)
+    request = "Create outputs/new.html."
+    prompt = _render_assistant_turn_prompt(
+        governed_prompt=f"Candidate message:\n{request}", candidate_request=request,
+        assistant_persona=persona, workspace_context="", conversation="",
+        shell_available=any(tool.name == "shell" for tool in tools),
+        visible_workspace={"artifacts": [], "deliverable_slots": [{"content_mode": "deck_html_v1"}]},
+    )
+    call = provider.workspace_turn(prompt, tools=tools)
+    assert call.tool_name == "write"
+    assert ("supersede_pending" in call.arguments) == (persona is None or backend == "docker")
+    if persona == "generic_v3":
+        assert call.arguments["note"] == call.arguments["summary"]
+    else:
+        assert "note" not in call.arguments
+
+
+@pytest.mark.parametrize("backend", ["disabled", "docker"])
+def test_smoke_patch_matches_the_offered_arguments(backend, monkeypatch):
+    monkeypatch.setattr(get_settings(), "session_executor_backend", backend)
+    provider = SmokeProvider(agent_type="assistant")
+    tools = tool_definitions_for_provider(provider, assistant_persona="generic_v3")
+    memo = dict(artifact_id="memo", title="Memo", path="outputs/memo.md", status="draft")
+    prompt = _render_assistant_turn_prompt(
+        governed_prompt="", shell_available=backend == "docker", candidate_request="Please revise the memo.",
+        assistant_persona="generic_v3", workspace_context="", conversation="", visible_workspace={"artifacts": [memo]},
+    )
+    first = provider.workspace_turn(prompt, tools=tools)
+    assert first.tool_name == "read"
+    read = AssistantToolExchange(first.tool_call_id, "read", first.arguments,
+                                 dict(**memo, revision_id="r1", content="Draft memo"))
+    patch = provider.workspace_turn(prompt, tools=tools, tool_history=(read,))
+    assert patch.tool_name == "patch"
+    assert ("supersede_pending" in patch.arguments) == (backend == "docker")
+    assert patch.arguments["files"][0]["base_revision_id"] == "r1"
+
+
 def test_smoke_workspace_turn_reads_and_describes_only_visible_sources() -> None:
     visible_workspace = {
         "session": {"session_id": "session-smoke"},
