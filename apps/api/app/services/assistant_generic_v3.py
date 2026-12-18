@@ -55,8 +55,8 @@ GENERIC_V3_DEFINITIONS = """## Files and slots
 The Visible workspace JSON lists deliverable_slots: each submission slot with the path, title and revision_id of the file linked to it. Use that list to find the file the user will submit for each slot. When two files have similar titles, the linked one is the final one.
 The user chooses which file fills a slot. Creating a file does not link it. You cannot change a link; if the user asks you to, say that they can do it in the file list.
 When the user asks for a new file, create it in Outputs with the write tool's new-file fields. A plain text file linked to an email slot is submitted as written; it needs no header fields.
-The Visible workspace marks each source file as attached or not attached. Read and use the attached sources. When an answer needs a source that is not attached, name that file, ask the participant to attach it with + or by dragging it from Files, and answer from the attached sources.
-The Shared source files block and the Current file reads block hold the current text of those files. Do not read a file again when its text is already there."""
+Visible workspace marks which sources are attached. Answer from the attached sources. If you need a source marked as unattached, name it and ask the user to attach it with + or by dragging it from Files.
+Use the text in Shared source files and Current file reads directly. Read any missing parts you need."""
 
 GENERIC_V3_ACTION_EXAMPLES = """## Action examples
 "Which file gives the table price?" A question: answer in chat and change nothing.

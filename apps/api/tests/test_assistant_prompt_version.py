@@ -42,6 +42,8 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.17": "0730ec8a523a20c27b5415daa3754e49278116cb702a4adecdf86659277b07e0",
     "0.3.18": "8807b7af2c408aa9883e08a03b2caa670d873ddbbcf3948bf074ee25c1f849a8",
     "0.3.19": "6106c23c5d74a26095f54618eaa2559a73a37b2307984c44f7c6eadf7eeb6b1d",
+    # 0.3.20 tests complete reads before a whole-file write on a separate branch.
+    "0.3.21": "3975165a07b3bfe8ffc5da7643c1578ba4e433682fd07deeac1f36c45fe706d9",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
