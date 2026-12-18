@@ -74,7 +74,7 @@
  "apps/api/tests/test_generator_conversation.py": 34714,
  "apps/api/tests/test_generator_intake_to_draft.py": 40205,
  "apps/api/tests/test_job_requeue.py": 21317,
- "apps/api/tests/test_litellm_provider.py": 35593,
+ "apps/api/tests/test_litellm_provider.py": 35508,
  "apps/api/tests/test_org_invite_delivery.py": 27543,
  "apps/api/tests/test_participant_identity.py": 21151,
  "apps/api/tests/test_phase_2b_2_sso.py": 45531,

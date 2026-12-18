@@ -87,10 +87,14 @@ def _extract_workspace_turn_wire(
         if not isinstance(tool_calls, list):
             raise RuntimeError("provider_litellm_workspace_tool_count_invalid")
         if len(tool_calls) > 1:
+            # A name outside the registry can contain arbitrary model output.
+            names = (field(field(call, "function"), "name") for call in tool_calls[1:])
             _llm_logger.warning(json.dumps({
                 "event": "workspace_turn_extra_tool_calls_dropped",
                 "dropped_count": len(tool_calls) - 1,
-                "tool_names": [field(field(call, "function"), "name") for call in tool_calls[1:]],
+                "tool_names": [
+                    name if isinstance(name, str) and name in allowed_tool_names else "unknown" for name in names
+                ],
             }))
         tool_call = tool_calls[0]
         tool_call_id = str(field(tool_call, "id") or "").strip()

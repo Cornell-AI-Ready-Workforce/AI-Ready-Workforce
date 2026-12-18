@@ -864,32 +864,27 @@ def _evaluator_capture_provider(monkeypatch):
     return provider, captured
 
 
-def test_workspace_turn_keeps_first_tool_call_and_logs_only_dropped_names(caplog):
-    first = {
-        "id": "call_first", "type": "function",
-        "function": {"name": "patch", "arguments": json.dumps({"content": "private first draft"})},
-    }
-    second = {
-        "id": "call_second", "type": "function",
-        "function": {"name": "request", "arguments": "private discarded arguments"},
-    }
-    message = {"content": "private accompanying text", "tool_calls": [first]}
-    response = {"choices": [{"message": message}]}
-    caplog.set_level("WARNING", logger="aiw.llm")
-    expected = _extract_workspace_turn_wire(response, allowed_tool_names=frozenset({"patch"}))
-    assert caplog.records == []
+def test_extra_tools_log_only_allowed_names_and_leave_the_first_call_intact(caplog):
+    def call(name, arguments):
+        return {"id": "test", "type": "function", "function": {"name": name, "arguments": arguments}}
 
-    message["tool_calls"] = [first, second]
-    assert _extract_workspace_turn_wire(response, allowed_tool_names=frozenset({"patch"})) == expected
-    assert len(caplog.records) == 1
-    warning = caplog.records[0]
-    assert warning.levelname == "WARNING"
+    calls = [call("patch", '{"content":"private draft"}')]
+    message = {"content": "private accompanying text", "tool_calls": calls}
+    response = {"choices": [{"message": message}]}
+    allowed = frozenset({"patch", "read"})
+    caplog.set_level("WARNING", logger="aiw.llm")
+    expected = _extract_workspace_turn_wire(response, allowed_tool_names=allowed)
+    assert not caplog.records
+
+    calls.extend(call(name, "private arguments") for name in ("read", "private name", ["private"]))
+    assert _extract_workspace_turn_wire(response, allowed_tool_names=allowed) == expected
+    warning, = caplog.records
+    assert warning.levelname == "WARNING" and "private" not in warning.getMessage()
     assert json.loads(warning.getMessage()) == {
         "event": "workspace_turn_extra_tool_calls_dropped",
-        "dropped_count": 1,
-        "tool_names": ["request"],
+        "dropped_count": 3,
+        "tool_names": ["read", "unknown", "unknown"],
     }
-    assert "private" not in warning.getMessage()
 
 
 def test_workspace_turn_rejects_non_list_tool_calls():
