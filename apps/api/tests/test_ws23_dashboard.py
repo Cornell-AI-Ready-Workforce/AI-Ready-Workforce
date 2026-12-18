@@ -318,6 +318,32 @@ def test_all_required_attempts_mixed_scenarios_and_excluded_employee_rows(client
     assert client.get(dashboard+'?group=scn:'+assignment['scenario_id'],headers=operator_headers).json()['hero_completed'] == 0
 
 
+@pytest.mark.parametrize("operator", [False, True], ids=["staff", "operator"])
+def test_dashboard_rejects_ambiguous_scores_without_exposing_details(
+    client, operator_headers, employee_assignment, monkeypatch, operator,
+):
+    from app.repositories.score_run_results import AmbiguousScoreResult
+    from app.services import org_dashboard
+    from test_ws23_staff_auth import add_staff, bearer, complete
+
+    org, _ = employee_assignment
+    if operator:
+        path = f"/v1/operator/organizations/{org['organization_id']}/portal-view/dashboard"
+        headers = operator_headers
+    else:
+        path = "/v1/org-portal/dashboard"
+        headers = bearer(complete(client, add_staff(client, operator_headers, org)))
+
+    def ambiguous(db, tenant_id):
+        raise AmbiguousScoreResult()
+
+    monkeypatch.setattr(org_dashboard, "employee_population", ambiguous)
+    response = client.get(path, headers=headers)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Dashboard data is inconsistent. Retry scoring for affected sessions or contact support."
+    assert "served_score_ambiguous" not in response.text
+
+
 def test_org_dashboard_serves_no_model_confidence_of_its_stored_scores(client, operator_headers, employee_assignment):
     from sqlalchemy import select
     from app.db.session import SessionLocal

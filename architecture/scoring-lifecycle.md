@@ -29,7 +29,9 @@ A score result belongs to a run only when the tenant, session and run ID
 all match. A scored session must have exactly one result for its completed
 current run. Its report must name that result. If two results match, the
 score, report, dashboard and cohort readers refuse the ambiguous score
-regardless of ID order. A missing current run also raises an integrity error.
+regardless of ID order. Both the staff and operator dashboards return
+HTTP 409 with the same data consistency message and no score details.
+A missing current run also raises an integrity error.
 
 Feedback chat reads the run recorded on the feedback receipt. It and other
 explicit run reads require a single result for that completed run, even
