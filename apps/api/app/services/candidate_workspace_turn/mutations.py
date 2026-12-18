@@ -7,6 +7,7 @@ from uuid import UUID
 from app.events.registry import build_stream_events
 from app.core.security import UserContext
 from app.providers.contracts import (
+    AssistantToolExchange,
     AssistantTurnToolCallProviderOutput,
 )
 from app.services.ai_assistant_tools import (
@@ -44,6 +45,7 @@ from app.services.assistant_interaction import (
     PreparedAssistantInteraction,
 )
 from app.services.candidate_workspace_turn.edit_conflict import check_participant_edits
+from app.services.assistant_file_reads import check_write_reads
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
     _RecordedCandidateWorkspaceAssistantTurnError,
@@ -63,6 +65,7 @@ def _mutation_handlers(
     append_requested_event: Callable[[dict[str, Any]], None],
     assistant_persona: str | None,
     base_event_payload: dict[str, Any],
+    carried_file_reads: list[dict[str, Any]],
     check_cancelled: Callable[[], None],
     link_invocation: Callable[[dict[str, Any]], None],
     positions: dict[str, int],
@@ -110,10 +113,10 @@ def _mutation_handlers(
         error_code: str,
         error_detail: str | None = None,
         refusal: dict[str, Any] | None = None,
-        conflict: dict[str, Any] | None = None,
+        tool_result: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         check_cancelled()
-        result = conflict if conflict is not None else changeset_compile_error_result(
+        result = tool_result if tool_result is not None else changeset_compile_error_result(
             tool_name=str(row["tool_name"]),
             error_code=error_code,
             error_detail=error_detail,
@@ -162,15 +165,17 @@ def _mutation_handlers(
         row: dict[str, Any],
         *,
         provider_text: str | None = None,
+        history: tuple[AssistantToolExchange, ...] = (),
     ) -> dict[str, Any]:
         # Compilation, preview and the storage transaction of one change share each output parse.
         with shared_parses():
-            return apply_mutation_row(row, provider_text=provider_text)
+            return apply_mutation_row(row, history=history, provider_text=provider_text)
 
     def apply_mutation_row(
         row: dict[str, Any],
         *,
         provider_text: str | None,
+        history: tuple[AssistantToolExchange, ...],
     ) -> dict[str, Any]:
         check_cancelled()
         append_requested_event(row)
@@ -197,6 +202,8 @@ def _mutation_handlers(
             ) from exc
         check_cancelled()
         check_participant_edits(request_message, compiled.operations, positions)
+        if assistant_persona == "generic_v3" and row["tool_name"] == "write":
+            check_write_reads(compiled.operations, carried_file_reads, history)
         changeset_id = changeset_id_for_invocation(row["invocation_id"])
         note = governed_changeset_note(row, provider_text)
         completed_payload = {

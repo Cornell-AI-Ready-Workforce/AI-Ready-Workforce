@@ -36,8 +36,7 @@ def test_write_argument_note_takes_precedence_and_projects_on_changeset(
     )
 
     assert response.status_code == 201, response.text
-    invocation = next(iter(store.candidate_workspace_tool_invocations.values()))
-    assert invocation["tool_name"] == "write"
+    invocation, = store.candidate_workspace_tool_invocations.values_where(session_id=session_id, tool_name="write")
     with SessionLocal() as db:
         record = db.scalars(select(LLMCallRecordModel).where(
             LLMCallRecordModel.session_id == session_id,

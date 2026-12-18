@@ -36,7 +36,9 @@ from app.repositories.store import store
 
 
 class AssistantChangesetCompileError(AssistantToolError):
-    pass
+    def __init__(self, code: str, *, result: dict[str, Any] | None = None) -> None:
+        super().__init__(code)
+        self.result = result
 
 
 ALLOWED_TOOL_NAMES = frozenset(

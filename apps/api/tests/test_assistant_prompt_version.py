@@ -21,7 +21,7 @@ from app.services import assistant, assistant_context, assistant_generic_v3, ass
 from app.services.assistant import POLICY_PATH, prepare_assistant_reply
 from app.services import assistant_html_contracts
 from app.services.assistant_changeset_errors import (
-    changeset_compile_error_result, participant_edit_conflict_result, refreshed_stale_result,
+    changeset_compile_error_result, participant_edit_conflict_result, refreshed_stale_result, unread_file_result,
 )
 from app.services.assistant_read_batch import recoverable_read_message
 from app.services.candidate_workspace_tool_registry import _DEFINITIONS_BY_NAME, tool_definitions_for_provider
@@ -49,6 +49,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.31-lab-stale": "6d0a541915384b896c52de427f23f7bb496593e37f82c2b226ed9c3c0dd72716",
     "0.3.32-lab-current-file": "acabe47b66e1a0a03bf7e91264be782a7bb39a442000416e0c0959ab2359a181",
     "0.3.34-lab-current-file-v3": "d7909d65bcf8c07704f7d65441ca2f58ba41492a9950119979e9b4460d627ce8",
+    "0.3.45-lab-complete-write": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -222,6 +223,7 @@ def assistant_prompt_fingerprint():
         parts.append(changeset_compile_error_result(
             tool_name="edit", error_code="stale_base_revision", generic_v3=generic,
         ))
+    parts.append(unread_file_result("reply.md", 12))
     parts.append(refreshed_stale_result("edit", dict(path="outputs/order.md", revision_id="rev", content="Friday.")))
     for removal in (True, False):
         parts.append(participant_edit_conflict_result("reply.md", "Friday.", removal=removal))

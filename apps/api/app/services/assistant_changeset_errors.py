@@ -34,6 +34,16 @@ _CHANGESET_COMPILE_ERROR_MESSAGES = {
 }
 
 
+def unread_file_result(path: str, offset: int) -> dict[str, Any]:
+    return {
+        "ok": False, "error_code": "write_requires_read", "path": path, "offset": offset,
+        "message": (
+            f"Read {path} from byte offset {offset}. Follow the read notices until you have the whole current "
+            "file, then retry the write. For a small change, use edit on the exact passage."
+        ),
+    }
+
+
 def participant_edit_conflict_result(path: str, text: str, *, removal: bool) -> dict[str, Any]:
     code = "saved_edit_conflict"
     template = _REMOVAL_MESSAGE if removal else _CHANGESET_COMPILE_ERROR_MESSAGES[code]

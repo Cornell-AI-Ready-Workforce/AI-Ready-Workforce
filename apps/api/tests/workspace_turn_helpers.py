@@ -286,6 +286,19 @@ def _write_arguments(
     }
 
 
+def _read_then_change(artifact, tool, arguments, provider_text=None):
+    steps = iter([("read", {"artifact_id": artifact["artifact_id"]}, None), (tool, arguments, provider_text)])
+
+    def complete(**_kwargs):
+        name, args, content = next(steps)
+        return {"choices": [{"message": {"content": content, "tool_calls": [{
+            "id": f"call_{name}", "type": "function",
+            "function": {"name": name, "arguments": json.dumps(args)},
+        }]}}]}
+
+    return complete
+
+
 def _run_mocked_write_turn(
     client,
     candidate_headers,
@@ -315,25 +328,7 @@ def _run_mocked_write_turn(
         arguments["note"] = argument_note
     monkeypatch.setattr(
         "app.providers.litellm_provider._default_completion_fn",
-        lambda **_kwargs: {
-            "choices": [
-                {
-                    "message": {
-                        "content": provider_text,
-                        "tool_calls": [
-                            {
-                                "id": "call_write_with_note",
-                                "type": "function",
-                                "function": {
-                                    "name": "write",
-                                    "arguments": json.dumps(arguments),
-                                },
-                            }
-                        ],
-                    }
-                }
-            ]
-        },
+        _read_then_change(artifact, "write", arguments, provider_text),
     )
     monkeypatch.setattr(
         get_settings(),

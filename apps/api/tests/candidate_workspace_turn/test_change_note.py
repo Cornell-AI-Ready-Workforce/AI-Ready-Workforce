@@ -42,7 +42,8 @@ def test_note_appears_once_on_an_applied_change_without_provider_text(
                               hunks=[dict(old_text="Before", new_text="After")])]
     else:
         args["files"] = [dict(path=PATH, base_revision_id=output["latest_revision_id"], content="After")]
-    calls = _model(monkeypatch, (tool, args), "Done.")
+    reads = [("read", {"path": PATH})] if tool == "write" else []
+    calls = _model(monkeypatch, *reads, (tool, args), "Done.")
     result = _turn(client, candidate_headers, session, message)
     assert ("shell" in {entry["function"]["name"] for entry in calls[0]["tools"]}) == shell
     assert result["kind"] == "change_set"
@@ -57,7 +58,7 @@ def test_note_appears_once_on_an_applied_change_without_provider_text(
     else:
         assert "note" not in completed["payload"]
     assert _turn(client, candidate_headers, session, message) == result
-    assert len(calls) == 1
+    assert len(calls) == 1 + len(reads)
     edit, = store.candidate_workspace_tool_invocations.values_where(session_id=session, tool_name=tool)
     assert edit["arguments"]["note"] == expected
     assert workspace_service.get_artifact(output["artifact_id"])["latest_revision"]["content"] == "After"

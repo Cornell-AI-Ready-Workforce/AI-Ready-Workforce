@@ -33,7 +33,6 @@ from app.services.candidate_workspace_tool_registry import (
 from app.db.llm_call_records import link_llm_call_tool_invocation
 from app.services.assistant_context import render_visible_workspace_manifest
 from app.services.assistant_interaction import PreparedAssistantInteraction, with_open_file
-from app.services.candidate_workspace_turn.edit_conflict import ParticipantEditConflict
 from app.services.candidate_workspace_turn.errors import (
     CandidateWorkspaceAssistantTurnError,
     _RecordedCandidateWorkspaceAssistantTurnError,
@@ -118,6 +117,14 @@ def _run_tool_steps(
     # An earlier read of a source that is not attached now is not carried into this turn.
     not_carried_ids = frozenset(str(artifact["artifact_id"])
         for artifact in visible_workspace_manifest["artifacts"] if artifact.get("attached") is False)
+    carried_file_reads = list_prior_read_results(
+        tenant_id=user.tenant_id,
+        session_id=str(session_id),
+        exclude_assistant_turn_id=turn_id,
+        visible_artifacts=artifacts,
+        exclude_artifact_ids=not_carried_ids,
+        preloaded_reads=preloaded_source_pack_reads,
+    )
     prompt = _render_prompt(
         governed_prompt=prepared.reply.prompt,
         visible_workspace=visible_workspace_manifest,
@@ -125,14 +132,7 @@ def _run_tool_steps(
         candidate_request=prepared.message if assistant_persona == "generic_v3" else str(request_message["body"]),
         workspace_context=workspace_context,
         conversation=prepared.reply.conversation,
-        carried_file_reads=list_prior_read_results(
-            tenant_id=user.tenant_id,
-            session_id=str(session_id),
-            exclude_assistant_turn_id=turn_id,
-            visible_artifacts=artifacts,
-            exclude_artifact_ids=not_carried_ids,
-            preloaded_reads=preloaded_source_pack_reads,
-        ),
+        carried_file_reads=carried_file_reads,
         preloaded_source_pack_reads=preloaded_source_pack_reads,
         assistant_persona=assistant_persona,
     )
@@ -212,6 +212,7 @@ def _run_tool_steps(
 
     (persist_mutation_failure, complete_mutation_compile_error, execute_mutation_row, request_mutation_row) = (
         _mutation_handlers(
+            carried_file_reads=carried_file_reads,
             append_requested_event=append_requested_event,
             assistant_persona=assistant_persona,
             base_event_payload=base_event_payload,
@@ -252,7 +253,8 @@ def _run_tool_steps(
         return finalize_question(invocation_rows[len(tool_history) - 1])
 
     def attempt_mutation(
-        row: dict[str, Any], *, provider_text: str | None = None, truncated: bool = False,
+        row: dict[str, Any], *, history: tuple[AssistantToolExchange, ...],
+        provider_text: str | None = None, truncated: bool = False,
     ) -> dict[str, Any] | None:
         # A reread, resumed worker or second tool choice cannot undo the first refusal.
         conflict = next((
@@ -262,7 +264,7 @@ def _run_tool_steps(
         ), None)
         if conflict is not None:
             append_requested_event(row)
-            completed = complete_mutation_compile_error(row, error_code=conflict["error_code"], conflict=conflict)
+            completed = complete_mutation_compile_error(row, error_code=conflict["error_code"], tool_result=conflict)
         elif truncated:
             error_code = "assistant_changeset_prepare_failed"
             append_requested_event(row)
@@ -270,7 +272,7 @@ def _run_tool_steps(
             raise _RecordedCandidateWorkspaceAssistantTurnError(error_code)
         else:
             try:
-                return execute_mutation_row(row, provider_text=provider_text)
+                return execute_mutation_row(row, history=history, provider_text=provider_text)
             except AssistantChangesetCompileError as exc:
                 error_code, _, error_detail = str(exc).partition(":")
                 completed = complete_mutation_compile_error(
@@ -278,7 +280,7 @@ def _run_tool_steps(
                     error_code=error_code or "assistant_changeset_prepare_failed",
                     error_detail=error_detail or None,
                     refusal=output_refusal_fields(exc),
-                    conflict=exc.result if isinstance(exc, ParticipantEditConflict) else None,
+                    tool_result=exc.result,
                 )
         exchange = invocation_exchange(completed)
         tool_history.append(exchange)
@@ -289,7 +291,7 @@ def _run_tool_steps(
         if resume_state.pending_invocation.get("tool_name") not in visible_tool_names:
             raise CandidateWorkspaceAssistantTurnError("assistant_turn_state_malformed")
         if resume_state.pending_invocation.get("tool_name") in MUTATION_WORKSPACE_TOOL_NAMES:
-            result = attempt_mutation(resume_state.pending_invocation)
+            result = attempt_mutation(resume_state.pending_invocation, history=tuple(tool_history))
             if result is not None:
                 return result
         else:
@@ -337,7 +339,7 @@ def _run_tool_steps(
                 step_index=step_index,
             )
             result = attempt_mutation(
-                invocation_row, provider_text=output.text, truncated=output.finish_reason == "length",
+                invocation_row, history=history, provider_text=output.text, truncated=output.finish_reason == "length",
             )
             if result is not None:
                 return result

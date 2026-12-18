@@ -45,6 +45,18 @@ applying any file in that change. A new or staged file has no base revision.
 The schema is shared with new files, so the compiler enforces this condition
 after resolving the path. This applies to every Assistant persona.
 
+The generic Assistant can replace an existing file only after it receives
+the full text of that revision. The server checks current reads in the
+prompt and tool results from this turn, including resumed steps. A grouped
+read counts for each file it returned. Pages can arrive in any order.
+A complete file returned with a stale revision error counts only for
+the request that includes it. A restarted worker cannot assume the
+model saw that temporary copy.
+If a byte range is missing, the whole change waits for a new write. The
+tool returns the path and first unread byte offset. An exact edit can
+still replace a small passage. This check adds no model call to a write
+that already has the file.
+
 The validated deck renderer and the HTML deck v1 contract are in [HTML deck v1](deck-html-v1.md).
 
 Two formats carry HTML deliverables and sources:

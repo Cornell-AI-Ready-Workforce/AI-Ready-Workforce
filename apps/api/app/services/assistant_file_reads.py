@@ -10,10 +10,10 @@ from typing import Any
 from app.content.candidate_workspace_identity import canonical_tool_result
 from app.providers.contracts import AssistantToolExchange
 from app.repositories.store import store
-from app.services.assistant_changeset_errors import refreshed_stale_result
+from app.services.assistant_changeset_errors import refreshed_stale_result, unread_file_result
 from app.services.candidate_workspace import READ_ONLY_ARTIFACT_STATUSES, workspace_service
 from app.services.candidate_workspace_read_tool import reads_as_projection
-from app.services.ai_assistant_tools import _artifact_read_result
+from app.services.ai_assistant_tools import AssistantChangesetCompileError, _artifact_read_result
 from app.services.assistant_read_truncation import MAX_ASSISTANT_TOOL_RESULT_BYTES, _truncate_read_result
 
 
@@ -73,6 +73,37 @@ def stale_read_context(
         if len(canonical_tool_result(output).encode()) <= MAX_ASSISTANT_TOOL_RESULT_BYTES:
             return (*history[:-1], replace(failed, output=output))
     return history
+
+
+def check_write_reads(
+    operations: tuple[dict[str, Any], ...],
+    carried: list[dict[str, Any]],
+    history: tuple[AssistantToolExchange, ...],
+) -> None:
+    """A whole-file replacement needs contiguous read coverage through EOF for this revision."""
+    # A stale write or edit can expose a complete current read on the immediate retry only.
+    latest = history[-1].output if history else {}
+    refreshed = latest.get("current_file") if latest.get("error_code") == "stale_base_revision" else None
+    pages = [*carried, *(file for step in history if step.tool_name == "read" for file in read_results(step.output))]
+    pages.sort(key=lambda page: page.get("content_offset", 0))
+    for op in operations:
+        if op["operation_type"] != "update_artifact":
+            continue
+        path = op["operation_payload"]["metadata"]["path"]
+        if refreshed and refreshed["path"] == path and refreshed["revision_id"] == op["base_revision_id"]:
+            continue
+        offset = 0
+        for page in pages:
+            start = page.get("content_offset", 0)
+            if (page.get("artifact_id") != op["target_artifact_id"] or page.get("revision_id") != op["base_revision_id"]
+                    or start > offset or not isinstance(page.get("content"), str) or reads_as_projection(page)):
+                continue
+            if not page.get("truncated"):
+                break  # The read reached EOF and overlaps the prefix already seen.
+            # The content includes a notice after the last complete UTF-8 character.
+            offset = max(offset, start + page["truncation"]["content_bytes_returned"])
+        else:
+            raise AssistantChangesetCompileError("write_requires_read", result=unread_file_result(path, offset))
 
 
 def list_prior_read_results(

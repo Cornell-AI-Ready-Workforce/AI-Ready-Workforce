@@ -133,12 +133,11 @@ def test_v3_reply_is_served_unchanged(client, candidate_headers, monkeypatch, ca
 
 @pytest.mark.parametrize("tool_name", ["write", "edit"])
 def test_v3_document_change_keeps_phrases(client, candidate_headers, monkeypatch, tool_name):
-    import json
     from app.core.config import get_settings
     from app.providers.registry import invalidate_tenant_provider_cache
     from app.services.candidate_workspace import workspace_service
     from app.repositories.runtime import session_repository
-    from workspace_turn_helpers import _post_message
+    from workspace_turn_helpers import _post_message, _read_then_change
 
     session_id = str(_v3_session().id)
     text = "Criteria for scoring the venues: ground truth and expected answer."
@@ -156,12 +155,8 @@ def test_v3_document_change_keeps_phrases(client, candidate_headers, monkeypatch
         arguments = {"changes": [file]}
     arguments.update(summary="Revise venue plan", rationale="Requested edit.", supersede_pending=True)
     request_id = _post_message(client, candidate_headers, session_id, "Revise the venue plan.")
-    monkeypatch.setattr("app.providers.litellm_provider._default_completion_fn", lambda **kwargs: {
-        "choices": [{"message": {"content": None, "tool_calls": [{
-            "id": "call_venue_plan", "type": "function",
-            "function": {"name": tool_name, "arguments": json.dumps(arguments)},
-        }]}}],
-    })
+    monkeypatch.setattr("app.providers.litellm_provider._default_completion_fn",
+                        _read_then_change(artifact, tool_name, arguments))
     monkeypatch.setattr(get_settings(), "model_assistant", "gemini/gemini-3.7-flash")
     invalidate_tenant_provider_cache("tenant_a")
     response = client.post(

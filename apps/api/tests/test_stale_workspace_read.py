@@ -92,6 +92,18 @@ def test_refresh_never_returns_a_different_partial_or_protected_body(file, edit)
     assert reads.stale_read_context("session", history) == history
 
 
+@pytest.mark.parametrize("path, revision", [(PATH, "b"), ("outputs/other.md", "b"), (PATH, "c")])
+def test_refresh_can_supply_only_the_requested_revision(file, path, revision):
+    history = reads.stale_read_context("session", attempt(tool="write"))
+    change = dict(operation_type="update_artifact", target_artifact_id="item", base_revision_id=revision,
+                  operation_payload=dict(metadata=dict(path=path)))
+    if path == PATH and revision == "b":
+        reads.check_write_reads((change,), [], history)
+    else:
+        with pytest.raises(reads.AssistantChangesetCompileError, match="write_requires_read"):
+            reads.check_write_reads((change,), [], history)
+
+
 def test_refresh_does_not_read_on_other_errors_or_ambiguous_operations(monkeypatch):
     def unexpected(_):
         raise AssertionError("not a single stale change")
