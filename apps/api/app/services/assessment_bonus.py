@@ -15,11 +15,10 @@ from uuid import UUID
 from app.repositories.runtime import scoring_repository
 from app.schemas.assessments import AssessmentParticipant
 from app.schemas.contracts import AssessmentRunDashboard, ScoreResult
-from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, StepsDimension, StepsSessionRecord
+from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, STEPS_KEYS, StepsSessionRecord
 from app.schemas.score_protocols import is_retired_protocol
 from app.services.score_switch_bonus import original_bonus_scores, promoted_bonus_status
 
-STEPS_KEYS: tuple[StepsDimension, ...] = ("delegation", "description", "discernment", "diligence")
 STEPS_LEVEL_COLUMNS = [f"task{index}_{key}_level" for index in (1, 2) for key in STEPS_KEYS]
 
 

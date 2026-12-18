@@ -83,6 +83,7 @@ def refuse_retired_protocol(protocol: Any) -> None:
 ScoreRunMode = Literal["live", "fixture", "replay", "rescore", "lab_import"]
 
 StepsDimension = Literal["description", "delegation", "discernment", "diligence"]
+STEPS_KEYS: tuple[StepsDimension, ...] = ("delegation", "description", "discernment", "diligence")
 STEPS_DIMENSIONS = frozenset(get_args(StepsDimension))
 
 # score_results.confidence and needs_human_review are NOT NULL. A steps_v1 row has no

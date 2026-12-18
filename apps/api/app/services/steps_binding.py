@@ -30,10 +30,9 @@ from aiw_scoring.engine_api import (
 from pydantic import TypeAdapter, ValidationError
 
 from app.schemas.instrument_integrity import InstrumentSnapshotError, snapshot_scoring_unit
-from app.schemas.score_protocols import STEPS_DIMENSIONS, StepsDimension, StepsVersionLabel
+from app.schemas.score_protocols import STEPS_DIMENSIONS, STEPS_KEYS, StepsDimension, StepsVersionLabel
 from app.schemas.scoring_units import ScoringUnit
 
-from app.services.assessment_bonus import STEPS_KEYS
 from app.services.recovery_day_v3 import recovery_day_v3_pins
 
 # The label of a session without a unit; it names the Recovery Day pins (version_pins).
