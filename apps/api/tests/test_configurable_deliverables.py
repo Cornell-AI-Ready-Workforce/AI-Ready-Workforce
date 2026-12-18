@@ -183,7 +183,7 @@ def test_chat_final_review_example_counts_the_deliverables():
     assert needs(RD_LABELS) == 'both final documents read again before you submit."'
 
 
-# Recovery Day renders for the served Steps chat and both tip-check routes.
+# Recovery Day renders and request text for the served cards, chat and tip checks.
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
 RD_RENDER_SHA256 = {
     "card_system": "8bcaf39661761332469a9631c582a802d5b3aed0e64639acd150132195220524",
@@ -191,6 +191,10 @@ RD_RENDER_SHA256 = {
     "tip_check": "bbad0c01ea95bc649cfebefd5c9ac78dd6c52466e09fbc03374872018f57cd19",
     "new_content_check": "53418c9755005606f4432f5319ab25a34b614adcbbef589a795597244b167423",
     "tip_repair": "1b0965ac5f0f24fa591d85f7b119685e731bac9b60656859f7c331fc4ae879bb",
+    "chat_request": "afd50b2d978525c188f5c50538eaf102322a6dbf08b0a8da2b41f32caf3c4bc6",
+    "tip_check_request": "3a7f91efbf1cef51a7a1277c9900b4486fd8f2bd0e2a87da87c1e189e6a67667",
+    "tip_repair_request": "931fb9aa112b0c721f7b5aa314eb60369373d6f46f1eebfe919818e641160146",
+    "card_rewrite_request": "e7409ea27a2212b2d06fcab7424f3e8de7a45f57058688dfcbcbbb454e697e89",
     "chat_schema": "fef578b622c2c2abc82c3dcf96be414fdc0a51756c5492880e054a34360090a2",
     "tip_schema": "61b89476147b9f732dca842fdf3f044b6c6b35665e5a99d4f4ad2db05786d36c",
     "check_schema": "a9f5b46a143e0570f10e416b25e8cfbef3ec5f47f6e3b3bf151fae72078e8048",
@@ -202,12 +206,15 @@ def test_recovery_day_renders_stay_byte_identical():
     import json
 
     from aiw_scoring.cards_b_prompts import load_card_prompts, render_labels
-    from app.services.feedback_assistant import Tip, TipBatch, TipChecks, feedback_response_schema
+    from app.services.feedback_assistant import (
+        TIP_CHECK_REQUEST, TIP_REPAIR_REQUEST, Tip, TipBatch, TipChecks, feedback_response_schema,
+    )
     from app.services.feedback_prompts import STEPS_CHAT_VERSION, STEPS_TIP_REPAIR_PROMPT, steps_tip_check_prompt
-    from app.services.feedback_chat import ChatReply
+    from app.services.feedback_chat import CHAT_REQUEST, ChatReply
     from app.services.feedback_labels import render_feedback_labels
     from app.services.feedback_prose import WRITING_STANDARD
     from app.services.steps_chat_prompt import chat_system_message
+    from app.services.steps_scoring import CARD_REWRITE_REQUEST
 
     prompts = load_card_prompts()
     bundle = {"version": STEPS_CHAT_VERSION, "feedback_labels": RD_LABELS, "moves": [{"move_id": "dil_6"}]}
@@ -224,6 +231,10 @@ def test_recovery_day_renders_stay_byte_identical():
         "tip_check": tip_check("dil_6"),
         "new_content_check": tip_check("des_3"),
         "tip_repair": render_feedback_labels(STEPS_TIP_REPAIR_PROMPT, RD_LABELS),
+        "chat_request": CHAT_REQUEST,
+        "tip_check_request": TIP_CHECK_REQUEST,
+        "tip_repair_request": TIP_REPAIR_REQUEST,
+        "card_rewrite_request": CARD_REWRITE_REQUEST,
         **{name: json.dumps(feedback_response_schema(model, bundle), sort_keys=True)
            for name, model in (("chat_schema", ChatReply), ("tip_schema", TipBatch), ("check_schema", TipChecks))},
     }

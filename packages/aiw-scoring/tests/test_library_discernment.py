@@ -19,6 +19,7 @@ from aiw_scoring.engine_packet import Packet
 from aiw_scoring.engine_score import PreparedSession, check_facts, derive_cell, facts_overlay
 from aiw_scoring.evidence_markers import EvidenceMarkerError
 from aiw_scoring.judge_checkpoint import project_dimension, restore_dimension
+from aiw_scoring.levels import derive_level
 from aiw_scoring.packets import render_packet
 from aiw_scoring.rating_packet import parse_packet
 from aiw_scoring.scoring import derive_score
@@ -147,14 +148,25 @@ def test_no_ai_file_gives_no_hand_edit_tip_after_a_person_resolves_an_issue(libr
     assert cell["level"] == 1 and cell["lower_bound"]
 
 
-def test_chat_alone_does_not_create_an_ai_file_to_edit(selected):
+@pytest.mark.parametrize("library", [False, True], ids=["draft15", "library-s3"])
+def test_chat_alone_leaves_the_hand_edit_unknown_and_level_two_a_lower_bound(library, selected):
+    spec = selected.rubric if library else compile_unit(plain_files(), RUBRIC, BINDING).rubric
     req = request("M1 A1 M2 S")
     wire = answer(row("M2", dis_questions_claim=True))
     fields, errors = validate(req, dict(wire, dis_final=[]))
     assert not errors
-    cell = derive_cell(selected.rubric, DIM, fields, req.facts, req.context)
+    cell = derive_cell(spec, DIM, fields, req.facts, req.context)
     assert cell["item_statuses"]["dis_1"] == "yes"
-    assert cell["item_statuses"]["dis_14"] == "cannot_assess"
+    unknown = {step for step, status in cell["item_statuses"].items() if status == "cannot_assess"}
+    assert unknown == {"dis_14"}
+    # The unobservable hand edit can raise the level but gives no credit or tip (L774).
+    assert cell["level"] == 2 and cell["lower_bound"] is True
+    assert pick_next_step(card_steps(cell, spec.tiers)) != "dis_14"
+
+    # Exercise the level calculation at its ceiling with the same step unknown.
+    items = [item if item["id"] == "dis_14" else dict(item, status="yes") for item in cell["items"]]
+    ceiling = derive_level(spec, items, cell["floor"], cell["faults"], cell["leak"], dimension=DIM)
+    assert ceiling["level"] == 5 and ceiling["lower_bound"] is False
 
 
 @pytest.mark.parametrize("code", [None, {}, {"first_output": "M1"}, {"first_output": "missing"}])

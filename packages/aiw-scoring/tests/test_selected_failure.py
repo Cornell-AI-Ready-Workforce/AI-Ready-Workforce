@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import pytest
 import test_engine_score
+from candidates_final_fixture import request
 from candidates_scripted import Scripted
 from draft7_fixture import empty, named
 from library_fixture import library_unit
@@ -39,6 +40,26 @@ def reply(scope, dim, items):
         dict(item=item, ref="X1", reason="ai_turn_failed", note="") for item in items
     ]
     return data
+
+
+@pytest.mark.parametrize("library", ["s1", "s3"])
+@pytest.mark.parametrize(
+    "events", ["M1 A1 R3 M2 X1 S", "M1 X1 M2 A1 R3 S"], ids=["file-before", "file-after"],
+)
+def test_failed_turn_does_not_hide_an_assessable_source_check(library, events):
+    unit = (library_unit({"dil_1"}) if library == "s1"
+            else compile_unit(selected_files({"dil_1"}), RUBRIC, BINDING))
+    req = request(events)
+    assert req.context["case"] == 2
+    data = reply(dict(rubric=unit.rubric, facts=req.facts), "diligence", [])
+    original = deepcopy(data)
+    cell = derive_cell(unit.rubric, "diligence", data, req.facts, req.context)
+    assert "dil_1" not in cell["item_statuses"]
+    assert cell["item_statuses"]["dil_9"] == "no"
+    assert cell["level"] == 1 and cell["lower_bound"] is False
+    assert data == cell["raw_answer"] == original
+    assert cell["joined_answer"]["cannot_assess_items"] == []
+    assert cell["record"]["marker_adjustments"] == []
 
 
 @pytest.mark.parametrize("library,dim,removed", [
