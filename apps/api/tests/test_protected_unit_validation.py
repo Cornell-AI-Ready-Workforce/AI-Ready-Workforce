@@ -44,8 +44,9 @@ def repin_overlay(unit, edit):
 def protected_bundle(*, two_attempt=False):
     bundle = two_attempt_bundle() if two_attempt else smoke_bundle(published=False)
     unit = bundle["scoring"]
-    rubric = json.loads(text("schemas/rubrics/study1-draft13.json"))
-    rubric.update(protected_match="normalized_string", exclude_items=["des_3", "des_20"])
+    rubric = json.loads(text(unit["rubric"].removeprefix("src/aiw_research/")))
+    rubric["protected_match"] = "normalized_string"
+    rubric.setdefault("exclude_items", []).extend(["des_3", "des_20"])
     unit["rubric"] = RUBRIC
     unit["files"][RUBRIC] = json.dumps(rubric)
     binding = json.loads(unit["files"][unit["binding"]])
