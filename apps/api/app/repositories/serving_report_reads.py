@@ -53,7 +53,7 @@ def serving_dimensions(tenant_id: str, *, session_ids=None):
     )).where(keys.c.serving_count > 0)
 
 
-def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> dict[str, dict]:
+def current_serving_reports(session_factory, session_ids, *, tenant_id: str, include_score: bool = False) -> dict[str, dict]:
     keys = session_ids if isinstance(session_ids, Select) else {str(key) for key in session_ids}
     if not isinstance(keys, Select) and not keys:
         return {}
@@ -85,6 +85,9 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
         ScorePromotionModel.tenant_id == tenant_id, ScorePromotionModel.session_id == SessionModel.id,
         ScorePromotionModel.promoted_run_id == ScoreResultModel.score_run_id,
     )).where(SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys))
+    if include_score:
+        # CSV levels and the cohort integrity check must use the same serving result.
+        query = query.add_columns(ReportModel.payload["score_result"].label("export_score"))
     summaries = {}
     with session_factory() as db:
         for row in db.execute(query):
@@ -107,6 +110,10 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str) -> 
                     "needs_human_review": None if retired else row.needs_human_review,
                     "trigger_codes": None if retired else row.trigger_codes,
                 }}
+                if include_score and not retired:
+                    if not isinstance(row.export_score, dict) or row.export_score.get("id") != row.result_id:
+                        raise ScoreServingIntegrityError("export_score_result_mismatch")
+                    summaries[row.id]["export_score"] = row.export_score
             elif row.any_result:
                 raise ScoreServingIntegrityError(f"session {row.id} has score results but no completed current run")
             elif row.report_session_id is not None:

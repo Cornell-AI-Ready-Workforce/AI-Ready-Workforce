@@ -12,7 +12,8 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from app.repositories.runtime import scoring_repository
+from app.db.router import get_session_for_tenant
+from app.repositories.serving_report_reads import current_serving_reports
 from app.schemas.assessments import AssessmentParticipant
 from app.schemas.contracts import AssessmentRunDashboard, ScoreResult
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, STEPS_KEYS, StepsSessionRecord
@@ -65,8 +66,8 @@ def _bonus_cells(scores: dict[int, ScoreResult | None], retired: set[int]) -> di
 
 def export_cells(
     dashboard: AssessmentRunDashboard, *, tenant_id: str,
-) -> dict[UUID, dict[str, str]]:
-    """The scoring_protocol, steps_v1 level and (with the bonus) bonus cells of each participant row.
+) -> tuple[dict[UUID, dict[str, str]], dict[UUID, ScoreResult | None]]:
+    """Return each participant's CSV cells and the serving score used to compute them.
 
     A participant without a session, or a revoked one, has no score. The level and bonus
     cells belong to the attempt group, so both rows of a group show both tasks.
@@ -75,7 +76,9 @@ def export_cells(
     improvement_bonus = dashboard.run.policy.improvement_bonus
     live = {participant.id: participant.session_id for participant in participants
             if participant.session_id is not None and participant.status != "revoked"}
-    summaries = scoring_repository.get_reports(set(live.values()), tenant_id=tenant_id) if live else {}
+    summaries = current_serving_reports(
+        lambda: get_session_for_tenant(tenant_id), live.values(), tenant_id=tenant_id, include_score=True,
+    )
     original = original_bonus_scores(tenant_id, live.values()) if improvement_bonus and live else {}
     protocols: dict[UUID, str] = {}
     scores: dict[UUID, ScoreResult | None] = {}
@@ -83,15 +86,13 @@ def export_cells(
     groups: dict[UUID, dict[int, AssessmentParticipant]] = {}
     for participant in participants:
         session_id = live.get(participant.id)
-        summary = summaries.get(session_id) if session_id is not None else None
-        protocols[participant.id] = summary.score_result.scoring_protocol if summary is not None else ""
-        if summary is not None and summary.score_result.retired:
+        summary = summaries.get(str(session_id)) if session_id is not None else None
+        protocols[participant.id] = summary["score_result"]["scoring_protocol"] if summary else ""
+        if summary and is_retired_protocol(protocols[participant.id]):
             retired.add(participant.id)
-        report = (
-            scoring_repository.get_report(session_id)
-            if session_id is not None and summary is not None and participant.id not in retired else None
+        scores[participant.id] = (
+            ScoreResult.model_validate(summary["export_score"]) if summary and "export_score" in summary else None
         )
-        scores[participant.id] = report.score_result if report is not None else None
         groups.setdefault(participant.attempt_group_id or participant.id, {})[participant.attempt_index or 1] = participant
     group_cells: dict[UUID, dict[str, str]] = {}
     for group_id, attempts in groups.items():
@@ -117,4 +118,4 @@ def export_cells(
             "scoring_protocol": protocols[participant.id],
         }
         for participant in participants
-    }
+    }, scores

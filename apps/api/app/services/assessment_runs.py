@@ -47,6 +47,7 @@ from app.schemas.run_arms import (
     FeedbackCondition,
 )
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, StepsSessionRecord, frozen_scoring_protocol
+from app.schemas.contracts import ScoreResult
 from app.schemas.sessions import (
     Session,
 )
@@ -54,7 +55,6 @@ from app.schemas.email import (
     EmailDelivery,
 )
 from app.services.fluency_framework import (
-    FRAMEWORK_SCORED_KEYS,
     FLUENCY_DIMENSIONS,
 )
 from app.services.feedback_instances import first_served_feedback
@@ -63,16 +63,11 @@ from app.services.retired_score_guard import refuse_retired_session
 from app.services.assessment_bonus import STEPS_LEVEL_COLUMNS, export_cells
 from app.services.steps_feedback import steps_reflection_fields
 from app.services.assessment_reflection_values import _event_timestamp, _reflection_answers
-from app.services import cohort_report
+from app.services import cohort_report, reviewer_agreement
 from app.repositories.runtime import (
     case_repository,
     scoring_repository,
     session_repository,
-)
-from app.services.reviewer_agreement import (
-    HumanVsModelAgreement,
-    human_vs_model_agreement,
-    inter_rater_agreement,
 )
 from app.services.cowork_brief import (
     CoworkBriefError,
@@ -641,20 +636,6 @@ def _submission_review_payloads(session_id: UUID, tenant_id: str) -> list[dict[s
     ]
 
 
-def _inter_rater_agreement_for_session(session_id: UUID, tenant_id: str) -> float | None:
-    return inter_rater_agreement(_submission_review_payloads(session_id, tenant_id))
-
-
-def _human_vs_model_agreement_for_session(session_id: UUID, tenant_id: str) -> HumanVsModelAgreement | None:
-    reviews = _submission_review_payloads(session_id, tenant_id)
-    if not reviews:
-        return None
-    report = scoring_repository.get_report(session_id)
-    if report is None:
-        return None
-    return human_vs_model_agreement(reviews, report.score_result.dimension_scores)
-
-
 def _function_cell(row: cohort_report.CohortParticipantRow | None) -> str:
     if row is None:
         return ""
@@ -681,6 +662,7 @@ def _export_row(
     run: AssessmentRun,
     participant: AssessmentParticipant,
     cohort_row: cohort_report.CohortParticipantRow | None,
+    score: ScoreResult | None,
 ) -> dict[str, str]:
     retired = participant.score_status == SCORING_PROTOCOL_RETIRED
     score_available = (
@@ -689,26 +671,20 @@ def _export_row(
         and not retired
     )
     if score_available and (
-        cohort_row is None
-        or any(key not in cohort_row.dimension_scores for key in FRAMEWORK_SCORED_KEYS)
+        score is None or cohort_row is None
+        or not score.dimension_scores.keys() <= cohort_row.dimension_scores.keys()
     ):
-        report = scoring_repository.get_report(participant.session_id)
-        if (
-            report is None or cohort_row is None
-            or any(key not in cohort_row.dimension_scores for key in report.score_result.dimension_scores)
-        ):
-            raise cohort_report.CohortReportStateError(
-                "scored participant is missing required cohort dimension data"
-            )
-    inter_rater_agreement = (
-        _inter_rater_agreement_for_session(participant.session_id, run.tenant_id)
-        if participant.session_id is not None and score_available
-        else None
+        raise cohort_report.CohortReportStateError(
+            "scored participant is missing required cohort dimension data"
+        )
+    reviews = (
+        _submission_review_payloads(participant.session_id, run.tenant_id)
+        if participant.session_id is not None and score_available else []
     )
+    inter_rater_agreement = reviewer_agreement.inter_rater_agreement(reviews)
     human_vs_model_result = (
-        _human_vs_model_agreement_for_session(participant.session_id, run.tenant_id)
-        if participant.session_id is not None and score_available
-        else None
+        reviewer_agreement.human_vs_model_agreement(reviews, score.dimension_scores)
+        if reviews and score is not None else None
     )
     role_context_cells = _role_context_cells(participant)
     return {
@@ -770,13 +746,14 @@ def assessment_run_export_csv(*, run_id: UUID, tenant_id: str) -> str:
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=ASSESSMENT_EXPORT_CSV_HEADER, lineterminator="\n")
     writer.writeheader()
-    cells = export_cells(dashboard, tenant_id=tenant_id)
+    cells, scores = export_cells(dashboard, tenant_id=tenant_id)
     for participant in dashboard.participants:
         writer.writerow(
             {**_export_row(
                 dashboard.run,
                 participant,
                 cohort_rows.get(str(participant.session_id)),
+                scores[participant.id],
             ), **cells[participant.id]}
         )
     return buffer.getvalue()
