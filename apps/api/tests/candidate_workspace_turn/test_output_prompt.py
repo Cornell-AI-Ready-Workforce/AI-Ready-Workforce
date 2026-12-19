@@ -23,7 +23,7 @@ def _rendered(session_id, persona="legacy"):
 
 
 @pytest.mark.parametrize("persona", ["legacy", "generic_v3"])
-def test_output_slots_show_their_profile_and_bring_the_output_contract_once(persona):
+def test_output_slots_show_their_profile_and_bring_the_output_contract_once(client, persona):
     manifest, prompt = _rendered(output_session(), persona)
     assert {slot["slot_id"]: (slot["content_mode"], slot["profile"]) for slot in manifest["deliverable_slots"]} == {
         key: ("output_html_v1", profile) for key, profile in OUTPUT_PROFILES.items()}
