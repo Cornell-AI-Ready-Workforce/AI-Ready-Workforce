@@ -75,13 +75,13 @@ def _yaml(path: Path, *, required: bool):
     return value
 
 
-def read_folder(root: Path) -> dict:
-    """The bundle a folder holds, in the JSON form the server receives."""
+def read_folder(root: Path, *, verbatim: bool = False) -> dict:
+    """Read for authoring, or verbatim to compare against a stored digest."""
     manifest = _yaml(root / MANIFEST, required=True)
     materials_dir, publish_name = _layout(manifest)
     publish = _yaml(root / publish_name, required=False)
     try:
-        materials = curation_sync.load_material_groups(root / materials_dir, include_file=True)
+        materials = curation_sync.load_material_groups(root / materials_dir, include_file=True, verbatim=verbatim)
     except ValueError as exc:
         if isinstance(exc.__cause__, yaml.YAMLError):
             # curation_sync appends the parser text to the file name.
@@ -181,7 +181,7 @@ def _hidden(relative: PurePosixPath) -> bool:
 
 def _local_changes(root: Path, state: dict) -> str | None:
     try:
-        bundle = read_folder(root)
+        bundle = read_folder(root, verbatim=True)
     except OpsError as exc:
         return f'it does not load: {exc}'
     if digest(bundle) != state['digest']:
@@ -225,7 +225,7 @@ def _write(root: Path, export: dict, origin: str) -> None:
         for relative, text in _render(export['bundle']).items():
             _mkdirs(staging, relative.parent)
             _put(staging / relative, text)
-        local = read_folder(staging)
+        local = read_folder(staging, verbatim=True)
         if digest(local) != export['digest']:
             raise OpsError('The folder does not reproduce the stored bundle; it differs in '
                            + ', '.join(_differences(local, export['bundle'])) + '.', GENERAL,

@@ -72,11 +72,14 @@ def load_material_groups(
     materials_dir: Path,
     *,
     include_file: bool = False,
+    verbatim: bool = False,
 ) -> dict[str, list[dict[str, Any]]]:
     """Return materials by attempt key, in file path order.
 
     ``include_file`` adds each material's path under its attempt folder, which a
     scenario bundle carries; source-pack payloads never include it.
+    Pull verification needs the stored bytes, even for retired formats.
+    All authoring paths validate and canonicalize material content.
     """
     if not materials_dir.is_dir():
         raise ValueError(f"materials directory not found: {materials_dir}")
@@ -134,7 +137,8 @@ def load_material_groups(
             raise ValueError(
                 f"material must be UTF-8 text for the source-pack API: {relative}"
             ) from exc
-        content = authored_material_content(content, metadata, relative)
+        if not verbatim:
+            content = authored_material_content(content, metadata, relative)
         material_metadata = {
             key: value for key, value in metadata.items() if key != "id"
         }

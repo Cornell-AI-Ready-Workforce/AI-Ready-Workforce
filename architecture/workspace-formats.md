@@ -9,7 +9,9 @@ Offline checks, imports, pushes, curation, activation and draft publication reje
 `presentation_type` would seed a semantic document and is also rejected.
 New decks use the `deck` profile of `output_html_v1`. Stored `deck_html_v1`
 revisions retain their validator, projections, editor and revert path.
-Stored semantic documents remain read-only.
+Stored semantic documents remain read-only. A scenario pull preserves the
+original material bytes for digest checks and conversion. Convert retired
+formats before pushing a new revision.
 
 New families use `source_html_v1` for sources and `output_html_v1` for drafts
 ([instruments-and-evidence.md](instruments-and-evidence.md) § Material formats).
