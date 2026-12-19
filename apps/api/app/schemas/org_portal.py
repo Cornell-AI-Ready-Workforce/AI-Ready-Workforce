@@ -6,7 +6,6 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr, field_validator, model_validator
 
 from app.schemas.identity import AuthTokenResponse, CurrentUserSession
-from app.schemas.contracts import DeliverableQualityBandCounts
 
 PortalFeature = Literal[
     "dashboard",
@@ -195,7 +194,7 @@ class OperatorOrgView(BaseModel):
 
 
 DisclosureStatus = Literal["visible", "suppressed", "empty", "unavailable", "mixed_scenarios"]
-DimensionKey = Literal["delegation", "description", "discernment", "diligence", "deliver", "adaptive_flexibility"]
+DimensionKey = Literal["delegation", "description", "discernment", "diligence", "adaptive_flexibility"]
 
 
 class OrgDashboardTaskStatistic(BaseModel):
@@ -225,15 +224,10 @@ class OrgDashboardDimension(OrgDashboardScore):
     key: DimensionKey
 
 
-class OrgDashboardBandStatistic(BaseModel):
-    eligible_count: int
-    counts: DeliverableQualityBandCounts | None = None
-    disclosure_status: DisclosureStatus
-
-
-class OrgDashboardBands(BaseModel):
-    task_1: OrgDashboardBandStatistic
-    task_2: OrgDashboardBandStatistic
+class OrgDashboardPeopleScored(BaseModel):
+    task_1: int
+    task_2: int
+    both: int
 
 
 class OrgDashboardTime(BaseModel):
@@ -310,6 +304,6 @@ class OrgDashboardResponse(BaseModel):
     time: OrgDashboardTime
     score: OrgDashboardScore
     dimensions: list[OrgDashboardDimension]
-    deliverable_quality_bands: OrgDashboardBands
+    people_scored: OrgDashboardPeopleScored
     weeks: list[OrgDashboardWeek]
     status: OrgDashboardStatus

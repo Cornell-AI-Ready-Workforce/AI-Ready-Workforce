@@ -10,6 +10,13 @@ function stat(disclosure_status: OrgDashboardTaskStatistic["disclosure_status"],
 const visible = (mean: number, count = 12) => stat("visible", mean, count)
 const suppressed = (count = 3) => stat("suppressed", null, count)
 
+const AF = {
+  key: "adaptive_flexibility" as const,
+  task_1: stat("unavailable", null, 0),
+  task_2: stat("unavailable", null, 0),
+  change: stat("unavailable", null, 0),
+}
+
 function dto(overrides: Partial<OrgDashboardResponse> = {}): OrgDashboardResponse {
   return {
     window: { range_days: 30, start_date: "2026-09-01", end_date: "2026-09-30", as_of: "2026-09-30T14:00:00Z", timezone: "UTC" },
@@ -32,22 +39,9 @@ function dto(overrides: Partial<OrgDashboardResponse> = {}): OrgDashboardRespons
       { key: "description", task_1: visible(2.7), task_2: suppressed(), change: suppressed() },
       { key: "discernment", task_1: visible(2.6), task_2: visible(3.0), change: visible(0.4) },
       { key: "diligence", task_1: visible(3.0), task_2: visible(3.1), change: visible(0.1) },
-      { key: "deliver", task_1: visible(2.8), task_2: visible(3.2), change: visible(0.4) },
-      { key: "adaptive_flexibility", task_1: stat("unavailable", null, 0), task_2: stat("unavailable", null, 0), change: stat("unavailable", null, 0) },
+      AF,
     ],
-    deliverable_quality_bands: {
-      task_1: {
-        disclosure_status: "visible",
-        eligible_count: 150,
-        counts: { strong: 60, developing: 50, focus: 40, not_yet_observed: 0 },
-      },
-      // A suppressed statistic never passes counts through, even if the DTO carries them.
-      task_2: {
-        disclosure_status: "suppressed",
-        eligible_count: 4,
-        counts: { strong: 4, developing: 0, focus: 0, not_yet_observed: 0 },
-      },
-    },
+    people_scored: { task_1: 150, task_2: 145, both: 140 },
     weeks: [
       {
         start_date: "2026-09-24", end_date: "2026-09-30", entered: 30, completed: 25,
@@ -85,20 +79,76 @@ describe("dashboardFromDto", () => {
       "Description",
       "Discernment",
       "Diligence",
-      "Deliverable Quality",
     ])
     expect(breakdown.rows[1]).toEqual({ name: "Description", task1: 2.7, task2: "hidden", change: "hidden" })
     expect(breakdown.adaptiveFlexibility).toEqual({ kind: "no_score" })
     expect(breakdown.peopleScored).toEqual({ task1: 150, task2: 145, both: 140 })
-    expect(props.bands).toEqual({
-      task1: { eligible: 150, counts: { strong: 60, developing: 50, focus: 40, not_yet_observed: 0 } },
-      task2: { eligible: 4, counts: null },
+  })
+
+  it("takes every people count from people_scored, not from the overall score", () => {
+    const props = dashboardFromDto(dto({ people_scored: { task_1: 31, task_2: 29, both: 27 } }), handlers)
+
+    expect(props.stats.averageScore).toMatchObject({ kind: "single", bothCount: 27 })
+    expect(props.breakdown.byDimension).toMatchObject({ kind: "single", peopleScored: { task1: 31, task2: 29, both: 27 } })
+    const oneTask = dashboardFromDto(dto({ scenario_task_count: 1, people_scored: { task_1: 31, task_2: 0, both: 0 } }), handlers)
+    expect(oneTask.stats.averageScore).toMatchObject({ kind: "one_task", scoredCount: 31 })
+    expect(oneTask.breakdown.byDimension).toMatchObject({ kind: "one_task", peopleScored: 31 })
+  })
+
+  it("shows only the one scored skill and no overall score", () => {
+    const description = { key: "description" as const, task_1: visible(2.7), task_2: suppressed(), change: suppressed() }
+    const props = dashboardFromDto(dto({ dimensions: [description, AF] }), handlers)
+
+    expect(props.stats.averageScore).toBeNull()
+    expect(props.breakdown.byDimension).toEqual({
+      kind: "single",
+      rows: [{ name: "Description", task1: 2.7, task2: "hidden", change: "hidden" }],
+      adaptiveFlexibility: { kind: "no_score" },
+      peopleScored: { task1: 150, task2: 145, both: 140 },
     })
+
+    const oneTask = dashboardFromDto(dto({ scenario_task_count: 1, dimensions: [description] }), handlers)
+    expect(oneTask.stats.averageScore).toBeNull()
+    expect(oneTask.breakdown.byDimension).toEqual({ kind: "one_task", rows: [{ name: "Description", score: 2.7 }], peopleScored: 150 })
+  })
+
+  it.each([2, 3])("treats %i scored skills as a subset with no overall score", (count) => {
+    const dimensions = [...dto().dimensions.slice(0, count), AF]
+    const props = dashboardFromDto(dto({ dimensions }), handlers)
+
+    expect(props.stats.averageScore).toBeNull()
+    const breakdown = props.breakdown.byDimension
+    if (breakdown.kind !== "single") throw new Error("expected a single-scenario breakdown")
+    expect(breakdown.rows.map((row) => row.name)).toEqual(["Delegation", "Description", "Discernment"].slice(0, count))
+
+    const oneTask = dashboardFromDto(dto({ scenario_task_count: 1, dimensions: dto().dimensions.slice(0, count) }), handlers)
+    expect(oneTask.stats.averageScore).toBeNull()
+    expect(oneTask.breakdown.byDimension).toMatchObject({ kind: "one_task" })
+  })
+
+  it("gives no overall score and no skill rows when no skill is scored", () => {
+    const props = dashboardFromDto(dto({ dimensions: [AF], retired_score_excluded_count: 2 }), handlers)
+
+    expect(props.stats.averageScore).toBeNull()
+    expect(props.stats.retiredScoreExcluded).toBe(2)
+    expect(props.breakdown.byDimension).toEqual({
+      kind: "single",
+      rows: [],
+      adaptiveFlexibility: { kind: "no_score" },
+      peopleScored: { task1: 150, task2: 145, both: 140 },
+    })
+
+    const oneTask = dashboardFromDto(dto({ scenario_task_count: 1, dimensions: [] }), handlers)
+    expect(oneTask.stats.averageScore).toBeNull()
+    expect(oneTask.breakdown.byDimension).toEqual({ kind: "one_task", rows: [], peopleScored: 150 })
   })
 
   it("never passes a number through for a suppressed overall score, even if the DTO carries one", () => {
     const props = dashboardFromDto(
-      dto({ score: { task_1: visible(2.8), task_2: stat("suppressed", 3.4, 4), change: stat("suppressed", 0.6, 4) } }),
+      dto({
+        score: { task_1: visible(2.8), task_2: stat("suppressed", 3.4, 4), change: stat("suppressed", 0.6, 4) },
+        people_scored: { task_1: 12, task_2: 4, both: 4 },
+      }),
       handlers,
     )
 
@@ -157,10 +207,6 @@ describe("dashboardFromDto", () => {
         score: mixedScore,
         dimensions: dto().dimensions.map((dimension) => ({ ...dimension, ...mixedScore })),
         weeks: [{ ...week, score: mixedScore }],
-        deliverable_quality_bands: {
-          task_1: { disclosure_status: "mixed_scenarios", eligible_count: 20 },
-          task_2: { disclosure_status: "mixed_scenarios", eligible_count: 20 },
-        },
       }),
       handlers,
     )
@@ -168,11 +214,10 @@ describe("dashboardFromDto", () => {
     expect(props.stats.averageScore).toEqual({ kind: "mixed", scenarioCount: 2 })
     expect(props.breakdown.byDimension).toEqual({ kind: "mixed", scenarioNames: names })
     expect(props.breakdown.byWeek[0]).toMatchObject({ task1: null, task2: null, change: null })
-    expect(props.bands).toBeNull()
   })
 
   // L570, L576: a one-task scenario shows Task 1 only; no task count or two tasks render as before.
-  it("maps a one-task scenario to the Task 1 score, rows and band only", () => {
+  it("maps a one-task scenario to the Task 1 score and rows only", () => {
     const props = dashboardFromDto(dto({ scenario_task_count: 1 }), handlers)
 
     expect(props.stats.averageScore).toEqual({ kind: "one_task", score: 2.8, scoredCount: 150 })
@@ -183,13 +228,8 @@ describe("dashboardFromDto", () => {
         { name: "Description", score: 2.7 },
         { name: "Discernment", score: 2.6 },
         { name: "Diligence", score: 3.0 },
-        { name: "Deliverable Quality", score: 2.8 },
       ],
       peopleScored: 150,
-    })
-    expect(props.bands).toEqual({
-      task1: { eligible: 150, counts: { strong: 60, developing: 50, focus: 40, not_yet_observed: 0 } },
-      task2: null,
     })
     expect(dashboardFromDto(dto({ scenario_task_count: 2 }), handlers)).toEqual(dashboardFromDto(dto(), handlers))
     expect(dashboardFromDto(dto({ scenario_task_count: null }), handlers)).toEqual(dashboardFromDto(dto(), handlers))

@@ -20112,40 +20112,6 @@ components:
       - created_at
       - portal_features
       title: OrgCreateResponse
-    OrgDashboardBandStatistic:
-      properties:
-        eligible_count:
-          type: integer
-          title: Eligible Count
-        counts:
-          anyOf:
-          - $ref: '#/components/schemas/DeliverableQualityBandCounts'
-          - type: 'null'
-        disclosure_status:
-          type: string
-          enum:
-          - visible
-          - suppressed
-          - empty
-          - unavailable
-          - mixed_scenarios
-          title: Disclosure Status
-      type: object
-      required:
-      - eligible_count
-      - disclosure_status
-      title: OrgDashboardBandStatistic
-    OrgDashboardBands:
-      properties:
-        task_1:
-          $ref: '#/components/schemas/OrgDashboardBandStatistic'
-        task_2:
-          $ref: '#/components/schemas/OrgDashboardBandStatistic'
-      type: object
-      required:
-      - task_1
-      - task_2
-      title: OrgDashboardBands
     OrgDashboardChangeStatistic:
       properties:
         eligible_count:
@@ -20208,7 +20174,6 @@ components:
           - description
           - discernment
           - diligence
-          - deliver
           - adaptive_flexibility
           title: Key
       type: object
@@ -20231,6 +20196,23 @@ components:
       - id
       - label
       title: OrgDashboardGroup
+    OrgDashboardPeopleScored:
+      properties:
+        task_1:
+          type: integer
+          title: Task 1
+        task_2:
+          type: integer
+          title: Task 2
+        both:
+          type: integer
+          title: Both
+      type: object
+      required:
+      - task_1
+      - task_2
+      - both
+      title: OrgDashboardPeopleScored
     OrgDashboardResponse:
       properties:
         window:
@@ -20279,8 +20261,8 @@ components:
             $ref: '#/components/schemas/OrgDashboardDimension'
           type: array
           title: Dimensions
-        deliverable_quality_bands:
-          $ref: '#/components/schemas/OrgDashboardBands'
+        people_scored:
+          $ref: '#/components/schemas/OrgDashboardPeopleScored'
         weeks:
           items:
             $ref: '#/components/schemas/OrgDashboardWeek'
@@ -20301,7 +20283,7 @@ components:
       - time
       - score
       - dimensions
-      - deliverable_quality_bands
+      - people_scored
       - weeks
       - status
       title: OrgDashboardResponse

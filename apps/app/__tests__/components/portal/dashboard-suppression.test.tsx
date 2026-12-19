@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
-import { DashboardBandSection, DashboardBreakdown } from "@/components/portal/dashboard-breakdown"
+import { DashboardBreakdown } from "@/components/portal/dashboard-breakdown"
 import type { DimensionBreakdown, WeekBreakdownRow } from "@/components/portal/dashboard-types"
 import { ScoreChange } from "@/components/portal/portal-page"
 import { StatStrip, type StatStripProps } from "@/components/portal/stat-strip"
@@ -39,27 +39,6 @@ function statCell(label: string): HTMLElement {
   if (!cell) throw new Error(`no stat ${label}`)
   return cell
 }
-
-describe("Deliverable Quality band suppression", () => {
-  it("draws a visible task with every count and locks a task under the minimum", () => {
-    render(
-      <DashboardBandSection
-        bands={{
-          task1: { eligible: 42, counts: { strong: 13, developing: 18, focus: 11, not_yet_observed: 0 } },
-          task2: { eligible: 4, counts: null },
-        }}
-        minGroupSize={5}
-      />,
-    )
-
-    const section = screen.getByRole("region", { name: "Deliverable Quality by band" })
-    expect(
-      within(section).getByRole("img", { name: "Task 1: Strong 13, Developing 18, Focus area 11, Not yet observed 0" }),
-    ).toBeInTheDocument()
-    expect(within(section).queryByRole("img", { name: /^Task 2/ })).not.toBeInTheDocument()
-    expect(section).toHaveTextContent("Hidden · 4 of 5 with Task 2")
-  })
-})
 
 describe("StatStrip suppression", () => {
   it("shows locks and the group count, never a score, when both tasks are under the minimum", () => {
@@ -122,11 +101,43 @@ describe("StatStrip suppression", () => {
       }),
     ).toBeInTheDocument()
   })
+
+  it("leaves out the Average score cell when the scenario scores a subset of skills", () => {
+    render(<StatStrip {...BASE_STATS} averageScore={null} />)
+
+    expect(screen.queryByText("Average score")).not.toBeInTheDocument()
+    for (const label of ["Invited", "Entered workspace", "Completion rate", "Median time"]) {
+      expect(screen.getByText(label)).toBeInTheDocument()
+    }
+  })
+})
+
+describe("DashboardBreakdown with no scored skill", () => {
+  it("keeps the table with only the Adaptive Flexibility and People scored rows", () => {
+    const byDimension: DimensionBreakdown = {
+      kind: "single",
+      rows: [],
+      adaptiveFlexibility: { kind: "no_score" },
+      peopleScored: { task1: 7, task2: 3, both: 3 },
+    }
+    render(<DashboardBreakdown byDimension={byDimension} byWeek={WEEKS} />)
+
+    expect(screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0].textContent)).toEqual([
+      "Adaptive Flexibility?",
+      "People scored?",
+    ])
+  })
+
+  it("keeps only the People scored row for a one-task scenario", () => {
+    render(<DashboardBreakdown byDimension={{ kind: "one_task", rows: [], peopleScored: 7 }} byWeek={WEEKS} />)
+
+    expect(screen.getAllByRole("row").slice(1).map((row) => row.textContent)).toEqual(["People scored?7"])
+  })
 })
 
 const HIDDEN_T2: DimensionBreakdown = {
   kind: "single",
-  rows: ["Delegation", "Description", "Discernment", "Diligence", "Deliverable Quality"].map((name) => ({
+  rows: ["Delegation", "Description", "Discernment", "Diligence"].map((name) => ({
     name,
     task1: 3.0,
     task2: "hidden" as const,
@@ -269,21 +280,6 @@ describe("one-task scenario", () => {
     const busy = within(screen.getByRole("row", { name: /^Sep 24–30/ })).getAllByRole("cell")
     expect(busy.map((cell) => cell.textContent)).toEqual(["Sep 24–30", "4", "3", "3.1", "Hidden"])
   })
-
-  it("draws one Task 1 bar and no Task 2 row", () => {
-    render(
-      <DashboardBandSection
-        bands={{ task1: { eligible: 42, counts: { strong: 13, developing: 18, focus: 11, not_yet_observed: 0 } }, task2: null }}
-        minGroupSize={5}
-      />,
-    )
-
-    const section = screen.getByRole("region", { name: "Deliverable Quality by band" })
-    expect(within(section).getAllByRole("img")).toHaveLength(1)
-    expect(within(section).getByRole("img", { name: /^Task 1:/ })).toBeInTheDocument()
-    expect(section).toHaveTextContent("Task 1 · 42")
-    expect(section).not.toHaveTextContent("Task 2")
-  })
 })
 
 describe("ScoreChange rounding", () => {
@@ -310,5 +306,22 @@ describe("StatStrip retired scores", () => {
 
     if (notice === null) expect(screen.queryByText(/old score hidden/i)).not.toBeInTheDocument()
     else expect(within(statCell("Average score")).getByText(notice)).toBeInTheDocument()
+  })
+
+  it.each([
+    [0, null],
+    [1, "Old score hidden: 1 session."],
+    [2, "Old score hidden: 2 sessions."],
+  ])("keeps the notice for %i excluded sessions on the strip without an Average score cell", (count, notice) => {
+    const { container } = render(<StatStrip {...BASE_STATS} averageScore={null} retiredScoreExcluded={count} />)
+
+    if (notice === null) {
+      expect(screen.queryByText(/old score hidden/i)).not.toBeInTheDocument()
+      return
+    }
+    const strip = container.firstElementChild
+    if (!(strip instanceof HTMLElement)) throw new Error("no stat strip")
+    expect(within(strip).getByText(notice)).toBeInTheDocument()
+    expect(screen.queryByText("Average score")).not.toBeInTheDocument()
   })
 })

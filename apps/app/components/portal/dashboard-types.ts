@@ -2,8 +2,6 @@
 // backend decides suppression: a value below the group minimum arrives as
 // "hidden" and renders as a lock, never a number.
 
-import type { DeliverableQualityBandCounts } from "@/lib/aiw/types"
-
 export type Hideable = number | "hidden"
 /** Week-table cell: null when the week has no people ("—"). */
 export type WeekCell = number | "hidden" | null
@@ -33,7 +31,9 @@ export interface DashboardDay {
 
 export type MedianTime = { minutes: number; lowerQuartile: number; upperQuartile: number } | "hidden"
 
-// "one_task": a one-task scenario shows Task 1 only (L570).
+// "one_task": a one-task scenario shows Task 1 only (L570). A scenario that
+// scores fewer than all four skills has no overall score, so the stat strip
+// gets null.
 export type AverageScore =
   | { kind: "mixed"; scenarioCount: number }
   | { kind: "single"; task1: Hideable; task2: Hideable; change: Hideable; bothCount: number }
@@ -71,15 +71,6 @@ export interface WeekBreakdownRow {
   change: WeekCell
   medianMinutes: WeekCell
 }
-
-/** One task's Deliverable Quality band counts; counts are null below the group minimum. */
-export interface DashboardBandTask {
-  eligible: number
-  counts: DeliverableQualityBandCounts | null
-}
-
-/** Null when the group mixes scenarios; `task2` is null for a one-task scenario. */
-export type DashboardBands = { task1: DashboardBandTask; task2: DashboardBandTask | null } | null
 
 export interface DashboardStatus {
   notStarted: number

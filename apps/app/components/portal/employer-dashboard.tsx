@@ -1,14 +1,13 @@
 "use client"
 
 import {
-  DashboardBandSection,
   DashboardBreakdown,
   DashboardStatusList,
   type DashboardBreakdownProps,
 } from "@/components/portal/dashboard-breakdown"
 import { DashboardHeader, type DashboardHeaderProps } from "@/components/portal/dashboard-header"
 import { CompletedHero, DailyChart, type CompletedHeroProps } from "@/components/portal/dashboard-overview"
-import type { DashboardBands, DashboardDay, DashboardStatus } from "@/components/portal/dashboard-types"
+import type { DashboardDay, DashboardStatus } from "@/components/portal/dashboard-types"
 import { PortalPage } from "@/components/portal/portal-page"
 import { StatStrip, type StatStripProps } from "@/components/portal/stat-strip"
 
@@ -18,12 +17,11 @@ export interface EmployerDashboardProps {
   days: DashboardDay[]
   stats: StatStripProps
   breakdown: DashboardBreakdownProps
-  bands: DashboardBands
   status: DashboardStatus
 }
 
-/** Employer dashboard page body (header, hero + daily chart, stat strip, breakdown + bands + status). */
-export function EmployerDashboard({ header, hero, days, stats, breakdown, bands, status }: EmployerDashboardProps) {
+/** Employer dashboard page body (header, hero + daily chart, stat strip, breakdown + status). */
+export function EmployerDashboard({ header, hero, days, stats, breakdown, status }: EmployerDashboardProps) {
   return (
     <PortalPage>
       <DashboardHeader {...header} />
@@ -33,9 +31,8 @@ export function EmployerDashboard({ header, hero, days, stats, breakdown, bands,
       </div>
       <StatStrip {...stats} />
       <div className="grid grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)] items-start gap-14 max-[1100px]:grid-cols-[minmax(0,1fr)] max-[1100px]:gap-10">
-        <div className="flex min-w-0 flex-col gap-12">
+        <div className="min-w-0">
           <DashboardBreakdown {...breakdown} />
-          {bands ? <DashboardBandSection bands={bands} minGroupSize={stats.minGroupSize} /> : null}
         </div>
         <DashboardStatusList status={status} />
       </div>

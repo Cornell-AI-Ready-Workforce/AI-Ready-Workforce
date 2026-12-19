@@ -9685,22 +9685,6 @@ export interface components {
              */
             staff_auth_mode: "sso" | "password";
         };
-        /** OrgDashboardBands */
-        OrgDashboardBands: {
-            task_1: components["schemas"]["OrgDashboardBandStatistic"];
-            task_2: components["schemas"]["OrgDashboardBandStatistic"];
-        };
-        /** OrgDashboardBandStatistic */
-        OrgDashboardBandStatistic: {
-            counts?: components["schemas"]["DeliverableQualityBandCounts"] | null;
-            /**
-             * Disclosure Status
-             * @enum {string}
-             */
-            disclosure_status: "visible" | "suppressed" | "empty" | "unavailable" | "mixed_scenarios";
-            /** Eligible Count */
-            eligible_count: number;
-        };
         /** OrgDashboardChangeStatistic */
         OrgDashboardChangeStatistic: {
             /**
@@ -9732,7 +9716,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "delegation" | "description" | "discernment" | "diligence" | "deliver" | "adaptive_flexibility";
+            key: "delegation" | "description" | "discernment" | "diligence" | "adaptive_flexibility";
             /** Scenario Names */
             scenario_names?: string[];
             task_1: components["schemas"]["OrgDashboardTaskStatistic"];
@@ -9745,11 +9729,19 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** OrgDashboardPeopleScored */
+        OrgDashboardPeopleScored: {
+            /** Both */
+            both: number;
+            /** Task 1 */
+            task_1: number;
+            /** Task 2 */
+            task_2: number;
+        };
         /** OrgDashboardResponse */
         OrgDashboardResponse: {
             /** Daily */
             daily: components["schemas"]["OrgDashboardDaily"][];
-            deliverable_quality_bands: components["schemas"]["OrgDashboardBands"];
             /** Dimensions */
             dimensions: components["schemas"]["OrgDashboardDimension"][];
             /** Group */
@@ -9758,6 +9750,7 @@ export interface components {
             groups: components["schemas"]["OrgDashboardGroup"][];
             /** Hero Completed */
             hero_completed: number;
+            people_scored: components["schemas"]["OrgDashboardPeopleScored"];
             /** Retired Score Excluded Count */
             retired_score_excluded_count: number;
             /** Scenario Task Count */

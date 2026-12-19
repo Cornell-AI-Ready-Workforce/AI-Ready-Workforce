@@ -6,6 +6,7 @@ import { DECISION } from "@/components/portal/decisions"
 import type { AverageScore, Hideable, MedianTime } from "@/components/portal/dashboard-types"
 import { formatCount, formatPercent, formatScore } from "@/components/portal/portal-format"
 import { ScoreChange } from "@/components/portal/portal-page"
+import { cn } from "@/lib/utils"
 
 export interface StatStripProps {
   invited: number
@@ -15,20 +16,21 @@ export interface StatStripProps {
   completedAllTime: number
   completedInRange: number
   medianTime: MedianTime
-  averageScore: AverageScore
+  /** Null when the scenario scores fewer than all four skills: there is no overall score. */
+  averageScore: AverageScore | null
   /** Smallest group whose numbers are shown (the suppression threshold). */
   minGroupSize: number
   /** Sessions whose score is retired (L541): in the counts, left out of every score. */
   retiredScoreExcluded: number
 }
 
-// Five columns; 3 below 1100 px and 2 below 760 px, with the rule pattern of
-// the mock at each width.
+// Five columns (four without Average score); 3 below 1100 px and 2 below
+// 760 px, with the rule pattern of the mock at each width.
 const STAT_CELL = [
   "min-w-0 border-[var(--color-border-default)] px-5 py-[18px]",
   "min-[1101px]:border-r min-[1101px]:first:pl-0 min-[1101px]:last:border-r-0",
   "min-[761px]:max-[1100px]:border-r min-[761px]:max-[1100px]:[&:nth-child(3n)]:border-r-0 min-[761px]:max-[1100px]:[&:nth-child(3n+1)]:pl-0 min-[761px]:max-[1100px]:[&:nth-child(-n+3)]:border-b",
-  "max-[760px]:border-r max-[760px]:border-b max-[760px]:p-3.5 max-[760px]:even:border-r-0 max-[760px]:odd:pl-0 max-[760px]:last:border-b-0",
+  "max-[760px]:border-r max-[760px]:border-b max-[760px]:p-3.5 max-[760px]:even:border-r-0 max-[760px]:odd:pl-0 max-[760px]:last:border-b-0 max-[760px]:[&:nth-child(odd):nth-last-child(2)]:border-b-0",
 ].join(" ")
 
 function Stat({ label, tip, value, sub }: { label: string; tip?: string; value: ReactNode; sub: ReactNode }) {
@@ -76,18 +78,11 @@ function peopleScored(count: number): string {
   return count === 1 ? "1 person scored" : `${formatCount(count)} people scored`
 }
 
-export function StatStrip({
-  invited,
-  batchCount,
-  enteredInRange,
-  enteredAllTime,
-  completedAllTime,
-  completedInRange,
-  medianTime,
+function AverageScoreStat({
   averageScore,
   minGroupSize,
   retiredScoreExcluded,
-}: StatStripProps) {
+}: Pick<StatStripProps, "minGroupSize" | "retiredScoreExcluded"> & { averageScore: AverageScore }) {
   let scoreValue: ReactNode
   let scoreSub: ReactNode
   if (averageScore.kind === "mixed") {
@@ -124,57 +119,92 @@ export function StatStrip({
 
   const retiredNotice = retiredScoreNotice(retiredScoreExcluded)
   return (
-    <div className="grid grid-cols-5 border-y border-[var(--color-border-default)] max-[1100px]:grid-cols-3 max-[760px]:grid-cols-2">
-      <Stat
-        label="Invited"
-        value={formatCount(invited)}
-        sub={`${batchCount} upload batch${batchCount === 1 ? "" : "es"}`}
-      />
-      <Stat
-        label="Entered workspace"
-        value={formatCount(enteredInRange)}
-        sub={`${formatPercent(enteredAllTime, invited)} of invited, all time`}
-      />
-      <Stat
-        label="Completion rate"
-        tip="Open: completion rate over invited (shown) or over entered."
-        value={formatPercent(completedAllTime, invited)}
-        sub={`${formatCount(completedAllTime)} of ${formatCount(invited)} invited`}
-      />
-      <Stat
-        label="Median time"
-        value={
-          medianTime === "hidden" ? (
-            <HiddenStat>
-              <LockIcon aria-hidden="true" className="size-4" />
-              Hidden
-            </HiddenStat>
-          ) : (
-            <>
-              {medianTime.minutes}
-              <small className="ml-1 text-portal-small font-normal tracking-normal text-[var(--color-body)]">min</small>
-            </>
-          )
-        }
-        sub={
-          medianTime === "hidden"
-            ? completedInRange < minGroupSize
-              ? `${completedInRange} of ${minGroupSize} completed`
-              : `${completedInRange} completed · a week under 5`
-            : `middle half ${medianTime.lowerQuartile}–${medianTime.upperQuartile} min`
-        }
-      />
-      <Stat
-        label="Average score"
-        tip={averageScore.kind === "mixed" ? DECISION.mixed : DECISION.t1pop}
-        value={scoreValue}
-        sub={
-          <>
-            {scoreSub}
-            {retiredNotice ? <span className="mt-1 block">{retiredNotice}</span> : null}
-          </>
-        }
-      />
+    <Stat
+      label="Average score"
+      tip={averageScore.kind === "mixed" ? DECISION.mixed : DECISION.t1pop}
+      value={scoreValue}
+      sub={
+        <>
+          {scoreSub}
+          {retiredNotice ? <span className="mt-1 block">{retiredNotice}</span> : null}
+        </>
+      }
+    />
+  )
+}
+
+export function StatStrip({
+  invited,
+  batchCount,
+  enteredInRange,
+  enteredAllTime,
+  completedAllTime,
+  completedInRange,
+  medianTime,
+  averageScore,
+  minGroupSize,
+  retiredScoreExcluded,
+}: StatStripProps) {
+  // Without the Average score cell, the retired-score notice (L541) sits under the strip's cells.
+  const retiredNotice = averageScore ? null : retiredScoreNotice(retiredScoreExcluded)
+  return (
+    <div className="border-y border-[var(--color-border-default)]">
+      <div
+        className={cn(
+          "grid max-[1100px]:grid-cols-3 max-[760px]:grid-cols-2",
+          averageScore ? "grid-cols-5" : "grid-cols-4",
+        )}
+      >
+        <Stat
+          label="Invited"
+          value={formatCount(invited)}
+          sub={`${batchCount} upload batch${batchCount === 1 ? "" : "es"}`}
+        />
+        <Stat
+          label="Entered workspace"
+          value={formatCount(enteredInRange)}
+          sub={`${formatPercent(enteredAllTime, invited)} of invited, all time`}
+        />
+        <Stat
+          label="Completion rate"
+          tip="Open: completion rate over invited (shown) or over entered."
+          value={formatPercent(completedAllTime, invited)}
+          sub={`${formatCount(completedAllTime)} of ${formatCount(invited)} invited`}
+        />
+        <Stat
+          label="Median time"
+          value={
+            medianTime === "hidden" ? (
+              <HiddenStat>
+                <LockIcon aria-hidden="true" className="size-4" />
+                Hidden
+              </HiddenStat>
+            ) : (
+              <>
+                {medianTime.minutes}
+                <small className="ml-1 text-portal-small font-normal tracking-normal text-[var(--color-body)]">min</small>
+              </>
+            )
+          }
+          sub={
+            medianTime === "hidden"
+              ? completedInRange < minGroupSize
+                ? `${completedInRange} of ${minGroupSize} completed`
+                : `${completedInRange} completed · a week under 5`
+              : `middle half ${medianTime.lowerQuartile}–${medianTime.upperQuartile} min`
+          }
+        />
+        {averageScore ? (
+          <AverageScoreStat
+            averageScore={averageScore}
+            minGroupSize={minGroupSize}
+            retiredScoreExcluded={retiredScoreExcluded}
+          />
+        ) : null}
+      </div>
+      {retiredNotice ? (
+        <p className="pb-[18px] text-portal-small tabular-nums text-[var(--color-body)]">{retiredNotice}</p>
+      ) : null}
     </div>
   )
 }

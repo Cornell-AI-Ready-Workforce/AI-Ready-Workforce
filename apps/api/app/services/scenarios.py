@@ -24,6 +24,7 @@ from app.models.assessments import (
 )
 from app.repositories.family_content import load_family_content, load_catalog_content
 from app.schemas.audit import AuditLog
+from app.schemas.score_protocols import STEPS_KEYS
 from app.services.assessment_launch_insert import require_launchable_family
 from app.schemas.contracts import AssessmentRunPolicy
 from app.schemas.scenarios import (ScenarioRead,
@@ -105,14 +106,18 @@ def _scenario(content, registration):
     minutes = family.governance_policy.get('duration_minutes')
     tasks = []
     two_tasks = len(family.flow_config.attempts) == 2
+    steps = family.flow_config.scoring_protocol == 'steps_v1'
     for attempt in family.flow_config.attempts:
-        rubric = content.rubrics.get(attempt.rubric_id or family.rubric_id, {})
-        dimensions = [item['key'] for item in rubric.get('dimensions', [])]
-        # steps_v1 has no Adaptive Flexibility score.
-        label_only = family.flow_config.scoring_protocol == 'steps_v1'
+        if steps:
+            unit = family.scoring_unit
+            dimensions = list(unit.dimensions or STEPS_KEYS) if unit else []
+        else:
+            rubric = content.rubrics.get(attempt.rubric_id or family.rubric_id, {})
+            dimensions = [item['key'] for item in rubric.get('dimensions', [])
+                          if two_tasks or item['key'] != 'adaptive_flexibility']
         tasks.append(ScenarioTask(key=attempt.key, name=attempt.company or attempt.key,
-            time_limit_minutes=minutes, dimensions=[key for key in dimensions if key != 'adaptive_flexibility' or (two_tasks and not label_only)],
-            label_only_dimensions=['adaptive_flexibility'] if label_only and two_tasks else []))
+            time_limit_minutes=minutes, dimensions=dimensions,
+            label_only_dimensions=['adaptive_flexibility'] if steps and two_tasks else []))
     return ScenarioRead(id=str(family.id), slug=registration.slug if registration else None,
         name=content.case.title, status=_status(family),
         availability=registration.availability if registration else None,

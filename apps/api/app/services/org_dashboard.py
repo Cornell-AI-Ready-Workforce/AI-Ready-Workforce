@@ -3,17 +3,13 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
 from statistics import mean, median
-from typing import get_args
 
-from app.schemas.contracts import FluencyBand
 from app.schemas.org_portal import (
-    DimensionKey,
-    OrgDashboardBands,
-    OrgDashboardBandStatistic,
     OrgDashboardChangeStatistic,
     OrgDashboardDaily,
     OrgDashboardDimension,
     OrgDashboardGroup,
+    OrgDashboardPeopleScored,
     OrgDashboardResponse,
     OrgDashboardScore,
     OrgDashboardSplit,
@@ -24,13 +20,11 @@ from app.schemas.org_portal import (
     OrgDashboardWeek,
     OrgDashboardWindow,
 )
-from app.schemas.score_protocols import is_retired_protocol
-from app.services.cohort_report import band_counts, display_dimension_score
+from app.schemas.score_protocols import STEPS_KEYS, is_retired_protocol
+from app.services.cohort_report import display_dimension_score
 from fastapi import HTTPException
 from sqlalchemy import literal
 
-DIMENSIONS = get_args(DimensionKey)
-PRIMARY = DIMENSIONS[:4]
 # Generic plans need the literal event type to match ix_event_logs_session_started.
 SESSION_STARTED = literal("session_started", literal_execute=True)
 
@@ -80,8 +74,6 @@ def employee_population(db, tenant_id):
     retired = {row.session_id for row in results if is_retired_protocol(row.scoring_protocol)}
     live = [row for row in results if row.session_id not in retired]
     scores = {row.session_id: display_scores(row.dimension_scores) for row in live}
-    # The AI Fluency Scorer has no Deliverable Quality band.
-    bands = {row.session_id: "not_yet_observed" for row in live}
     grouped = {}
     for attempt in attempts:
         grouped.setdefault(attempt.attempt_group_id or attempt.id, []).append(attempt)
@@ -102,8 +94,6 @@ def employee_population(db, tenant_id):
             completed_at=max(by_index[i].submitted_at for i in range(1, required+1)) if complete else None,
             task_1=scores.get(by_index[1].session_id, {}) if 1 in by_index else {},
             task_2=scores.get(by_index[2].session_id, {}) if 2 in by_index else {},
-            task_1_band=bands.get(by_index[1].session_id) if 1 in by_index else None,
-            task_2_band=bands.get(by_index[2].session_id) if 2 in by_index else None,
             retired_sessions=sum(attempt.session_id in retired for attempt in by_index.values()),
             task_count=required,
             group_id=batch.id, group_label=batch.file_name, scenario_id=batch.scenario_id,
@@ -143,9 +133,6 @@ def read_dashboard(db, tenant_id, *, range_days, group=None):
                 task.mean = None
                 if hasattr(task, 'share_at_4_plus'):
                     task.share_at_4_plus = None
-        for task in (result.deliverable_quality_bands.task_1, result.deliverable_quality_bands.task_2):
-            task.disclosure_status = 'mixed_scenarios'
-            task.counts = None
     return result
 
 
@@ -157,9 +144,6 @@ class EmployeeOutcome:
     completed_at: datetime | None = None
     task_1: dict[str, float] = field(default_factory=dict)
     task_2: dict[str, float] = field(default_factory=dict)
-    # Deliverable Quality band of the task's current score; None when unscored.
-    task_1_band: FluencyBand | None = None
-    task_2_band: FluencyBand | None = None
     # Sessions of this outcome whose current score is retired (L541).
     retired_sessions: int = 0
     task_count: int | None = None
@@ -174,7 +158,7 @@ def display_scores(dimension_scores):
     return {
         key: display_dimension_score(value)
         for key, value in dimension_scores.items()
-        if key in DIMENSIONS
+        if key in STEPS_KEYS
         and isinstance(value, (float, int))
         and not isinstance(value, bool)
         and isfinite(value)
@@ -206,7 +190,7 @@ def _score(rows, key=None):
     def observed(scores):
         if key:
             return scores.get(key)
-        return mean([scores[k] for k in PRIMARY]) if all(k in scores for k in PRIMARY) else None
+        return mean([scores[k] for k in STEPS_KEYS]) if all(k in scores for k in STEPS_KEYS) else None
 
     pairs = [(observed(row.task_1), observed(row.task_2)) for row in rows]
     first = [a for a, _ in pairs if a is not None]
@@ -222,15 +206,6 @@ def _score(rows, key=None):
             mean=_round(mean(changes)) if state == "visible" else None,
             disclosure_status="unavailable" if unavailable and not changes else state,
         ),
-    )
-
-
-def _bands(values, completions):
-    state = _disclosure(len(values), completions)
-    return OrgDashboardBandStatistic(
-        eligible_count=len(values),
-        counts=band_counts(values) if state == "visible" else None,
-        disclosure_status=state,
     )
 
 
@@ -327,6 +302,7 @@ def aggregate_dashboard(rows, *, range_days, now, group="all"):
                 share=count / len(completed) if completed else None,
             )
         )
+    measured = {key for row in completed for scores in (row.task_1, row.task_2) for key in scores}
     return OrgDashboardResponse(
         window=OrgDashboardWindow(range_days=range_days, start_date=start, end_date=end, as_of=now),
         group=group,
@@ -357,11 +333,16 @@ def aggregate_dashboard(rows, *, range_days, now, group="all"):
         ),
         time=total_time,
         score=total_score,
-        dimensions=[OrgDashboardDimension(key=key, **_score(completed, key).model_dump()) for key in DIMENSIONS],
-        deliverable_quality_bands=OrgDashboardBands(
-            task_1=_bands([row.task_1_band for row in completed if row.task_1_band], len(completed)),
-            task_2=_bands([row.task_2_band for row in completed if row.task_2_band], len(completed)),
+        people_scored=OrgDashboardPeopleScored(
+            task_1=sum(bool(row.task_1) for row in completed),
+            task_2=sum(bool(row.task_2) for row in completed),
+            both=sum(bool(row.task_1 and row.task_2) for row in completed),
         ),
+        dimensions=[
+            OrgDashboardDimension(key=key, **_score(completed, key).model_dump())
+            for key in (*STEPS_KEYS, "adaptive_flexibility")
+            if key in measured or key == "adaptive_flexibility"
+        ],
         weeks=weeks,
         status=OrgDashboardStatus(
             not_started=len(rows) - all_entered,

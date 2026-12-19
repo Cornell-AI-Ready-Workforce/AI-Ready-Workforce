@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-18
+Status: canonical | Last verified: 2026-12-19
 
 ## 0. Sources and precedence
 
@@ -41,6 +41,11 @@ bar; entry, feedback, completion, and error surfaces use the resolved theme
 without that control.
 
 ### Portal register (WS23)
+
+The scenario catalogue lists the skills each task measures. The employer
+dashboard shows scored people independently of overall scores. It omits
+unmeasured skill rows and Deliverable Quality bands. Adaptive Flexibility
+remains a label on two-task reports.
 
 - Content sections have no card border and are separated by a 1 px top rule.
   Sign-in cards, dialogs and the scenario detail side panel keep the card

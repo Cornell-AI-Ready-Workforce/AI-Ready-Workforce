@@ -124,7 +124,7 @@
  "apps/app/__tests__/components/cowork/cowork-workspace.test.tsx": 77156,
  "apps/app/__tests__/components/cowork/deck-editor.test.tsx": 32730,
  "apps/app/__tests__/components/cowork/file-viewer-pane.test.tsx": 97340,
- "apps/app/__tests__/components/operator/ops-scenarios.test.tsx": 33013,
+ "apps/app/__tests__/components/operator/ops-scenarios.test.tsx": 33010,
  "apps/app/app/api/operator/_lib/proxy.ts": 30935,
  "apps/app/app/dev/design-system/page.tsx": 21634,
  "apps/app/app/globals.css": 28503,
@@ -133,11 +133,11 @@
  "apps/app/components/candidate/cowork/deck-sanitize.ts": 41169,
  "apps/app/components/candidate/feedback-chat.tsx": 23134,
  "apps/app/components/operator/operator-organization-detail.tsx": 20857,
- "apps/app/components/operator/ops-scenarios.tsx": 22841,
+ "apps/app/components/operator/ops-scenarios.tsx": 22693,
  "apps/app/design/primitives.tsx": 32096,
  "apps/app/lib/aiw/cowork-workspace.ts": 26006,
  "apps/app/lib/aiw/operator-client.ts": 20018,
- "apps/app/lib/aiw/types.ts": 38950,
+ "apps/app/lib/aiw/types.ts": 38869,
  "apps/app/tests/support/evidence_readback.py": 24965,
  "deploy/aws/terraform/staging/alarms.tf": 20069
 }

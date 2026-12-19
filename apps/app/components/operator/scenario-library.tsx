@@ -32,6 +32,7 @@ import { buttonVariants } from "@/components/ui/button-variants"
 import { StatusBadge } from "@/components/ui/status-badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { describeScenarioStatus } from "@/lib/aiw/status-display"
+import { dimensionLabel } from "@/lib/dimension-labels"
 import { cn } from "@/lib/utils"
 
 export interface ScenarioSummary {
@@ -49,6 +50,8 @@ export interface ScenarioSummary {
   registered: boolean
   /** "All organizations" or the one organization it is restricted to. */
   availableTo: string
+  /** Each task's scored dimension keys: the scored skills, and Adaptive Flexibility where it is scored. */
+  taskDimensions: string[][]
   /** Steps scoring: no Adaptive Flexibility score. */
   noAfScore: boolean
   /** Open decision about this scenario's publish state, shown as a `?`. */
@@ -65,12 +68,22 @@ function ScenarioStatus({ scenario }: { scenario: ScenarioSummary }) {
   )
 }
 
+const SKILLS = ["delegation", "description", "discernment", "diligence"] as const
+const ADAPTIVE_FLEXIBILITY = "adaptive_flexibility"
+
+/** The scored skills in framework order: all four, or the subset a scenario scores. */
+function scoredSkills(scenario: ScenarioSummary): string[] {
+  return SKILLS.filter((skill) => scenario.taskDimensions.some((dimensions) => dimensions.includes(skill)))
+}
+
 function DimensionsText({ scenario }: { scenario: ScenarioSummary }) {
-  if (scenario.taskMinutes.length === 1) return <>4D · Quality</>
+  const skills = scoredSkills(scenario)
+  const skillsText = skills.length === SKILLS.length ? "4D" : skills.map(dimensionLabel).join(" · ")
+  if (scenario.taskMinutes.length === 1) return <>{skillsText}</>
   if (scenario.noAfScore) {
     return (
       <>
-        4D · Quality ·{" "}
+        {skillsText} ·{" "}
         <MutedCell>
           Adaptive
           <DecisionMarker tip={DECISION.afNoScore} />
@@ -78,7 +91,10 @@ function DimensionsText({ scenario }: { scenario: ScenarioSummary }) {
       </>
     )
   }
-  return <>4D · Quality · Adaptive</>
+  if (scenario.taskDimensions.some((dimensions) => dimensions.includes(ADAPTIVE_FLEXIBILITY))) {
+    return <>{skillsText} · Adaptive</>
+  }
+  return <>{skillsText}</>
 }
 
 export interface ScenarioLibraryRow extends ScenarioSummary {
@@ -154,8 +170,6 @@ export function ScenarioLibrary({ scenarios }: { scenarios: ScenarioLibraryRow[]
   )
 }
 
-const DIRECT_DIMENSIONS = ["Delegation", "Description", "Discernment", "Diligence", "Deliverable Quality"] as const
-
 export interface ScenarioOrganizationRow {
   id: string
   name: string
@@ -180,6 +194,10 @@ function Measured() {
       <CheckIcon aria-hidden="true" className="size-4" />
     </span>
   )
+}
+
+function NotMeasured() {
+  return <span className="text-[var(--color-body)]">—</span>
 }
 
 /** Operator scenario detail: facts, tasks, measured dimensions, organizations using it. */
@@ -249,31 +267,32 @@ export function ScenarioDetail({ scenario, libraryHref, organizations, actions, 
               </TableRow>
             </TableHeader>
             <TableBody>
-              {DIRECT_DIMENSIONS.map((dimension) => (
-                <TableRow key={dimension}>
-                  <TableCell>{dimension}</TableCell>
-                  <TableCell>
-                    <Measured />
-                  </TableCell>
-                  {twoTasks ? (
-                    <TableCell>
-                      <Measured />
-                    </TableCell>
-                  ) : null}
+              {scoredSkills(scenario).map((skill) => (
+                <TableRow key={skill}>
+                  <TableCell>{dimensionLabel(skill)}</TableCell>
+                  {scenario.taskDimensions.map((dimensions, index) => (
+                    // A task's identity is its position (Task 1, Task 2); the list never reorders.
+                    // react-doctor-disable-next-line react-doctor/no-array-index-as-key
+                    <TableCell key={index}>{dimensions.includes(skill) ? <Measured /> : <NotMeasured />}</TableCell>
+                  ))}
                 </TableRow>
               ))}
               {twoTasks ? (
                 <TableRow>
                   <TableCell>Adaptive Flexibility</TableCell>
-                  <TableCell className="text-[var(--color-body)]">—</TableCell>
+                  <TableCell>
+                    <NotMeasured />
+                  </TableCell>
                   <TableCell>
                     {scenario.noAfScore ? (
                       <MutedCell>
                         —
                         <DecisionMarker tip={DECISION.afNoScore} />
                       </MutedCell>
-                    ) : (
+                    ) : scenario.taskDimensions[1]?.includes(ADAPTIVE_FLEXIBILITY) ? (
                       <Measured />
+                    ) : (
+                      <NotMeasured />
                     )}
                   </TableCell>
                 </TableRow>

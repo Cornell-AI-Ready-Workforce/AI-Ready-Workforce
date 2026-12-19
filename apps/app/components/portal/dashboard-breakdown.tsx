@@ -6,8 +6,6 @@ import { LayersIcon } from "lucide-react"
 import { DecisionMarker } from "@/components/portal/decision-marker"
 import { DECISION } from "@/components/portal/decisions"
 import type {
-  DashboardBands,
-  DashboardBandTask,
   DashboardStatus,
   DimensionBreakdown,
   Hideable,
@@ -24,13 +22,11 @@ import {
 import {
   HiddenCell,
   PortalSection,
-  RuledBlock,
   ScoreChange,
   SectionHead,
   SectionTitle,
 } from "@/components/portal/portal-page"
 import { SegmentedControl } from "@/components/portal/segmented-control"
-import { BandBreakdown, type BandBreakdownRow } from "@/components/employer/band-breakdown"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
@@ -245,45 +241,6 @@ export function DashboardBreakdown({ byDimension, byWeek }: DashboardBreakdownPr
         <SegmentedControl label="Breakdown by" options={VIEW_OPTIONS} value={view} onValueChange={setView} small />
       </SectionHead>
       {body}
-    </PortalSection>
-  )
-}
-
-function bandRow(label: "Task 1" | "Task 2", task: DashboardBandTask, minGroupSize: number): BandBreakdownRow {
-  const size = formatCount(task.eligible)
-  if (task.counts) return { label, size, counts: task.counts }
-  return {
-    label,
-    size,
-    counts: null,
-    hidden: (
-      <span className="inline-flex items-center gap-1 text-portal-small">
-        <HiddenCell />
-        <span className="tabular-nums text-[var(--color-body)]">{` · ${task.eligible} of ${minGroupSize} with ${label}`}</span>
-      </span>
-    ),
-  }
-}
-
-/** Deliverable Quality band counts per task, one stacked bar each. */
-export function DashboardBandSection({
-  bands,
-  minGroupSize,
-}: {
-  bands: NonNullable<DashboardBands>
-  minGroupSize: number
-}) {
-  return (
-    <PortalSection labelledBy="bands-heading">
-      <RuledBlock padded>
-        <SectionTitle id="bands-heading">Deliverable Quality by band</SectionTitle>
-      </RuledBlock>
-      <BandBreakdown
-        rows={[
-          bandRow("Task 1", bands.task1, minGroupSize),
-          ...(bands.task2 ? [bandRow("Task 2", bands.task2, minGroupSize)] : []),
-        ]}
-      />
     </PortalSection>
   )
 }

@@ -130,7 +130,7 @@ describe("scenario library", () => {
       "Generator end-to-end smoke assessmentgenerator-smoke",
       "1",
       "30 min",
-      "4D · Quality",
+      "Delegation",
       "Published?",
       "All organizations",
       "Acme",

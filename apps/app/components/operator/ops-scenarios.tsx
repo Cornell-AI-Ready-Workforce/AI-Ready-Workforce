@@ -55,9 +55,6 @@ import type { ScenarioRead } from "@/lib/aiw/types"
 
 const scenarioHref = (scenarioId: string) => `${SCENARIOS_HREF}/${encodeURIComponent(scenarioId)}`
 
-// Open decisions the round-3 mock pins to specific library scenarios (by
-// Scenario ID). The mock's Recovery Day v3 note described the mock's own
-// status, which live data now reports, so it is not carried over.
 const STATUS_DECISIONS: Record<string, string> = {
   "pro-intake": "Open: its publish file records approval; production publication is unverified.",
   "generator-smoke": "Open: whether this synthetic demo sample belongs in the library.",
@@ -93,6 +90,7 @@ function scenarioSummary(scenario: ScenarioRead): ScenarioSummary {
     status: scenario.status,
     registered: scenario.registered,
     availableTo: availableTo(scenario),
+    taskDimensions: scenario.tasks.map((task) => task.dimensions),
     noAfScore: scenario.tasks.some((task) => task.label_only_dimensions.includes("adaptive_flexibility")),
     statusDecision: scenario.slug ? STATUS_DECISIONS[scenario.slug] : undefined,
   }

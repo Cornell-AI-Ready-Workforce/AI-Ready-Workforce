@@ -121,25 +121,29 @@ def test_display_scores_keep_dimension_scores_on_the_display_scale():
     }
 
 
-def test_deliverable_quality_bands_per_task_show_zeros_and_hide_below_five():
+@pytest.mark.parametrize("count", [0, 1, 4, 5])
+def test_single_skill_people_are_counted_once_without_an_overall(count):
     from app.services.org_dashboard import EmployeeOutcome, aggregate_dashboard
 
     now = datetime(2026, 9, 30, 12, tzinfo=timezone.utc)
-    task_1 = ["strong", "strong", "developing", "not_yet_observed", "strong"]
     rows = [
-        EmployeeOutcome(
-            entered_at=now - timedelta(minutes=20), completed_at=now,
-            task_1_band=band, task_2_band="focus" if index < 4 else None,
-        )
-        for index, band in enumerate(task_1)
-    ] + [EmployeeOutcome(entered_at=now - timedelta(minutes=20), completed_at=now)]
-    bands = aggregate_dashboard(rows, range_days=7, now=now).deliverable_quality_bands
-    assert bands.task_1.model_dump() == {
-        "eligible_count": 5,
-        "counts": {"strong": 3, "developing": 1, "focus": 0, "not_yet_observed": 1},
-        "disclosure_status": "visible",
-    }
-    assert bands.task_2.model_dump() == {"eligible_count": 4, "counts": None, "disclosure_status": "suppressed"}
+        EmployeeOutcome(completed_at=now, task_1={"discernment": 4},
+                        task_2={"discernment": 5} if i else {})
+        for i in range(count)
+    ] + [EmployeeOutcome(completed_at=now), EmployeeOutcome(task_1={"discernment": 5})]
+    report = aggregate_dashboard(rows, range_days=7, now=now)
+    paired = max(0, count - 1)
+    assert report.people_scored.model_dump() == {"task_1": count, "task_2": paired, "both": paired}
+    assert report.score.task_1.mean is None
+    assert report.score.task_1.eligible_count == 0
+    assert "deliverable_quality_bands" not in report.model_dump()
+    if count:
+        skill, label = report.dimensions
+        assert skill.key == "discernment"
+        assert label.key == "adaptive_flexibility"
+        assert skill.task_1.mean == (4 if count == 5 else None)
+        assert skill.task_2.mean is None
+        assert skill.change.mean is None
 
 
 from test_ws23_employee_links import employee_assignment as employee_assignment, upload_employees
@@ -210,8 +214,7 @@ def test_live_population_current_scores_entry_and_scenario_suppression(client, o
     assert report['hero_completed'] == count
     assert report['score']['task_1']['eligible_count'] == count-1
     assert report['score']['task_1']['mean'] is None
-    assert report['deliverable_quality_bands']['task_1'] == {
-        'eligible_count': count-1, 'counts': None, 'disclosure_status': 'suppressed'}
+    assert report['people_scored']['task_1'] == count - 1
     # Delayed scoring changes the score in the completion cohort, not completion or entry dates.
     with SessionLocal.begin() as db:
         db.get(ScoreRunModel, runs[-1]).status = 'completed'
@@ -222,8 +225,7 @@ def test_live_population_current_scores_entry_and_scenario_suppression(client, o
     # The AI Fluency Scorer has no adaptive flexibility score and no Deliverable Quality band.
     assert after['dimensions'][-1]['task_1']['eligible_count'] == 0
     assert after['dimensions'][-1]['task_1']['mean'] is None
-    assert after['deliverable_quality_bands']['task_1']['counts'] == (
-        {'strong': 0, 'developing': 0, 'focus': 0, 'not_yet_observed': 5} if count == 5 else None)
+    assert after['people_scored']['task_1'] == count
     with SessionLocal.begin() as db:
         db.get(ScoreRunModel, runs[-1]).is_current = False
     stale = client.get(path, headers=operator_headers).json()
@@ -294,9 +296,7 @@ def test_all_required_attempts_mixed_scenarios_and_excluded_employee_rows(client
         assert scores['task_1']['mean'] is None
         assert scores['task_1']['share_at_4_plus'] is None
         assert scores['change']['mean'] is None
-    for task in ('task_1', 'task_2'):
-        assert report['deliverable_quality_bands'][task]['disclosure_status'] == 'mixed_scenarios'
-        assert report['deliverable_quality_bands'][task]['counts'] is None
+    assert 'deliverable_quality_bands' not in report
     assert client.get(dashboard,headers=operator_headers).json()['group'] == 'scn:'+assignment['scenario_id']
     with SessionLocal.begin() as db:
         root = db.get(AssessmentParticipantModel, first_id)

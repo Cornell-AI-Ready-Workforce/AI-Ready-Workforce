@@ -11,8 +11,8 @@ const tree = (...paths: string[]) => paths.flatMap((path) => [`@/${path}`, `@/${
 const RUNTIME = [...tree("components/candidate/cowork", "app/api/candidate"), "@/actions/session"];
 const EVALUATION = ["@/components/candidate/**", ...tree("components/candidate/cowork").map((path) => `!${path}`),
   "@/actions/assessment-runs"];
-const PLATFORM = tree("components/operator", "components/portal", "components/employer", "app/api/operator",
-  "app/api/org-portal", "app/api/staff-auth");
+const PLATFORM = tree("components/operator", "components/portal", "app/api/operator", "app/api/org-portal",
+  "app/api/staff-auth");
 const SCOPES: { name: string; files: string[]; denied: string[][]; exceptions?: Record<string, string[]> }[] = [
   {
     name: "Shared kernel",
@@ -37,9 +37,8 @@ const SCOPES: { name: string; files: string[]; denied: string[][]; exceptions?: 
   },
   {
     name: "Platform scope",
-    files: ["components/operator/**", "components/portal/**", "components/employer/**", "app/(operator)/**",
-      "app/(org-auth)/**", "app/(employer)/**", "app/l/**", "app/api/operator/**", "app/api/org-portal/**",
-      "app/api/staff-auth/**"],
+    files: ["components/operator/**", "components/portal/**", "app/(operator)/**", "app/(org-auth)/**",
+      "app/(employer)/**", "app/l/**", "app/api/operator/**", "app/api/org-portal/**", "app/api/staff-auth/**"],
     denied: [RUNTIME, EVALUATION],
   },
 ];

@@ -1,5 +1,4 @@
 import type {
-  DashboardBandTask,
   DimensionScoreRow,
   Hideable,
   MedianTime,
@@ -8,7 +7,6 @@ import type {
 } from "@/components/portal/dashboard-types"
 import type { EmployerDashboardProps } from "@/components/portal/employer-dashboard"
 import type {
-  OrgDashboardBandStatistic,
   OrgDashboardResponse,
   OrgDashboardTaskStatistic,
   OrgDashboardTime,
@@ -30,7 +28,6 @@ const DIMENSION_LABELS = {
   description: "Description",
   discernment: "Discernment",
   diligence: "Diligence",
-  deliver: "Deliverable Quality",
 } as const
 
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
@@ -59,13 +56,6 @@ function weekCell(statistic: Statistic): WeekCell {
   return statistic.disclosure_status === "empty" || statistic.disclosure_status === "mixed_scenarios"
     ? null
     : hideable(statistic)
-}
-
-function bandTask(statistic: OrgDashboardBandStatistic): DashboardBandTask {
-  return {
-    eligible: statistic.eligible_count,
-    counts: statistic.disclosure_status === "visible" ? (statistic.counts ?? null) : null,
-  }
 }
 
 function medianTime(time: OrgDashboardTime): MedianTime {
@@ -115,7 +105,10 @@ export function dashboardFromDto(
   const scenarioNames = dto.score.task_1.disclosure_status === "mixed_scenarios" ? (dto.score.scenario_names ?? []) : null
   // A one-task scenario shows Task 1 only (L570); no task count or two tasks render as before.
   const oneTask = dto.scenario_task_count === 1
-  const task1Scored = dto.score.task_1.eligible_count
+  // The backend sends only the scored skills; a subset of the four (zero to
+  // three) has no overall score.
+  const skillSubset = rows.length < Object.keys(DIMENSION_LABELS).length
+  const people = dto.people_scored
 
   return {
     header: {
@@ -142,15 +135,17 @@ export function dashboardFromDto(
       medianTime: medianTime(dto.time),
       averageScore: scenarioNames
         ? { kind: "mixed", scenarioCount: scenarioNames.length }
-        : oneTask
-          ? { kind: "one_task", score: hideable(dto.score.task_1), scoredCount: task1Scored }
-          : {
-            kind: "single",
-            task1: hideable(dto.score.task_1),
-            task2: hideable(dto.score.task_2),
-            change: hideable(dto.score.change),
-            bothCount: dto.score.change.eligible_count,
-          },
+        : skillSubset
+          ? null
+          : oneTask
+            ? { kind: "one_task", score: hideable(dto.score.task_1), scoredCount: people.task_1 }
+            : {
+              kind: "single",
+              task1: hideable(dto.score.task_1),
+              task2: hideable(dto.score.task_2),
+              change: hideable(dto.score.change),
+              bothCount: people.both,
+            },
       minGroupSize: DASHBOARD_MIN_GROUP,
       retiredScoreExcluded: dto.retired_score_excluded_count,
     },
@@ -158,7 +153,7 @@ export function dashboardFromDto(
       byDimension: scenarioNames
         ? { kind: "mixed", scenarioNames }
         : oneTask
-          ? { kind: "one_task", rows: rows.map((row) => ({ name: row.name, score: row.task1 })), peopleScored: task1Scored }
+          ? { kind: "one_task", rows: rows.map((row) => ({ name: row.name, score: row.task1 })), peopleScored: people.task_1 }
           : {
             kind: "single",
             rows,
@@ -167,21 +162,10 @@ export function dashboardFromDto(
               !af || af.task_2.disclosure_status === "unavailable"
                 ? { kind: "no_score" }
                 : { kind: "score", task2: hideable(af.task_2) },
-            peopleScored: {
-              task1: task1Scored,
-              task2: dto.score.task_2.eligible_count,
-              both: dto.score.change.eligible_count,
-            },
+            peopleScored: { task1: people.task_1, task2: people.task_2, both: people.both },
           },
       byWeek: weeks,
     },
-    bands:
-      dto.deliverable_quality_bands.task_1.disclosure_status === "mixed_scenarios"
-        ? null
-        : {
-            task1: bandTask(dto.deliverable_quality_bands.task_1),
-            task2: oneTask ? null : bandTask(dto.deliverable_quality_bands.task_2),
-          },
     status: {
       notStarted: dto.status.not_started,
       inProgress: dto.status.in_progress,

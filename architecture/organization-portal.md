@@ -65,10 +65,18 @@ Assignments, upload batches, and employee links:
 - They use forced tenant RLS and composite tenant FKs. `scenario_id` on assignments and batches is a plain source identity snapshot, not a control-plane FK (migration `20260930_0003_scenario_refs`), so migration to an isolated tenant does not require library parents.
 - Organization-row locks serialize assignment, removal, and upload; registration-row locks serialize availability changes with assignment.
 
-The pure dashboard aggregator computes Task 1 and Task 2 means, the observed
-share at 4+, and within-person Task 2 minus Task 1 changes:
+For steps scenarios the operator catalogue reads skills from the scoring unit.
+An omitted dimension list means all four skills. A draft with no unit lists none.
+Adaptive Flexibility is a label on two-task scenarios. It has no numeric score.
 
-- Differencing across overlapping 7/30/90-day ranges remains an owner question.
+The employer dashboard counts a completed person once per task with a current
+score and once in the paired count when both tasks have scores. Each skill
+uses its own observed values. Overall means and changes require all four
+skills per task. A one-skill score contributes to its skill and the people
+count only. The dashboard omits Deliverable Quality and its bands.
+Mixed scenarios hide scores. Groups below five retain counts and hide
+statistics. Weekly results also suppress complements that reveal a small group.
+Differencing across overlapping 7/30/90-day ranges remains an owner question.
 
 Portal server loaders live in `apps/app/lib/aiw/org-portal-loaders.ts`; their
 result types are aliases in `lib/aiw/types.ts` of the generated OpenAPI schemas.

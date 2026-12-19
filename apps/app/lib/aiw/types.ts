@@ -1198,8 +1198,6 @@ export type OrgDashboardTime = ApiSchemas["OrgDashboardTime"]
 
 export type OrgDashboardWeek = ApiSchemas["OrgDashboardWeek"]
 
-export type OrgDashboardBandStatistic = ApiSchemas["OrgDashboardBandStatistic"]
-
 export type ScenarioRead = components["schemas"]["ScenarioRead"]
 export type ScenarioListResponse = components["schemas"]["ScenarioListResponse"]
 export type ScenarioRegistrationRequest = components["schemas"]["ScenarioRegistrationRequest"]

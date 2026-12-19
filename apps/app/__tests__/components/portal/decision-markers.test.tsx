@@ -25,6 +25,8 @@ function markers(ui: ReactElement): string[] {
 const AF_MOVES =
   "Open: the AI Fluency Scorer gives no Adaptive Flexibility score. It gives the change since Task 1."
 
+const FOUR_D = ["delegation", "description", "discernment", "diligence"]
+
 const RD3: ScenarioSummary = {
   id: "3f0c6a2e-8c1b-4d4e-9a57-1b2c3d4e5f60",
   scenarioId: "ai-fluency-recovery-day-v3",
@@ -35,6 +37,7 @@ const RD3: ScenarioSummary = {
   status: "published",
   registered: true,
   availableTo: "All organizations",
+  taskDimensions: [FOUR_D, FOUR_D],
   noAfScore: true,
   statusDecision: "Open: v3 is a draft in the repo today (pack review open). Shown as Published for this mock.",
 }
