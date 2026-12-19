@@ -343,13 +343,14 @@ describe("mergeCoworkWorkspaceBackendState — conversation and file presenter",
     expect(merged.artifacts[0]).not.toHaveProperty("deck")
   })
 
-  it("marks a deck from its revision metadata for the file type label", () => {
+  it.each(["deck_html_v1", "output_html_v1"])("labels the deck profile of %s in the file list", (format) => {
     const deck = artifact({
       title: "q3-plan.html",
+      profile: "deck",
       artifact_type: "html",
       latest_revision: {
         ...artifact().latest_revision,
-        metadata: { path: "outputs/q3-plan.html", content_mode: "deck_html_v1" },
+        metadata: { path: "outputs/q3-plan.html", content_mode: format },
       },
     })
     const merged = mergeCoworkWorkspaceBackendState(snapshot, completeState({

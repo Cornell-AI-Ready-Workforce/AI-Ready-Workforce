@@ -11,9 +11,6 @@ import { activeTurnProblem, assistantTurnItemProblem } from "@/lib/aiw/conversat
 
 export const ASSISTANT_NAME = "AI Assistant" as const
 
-// The revision metadata marker of an HTML deck. The artifact type stays html.
-export const DECK_CONTENT_MODE = "deck_html_v1" as const
-
 /**
  * File identity shown on candidate surfaces: the basename only. Source titles
  * arrive as folder paths ("01_intake_form/pro_intake_form.csv"); the section and
@@ -117,7 +114,7 @@ export interface CoworkArtifact {
   revisionCreatedAt?: string
   createdFromChangeSetId?: string
   createdByActor?: string
-  // The latest revision is an HTML deck (DECK_CONTENT_MODE).
+  // The server selected the deck profile for this revision.
   deck?: boolean
 }
 
@@ -540,7 +537,7 @@ function mapBackendArtifact(artifact: CandidateWorkspaceArtifact): CoworkArtifac
       : {}),
     status: artifact.status,
     path,
-    ...(latestRevision?.metadata.content_mode === DECK_CONTENT_MODE ? { deck: true } : {}),
+    ...(artifact.profile === "deck" ? { deck: true } : {}),
     ...(latestRevision
       ? {
           revisionNumber: latestRevision.revision_number,

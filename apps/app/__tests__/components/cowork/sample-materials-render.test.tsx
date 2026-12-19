@@ -31,11 +31,8 @@ function sidecar(file: string): Record<string, string> {
   }))
 }
 
-const isDeck = (file: string) => sidecar(file).content_mode === "deck_html_v1"
 const sources = discover("inputs")
 const outputs = discover("templates")
-const documentOutputs = outputs.filter((file) => !isDeck(file))
-const deckOutputs = outputs.filter(isDeck)
 const fixtures = ["assistant_email_draft.json", "assistant_plan_draft.json"]
   .map((name) => path.join(fixtureRoot, name))
 
@@ -86,6 +83,11 @@ function artifact(file: string, status: "source" | "active"): CandidateWorkspace
     updated_at: "2026-09-02T12:00:00Z",
   })
 }
+
+// An output_html_v1 file in the deck profile, as the server resolves it.
+const isDeck = (file: string) => artifact(file, "active").profile === "deck"
+const documentOutputs = outputs.filter((file) => !isDeck(file))
+const deckOutputs = outputs.filter(isDeck)
 
 function open(file: string, status: "source" | "active", editable = false) {
   return render(<FileViewerPane artifact={artifact(file, status)} requestedTitle={path.basename(file)}
@@ -168,7 +170,7 @@ describe("public sample material render parity", () => {
     const authoredSlides = Array.from(authored.querySelectorAll("main[data-deck] > section[data-slide]"))
     open(file, "active")
     expect(screen.queryByRole("alert")).toBeNull()
-    const canvas = screen.getByTestId("deck-canvas").firstElementChild!.shadowRoot!
+    const canvas = screen.getByTestId("output-page").shadowRoot!
     expect(authoredSlides).toHaveLength(6)
     expect(canvas.querySelectorAll("main[data-deck] > section[data-slide]")).toHaveLength(6)
 
@@ -192,10 +194,11 @@ describe("public sample material render parity", () => {
         continue
       }
       if (toggle!.getAttribute("aria-pressed") === "false") fireEvent.click(toggle!)
-      expect(screen.getByRole("region", { name: "Notes" })).toHaveTextContent(notes)
+      // An empty notes element shows the Notes region with its label only.
+      expect(screen.getByRole("region", { name: "Notes" })).toHaveTextContent(notes || /^Notes$/)
     }
     expect(authored.querySelectorAll("table td")).not.toHaveLength(0)
-    expect(authored.querySelectorAll("aside[data-notes]")).toHaveLength(2)
+    expect(Array.from(authored.querySelectorAll("aside[data-notes]")).filter((notes) => notes.textContent?.trim())).toHaveLength(2)
   })
 
   it.each([...documentOutputs, ...fixtures])("renders read and Work views for %s", async (file) => {

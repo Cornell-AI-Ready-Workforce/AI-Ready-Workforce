@@ -65,6 +65,13 @@ def revision_text(revision):
     return "\n".join(block["text"] for block in content["blocks"] if isinstance(block.get("text"), str))
 
 
+def is_deck(revision):
+    """An output_html_v1 file in the deck profile, which its html start tag names."""
+    content = revision["content"]
+    return (revision.get("metadata", {}).get("content_mode") == "output_html_v1" and isinstance(content, str)
+            and 'data-profile="deck"' in content.partition("<head")[0])
+
+
 def archive_records(response, kind, run_id, tenant_id):
     require(response.status_code == 200, f"{kind} ZIP HTTP status {response.status_code}")
     require(response.headers.get("X-Export-Sha256") == hashlib.sha256(response.content).hexdigest(),
@@ -289,8 +296,7 @@ def verify_submission(events, revisions, artifacts, packet, reads, options):
         # final_reads counts every view mode; the per-link check above requires preview or source.
         require(all("viewed" in kinds for kinds in reads.values()), "Scoring final-read fact did not count the final browser views")
     if options.get("expectDeck"):
-        require(any(by_revision[link["revision_id"]].get("metadata", {}).get("content_mode") == "deck_html_v1"
-                    for link in links), "Submitted deck was not preserved")
+        require(any(is_deck(by_revision[link["revision_id"]]) for link in links), "Submitted deck was not preserved")
     manual = options.get("expectedManualText")
     if manual:
         require(any(row["created_by_actor"] == "candidate" and manual in json.dumps(row["content"], ensure_ascii=False)
@@ -307,6 +313,8 @@ def verify_submission(events, revisions, artifacts, packet, reads, options):
 
 
 def verify_employer_decks(client, session_id, score_result_id, events, revisions):
+    from app.content.formats.output_html_v1 import markdown
+
     detail = client.get(f"/v1/employer/reports/{session_id}", step="read submitted employer deck")
     require(detail.get("session", {}).get("id") == session_id, "Employer report session linkage mismatch")
     report = detail.get("report")
@@ -315,8 +323,7 @@ def verify_employer_decks(client, session_id, score_result_id, events, revisions
     by_revision = {row["revision_id"]: row for row in revisions}
     links = next(event["payload"]["workspace_deliverables"] for event in events
                  if event["event_type"] == "session_submitted")
-    deck_links = [link for link in links
-                  if by_revision[link["revision_id"]].get("metadata", {}).get("content_mode") == "deck_html_v1"]
+    deck_links = [link for link in links if is_deck(by_revision[link["revision_id"]])]
     require(deck_links, "Employer retention check has no submitted deck")
     for link in deck_links:
         matches = [row for row in detail["deliverables"] if row["id"] == link["artifact_id"]]
@@ -324,16 +331,13 @@ def verify_employer_decks(client, session_id, score_result_id, events, revisions
         deck = matches[0]
         require(deck["session_id"] == session_id and deck["status"] == "submitted",
                 "Employer deck submission/session linkage mismatch")
-        require(deck["raw_content_retained"] is True and deck["deck_unrenderable"] is False,
-                "Employer deck content is unavailable or unrenderable")
-        require(deck["artifact_manifest"].get("content_mode") == "deck_html_v1",
+        # An output_html_v1 file reaches the employer as its Markdown, with no HTML view.
+        require(deck["raw_content_retained"] is True and deck["content_html"] is None and deck["deck_unrenderable"] is False,
+                "Employer deck content is unavailable, unrenderable or has an HTML view")
+        require(deck["artifact_manifest"].get("content_mode") == "output_html_v1",
                 "Employer deliverable lost the submitted deck mode")
-        require(deck["content_html"] == by_revision[link["revision_id"]]["content"],
+        require(deck["content_markdown"] == markdown(by_revision[link["revision_id"]]["content"]),
                 "Employer deck differs from the pinned submitted revision")
-        # Workspace content hashes use JSON's default ASCII escaping.
-        digest = hashlib.sha256(json.dumps(deck["content_html"], sort_keys=True,
-                                separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
-        require(digest == link["content_hash"], "Employer deck content hash differs from the submission pin")
 
 
 def verify(session_id, options):

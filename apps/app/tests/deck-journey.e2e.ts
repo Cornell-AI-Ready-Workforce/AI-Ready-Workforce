@@ -8,7 +8,10 @@ const BACKFILLS = "Backfills: 6 roles open longer than 60 days"
 // The smoke provider appends this sentence to the element the chip names.
 const SMOKE_EDIT = "Smoke-provider draft update."
 const SLIDE3_HEADING = "Headcount: 1,248 against a plan of 1,262"
+// An edit without a chip changes the deck's first p or li: the title slide's subtitle.
+const EDITED_SUBTITLE = `HR and Finance leadership review ${SMOKE_EDIT}`
 
+// workforce_plan.html is an output_html_v1 file in the deck profile.
 // The seeder imports deck-smoke into the scenario library and assigns it to AIW Demo.
 // The stack's smoke provider answers the Assistant and scores the session.
 
@@ -66,13 +69,15 @@ async function holdNextAssistantTurn(browser: Browser): Promise<() => void> {
   return release
 }
 
-// Adds an element outside the deck contract to the canvas draft's first slide.
+// Adds an element outside the output contract to the Backfills bullet on the canvas draft.
+// Call it before an edit of another element: that edit marks the draft changed, so the
+// check before Save reads the bullet again.
 async function injectImage(browser: Browser): Promise<boolean> {
   return browser.evaluate(() => {
-    const root = document.querySelector('[data-testid="deck-canvas"]')?.firstElementChild?.shadowRoot
-    const slide = root?.querySelector('main[data-deck] > section[data-slide="1"]')
-    slide?.insertAdjacentHTML("beforeend", '<img src="https://example.test/x.png" alt="">')
-    return Boolean(slide)
+    const root = document.querySelector('[data-testid="output-page"]')?.shadowRoot
+    const bullet = root?.querySelector('[data-id="s3-b2"]')
+    bullet?.insertAdjacentHTML("beforeend", '<img src="https://example.test/x.png" alt="">')
+    return Boolean(bullet)
   })
 }
 
@@ -147,15 +152,15 @@ test(
     await expect(netChange).toContainText("after transfers")
     await notice.getByRole("button", "Load latest").click()
     const latest = preview.getByRole("alert").filter({ hasText: "Latest saved version" })
-    await expect(latest.getByRole("heading", `Q3 workforce plan ${SMOKE_EDIT}`)).toBeVisible()
+    await expect(latest.getByRole("group", "Slide 1 of 6").getByText(EDITED_SUBTITLE)).toBeVisible()
     await latest.getByRole("button", "Load latest").click()
     await expect(viewer.getByText("Saved · revision 4")).toBeVisible()
     await expect(netChange).toHaveText("Net change: +21 FTE since 30 June (58 hires, 37 exits)")
 
-    // Slide 3's speaker notes.
+    // Slide 3's speaker notes, in the notes editor of the editable deck.
     await viewer.getByRole("button", "Notes").click()
-    await expect(preview.getByRole("region", "Notes")).toContainText(
-      "Operations hiring ran two weeks behind plan because the Reno depot opened late.",
+    await expect(preview.getByRole("region", "Notes").getByRole("textbox", "Notes")).toHaveValue(
+      "Operations hiring ran two weeks behind plan because the Reno depot opened late. All six open backfills are in dispatch.",
     )
 
     // History expands the final content and its preceding revision. Returning
@@ -165,12 +170,12 @@ test(
     const deckViewed = browser.waitForResponse(/\/workspace\/artifacts\/[^/]+\/views$/)
     await finalDeck.getByRole("button", "View changes").click()
     expect((await deckViewed).status).toBe(204)
-    await expect(finalDeck.getByRole("region", "Revision 4 changes").getByRole("heading", `Q3 workforce plan ${SMOKE_EDIT}`)).toBeVisible()
+    await expect(finalDeck.getByRole("region", "Revision 4 changes").getByRole("group", "Slide 1 of 6").getByText(EDITED_SUBTITLE)).toBeVisible()
     const deckPreviewed = browser.waitForResponse(/\/workspace\/artifacts\/[^/]+\/views$/)
     await viewer.getByRole("tab", "Preview").click()
     expect((await deckPreviewed).status).toBe(204)
     await preview.getByRole("group", "Slides").getByRole("button", "Slide 1").click()
-    await expect(preview.getByRole("group", "Slide 1 of 6").getByRole("heading", `Q3 workforce plan ${SMOKE_EDIT}`)).toBeVisible()
+    await expect(preview.getByRole("group", "Slide 1 of 6").getByText(EDITED_SUBTITLE)).toBeVisible()
     await expect(viewer.getByText("Saved · revision 4")).toBeVisible()
     // The wide deck view collapses the file navigator. Reveal it before
     // selecting the other submitted Output.
@@ -240,12 +245,12 @@ test(
       await screen.getByRole("alertdialog", "Discard unsaved changes?").getByRole("button", "Discard").click()
     }
 
-    // The client check refuses an element outside the deck contract before any op is sent.
+    // The client check refuses an element outside the output contract before any op is sent.
+    expect(await injectImage(browser)).toBe(true)
     await append(contractors, " QA")
     await expect(viewer.getByText("Unsaved changes")).toBeVisible()
-    expect(await injectImage(browser)).toBe(true)
     await saveButton.click()
-    await expect(preview.getByRole("alert")).toHaveText("This change adds an element the deck doesn’t allow.")
+    await expect(preview.getByRole("alert")).toHaveText("This change can’t be saved. Cancel it and try again.")
     await discard()
     await expect(viewer.getByText("Unsaved changes")).toBeHidden()
     await expect(slide3Heading).toBeVisible()
@@ -283,11 +288,11 @@ test(
     await expect(screen.getByText(/^“Contractors: .* QA”$/)).toBeVisible()
 
     // A refused save on send holds the message and its chip, and the Save row says why.
-    await append(bullet("Net change:"), " QA")
     expect(await injectImage(browser)).toBe(true)
+    await append(bullet("Net change:"), " QA")
     await composer.fill("This message waits for the save.")
     await composer.press("Enter")
-    await expect(preview.getByRole("alert")).toHaveText("This change adds an element the deck doesn’t allow.")
+    await expect(preview.getByRole("alert")).toHaveText("This change can’t be saved. Cancel it and try again.")
     await expect(composer).toHaveValue("This message waits for the save.")
     await expect(contractorsChip).toBeVisible()
     await expect(viewer.getByText("Unsaved changes")).toBeVisible()

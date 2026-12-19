@@ -59,6 +59,10 @@ def _section_value(prompt: str, label: str) -> str | None:
     value = remainder.split("\n\n", 1)[0].strip()
     return value or None
 
+def _workspace_request(prompt: str) -> str:
+    return _section_value(prompt, "Candidate message") or _section_value(prompt, "User message") or ""
+
+
 
 def _material_list(value: str | None) -> str:
     if not value or value.strip().lower() in {"none", "unknown"}:
@@ -115,7 +119,7 @@ def _smoke_ai_assisted_assistant_hint(prompt: str) -> str:
     stage_title = _context_bullet_value(prompt, "current_stage_title") or "current stage"
     stage_instructions = _context_bullet_value(prompt, "current_stage_instructions")
     materials = _material_list(_context_bullet_value(prompt, "materials"))
-    candidate_message = (_section_value(prompt, "Candidate message") or _section_value(prompt, "User message") or "").lower()
+    candidate_message = _workspace_request(prompt).lower()
     missing = _context_bullet_value(prompt, "missing_expected_events")
     missing_clause = (
         f" One open process check is around {missing}; close it only if it is relevant to your current claim."
@@ -226,7 +230,7 @@ def _smoke_workspace_target(
     ]
     if chip := _smoke_element_chip(prompt):
         return chip_target(writable, chip, tool_history)
-    candidate_message = (_section_value(prompt, "Candidate message") or "").lower()
+    candidate_message = _workspace_request(prompt).lower()
     message_tokens = set(re.findall(r"[a-z0-9]+", candidate_message))
 
     def relevance(artifact: dict[str, Any]) -> int:
@@ -701,7 +705,7 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
         retry_policy: QuickRetryPolicy | None = None,
         progress: ProgressSink | None = None,
     ) -> AssistantTurnProviderOutput:
-        candidate_message = (_section_value(prompt, "Candidate message") or _section_value(prompt, "User message") or "").strip()
+        candidate_message = _workspace_request(prompt).strip()
         lowered = candidate_message.lower()
         discussion_only = lowered.startswith((
             "about the proposed change", "before i approve", "describe ", "explain ", "tell me ",
