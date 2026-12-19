@@ -203,7 +203,7 @@ mise exec -- uv run python apps/api/scripts/seed_qa_session.py \
   --state fresh
 ```
 
-The [public support example](examples/assessments/mint-manifests/generator-smoke/) includes synthetic source materials, an editable memo, a rubric, and a demonstration reviewer key. [Manifest commands](examples/assessments/mint-manifests/README.md) cover importing and publishing a custom assessment.
+The [public support example](examples/assessments/mint-manifests/generator-smoke/) includes synthetic source materials, an editable memo, a rubric, and a demonstration reviewer key. [Manifest commands](examples/assessments/mint-manifests/README.md) cover importing a registered draft with its scoring unit, reviewing it and publishing the same bundle.
 
 ## Development
 
