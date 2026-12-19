@@ -1,4 +1,4 @@
-"""Serving report identity checks and score summaries without report payloads."""
+"""Serving report identity checks, score summaries and optional export scores."""
 from sqlalchemy import Select, and_, case, func, select
 
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
