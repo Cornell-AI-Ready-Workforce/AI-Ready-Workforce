@@ -18,14 +18,14 @@ def test_committed_catalogue_matches_fresh_build():
     snapshot = load_snapshot("s2")
     expected = catalogue(load_entries(), snapshot, snapshot_rubric(snapshot))
     assert {p.name: p.read_bytes() for p in CATALOGUE.glob("*.md")} == expected
-    assert library.main(["catalogue", "--check"]) == 0
+    assert library.main(["catalogue", "--snapshot", "s2", "--check"]) == 0
     fields = expected["des_3.md"].split(b"## Fields\n", 1)[1].split(b"## Judge text\n", 1)[0]
     assert b"| status | core |" in fields
     assert b'| passes | [{"lock":"L526","scenario":"recovery_day"' in fields
 
 
 def test_check_fails_on_a_changed_catalogue(tmp_path):
-    shutil.copytree(CATALOGUE, tmp_path / "catalogue")
+    shutil.copytree(CATALOGUE / "s3", tmp_path / "catalogue")
     page = tmp_path / "catalogue/des_2.md"
     page.write_bytes(page.read_bytes() + b"x")
     result = subprocess.run(
@@ -80,4 +80,4 @@ def test_s3_shares_one_discernment_block_and_keeps_entry_fields():
 
     assert json.loads(b''.join(blocks[b'json'])) == schemas(
         spec, {'must_not_share': [{}]}, rows=True)['discernment']
-    assert library.main(['catalogue', '--snapshot', 's3', '--check']) == 0
+    assert library.main(['catalogue', '--check']) == 0

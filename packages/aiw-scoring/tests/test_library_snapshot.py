@@ -226,12 +226,21 @@ def test_s2_uses_its_pinned_engine_for_check_and_export(capsys):
     library.check_snapshot(load_entries(), snapshot)
     with pytest.raises(RubricError, match="^library_engine_rubric_pin_mismatch$"):
         library.check_snapshot(load_entries(), snapshot, shipped_rubric())
-    assert library.main(["check"]) == 0
+    assert library.main(["check", "--snapshot", "s2"]) == 0
     assert "s2 verified" in capsys.readouterr().out
-    assert library.main(["export"]) == 0
+    assert library.main(["export", "--snapshot", "s2"]) == 0
     exported = json.loads(capsys.readouterr().out)
     assert exported["snapshot"]["id"] == "s2"
     assert library.main(["check", "--snapshot", "s1"]) == 0
     assert "s1 verified" in capsys.readouterr().out
     assert library.main(["export", "--snapshot", "s1"]) == 0
     assert json.loads(capsys.readouterr().out)["snapshot"]["id"] == "s1"
+
+
+def test_cli_defaults_to_the_six_item_snapshot(capsys):
+    from aiw_scoring import library
+
+    assert library.main(["check"]) == 0
+    assert "s3 verified" in capsys.readouterr().out
+    assert library.main(["export"]) == 0
+    assert json.loads(capsys.readouterr().out)["snapshot"]["id"] == "s3"

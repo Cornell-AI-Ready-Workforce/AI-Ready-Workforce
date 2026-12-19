@@ -355,20 +355,19 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check")
-    check.add_argument("--snapshot", default="s2")
     cat = commands.add_parser("catalogue")
     mode = cat.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
-    cat.add_argument("--snapshot", default="s2")
     cat.add_argument("--output", type=Path)
     export = commands.add_parser("export")
-    export.add_argument("--snapshot", default="s2")
+    for command in (check, cat, export):
+        command.add_argument("--snapshot", default="s3")
     args = parser.parse_args(argv)
     try:
         if args.command == 'catalogue' and args.snapshot not in ('s2', 's3'):
             raise RubricError('library_catalogue_snapshot_unsupported')
-        snapshot = load_snapshot(getattr(args, "snapshot", "s2"))
+        snapshot = load_snapshot(args.snapshot)
         entries = load_entries(snapshot=snapshot)
         spec = snapshot_rubric(snapshot)
         check_snapshot(entries, snapshot, spec)

@@ -31,10 +31,11 @@ def convert(source: Path, version_label: str) -> tuple[dict, dict[str, bytes]]:
     raw = {path.relative_to(source).as_posix(): path.read_bytes()
            for path in source.rglob("*") if path.is_file()}
     metadata = yaml.safe_load(raw["unit.yaml"])
-    rubric = json.loads(raw[metadata["rubric"]])
-    if "library" in rubric and (not isinstance(rubric["library"], dict)
-            or rubric["library"].get("snapshot", {}).get("file", "").endswith("/s3.json")):
-        raise BuildRefusal("build_library_source_already_library")
+    if metadata["rubric"] not in ENGINE_RUBRICS:
+        rubric = json.loads(raw[metadata["rubric"]])
+        if "library" in rubric and (not isinstance(rubric["library"], dict)
+                or rubric["library"].get("snapshot", {}).get("file", "").endswith("/s3.json")):
+            raise BuildRefusal("build_library_source_already_library")
     if metadata["version_label"] == version_label:
         raise BuildRefusal("build_library_version_unchanged")
     unit_files = {path: value.decode("utf-8") for path, value in raw.items() if path != "unit.yaml"}

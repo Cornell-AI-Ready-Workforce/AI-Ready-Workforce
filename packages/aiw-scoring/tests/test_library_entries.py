@@ -173,7 +173,7 @@ def test_malformed_entry_error_names_the_entry(tmp_path, monkeypatch, capsys):
     entry.pop("parent_id")
     path.write_text(json.dumps(entry))
     monkeypatch.setattr(library, "library_root", lambda: root)
-    assert library.main(["check"]) == 1
+    assert library.main(["check", "--snapshot", "s2"]) == 1
     error = capsys.readouterr().err
     assert "library_entry_invalid:dis_9:" in error and "parent_id" in error
 

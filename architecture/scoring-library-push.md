@@ -1,8 +1,19 @@
 # Library unit admission and push review
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-19
 
 Code: `apps/api/app/services/scoring_unit_library.py`, `apps/api/scripts/build_library_unit.py`. Tests: `apps/api/tests/test_scoring_unit_library.py`, `apps/api/tests/test_scoring_unit_judged.py`, `apps/api/tests/test_scoring_unit_copy_preservation.py`, `apps/api/tests/test_scoring_unit_dimensions.py`, `packages/aiw-scoring/tests/test_unit_dimension_rules.py`.
+
+## Package rubric upgrades
+
+The `aiw_scoring.library` commands `check`, `catalogue` and `export` default to snapshot `s3`.
+Use `--snapshot s2` to replay the previous catalogue. The check and export also accept
+`--snapshot s1`. Frozen units keep their snapshot pins.
+
+`build_library_unit.py` reads registered package rubrics from the installed engine.
+It writes the upgraded rubric to `scenario/library-rubric.json` in the output unit,
+selects snapshot `s3` and updates the binding and manifest pins. The source bundle
+and package files stay unchanged. A scenario-local rubric keeps its path in the copy.
 
 ## Dimension set (L760)
 

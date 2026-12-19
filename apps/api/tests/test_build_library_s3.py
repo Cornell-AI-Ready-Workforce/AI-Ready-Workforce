@@ -77,3 +77,18 @@ def test_public_recovery_day_bundle_gets_s3_and_passes_publication(source_bundle
     assert {sha(json.dumps(compiled.facts[task], sort_keys=True).encode()) for task in (1,2)} == {
         sha(json.dumps(resolved.facts[task], sort_keys=True).encode()) for task in (1,2)}
     assert folder_bytes(source) == before
+
+
+@pytest.mark.parametrize("name", ["generator-smoke", "html-formats-demo", "deck-smoke", "ai-fluency-recovery-day-v3"])
+def test_public_example_upgrades_to_local_library_unit(tmp_path, name):
+    from scenario_bundle_fixtures import SMOKE
+
+    source = SMOKE.parent / name
+    before = folder_bytes(source)
+    output = tmp_path / "library"
+    assert build.main([str(source), str(output), "upgraded_smoke_v1"]) == 0
+    unit = unit_at(output)
+    assert unit["rubric"].startswith("scenario/")
+    assert json.loads(unit["files"][unit["rubric"]])["library"]["snapshot"]["file"].endswith("/s3.json")
+    assert scenario_check.check(SimpleNamespace(dir=output))["ok"] is True
+    assert folder_bytes(source) == before

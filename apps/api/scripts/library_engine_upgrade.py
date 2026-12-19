@@ -16,7 +16,15 @@ def upgrade(raw, metadata, resolved):
     engines = [json.loads(package.joinpath(path.removeprefix(PREFIX)).read_bytes())
                for path in ENGINE_RUBRICS]
     engine = engines[-1]
-    previous = json.loads(raw[metadata['rubric']])
+    source = metadata['rubric']
+    if source in ENGINE_RUBRICS:
+        # Package pins are immutable. Only the copy gets a scenario-local library choice.
+        previous = engines[ENGINE_RUBRICS.index(source)]
+        metadata['rubric'] = 'scenario/library-rubric.json'
+        if metadata['rubric'] in raw:
+            raise ValueError('library_rubric_path_exists')
+    else:
+        previous = json.loads(raw[source])
     registered = {row['id'] for rubric in engines for row in rubric['items']}
     engine['items'].extend(row for row in previous['items'] if row['id'] not in registered)
     for key in ('scenario_id', 'protected_match'):
