@@ -18,6 +18,7 @@ from app.repositories.runtime import (
 )
 from authored_manifest_files import _write_manifest, unit_client
 from family_unit import slot_materials
+from scenario_bundle_fixtures import split_smoke_attempts
 from pipeline_test_client import _TestPipelineClient  # noqa: F401 (other test modules import it from here)
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -468,16 +469,7 @@ def test_one_variant_per_authored_attempt_completes_without_a_provider(
     shutil.copytree(ROOT / "examples/assessments/mint-manifests/generator-smoke", package)
     manifest_path = package / "manifest.yaml"
     manifest = yaml.safe_load(manifest_path.read_text())
-    variants = manifest["authored_content"]["attempts"]["attempt_1"]["variants"]
-    manifest["authored_content"]["attempts"] = {
-        "attempt_1": {"variants": [variants[0]]},
-        "attempt_2": {"variants": [variants[1]]},
-    }
-    manifest["variant_intent"]["variant_count"] = 1
-    manifest["flow_config"]["attempt_mode"] = "two_attempt"
-    manifest["flow_config"]["attempts"].append({
-        "key": "attempt_2", "pack_variant": "near_transfer", "rubric_behavior": "baseline",
-    })
+    split_smoke_attempts(manifest)
     shutil.copytree(package / "materials/attempt_1", package / "materials/attempt_2")
     for material in (package / "materials/attempt_2").rglob("*"):
         if material.is_file() and not material.name.endswith(".metadata.yaml"):

@@ -40,7 +40,7 @@ def library_named(*dimensions):
 
     A unit that names fewer than 4 dimensions carries no item of another dimension, so it needs a library choice.
     """
-    unit = recovery_day_unit()
+    unit = recovery_day_unit("recovery_day_v1")
     data = json.loads(unit["files"][unit["rubric"]])
     data["library"] = library_choice_for(compiled(unit))
     data["library"]["items"] = {item: digest for item, digest in data["library"]["items"].items()

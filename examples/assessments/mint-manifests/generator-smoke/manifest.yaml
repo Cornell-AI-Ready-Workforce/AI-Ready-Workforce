@@ -203,10 +203,11 @@ flow_config:
   # Keeps the Markdown sources and the document_v1 memo that the demo, QA and e2e journeys exercise.
   material_formats: as_authored
   scoring_protocol: steps_v1
+  assistant_persona: generic_v3
   # The binding of the scoring unit in scoring/.
   scoring_binding:
     id: generator_smoke
-    binding_sha256: ea9023185ca3631b137d4b72da12cdc1234ce2ccb074166cd97d730a0404ee2a
+    binding_sha256: 32db6f637a975efde79b071976c766fefab9fc779f0a087f7bfaaaf02b6e4606
     facts_sha256: 2d2480e68df82428e1e1ccd39fecfb9d77abda76c0ec74a57fc7ce12e77edab4
   deliverable_roles:
     decision_memo: primary
@@ -221,5 +222,6 @@ flow_config:
     - key: attempt_1
       pack_variant: smoke_control
       rubric_behavior: baseline
+      company: Customer Support
 materials_dir: materials
 publish_template: publish.yaml

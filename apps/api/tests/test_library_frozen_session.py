@@ -41,7 +41,7 @@ def score_rows(sid):
 
 
 def frozen_job(make_steps, monkeypatch, scenario):
-    unit = with_sha(recovery_day_unit()) if scenario == "rd_bundle" else acme_unit()
+    unit = with_sha(recovery_day_unit("recovery_day_v1")) if scenario == "rd_bundle" else acme_unit()
     resolved = compiled(unit)
     fixture = "rd" if scenario == "rd_bundle" else scenario
     expected = json.loads((FIXTURES / f"library_{fixture}_requests.json").read_bytes())["unit_pins"]
@@ -131,7 +131,7 @@ def test_unfinished_frozen_unit_retries_from_judge_checkpoints(steps, monkeypatc
 
 
 def test_library_score_job_omits_a_removed_item_and_serves_its_report(steps):  # noqa: F811
-    unit = recovery_day_unit()
+    unit = recovery_day_unit("recovery_day_v1")
     data = json.loads(unit["files"][unit["rubric"]])
     data["library"] = library_choice_for(compiled(unit))
     data["library"]["items"].pop("des_3")

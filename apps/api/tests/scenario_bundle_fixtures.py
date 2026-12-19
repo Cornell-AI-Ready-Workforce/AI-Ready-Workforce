@@ -21,17 +21,22 @@ def smoke_bundle(*, published: bool = True) -> dict:
     return {'manifest': manifest, 'publish': publish, 'materials': materials, 'scoring': folder_unit(SMOKE)}
 
 
-def two_attempt_bundle() -> dict:
-    """The smoke bundle with a near-transfer second attempt, as in the authored-manifest tests."""
-    bundle = smoke_bundle()
-    manifest = bundle['manifest']
+def split_smoke_attempts(manifest: dict) -> None:
+    """Give each task one variant and preserve the company for both Assistant sessions."""
     variants = manifest['authored_content']['attempts']['attempt_1']['variants']
     manifest['authored_content']['attempts'] = {'attempt_1': {'variants': [variants[0]]},
                                                 'attempt_2': {'variants': [variants[1]]}}
     manifest['variant_intent']['variant_count'] = 1
     manifest['flow_config']['attempt_mode'] = 'two_attempt'
-    manifest['flow_config']['attempts'].append({'key': 'attempt_2', 'pack_variant': 'near_transfer',
-                                                'rubric_behavior': 'baseline'})
+    manifest['flow_config']['attempts'].append({**manifest['flow_config']['attempts'][0],
+                                                'key': 'attempt_2', 'pack_variant': 'near_transfer'})
+
+
+def two_attempt_bundle() -> dict:
+    """The smoke bundle with a near-transfer second attempt, as in the authored-manifest tests."""
+    bundle = smoke_bundle()
+    manifest = bundle['manifest']
+    split_smoke_attempts(manifest)
     second = copy.deepcopy(bundle['materials']['attempt_1'])
     for item in second:
         item['content'] = item['content'].replace('CS-10', 'CS-20')
@@ -99,3 +104,11 @@ def operator_outcomes(action: str) -> list[str]:
     with SessionLocal() as db:
         return list(db.scalars(select(PlatformOperatorAuditLogModel.outcome).where(
             PlatformOperatorAuditLogModel.action == action).order_by(PlatformOperatorAuditLogModel.created_at)))
+
+
+def acknowledge_preflight(client, sid, headers):
+    result = client.post(f"/v1/sessions/{sid}/events", headers=headers, json={"events": [
+        {"event_type": "candidate_preflight_acknowledged", "payload": {}},
+        {"event_type": "preflight_completed", "payload": {"source": "cowork_preflight"}},
+    ]})
+    assert result.status_code == 202, result.text

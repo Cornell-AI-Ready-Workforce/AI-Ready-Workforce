@@ -1,3 +1,3 @@
-version_label: recovery_day_v1
-rubric: scenario/study1-draft13.json
-binding: scenario/study1-binding.json
+version_label: recovery_day_v3
+rubric: scenario/study1-draft15.json
+binding: scenario/study1-binding-d15.json

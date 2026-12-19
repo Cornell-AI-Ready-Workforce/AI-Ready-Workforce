@@ -14,7 +14,7 @@ def _read_mapping(path, required):
 
 def test_the_folder_reads_back_as_a_unit_with_the_package_pins(tmp_path, capsys):
     (tmp_path / 'manifest.yaml').write_text('name: Recovery Day\n', encoding='utf-8')
-    build.main([str(tmp_path)])
+    build.main([str(tmp_path), '--version-label', 'recovery_day_v1'])
     unit = scoring_folder.read(tmp_path, _read_mapping, ('materials', 'publish.yaml'))
     assert unit['version_label'] == 'recovery_day_v1'
     # The pins cover the rubric, binding and facts sheet bytes, so equal pins mean equal bytes.
@@ -24,7 +24,7 @@ def test_the_folder_reads_back_as_a_unit_with_the_package_pins(tmp_path, capsys)
 
 def test_the_script_refuses_package_bytes_whose_pins_differ_and_writes_nothing(tmp_path, monkeypatch):
     (tmp_path / 'manifest.yaml').write_text('name: Recovery Day\n', encoding='utf-8')
-    pins = version_pins()
+    pins = build.RECOVERY_DAY_PINS[build.LABEL]()
     monkeypatch.setitem(build.RECOVERY_DAY_PINS, build.LABEL,
                         lambda: {**pins, next(iter(pins)): '0' * 64})
     with pytest.raises(SystemExit, match='recovery_day_unit_pins_mismatch'):
@@ -66,3 +66,28 @@ def test_v2_folder_compiles_and_moves_only_two_pins(tmp_path, capsys):
 def test_function_refuses_an_unknown_version_label():
     with pytest.raises(SystemExit, match='^recovery_day_unit_label_invalid$'):
         build.recovery_day_unit('recovery_day_unknown')
+
+
+def test_default_builder_repins_an_existing_study1_reference_only(tmp_path):
+    from scenario_bundle_fixtures import SMOKE
+
+    manifest = tmp_path / "manifest.yaml"
+    current = (SMOKE.parent / "ai-fluency-recovery-day-v3" / "manifest.yaml").read_bytes()
+    v3 = build.RECOVERY_DAY_PINS["recovery_day_v3"]()
+    previous = current.replace(v3["binding_sha256"].encode(), version_pins()["binding_sha256"].encode())
+    assert previous != current
+    manifest.write_bytes(previous)
+    build.main([str(tmp_path)])
+    assert manifest.read_bytes() == current
+
+
+def test_builder_refuses_an_unrelated_manifest_before_writing(tmp_path):
+    from scenario_bundle_fixtures import SMOKE
+
+    manifest = tmp_path / "manifest.yaml"
+    original = (SMOKE / "manifest.yaml").read_bytes()
+    manifest.write_bytes(original)
+    with pytest.raises(SystemExit, match="recovery_day_unit_binding_mismatch"):
+        build.main([str(tmp_path)])
+    assert manifest.read_bytes() == original
+    assert not (tmp_path / "scoring").exists()

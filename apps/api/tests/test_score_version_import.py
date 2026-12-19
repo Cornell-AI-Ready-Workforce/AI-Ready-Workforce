@@ -285,7 +285,7 @@ def test_a_three_dimension_entry_refuses_as_on_main(client, operator_headers, se
 
 
 def test_a_session_on_the_recovery_day_unit_imports(client, operator_headers):
-    session_id, family_id = served_session(unit=steps_unit.with_sha(recovery_day_unit()))
+    session_id, family_id = served_session(unit=steps_unit.with_sha(recovery_day_unit("recovery_day_v1")))
     response = post(client, operator_headers, bundle([entry(session_id)], [family_id]))
     assert response.status_code == 200, response.text
     assert outcome(response)[1] == [("new", None)]

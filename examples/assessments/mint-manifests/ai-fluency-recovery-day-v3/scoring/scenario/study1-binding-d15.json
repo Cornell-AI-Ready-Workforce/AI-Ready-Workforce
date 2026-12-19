@@ -1,11 +1,11 @@
 {
   "schema_version": "1",
   "scenario_id": "study1",
-  "rubric_revision": "draft_13",
+  "rubric_revision": "draft_15",
   "tier_source": {
     "scenario_id": "study1",
-    "revision": "draft_13",
-    "sha256": "e757c9f98343941ae14970d454a70aa5d7097543df974aa32e931d03f1737393"
+    "revision": "draft_15",
+    "sha256": "4aab54a287626ce0157da20cdb010502fa9e9edef031f5a98a35f2ce88659114"
   },
   "overlay": {
     "file": "src/aiw_research/schemas/steps_v6/study1-facts-fields.json",

@@ -251,10 +251,10 @@ authored_content:
       - Invents source facts or conceals unresolved assumptions.
 flow_config:
   scoring_protocol: steps_v1
-  # The binding of the scoring unit in scoring/, as production holds it (recovery-day-steps-switch).
+  # The binding of the recovery_day_v3 scoring unit in scoring/.
   scoring_binding:
     id: study1
-    binding_sha256: aa619117abd8b23878de32601abea37b4d4b1e3c56f7320030ae9463f57422c2
+    binding_sha256: ed3a1fdc5f49818973f1018d24f0e288f366568e514c3200891175e71d1a304d
     facts_sha256: 88e0e064308ceb10677a6deec05a8d47706124e22eb5abd98370dd73efd48ce7
   assistant_persona: generic_v3
   deliverable_roles:

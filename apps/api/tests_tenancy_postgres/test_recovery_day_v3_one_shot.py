@@ -26,7 +26,7 @@ pytestmark = [pytest.mark.tenancy, pytest.mark.postgres]
 FILE = "recovery-day-unit-v3.sql"
 SCRIPT = (SYNTHETIC_ONE_SHOTS / FILE).read_bytes().decode()
 [LITERAL] = re.findall(r"\$unit\$(.*?)\$unit\$", SCRIPT, re.S)
-PREVIOUS = json.dumps(recovery_day_unit(), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+PREVIOUS = json.dumps(recovery_day_unit("recovery_day_v1"), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 V3_REFERENCE = {**STEPS["scoring_binding"], "binding_sha256": recovery_day_v3_pins()["binding_sha256"]}
 
 
@@ -61,7 +61,7 @@ def test_swap_updates_only_the_unit_and_binding_hash_on_one_family(
 def test_guard_b_requires_the_full_v1_unit(seed, owner_engine, runtime_role_url, config):
     seed(flow=STEPS)
     values = {"v2": recovery_day_unit("recovery_day_v2"), "empty": {},
-              "altered-v1": {**recovery_day_unit(), "files": {}},
+              "altered-v1": {**recovery_day_unit("recovery_day_v1"), "files": {}},
               "v3-with-v1-binding": recovery_day_unit("recovery_day_v3")}
     _set_config(owner_engine, json.dumps(values[config]))
     _refuses(owner_engine, runtime_role_url, FILE,

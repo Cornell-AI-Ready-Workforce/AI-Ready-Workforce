@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-18
+Status: canonical | Last verified: 2026-12-19
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -73,11 +73,22 @@ one measured count.
 
 ## Scenario scoring units
 
+[The Recovery Day builder](../apps/api/scripts/build_recovery_day_unit.py) defaults to
+`recovery_day_v3` (Draft 15). It writes a new scoring folder and updates a registered
+`study1` reference in the manifest. It refuses an existing scoring folder.
+The public examples use the six Discernment items in Draft 15.
+Scores from before and after this change are not comparable.
+
+A library push advances new Task 1 launches on `follow_latest` assignments, including
+unused entry links. Task 2 keeps the family copy that supplied Task 1. Pinned assignments
+keep that copy for new starts too. A direct update to an existing family has different
+risks, described below.
+
 [Library push checks](scoring-library-push.md) own the admission codes, wording review and assigned-copy preservation (L618).
 
 - A unit may name the subset of the four dimensions it scores (L760); see [Library push checks](scoring-library-push.md#dimension-set-l760) and [live steps scoring](steps-scoring.md).
 - The family stores the unit in `task_families.scoring_config`; `{}` means no unit. No family read carries it. Review, publication, activation and the assigned copy keep it. Launch freezes it with its `unit_sha256` in the instrument snapshot ([instruments and evidence](instruments-and-evidence.md)).
-- The Recovery Day one-shots hold production ids, so they are not in the public tree. A maintainer checkout adds them to `deploy/aws/one-shots/` as git-ignored files. The one-shot `recovery-day-unit.sql` writes the Recovery Day unit into the production Recovery Day family after the switch. [build_recovery_day_unit.py](../apps/api/scripts/build_recovery_day_unit.py) builds it from the package bytes of draft 13, the `study1` binding and its facts sheets, so its label and 6 pins equal the package path. A test validates the unit on the v3 form of the family. The unit one-shot has no revert one-shot: a family without a unit refuses every new session.
+- The Recovery Day one-shots hold production ids, so they are not in the public tree. A maintainer checkout adds them to `deploy/aws/one-shots/` as git-ignored files. The one-shot `recovery-day-unit.sql` writes the Recovery Day unit into the production Recovery Day family after the switch. `build_recovery_day_unit.py --version-label recovery_day_v1` reproduces it from the package bytes of draft 13, the `study1` binding and its facts sheets, so its label and 6 pins equal the package path. A test validates the unit on the v3 form of the family. The unit one-shot has no revert one-shot: a family without a unit refuses every new session.
 - `recovery_day_v2` (L630) is the Recovery Day unit on the L630 engine. `build_recovery_day_unit.py --version-label recovery_day_v2` builds it; its label and 6 pins equal `recovery_day_v2_pins()`. The one-shot `recovery-day-unit-v2.sql` swaps the family from the exact generated v1 unit to v2. It is one generated file. `deploy/aws/release_fast_lane.sh schema-one-shot-recovery-day-unit-v2 <sha>` runs it, and the data-pack validate call follows.
 - A session scores on the unit frozen at its launch, so only sessions launched after a unit swap get the L630 check. Sessions launched before keep their unit and their scores. A Task 2 launched on `recovery_day_v2` whose Task 1 scored on `recovery_day_v1` launches and runs, but its score job refuses `steps_task1_rubric_mismatch`, so that participant gets no Task 2 score. The family swap therefore follows a read-only count of open Task 1 to Task 2 pairs. Acme HR has the check since `acme_hr_v8`, its library unit on `s2`.
 - `recovery_day_v3` (L672, L679) is the Recovery Day unit on the draft 15 engine. The one-shot `recovery-day-unit-v3.sql` swaps the family from the exact generated v1 unit to v3. The v3 unit has its own binding file, and `check_binding` requires the family's `flow_config.scoring_binding` to name the unit's binding. So the same UPDATE writes the v3 reference; only its `binding_sha256` changes. Guards after the write refuse any change of `scoring_config` or `flow_config` other than the unit and the binding reference. A later activation of the family must send the v3 reference; the earlier one refuses `scoring_binding_reference_mismatch`. A session launched before the swap scores on its own snapshot. `deploy/aws/release_fast_lane.sh schema-one-shot-recovery-day-unit-v3 <sha>` runs it, after the read-only count of open pairs, and the data-pack validate call follows. The count file prints the family's unit state and binding reference state.

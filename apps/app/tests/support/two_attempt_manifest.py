@@ -28,7 +28,7 @@ TARGET = REPO_ROOT / "apps/app/.e2e/fixtures/generator-smoke-two-attempt"
 RENAME = ("CS-10", "CS-20")
 # The library refuses a version label it already holds with other unit bytes, and the QA bootstrap seeds
 # generator-smoke first.
-VERSION_LABEL = "generator_smoke_two_attempt_v1"
+VERSION_LABEL = "generator_smoke_two_attempt_v2"
 
 
 def _json_bytes(data: dict) -> bytes:
@@ -82,7 +82,7 @@ def derive(target: Path = TARGET) -> Path:
     manifest["variant_intent"]["variant_count"] = 1
     manifest["flow_config"]["attempt_mode"] = "two_attempt"
     manifest["flow_config"]["attempts"].append(
-        {"key": "attempt_2", "pack_variant": "near_transfer", "rubric_behavior": "baseline"}
+        {**manifest["flow_config"]["attempts"][0], "key": "attempt_2", "pack_variant": "near_transfer"}
     )
     shutil.copytree(target / "materials/attempt_1", target / "materials/attempt_2")
     for material in (target / "materials/attempt_2").rglob("*"):

@@ -4,7 +4,9 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from scenario_bundle_fixtures import acknowledge_preflight, bundle_library, imported
 from test_assistant_persona_v3 import _v3_session
+from test_ws23_scenarios import preview
 
 from app.core.config import get_settings
 from app.core.principal_context import PrincipalContext, with_principal
@@ -16,6 +18,8 @@ from app.services.candidate_workspace import workspace_service
 from app.services.candidate_workspace_assistant_turn import run_candidate_workspace_assistant_turn
 from . import test_participant_edit_conflict as conflict
 from .test_attached_sources import _model, _send, _turn
+
+__all__ = ["bundle_library"]
 
 NOTES = "outputs/notes.md"
 PLAN = "outputs/plan.md"
@@ -91,6 +95,21 @@ def test_can_complete_pages_out_of_order_and_retry(client, candidate_headers, se
     assert len(calls) == 5
     refused, = [result for result in _writes(session) if result.get("error_code")]
     assert refused["offset"] == 2
+
+
+def test_generator_smoke_requires_a_complete_read_before_replacement(client, operator_headers, bundle_library, monkeypatch):
+    monkeypatch.setattr(get_settings(), "model_assistant", "gemini/gemini-4-hydrogen")
+    launch = preview(client, operator_headers, imported(client, operator_headers)).json()
+    sid = launch["session_id"]
+    headers = {"Authorization": f"Bearer {launch['access_token']}", "X-AIW-Org-Slug": launch["organization_slug"]}
+    acknowledge_preflight(client, sid, headers)
+    notes = _create(sid)
+    message = _send(client, headers, sid, "Rewrite my notes.")
+    _model(monkeypatch, ("read", {"path": NOTES, "length": 2}), _replace(notes), "I paused.")
+    _turn(client, headers, sid, message)
+    failed, = _writes(sid)
+    assert (failed["error_code"], failed["offset"]) == ("write_requires_read", 2)
+    assert _head(notes)["latest_revision_id"] == notes["latest_revision_id"]
 
 
 def test_group_read_and_current_carried_files_need_no_extra_read(client, candidate_headers, session, monkeypatch):

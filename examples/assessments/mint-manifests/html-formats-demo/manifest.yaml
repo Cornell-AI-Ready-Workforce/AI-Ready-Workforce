@@ -116,10 +116,11 @@ authored_content:
       - Omits the memo or the reply.
 flow_config:
   scoring_protocol: steps_v1
+  assistant_persona: generic_v3
   # The binding of the scoring unit in scoring/.
   scoring_binding:
     id: html_formats_demo
-    binding_sha256: fbc392eeaa424891971f23f89309695d7364e601ef6e47a0d208183d221ba0d1
+    binding_sha256: bc4de1deaff3b45100e0c41754ad47014c39900957491f9bde463814667f4204
     facts_sha256: 0fe397980b13abf8007845047a1d5777899f63e9a285dda8cdd61321d4577840
   deliverable_roles:
     sales_memo: primary
@@ -134,6 +135,7 @@ flow_config:
     - key: attempt_1
       pack_variant: html_formats_demo
       rubric_behavior: baseline
+      company: Northwind Outdoor
 materials_dir: materials
 publish_template: publish.yaml
 governance_policy:

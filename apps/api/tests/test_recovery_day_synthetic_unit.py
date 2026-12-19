@@ -71,7 +71,7 @@ def canonical(unit: dict) -> str:
     return json.dumps(kept, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def build_output(folder: Path, label: str = build.LABEL) -> tuple[dict, str]:
+def build_output(folder: Path, label: str) -> tuple[dict, str]:
     """(the unit in the folder, the unit_sha256 it prints) after build_recovery_day_unit.py runs on a new bundle."""
     (folder / "manifest.yaml").write_text("name: Recovery Day\n", encoding="utf-8")
     printed = io.StringIO()
@@ -99,7 +99,7 @@ def rendered(script: str, literal: str | None, sha: str) -> str:
 
 
 def test_the_one_shot_holds_the_unit_that_the_build_script_writes(tmp_path):
-    unit, printed = build_output(tmp_path)
+    unit, printed = build_output(tmp_path, "recovery_day_v1")
     literal = canonical(unit)
     built = literal.encode("utf-8")
     assert hashlib.sha256(built).hexdigest() == unit_sha256(unit) == printed
@@ -148,7 +148,7 @@ def test_the_unit_one_shot_targets_the_family_and_binding_of_the_switch():
 @pytest.mark.parametrize("version", ["v2", "v3"])
 def test_one_shot_contains_the_builder_units_and_release_guards(tmp_path, version):
     unit, printed = build_output(tmp_path, "recovery_day_" + version)
-    previous = build.recovery_day_unit()
+    previous = build.recovery_day_unit("recovery_day_v1")
     name = "recovery-day-unit-" + version
     assert unit_sha256(unit) == printed
     assert {path.name for path in ONE_SHOTS.glob(name + ".*")} == {name + ".sql", name + ".md"}

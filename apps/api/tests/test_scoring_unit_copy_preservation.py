@@ -13,10 +13,14 @@ from app.models.assessments import AssessmentParticipantModel, AssessmentRunMode
 from app.models.instruments import TaskFamilyModel
 from app.models.sessions import SessionModel
 from app.services.assessment_attempt_family import launch_family_id
-from scenario_bundle_fixtures import bundle_library, imported, push, two_attempt_bundle
+from scenario_bundle_fixtures import SMOKE, bundle_library, imported, push
+from scripts import aiw_ops  # noqa: F401 (adds aiw_ops_lib to the import path)
+from scripts.build_recovery_day_unit import recovery_day_unit
+from aiw_ops_lib.scenario_bundles import read_folder
+from steps_unit import reference
 from test_scenario_assignment_modes import assign
 from test_scenario_version_reassignment import stored
-from test_scoring_unit_checks import compiled, text
+from test_scoring_unit_checks import compiled
 from test_ws23_organizations import create_org
 
 __all__ = ['bundle_library']
@@ -28,7 +32,11 @@ def _rubric_sha(family_id):
 
 @pytest.mark.parametrize('mode', ['follow_latest', 'pinned'])
 def test_rubric_push_keeps_task2_on_task1_copy(client, operator_headers, bundle_library, mode):
-    bundle = two_attempt_bundle()
+    changed = read_folder(SMOKE.parent / 'ai-fluency-recovery-day-v3')
+    assert changed['scoring'] == recovery_day_unit('recovery_day_v3')
+    bundle = deepcopy(changed)
+    bundle['scoring'] = recovery_day_unit('recovery_day_v1')
+    bundle['manifest']['flow_config']['scoring_binding'] = reference(bundle['scoring'])
     scenario = imported(client, operator_headers, bundle)
     org = create_org(client, operator_headers)
     assigned = assign(client, operator_headers, org, scenario, mode=mode)
@@ -58,11 +66,6 @@ def test_rubric_push_keeps_task2_on_task1_copy(client, operator_headers, bundle_
 
     old_sha = _rubric_sha(copy_id)
     assert _rubric_sha(scenario) == old_sha
-    changed = deepcopy(bundle)
-    unit = changed['scoring']
-    unit['rubric'] = 'scenario/rubric.json'
-    unit['files'][unit['rubric']] = text('schemas/rubrics/study1-draft13.json') + '\n'
-    unit['version_label'] = 'copy_test_v2'
     response = push(client, operator_headers, scenario, changed)
     assert response.status_code == 200, response.text
     assert _rubric_sha(scenario) != old_sha
@@ -74,3 +77,5 @@ def test_rubric_push_keeps_task2_on_task1_copy(client, operator_headers, bundle_
     participant = stored(AssessmentParticipantModel, task2_id)
     with with_principal(principal):
         assert launch_family_id(run, participant, tenant) == UUID(copy_id)
+        fresh = launch_family_id(run, {'attempt_index': 1}, tenant)
+        assert _rubric_sha(fresh) == (_rubric_sha(scenario) if mode == 'follow_latest' else old_sha)

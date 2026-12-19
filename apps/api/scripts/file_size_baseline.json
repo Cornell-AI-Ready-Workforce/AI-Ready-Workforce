@@ -50,7 +50,7 @@
  "apps/api/tests/test_assessment_runs.py": 22997,
  "apps/api/tests/test_assistant_policy.py": 37184,
  "apps/api/tests/test_async_jobs.py": 31106,
- "apps/api/tests/test_authored_manifest_generation.py": 35728,
+ "apps/api/tests/test_authored_manifest_generation.py": 35267,
  "apps/api/tests/test_aws_deploy_scaffold.py": 96745,
  "apps/api/tests/test_aws_service_release_env.py": 25565,
  "apps/api/tests/test_candidate_workspace_api.py": 113733,

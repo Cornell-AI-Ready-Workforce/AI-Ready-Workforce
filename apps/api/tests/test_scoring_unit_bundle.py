@@ -25,17 +25,17 @@ def test_import_and_push_refuse_a_unit_with_its_code_and_store_the_seed_unit(cli
     scenario_id = imported(client, operator_headers, _seed(), key='import-2')
     pushed = push(client, operator_headers, scenario_id, bad)
     assert (pushed.status_code, pushed.json()['error_code']) == (422, 'scoring_version_label_invalid'), pushed.text
-    assert [json.loads(row.bundle)['scoring']['version_label'] for row in revisions(scenario_id)] == ['generator_smoke_v1']
+    assert [json.loads(row.bundle)['scoring']['version_label'] for row in revisions(scenario_id)] == ['generator_smoke_v2']
 
 
 def test_import_and_push_store_the_bundle_unit_on_the_family(client, operator_headers, bundle_library):
     seed = _seed()
     scenario_id = imported(client, operator_headers, seed)
     assert family_row(scenario_id).scoring_config == ScoringUnit.model_validate(seed['scoring']).model_dump(mode='json')
-    seed['scoring']['version_label'] = 'generator_smoke_v2'
+    seed['scoring']['version_label'] = 'generator_smoke_v3'
     pushed = push(client, operator_headers, scenario_id, seed)
     assert pushed.status_code == 200, pushed.text
-    assert family_row(scenario_id).scoring_config['version_label'] == 'generator_smoke_v2'
+    assert family_row(scenario_id).scoring_config['version_label'] == 'generator_smoke_v3'
 
 
 def test_a_stored_label_with_other_unit_bytes_is_refused(client, operator_headers, bundle_library):

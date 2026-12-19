@@ -104,7 +104,7 @@ def test_a_unit_task2_af_card_names_a_new_unit_step_with_the_unit_wording(steps)
 
 
 def test_the_recovery_day_unit_scores_as_the_package_binding_does(steps):  # noqa: F811
-    unit = with_sha(recovery_day_unit())
+    unit = with_sha(recovery_day_unit("recovery_day_v1"))
     package, from_unit = steps(), steps("ai_feedback", unit, reference(unit))
     records = [_score(pair["t1"]).session_record for pair in (package, from_unit)]
     assert records[0].version_label == records[1].version_label == "recovery_day_v1"
@@ -115,7 +115,7 @@ def test_the_recovery_day_unit_scores_as_the_package_binding_does(steps):  # noq
 def test_a_task2_on_the_recovery_day_unit_reads_its_task1_without_a_unit(steps, monkeypatch):  # noqa: F811
     # Recovery Day family: a Task 1 launched before the unit one-shot froze no unit; its Task 2, launched after it,
     # froze the Recovery Day unit. The one-shot changes only scoring_config, so both keep one flow_config.
-    unit, pair = with_sha(recovery_day_unit()), steps()
+    unit, pair = with_sha(recovery_day_unit("recovery_day_v1")), steps()
     assert reference(unit) == FLOW["scoring_binding"]
     with SessionLocal.begin() as db:
         row = db.get(SessionModel, str(pair["t2"]))

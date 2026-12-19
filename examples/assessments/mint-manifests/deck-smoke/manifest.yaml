@@ -111,10 +111,11 @@ flow_config:
   # Keep the Markdown brief alongside the HTML deck and email.
   material_formats: as_authored
   scoring_protocol: steps_v1
+  assistant_persona: generic_v3
   # The binding of the scoring unit in scoring/.
   scoring_binding:
     id: deck_smoke
-    binding_sha256: e81f13a14bbf3a05e46d493f341cf5943f4c004d49e90c33a1d4e6094cacf2ab
+    binding_sha256: 2d4669712c219d700d7aa70a50ca231f91bc52bab80787f1d32f8eef0f87d91d
     facts_sha256: a3c6d735c6c3a90f2e2a67e2118c840bce387853c44f60e3d27d49dfbb949556
   deliverable_roles:
     workforce_plan: primary
@@ -129,5 +130,6 @@ flow_config:
     - key: attempt_1
       pack_variant: deck_smoke_control
       rubric_behavior: baseline
+      company: Northwind Freight
 materials_dir: materials
 publish_template: publish.yaml

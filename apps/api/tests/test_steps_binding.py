@@ -113,12 +113,27 @@ def test_a_unit_snapshot_resolves_its_compiled_unit_with_its_label_and_wording()
     assert (session_version_label(study1), unit_wording(study1)) == (steps_binding.RECOVERY_DAY_LABEL, None)
 
 
+@pytest.mark.parametrize("name", ["generator-smoke", "html-formats-demo", "deck-smoke", "ai-fluency-recovery-day-v3"])
+def test_public_examples_use_current_scoring_and_assistant(name):
+    from scenario_bundle_fixtures import SMOKE
+
+    flow = yaml.safe_load((SMOKE.parent / name / "manifest.yaml").read_bytes())["flow_config"]
+    assert flow["assistant_persona"] == "generic_v3"
+    assert all(attempt["company"] for attempt in flow["attempts"])
+    unit, reference = seed_unit(name)
+    spec = resolve_session_binding(unit_snapshot(unit, reference)).rubric.specification
+    assert spec["revision"] == "draft_15"
+    assert {row["id"] for row in spec["items"] if row["id"].startswith("dis_")} == {
+        "dis_1", "dis_2", "dis_3", "dis_4", "dis_12", "dis_14",
+    }
+
+
 def test_a_task1_only_seed_unit_resolves_with_its_manifest_reference():
     unit, reference = seed_unit("generator-smoke")
     resolved = resolve_session_binding(unit_snapshot(unit, reference))
     assert resolved.binding_id == reference["id"] == "generator_smoke"
     assert binding_tasks(unit_snapshot(unit, reference)) == {1}
-    assert session_version_label(unit_snapshot(unit, reference)) == "generator_smoke_v1"
+    assert session_version_label(unit_snapshot(unit, reference)) == "generator_smoke_v2"
 
 
 def test_the_deck_smoke_unit_gives_each_material_gap_its_kind():
@@ -133,7 +148,7 @@ def test_the_deck_smoke_unit_gives_each_material_gap_its_kind():
 
 
 def test_the_recovery_day_unit_resolves_to_the_package_pins():
-    unit = steps_unit.with_sha(recovery_day_unit())
+    unit = steps_unit.with_sha(recovery_day_unit("recovery_day_v1"))
     assert steps_unit.reference(unit) == shipped_pins("study1")
     assert unit_pins(resolve_session_binding(unit_snapshot(unit))) == version_pins()
     assert session_version_label(unit_snapshot(unit)) == "recovery_day_v1"
@@ -184,7 +199,7 @@ def test_a_unit_never_falls_back_to_the_package_binding():
     # The reference names the shipped study1 binding; the unit compiles to unit_demo.
     with pytest.raises(BindingResolutionError, match="^scoring_binding_reference_mismatch$"):
         resolve_session_binding(unit_snapshot(steps_unit.demo_unit(), shipped_pins("study1")))
-    recovery_day = steps_unit.with_sha(recovery_day_unit())
+    recovery_day = steps_unit.with_sha(recovery_day_unit("recovery_day_v1"))
     broken = steps_unit.with_sha({**recovery_day, "rubric": "scenario/missing.json"})
     with pytest.raises(BindingResolutionError, match="^scoring_unit_invalid:"):
         resolve_session_binding(unit_snapshot(broken, shipped_pins("study1")))

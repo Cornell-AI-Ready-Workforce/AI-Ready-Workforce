@@ -17,7 +17,8 @@ def resolved(unit):
 
 
 def test_v3_builder_label_and_pin_admission(tmp_path, capsys):
-    unit = recovery_day_unit('recovery_day_v3')
+    unit = recovery_day_unit()
+    assert unit == recovery_day_unit('recovery_day_v3')
     spec = resolved(unit)
     assert spec.rubric.specification['revision'] == 'draft_15'
     assert unit_pins(spec) == RECOVERY_DAY_PINS['recovery_day_v3']()
@@ -30,9 +31,9 @@ def test_v3_builder_label_and_pin_admission(tmp_path, capsys):
     run(unit, flow(unit), materials(unit))
     with pytest.raises(scoring_unit_checks.ScoringUnitError, match='scoring_version_label_invalid'):
         scoring_unit_checks._compiled(ScoringUnit.model_validate(
-            {**recovery_day_unit(), 'version_label': 'recovery_day_v3'}), resolved(recovery_day_unit()))
+            {**recovery_day_unit('recovery_day_v1'), 'version_label': 'recovery_day_v3'}), resolved(recovery_day_unit('recovery_day_v1')))
     (tmp_path / 'manifest.yaml').write_text('schema_version: 1\n')
-    main([str(tmp_path), '--version-label', 'recovery_day_v3'])
+    main([str(tmp_path)])
     assert capsys.readouterr().out.strip() == unit_sha256(unit)
     for path, text in unit['files'].items():
         assert (tmp_path / 'scoring' / path).read_bytes() == text.encode()
