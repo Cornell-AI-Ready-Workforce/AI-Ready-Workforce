@@ -101,6 +101,27 @@ def employee_population(db, tenant_id):
     return outcomes
 
 
+def _assigned_skills(db, tenant_id, assigned, group, rows):
+    """Use the local assignment when the selected window has no current scores."""
+    from sqlalchemy import select
+    from app.models.instruments import TaskFamilyModel
+
+    scenarios = {row.scenario_id for row in rows}
+    if group != 'all':
+        scenarios = {group[4:]}
+    elif not scenarios:
+        scenarios = {row.scenario_id for row in assigned}
+    if len(scenarios) != 1:
+        return ()
+    family_id = next((row.task_family_id for row in assigned if row.scenario_id in scenarios), None)
+    if family_id is None:
+        return ()
+    dimensions = db.execute(select(TaskFamilyModel.scoring_config["dimensions"]).where(
+        TaskFamilyModel.tenant_id == tenant_id, TaskFamilyModel.id == family_id,
+    )).scalar_one()
+    return dimensions or STEPS_KEYS
+
+
 def read_dashboard(db, tenant_id, *, range_days, group=None):
     from sqlalchemy import select
     from app.models.assessments import EmployeeUploadBatchModel
@@ -118,6 +139,8 @@ def read_dashboard(db, tenant_id, *, range_days, group=None):
         raise HTTPException(404, 'Dashboard group not found')
     rows = population if group == 'all' else [row for row in population if row.scenario_id == group[4:]]
     result = aggregate_dashboard(rows, range_days=range_days, now=datetime.now(timezone.utc), group=group)
+    if not (result.people_scored.task_1 or result.people_scored.task_2):
+        result.dimensions = _dimensions([], _assigned_skills(db, tenant_id, assigned, group, rows))
     task_counts = {row.task_count for row in assigned if group == 'scn:' + row.scenario_id}
     task_counts.update(row.task_count for row in rows if row.task_count is not None)
     result.scenario_task_count = next(iter(task_counts)) if group != 'all' and len(task_counts) == 1 else None
@@ -253,6 +276,14 @@ def _suppress_complement(total, weekly, fields):
         setattr(total, attribute, None)
 
 
+def _dimensions(completed, measured):
+    return [
+        OrgDashboardDimension(key=key, **_score(completed, key).model_dump())
+        for key in (*STEPS_KEYS, "adaptive_flexibility")
+        if key in measured or key == "adaptive_flexibility"
+    ]
+
+
 def aggregate_dashboard(rows, *, range_days, now, group="all"):
     now = now.astimezone(timezone.utc)
     end = now.date()
@@ -338,11 +369,7 @@ def aggregate_dashboard(rows, *, range_days, now, group="all"):
             task_2=sum(bool(row.task_2) for row in completed),
             both=sum(bool(row.task_1 and row.task_2) for row in completed),
         ),
-        dimensions=[
-            OrgDashboardDimension(key=key, **_score(completed, key).model_dump())
-            for key in (*STEPS_KEYS, "adaptive_flexibility")
-            if key in measured or key == "adaptive_flexibility"
-        ],
+        dimensions=_dimensions(completed, measured),
         weeks=weeks,
         status=OrgDashboardStatus(
             not_started=len(rows) - all_entered,

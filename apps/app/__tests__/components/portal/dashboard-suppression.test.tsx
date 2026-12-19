@@ -120,7 +120,7 @@ describe("DashboardBreakdown with no scored skill", () => {
       adaptiveFlexibility: { kind: "no_score" },
       peopleScored: { task1: 7, task2: 3, both: 3 },
     }
-    render(<DashboardBreakdown byDimension={byDimension} byWeek={WEEKS} />)
+    render(<DashboardBreakdown byDimension={byDimension} byWeek={WEEKS} skillSubset />)
 
     expect(screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0].textContent)).toEqual([
       "Adaptive Flexibility?",
@@ -129,7 +129,7 @@ describe("DashboardBreakdown with no scored skill", () => {
   })
 
   it("keeps only the People scored row for a one-task scenario", () => {
-    render(<DashboardBreakdown byDimension={{ kind: "one_task", rows: [], peopleScored: 7 }} byWeek={WEEKS} />)
+    render(<DashboardBreakdown byDimension={{ kind: "one_task", rows: [], peopleScored: 7 }} byWeek={WEEKS} skillSubset />)
 
     expect(screen.getAllByRole("row").slice(1).map((row) => row.textContent)).toEqual(["People scored?7"])
   })
@@ -154,7 +154,7 @@ const WEEKS: WeekBreakdownRow[] = [
 
 describe("DashboardBreakdown suppression", () => {
   it("renders hidden Task 2 and change cells as locks, keeping Task 1 scores and people counts", () => {
-    render(<DashboardBreakdown byDimension={HIDDEN_T2} byWeek={WEEKS} />)
+    render(<DashboardBreakdown byDimension={HIDDEN_T2} byWeek={WEEKS} skillSubset={false} />)
 
     const row = screen.getByRole("row", { name: /^Delegation/ })
     const cells = within(row).getAllByRole("cell")
@@ -177,6 +177,7 @@ describe("DashboardBreakdown suppression", () => {
       <DashboardBreakdown
         byDimension={{ ...HIDDEN_T2, adaptiveFlexibility: { kind: "no_score" } }}
         byWeek={WEEKS}
+        skillSubset={false}
       />,
     )
 
@@ -194,6 +195,7 @@ describe("DashboardBreakdown suppression", () => {
       <DashboardBreakdown
         byDimension={{ kind: "mixed", scenarioNames: ["Recovery Day v3", "Recovery Day"] }}
         byWeek={WEEKS}
+        skillSubset={false}
       />,
     )
 
@@ -205,7 +207,7 @@ describe("DashboardBreakdown suppression", () => {
 
   it("separates empty weeks (—) from suppressed weeks (lock) in the week view", async () => {
     const user = userEvent.setup()
-    render(<DashboardBreakdown byDimension={HIDDEN_T2} byWeek={WEEKS} />)
+    render(<DashboardBreakdown byDimension={HIDDEN_T2} byWeek={WEEKS} skillSubset={false} />)
 
     await user.click(screen.getByRole("button", { name: "week" }))
 
@@ -222,7 +224,7 @@ describe("DashboardBreakdown suppression", () => {
       { label: "Sep 24–30", entered: 9, completed: 8, task1: 3.1, task2: 3.5, change: 0.4, medianMinutes: 41 },
     ]
     render(
-      <DashboardBreakdown byDimension={{ kind: "mixed", scenarioNames: ["Recovery Day v3", "Recovery Day"] }} byWeek={scored} />,
+      <DashboardBreakdown byDimension={{ kind: "mixed", scenarioNames: ["Recovery Day v3", "Recovery Day"] }} byWeek={scored} skillSubset={false} />,
     )
     expect(screen.getByRole("status")).toHaveTextContent("Select a scenario")
 
@@ -266,7 +268,7 @@ describe("one-task scenario", () => {
       rows: [{ name: "Delegation", score: 3.0 }, { name: "Description", score: "hidden" }],
       peopleScored: 7,
     }
-    render(<DashboardBreakdown byDimension={byDimension} byWeek={WEEKS} />)
+    render(<DashboardBreakdown byDimension={byDimension} byWeek={WEEKS} skillSubset={false} />)
 
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Dimension", "Score"])
     expect(within(screen.getByRole("row", { name: /^Delegation/ })).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Delegation", "3.0"])
@@ -279,6 +281,69 @@ describe("one-task scenario", () => {
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Week", "Entered", "Completed", "Score", "Median time"])
     const busy = within(screen.getByRole("row", { name: /^Sep 24–30/ })).getAllByRole("cell")
     expect(busy.map((cell) => cell.textContent)).toEqual(["Sep 24–30", "4", "3", "3.1", "Hidden"])
+  })
+})
+
+// A skill subset has no overall score: the week view keeps entry, completion and time only.
+describe("skill subset week view", () => {
+  const subsetRows = ["Delegation", "Description", "Discernment"].map((name) => ({
+    name,
+    task1: 3.0,
+    task2: 3.2,
+    change: 0.2,
+  }))
+
+  it.each([0, 1, 2, 3])("drops Task 1, Task 2 and Change for %i scored skills", async (count) => {
+    const user = userEvent.setup()
+    render(<DashboardBreakdown byDimension={{ ...HIDDEN_T2, rows: subsetRows.slice(0, count) }} byWeek={WEEKS} skillSubset />)
+
+    await user.click(screen.getByRole("button", { name: "week" }))
+    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Week", "Entered", "Completed", "Median time"])
+    expect(within(screen.getByRole("row", { name: /^Sep 24–30/ })).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+      "Sep 24–30",
+      "4",
+      "3",
+      "Hidden",
+    ])
+    expect(within(screen.getByRole("row", { name: /^Sep 17–23/ })).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+      "Sep 17–23",
+      "0",
+      "0",
+      "—",
+    ])
+  })
+
+  it("drops the Score column for a one-task subset", async () => {
+    const user = userEvent.setup()
+    render(
+      <DashboardBreakdown
+        byDimension={{ kind: "one_task", rows: [{ name: "Description", score: 3.0 }], peopleScored: 7 }}
+        byWeek={WEEKS}
+        skillSubset
+      />,
+    )
+
+    await user.click(screen.getByRole("button", { name: "week" }))
+    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Week", "Entered", "Completed", "Median time"])
+  })
+
+  it("keeps every score column as locks for an unscored full unit", async () => {
+    const user = userEvent.setup()
+    const unscored: WeekBreakdownRow[] = [
+      { label: "Sep 24–30", entered: 4, completed: 3, task1: "hidden", task2: "hidden", change: "hidden", medianMinutes: "hidden" },
+    ]
+    const byDimension: DimensionBreakdown = {
+      ...HIDDEN_T2,
+      rows: HIDDEN_T2.rows.map((row) => ({ ...row, task1: "hidden" as const })),
+      peopleScored: { task1: 0, task2: 0, both: 0 },
+    }
+    render(<DashboardBreakdown byDimension={byDimension} byWeek={unscored} skillSubset={false} />)
+
+    expect(screen.getAllByRole("row", { name: /^(Delegation|Description|Discernment|Diligence)/ })).toHaveLength(4)
+    await user.click(screen.getByRole("button", { name: "week" }))
+    const cells = within(screen.getByRole("row", { name: /^Sep 24–30/ })).getAllByRole("cell")
+    expect(cells.map((cell) => cell.textContent)).toEqual(["Sep 24–30", "4", "3", "Hidden", "Hidden", "Hidden", "Hidden"])
+    cells.slice(3).forEach(expectNoScore)
   })
 })
 

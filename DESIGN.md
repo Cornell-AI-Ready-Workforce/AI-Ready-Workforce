@@ -44,7 +44,9 @@ without that control.
 
 The scenario catalogue lists the skills each task measures. The employer
 dashboard shows scored people independently of overall scores. It omits
-unmeasured skill rows and Deliverable Quality bands. Adaptive Flexibility
+unmeasured skill rows and Deliverable Quality bands. An empty date range
+keeps the skills of the selected scenario. A skill subset has no weekly
+overall score columns. Adaptive Flexibility
 remains a label on two-task reports.
 
 - Content sections have no card border and are separated by a 1 px top rule.

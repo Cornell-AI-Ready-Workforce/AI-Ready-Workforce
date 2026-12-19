@@ -165,6 +165,7 @@ export function dashboardFromDto(
             peopleScored: { task1: people.task_1, task2: people.task_2, both: people.both },
           },
       byWeek: weeks,
+      skillSubset: !scenarioNames && skillSubset,
     },
     status: {
       notStarted: dto.status.not_started,

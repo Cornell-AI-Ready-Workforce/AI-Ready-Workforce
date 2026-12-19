@@ -143,6 +143,32 @@ describe("dashboardFromDto", () => {
     expect(oneTask.breakdown.byDimension).toEqual({ kind: "one_task", rows: [], peopleScored: 150 })
   })
 
+  it.each([0, 1, 2, 3])("marks %i configured skills as a subset for the week view", (count) => {
+    const dimensions = [...dto().dimensions.slice(0, count), AF]
+    expect(dashboardFromDto(dto({ dimensions }), handlers).breakdown.skillSubset).toBe(true)
+    expect(dashboardFromDto(dto({ scenario_task_count: 1, dimensions: dimensions.slice(0, count) }), handlers).breakdown.skillSubset).toBe(true)
+  })
+
+  it("keeps an unscored full unit as four locked rows with the overall score", () => {
+    const empty = stat("empty", null, 0)
+    const none = { task_1: empty, task_2: empty, change: empty }
+    const props = dashboardFromDto(
+      dto({
+        score: none,
+        dimensions: [...dto().dimensions.slice(0, 4).map((dimension) => ({ ...dimension, ...none })), AF],
+        people_scored: { task_1: 0, task_2: 0, both: 0 },
+      }),
+      handlers,
+    )
+
+    expect(props.breakdown.skillSubset).toBe(false)
+    expect(props.stats.averageScore).toEqual({ kind: "single", task1: "hidden", task2: "hidden", change: "hidden", bothCount: 0 })
+    const breakdown = props.breakdown.byDimension
+    if (breakdown.kind !== "single") throw new Error("expected a single-scenario breakdown")
+    expect(breakdown.rows).toHaveLength(4)
+    expect(breakdown.rows.every((row) => row.task1 === "hidden" && row.task2 === "hidden" && row.change === "hidden")).toBe(true)
+  })
+
   it("never passes a number through for a suppressed overall score, even if the DTO carries one", () => {
     const props = dashboardFromDto(
       dto({
@@ -214,6 +240,7 @@ describe("dashboardFromDto", () => {
     expect(props.stats.averageScore).toEqual({ kind: "mixed", scenarioCount: 2 })
     expect(props.breakdown.byDimension).toEqual({ kind: "mixed", scenarioNames: names })
     expect(props.breakdown.byWeek[0]).toMatchObject({ task1: null, task2: null, change: null })
+    expect(props.breakdown.skillSubset).toBe(false)
   })
 
   // L570, L576: a one-task scenario shows Task 1 only; no task count or two tasks render as before.

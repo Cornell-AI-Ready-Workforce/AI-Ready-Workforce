@@ -6,7 +6,8 @@ Last verified: 2026-12-19 (dashboard counts and measured skills, session scoring
 
 - Breaking dashboard response change for organization and operator portal views.
   Replace `deliverable_quality_bands` with `people_scored` counts for `task_1`,
-  `task_2` and `both`. The dimension list omits `deliver` and unobserved skills.
+  `task_2` and `both`. The dimension list omits `deliver`. A single scenario
+  without current scores lists the skills from its assigned unit.
   Adaptive Flexibility stays unavailable. Update the API and app together.
 - Scenario tasks list measured skills from the steps unit, including skill subsets.
 

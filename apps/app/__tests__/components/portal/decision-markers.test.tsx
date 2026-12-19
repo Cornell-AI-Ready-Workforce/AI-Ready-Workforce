@@ -109,6 +109,7 @@ describe("open-decision markers", () => {
             peopleScored: { task1: 128, task2: 120, both: 120 },
           }}
           byWeek={[]}
+          skillSubset
         />,
       ),
     ).toEqual([

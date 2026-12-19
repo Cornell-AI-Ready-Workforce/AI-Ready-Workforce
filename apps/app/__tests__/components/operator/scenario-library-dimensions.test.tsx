@@ -49,6 +49,9 @@ describe("scenario library dimensions", () => {
     ["four skills, Adaptive Flexibility label only", summary({ taskDimensions: [FOUR_D, FOUR_D], noAfScore: true }), "4D · Adaptive?"],
     ["one skill in one task", summary({ taskMinutes: [30], minutes: 30, taskDimensions: [["description"]] }), "Description"],
     ["one skill, Adaptive Flexibility label only", summary({ taskDimensions: [["description"], ["description"]], noAfScore: true }), "Description · Adaptive?"],
+    ["no skills in a draft without a scoring unit", summary({ taskDimensions: [[], []] }), "—"],
+    ["no skills and no Adaptive Flexibility score", summary({ taskDimensions: [[], []], noAfScore: true }), "—"],
+    ["no skills in one task", summary({ taskMinutes: [30], minutes: 30, taskDimensions: [[]] }), "—"],
   ])("names %s", (_, scenario, text) => {
     expect(dimensionsCell(scenario)).toBe(text)
   })
@@ -70,6 +73,14 @@ describe("scenario detail measured dimensions", () => {
       ["Description", "✓", "✓"],
       ["Adaptive Flexibility", "—", "—?"],
     ])
+  })
+
+  it.each([
+    ["two tasks", summary({ taskDimensions: [[], []] })],
+    ["two tasks, no Adaptive Flexibility score", summary({ taskDimensions: [[], []], noAfScore: true })],
+    ["one task", summary({ taskMinutes: [30], minutes: 30, taskDimensions: [[]] })],
+  ])("shows one dash row and no Adaptive Flexibility row with no scoring unit (%s)", (_, scenario) => {
+    expect(detailRows(scenario)).toEqual([["—"]])
   })
 
   it("has one Task column and no Adaptive Flexibility row for a one-task scenario", () => {

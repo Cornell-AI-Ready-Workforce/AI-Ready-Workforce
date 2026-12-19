@@ -169,10 +169,20 @@ function DimensionTable({ breakdown }: { breakdown: Extract<DimensionBreakdown, 
 }
 
 // Mixed scenarios: scores need one scenario, so the score columns show "—".
-// A one-task scenario has one Score column and no Task 2 or Change.
-function WeekTable({ weeks, kind }: { weeks: WeekBreakdownRow[]; kind: DimensionBreakdown["kind"] }) {
+// A one-task scenario has one Score column and no Task 2 or Change. A skill
+// subset has no overall score, so it has no score columns.
+function WeekTable({
+  weeks,
+  kind,
+  skillSubset,
+}: {
+  weeks: WeekBreakdownRow[]
+  kind: DimensionBreakdown["kind"]
+  skillSubset: boolean
+}) {
   const numeric = numericCellClassName
   const mixed = kind === "mixed"
+  const scores = !skillSubset
   const oneTask = kind === "one_task"
   return (
     <Table className={cn(portalTableClassName, "min-w-[600px]")}>
@@ -181,9 +191,9 @@ function WeekTable({ weeks, kind }: { weeks: WeekBreakdownRow[]; kind: Dimension
           <TableHead>Week</TableHead>
           <TableHead className="text-right">Entered</TableHead>
           <TableHead className="text-right">Completed</TableHead>
-          <TableHead className="text-right">{oneTask ? "Score" : "Task 1"}</TableHead>
-          {oneTask ? null : <TableHead className="text-right">Task 2</TableHead>}
-          {oneTask ? null : <TableHead className="text-right">Change</TableHead>}
+          {scores ? <TableHead className="text-right">{oneTask ? "Score" : "Task 1"}</TableHead> : null}
+          {scores && !oneTask ? <TableHead className="text-right">Task 2</TableHead> : null}
+          {scores && !oneTask ? <TableHead className="text-right">Change</TableHead> : null}
           <TableHead className="text-right">Median time</TableHead>
         </TableRow>
       </TableHeader>
@@ -193,19 +203,21 @@ function WeekTable({ weeks, kind }: { weeks: WeekBreakdownRow[]; kind: Dimension
             <TableCell className={dateCellClassName}>{week.label}</TableCell>
             <TableCell className={numeric}>{week.entered}</TableCell>
             <TableCell className={numeric}>{week.completed}</TableCell>
-            <TableCell className={numeric}>
-              <WeekValue value={mixed ? null : week.task1} render={formatScore} />
-            </TableCell>
-            {oneTask ? null : (
+            {scores ? (
+              <TableCell className={numeric}>
+                <WeekValue value={mixed ? null : week.task1} render={formatScore} />
+              </TableCell>
+            ) : null}
+            {scores && !oneTask ? (
               <TableCell className={numeric}>
                 <WeekValue value={mixed ? null : week.task2} render={formatScore} />
               </TableCell>
-            )}
-            {oneTask ? null : (
+            ) : null}
+            {scores && !oneTask ? (
               <TableCell className={numeric}>
                 <WeekValue value={mixed ? null : week.change} render={(value) => <ScoreChange value={value} />} />
               </TableCell>
-            )}
+            ) : null}
             <TableCell className={numeric}>
               <WeekValue value={week.medianMinutes} render={(value) => `${value} min`} />
             </TableCell>
@@ -219,14 +231,16 @@ function WeekTable({ weeks, kind }: { weeks: WeekBreakdownRow[]; kind: Dimension
 export interface DashboardBreakdownProps {
   byDimension: DimensionBreakdown
   byWeek: WeekBreakdownRow[]
+  /** One scenario that scores fewer than all four skills, so it has no overall score. */
+  skillSubset: boolean
 }
 
 /** "Breakdown" by dimension (Task 1 / Task 2 / Change) or by week. */
-export function DashboardBreakdown({ byDimension, byWeek }: DashboardBreakdownProps) {
+export function DashboardBreakdown({ byDimension, byWeek, skillSubset }: DashboardBreakdownProps) {
   const [view, setView] = useState<BreakdownView>("dimension")
 
   let body: ReactNode
-  if (view === "week") body = <WeekTable weeks={byWeek} kind={byDimension.kind} />
+  if (view === "week") body = <WeekTable weeks={byWeek} kind={byDimension.kind} skillSubset={skillSubset} />
   else if (byDimension.kind === "mixed") body = <SelectScenarioPanel scenarioNames={byDimension.scenarioNames} />
   else if (byDimension.kind === "one_task") body = <OneTaskDimensionTable breakdown={byDimension} />
   else body = <DimensionTable breakdown={byDimension} />

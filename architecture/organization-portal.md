@@ -73,7 +73,10 @@ The employer dashboard counts a completed person once per task with a current
 score and once in the paired count when both tasks have scores. Each skill
 uses its own observed values. Overall means and changes require all four
 skills per task. A one-skill score contributes to its skill and the people
-count only. The dashboard omits Deliverable Quality and its bands.
+count only. When a single scenario has no scores in the selected range,
+the dashboard uses its assigned scoring unit to list the skills. A subset
+has no overall score columns in the weekly table. The dashboard omits
+Deliverable Quality and its bands.
 Mixed scenarios hide scores. Groups below five retain counts and hide
 statistics. Weekly results also suppress complements that reveal a small group.
 Differencing across overlapping 7/30/90-day ranges remains an owner question.

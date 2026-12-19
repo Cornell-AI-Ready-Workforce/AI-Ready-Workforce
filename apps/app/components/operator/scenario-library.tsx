@@ -78,6 +78,8 @@ function scoredSkills(scenario: ScenarioSummary): string[] {
 
 function DimensionsText({ scenario }: { scenario: ScenarioSummary }) {
   const skills = scoredSkills(scenario)
+  // A draft without a scoring unit measures nothing, so it names no Adaptive Flexibility either.
+  if (skills.length === 0) return <NotMeasured />
   const skillsText = skills.length === SKILLS.length ? "4D" : skills.map(dimensionLabel).join(" · ")
   if (scenario.taskMinutes.length === 1) return <>{skillsText}</>
   if (scenario.noAfScore) {
@@ -204,6 +206,7 @@ function NotMeasured() {
 export function ScenarioDetail({ scenario, libraryHref, organizations, actions, panel }: ScenarioDetailProps) {
   const numeric = numericCellClassName
   const twoTasks = scenario.taskMinutes.length > 1
+  const skills = scoredSkills(scenario)
 
   return (
     <PortalPage>
@@ -267,7 +270,14 @@ export function ScenarioDetail({ scenario, libraryHref, organizations, actions, 
               </TableRow>
             </TableHeader>
             <TableBody>
-              {scoredSkills(scenario).map((skill) => (
+              {skills.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={twoTasks ? 3 : 2} data-empty="">
+                    —
+                  </TableCell>
+                </TableRow>
+              ) : null}
+              {skills.map((skill) => (
                 <TableRow key={skill}>
                   <TableCell>{dimensionLabel(skill)}</TableCell>
                   {scenario.taskDimensions.map((dimensions, index) => (
@@ -277,7 +287,7 @@ export function ScenarioDetail({ scenario, libraryHref, organizations, actions, 
                   ))}
                 </TableRow>
               ))}
-              {twoTasks ? (
+              {twoTasks && skills.length > 0 ? (
                 <TableRow>
                   <TableCell>Adaptive Flexibility</TableCell>
                   <TableCell>
