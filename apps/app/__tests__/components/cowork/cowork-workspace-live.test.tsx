@@ -1667,18 +1667,17 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
 
   it("demonstrates the first output that is not a deck, even with a deck listed first", async () => {
     const { source, output } = tourArtifacts()
-    const deck: CandidateWorkspaceArtifact = {
+    const deck = served({
       ...output,
       artifact_id: "art-deck",
-      profile: "deck",
       artifact_type: "html",
       title: "plan.html",
       latest_revision: {
         ...output.latest_revision!,
         artifact_id: "art-deck",
-        metadata: { path: "outputs/plan.html" },
+        metadata: { path: "outputs/plan.html", content_mode: "deck_html_v1" },
       },
-    }
+    })
     renderTourWorkspace({ listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [source, deck, output] }) })
 
     fireEvent.click(await screen.findByRole("button", { name: "Next" }))
