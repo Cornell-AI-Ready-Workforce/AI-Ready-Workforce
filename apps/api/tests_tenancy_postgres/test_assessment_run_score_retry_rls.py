@@ -35,7 +35,7 @@ def test_assessment_run_score_retry_hides_cross_tenant_run_with_positive_control
         from app.models.jobs import JobRunModel
         from app.services.org_directory import ensure_organization
         from app.repositories.runtime import session_repository
-        from app.services.score_submission import ensure_live_score_job_for_session
+        from submission_fixtures import ensure_live_score_job_for_session
         from helpers import create_frozen_session
 
         home = {tenant_home!r}

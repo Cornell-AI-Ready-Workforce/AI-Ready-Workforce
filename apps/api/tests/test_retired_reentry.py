@@ -4,6 +4,7 @@ So does a new Task 2 whose source Task 1 is frozen on a retired protocol."""
 
 from copy import deepcopy
 from datetime import timedelta
+from submission_fixtures import persist_assessment_submission
 from uuid import UUID
 
 import pytest
@@ -18,7 +19,6 @@ from app.repositories import session_clock
 from app.repositories.runtime import case_repository, session_repository
 from app.repositories.store import store
 from app.services import assessment_runs_attempts as run_attempts
-from app.services import assessment_runs_records as run_records
 from app.services.score_submission import get_submit_owned_live_score_job
 
 
@@ -125,7 +125,7 @@ def test_a_new_task2_on_a_retired_task1_refuses_before_any_write(client, admin_h
          "payload": {"attempt_index": 1, "did_well": "x" * 100, "improve_next": "y" * 100}},
         {"event_type": "feedback_reaction_submitted", "payload": {"usefulness": "very"}},
     ], producer="session_ingest")
-    run_records.persist_assessment_submission(session_id, tenant_id="tenant_a")
+    persist_assessment_submission(session_id, tenant_id="tenant_a")
     start_url, _label, _session = run_attempts._ensure_next_assessment_attempt(
         store.assessment_participants[participant_id], session_id=session_id, tenant_id="tenant_a")
     freeze_retired_protocol(session_id, protocol=protocol)

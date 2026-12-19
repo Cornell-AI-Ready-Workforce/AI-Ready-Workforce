@@ -25,7 +25,7 @@ from app.providers.llm_call_context import LLMCallContext, current_job_deadline,
 from app.repositories.runtime import session_repository
 from app.services import jobs, steps_judging, steps_scoring
 from app.services.feedback_instances import first_served_feedback
-from app.services.score_submission import ensure_live_score_job_for_session
+from submission_fixtures import ensure_live_score_job_for_session
 from app.services.steps_binding import resolve_session_binding
 from app.services.steps_records import steps_packet_inputs
 from app.services.steps_transport import STEPS_JUDGE_ROUTE, StepsTransport

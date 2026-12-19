@@ -9,6 +9,7 @@ stores the Connect IDs in ``launch_metadata.external_ref``.
 
 from __future__ import annotations
 
+from submission_fixtures import persist_assessment_submission
 from uuid import UUID, uuid4
 
 import pytest
@@ -19,7 +20,6 @@ from app.core.config import get_settings
 from app.services import (
     assessment_runs_attempts as run_attempts,
     assessment_runs_lifecycle as run_lifecycle,
-    assessment_runs_records as run_records,
     assessment_runs_entry as run_entry,
 )
 from app.repositories.runtime import case_repository, source_pack_repository
@@ -180,7 +180,7 @@ def provisioned_second_attempt(client, admin_headers, monkeypatch) -> dict[str, 
         ],
         producer="session_lifecycle",
     )
-    run_records.persist_assessment_submission(
+    persist_assessment_submission(
         first_session_id,
         tenant_id="tenant_a",
     )
@@ -333,7 +333,7 @@ def test_study_entry_resume_routes_submitted_final_attempt_to_feedback(
     client,
     active_second_attempt,
 ) -> None:
-    run_records.persist_assessment_submission(
+    persist_assessment_submission(
         UUID(active_second_attempt["second_session_id"]),
         tenant_id="tenant_a",
     )

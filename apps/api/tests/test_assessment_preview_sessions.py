@@ -14,7 +14,7 @@ from app.services.jobs import (
     submit_job,
 )
 from app.repositories.runtime import session_repository
-from app.services.score_submission import ensure_live_score_job_for_session
+from submission_fixtures import ensure_live_score_job_for_session
 from app.repositories.store import store
 from app.services.workers import touch_worker_heartbeat
 

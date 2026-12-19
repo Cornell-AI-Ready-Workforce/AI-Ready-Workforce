@@ -8,10 +8,8 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.request_context import get_request_id
-from app.core.security import UserContext
 from app.db.router import get_session_for_tenant
 from app.models.jobs import JobRunModel
-from app.models.sessions import SessionModel
 from app.schemas.jobs import JobAccepted, JobStatus
 from app.schemas.sessions import Session
 from app.services.idempotency import set_cached
@@ -81,43 +79,6 @@ def announce_live_score_job(tenant_id: str, session_id: str, accepted: JobAccept
         event="job_submitted", job_id=str(accepted.job_id), tenant_id=tenant_id, job_type="score",
         status="pending", attempt_count=0, max_attempts=max_attempts,
     )
-
-
-def ensure_live_score_job_for_session(
-    *,
-    session: Session,
-    user: UserContext,
-) -> JobAccepted:
-    """Create or return the submit-owned live score job, for test fixtures only.
-
-    The job and the participant score_job_id commit separately. The debrief heal uses finalize_submission
-    repair mode instead, which inserts only for a submitted assessment row and also writes the mirror.
-    """
-    if session.tenant_id != user.tenant_id:
-        raise RuntimeError("session_tenant_mismatch")
-
-    with get_session_for_tenant(user.tenant_id) as db:
-        locked_session = db.execute(
-            select(SessionModel.id)
-            .where(SessionModel.tenant_id == user.tenant_id)
-            .where(SessionModel.id == str(session.id))
-            .with_for_update()
-        ).scalar_one_or_none()
-        if locked_session is None:
-            raise RuntimeError("session_not_found")
-        accepted, max_attempts = add_live_score_job(db, session, created_by=user.user_id)
-        db.commit()
-    if max_attempts is not None:
-        announce_live_score_job(user.tenant_id, str(session.id), accepted, max_attempts)
-
-    from app.services.assessment_runs import persist_assessment_score_job
-
-    persist_assessment_score_job(
-        session.id,
-        tenant_id=user.tenant_id,
-        score_job_id=accepted.job_id,
-    )
-    return accepted
 
 
 def get_submit_owned_live_score_job(

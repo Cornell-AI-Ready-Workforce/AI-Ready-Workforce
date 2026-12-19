@@ -279,19 +279,6 @@ def _source_feedback_launch(
     )
 
 
-def persist_assessment_score_job(
-    session_id: UUID,
-    *,
-    tenant_id: str,
-    score_job_id: UUID | str,
-) -> None:
-    _update_participant_session_fields(
-        session_id,
-        tenant_id=tenant_id,
-        updates={"score_job_id": str(score_job_id)},
-    )
-
-
 def persist_assessment_scored(
     session_id: UUID,
     *,

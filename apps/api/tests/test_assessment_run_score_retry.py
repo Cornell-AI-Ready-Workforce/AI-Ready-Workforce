@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from submission_fixtures import persist_assessment_score_job
 from uuid import UUID, uuid4
 
 from tests_tenancy_postgres.staff_identity import provisioned_access_token
 from app.db.session import SessionLocal
 from app.models.jobs import JobRunModel
-from app.services import assessment_runs
 from app.services.org_directory import ensure_organization
 from app.repositories.runtime import session_repository
 from app.repositories.store import store
@@ -141,7 +141,7 @@ def test_dashboard_keeps_recorded_score_job_fields_and_uses_latest_for_retry(
             )
         )
         db.commit()
-    assessment_runs.persist_assessment_score_job(
+    persist_assessment_score_job(
         UUID(session_id),
         tenant_id="tenant_a",
         score_job_id=recorded_job_id,

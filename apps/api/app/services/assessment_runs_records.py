@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hmac
-from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -30,7 +29,6 @@ from app.core.assessment_runs_common import (
     _datetime_payload_value,
     _now,
     _parse_datetime,
-    _timestamp_payload_value,
 )
 
 
@@ -333,23 +331,6 @@ def _update_participant_session_fields(
             **updates,
             "updated_at": now,
         },
-    )
-
-
-def persist_assessment_submission(
-    session_id: UUID,
-    *,
-    tenant_id: str,
-    submitted_at: datetime | str | None = None,
-) -> None:
-    participant_payload = _optional_participant_by_session(session_id, tenant_id=tenant_id)
-    if participant_payload is None:
-        return
-    timestamp = participant_payload.get("submitted_at") or _timestamp_payload_value(submitted_at) or _now().isoformat()
-    _update_participant_session_fields(
-        session_id,
-        tenant_id=tenant_id,
-        updates={"submitted_at": timestamp},
     )
 
 

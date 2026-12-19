@@ -306,7 +306,7 @@ def enqueue_live_score_job_for_test(
 
     from app.core.security import UserContext
     from app.repositories.runtime import session_repository
-    from app.services.score_submission import ensure_live_score_job_for_session
+    from submission_fixtures import ensure_live_score_job_for_session
 
     session = session_repository.get_session(UUID(str(session_id)))
     if session is None or session.tenant_id != tenant_id:
