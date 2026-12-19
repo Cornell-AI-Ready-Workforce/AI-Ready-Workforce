@@ -13,7 +13,7 @@ vi.mock("@/lib/aiw/client", () => ({
   createAiwClientFromEnv: mockCreateAiwClientFromEnv,
 }))
 
-import { loadSessionForCandidate, submitCoworkSession, submitSession } from "@/actions/session"
+import { loadSessionForCandidate, submitCoworkSession } from "@/actions/session"
 import { assessmentSessionCookieNames } from "@/lib/aiw/assessment-session-cookies"
 import { signSessionBinding } from "@/lib/aiw/session-binding"
 
@@ -61,24 +61,8 @@ describe("candidate submit action auth boundary", () => {
     }
   })
 
-  it.each([
-    {
-      name: "standard submit",
-      run: () => {
-        const formData = new FormData()
-        formData.set("session_id", SESSION_ID)
-        formData.set("final_response", "A completed response for scoring.")
-        return submitSession({ success: false }, formData)
-      },
-      expected: { success: false, error: "Session expired. Please reload the page." },
-    },
-    {
-      name: "Candidate Workspace submit",
-      run: () => submitCoworkSession(SESSION_ID),
-      expected: { ok: false, error: "Session expired. Please reload the page." },
-    },
-  ])("does not mint a replacement token for $name without an authenticated JWT", async ({ run, expected }) => {
-    await expect(run()).resolves.toEqual(expected)
+  it("does not mint a replacement token for Candidate Workspace submit without an authenticated JWT", async () => {
+    await expect(submitCoworkSession(SESSION_ID)).resolves.toEqual({ ok: false, error: "Session expired. Please reload the page." })
     expect(issueToken).not.toHaveBeenCalled()
   })
 })

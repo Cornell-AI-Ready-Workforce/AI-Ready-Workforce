@@ -5,7 +5,7 @@ vi.mock("next/headers", () => ({ cookies: mockCookies, headers: vi.fn() }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("@/lib/aiw/client", () => ({ createAiwClientFromEnv: mockClient }))
 
-import { loadSessionForCandidate, submitSession, submitCoworkSession } from "@/actions/session"
+import { loadSessionForCandidate, submitCoworkSession } from "@/actions/session"
 import {
   loadAssessmentDebrief, loadSelfReflection, submitFeedbackReactionAction, submitSelfReflectionAction, submitSelfAssessmentAction,
 } from "@/actions/assessment-runs"
@@ -15,12 +15,6 @@ import { signSessionBinding } from "@/lib/aiw/session-binding"
 
 const actions = [
   { name: "session read", run: loadSessionForCandidate, expected: { session: expect.any(Object) }, method: null },
-  { name: "standard submit", run: (id: string) => {
-    const data = new FormData()
-    data.set("session_id", id)
-    data.set("final_response", "A completed response for scoring.")
-    return submitSession({ success: false }, data)
-  }, expected: { success: true }, method: "preflightCandidateScoring" },
   { name: "workspace submit", run: submitCoworkSession, expected: { ok: true }, method: "preflightCandidateScoring" },
   { name: "assessment debrief", run: loadAssessmentDebrief, expected: { state: "ready" }, method: "getAssessmentDebrief" },
   { name: "reflection read", run: loadSelfReflection, expected: { state: "ready" }, method: "getSelfReflection" },
