@@ -15,10 +15,11 @@ from test_authored_manifest_generation import _TestPipelineClient
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_public_deck_smoke_imports_authored_assessment(client, admin_headers, operator_headers, monkeypatch, tmp_path):
+def test_public_deck_smoke_imports_authored_assessment(
+    client, admin_headers, operator_headers, candidate_headers, monkeypatch, tmp_path,
+):
     from app.services import generation
-    from app.core.deck_html import canonicalize_deck
-    from app.core.output_html import parse_output
+    from app.core.output_html import canonicalize_output, parse_output
     from app.core.output_html_text import extract_output_text
     from app.services.source_pack_workspace import workspace_content_for_material
 
@@ -33,7 +34,7 @@ def test_public_deck_smoke_imports_authored_assessment(client, admin_headers, op
     manifest_path = authored / 'manifest.yaml'
     source_path = authored / 'materials/attempt_1/templates/workforce_plan.html'
     source_path.write_text(source_path.read_text().replace('data-id="s1"', "data-id='s1'"))
-    canonical_source = canonicalize_deck(source_path.read_bytes()).decode()
+    canonical_source = canonicalize_output(source_path.read_bytes()).decode()
     assert canonical_source != source_path.read_text()
     operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
     family_id = seed_bundle(operator, manifest_path, 'tenant_a', admin=admin)['task_family_id']
@@ -42,10 +43,12 @@ def test_public_deck_smoke_imports_authored_assessment(client, admin_headers, op
     pack = source_pack_repository.get_pack(family['flow_config']['attempts'][0]['source_pack_id'])
     deliverables = [material for material in pack.materials if material.metadata.get('deliverable')]
     assert len(deliverables) == 2
-    deck = next(material for material in deliverables if material.metadata.get('content_mode') == 'deck_html_v1')
+    deck = next(material for material in deliverables if material.metadata.get('deliverable') == 'workforce_plan')
     assert deck.metadata['artifact_type'] == 'html'
+    assert deck.metadata['content_mode'] == 'output_html_v1'
     assert deck.content == canonical_source
-    email = next(material for material in deliverables if material.metadata.get('content_mode') == 'output_html_v1')
+    assert parse_output(deck.content).get('data-profile') == 'deck'
+    email = next(material for material in deliverables if material.metadata.get('deliverable') == 'decision_email')
     email_content = workspace_content_for_material(email)
     email_text = extract_output_text(parse_output(email_content))
     assert email_text['profile'] == 'email'
@@ -54,16 +57,28 @@ def test_public_deck_smoke_imports_authored_assessment(client, admin_headers, op
     from app.services.candidate_workspace import workspace_service
     session = client.post('/v1/sessions', headers=admin_headers, json={
         'task_family_id': family_id, 'candidate_id': 'candidate_1',
-        'policy': {'workspace_runtime': 'candidate_workspace', 'raw_content_opt_in': False},
+        'policy': {'workspace_runtime': 'candidate_workspace', 'raw_content_opt_in': False,
+                   'direct_edit_capability_version': '1.0'},
     })
     assert session.status_code == 201, session.text
     from app.repositories.runtime import session_repository
 
     snapshot = session_repository.get_session(UUID(session.json()['id'])).instrument_snapshot
     assert snapshot['flow_config']['deliverable_roles'] == {'workforce_plan': 'primary', 'decision_email': 'email'}
-    seeded_email = next(artifact['latest_revision']['content']
-                        for artifact in workspace_service.list_artifacts(session.json()['id'])
-                        if artifact['latest_revision']['metadata'].get('content_mode') == 'output_html_v1')
+    session_id = session.json()['id']
+    artifacts = {row['latest_revision']['metadata']['path']: row for row in workspace_service.list_artifacts(session_id)}
+    seeded_email = artifacts['templates/decision_email.md']['latest_revision']['content']
     assert seeded_email == email_content
     assert extract_output_text(parse_output(seeded_email)) == email_text
     assert any(material.metadata.get('candidate_visible') is False for material in pack.materials)
+    plan = artifacts['templates/workforce_plan.html']
+    assert plan['latest_revision']['content'] == canonical_source
+    saved = client.post(f"/v1/sessions/{session_id}/workspace/artifacts/{plan['artifact_id']}/revisions",
+                        headers=candidate_headers, json={
+                            'schema_version': 'output_transaction_v1', 'base_revision_id': plan['latest_revision_id'],
+                            'ops': [{'kind': 'set_text', 'id': 's1-title', 'expected_text': 'Q3 workforce plan',
+                                     'html': 'Updated plan'}]})
+    assert saved.status_code == 201, saved.text
+    revised = workspace_service.get_artifact(plan['artifact_id'])['latest_revision']
+    assert revised['format'] == 'output_html_v1'
+    assert '<h1 data-id="s1-title">Updated plan</h1>' in revised['content']

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
-import re
 
 import pytest
 import yaml
@@ -15,59 +14,17 @@ ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = ROOT / "apps" / "api" / "scripts"
 
 
-def _write_deck_material(tmp_path: Path, body: bytes, *, artifact_type: str = 'html') -> Path:
+def test_curation_deck_loader_refuses_legacy_decks(tmp_path: Path):
+    source = (ROOT / 'apps/api/fixtures/deck_v1/sample.html').read_bytes()
     path = tmp_path / 'attempt_1' / 'workforce.html'
     path.parent.mkdir(parents=True)
-    path.write_bytes(body)
+    path.write_bytes(source)
     path.with_name(path.name + '.metadata.yaml').write_text(yaml.safe_dump({
-        'id': 'workforce_deck', 'path': 'workforce.html', 'artifact_type': artifact_type,
+        'id': 'workforce_deck', 'path': 'workforce.html', 'artifact_type': 'html',
         'content_mode': 'deck_html_v1', 'candidate_visible': True,
         'deliverable': 'workforce_deck', 'deliverable_label': 'Workforce plan', 'ai_draft': True,
     }))
-    return path
-
-
-def test_curation_deck_loader_refuses_invalid_body(tmp_path):
-    source = (ROOT / 'apps/api/fixtures/deck_v1/sample.html').read_text()
-    _write_deck_material(tmp_path, source.replace('data-id="s2"', 'data-id="s1"').encode('utf-8'))
-    with pytest.raises(ValueError, match=r"deck_html_invalid:duplicate_id: attempt_1/workforce.html"):
-        _load_script('curation_sync').load_material_groups(tmp_path)
-
-
-def test_curation_deck_loader_requires_html_artifact_type(tmp_path):
-    source = (ROOT / 'apps/api/fixtures/deck_v1/sample.html').read_bytes()
-    _write_deck_material(tmp_path, source, artifact_type='document')
-    with pytest.raises(ValueError, match='deck_artifact_type'):
-        _load_script('curation_sync').load_material_groups(tmp_path)
-
-
-def test_curation_deck_loader_stamps_stable_ids_and_stores_canonical_html(tmp_path):
-    from app.core.deck_html import canonicalize_deck, parse_deck
-
-    source = (ROOT / 'apps/api/fixtures/deck_v1/sample.html').read_text()
-    source = re.sub(r' data-id="(?!s1-title")[^"]+"', '', source)
-    path = _write_deck_material(tmp_path, source.encode())
-    module = _load_script('curation_sync')
-    first = module.load_material_groups(tmp_path)['attempt_1'][0]
-    second = module.load_material_groups(tmp_path)['attempt_1'][0]
-    assert first == second
-    root = parse_deck(first['content'])
-    ids = [node.get('data-id') for node in root.iter() if node.get('data-id')]
-    assert ids[:6] == ['s1', 's1-title', 's1-e2', 's1-e3', 's2', 's2-e1']
-    assert [node.get('data-id') for node in root.iter('section')] == [f's{n}' for n in range(1, 7)]
-    assert 's3-e6' in ids  # Notes are the sixth text element on slide 3.
-    assert len(ids) == len(set(ids))
-    assert first['content'].encode() == canonicalize_deck(first['content'])
-    assert first['metadata']['content_mode'] == 'deck_html_v1'
-    path.write_text(first['content'])
-    assert module.load_material_groups(tmp_path)['attempt_1'][0] == first
-
-
-def test_curation_deck_loader_refuses_collision_with_stamped_id(tmp_path):
-    source = (ROOT / 'apps/api/fixtures/deck_v1/sample.html').read_text()
-    source = source.replace(' data-id="s1-title"', '').replace('data-id="s1-sub"', 'data-id="s1-e1"')
-    _write_deck_material(tmp_path, source.encode())
-    with pytest.raises(ValueError, match='duplicate_id'):
+    with pytest.raises(ValueError, match='format_retired:attempt_1/workforce.html:.*deck_html_v1'):
         _load_script('curation_sync').load_material_groups(tmp_path)
 
 

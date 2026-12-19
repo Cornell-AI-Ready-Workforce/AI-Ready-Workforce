@@ -108,7 +108,7 @@ authored_content:
       - Converts a proposed approval into a confirmed decision.
       - Omits the deck or the email.
 flow_config:
-  # Keeps the document_v1 email and the deck_html_v1 deck that the QA and e2e journeys exercise.
+  # Keep the Markdown brief alongside the HTML deck and email.
   material_formats: as_authored
   scoring_protocol: steps_v1
   # The binding of the scoring unit in scoring/.

@@ -1,10 +1,16 @@
 # Workspace formats
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-19
 
 ## Formats
 
-The frozen `deck_html_v1` format keeps its validator, projections and editor.
+Offline checks, imports, pushes, curation, activation and draft publication reject new
+`deck_html_v1` and `document_v1` materials. A non-HTML material with
+`presentation_type` would seed a semantic document and is also rejected.
+New decks use the `deck` profile of `output_html_v1`. Stored `deck_html_v1`
+revisions retain their validator, projections, editor and revert path.
+Stored semantic documents remain read-only.
+
 New families use `source_html_v1` for sources and `output_html_v1` for drafts
 ([instruments-and-evidence.md](instruments-and-evidence.md) § Material formats).
 

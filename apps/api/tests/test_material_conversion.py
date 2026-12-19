@@ -213,13 +213,21 @@ def test_email_field_ids_go_around_an_authored_body_id():
     assert '<p data-field="to" data-id="to-2">Dana</p>' in body and '<p data-id="to">Body text</p>' in body
 
 
+def test_legacy_deck_converts_to_the_public_deck_example():
+    deck = (Path(__file__).parents[1] / "fixtures/deck_v1/sample.html").read_text()
+    body, metadata = convert_material("workforce_plan_template", "workforce_plan.html", deck, {
+        **DRAFT, "artifact_type": "html", "content_mode": "deck_html_v1", "deliverable": "workforce_plan"})
+    assert metadata["content_mode"] == "output_html_v1"
+    assert body == (EXAMPLES / "deck-smoke/materials/attempt_1/templates/workforce_plan.html").read_text()
+
+
 def test_generated_ids_fit_64_characters_with_collision_suffixes():
     from app.content.material_blocks import ElementIds
 
     ids = ElementIds([], reserved=["s" * 58 + "-notes"])
     assert ids.named("s" * 64, "-notes") == "s" * 56 + "-notes-2"
     assert ids.numbered("r" * 64, "c") == "r" * 62 + "c1"
-    deck = (EXAMPLES / "deck-smoke/materials/attempt_1/templates/workforce_plan.html").read_text()
+    deck = (Path(__file__).parents[1] / "fixtures/deck_v1/sample.html").read_text()
     long_slides = deck.replace('data-id="s2"', f'data-id="{"a" * 64}"').replace('data-id="s4"', f'data-id="{"b" * 64}"')
     ids = [element.get("data-id") for element in parse_output(convert_material(
         "plan", "plan.html", long_slides, {"candidate_visible": True, "artifact_type": "html",

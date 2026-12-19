@@ -303,7 +303,7 @@ def test_create_session_rejects_candidate_deliverable_without_ai_draft(
 
 
 
-def test_source_pack_patch_canonicalizes_deck(client, admin_headers):
+def test_source_pack_patch_refuses_legacy_deck_and_preserves_pack(client, admin_headers):
     family, content = _family_with_deck()
     case_repository.save_task_family(family.model_copy(update={'status': 'draft'}))
     case = case_repository.case_for_task_family(family.id)
@@ -313,9 +313,34 @@ def test_source_pack_patch_canonicalizes_deck(client, admin_headers):
     deck['content'] = content.replace('data-id="s1"', "data-id='s1'")
     response = client.patch(f'/v1/source-packs/{pack.id}', headers=admin_headers,
                             json={'materials': materials})
-    assert response.status_code == 200, response.text
+    assert response.status_code == 422, response.text
+    assert 'format_retired:' in response.json()['detail']
     saved = source_pack_repository.get_pack(pack.id)
     assert next(m.content for m in saved.materials if m.id == 'action_plan') == content
+
+
+@pytest.mark.parametrize("legacy_deck", [False, True])
+def test_publish_refuses_preexisting_draft_with_retired_materials(client, admin_headers, legacy_deck):
+    from family_unit import attach_unit
+    from helpers import valid_publish_payload
+
+    if legacy_deck:
+        family, _ = _family_with_deck()
+    else:
+        family = create_candidate_workspace_family()
+        case = case_repository.case_for_task_family(family.id)
+        pack = source_pack_repository.get_pack(case.source_pack_id)
+        source = next(material for material in pack.materials if material.id == "source_evidence")
+        source.metadata["presentation_type"] = "document"
+        source_pack_repository.save_pack(pack)
+    case_repository.save_task_family(family.model_copy(update={"status": "approved"}))
+    attach_unit(family.id)
+    report = client.post(f"/v1/task-families/{family.id}/data-pack/validate", headers=admin_headers).json()
+    assert not report["valid"] and "format_retired:" in report["error"]
+    response = client.post(f"/v1/task-families/{family.id}/publish", headers=admin_headers, json=valid_publish_payload())
+    assert response.status_code == 409, response.text
+    assert "format_retired:" in response.json()["detail"]
+    assert case_repository.get_task_family(family.id).status == "approved"
 
 
 def test_source_pack_deprecate_does_not_validate_old_deck(client, admin_headers):

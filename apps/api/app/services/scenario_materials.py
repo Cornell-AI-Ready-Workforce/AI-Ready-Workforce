@@ -63,9 +63,9 @@ def validate_material_metadata(metadata: object, label: object) -> dict[str, Any
     return metadata
 
 
-def authored_material_content(content: str, metadata: dict[str, Any], label: object) -> str:
-    """Return runtime content: authored decks get stamped ids and canonical HTML; outputs get canonical HTML."""
-    refuse_retired_material(content, metadata, label)
+def authored_material_content(content: str, metadata: dict[str, Any], label: object, *, stored: bool = False) -> str:
+    """Canonicalize outputs and preserve deck ID stamping when rebuilding stored revisions."""
+    refuse_retired_material(content, metadata, label, stored=stored)
     if metadata.get("content_mode") == "output_html_v1":
         try:
             return canonicalize_output(content).decode("utf-8")

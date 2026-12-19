@@ -1,4 +1,9 @@
-"""Authored deck-smoke session shared by prompt and turn integration tests."""
+"""Stored deck_html_v1 session shared by prompt and turn integration tests."""
+
+from uuid import UUID
+
+from app.core.deck_html import canonicalize_deck
+from app.repositories.runtime import case_repository, source_pack_repository
 
 from test_authored_manifest_generation import ROOT, _load_script, _TestPipelineClient
 
@@ -15,6 +20,13 @@ def create_deck_smoke_session(client, admin_headers):
     _load_script('publish_family').publish_family(
         family_id=family_id, manifest_path=source / 'manifest.yaml', template_path=None, client=pipeline,
     )
+    # Recreate a published pack from before deck_html_v1 authoring was retired.
+    family = case_repository.get_task_family(UUID(family_id))
+    pack = source_pack_repository.get_pack(family.flow_config.attempts[0].source_pack_id)
+    deck = next(material for material in pack.materials if material.metadata.get('deliverable') == 'workforce_plan')
+    deck.content = canonicalize_deck((ROOT / 'apps/api/fixtures/deck_v1/sample.html').read_bytes()).decode()
+    deck.metadata['content_mode'] = 'deck_html_v1'
+    source_pack_repository.save_pack(pack)
     session = client.post('/v1/sessions', headers=admin_headers, json={
         'task_family_id': family_id, 'candidate_id': 'candidate_1',
         'policy': {'workspace_runtime': 'candidate_workspace', 'raw_content_opt_in': True,

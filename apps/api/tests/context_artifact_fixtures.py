@@ -56,10 +56,7 @@ def _deck_selection(artifact: dict, *, quote: str = "Net change: +21", start: in
 
 
 
-DECK_SMOKE = (
-    Path(__file__).resolve().parents[3]
-    / "examples/assessments/mint-manifests/deck-smoke/materials/attempt_1/templates/workforce_plan.html"
-)
+DECK_SMOKE = Path(__file__).resolve().parents[1] / "fixtures/deck_v1/sample.html"
 
 
 def _deck_artifact(session_id: str, *, content: str | None = None) -> dict:

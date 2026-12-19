@@ -15,8 +15,6 @@ import re
 
 from collections.abc import Mapping
 
-from typing import Any
-
 from lxml import etree, html
 
 from app.content.deck_html_rules import (
@@ -429,10 +427,3 @@ def render_deck_text(root: html.HtmlElement, extracted: dict) -> str:
             blocks.append(f'Notes: {notes}')
         slides.append('\n\n'.join(blocks))
     return '\n\n'.join(slides)
-
-
-def canonicalize_artifact_content(content: Any, metadata: Mapping | None) -> Any:
-    """Enforce the deck contract whenever a marked artifact is written."""
-    if (metadata or {}).get('content_mode') == 'deck_html_v1':
-        return canonicalize_deck(content).decode('utf-8')
-    return content

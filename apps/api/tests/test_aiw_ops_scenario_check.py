@@ -109,3 +109,19 @@ def test_the_cli_process_checks_without_a_database_api_or_credentials(tmp_path):
     error = json.loads(refused.stderr.splitlines()[-1])
     assert (error['status'], error['error_code']) == (422, 'bundle_invalid')
     assert error['detail'].startswith(f'Import refuses {folder}: "flow_config attempts[0] has unknown keys: scoring_mode;')
+
+
+@pytest.mark.parametrize('marker', [{'presentation_type': 'document'}, {'content_mode': 'deck_html_v1'}])
+def test_check_refuses_retired_formats_before_import(tmp_path, marker):
+    folder = tmp_path / 'pack'
+    shutil.copytree(SMOKE, folder)
+    source = folder / 'materials/attempt_1/inputs/refund_policy.md'
+    path = source.with_suffix('.md.metadata.yaml')
+    metadata = yaml.safe_load(path.read_text())
+    if marker.get('content_mode') == 'deck_html_v1':
+        from html_format_helpers import API_ROOT
+        shutil.copyfile(API_ROOT / 'fixtures/deck_v1/sample.html', source)
+        metadata['artifact_type'] = 'html'
+    path.write_text(yaml.safe_dump({**metadata, **marker}))
+    with pytest.raises(core.OpsError, match='format_retired:.*refund_policy.md'):
+        scenario_check.check(SimpleNamespace(dir=folder))

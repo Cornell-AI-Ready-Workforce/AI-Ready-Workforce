@@ -163,9 +163,9 @@ def _materials(bundle: dict[str, Any], keys: list[str], *, authoring: bool) -> t
                 raise ValueError(f'material title must equal metadata path: {label}')
             if authoring:
                 check_authored_material_profile(item['content'], metadata, label)
-            # Submitted order is kept; only deck HTML is rewritten for the runtime copy.
             groups[key].append(SourcePackMaterial(id=item['id'], title=item['title'],
-                content=authored_material_content(item['content'], metadata, f"materials/{key}/{item['file']}"),
+                content=authored_material_content(item['content'], metadata, f"materials/{key}/{item['file']}",
+                                                  stored=not authoring),
                 metadata=item['metadata']))
     # Manifest hints name files; a title can be a display name such as "sources/Dana's email".
     names = {key: {PurePosixPath(item['file']).name.lower() for item in supplied[key]} for key in keys}

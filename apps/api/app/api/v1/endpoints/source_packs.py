@@ -3,10 +3,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.content.deck_html_rules import DeckHTMLValidationError
 from app.content.output_html_rules import OutputHTMLValidationError
 from app.content.material_retirement import refuse_retired_materials
-from app.core.deck_html import canonicalize_artifact_content
 from app.core.output_html import canonicalize_output
 from app.api.deps import require_roles
 from app.core.security import UserContext
@@ -26,19 +24,16 @@ from app.services.source_packs import SourcePackGateError, build_mock_source_pac
 router = APIRouter(prefix="/v1/source-packs", tags=["source-packs"])
 
 
-def _canonicalize_deck_materials(pack: SourcePack) -> None:
-    """Decks and outputs store canonical HTML; sources stay as authored (pack validation checks them)."""
+def _check_authored_materials(pack: SourcePack) -> None:
+    """Store canonical outputs and preserve authored source bytes for validation."""
     try:
         refuse_retired_materials(pack.materials, "materials")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     for material in pack.materials:
         try:
-            material.content = canonicalize_artifact_content(material.content, material.metadata)
             if material.metadata.get("content_mode") == "output_html_v1":
                 material.content = canonicalize_output(material.content).decode("utf-8")
-        except DeckHTMLValidationError as exc:
-            raise HTTPException(status_code=400, detail=f"deck_html_invalid:{exc.rule}:{material.id}") from exc
         except OutputHTMLValidationError as exc:
             raise HTTPException(status_code=400, detail=f"output_html_invalid:{exc.rule}:{material.id}") from exc
 
@@ -80,7 +75,7 @@ def create_source_pack(
     user: UserContext = Depends(require_roles("admin")),
 ) -> SourcePack:
     pack = SourcePack(tenant_id=user.tenant_id, **payload.model_dump())
-    _canonicalize_deck_materials(pack)
+    _check_authored_materials(pack)
     source_pack_repository.save_pack(pack)
     audit(user, "create", "source_pack", str(pack.id))
     return pack
@@ -138,7 +133,7 @@ def update_source_pack(
         merged["approved_at"] = None
     merged["updated_at"] = _now()
     pack = SourcePack.model_validate(merged)
-    _canonicalize_deck_materials(pack)
+    _check_authored_materials(pack)
     source_pack_repository.save_pack(pack)
     audit(user, "update", "source_pack", str(pack_id))
     return pack

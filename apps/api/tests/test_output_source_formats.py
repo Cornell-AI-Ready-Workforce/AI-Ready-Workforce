@@ -60,8 +60,7 @@ def test_source_projections_are_plain_except_where_markdown_renders():
 
 
 def test_stored_formats_keep_their_material_bytes_in_scoring():
-    deck = (API_ROOT.parents[1] / "examples/assessments/mint-manifests/deck-smoke/materials/attempt_1/templates/"
-            "workforce_plan.html").read_text()
+    deck = (API_ROOT / "fixtures/deck_v1/sample.html").read_text()
     assert format_spec("deck_html_v1").material_scoring_text(deck) == deck
     for format_id in ("text", "csv", "json", "workbook", "html_text", "binary", "document_v1"):
         assert format_spec(format_id).material_scoring_text(DOCUMENT) == DOCUMENT, format_id

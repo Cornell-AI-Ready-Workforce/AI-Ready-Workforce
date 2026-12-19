@@ -18,6 +18,7 @@ from app.repositories.runtime import (
 )
 from app.services.case_blueprints import compile_case_blueprint
 from app.content.deck_html_rules import DeckHTMLValidationError
+from app.content.material_retirement import refuse_retired_materials
 from app.content.output_html_rules import OutputHTMLValidationError
 from app.content.source_html_rules import SourceHTMLValidationError
 from app.core.deck_html import canonicalize_deck
@@ -424,6 +425,11 @@ def validate_data_pack(
     resolved = resolve_data_pack_attempts(task_family, tenant_id=tenant_id, content=content)
     materials = {attempt.config.key: attempt.source_pack.materials if attempt.source_pack else [] for attempt in resolved}
     try:
+        # A saved draft may predate admission checks. Prospective bundles and activations
+        # already check their materials on input, where stored reverts are distinguishable.
+        if catalog_quotes and content is None and task_family.status != "published":
+            for key, group in materials.items():
+                refuse_retired_materials(group, f"materials/{key}")
         # Before the unit check, whose refusal names no authored slot (L535).
         check_deliverable_roles(config.deliverable_roles, materials)
         if config.assistant_persona == "generic_v3":

@@ -300,11 +300,8 @@ def seed_generated_source_pack_workspace(
                 )
             continue
         try:
-            refuse_retired_material(material.content, material.metadata, material.metadata.get("path") or material.title)
-            if material.metadata.get("presentation_type") is not None and material.metadata.get("content_mode") not in {
-                "deck_html_v1", "output_html_v1", "source_html_v1",
-            }:
-                raise SourcePackWorkspaceSeedError(f"format_retired:{title}: use convert_material before seeding")
+            refuse_retired_material(material.content, material.metadata, material.metadata.get("path") or material.title,
+                                    stored=True)
         except ValueError as exc:
             raise SourcePackWorkspaceSeedError(str(exc)) from exc
         is_draft = bool(material.metadata.get("ai_draft"))

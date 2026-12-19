@@ -94,12 +94,14 @@ def test_two_emails_under_non_email_role_ids_seed_as_emails(client, admin_header
         'policy': {'workspace_runtime': 'candidate_workspace', 'raw_content_opt_in': False}})
     assert session.status_code == 201, session.text
     snapshot = session_repository.get_session(UUID(session.json()['id'])).instrument_snapshot
-    assert output_deliverable_profiles(snapshot) == {'decision_email': 'email', 'team_email': 'email'}
+    assert output_deliverable_profiles(snapshot) == {
+        'workforce_plan': 'deck', 'decision_email': 'email', 'team_email': 'email'}
     assert snapshot['flow_config']['deliverable_roles'] == {
         'workforce_plan': 'primary', 'decision_email': 'decision_note', 'team_email': 'team_note'}
     emails = {artifact['title']: artifact['latest_revision']
               for artifact in workspace_service.list_artifacts(session.json()['id'])
-              if artifact['latest_revision']['metadata'].get('content_mode') == 'output_html_v1'}
+              if artifact['latest_revision']['metadata'].get('material_id') in (
+                  'decision_email_template', 'team_email_template')}
     assert sorted(emails) == ['templates/decision_email.md', 'templates/team_email.md']
     for revision in emails.values():
         assert parse_output(revision['content']).get('data-profile') == 'email'
