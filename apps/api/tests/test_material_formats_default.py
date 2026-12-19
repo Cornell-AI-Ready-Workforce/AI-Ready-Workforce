@@ -37,12 +37,6 @@ def _example(tmp_path: Path, name: str, *, opt_out: bool) -> Path:
     return manifest
 
 
-def _import(pipeline, manifest: Path) -> dict:
-    return _load_script("import_authored_assessment").import_authored_assessment(
-        manifest_path=manifest, client=pipeline, poll_deadline_seconds=30, poll_interval=0.01,
-        idempotency_suffix=None, review_note="Synthetic H34 import test.")
-
-
 def _publish(pipeline, family_id: str, manifest: Path) -> None:
     published = _load_script("publish_family").publish_family(
         family_id=family_id, manifest_path=manifest, template_path=None, client=pipeline)
@@ -80,7 +74,7 @@ def test_a_new_family_stores_html_formats_and_keeps_them_on_sync(client, admin_h
     monkeypatch.setattr("scripts.check_source_html.run_browser", no_browser)
     manifest = _example(tmp_path, "deck-smoke", opt_out=False)
     pipeline = _TestPipelineClient(client, admin_headers, unit=EXAMPLES / "deck-smoke")
-    result = _import(pipeline, manifest)
+    result = pipeline.mint_and_curate(manifest)
     assert result["validator_report"]["valid"] is True
     family_id = result["task_family_id"]
     _publish(pipeline, family_id, manifest)
@@ -112,7 +106,7 @@ def test_a_family_from_before_the_cutover_and_its_sessions_stay_byte_unchanged(c
     monkeypatch.setattr("scripts.check_source_html.run_browser", no_browser)
     manifest = _example(tmp_path, "generator-smoke", opt_out=True)
     pipeline = _TestPipelineClient(client, admin_headers, unit=EXAMPLES / "generator-smoke")
-    family_id = _import(pipeline, manifest)["task_family_id"]
+    family_id = pipeline.mint_and_curate(manifest)["task_family_id"]
     _publish(pipeline, family_id, manifest)
     # A family published before H34 has no material_formats, and its manifest names none.
     family = case_repository.get_task_family(UUID(family_id))
@@ -124,7 +118,7 @@ def test_a_family_from_before_the_cutover_and_its_sessions_stay_byte_unchanged(c
 
     # Re-importing the manifest reaches the same family, and curation refuses to rewrite it.
     with pytest.raises(RuntimeError, match="cannot synchronize materials in status published"):
-        _import(pipeline, manifest)
+        pipeline.mint_and_curate(manifest)
     assert "material_formats" not in client.get(f"/v1/task-families/{family_id}", headers=admin_headers).json()["flow_config"]
     manifest.write_text(manifest.read_text().replace(OPT_OUT, "  material_formats: html_v1\n"))
     with pytest.raises(RuntimeError, match="material_formats_changed:as_authored:html_v1"):

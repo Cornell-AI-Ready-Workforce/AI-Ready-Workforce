@@ -1,9 +1,7 @@
 """The pipeline client double for script tests: it sends each call through the TestClient and runs queued jobs.
 
-A family that a script imports or mints carries a scoring unit, as production families do, but no API stores a
-unit on a minted or imported draft. Before the data-pack validate step, the double stores a unit on a family that
-has none: by default the unit of the family's own materials (family_unit.attach_unit), the unit given, or the
-unit in an example folder given as a path. unit=False stores none.
+The legacy mint API has no scoring-unit field. Only for those tenant fixtures, insert the unit before
+data-pack validation. Bundle import tests use the real operator HTTP path and never need this insertion.
 """
 
 from __future__ import annotations
@@ -24,6 +22,19 @@ class _TestPipelineClient:
         self.client = client
         self.headers = headers
         self.unit = folder_unit(unit) if isinstance(unit, Path) else unit
+
+    def mint_and_curate(self, manifest: Path) -> dict:
+        """Build a tenant draft for tests of non-bundle family endpoints."""
+        from scripts.curation_sync import curate_family
+        from scripts.mint_variant import load_manifest, mint_variant
+
+        minted = mint_variant(manifest_path=manifest, client=self, poll_deadline_seconds=30, poll_interval=0.01)
+        family_id = minted["task_family_id"]
+        curated = curate_family(
+            family_id=family_id, materials_dir=manifest.parent / load_manifest(manifest)["materials_dir"],
+            client=self, review_note="Test curator reviewed the synthetic materials.",
+        )
+        return {"task_family_id": family_id, "validator_report": curated["validator_report"]}
 
     def _request(
         self,

@@ -462,7 +462,6 @@ def test_one_variant_per_authored_attempt_completes_without_a_provider(
         "get_codesign_provider",
         _provider_must_not_be_resolved,
     )
-    import_module = _load_script("import_authored_assessment")
     import shutil
 
     package = tmp_path / "assessment"
@@ -484,19 +483,9 @@ def test_one_variant_per_authored_attempt_completes_without_a_provider(
         if material.is_file() and not material.name.endswith(".metadata.yaml"):
             material.write_text(material.read_text().replace("CS-10", "CS-20"))
     manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False))
-    imported = import_module.import_authored_assessment(
-        manifest_path=manifest_path,
-        client=unit_client(client, admin_headers, manifest_path),
-        poll_deadline_seconds=30.0,
-        poll_interval=0.01,
-        idempotency_suffix=None,
-        review_note="Named test curator reviewed the authored assessment.",
-    )
-
+    imported = unit_client(client, admin_headers, manifest_path).mint_and_curate(manifest_path)
     family_id = imported["task_family_id"]
     assert imported["validator_report"]["valid"] is True
-    assert imported["publish_status"] == "not_published"
-    assert imported["next_step"] == "human_review"
     family = client.get(
         f"/v1/task-families/{family_id}",
         headers=admin_headers,

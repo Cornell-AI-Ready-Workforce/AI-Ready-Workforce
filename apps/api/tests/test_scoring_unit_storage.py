@@ -50,11 +50,8 @@ def _published_smoke_family(client, admin_headers, tmp_path):
     package = Path(shutil.copytree(SMOKE, tmp_path / 'generator-smoke'))
     manifest = yaml.safe_load((package / 'manifest.yaml').read_text(encoding='utf-8'))
     seed_flow = manifest['flow_config']
-    # The pipeline client stores the seed's own unit before the import validates the family.
-    family_id = _load_script('import_authored_assessment').import_authored_assessment(
-        manifest_path=package / 'manifest.yaml', client=_TestPipelineClient(client, admin_headers, unit=SMOKE_UNIT_JSON),
-        poll_deadline_seconds=30.0, poll_interval=0.01, idempotency_suffix=None,
-        review_note='Named test curator reviewed the seed.')['task_family_id']
+    pipeline = _TestPipelineClient(client, admin_headers, unit=SMOKE_UNIT_JSON)
+    family_id = pipeline.mint_and_curate(package / 'manifest.yaml')['task_family_id']
     review = client.post(f'/v1/task-families/{family_id}/review', headers=admin_headers,
                          json={'decision': 'approve', 'review_note': 'ready'})
     assert review.status_code == 200, review.text

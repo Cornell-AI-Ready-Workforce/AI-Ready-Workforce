@@ -1,139 +1,100 @@
+"""Register a library draft or publish its reviewed bundle as a new revision."""
+
 from __future__ import annotations
 
 import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import sys
-from typing import Any
+from uuid import UUID
 
+import httpx
 
 SCRIPT_ROOT = Path(__file__).resolve().parent
-API_ROOT = SCRIPT_ROOT.parent
-if str(API_ROOT) not in sys.path:
-    sys.path.insert(0, str(API_ROOT))
+# aiw_ops_lib imports curation_sync as a top-level module.
+for root in (SCRIPT_ROOT.parent, SCRIPT_ROOT):
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
 
-# This script talks to the API over HTTP and never opens a database. The
-# manifest validators it shares with the API import app.db.session, which
-# builds Settings at import time and rejects an empty AIW_DATABASE_URL. The
-# in-memory SQLite URL satisfies that import; any database access fails loudly.
-HTTP_ONLY_DATABASE_URL = "sqlite://"
-os.environ.setdefault("AIW_DATABASE_URL", HTTP_ONLY_DATABASE_URL)
-
-from scripts.curation_sync import curate_family
-from scripts.generation_tooling import (
-    add_connection_arguments,
-    client_from_args,
-)
-from scripts.mint_variant import (
-    DEFAULT_MINT_POLL_DEADLINE_SECONDS,
-    load_manifest,
-    mint_variant,
-    validate_idempotency_suffix,
-)
+from aiw_ops_lib.core import Ops, OpsError, report_error
+from aiw_ops_lib.scenario_bundles import BASE, MANIFEST, digest, import_bundle, read_folder
+from scripts.seed_units import require_folder_unit
 
 
-DEFAULT_REVIEW_NOTE = (
-    "Authenticated operator synchronized and approved the authored assessment materials."
-)
+def authored_bundle(manifest_path: Path) -> dict:
+    if manifest_path.name != MANIFEST:
+        raise ValueError(f"Expected a {MANIFEST} file: {manifest_path}")
+    bundle = read_folder(manifest_path.parent)
+    if bundle["manifest"].get("generation_mode") != "authored":
+        raise ValueError("import-authored-assessment requires generation_mode: authored")
+    require_folder_unit(manifest_path.parent, bundle)
+    return bundle
 
 
-def import_authored_assessment(
-    *,
-    manifest_path: Path,
-    client,
-    poll_deadline_seconds: float,
-    poll_interval: float,
-    idempotency_suffix: str | None,
-    review_note: str,
-) -> dict[str, Any]:
-    manifest = load_manifest(manifest_path)
-    if manifest.get("generation_mode") != "authored":
-        raise ValueError(
-            "import-authored-assessment requires generation_mode: authored"
-        )
-    materials_dir = manifest_path.parent / manifest["materials_dir"]
-    mint_result = mint_variant(
-        manifest_path=manifest_path,
-        client=client,
-        poll_deadline_seconds=poll_deadline_seconds,
-        poll_interval=poll_interval,
-        idempotency_suffix=idempotency_suffix,
+def import_authored_assessment(ops: Ops, manifest_path: Path, *, available_to: str, slug: str | None) -> dict:
+    bundle = authored_bundle(manifest_path)
+    bundle["publish"] = None
+    result = import_bundle(
+        ops, bundle, slug=slug or manifest_path.parent.name, available_to=available_to, dry_run=False,
     )
-    family_id = mint_result["task_family_id"]
-    curation_result = curate_family(
-        family_id=family_id,
-        materials_dir=materials_dir,
-        client=client,
-        review_note=review_note,
-    )
+    scenario_id = result["scenario_id"]
+    # On replay the API reports the original import, even if the draft has since changed.
+    if result["replayed"]:
+        current = ops.get(f"{BASE}/{scenario_id}/bundle")
+        if current["digest"] != result["digest"]:
+            raise ValueError(f"Scenario {scenario_id} has changed since import. Review its current revision.")
     return {
-        **mint_result,
-        "materials_dir": str(materials_dir),
-        "source_packs": curation_result["source_packs"],
-        "mint_validator_report": mint_result["validator_report"],
-        "validator_report": curation_result["validator_report"],
-        "publish_status": "not_published",
+        **result,
         "next_step": "human_review",
-        "next_command": (
-            f"make publish-family FAMILY={family_id} MANIFEST={manifest_path}"
-        ),
+        "next_command": f"make publish-authored-assessment FAMILY={scenario_id} MANIFEST={shlex.quote(str(manifest_path))}",
     }
 
 
-def _suffix_arg(value: str) -> str:
-    try:
-        return validate_idempotency_suffix(value)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError(str(exc)) from exc
-
-
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Mint and curate a versioned authored assessment, stopping before "
-            "the human review and publish gate."
-        )
+def publish_authored_assessment(ops: Ops, manifest_path: Path, family_id: UUID) -> dict:
+    bundle = authored_bundle(manifest_path)
+    if bundle["publish"] is None:
+        raise ValueError("The reviewed publication template is missing.")
+    current = ops.get(f"{BASE}/{family_id}/bundle")
+    if current["bundle"]["publish"] is not None:
+        raise ValueError("This scenario is already published.")
+    if digest({**bundle, "publish": None}) != current["digest"]:
+        raise ValueError("The reviewed folder differs from the library draft. Review the current revision.")
+    return ops.request(
+        "POST", f"{BASE}/{family_id}/push", body={"bundle": bundle, "expected_version": current["version"]},
     )
-    parser.add_argument(
-        "--manifest",
-        required=True,
-        type=Path,
-        help="Path to an authored manifest.yaml",
-    )
-    parser.add_argument(
-        "--poll-deadline-seconds",
-        type=float,
-        default=DEFAULT_MINT_POLL_DEADLINE_SECONDS,
-        help="Operator deadline for the durable generate job",
-    )
-    parser.add_argument("--poll-interval", type=float, default=1.0)
-    parser.add_argument(
-        "--idempotency-suffix",
-        type=_suffix_arg,
-        help=(
-            "Explicit ASCII letter/digit/._- suffix for a deliberate fresh "
-            "submission; reusing the suffix remains idempotent"
-        ),
-    )
-    parser.add_argument("--review-note", default=DEFAULT_REVIEW_NOTE)
-    add_connection_arguments(parser, allow_operator_library=True)
-    return parser
 
 
 def main() -> int:
-    args = _parser().parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--base-url", default=os.getenv("AIW_API_BASE_URL", "http://127.0.0.1:8881"))
+    parser.add_argument("--slug", help="Draft slug (default: manifest folder name)")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--available-to", help="Register the draft for all or one organization")
+    action.add_argument("--publish", type=UUID, help="Publish the reviewed draft with this scenario ID")
+    args = parser.parse_args()
+    token = os.getenv("AIW_OPERATOR_TOKEN")
+    if not token:
+        parser.error("Set AIW_OPERATOR_TOKEN to a platform-operator access token")
+    if args.publish and args.slug:
+        parser.error("--slug applies only when registering a draft")
+    manifest = args.manifest.resolve()
     try:
-        result = import_authored_assessment(
-            manifest_path=args.manifest.resolve(),
-            client=client_from_args(args),
-            poll_deadline_seconds=args.poll_deadline_seconds,
-            poll_interval=args.poll_interval,
-            idempotency_suffix=args.idempotency_suffix,
-            review_note=args.review_note,
-        )
-    except (KeyError, RuntimeError, ValueError) as exc:
-        print(f"import-authored-assessment failed: {exc}", file=sys.stderr)
+        with httpx.Client(base_url=args.base_url, headers={"Authorization": f"Bearer {token}"}, timeout=30) as client:
+            ops = Ops(client)
+            if args.publish:
+                result = publish_authored_assessment(ops, manifest, args.publish)
+            else:
+                result = import_authored_assessment(ops, manifest, available_to=args.available_to, slug=args.slug)
+    except OpsError as exc:
+        return report_error(exc, as_json=False)
+    except httpx.RequestError:
+        print("Scenario API is unreachable. Check AIW_API_BASE_URL.", file=sys.stderr)
+        return 1
+    except (OSError, ValueError) as exc:
+        print(f"Authored assessment failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0

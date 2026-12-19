@@ -1,4 +1,4 @@
-.PHONY: create-scenario-library register-scenario run dump-openapi db-up db-down db-reset migrate migrate-all provision-runtime-role runtime-role-check migrate-check-postgres audit-prev-hash-uniqueness-check migration-head-check managed-provider-smoke audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check assistant-mode-gate rebrand-contract-check session-runtime-image session-runtime-smoke runtime-profile-smoke candidate-workspace-demo-gate candidate-workspace-live-qa candidate-workspace-permission-live-qa qa-db-up qa-stack qa-stack-down qa-library-fixture aws-template-check aws-task-definition-preflight aws-deploy-preflight aws-first-boot aws-first-boot-dry-run staging-destroy api-run worker-run dev-stack demo-stack demo-stack-check demo-org-cleanup demo-org-cleanup-check frontend-smoke import-authored-assessment mint-variant curate-sync publish-family batch-participants seed-internal-testing generator-e2e-smoke console-retirement-check demo-gate production-pilot-gate production-pilot-remote-gate analytics-delivery-check tenancy-gate two-tenant-smoke
+.PHONY: create-scenario-library register-scenario run dump-openapi db-up db-down db-reset migrate migrate-all provision-runtime-role runtime-role-check migrate-check-postgres audit-prev-hash-uniqueness-check migration-head-check managed-provider-smoke audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check assistant-mode-gate rebrand-contract-check session-runtime-image session-runtime-smoke runtime-profile-smoke candidate-workspace-demo-gate candidate-workspace-live-qa candidate-workspace-permission-live-qa qa-db-up qa-stack qa-stack-down qa-library-fixture aws-template-check aws-task-definition-preflight aws-deploy-preflight aws-first-boot aws-first-boot-dry-run staging-destroy api-run worker-run dev-stack demo-stack demo-stack-check demo-org-cleanup demo-org-cleanup-check frontend-smoke import-authored-assessment publish-authored-assessment mint-variant curate-sync publish-family batch-participants seed-internal-testing generator-e2e-smoke console-retirement-check demo-gate production-pilot-gate production-pilot-remote-gate analytics-delivery-check tenancy-gate two-tenant-smoke
 
 SESSION_RUNTIME_DOCKER_CONFIG ?= $(CURDIR)/deploy/session-runtime/docker-config
 SESSION_RUNTIME_DOCKER_IMAGE ?= aiw-session-runtime:latest
@@ -235,9 +235,13 @@ set-org-entry:
 	@test -n "$(ORG)" || { echo "ORG=<id> is required" >&2; exit 2; }
 	uv run python apps/api/scripts/set_org_entry.py --org "$(ORG)" --study-run "$(STUDY_RUN)" --open-run "$(OPEN_RUN)" --completion-url "$(COMPLETION_URL)" --completion-code "$(COMPLETION_CODE)"
 
+AUTHORED_ASSESSMENT = uv run python apps/api/scripts/import_authored_assessment.py $(if $(MANIFEST),--manifest "$(MANIFEST)")
+
 import-authored-assessment:
-	@test -n "$(MANIFEST)" || { echo "MANIFEST=<path/to/manifest.yaml> is required" >&2; exit 2; }
-	uv run python apps/api/scripts/import_authored_assessment.py --manifest "$(MANIFEST)" $(if $(strip $(IDEMPOTENCY_SUFFIX)),--idempotency-suffix "$(IDEMPOTENCY_SUFFIX)") --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" $(if $(AIW_OPERATOR_TOKEN),,--bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}")
+	$(AUTHORED_ASSESSMENT) $(if $(AVAILABLE_TO),--available-to "$(AVAILABLE_TO)") $(if $(SLUG),--slug "$(SLUG)")
+
+publish-authored-assessment:
+	$(AUTHORED_ASSESSMENT) --publish "$(FAMILY)"
 
 mint-variant:
 	@test -n "$(MANIFEST)" || { echo "MANIFEST=<path/to/manifest.yaml> is required" >&2; exit 2; }

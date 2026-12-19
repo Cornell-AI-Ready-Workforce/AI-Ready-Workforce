@@ -27,17 +27,13 @@ def scenario_library(client, operator_headers, admin_headers, library_tenant_id=
     from app.db.session import SessionLocal
     from app.models.organizations import OrganizationModel
     from helpers import valid_publish_payload
-    from test_authored_manifest_generation import _load_script, _TestPipelineClient
+    from pipeline_test_client import _TestPipelineClient
 
     # The public sample is the only authored manifest used in this slice.
     with SessionLocal.begin() as db:
         org = db.get(OrganizationModel, library_tenant_id)
         org.is_scenario_library = True
-    imported = _load_script('import_authored_assessment').import_authored_assessment(
-        manifest_path=SMOKE / 'manifest.yaml',
-        client=_TestPipelineClient(client, admin_headers, unit=SMOKE), poll_deadline_seconds=30,
-        poll_interval=0.01, idempotency_suffix=None, review_note='Test curator reviewed public smoke materials.',
-    )
+    imported = _TestPipelineClient(client, admin_headers, unit=SMOKE).mint_and_curate(SMOKE / 'manifest.yaml')
     family_id = imported['task_family_id']
     review = client.post(f'/v1/task-families/{family_id}/review', headers=admin_headers,
                          json={'decision': 'approve', 'review_note': 'Reviewed public sample.'})

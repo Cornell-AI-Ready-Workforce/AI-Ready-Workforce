@@ -1,6 +1,6 @@
 # Organization portal (WS23)
 
-Status: canonical | Last verified: 2026-12-17
+Status: canonical | Last verified: 2026-12-19
 
 Roles and features:
 
@@ -34,7 +34,9 @@ seeding. Runtime roles do not delete event history.
 
 Scenario library:
 
-- Production provisioning, with `AIW_API_BASE_URL` and `AIW_OPERATOR_TOKEN` exported (and `UV_NO_SYNC=1` in a provisioned environment): `make create-scenario-library`; `make import-authored-assessment MANIFEST=<path>`; human review of the materials and publication template; `make publish-family FAMILY=<family-id> MANIFEST=<path>`; `make register-scenario FAMILY=<family-id> SLUG=<manifest-folder> AVAILABLE_TO=all|<org-slug>`. `AVAILABLE_TO=<org-slug>` marks a customized scenario.
+- Production provisioning requires `AIW_API_BASE_URL` and `AIW_OPERATOR_TOKEN` (`UV_NO_SYNC=1` in a provisioned environment). Run `make create-scenario-library` once.
+- `make import-authored-assessment MANIFEST=<path> AVAILABLE_TO=all|<org-slug>` registers a draft with its materials and scoring unit. The folder name sets the slug unless `SLUG` overrides it. Use an organization slug for a customized scenario.
+- After human review of the draft and publication template, `make publish-authored-assessment FAMILY=<scenario-id> MANIFEST=<path>` publishes only if the local content matches the current draft. The bundle API checks the revision before applying the publication template.
 
 Assignment:
 

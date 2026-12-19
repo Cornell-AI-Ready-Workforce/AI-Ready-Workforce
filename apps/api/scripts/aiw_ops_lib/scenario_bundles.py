@@ -319,22 +319,26 @@ def import_folder(ops: Ops, args, url: str) -> dict:
     if (root / STATE).exists():
         raise OpsError(f'{root} already holds {STATE}; it tracks a scenario.', INPUT,
                        f'Push its changes: {PROGRAM} scenarios push {args.dir}')
-    bundle = read_folder(root)
+    result = import_bundle(ops, read_folder(root), slug=args.slug, available_to=args.available_to, dry_run=not args.yes)
+    _save_state(root, {**result, 'origin': keychain.origin(url)})
+    return result
+
+
+def import_bundle(ops: Ops, bundle: dict, *, slug: str, available_to: str, dry_run: bool) -> dict:
     bundle_digest = digest(bundle)
-    organization_id = None if args.available_to == 'all' else ops.org_id(args.available_to)
-    registration = {'slug': args.slug, 'availability': 'restricted' if organization_id else 'all',
+    organization_id = None if available_to == 'all' else ops.org_id(available_to)
+    registration = {'slug': slug, 'availability': 'restricted' if organization_id else 'all',
                     'organization_id': organization_id}
     # A retry of the same folder and slug sends the same key, so the API replays the first import.
-    key = 'scenario-import-' + hashlib.sha256(f'{args.slug}\n{bundle_digest}'.encode()).hexdigest()
-    response = check(ops.client.post(f'{BASE}/import', json={**registration, 'bundle': bundle, 'dry_run': not args.yes},
+    key = 'scenario-import-' + hashlib.sha256(f'{slug}\n{bundle_digest}'.encode()).hexdigest()
+    response = check(ops.client.post(f'{BASE}/import', json={**registration, 'bundle': bundle, 'dry_run': dry_run},
                                      headers={'Idempotency-Key': key}))
     result = response.json()
-    if not args.yes:
+    if dry_run:
         # The server ran every import check; replays names the scenario when this key already imported it.
         raise Confirm({'operation': 'import-scenario-bundle', 'method': 'POST', 'path': f'{BASE}/import', **registration,
                        'status': result['status'], 'digest': result['digest'], 'replays': result['scenario_id'],
                        'idempotency_key': key, 'materials': {k: len(v) for k, v in bundle['materials'].items()}})
-    _save_state(root, {**result, 'origin': keychain.origin(url)})
     return {**result, 'replayed': response.status_code == 200}
 
 
