@@ -83,12 +83,9 @@ def test_slo_probes_returns_probe_statuses(client, admin_headers):
     assert response.status_code == 200
     payload = response.json()
     assert payload["overall_status"] in {"ok", "degraded"}
-    assert "database" in payload["probes"]
-    assert "audit_chain" in payload["probes"]
-    assert "score_drift" in payload["probes"]
-    assert "memory_eval" in payload["probes"]
-    assert "queue_runtime" in payload["probes"]
-    assert "evaluator_conformance_artifacts" in payload["probes"]
+    assert set(payload["probes"]) == {
+        "database", "audit_chain", "memory_eval", "queue_runtime", "evaluator_conformance_artifacts",
+    }
 
     queue_detail = payload["probes"]["queue_runtime"]["detail"]
     assert "queue_backlog_count" in queue_detail
@@ -142,7 +139,6 @@ def test_slo_probe_cache_reuses_snapshot(monkeypatch):
     monkeypatch.setattr("app.services.slo._probe_audit_chain", tenant_probe)
     monkeypatch.setattr("app.services.slo._probe_queue_runtime", tenant_probe)
     monkeypatch.setattr("app.services.slo._probe_evaluator_conformance_artifacts", tenant_probe)
-    monkeypatch.setattr("app.services.slo._probe_score_drift", lambda: SLOProbeResult(status="ok", latency_ms=1, detail={}))
     monkeypatch.setattr("app.services.slo._probe_memory_eval", lambda: SLOProbeResult(status="ok", latency_ms=1, detail={}))
 
     first = slo.run_slo_probes("tenant_a", cache_ttl_seconds=10)

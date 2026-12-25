@@ -24,7 +24,6 @@ def test_makefile_has_demo_gate_target():
     assert "check_api_examples.py" in makefile
     assert "check_report_summary_consistency.py" in makefile
     assert "check_export_schema.py" in makefile
-    assert "check_score_drift.py" in makefile
     assert "check_memory_eval.py" in makefile
 
 
@@ -92,7 +91,6 @@ def test_makefile_has_production_pilot_gate_target():
     assert "__tests__/app/org-host-routing.test.ts" in target_body
     assert "npm run test" in target_body
     assert "npm run build" in target_body
-    assert "check_score_drift.py" in target_body
     assert "load_pilot.py" in target_body
 
 

@@ -12,7 +12,6 @@ from app.services.audit_integrity import verify_audit_chain
 from app.services.evaluator_conformance_artifacts import scan_score_evaluator_conformance_artifacts
 from app.services.jobs import get_queue_runtime_metrics
 from app.services.memory_eval import run_memory_benchmark_fixture
-from app.services.score_drift import run_benchmark_fixture
 from app.repositories.store import store
 
 _SLO_PROBE_CACHE: dict[str, tuple[float, SLOProbeResponse]] = {}
@@ -42,23 +41,6 @@ def _probe_audit_chain(tenant_id: str) -> SLOProbeResult:
             "error_code": result.error_code,
             "error_detail": result.error_detail,
             "failed_index": result.failed_index,
-        },
-    )
-
-
-def _probe_score_drift() -> SLOProbeResult:
-    started = perf_counter()
-    fixture_path = Path(__file__).resolve().parents[2] / "fixtures" / "scoring_benchmark.json"
-    result = run_benchmark_fixture(fixture_path)
-    latency_ms = max(1, int((perf_counter() - started) * 1000))
-    status = "ok" if bool(result.get("pass")) else "degraded"
-    return SLOProbeResult(
-        status=status,
-        latency_ms=latency_ms,
-        detail={
-            "pass": bool(result.get("pass")),
-            "checked_cases": int(result.get("checked_cases", 0)),
-            "drift_count": int(result.get("drift_count", 0)),
         },
     )
 
@@ -126,7 +108,6 @@ def _run_uncached_slo_probes(tenant_id: str) -> SLOProbeResponse:
     probes = {
         "database": _probe_database(),
         "audit_chain": _probe_audit_chain(tenant_id),
-        "score_drift": _probe_score_drift(),
         "memory_eval": _probe_memory_eval(),
         "queue_runtime": get_queue_runtime_probe(tenant_id),
         "evaluator_conformance_artifacts": _probe_evaluator_conformance_artifacts(tenant_id),

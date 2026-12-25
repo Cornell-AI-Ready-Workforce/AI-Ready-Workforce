@@ -463,13 +463,14 @@
             "checked_entries": 5
           }
         },
-        "score_drift": {
+        "memory_eval": {
           "status": "ok",
-          "latency_ms": 10,
+          "latency_ms": 4,
           "detail": {
             "pass": true,
             "checked_cases": 1,
-            "drift_count": 0
+            "retrieval_precision_avg": 1.0,
+            "grounding_leakage_count": 0
           }
         },
         "queue_runtime": {
@@ -481,6 +482,18 @@
             "queue_retrying_count": 0,
             "queue_failed_permanent_count": 0,
             "queue_inflight_leased_count": 0
+          }
+        },
+        "evaluator_conformance_artifacts": {
+          "status": "ok",
+          "latency_ms": 3,
+          "detail": {
+            "score_result_count": 1,
+            "report_count": 1,
+            "violation_count": 0,
+            "first_violation_artifact_type": null,
+            "first_violation_session_id": null,
+            "first_violation_reasons": []
           }
         }
       }
