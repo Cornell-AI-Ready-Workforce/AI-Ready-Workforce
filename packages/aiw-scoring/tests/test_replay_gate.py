@@ -114,6 +114,22 @@ def test_a_baseline_table_is_compared_with_the_other_two_only(folder):
     assert all(set(item["baseline"]) == {"a.csv", "c.csv"} for item in receipt["changed_items"])
 
 
+def reverse_rows(source, path):
+    """The same levels in another file: rows in reverse order and one more column."""
+    header, *rows = source.read_text().splitlines()
+    path.write_text("\n".join([f"{header},note", *(f"{row},x" for row in reversed(rows))]) + "\n")
+    return path
+
+
+def test_a_stored_pass_is_left_out_by_its_levels_and_not_by_its_file(folder, tmp_path):
+    same_levels = reverse_rows(folder / "b.csv", tmp_path / "reversed.csv")
+
+    receipt, stored = compare(same_levels, folder), compare(folder / "b.csv", folder)
+
+    assert receipt["candidate"]["sha256"] != receipt["baseline"]["tables"]["b.csv"]
+    assert receipt | dict(candidate=None) == stored | dict(candidate=None)
+
+
 def bad_candidate(**kwargs):
     return lambda folder, path: table(path, **kwargs)
 
@@ -136,7 +152,13 @@ def bad_baseline(**kwargs):
         ),
         (lambda folder, path: path.unlink(), "file_unreadable"),
         (bad_baseline(tables=("a.csv", "b.csv")), "baseline_needs_three_tables"),
-        (bad_baseline(tables=("a.csv", "b.csv", "b.csv")), "baseline_needs_three_tables"),
+        (bad_baseline(tables=None), "baseline_needs_three_tables"),
+        (bad_baseline(tables=(1, 2, 3)), "baseline_needs_three_tables"),
+        (bad_baseline(tables=("a.csv", "b.csv", "b.csv")), "baseline_table_repeated"),
+        (
+            lambda folder, path: reverse_rows(folder / "b.csv", folder / "c.csv"),
+            "baseline_table_repeated",
+        ),
         (bad_baseline(limits=LIMITS | {"skill_shift": {}}), "limits_invalid"),
         (bad_baseline(limits=LIMITS | {"changed_levels": None}), "limits_invalid"),
         (
@@ -192,3 +214,27 @@ def test_the_command_refuses_with_a_code_and_writes_no_receipt(
     assert code == 2
     assert json.loads(capsys.readouterr().out) == dict(refusal="replay_gate_candidate_cells_differ")
     assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    ("place", "code"),
+    [
+        ("checkout/private", "score_versions_output_in_git"),
+        ("missing", "replay_gate_receipt_not_written"),
+    ],
+)
+def test_the_command_refuses_a_receipt_in_a_checkout_or_a_missing_folder(
+    command, capsys, folder, candidate, tmp_path, place, code
+):
+    (tmp_path / "checkout" / ".git").mkdir(parents=True)
+    (tmp_path / "checkout" / "private").mkdir()
+    before = sorted(tmp_path.rglob("*"))
+    out = tmp_path / place / "receipt.json"
+
+    exit_code = command(
+        ["compare", "--candidate", str(candidate), "--baseline", str(folder), "--receipt", str(out)]
+    )
+
+    assert exit_code == 2
+    assert json.loads(capsys.readouterr().out) == dict(refusal=code)
+    assert sorted(tmp_path.rglob("*")) == before

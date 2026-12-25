@@ -17,6 +17,7 @@ the tables. Session ids and levels are private: keep the folder outside this rep
 import csv
 import io
 import json
+from itertools import combinations
 from pathlib import Path
 
 from aiw_scoring.hashes import digest
@@ -83,12 +84,15 @@ def _baseline(folder):
         names, limits = settings["tables"], _limits(settings["limits"])
     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError):
         raise ReplayGateRefusal("replay_gate_baseline_invalid") from None
+    if type(names) is not list or [type(name) for name in names] != [str] * 3:
+        raise ReplayGateRefusal("replay_gate_baseline_needs_three_tables")
     files = {name: _read(folder / name) for name in names}
     hashes = {name: digest(table) for name, table in files.items()}
-    # A repeated table would count the same judge pass twice.
-    if len(names) != 3 or len(set(hashes.values())) != 3:
-        raise ReplayGateRefusal("replay_gate_baseline_needs_three_tables")
     tables = {name: _levels(table, name) for name, table in files.items()}
+    # Equal levels are one judge pass, also when the files differ in row order or columns.
+    # A repeated pass would count twice.
+    if any(tables[one] == tables[other] for one, other in combinations(names, 2)):
+        raise ReplayGateRefusal("replay_gate_baseline_table_repeated")
     cells = set(tables[names[0]])
     every_skill = {(session, skill) for session, _ in cells for skill in DIMENSIONS}
     if not cells or any(set(table) != every_skill for table in tables.values()):
@@ -111,7 +115,7 @@ def compare(candidate, baseline):
         raise ReplayGateRefusal("replay_gate_candidate_cells_differ")
     # A stored pass can be the candidate. Compared with itself it never differs, so that
     # table is left out.
-    left_out = [name for name in tables if hashes[name] == digest(raw)]
+    left_out = [name for name, table in tables.items() if table == levels]
     used = {name: table for name, table in tables.items() if name not in left_out}
 
     differences = {skill: [] for skill in DIMENSIONS}

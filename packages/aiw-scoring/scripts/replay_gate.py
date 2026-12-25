@@ -40,7 +40,7 @@ def summary(receipt):
     )
     lines.append(f"Compared with: {', '.join(compared)}")
     if baseline["left_out"]:
-        lines.append(f"Left out, same file as the candidate: {', '.join(baseline['left_out'])}")
+        lines.append(f"Left out, same levels as the candidate: {', '.join(baseline['left_out'])}")
     return "\n".join(lines)
 
 
@@ -59,6 +59,10 @@ def main(argv=None):
         write_file(args.receipt, (json.dumps(receipt, indent=2) + "\n").encode())
     except (ReplayGateRefusal, ScoreVersionRefusal) as exc:
         print(json.dumps(dict(refusal=str(exc))))
+        return 2
+    except OSError:
+        # compare turns its own read errors into codes, so this is the receipt.
+        print(json.dumps(dict(refusal="replay_gate_receipt_not_written")))
         return 2
     print(summary(receipt))
     print(f"Receipt: {args.receipt}")
