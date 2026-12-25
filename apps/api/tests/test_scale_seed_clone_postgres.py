@@ -1,5 +1,6 @@
 """Exercise real template lifecycles and COPY against the database harness's migration head."""
 
+import os
 import random
 
 import pytest
@@ -14,7 +15,7 @@ from scale_seed_fixture import synthetic_manifest
 from scripts import scale_workload as workload
 from scripts.check_migration_head import repo_heads
 from scripts.scale_seed_clone import clone_history, clone_ids, identity_inputs, remap, snapshot_templates
-from scripts.seed_scale import seed_optional_history, summarize_seed
+from scripts.seed_scale import seed_optional_history, submit_history_task_two, summarize_seed
 
 
 @pytest.fixture
@@ -51,7 +52,7 @@ def cloned_history(client, monkeypatch, tmp_path):
         workload.debrief(client, row)
         workload.feedback_chat(client, row)
         workload.score(row)
-        workload.next_task(client, row)
+        submit_history_task_two(client, row, engine)
         seed_optional_history(row)
         templates, catalog_ids = snapshot_templates(engine, tables, tenant)
         preview = clone_ids(identity_inputs(templates, tables, catalog_ids), tenant=tenant, number=1, rng=random.Random(0))
@@ -158,12 +159,90 @@ def test_cloned_score_and_chat_job_keys_keep_product_joins(cloned_history, clien
                 assert response.status_code == 200
 
 
+def assert_no_sweep_candidates(monkeypatch):
+    from app.core.principal_context import with_principal
+    from app.services import session_timebox_sweep
+    from app.services.job_dispatch import worker_principal_for_tenant
+
+    selected = []
+
+    def record_selection(session_id, *, tenant_id):
+        selected.append((tenant_id, session_id))
+
+    # The sweep checks expiry after selection. Even an unexpired match would wake up later.
+    monkeypatch.setattr(session_timebox_sweep, "freeze_expired_session_if_due", record_selection)
+    for tenant in ("scale-0", "scale-1"):
+        with with_principal(worker_principal_for_tenant(tenant)):
+            with session_timebox_sweep.get_session_for_current_tenant() as db:
+                assert db.scalar(text("""
+                    SELECT count(*) FROM assessment_participants WHERE tenant_id=:tenant
+                    AND attempt_index=2 AND session_id IS NOT NULL
+                """), dict(tenant=tenant)) > 0
+            assert session_timebox_sweep.sweep_current_tenant() == {"submitted": 0, "failures": 0}
+    assert selected == []
+
+
+@pytest.mark.postgres
+def test_sweep_selects_no_seed_history(cloned_history, monkeypatch):
+    _histories, tables = cloned_history
+    summarize_seed(engine, tables)
+    assert_no_sweep_candidates(monkeypatch)
+
+
+@pytest.mark.postgres
+def test_sweep_on_fresh_scale_database(monkeypatch):
+    from sqlalchemy import create_engine
+    from app.db.session import SessionLocal
+    from app.services import session_timebox_sweep
+    from scripts.scale_plans import check_runtime_role
+    from scripts.seed_scale import validate_target
+
+    url = os.environ.get("AIW_SCALE_DB_URL")
+    if not url:
+        pytest.skip("Set AIW_SCALE_DB_URL to the seeded scale database before arrivals")
+    validate_target(url)
+    runtime = create_engine(url)
+    try:
+        with runtime.connect() as conn:
+            check_runtime_role(conn)
+        monkeypatch.setattr(session_timebox_sweep, "get_session_for_current_tenant",
+                            lambda: SessionLocal(bind=runtime))
+        assert_no_sweep_candidates(monkeypatch)
+    finally:
+        runtime.dispose()
+
+
+@pytest.mark.postgres
+def test_cloned_task_two_can_read_served_task_one_cards(cloned_history):
+    from app.services.steps_records import steps_packet_inputs
+
+    histories, _tables = cloned_history
+    with engine.connect() as conn:
+        for tenant in histories:
+            sessions = conn.scalars(text("""
+                SELECT session_id FROM assessment_participants
+                WHERE tenant_id=:tenant AND attempt_index=2
+            """), dict(tenant=tenant)).all()
+            assert len(sessions) == 3
+            for session_id in sessions:
+                _, context = steps_packet_inputs(tenant_id=tenant, session_id=session_id)
+                assert context.session_record["cards"]
+
+
 def test_seed_history_mix_keeps_retries_in_the_future(cloned_history):
     _histories, tables = cloned_history
     totals, _sizes, _feedback, _states, _jobs = summarize_seed(engine, tables)
     assert totals["sessions"] == 12
+    assert _states == {"submitted": 6, "scored": 6}
     assert totals["steps_judge_checkpoints"] == _jobs["retrying"] > 0
     with engine.connect() as conn:
+        assert conn.scalar(text("""
+            SELECT count(*) FROM sessions s
+            JOIN assessment_participants p ON p.tenant_id=s.tenant_id AND p.session_id=s.id
+            JOIN job_runs j ON j.tenant_id=p.tenant_id AND j.id=p.score_job_id
+            WHERE p.attempt_index=2 AND p.submitted_at IS NOT NULL AND s.submit_source='participant'
+              AND j.target_id=s.id AND j.job_type='score' AND j.status IN ('retrying', 'failed_permanent')
+        """)) == 6
         assert conn.execute(text("""
             SELECT count(*) FROM steps_judge_checkpoints c
             JOIN job_runs j ON (c.tenant_id, c.job_id, c.session_id) = (j.tenant_id, j.id, j.target_id)

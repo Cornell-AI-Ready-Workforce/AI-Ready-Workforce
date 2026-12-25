@@ -125,6 +125,12 @@ def clone_rows(templates, ids, *, age):
         batch[name] = []
         for original in rows:
             copied = remap(original, ids)
+            if name == "sessions" and copied.get("feedback_instance_content"):
+                # The served event points to a UUID key, not just a value in the JSON.
+                copied["feedback_instance_content"] = {
+                    ids[instance_id]: content
+                    for instance_id, content in copied["feedback_instance_content"].items()
+                }
             for column, value in copied.items():
                 if isinstance(value, datetime) and column in {"created_at", "updated_at", "recorded_at"}:
                     copied[column] = value - age

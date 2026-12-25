@@ -152,28 +152,36 @@ def seed_retry_checkpoints(conn):
     FROM interrupted"""), dict(version=VERSION, digest=checkpoint_digest(sample), sample=json.dumps(sample)))
 
 
+def submit_history_task_two(client, row, engine):
+    """Keep the real submission, participant link and score job in every copy."""
+    from sqlalchemy import text
+    from app.services.jobs import process_jobs_until_empty
+
+    task_two = workload.prepare(client, workload.next_task(client, row))
+    workload.submit(client, task_two)
+    # COPY accepts only terminal jobs. Park the score before draining segment annotation.
+    with engine.begin() as conn:
+        conn.execute(text("""
+            UPDATE job_runs SET status='failed_permanent', attempt_count=max_attempts, completed_at=now()
+            WHERE tenant_id=:tenant AND target_id=:session AND job_type='score' AND status='pending'
+            RETURNING id
+        """), dict(tenant=row["tenant_id"], session=task_two["session_id"])).scalar_one()
+    process_jobs_until_empty(worker_id="scale-worker")
+
+
 def summarize_seed(engine, tables):
     """Set the history mix and measure the maintained seed database."""
     from sqlalchemy import func, select, text
 
     totals, relation_bytes = Counter(), {}
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-        # Preserve real scored Task 1 evidence. Vary only the open Task 2 history;
-        # its queued jobs are scheduled beyond this rehearsal, never worker backlog.
+        # Preserve scored Task 1 evidence. Schedule alternate Task 2 retries beyond the rehearsal.
         conn.execute(text("""WITH ranked AS (
-            SELECT id, row_number() OVER (ORDER BY id) AS n FROM sessions
-            WHERE tenant_id='scale-0' AND status='active')
-            UPDATE sessions SET status='submitted' FROM ranked
-            WHERE sessions.id=ranked.id AND ranked.n % 3 <> 0"""))
-        conn.execute(text("""INSERT INTO job_runs
-            (id, tenant_id, job_type, status, target_type, target_id, request_payload, result_payload,
-             created_by, attempt_count, max_attempts, next_attempt_at, created_at, updated_at)
-            SELECT gen_random_uuid()::text, tenant_id, 'score',
-                   CASE WHEN row_number() OVER (ORDER BY id) % 2 = 0 THEN 'failed_permanent' ELSE 'retrying' END,
-                   'session', id, '{}'::json, '{}'::json, 'scale-owner',
-                   CASE WHEN row_number() OVER (ORDER BY id) % 2 = 0 THEN 3 ELSE 2 END,
-                   3, now() + interval '365 days', created_at, created_at
-            FROM sessions WHERE tenant_id='scale-0' AND status='submitted'"""))
+            SELECT score_job_id, row_number() OVER (ORDER BY session_id) AS n
+            FROM assessment_participants WHERE tenant_id='scale-0' AND attempt_index=2)
+            UPDATE job_runs SET status='retrying', attempt_count=max_attempts-1,
+                completed_at=NULL, next_attempt_at=now() + interval '365 days'
+            FROM ranked WHERE job_runs.id=ranked.score_job_id AND ranked.n % 2 = 1"""))
         seed_retry_checkpoints(conn)
         # Trigger updates leave live summary rows on tail pages; plain VACUUM cannot compact them.
         conn.execute(text("VACUUM (FULL, ANALYZE) job_dispatch_summary"))
@@ -252,7 +260,7 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
             workload.debrief(client, row)
             workload.feedback_chat(client, row)
             workload.score(row)
-            workload.next_task(client, row)
+            submit_history_task_two(client, row, engine)
             seed_optional_history(row)
             tenant = catalog["tenant_id"]
             templates, catalog_ids = snapshot_templates(engine, tables, tenant)
@@ -260,7 +268,7 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
             if tenant_index == 0:
                 manifest = [{**workload.arrival(tenant), "run_id": catalog["run_id"]} for _ in range(participants)]
             ratios[tenant] = {name: len(rows) for name, rows in templates.items()}
-            # Task 1 is scored; Task 2 is active. The foreign tenant has one pair
+            # Task 1 is scored and Task 2 is submitted. The foreign tenant has one pair
             # solely for negative checks. All growing history shares one audit queue.
             count = (sessions - 2) // 2 if tenant_index == 0 else 1
             sessions_by_tenant[tenant] = count * len(templates["sessions"])

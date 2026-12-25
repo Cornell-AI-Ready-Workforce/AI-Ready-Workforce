@@ -183,7 +183,49 @@ def test_load_report_fails_without_worker_measurements(tmp_path, missing):
                                      replay_targets=["other" if missing == "target" else TARGET]), total_slots=16)
     body = json.loads(path.read_text())
     assert not body["passed"]
-    assert body["failures"] == ["missing_worker_measurements"]
+    expected = ["missing_worker_measurements"]
+    if missing == "target":
+        expected.append("unexpected_score_jobs")
+    assert sorted(body["failures"]) == expected
+
+
+@pytest.mark.parametrize("extra_target", [TARGET, "scale-0:history:task-2"])
+def test_load_rejects_extra_score_jobs_even_with_all_expected_measurements(tmp_path, extra_target):
+    from scripts.scale_gate import add_worker_report
+
+    path, log = tmp_path / "load.json", tmp_path / "containers.log"
+    path.write_text('{"passed": true, "failures": []}')
+    events = [dict(event="scale_worker_slots", worker="a", timestamp=1, slots_in_use=1),
+              dict(event="scale_queue_wait", job_type="score", queue_wait_ms=500), job_event(),
+              job_event(job_id="extra", replay_target=extra_target),
+              job_event(job_id="extra", replay_target=extra_target, attempt=2)]
+    log.write_text("\n".join(json.dumps(row) for row in events))
+    add_worker_report(path, log, dict(seed=406, replay_targets=[TARGET]), total_slots=16)
+    body = json.loads(path.read_text())
+    assert not body["passed"] and not body["score_replay"]["complete"]
+    assert body["failures"] == ["unexpected_score_jobs"]
+    assert body["score_replay"]["unexpected_score_jobs"] == 1
+    assert body["score_replay"]["job_count"] == 2
+
+
+def test_load_counts_failed_and_unfinished_extra_jobs_separately(tmp_path):
+    from scripts.scale_gate import add_worker_report
+
+    path, log = tmp_path / "load.json", tmp_path / "containers.log"
+    path.write_text('{"passed": true, "failures": []}')
+    events = [dict(event="scale_worker_slots", worker="a", timestamp=1, slots_in_use=1),
+              dict(event="scale_queue_wait", job_type="score", queue_wait_ms=500), job_event(),
+              job_event(job_id="clone", replay_target="scale-0:clone:task-2", calls=[], succeeded=False),
+              dict(event="job_submitted", job_type="score", job_id="clone"),
+              dict(event="job_submitted", job_type="score", job_id="template"),
+              dict(event="job_submitted", job_type="annotate_segments", job_id="annotation")]
+    log.write_text("\n".join("worker | INFO:aiw.jobs:" + json.dumps(row) for row in events))
+    add_worker_report(path, log, dict(seed=406, replay_targets=[TARGET]), total_slots=16)
+    body = json.loads(path.read_text())
+    assert not body["passed"] and not body["score_replay"]["complete"]
+    assert sorted(body["failures"]) == ["missing_worker_measurements", "unexpected_score_jobs"]
+    assert body["score_replay"]["unexpected_score_jobs"] == 1
+    assert body["score_replay"]["submissions_without_replay"] == 1
 
 
 @pytest.mark.parametrize("succeeded,code", [(True, "score_job_no_model_calls"), (False, "missing_worker_measurements")])

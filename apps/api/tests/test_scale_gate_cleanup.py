@@ -36,7 +36,6 @@ esac
     started, calls = tmp_path / "started", tmp_path / "calls"
     output = tmp_path / "output"
     output.mkdir()
-    (output / "runtime-password").write_text("secret")
     process = subprocess.Popen([
         sys.executable, "apps/api/scripts/scale_gate.py", "plans",
         "--family-manifest", str(tmp_path / "manifest.yaml"), "--output", str(tmp_path / "output"),
@@ -48,6 +47,7 @@ esac
         while not started.exists() and time.monotonic() < deadline:
             time.sleep(.01)
         assert started.exists()
+        (output / "runtime-password").write_text("secret")
         child = int(started.read_text())
         process.send_signal(signum)
         # Below the gate's 15-second SIGKILL fallback, so only the group SIGTERM passes.
@@ -96,10 +96,34 @@ def test_signal_while_popen_returns_kills_the_new_group(tmp_path, monkeypatch, s
             children[0].wait()
 
 
+@pytest.mark.parametrize("mode", ["plans", "load"])
+@pytest.mark.parametrize("result", ["load.json", "plans.json", "participants.json", "seed.json", "runtime-password"])
+def test_gate_refuses_prior_output_before_any_work(tmp_path, monkeypatch, capsys, mode, result):
+    from scripts import scale_gate
+
+    previous = tmp_path / result
+    previous.write_text('{"passed": true}')
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("started work before checking the output directory")
+
+    monkeypatch.setattr(scale_gate, "load_identity", unexpected)
+    monkeypatch.setattr(scale_gate, "run", unexpected)
+    monkeypatch.setattr(scale_gate.subprocess, "run", unexpected)
+    monkeypatch.setattr(scale_gate.socket, "socket", unexpected)
+    monkeypatch.setattr(sys, "argv", ["scale_gate", mode, "--family-manifest", "unused.yaml",
+                                      "--output", str(tmp_path)])
+    with pytest.raises(SystemExit) as exit_info:
+        scale_gate.main()
+    assert exit_info.value.code == 2
+    assert str(tmp_path.resolve()) in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == [previous]
+    assert previous.read_text() == '{"passed": true}'
+
+
 @pytest.mark.parametrize("fresh", [None, False, True])
 def test_plans_mode_requires_a_fresh_passing_report(tmp_path, monkeypatch, fresh):
     from scripts import scale_gate
-    (tmp_path / "plans.json").write_text('{"passed": true}')
 
     commands = []
 

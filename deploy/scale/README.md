@@ -9,6 +9,8 @@ After PostgreSQL becomes healthy, the load gate runs `pg_isready` from a contain
 If the probe cannot reach the published database port, the gate stops before seeding or building
 the API and web app images.
 Docker mounts the output directory at the same absolute path in the driver.
+Use a new or empty `--output` directory for each load or plan run. The gate checks it before starting Docker.
+For a second run of the example, change `--output output/scale-25` to `--output output/scale-25-rerun`.
 The output directory must be inside a directory that Docker shares with the VM. Colima shares the home directory by default.
 The driver uses the invoking user's UID and GID to read the manifest and write the reports.
 
@@ -19,6 +21,9 @@ AIW_SCALE_DB_PORT=56433 make load-test-local SCALE_ARGS='--family-manifest examp
 ```
 
 The stack has its own PostgreSQL database (`aiw_scale_gate`), network, and data volume under the Compose project `aiw-scale-<pid>`.
+In both tenants the seed scores Task 1 and submits Task 2 before copying the pair.
+Task 2 score jobs in the history have either failed permanently or have a retry scheduled a year ahead.
+This leaves the timebox sweep no historical sessions to submit.
 The command binds PostgreSQL to `127.0.0.1:56433`. Omit `AIW_SCALE_DB_PORT` to select a free port.
 The gate rejects ports 5432, 5433, and 55433. Docker assigns a separate loopback port to each API (8000 inside Docker) and web app (3000 inside Docker). Workers publish no ports.
 PostgreSQL has 2 CPUs, 8 GiB and 901 connections. Each API has 1 CPU and 2 GiB. Each worker has 0.5 CPU and 2 GiB.
@@ -97,6 +102,10 @@ Each worker container has eight slots.
 A final attempt that succeeds without a model call, for example one that resumes a stored score report, fails the gate as `score_job_no_model_calls`.
 Another failed or partial score job, including a failed final attempt without a model call, fails the gate as `missing_worker_measurements`.
 An arrival without a score job also fails the gate as `missing_worker_measurements`.
+Each arrival must have exactly one score job. Extra jobs fail the gate as `unexpected_score_jobs`.
+In `load.json`, `score_replay.unexpected_score_jobs` counts extra jobs in the replay, including duplicate targets.
+Retries of the same job count once. A failed extra job can also lack measurements.
+`score_replay.submissions_without_replay` counts submitted score jobs with no replay record. These fail the gate as `missing_worker_measurements`.
 `score_replay.jobs[*].incomplete_code` names the code of each incomplete job, and `score_replay.incomplete_codes` lists the codes of the incomplete jobs.
 A missing arrival has no job row, so its code appears only in the report's `failures`.
 `container-stats.json` samples every web app, API, worker and database container. `app-stats.json` holds the web app samples. `launch.json` measures isolated launch CPU and rows.

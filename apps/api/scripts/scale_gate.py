@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 import secrets
@@ -30,8 +31,14 @@ def add_worker_report(report_path, log_path, assumptions, *, total_slots):
     from scripts.scale_replay_report import markdown_report, replay_report
     report = json.loads(report_path.read_text())
     events = []
+    submitted = set()
     with log_path.open() as lines:
         for line in lines:
+            submission = line.find('{"event": "job_submitted"')
+            if submission >= 0:
+                job = json.loads(line[submission:])
+                if job["job_type"] == "score":
+                    submitted.add(job["job_id"])
             start = line.find('{"event": "scale_')
             if start >= 0 and not line.startswith('{"event": "scale_pool_acquire"', start):
                 events.append(json.loads(line[start:]))
@@ -47,17 +54,20 @@ def add_worker_report(report_path, log_path, assumptions, *, total_slots):
                               "samples": samples}
     replay = replay_report(events, seed=assumptions.get("seed"), workload=assumptions.get("workload", {}),
                            distributions=assumptions.get("distributions", {}))
-    expected = set(assumptions.get("replay_targets", []))
-    targets_missing = expected != {job["replay_target"] for job in replay["jobs"]} or len(expected) != replay["job_count"]
-    if targets_missing:
-        replay["complete"] = False
+    expected = Counter(set(assumptions.get("replay_targets", [])))
+    observed = Counter(job["replay_target"] for job in replay["jobs"])
+    replay["unexpected_score_jobs"] = (observed - expected).total()
+    replay["submissions_without_replay"] = len(submitted.difference(job["job_id"] for job in replay["jobs"]))
     report["score_replay"] = replay
     failures = list(replay["incomplete_codes"])
-    if not waits or not samples or targets_missing or not replay["jobs"]:
+    if replay["unexpected_score_jobs"]:
+        failures.append("unexpected_score_jobs")
+    if not waits or not samples or expected - observed or not replay["jobs"] or replay["submissions_without_replay"]:
         failures.append("missing_worker_measurements")
     for failure in dict.fromkeys(failures):
         report["failures"].append(failure)
     if failures:
+        replay["complete"] = False
         report["passed"] = False
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     markdown = report_path.with_suffix(".md")
@@ -157,6 +167,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "output/db-scale")
     args = parser.parse_args()
     args.output = args.output.resolve()
+    if args.output.exists() and (not args.output.is_dir() or any(args.output.iterdir())):
+        parser.error(f"Use a new or empty --output directory. Existing output at {args.output}")
     if min(args.sessions, args.tenants, args.participants, args.api_containers,
            args.app_containers, args.worker_containers) < 1 or args.active_seconds <= 0:
         parser.error("Counts and duration must be positive")
@@ -229,7 +241,6 @@ def main():
         runtime = f"postgresql+psycopg://aiw_scale_runtime:{password}@127.0.0.1:{port}/aiw_scale_gate"
         if args.mode == "plans":
             plan_report = args.output / "plans.json"
-            plan_report.unlink(missing_ok=True)
             run([sys.executable, "-m", "pytest", "apps/api/tests/test_db_scale_gate.py",
                  "apps/api/tests/test_scale_read_capture.py", "-q"], env={
                 **os.environ, "AIW_SCALE_DB_URL": runtime,
