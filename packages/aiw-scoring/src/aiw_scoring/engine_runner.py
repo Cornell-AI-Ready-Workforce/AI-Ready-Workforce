@@ -223,7 +223,7 @@ class _Cell:
         )
 
     def call(self, kind, messages):
-        """One stage of request_json: retries inside the stage, then one verdict row."""
+        """Retry within one stage and record one final verdict row."""
         budget, control = self.budget, self.control
         retry_reason, delay, read_timeouts, fallback_retries = None, 0, 0, 0
         while True:

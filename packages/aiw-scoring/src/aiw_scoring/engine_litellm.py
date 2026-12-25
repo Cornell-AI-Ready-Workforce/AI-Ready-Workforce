@@ -1,8 +1,8 @@
-"""The LiteLLM proxy route of the legacy runner, as an engine_runner Transport.
+"""LiteLLM proxy transport for the scoring engine.
 
 send() posts one request body to <base>/chat/completions with the legacy headers,
-timeout and TLS context (step_scorer_http.request_json), and maps the reply the same way:
-any HTTP status gives a Response; OSError and HTTPException give a TransportError named
+timeout and TLS context. Every HTTP status returns a Response.
+OSError and HTTPException return a TransportError named
 after the cause class, with the read-timeout and certificate-error flags. The retry,
 repair and fresh-call limits stay in engine_runner. The key is never in repr or errors.
 """

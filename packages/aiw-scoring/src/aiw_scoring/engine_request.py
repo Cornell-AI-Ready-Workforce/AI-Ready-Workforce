@@ -1,7 +1,7 @@
 """Build judge messages and the request body from a compiled rubric.
 
 The bytes equal the legacy prepare messages (the removed step_scorer_prepare.prepare)
-and the legacy request body (step_scorer_http.py:124-137) for the pinned judge
+and the legacy request body for the pinned judge
 contract. Draft 13 keeps the draft 11 contract unchanged. This module reads no
 files and calls no model. The caller passes effective facts: the task overlay
 is applied and checked against the approved sheet, as legacy prepare does

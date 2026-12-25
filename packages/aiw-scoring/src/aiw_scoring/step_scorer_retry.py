@@ -10,24 +10,6 @@ ROUTE_FALLBACK_RETRIES = 1
 ROUTE_FALLBACK_DELAY = 5
 
 
-def maximum_calls(cells):
-    return cells * MAX_CALLS
-
-
-def policy():
-    return dict(
-        maximum_calls=MAX_CALLS,
-        transport_retries=TRANSPORT_RETRIES,
-        read_timeout_attempts_per_stage=READ_TIMEOUT_ATTEMPTS,
-        route_fallback_retries_per_stage=ROUTE_FALLBACK_RETRIES,
-        route_fallback_delay_seconds=ROUTE_FALLBACK_DELAY,
-        rate_limit_retries=RATE_LIMIT_RETRIES,
-        recovery_passes=1,
-        recovery_skips=["timeout_ended", "blocked", "code_error"],
-        scope="cell_per_invocation",
-    )
-
-
 @dataclass
 class AttemptBudget:
     calls: int = 0
