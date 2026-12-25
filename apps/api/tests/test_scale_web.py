@@ -55,8 +55,10 @@ def test_study_entry_limit_from_one_address(client, monkeypatch):
     assert enter().status_code == 201
 
 
-def test_batch_sends_conditional_polls_and_turns_to_candidate_proxy(monkeypatch):
+@pytest.mark.parametrize("progress_ms,server_ms,side", [(10, 5, None), (1200, 5, "client"), (10, 700, "server")])
+def test_batch_sends_conditional_polls_and_turns_to_candidate_proxy(monkeypatch, progress_ms, server_ms, side):
     from scripts import workspace_load
+    from scripts.scale_latency import apply_server_latencies
     key = "ab" * 32
     monkeypatch.setenv("AIW_SESSION_BINDING_SECRET", key)
     seen = []
@@ -85,14 +87,16 @@ def test_batch_sends_conditional_polls_and_turns_to_candidate_proxy(monkeypatch)
         headers = {"x-request-id": f"proxy-{len(seen)}", "etag": '"v1"'}
         if name == "progress":
             if seen.count(name) == 1:
-                return httpx.Response(200, headers=headers, json={"deliverables": []})
+                clock[0] += progress_ms / 1000
+                return httpx.Response(200, headers=headers, json={"deliverables": [
+                    {"key": "draft", "eligible_artifact_ids": ["a"]}]})
             assert request.headers["If-None-Match"] == '"v1"'
             return httpx.Response(304, headers=headers)
         if name == "messages":
             return httpx.Response(201, json={"message_id": "m"}, headers=headers)
         if name == "turn":
             assert int(request.url.params["scale_seed"]) > 0
-            clock[0] = 1
+            clock[0] += 1
             return httpx.Response(201, headers=headers, json={"kind": "assistant_message", "_scale": {
                 "X-Scale-Model-Delay-Ms": "0", "X-Scale-Model-Calls": "2", "X-Scale-Turn-Deadline-Ms": "60000"}})
         if name == "a":
@@ -110,9 +114,18 @@ def test_batch_sends_conditional_polls_and_turns_to_candidate_proxy(monkeypatch)
     assert report["conditional_polls"]["progress"]["not_modified"] == 1
     assert report["app_requests_by_route"]["assistant_turn"] == 1
     assert report["model_calls_per_turn"] == {"2": 1}
-    assert not report["failures"]
     assert all(key.startswith("proxy-") for key, route in report["request_routes"].items()
                if route not in {"ready", "launch", "preflight"})
+    events = [json.dumps({"event": "request_completed", "request_id": key,
+                          "latency_ms": server_ms if route == "progress" else 5})
+              for key, route in report["request_routes"].items()]
+    apply_server_latencies(report, events)
+    assert report["routes"]["progress"]["p95_ms"] == pytest.approx(progress_ms)
+    assert report["server_routes"]["progress"]["p95_ms"] == server_ms
+    assert report["failures"] == ([f"progress: {side} p95 exceeds 500 ms"] if side else [])
+    assert report["passed"] is (side is None)
+    assert report["driver_started_at"] <= report["driver_finished_at"]
+    assert report["app_requests_by_route"].keys() <= report["p95_budgets_ms"].keys()
 
 
 def test_gate_reports_quota_normalized_cpu_and_pool_acquisition():
@@ -120,16 +133,44 @@ def test_gate_reports_quota_normalized_cpu_and_pool_acquisition():
     samples = [{"Name": "web1", "CPUPerc": "20%"}, {"Name": "web2", "CPUPerc": "45%"},
                {"Name": "api1", "CPUPerc": "75%"}]
     services = {"web1": "app", "web2": "app", "api1": "api"}
-    report = {"passed": True, "failures": []}
-    lines = ['api | {"event": "scale_pool_acquire", "wait_ms": 4.5}',
-             'worker | {"event": "scale_pool_acquire", "wait_ms": 1.0}']
+    report = {"passed": True, "failures": [], "driver_started_at": 10, "driver_finished_at": 20}
+    lines = ['api | {"event": "scale_pool_acquire", "service": "api", "wait_ms": 4.5, "timestamp": 15}',
+             'worker | {"event": "scale_pool_acquire", "service": "worker", "wait_ms": 1.0, "timestamp": 12}',
+             'api | {"event": "scale_pool_acquire", "service": "api", "wait_ms": 80, "timestamp": 9}',
+             'api | {"event": "scale_pool_acquire", "service": "api", "wait_ms": 90, "timestamp": 21}']
     add_capacity_report(report, samples, services, lines)
     assert report["app_cpu_percent"]["p95"] == 90 and report["app_cpu_percent"]["count"] == 2
-    assert report["db_pool_wait_ms"]["p95_ms"] == 4.5 and report["db_pool_wait_ms"]["count"] == 2
+    waits = report["db_pool_wait_ms"]
+    assert waits["api"]["p95_ms"] == 4.5 and waits["api"]["count"] == 1
+    assert waits["worker"]["p95_ms"] == 1.0 and waits["worker"]["count"] == 1
     assert report["passed"]
     add_capacity_report(report, samples[:1], services, [])
     assert not report["passed"]
-    assert set(report["failures"]) == {"missing_app_cpu", "missing_db_pool_wait"}
+    assert set(report["failures"]) == {"missing_app_cpu", "missing_api_db_pool_wait", "missing_worker_db_pool_wait"}
+
+
+@pytest.mark.parametrize("startup", [False, True])
+def test_worker_samples_cannot_satisfy_api_pool_check(startup):
+    from scripts.scale_gate import add_capacity_report
+    report = {"failures": [], "driver_started_at": 100, "driver_finished_at": 120}
+    lines = ['worker | {"event": "scale_pool_acquire", "service": "worker", "wait_ms": 2, "timestamp": 110}']
+    if startup:
+        lines.append('api | {"event": "scale_pool_acquire", "service": "api", "wait_ms": 10, "timestamp": 90}')
+    add_capacity_report(report, [{"Name": "web", "CPUPerc": "1%"}], {"web": "app"}, lines)
+    assert report["failures"] == ["missing_api_db_pool_wait"]
+    assert not report["passed"]
+
+
+def test_request_counts_by_api_container_include_idle_replicas():
+    from scripts.scale_gate import add_capacity_report
+    services = {f"aiw-scale-42-api-{n}": "api" for n in range(1, 4)}
+    report = {"failures": [], "driver_started_at": 100, "driver_finished_at": 120}
+    lines = [name + '  | {"event": "request_completed"}' for name in ("api-1", "api-1", "api-2", "app-1")]
+    lines.append('api-2  | {"event": "other"}')
+    add_capacity_report(report, [], services, lines)
+    assert report["api_requests_by_container"] == {
+        "aiw-scale-42-api-1": 2, "aiw-scale-42-api-2": 1, "aiw-scale-42-api-3": 0,
+    }
 
 
 def test_local_pool_timing_records_a_real_checkout(monkeypatch, caplog):
@@ -144,6 +185,7 @@ def test_local_pool_timing_records_a_real_checkout(monkeypatch, caplog):
     event, = [json.loads(record.message) for record in caplog.records if record.name == "aiw.scale"]
     assert event["event"] == "scale_pool_acquire" and event["wait_ms"] >= 0
     assert event["outcome"] == "ok" and event["service"] == "api"
+    assert event["timestamp"] > 0
 
 
 @pytest.mark.parametrize("detail, code", [

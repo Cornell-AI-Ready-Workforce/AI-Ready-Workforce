@@ -15,28 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "apps/api"))
-from scripts.scale_latency import apply_server_latencies, latency_summary
-
-
-def add_capacity_report(report, stats, services, lines):
-    # Docker reports 100% per CPU. Each app replica is limited to half a CPU.
-    apps = {name for name, service in services.items() if service == "app"}
-    samples = [row for row in stats if row["Name"] in apps]
-    cpu = sorted(float(row["CPUPerc"].removesuffix("%")) / 0.5 for row in samples)
-    if not apps or apps != {row["Name"] for row in samples}:
-        report["failures"].append("missing_app_cpu")
-    if cpu:
-        report["app_cpu_percent"] = {"count": len(cpu), "p95": cpu[(95 * len(cpu) - 1) // 100], "max": cpu[-1]}
-    waits = []
-    for line in lines:
-        start = line.find('{"event": "scale_pool_acquire"')
-        if start >= 0:
-            waits.append(json.loads(line[start:])["wait_ms"])
-    if waits:
-        report["db_pool_wait_ms"] = latency_summary(waits)
-    else:
-        report["failures"].append("missing_db_pool_wait")
-    report["passed"] = not report["failures"]
+from scripts.scale_latency import add_capacity_report, apply_server_latencies, latency_summary
 
 
 def service_origins(rows, service, port, count):
@@ -129,6 +108,36 @@ def run(args: list[str], **kwargs):
     return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
 
 
+def check_host_network(compose, port):
+    image = run([*compose, "config", "--images", "postgres"], capture_output=True, text=True).stdout.strip()
+    try:
+        run(["docker", "run", "--rm", "--network", "host", image, "pg_isready",
+             "-h", "127.0.0.1", "-p", str(port), "-t", "3", "-U", "aiw", "-d", "aiw_scale_gate"])
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            f"The load driver cannot reach PostgreSQL on 127.0.0.1:{port} through Docker host networking. "
+            "Colima works. Docker Desktop for Mac requires its host networking setting to be enabled."
+        ) from exc
+
+
+def remove_project_images(project, mode):
+    first_error = None
+    for service in (("api", "app") if mode == "load" else ("api",)):
+        image = f"{project}-{service}"
+        try:
+            exists = subprocess.run(["docker", "image", "inspect", image], cwd=ROOT,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            if exists.returncode == 0:
+                run(["docker", "image", "rm", image])
+            elif f"No such image: {image}" not in exists.stderr:
+                raise RuntimeError(f"Image inspect failed ({exists.returncode}): {exists.stderr.strip()}")
+        except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
+            if first_error is None:
+                first_error = exc
+    if first_error is not None:
+        raise first_error
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("plans", "load"))
@@ -183,6 +192,7 @@ def main():
     stop, stats, stats_errors = threading.Event(), [], []
     sampler = None
     driver = None
+    report_path = None
     services = {}
     def interrupted(signum, _frame):
         if _signals["spawning"]:
@@ -204,6 +214,9 @@ def main():
 
     try:
         run([*compose, "up", "-d", "--wait", "postgres"])
+        if args.mode == "load":
+            check_host_network(compose, port)
+            report_path = args.output / "load.json"
         # The seeder runs an in-process steps score in both modes, which requires the engine revision.
         revision = assumptions["revision"] if args.mode == "load" else git_revision()
         seed_env = {**os.environ, "AIW_SCALE_OWNER_URL": owner, "AIW_GIT_SHA": revision}
@@ -286,8 +299,7 @@ def main():
                     }, indent=2) + "\n")
             with (args.output / "containers.log").open("w") as log:
                 subprocess.run([*compose, "logs", "--no-color"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
-            if args.mode == "load" and (args.output / "load.json").is_file():
-                report_path = args.output / "load.json"
+            if report_path is not None and report_path.is_file():
                 report = json.loads(report_path.read_text())
                 with (args.output / "containers.log").open() as lines:
                     apply_server_latencies(report, lines)
@@ -301,14 +313,7 @@ def main():
                 run([*compose, "down", "--volumes", "--remove-orphans"])
             finally:
                 try:
-                    for service in (("api", "app") if args.mode == "load" else ("api",)):
-                        image = f"{project}-{service}"
-                        exists = subprocess.run(["docker", "image", "inspect", image], cwd=ROOT,
-                                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-                        if exists.returncode == 0:
-                            run(["docker", "image", "rm", image])
-                        elif f"No such image: {image}" not in exists.stderr:
-                            raise RuntimeError(f"Image inspect failed ({exists.returncode}): {exists.stderr.strip()}")
+                    remove_project_images(project, args.mode)
                 finally:
                     (args.output / "runtime-password").unlink(missing_ok=True)
                     os.environ.pop("AIW_SCALE_RUNTIME_PASSWORD", None)

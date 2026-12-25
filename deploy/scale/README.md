@@ -4,6 +4,10 @@
 
 The load runs study-entry, workspace turns with tool calls, conditional polls, saves, scoring workers, feedback chat, and Task 2 launch.
 The driver runs in the API image on Docker's host network. On Colima it reaches the published web app and API ports on the VM's loopback.
+Colima supports this setup. Docker Desktop for Mac requires the host networking setting to be enabled.
+After PostgreSQL becomes healthy, the load gate runs `pg_isready` from a container on the host network.
+If the probe cannot reach the published database port, the gate stops before seeding or building
+the API and web app images.
 Docker mounts the output directory at the same absolute path in the driver.
 The output directory must be inside a directory that Docker shares with the VM. Colima shares the home directory by default.
 The driver uses the invoking user's UID and GID to read the manifest and write the reports.
@@ -31,10 +35,21 @@ Each participant finishes the current turn before submitting. `working_seconds` 
 
 The example writes `output/scale-25/load.json`. A pass requires `passed: true`, no failures, 25 completions and server latency checks.
 `app_requests_by_route` counts requests through the web app. `app_cpu_percent` gives the count, p95 and maximum across replica samples as a percentage of each replica's CPU limit.
-`db_pool_wait_ms` gives the count, p50, p95, p99 and maximum for API and worker `db.pool.acquire` timings. They include connection setup and checks during checkout.
-Missing CPU samples for any web replica or no pool timings fail the gate. Neither metric has a pass threshold.
+`db_pool_wait_ms.api` and `db_pool_wait_ms.worker` each give the count, p50, p95, p99 and maximum
+for `db.pool.acquire` timings. They include connection setup and checks during checkout.
+The gate counts checkouts recorded between `driver_started_at` and `driver_finished_at` (Unix seconds).
+Startup samples do not count.
+Missing CPU samples for any web replica or missing pool timings for either service fail the gate.
+Neither metric has a pass threshold.
+`api_requests_by_container` counts all `request_completed` events in the Compose log for each API replica,
+including readiness checks. Replicas with no completed requests appear with a count of zero.
 `load.json` records client latencies, correlated server latencies, route budgets, 304 shares, model overhead, transport classes, and 409 counts.
-Ordinary-route budgets use server `request_completed.latency_ms` values matched by request ID; missing measurements fail admission.
+For ordinary routes through the web app, `passed: true` requires both the client p95 in `routes`
+and the API p95 in `server_routes` to meet the same budget.
+The client time includes the web app and transport. The server time uses API
+`request_completed.latency_ms` values matched by request ID. Missing server measurements fail the gate.
+Budget failures name the route and the client or server. Direct API routes with a budget use server time.
+Assistant turns use client time and the model delay and overhead checks below.
 Standalone batch runs exit nonzero until `passed` is true.
 `scale_gate.py` passes `--allow-pending` while server-log collection remains pending, then requires a passing final report.
 Expected feedback-pending responses are separate from failures; #410 conversation conflicts remain failures.
@@ -43,7 +58,8 @@ A debrief of unknown shape stops the participant as `debrief_shape_unknown`.
 A non-pending 4xx debrief read stops the participant as `feedback_withheld`, `scoring_protocol_retired`, or `debrief_read_failed`.
 A 5xx or transport error on a debrief read counts as a request error, and the driver polls again until the score deadline.
 Request errors, including other 409s and transport errors, lifecycle failures, incomplete workspaces, and launch spread above 60 seconds fail the load gate.
-The p95 budget is 500 ms for workspace polls, saves, and feedback reads.
+The p95 budget is 500 ms for workspace polls, artifact reads and saves, deliverable selection,
+messages, feedback reads and feedback chat posts.
 The p95 budget is 5 seconds for ready, entry, launch, preflight, and Task 2.
 Assistant p95 overhead above 5 seconds fails. Each turn requires exactly two model calls.
 Model delays use a capped lognormal distribution: median 26 seconds, p95 109 seconds, and cap 175 seconds per call.
@@ -86,6 +102,9 @@ A missing arrival has no job row, so its code appears only in the report's `fail
 `container-stats.json` samples every web app, API, worker and database container. `app-stats.json` holds the web app samples. `launch.json` measures isolated launch CPU and rows.
 Workload rates and limits live in `workspace_load.py`, `scale_workload.py`, and `deploy/scale/compose.yml`; post-submit rules live in `scale_post_submit.py`.
 Local smoke calls and Docker limits do not reproduce provider failures, ALB behavior, or RDS storage and burst credits.
+Web telemetry is off in the rig. No telemetry sidecar shares the web app's CPU.
+The driver sends no page loads or browser event batches. Launch and submit go straight to the API.
+These differences can lower web app CPU use compared with production.
 
 Each load run records whether `git status --porcelain` is empty as `worker_model_assumptions.dirty`.
 Untracked files that git does not ignore also make the run dirty.

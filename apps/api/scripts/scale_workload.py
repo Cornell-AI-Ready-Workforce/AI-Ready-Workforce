@@ -46,6 +46,7 @@ def install_pool_timing(service):
     class PoolTiming:
         def record(self, seconds, attributes):
             logger.info(json.dumps({"event": "scale_pool_acquire", "service": service,
+                                    "timestamp": time.time(),
                                     "wait_ms": seconds * 1000, "outcome": attributes["outcome"]}))
 
     runtime = SimpleNamespace(duration=PoolTiming())

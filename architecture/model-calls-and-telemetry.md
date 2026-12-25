@@ -1,6 +1,6 @@
 # Model calls and telemetry
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-24
 
 ## Model calls
 
@@ -44,9 +44,11 @@ defines the load budgets;
 
 `make load-test-local` drives one-tenant arrivals, conditional workspace polling,
 tool turns, saves, scoring workers, feedback chat, self-assessment, and Task 2
-launch. It samples the API, worker, and database containers:
+launch. It samples the web app, API, worker, and database containers.
 
-- Both commands write aggregate reports and remove their disposable stacks and project API images on exit or signal.
+- Both commands write aggregate reports and remove their disposable stacks and
+  project API images on exit or signal. The load gate also removes the project's
+  web app image.
 
 AWS API, app, and worker task definitions enable export to a pinned ADOT sidecar on
 task-local loopback:

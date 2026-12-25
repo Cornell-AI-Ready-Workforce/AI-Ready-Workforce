@@ -166,7 +166,9 @@ def test_gate_cleans_up_and_reports_stage_failures(tmp_path, monkeypatch, failur
     assert "AIW_SCALE_RUNTIME_PASSWORD" not in os.environ
 
 
-@pytest.mark.parametrize("outcome", ["success", "failure", "interrupted", "cleanup failure"])
+@pytest.mark.parametrize("outcome", [
+    "success", "failure", "interrupted", "cleanup failure", "no host network", "image removal failure",
+])
 def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outcome):
     from scripts import scale_gate
 
@@ -185,7 +187,17 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     def run(command, **kwargs):
         commands.append(command)
         stdout = None
-        if "apps/api/scripts/seed_scale.py" in command:
+        if command[-3:] == ["config", "--images", "postgres"]:
+            stdout = "postgres:test-image\n"
+        elif "pg_isready" in command:
+            assert command[:10] == ["docker", "run", "--rm", "--network", "host", "postgres:test-image",
+                                    "pg_isready", "-h", "127.0.0.1", "-p"]
+            assert command[10] == "56439"
+            if outcome == "no host network":
+                raise subprocess.CalledProcessError(2, command)
+        elif command[:3] == ["docker", "image", "rm"] and outcome == "image removal failure":
+            raise subprocess.CalledProcessError(1, command)
+        elif "apps/api/scripts/seed_scale.py" in command:
             (output / "runtime-password").write_text("secret")
             (output / "participants.json").write_text("[]")
         elif "--build" in command:
@@ -200,7 +212,10 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
                 os.kill(os.getpid(), signal.SIGTERM)
             if outcome == "failure":
                 raise subprocess.CalledProcessError(1, command)
-            (output / "load.json").write_text('{"failures": [], "p95_budgets_ms": {}, "request_routes": {}}')
+            (output / "load.json").write_text(json.dumps({
+                "failures": [], "p95_budgets_ms": {}, "request_routes": {},
+                "driver_started_at": 10, "driver_finished_at": 20,
+            }))
         return subprocess.CompletedProcess(command, 0, stdout=stdout)
 
     def subprocess_run(command, **kwargs):
@@ -210,7 +225,9 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
             samples = [json.dumps({"Name": row["Name"], "CPUPerc": "10%"}) for row in inventory]
             return subprocess.CompletedProcess(command, 0, stdout="\n".join(samples))
         if "logs" in command:
-            kwargs["stdout"].write('api | {"event": "scale_pool_acquire", "wait_ms": 2}\n')
+            for service in ("api", "worker"):
+                event = {"event": "scale_pool_acquire", "service": service, "wait_ms": 2, "timestamp": 15}
+                kwargs["stdout"].write(f"{service}-1 | {json.dumps(event)}\n")
         if command == ["docker", "rm", "-f", "-v", driver]:
             if outcome == "success":
                 return subprocess.CompletedProcess(command, 1, stderr=f"Error response from daemon: No such container: {driver}\n")
@@ -239,9 +256,24 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     elif outcome == "cleanup failure":
         with pytest.raises(RuntimeError, match="Cannot connect to the Docker daemon"):
             scale_gate.main()
+    elif outcome == "no host network":
+        with pytest.raises(RuntimeError, match="host networking") as error:
+            scale_gate.main()
+        assert "Colima" in str(error.value) and "Docker Desktop for Mac" in str(error.value)
+        assert any("down" in command for command in commands)
+        assert not any("apps/api/scripts/seed_scale.py" in command or "--build" in command for command in commands)
+        return
+    elif outcome == "image removal failure":
+        with pytest.raises(subprocess.CalledProcessError) as error:
+            scale_gate.main()
+        assert error.value.cmd == ["docker", "image", "rm", f"{project}-api"]
     else:
         scale_gate.main()
 
+    [probe] = [command for command in commands if "pg_isready" in command]
+    [seed] = [command for command in commands if "apps/api/scripts/seed_scale.py" in command]
+    assert commands[0][-4:] == ["up", "-d", "--wait", "postgres"]
+    assert 0 < commands.index(probe) < commands.index(seed)
     [launch] = [command for command in commands if "apps/api/scripts/workspace_load.py" in command]
     output = output.resolve()
     assert launch == [

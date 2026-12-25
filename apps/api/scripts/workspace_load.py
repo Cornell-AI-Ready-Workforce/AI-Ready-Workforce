@@ -15,6 +15,7 @@ import time
 from collections import Counter, defaultdict
 from contextlib import AsyncExitStack
 from pathlib import Path
+from time import time as wall_time
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
@@ -25,7 +26,7 @@ from scripts.workspace_load_turn import pending_turn, settled_outcome
 from scripts.scale_post_submit import DebriefReadFailure, post_submit
 from scripts.scale_artifacts import save_artifact
 from scripts.scale_score_burst import load_participants, requests as requests, run_load
-from scripts.scale_latency import latency_summary
+from scripts.scale_latency import client_latency_checks, latency_summary
 
 
 def web_headers(session_id, token, secret):
@@ -405,22 +406,15 @@ async def run_batch_load(
             await _gather_load_tasks(*(workspace(index, participant) for index, participant in enumerate(participants)))
             finished.set()
 
+        driver_started_at = wall_time()
         await _gather_load_tasks(readiness(), run_workspaces())
+        driver_finished_at = wall_time()
     elapsed = time.monotonic() - started
     routes = {name: {**latency_summary(values), "requests_per_second": len(values) / elapsed} for name, values in metrics.items()}
     spread = max(launches) - min(launches) if launches else None
-    budgets = {route: max_p95_ms for route in ("progress", "conversation", "artifacts", "artifact_save")}
-    budgets.update({route: 5000 for route in ("ready", "launch", "preflight", "study_entry", "task_2_launch") if route in routes})
-    budgets.update({route: max_p95_ms for route in ("debrief", "scoring_job", "self_assessment_get", "feedback_chat") if route in routes})
-    if model_delays:
-        budgets["assistant_turn"] = latency_summary(model_delays)["p95_ms"] + turn_overhead_ms
-    budget_latencies = {route: values["p95_ms"] for route, values in routes.items()}
-    if completed_turn_ms:
-        budget_latencies["assistant_turn"] = latency_summary(completed_turn_ms)["p95_ms"]
-    failures = [f"{route}: p95 exceeds {budget} ms" for route, budget in budgets.items()
-                if route == "assistant_turn" and budget_latencies.get(route, math.inf) > budget]
-    if turn_overheads and latency_summary(turn_overheads)["p95_ms"] > turn_overhead_ms:
-        failures.append(f"assistant_turn: p95 overhead exceeds {turn_overhead_ms} ms")
+    budgets, failures = client_latency_checks(
+        routes, web_routes, max_p95_ms, model_delays, completed_turn_ms, turn_overheads, turn_overhead_ms,
+    )
     if any(int(calls) != 2 for calls in model_calls):
         failures.append("assistant_turn: expected one tool call and one answer")
     if errors:
@@ -447,6 +441,7 @@ async def run_batch_load(
             "conflicts_409_by_route": dict(conflicts), "expected_pending_by_route": dict(pending),
             "lifecycle_failures": dict(lifecycle_failures),
             "elapsed_seconds": elapsed, "launch_spread_seconds": spread,
+            "driver_started_at": driver_started_at, "driver_finished_at": driver_finished_at,
             "working_seconds": durations, "app_requests_by_route": dict(web_routes),
             "submission_spread_seconds": max(submissions) - min(submissions) if submissions else None,
             "idle_poll_seconds": idle_poll_seconds, "active_poll_seconds": active_poll_seconds,

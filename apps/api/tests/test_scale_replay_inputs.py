@@ -165,6 +165,11 @@ def test_seeder_receives_only_revision_from_the_added_compose_variables(tmp_path
     captured, git_commands = [], []
 
     def run(command, **kwargs):
+        if command[-3:] == ["config", "--images", "postgres"]:
+            assert mode == "load"
+            return subprocess.CompletedProcess(command, 0, stdout="postgres:test-image\n")
+        if "pg_isready" in command:
+            assert mode == "load"
         if "apps/api/scripts/seed_scale.py" in command:
             captured.append(kwargs["env"])
             if mode == "load":
