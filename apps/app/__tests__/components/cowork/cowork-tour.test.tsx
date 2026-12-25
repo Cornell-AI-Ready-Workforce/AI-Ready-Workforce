@@ -674,26 +674,22 @@ describe("CoworkTour", () => {
     const workspaceControl = document.getElementById("workspace-control")!
     expect(screen.queryByRole("button", { name: "Submit work" })).toBeNull()
 
-    // A Tab that reaches a focus guard is redirected back into the popup on the
-    // next animation frame, so each press has to settle before focus is read.
-    // The redirect's frame was requested first, so it has run when this one does.
-    const tabAndSettle = async (shift = false) => {
-      await user.tab({ shift })
-      await act(async () => {
-        await new Promise((resolve) => requestAnimationFrame(resolve))
-      })
-    }
+    // The popup takes its first focus on the next animation frame. After that a
+    // focus guard redirects a Tab at once, so focus is read without a wait.
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
 
     // Tabbing round the popup's controls never escapes to the workspace.
     for (let press = 0; press < 6; press += 1) {
-      await tabAndSettle()
+      await user.tab()
       expect(popup().contains(document.activeElement)).toBe(true)
       expect(document.activeElement).not.toBe(workspaceControl)
     }
 
     // Shift+Tab off the first control stays inside too.
     for (let press = 0; press < 3; press += 1) {
-      await tabAndSettle(true)
+      await user.tab({ shift: true })
       expect(popup().contains(document.activeElement)).toBe(true)
       expect(document.activeElement).not.toBe(workspaceControl)
     }

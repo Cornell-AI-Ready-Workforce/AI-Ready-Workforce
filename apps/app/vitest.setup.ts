@@ -45,9 +45,9 @@ globalThis.ResizeObserver ??= class ResizeObserver {
   disconnect() {}
 } as unknown as typeof globalThis.ResizeObserver
 
-// jsdom 31 runs animation frames from one internal interval that it creates
-// through the global setInterval. When a file with fake timers ends with that
-// interval pending, jsdom keeps the dead handle and never runs another frame in
+// jsdom 31 runs animation frames from one internal timer that it creates
+// through the global setTimeout. When a file with fake timers ends with that
+// timer pending, jsdom keeps the dead handle and never runs another frame in
 // the shared worker; Base UI popups, which open in a frame, then never open.
 // Node's own timers are out of the fake clock's reach.
 const frames = new Map<number, ReturnType<typeof realSetTimeout>>()
@@ -69,11 +69,6 @@ afterAll(() => {
   frames.clear()
 })
 
-// jsdom does not provide Element.getAnimations — needed by @base-ui/react scroll-area
-if (!Element.prototype.getAnimations) {
-  Element.prototype.getAnimations = () => []
-}
-
 // jsdom does not implement canvas rendering and logs a "Not implemented" error
 // for every getContext call — the scoring-wait ThinkingOrb asks for a 2d
 // context. Return the same null jsdom would, quietly; the orb then skips
@@ -86,9 +81,10 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {}
 }
 
-// jsdom's matchMedia is undefined; default to prefers-reduced-motion=true so
-// number-tween hooks settle synchronously inside tests.
-if (typeof window !== "undefined" && !window.matchMedia) {
+// jsdom's matchMedia reports no reduced motion; default to
+// prefers-reduced-motion=true so number-tween hooks settle synchronously
+// inside tests and nothing calls Element.animate, which jsdom does not have.
+if (typeof window !== "undefined") {
   window.matchMedia = (query: string) =>
     ({
       matches: query.includes("prefers-reduced-motion"),
