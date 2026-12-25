@@ -52,7 +52,7 @@ def convert(source: Path, version_label: str) -> tuple[dict, dict[str, bytes]]:
 
 
 def repin_engine(rubric: dict) -> None:
-    """Keep the frozen L630 comparison used by d2_arms; new bundles use upgrade."""
+    """Pin the saved pre-s3 unit for the admission test. New bundles use upgrade."""
     prefix = "src/aiw_research/"
     engine_path = ENGINE_RUBRICS[1]
     package = files("aiw_scoring")
