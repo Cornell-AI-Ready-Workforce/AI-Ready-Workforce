@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 
+from aiw_ops_lib.house_rules import findings
 from aiw_ops_lib.core import INPUT, PROGRAM, OpsError
 from aiw_ops_lib.scenario_bundles import read_folder
 from aiw_ops_lib.scoring_folder import wording_review
@@ -59,7 +60,7 @@ def check(args) -> dict:
                 material.id for material in materials if material.metadata.get('primary_source') is True]}
         flow = built.family.flow_config
         return {'ok': True, 'dir': str(root), 'digest': bundle_digest, 'status': 'published' if built.published else 'draft',
-                'attempts': attempts, 'deliverable_labels': flow.deliverable_labels,
+                'attempts': attempts, 'deliverable_labels': flow.deliverable_labels, 'warnings': findings(bundle),
                 'primary_source_label': flow.primary_source_label, **wording_review(bundle.get('scoring'))}
     finally:
         if previous_database_url is None:
