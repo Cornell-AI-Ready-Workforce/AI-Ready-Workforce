@@ -266,7 +266,7 @@
     },
     {
       "name": "otel-collector",
-      "image": "public.ecr.aws/aws-observability/aws-otel-collector:v0.50.0@sha256:7968fb60db6a2390a47ba6a2df029745638486e285c9b2487da1b722d0855a3e",
+      "image": "public.ecr.aws/aws-observability/aws-otel-collector:v0.52.0@sha256:3e59ab30359e7593c4d43e990284a18641b0ffdc6eda557142014e3739c66923",
       "essential": false,
       "cpu": 64,
       "memory": 256,

@@ -1235,10 +1235,10 @@ def test_terraform_roots_pin_providers_and_use_native_s3_locking():
         lockfile = (root / ".terraform.lock.hcl").read_text()
         backend_example = (root / "backend.hcl.example").read_text()
 
-        assert 'required_version = "= 1.16.4"' in versions
-        assert 'version = "= 6.67.0"' in versions
+        assert 'required_version = "= 1.17.3"' in versions
+        assert 'version = "= 6.75.0"' in versions
         assert 'provider "registry.terraform.io/hashicorp/aws"' in lockfile
-        assert 'version     = "6.67.0"' in lockfile
+        assert 'version     = "6.75.0"' in lockfile
         assert "dynamodb" not in backend.lower()
         assert "allowed_account_ids = [var.aws_account_id]" in provider
         assert 'variable "aws_account_id"' in variables
@@ -1905,7 +1905,7 @@ def test_staging_terraform_cost_edge_health_and_destroy_contract():
     assert 'variable "deployment_role_arn"' in variables
     assert "role_arn     = var.deployment_role_arn" in providers
     assert 'source  = "hashicorp/http"' in versions
-    assert 'version = "= 3.6.2"' in versions
+    assert 'version = "= 3.6.3"' in versions
     assert 'variable "alb_ingress_cidrs"' in variables
     assert 'regex("^[A-Za-z0-9!&#$^<>-]{16,128}$"' in variables
     _assert_hcl_assignment(variables, "default", "null")

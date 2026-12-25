@@ -10,9 +10,6 @@ resource "aws_guardduty_detector" "main" {
 resource "aws_guardduty_detector_feature" "main" {
   # Foundational sources plus RDS login monitoring only; the rest has no target
   # here or costs more than it protects at pilot scale.
-  # AWS reports RDS_DATA_RISK (DISABLED) on RDS_LOGIN_EVENTS; the provider
-  # cannot declare it yet (hashicorp/terraform-provider-aws#50445), so plan
-  # shows a harmless in-place update for that feature.
   for_each = {
     RDS_LOGIN_EVENTS       = "ENABLED"
     S3_DATA_EVENTS         = "DISABLED"

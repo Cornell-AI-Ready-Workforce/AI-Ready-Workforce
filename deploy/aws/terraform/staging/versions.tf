@@ -1,14 +1,14 @@
 terraform {
-  required_version = "= 1.16.4"
+  required_version = "= 1.17.3"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "= 6.67.0"
+      version = "= 6.75.0"
     }
     http = {
       source  = "hashicorp/http"
-      version = "= 3.6.2"
+      version = "= 3.6.3"
     }
   }
 }
