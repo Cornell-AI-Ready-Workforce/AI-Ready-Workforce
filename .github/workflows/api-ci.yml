@@ -40,10 +40,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
-          python-version: "3.14.8"
+          version: "0.14.0"
+          python-version: "3.14.11"
       - name: Validate GitHub Actions workflows
         env:
           ACTIONLINT_VERSION: "1.7.12"
@@ -87,10 +87,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
-          python-version: "3.14.8"
+          version: "0.14.0"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           # Own key (CI.md): the audit workflow saves the default key without wheels.
@@ -148,10 +148,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
-          python-version: "3.14.8"
+          version: "0.14.0"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           cache-suffix: sync
@@ -188,10 +188,10 @@ jobs:
         uses: ./.github/actions/start-postgres
         with:
           database: aiw_test
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
-          python-version: "3.14.8"
+          version: "0.14.0"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           cache-suffix: sync
@@ -219,17 +219,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
       - name: Install npm
-        run: npm install --global npm@12.2.2
+        run: npm install --global npm@12.2.3
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/app/node_modules
-          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node26.15.0-npm12.2.2-${{ hashFiles('apps/app/package-lock.json') }}
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node26.15.1-npm12.2.3-${{ hashFiles('apps/app/package-lock.json') }}
       - name: Install dependencies
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci
@@ -251,17 +251,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
       - name: Install npm
-        run: npm install --global npm@12.2.2
+        run: npm install --global npm@12.2.3
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/app/node_modules
-          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node26.15.0-npm12.2.2-${{ hashFiles('apps/app/package-lock.json') }}
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node26.15.1-npm12.2.3-${{ hashFiles('apps/app/package-lock.json') }}
       - name: Install dependencies
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci
@@ -311,10 +311,10 @@ jobs:
         uses: ./.github/actions/start-postgres
         with:
           database: aiw_ci
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
-          python-version: "3.14.8"
+          version: "0.14.0"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           cache-suffix: sync
@@ -354,10 +354,10 @@ jobs:
         uses: ./.github/actions/start-postgres
         with:
           database: aiw_ci
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
-          python-version: "3.14.8"
+          version: "0.14.0"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           cache-suffix: sync

@@ -1,4 +1,4 @@
-ARG AL2023_IMAGE=public.ecr.aws/amazonlinux/amazonlinux@sha256:e21d9648cbc2158506b0f7568656266afcdc76d9cc2d122b4161ac5f3c549f89
+ARG AL2023_IMAGE=public.ecr.aws/amazonlinux/amazonlinux@sha256:9e9af0f7601231ecd771b27e649d6a6e857f3b527d269950c648cc5eaf4cfa1f
 
 FROM ${AL2023_IMAGE} AS builder
 
@@ -8,7 +8,7 @@ RUN dnf install -y python3.14 ca-certificates \
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /bin/
 
 WORKDIR /app
 

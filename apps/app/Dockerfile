@@ -1,8 +1,8 @@
-ARG NODE_IMAGE=public.ecr.aws/docker/library/node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f
+ARG NODE_IMAGE=public.ecr.aws/docker/library/node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 FROM ${NODE_IMAGE} AS base
 
-RUN npm install --global npm@12.2.2
+RUN npm install --global npm@12.2.3
 
 WORKDIR /app
 
@@ -23,7 +23,7 @@ ENV NEXT_PUBLIC_AIW_TELEMETRY_ENABLED=${NEXT_PUBLIC_AIW_TELEMETRY_ENABLED}
 
 RUN --mount=type=cache,target=/app/.next/cache npm run build
 
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9 AS runner
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runner
 
 ARG GIT_SHA
 ARG BUILD_ID

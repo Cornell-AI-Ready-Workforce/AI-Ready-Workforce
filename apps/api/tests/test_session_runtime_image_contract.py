@@ -30,10 +30,10 @@ def _dependency_name(requirement: str) -> str:
 def test_session_runtime_image_installs_locked_candidate_python_stack():
     dockerfile = RUNTIME_DOCKERFILE.read_text(encoding="utf-8")
 
-    assert "FROM python:3.14.8-slim-trixie" in dockerfile
+    assert "FROM python:3.14.11-slim-trixie" in dockerfile
     assert "COPY pyproject.toml uv.lock ./" in dockerfile
     assert re.search(
-        r"^COPY --from=ghcr\.io/astral-sh/uv:0\.13\.5@sha256:[0-9a-f]{64} /uv /uvx /bin/$",
+        r"^COPY --from=ghcr\.io/astral-sh/uv:0\.14\.0@sha256:[0-9a-f]{64} /uv /uvx /bin/$",
         dockerfile, re.MULTILINE,
     )
     assert "pip install" not in dockerfile

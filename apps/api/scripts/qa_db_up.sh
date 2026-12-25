@@ -11,5 +11,5 @@ if docker ps -a --format "{{.Names}}" | grep -qx "$container"; then
 else
   docker run --name "$container" -e POSTGRES_USER=aiw -e POSTGRES_PASSWORD=aiw -e POSTGRES_DB=aiw \
     -p "127.0.0.1:$port:5432" \
-    -d postgres:18.6-trixie@sha256:06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941
+    -d postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 fi
