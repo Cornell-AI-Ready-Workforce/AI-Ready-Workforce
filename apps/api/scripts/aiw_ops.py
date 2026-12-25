@@ -6,12 +6,13 @@ describes one, and `call OP` runs it. ORG takes an organization id or slug;
 SCENARIO takes a scenario id or registered slug, also inside -f fields.
 `scenarios pull|push|import|revisions|revert` keep a library scenario in a local folder;
 `scenarios check DIR` runs the import checks on a folder offline, without credentials.
+`scenarios pin DIR [--label NAME]` updates the local scoring hashes and optional version label.
 
 Credentials: the operator API key that the macOS Keychain holds for the API origin
 (`token create`), else the cached 24-hour login. --use-login skips the key. A refused
 key stops the command; the CLI never switches credentials on its own.
 
-A write prints its plan and exits 4 until it is re-run with --yes.
+An API write prints its plan and exits 4 until it is re-run with --yes.
 Exit codes: 0 ok, 1 error, 2 auth, 3 input, 4 confirmation required, 5 not found.
 """
 
@@ -143,6 +144,10 @@ def run(ops: Ops, args, url: str):
 
 def offline(args):
     if args.command == 'scenarios':
+        if args.action == 'pin':
+            from aiw_ops_lib.scenario_pins import pin
+
+            return pin(Path(args.dir), args.label)
         return scenario_check.check(args)
     if args.command == 'ops':
         return [{'operation': op.name, 'method': op.method, 'path': op.path} for op in spec.operations().values()
@@ -215,7 +220,10 @@ def build_parser() -> argparse.ArgumentParser:
     command(sub, 'orgs', help_text='List organizations').add_argument('--archived', action='store_true')
     scenarios = command(sub, 'scenarios', help_text='List the scenario library, or keep a scenario in a folder')
     scenarios.add_argument('--org', help='Only scenarios this ORG can be assigned')
-    scenario_bundles.add_commands(scenarios, command)
+    actions = scenarios.add_subparsers(dest='action', parser_class=Parser)
+    scenario_bundles.add_commands(actions, command)
+    pin = command(actions, 'pin', 'dir', help_text='Update the local scoring hashes offline')
+    pin.add_argument('--label', metavar='NAME', help='Set the scoring version label')
     versions = command(sub, 'score-versions', help_text='Save and remove stored score versions that are not served')
     score_versions.add_commands(versions, command)
     command(sub, 'assignments', 'org', help_text='Scenarios assigned to an organization')
@@ -273,7 +281,7 @@ def main(argv=None, client_factory=httpx.Client) -> int:
         if args.command == 'logout':
             token_path(args.env).unlink(missing_ok=True)
             return 0
-        if args.command in ('ops', 'schema') or (args.command == 'scenarios' and args.action == 'check'):
+        if args.command in ('ops', 'schema') or (args.command == 'scenarios' and args.action in ('check', 'pin')):
             result = offline(args)
         else:
             url = base_url(args.env)

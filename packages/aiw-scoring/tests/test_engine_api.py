@@ -56,6 +56,8 @@ FIELDS = dict(
     TransportError=("name", "timeout", "certificate"),
 )
 SIGNATURES = dict(
+    read_json="(raw)",
+    effective_sha256="(facts: collections.abc.Mapping) -> str",
     recovery_day_v2_pins="() -> dict[str, str]",
     render_prompt="(rules: str, data, task: str) -> str",
     card_assets_digest="() -> str",

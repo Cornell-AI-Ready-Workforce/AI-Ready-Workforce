@@ -89,6 +89,12 @@ def repin_manifest(raw, resolved):
     for key, value in (('id', resolved.binding_id), ('binding_sha256', resolved.binding_sha256),
                        ('facts_sha256', resolved.facts_sha256)):
         node = field(reference, key)
+        if not isinstance(node, yaml.ScalarNode):
+            raise ValueError('scoring_binding_scalar_required')
+        if node.value == value:
+            continue
+        if node.style:
+            value = json.dumps(value)
         updates.append((node.start_mark.index, node.end_mark.index, value))
     for start, end, value in sorted(updates, reverse=True):
         text = text[:start] + value + text[end:]

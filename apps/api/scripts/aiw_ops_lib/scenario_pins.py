@@ -1,0 +1,117 @@
+"""Recompute the local scoring pins and prove the proposed unit before writing it."""
+
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
+
+import yaml
+from aiw_scoring.engine_api import RubricError, compile_unit, effective_sha256, read_json
+from pydantic import TypeAdapter, ValidationError
+
+from aiw_ops_lib import scoring_folder
+from aiw_ops_lib.core import INPUT, OpsError
+from aiw_ops_lib.scenario_folder import MANIFEST, _layout, _yaml
+from app.schemas.score_protocols import StepsVersionLabel
+from app.schemas.scoring_units import ScoringUnit
+from scripts.library_engine_upgrade import repin_manifest
+
+
+def _document(files: dict, name: str, role: str) -> dict:
+    try:
+        data = read_json(files[name])
+    except KeyError:
+        raise OpsError(f'{role}_file_missing', INPUT) from None
+    except RubricError:
+        raise OpsError(f'{role}_json_invalid: scoring/{name}', INPUT) from None
+    if not isinstance(data, dict):
+        raise OpsError(f'{role}_object_required: scoring/{name}', INPUT)
+    return data
+
+
+def _compile(unit: ScoringUnit):
+    files = {key: text for key, text in unit.files.items() if key != unit.wording}
+    binding = _document(files, unit.binding, 'binding')
+    changed = False
+    try:
+        overlay = _document(files, binding['overlay']['file'], 'overlay')
+        for row in binding['facts']:
+            approved = row['approved']
+            name = approved['file']
+            facts = _document(files, name, 'facts')
+            # The binding fills missing fields from the overlay. An approved field takes precedence.
+            effective = effective_sha256({**overlay[str(row['task'])], **facts})
+            sha = hashlib.sha256(files[name].encode()).hexdigest()
+            if (approved['sha256'], row['effective_sha256']) != (sha, effective):
+                approved['sha256'], row['effective_sha256'] = sha, effective
+                changed = True
+    except (KeyError, TypeError):
+        raise OpsError('binding_schema_invalid: check the facts and overlay references.', INPUT) from None
+    if changed:
+        files[unit.binding] = json.dumps(binding, ensure_ascii=False, indent=2) + '\n'
+    try:
+        resolved = compile_unit(files, unit.rubric, unit.binding, unit.dimensions)
+    except RubricError as exc:
+        raise OpsError(f'Scoring unit refused: {exc.code}', INPUT) from None
+    except (TypeError, AttributeError):
+        # The engine traverses nested facts before it validates every list and mapping.
+        raise OpsError('Scoring unit refused: check the structure of the facts and binding.', INPUT) from None
+    return resolved, files[unit.binding].encode()
+
+
+def _label(raw: bytes, label: str) -> bytes:
+    text = raw.decode()
+    tree = yaml.compose(text)
+    node = next(value for key, value in tree.value if key.value == 'version_label')
+    if node.value == label:
+        return raw
+    value = json.dumps(label) if node.style else label
+    return (text[:node.start_mark.index] + value + text[node.end_mark.index:]).encode()
+
+
+def _write(changes: dict[Path, bytes]) -> None:
+    staged = {}
+    try:
+        for path, data in changes.items():
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+                staged[path] = Path(handle.name)
+                handle.write(data)
+        for path, temporary in staged.items():
+            os.replace(temporary, path)
+    finally:
+        for temporary in staged.values():
+            temporary.unlink(missing_ok=True)
+
+
+def pin(root: Path, label: str | None) -> dict:
+    manifest = root / MANIFEST
+    scoring = root / scoring_folder.FOLDER
+    metadata = scoring / scoring_folder.UNIT
+    if manifest.is_symlink():
+        raise OpsError('manifest.yaml must not be a symbolic link.', INPUT)
+    try:
+        data = _yaml(manifest, required=True)
+        source = scoring_folder.read(root, _yaml, _layout(data))
+        if source is None:
+            raise OpsError('scoring_unit_required', INPUT)
+        try:
+            unit = ScoringUnit.model_validate(source)
+            version = TypeAdapter(StepsVersionLabel).validate_python(unit.version_label if label is None else label)
+        except ValidationError as exc:
+            raise OpsError(f'scoring/unit.yaml: invalid {exc.errors()[0]["loc"] or "version_label"}', INPUT) from None
+        resolved, binding = _compile(unit)
+        raw = manifest.read_bytes()
+        try:
+            updated = repin_manifest(raw, resolved)
+        except (StopIteration, TypeError, ValueError):
+            raise OpsError('manifest.yaml: invalid flow_config.scoring_binding', INPUT) from None
+        proposed = {scoring / unit.binding: binding, manifest: updated}
+        if label is not None:
+            proposed[metadata] = _label(metadata.read_bytes(), version)
+        changes = {path: value for path, value in proposed.items() if path.read_bytes() != value}
+        _write(changes)
+    except OSError as exc:
+        raise OpsError(f'Cannot pin {root}: {exc.strerror}', INPUT) from None
+    return {'version_label': version, 'changed': [str(path.relative_to(root)) for path in changes],
+            'binding_sha256': resolved.binding_sha256, 'facts_sha256': resolved.facts_sha256}

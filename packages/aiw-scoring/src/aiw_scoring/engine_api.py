@@ -38,6 +38,7 @@ from aiw_scoring.binding_resolution import (
 )
 from aiw_scoring.cards_b import CardsPayload, write_cards
 from aiw_scoring.cards_b_prompts import CardsError, label_lists, render_prompt, step_questions
+from aiw_scoring.engine_facts import effective_sha256
 from aiw_scoring.engine_final_reads import final_reads
 from aiw_scoring.engine_packet import SessionRecords, Task1Context
 from aiw_scoring.engine_runner import Response, Transport, TransportError
@@ -60,7 +61,7 @@ from aiw_scoring.library_judged import judged_item_titles
 from aiw_scoring.library_runtime import LIBRARY_SNAPSHOT_PATH
 from aiw_scoring.library_selection import library_choice_for
 from aiw_scoring.protected_content import source_title
-from aiw_scoring.rubric import RubricError, load_package_rubric
+from aiw_scoring.rubric import RubricError, load_package_rubric, read_json
 from aiw_scoring.scenario_binding import load_package_binding
 from aiw_scoring.score_versions_chunks import (
     ScoreVersionRefusal,
@@ -90,6 +91,7 @@ __all__ = (
     'check_facts',
     'checkpoint_digest',
     'compile_unit',
+    'effective_sha256',
     'entry_sha256',
     'facts_overlay',
     'final_reads',
@@ -101,6 +103,7 @@ __all__ = (
     'load_package_rubric',
     'prepare_session',
     'project_dimension',
+    'read_json',
     'recovery_day_v2_pins',
     'render_prompt',
     'resolve_binding',

@@ -304,9 +304,7 @@ def run(ops: Ops, args, url: str):
     return ACTIONS[args.action](ops, args, url)
 
 
-def add_commands(scenarios, command) -> None:
-    """Optional actions under `scenarios`; without one, `scenarios [--org ORG]` lists scenarios as before."""
-    sub = scenarios.add_subparsers(dest='action', parser_class=type(scenarios), metavar='{' + ','.join([*ACTIONS, 'check']) + '}')
+def add_commands(sub, command) -> None:
     command(sub, 'check', 'dir', help_text='Run the import checks on a folder offline, with no database or API')
     pull_cmd = command(sub, 'pull', 'scenario', help_text='Save a library scenario bundle as a folder')
     pull_cmd.add_argument('--dir', required=True, help='A new or empty folder, or an unedited pull of this scenario')
