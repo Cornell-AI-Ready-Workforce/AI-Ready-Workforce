@@ -27,7 +27,7 @@ def practice_next_task(
 
     Pass assigned unit dimensions and attempts oldest first, including the initial assessment.
     practice_skill is the sole skill of the attempt's pinned practice unit, even after removal
-    from the assignment list. Use None for the initial assessment and multi-skill tasks.
+    from the assignment list. Use None for a task with more than one skill.
     """
     skills = {task: dims[0] for task, dims in assigned.items() if dims and len(dims) == 1}
     finished = set()
