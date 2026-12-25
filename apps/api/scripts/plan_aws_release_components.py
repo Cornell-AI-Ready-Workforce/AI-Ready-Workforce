@@ -211,6 +211,7 @@ def _is_inert(path: str) -> bool:
         in {
             ".release-please-manifest.json",
             "release-please-config.json",
+            "deploy/aws/capacity.json",
             "deploy/aws/release_checks.sh",
             "deploy/aws/release_fast_lane.sh",
             "deploy/aws/release_ship.sh",

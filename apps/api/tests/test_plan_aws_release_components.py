@@ -189,6 +189,7 @@ def test_deployed_image_tag_must_match_aiw_git_sha(
         ("packages/aiw-scoring/src/aiw_scoring/rubric.py", True, False, False),
         ("packages/aiw-scoring/docs/judged-item-format.md", False, False, False),
         ("deploy/aws/release_checks.sh", False, False, False),
+        ("deploy/aws/capacity.json", False, False, False),
         ("deploy/aws/one-shots/example.sql", True, False, False),
         ("deploy/aws/one-shots/score-promotions.sql", True, False, False),
         ("deploy/aws/one-shots/README.md", True, False, False),
