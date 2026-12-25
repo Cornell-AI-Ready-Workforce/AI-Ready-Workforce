@@ -26,6 +26,9 @@ apps/api/htmlcov/
 /.claude/agents/*
 !/.claude/agents/reviewer.md
 /.codex/
+# Per-user agent settings, at any depth
+**/.claude/settings*.json
+CLAUDE.local.md
 /output/*
 /outputs
 /tmp
