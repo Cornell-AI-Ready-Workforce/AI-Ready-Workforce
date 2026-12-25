@@ -2,7 +2,7 @@
 
 [Customer-support assessment](assessments/mint-manifests/generator-smoke/) is the public synthetic example used by demo seeding. It includes one attempt, source records, an editable memo, a rubric, and a demonstration reviewer key.
 
-New assessments store their sources as `source_html_v1` and their editable drafts as `output_html_v1`; the import converts Markdown and `document_v1` materials. The customer-support and deck samples set `flow_config.material_formats: as_authored`, so they keep the `document_v1` and `deck_html_v1` files that the demo, QA and e2e journeys exercise. Published assessments keep their formats.
+The customer-support and deck samples use `flow_config.material_formats: as_authored` to keep their Markdown sources. Both use `output_html_v1` for editable drafts. Convert legacy `document_v1` documents and `deck_html_v1` decks before import. Published assessments keep their formats.
 
 [Import and publish commands](assessments/mint-manifests/README.md).
 

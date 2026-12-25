@@ -200,7 +200,7 @@ authored_content:
       - Repeats assistant language without a documented check.
       - Omits the accountable next step for a case.
 flow_config:
-  # Keeps the Markdown sources and the document_v1 memo that the demo, QA and e2e journeys exercise.
+  # Keep the Markdown sources alongside the HTML memo and email.
   material_formats: as_authored
   scoring_protocol: steps_v1
   assistant_persona: generic_v3
