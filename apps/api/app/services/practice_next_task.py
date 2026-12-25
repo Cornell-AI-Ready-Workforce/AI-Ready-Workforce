@@ -15,6 +15,7 @@ class PracticeAttempt:
     submit_source: str | None
     scoring_protocol: str | None
     levels: Mapping[StepsDimension, int]
+    practice_skill: StepsDimension | None
 
 
 def practice_next_task(
@@ -22,13 +23,21 @@ def practice_next_task(
     assigned: Mapping[str, Sequence[StepsDimension] | None],
     history: Sequence[PracticeAttempt],
 ) -> tuple[StepsDimension, str] | None:
-    """Pass pinned task IDs and unit dimensions, and attempts oldest first, including the initial assessment."""
+    """The keys of assigned and each PracticeAttempt.task_id are the pinned scenario_id.
+
+    Pass assigned unit dimensions and attempts oldest first, including the initial assessment.
+    practice_skill is the sole skill of the attempt's pinned practice unit, even after removal
+    from the assignment list. Use None for the initial assessment and multi-skill tasks.
+    """
     skills = {task: dims[0] for task, dims in assigned.items() if dims and len(dims) == 1}
     finished = set()
+    counts: Counter[StepsDimension] = Counter()
     levels: dict[StepsDimension, list[int]] = defaultdict(list)
     for attempt in history:
         if attempt.submit_source is None:
             continue
+        if attempt.practice_skill is not None and attempt.task_id not in finished:
+            counts[attempt.practice_skill] += 1
         finished.add(attempt.task_id)
         if attempt.submit_source == "participant" and not is_retired_protocol(attempt.scoring_protocol):
             for skill, level in attempt.levels.items():
@@ -40,8 +49,6 @@ def practice_next_task(
             choices[skill].append(task)
     if not choices:
         return None
-
-    counts = Counter(skills[task] for task in finished if task in skills)
 
     def order(kind: str, key: str) -> bytes:
         # A stable permutation per person, independent of database order and process hash seeds.
