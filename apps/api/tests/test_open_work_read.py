@@ -35,6 +35,7 @@ def test_open_work_refuses_jobs_and_recent_activity_under_rls(plane):
         for kind, status in (
             ("score", "pending"), ("annotate_segments", "running"), ("feedback_chat_reply", "pending"),
             ("research_export", "running"), ("export", "retrying"),
+            ("generate", "running"),
         ):
             with plane.engine.begin() as conn:
                 conn.execute(text("UPDATE job_runs SET job_type=:kind, status=:status WHERE id=:id"),
@@ -53,3 +54,37 @@ def test_open_work_refuses_jobs_and_recent_activity_under_rls(plane):
             LatencySeed(conn).reply(tenant, session, {})
         with pytest.raises(psycopg.Error, match="session activity"):
             check()
+
+
+def test_idle_read_reports_registry_coverage(plane, capsys):
+    command.upgrade(plane.cfg, "head")
+    with plane.engine.begin() as conn:
+        seed = LatencySeed(conn)
+        seed.now -= timedelta(hours=1)
+        seed.session_for("registered")
+        seed.session_for("outside_registry", register=False)
+        seed.job("registered", "running", job_type="assessment_autorevoke")
+        conn.exec_driver_sql("ANALYZE sessions, job_runs")
+    capsys.readouterr()
+    apply_schema_one_shot(database_url=plane.url, filename="open-work-read.sql")
+    output = capsys.readouterr().out
+    assert "open-work: tenants checked=1" in output
+    assert "open-work: coverage table=sessions counted=1 estimate=2" in output
+    assert "open-work: coverage table=job_runs counted=1 estimate=1" in output
+    assert "outside_registry" not in output
+
+
+@pytest.mark.parametrize("activity", ["score", "tool"])
+def test_recent_activity_on_an_old_session_blocks_scale_rest(plane, activity):
+    command.upgrade(plane.cfg, "head")
+    with plane.engine.begin() as conn:
+        seed = LatencySeed(conn)
+        seed.now -= timedelta(hours=1)
+        session = seed.session_for("synthetic")
+        seed.now += timedelta(hours=1)
+        if activity == "score":
+            seed.score_run("synthetic", session)
+        else:
+            seed.tool("synthetic", session, seed.identity(), 1)
+    with pytest.raises(psycopg.Error, match="session activity"):
+        apply_schema_one_shot(database_url=plane.url, filename="open-work-read.sql")

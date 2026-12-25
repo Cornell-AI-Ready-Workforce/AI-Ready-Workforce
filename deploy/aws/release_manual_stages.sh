@@ -74,28 +74,43 @@ restore_release() {
 
 scale_services() {
   local sizes database_class maximum connections component count live
+  local updated="" status
   local -a services=(aiw-dedicated-worker aiw-dedicated-api aiw-dedicated-app)
   sizes="$(jq -ce --arg size "${STAGE#scale-}" '
     .[$size] | select(all(.worker, .api, .app; type == "number" and . > 0 and . == floor))
   ' deploy/aws/capacity.json)" || { echo "invalid $STAGE counts in capacity.json" >&2; return 1; }
 
+  live="$(read_release_services "${services[@]}")" || { echo "cannot check ECS service stability" >&2; return 1; }
+  jq -e 'all(.services[];
+    (.deployments | length) == 1 and .pendingCount == 0
+    and (.desiredCount | type) == "number" and .runningCount == .desiredCount
+  )' <<<"$live" >/dev/null || {
+    echo "$STAGE blocked: ECS services are not stable. Wait for the deployment to finish." >&2
+    return 1
+  }
+
   if [[ "$STAGE" == scale-batch ]]; then
     database_class="$(aws rds describe-db-instances --region "$AWS_REGION" \
-      --db-instance-identifier aiw-staging-postgres --query 'DBInstances[0].DBInstanceClass' --output text)"
+      --db-instance-identifier aiw-staging-postgres --query 'DBInstances[0].DBInstanceClass' --output text)" || {
+      echo "cannot read the staging database class" >&2
+      return 1
+    }
+    # Nominal PostgreSQL limit = floor(listed memory in bytes / 9531392). RDS reserves some memory.
     case "$database_class" in
       db.t4g.medium) maximum=450 ;;
       db.t4g.large) maximum=901 ;;
-      *) echo "no verified connection limit for $database_class" >&2; return 1 ;;
+      *) echo "no nominal connection limit for $database_class" >&2; return 1 ;;
     esac
     connections="$(jq -r '11 * .api + 22 * .worker' <<<"$sizes")"
     if (( connections * 100 > maximum * 80 )); then
-      echo "$database_class: $connections possible connections exceed 80% of $maximum" >&2
+      echo "$database_class: $connections possible connections exceed 80% of $maximum nominal connections" >&2
       return 1
     fi
   else
     # The reviewed migrations task uses the admin context and the release CI gate.
     deploy/aws/release_fast_lane.sh schema-one-shot-open-work-read "$SHA" || {
-      echo "scale-rest blocked: check the open-work task and wait for idle sessions and jobs" >&2
+      echo "scale-rest blocked: the open-work check did not pass or did not run." \
+        "Inspect the migrations task and its logs." >&2
       return 1
     }
   fi
@@ -103,9 +118,17 @@ scale_services() {
   for component in "${services[@]}"; do
     count="$(jq -r --arg name "${component#aiw-dedicated-}" '.[$name]' <<<"$sizes")"
     aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" \
-      --service "$component" --desired-count "$count" --output json >/dev/null
+      --service "$component" --desired-count "$count" --output json >/dev/null || {
+      status=$?
+      echo "$STAGE failed to update $component. Services already updated: ${updated:-none}" >&2
+      return "$status"
+    }
+    updated="${updated}${updated:+ }$component"
   done
-  aws ecs wait services-stable --region "$AWS_REGION" --cluster "$CLUSTER" --services "${services[@]}"
+  aws ecs wait services-stable --region "$AWS_REGION" --cluster "$CLUSTER" --services "${services[@]}" || {
+    echo "ECS stability wait failed. Services already updated: $updated" >&2
+    return 1
+  }
   live="$(read_release_services "${services[@]}")" || { echo "cannot verify ECS service counts" >&2; return 1; }
   jq -r '.services[] | "\(.serviceName) desired=\(.desiredCount) running=\(.runningCount)"' <<<"$live"
   jq -e --argjson sizes "$sizes" 'all(.services[];

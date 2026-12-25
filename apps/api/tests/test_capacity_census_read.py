@@ -2,8 +2,10 @@
 
 from datetime import datetime, timezone
 import re
+from uuid import uuid4
 
-from sqlalchemy import text
+import pytest
+from sqlalchemy import create_engine, text
 
 from app.db.session import engine
 from latency_census_fixtures import SECRET, LatencySeed
@@ -12,7 +14,23 @@ from test_ws23_employee_links import employee_assignment as employee_assignment,
 from test_ws23_scenarios import scenario_library as scenario_library
 
 
-def test_capacity_census_read(client, operator_headers, employee_assignment, capsys):
+@pytest.fixture
+def census_url():
+    role = "capacity_" + uuid4().hex
+    with engine.begin() as conn:
+        conn.exec_driver_sql(f"CREATE ROLE {role} NOLOGIN NOSUPERUSER NOBYPASSRLS")
+        conn.exec_driver_sql(f"GRANT USAGE ON SCHEMA public TO {role}")
+        conn.exec_driver_sql(f"GRANT SELECT ON ALL TABLES IN SCHEMA public TO {role}")
+    url = engine.url.update_query_dict({"options": f"-crole={role}"})
+    try:
+        yield url
+    finally:
+        with engine.begin() as conn:
+            conn.exec_driver_sql(f"DROP OWNED BY {role}")
+            conn.exec_driver_sql(f"DROP ROLE {role}")
+
+
+def test_capacity_census_read(client, operator_headers, employee_assignment, capsys, census_url):
     org, assignment = employee_assignment
     response = upload_employees(client, operator_headers, org, assignment["scenario_id"],
                                 b"email\na@acme.example\nb@acme.example\n")
@@ -29,8 +47,15 @@ def test_capacity_census_read(client, operator_headers, employee_assignment, cap
             conn.execute(text("UPDATE llm_call_records SET model_id_called='model-test' WHERE id=:id"), dict(id=call))
             seed.call(tenant, session, params={"http_status": 200})
 
+    reader = create_engine(census_url)
+    try:
+        with reader.connect() as conn:
+            assert conn.scalar(text("SELECT row_security_active('sessions')"))
+            assert conn.scalar(text("SELECT count(*) FROM sessions")) == 0
+    finally:
+        reader.dispose()
     capsys.readouterr()
-    apply_schema_one_shot(database_url=engine.url.render_as_string(hide_password=False),
+    apply_schema_one_shot(database_url=census_url.render_as_string(hide_password=False),
                           filename="capacity-census-read.sql")
     output = capsys.readouterr().out
     assert all(value not in output for value in (SECRET, "census_a", "census_b", "@acme.example", *seed.ids))

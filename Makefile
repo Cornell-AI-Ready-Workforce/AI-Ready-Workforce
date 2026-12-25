@@ -114,16 +114,15 @@ aws-first-boot-dry-run:
 
 staging-destroy:
 	@bash -c 'set -euo pipefail; \
-		[[ "$${CONFIRM_STAGING_DESTROY:-}" == "aiw-staging" ]] || { echo "Set CONFIRM_STAGING_DESTROY=aiw-staging to continue." >&2; exit 2; }; \
-		[[ -n "$(AWS_STAGING_ACCOUNT_ID)" ]] || { echo "Set AWS_STAGING_ACCOUNT_ID to the exact 12-digit staging account." >&2; exit 2; }; \
-		[[ -n "$(AWS_STAGING_DEPLOYMENT_ROLE_ARN)" ]] || { echo "Set AWS_STAGING_DEPLOYMENT_ROLE_ARN to the bootstrap deployment role." >&2; exit 2; }; \
-		[[ -f "$(AWS_STAGING_BACKEND_CONFIG)" ]] || { echo "Missing $(AWS_STAGING_BACKEND_CONFIG)." >&2; exit 2; }; \
-		[[ -f "$(AWS_STAGING_TFVARS_FILE)" ]] || { echo "Missing $(AWS_STAGING_TFVARS_FILE)." >&2; exit 2; }; \
+		source deploy/aws/staging_destroy_checks.sh; \
+		check_destroy_inputs "$${CONFIRM_STAGING_DESTROY:-}" "$(AWS_STAGING_ACCOUNT_ID)" \
+			"$(AWS_STAGING_DEPLOYMENT_ROLE_ARN)" "$(AWS_STAGING_BACKEND_CONFIG)" "$(AWS_STAGING_TFVARS_FILE)"; \
 		read -r access_key secret_key session_token <<< "$$(aws --region "$(AWS_STAGING_REGION)" sts assume-role --role-arn "$(AWS_STAGING_DEPLOYMENT_ROLE_ARN)" --role-session-name aiw-staging-destroy --query "Credentials.[AccessKeyId,SecretAccessKey,SessionToken]" --output text)"; \
 		[[ -n "$$access_key" && -n "$$secret_key" && -n "$$session_token" ]] || { echo "Failed to assume the staging deployment role." >&2; exit 2; }; \
 		assumed_aws() { AWS_ACCESS_KEY_ID="$$access_key" AWS_SECRET_ACCESS_KEY="$$secret_key" AWS_SESSION_TOKEN="$$session_token" aws --region "$(AWS_STAGING_REGION)" "$$@"; }; \
 		actual_account="$$(assumed_aws sts get-caller-identity --query Account --output text)"; \
 		[[ "$$actual_account" == "$(AWS_STAGING_ACCOUNT_ID)" ]] || { echo "Refusing staging destroy in AWS account $$actual_account." >&2; exit 2; }; \
+		check_database_deletion_protection; \
 		for schedule in aiw-dedicated-analytics-delivery-hourly aiw-dedicated-audit-chain-nightly; do \
 			if schedule_lookup="$$(assumed_aws scheduler get-schedule --group-name default --name "$$schedule" 2>&1)"; then \
 				assumed_aws scheduler delete-schedule --group-name default --name "$$schedule"; \

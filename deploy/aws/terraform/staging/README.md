@@ -76,12 +76,43 @@ selected mode and makes no ingress change.
   CloudWatch Logs group `cu-cis-aireadywf-flowlogs` (created 2026-07-29, not
   managed by this root).
 
+## Batch capacity
+
+Both stages require one deployment per service, no pending tasks and equal
+running and desired counts before they check the database or open work.
+`scale-batch` checks the live RDS class against an 80% connection budget.
+The limits of 450 and 901 connections are nominal. RDS reserves some memory.
+A rolling deploy at batch size can double the possible connections from 396
+to 792 while old and new tasks overlap. That exceeds the large class budget.
+
+Close entry before `scale-rest`. Its `open-work-read` migrations task needs
+green CI and `aiw-admin`. It blocks on outstanding work or session activity
+in the last 30 minutes. Both stages set [capacity](../../capacity.json) in worker,
+API, app order and verify stable counts.
+Push the API image for the chosen SHA with `deploy/aws/one-shots/open-work-read.sql`
+before the check. Inspect the task log for the number of registered tenants
+checked and the counted rows against PostgreSQL estimates for each table.
+Estimates can be stale or unknown. Check any gap before relying on the result.
+
 ## Staging cost cap
 
 The `$225` monthly AWS Budget and Cost Anomaly Detection alerts are warnings,
 not an automatic shutdown. After the first authorized apply, confirm the email
 subscription before treating Budget, Cost Anomaly Detection, or CloudWatch
-alarm delivery as live. The real cost cap is:
+alarm delivery as live. The destroy target removes selected resources after
+approval. It cannot cap spending. Retained snapshots can still incur charges.
+
+For an approved teardown, first confirm that the bootstrap deployment role
+has permission to create the final snapshot. Use the staging account and region.
+
+1. Turn off deletion protection for `aiw-staging-postgres` in RDS and wait
+   for the change to take effect. Keep protection enabled in Terraform.
+2. Confirm in RDS that the snapshot name `aiw-staging-postgres-final` is free.
+   If the name is in use, stop and preserve the existing snapshot. Restore
+   deletion protection if you defer the teardown.
+3. Run the command below. The target reads deletion protection before any
+   change to schedules or services. It stops if protection is on or the read
+   cannot confirm it is off. The snapshot name check is manual.
 
 ```bash
 CONFIRM_STAGING_DESTROY=aiw-staging \

@@ -21,6 +21,15 @@ data "aws_iam_policy_document" "deployment_data" {
   }
 
   statement {
+    sid     = "CreateStagingDatabaseFinalSnapshot"
+    actions = ["rds:CreateDBSnapshot"]
+    resources = [
+      "arn:aws:rds:${var.aws_region}:${var.aws_account_id}:db:aiw-staging-postgres",
+      "arn:aws:rds:${var.aws_region}:${var.aws_account_id}:snapshot:aiw-staging-postgres-final",
+    ]
+  }
+
+  statement {
     sid = "ManageStagingDatabaseParameterGroup"
     actions = [
       "rds:AddTagsToResource",

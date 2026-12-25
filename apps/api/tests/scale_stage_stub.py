@@ -41,12 +41,20 @@ match args[:2]:
     case ["rds", "describe-db-instances"]:
         assert value("--db-instance-identifier") == "aiw-staging-postgres"
         log("budget")
+        if scenario == "lookup-failed":
+            sys.exit(254)
+        if scenario == "unknown":
+            print("db.unknown")
+            sys.exit(0)
         print("db.t4g.medium" if scenario == "budget" else "db.t4g.large")
     case ["ecs", "describe-task-definition"]:
         print('{"taskDefinition":{"containerDefinitions":[{"name":"migrations"}]}}')
     case ["ecs", "register-task-definition"]:
         print('{"taskDefinition":{"taskDefinitionArn":"arn:test"}}')
     case ["ecs", "run-task"]:
+        if scenario == "not-started":
+            log("not-started")
+            sys.exit(254)
         command = json.loads(value("--overrides"))["containerOverrides"][0]["command"]
         assert command == ["python", "apps/api/scripts/apply_schema_one_shot.py", "open-work-read.sql"]
         print('{"tasks":[{"taskArn":"arn:task"}]}')
@@ -60,6 +68,8 @@ match args[:2]:
         service = value("--service")
         count = value("--desired-count")
         log(f"{service} {count}")
+        if scenario == "update-failed" and service == "aiw-dedicated-api":
+            sys.exit(254)
         (root / service).write_text(count)
     case ["ecs", "wait"] if args[2] == "services-stable":
         services = args[args.index("--services") + 1:]
@@ -67,12 +77,21 @@ match args[:2]:
         log("wait")
         sys.exit(42 if scenario == "unstable" else 0)
     case ["ecs", "describe-services"]:
-        log("counts")
+        names = args[args.index("--services") + 1:args.index("--output")]
+        assert names == ["aiw-dedicated-" + name for name in ("worker", "api", "app")]
+        log("counts" if (root / names[0]).exists() else "stability")
         services = []
-        for path in root.glob("aiw-dedicated-*"):
-            count = int(path.read_text())
+        for name in names:
+            path = root / name
+            count = int(path.read_text()) if path.exists() else 1
             services.append({"serviceName": path.name, "desiredCount": count,
-                             "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
+                             "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
+        if scenario == "rolling":
+            services[-1]["deployments"].append({"status": "ACTIVE"})
+        if scenario == "pending":
+            services[1]["pendingCount"] = 1
+        if scenario == "short":
+            services[0]["runningCount"] = 0
         print(json.dumps({"services": services, "failures": []}))
     case _:
         sys.exit(f"unexpected command {args}")

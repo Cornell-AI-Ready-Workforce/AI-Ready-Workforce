@@ -9,6 +9,12 @@ DO $$
 DECLARE
     tenant text;
     cutoff timestamptz := now() - interval '30 minutes';
+    tenants_checked bigint := 0;
+    jobs bigint := 0;
+    sessions_checked bigint := 0;
+    outstanding bigint := 0;
+    recent bigint := 0;
+    coverage record;
 BEGIN
     FOR tenant IN
         SELECT id FROM public.organizations
@@ -18,16 +24,15 @@ BEGIN
             WHERE NULLIF(current_setting('aiw.migration_tenant_id', true), '') IS NOT NULL
     LOOP
         PERFORM set_config('app.current_tenant_id', tenant, true);
+        tenants_checked := tenants_checked + 1;
+        SELECT jobs + count(*), outstanding + count(*) FILTER (
+            WHERE job_type NOT IN ('assessment_autorevoke', 'session_timebox_sweep')
+              AND status IN ('pending', 'retrying', 'running'))
+        INTO jobs, outstanding FROM public.job_runs WHERE tenant_id = tenant;
+        SELECT sessions_checked + count(*), recent + count(*) FILTER (
+            WHERE created_at >= cutoff OR updated_at >= cutoff)
+        INTO sessions_checked, recent FROM public.sessions WHERE tenant_id = tenant;
         IF EXISTS (
-            SELECT FROM public.job_runs WHERE tenant_id = tenant
-              AND job_type IN ('score', 'annotate_segments', 'feedback_chat_reply', 'export', 'research_export')
-              AND status IN ('pending', 'retrying', 'running')
-        ) THEN
-            RAISE EXCEPTION 'open-work: jobs outstanding';
-        END IF;
-        IF EXISTS (
-            SELECT FROM public.sessions WHERE tenant_id = tenant AND (created_at >= cutoff OR updated_at >= cutoff)
-        ) OR EXISTS (
             SELECT FROM public.event_logs WHERE tenant_id = tenant AND created_at >= cutoff
         ) OR EXISTS (
             SELECT FROM public.score_runs WHERE tenant_id = tenant AND created_at >= cutoff
@@ -38,8 +43,24 @@ BEGIN
         ) OR EXISTS (
             SELECT FROM public.candidate_workspace_tool_invocations WHERE tenant_id = tenant AND updated_at >= cutoff
         ) THEN
-            RAISE EXCEPTION 'open-work: session activity within 30 minutes';
+            recent := recent + 1;
         END IF;
     END LOOP;
+    RAISE NOTICE 'open-work: tenants checked=%', tenants_checked;
+    FOR coverage IN
+        SELECT source, counted,
+               CASE WHEN reltuples < 0 THEN 'unknown' ELSE round(reltuples)::bigint::text END AS estimate
+        FROM (VALUES ('sessions', sessions_checked), ('job_runs', jobs)) AS totals(source, counted)
+        LEFT JOIN pg_catalog.pg_class ON oid = to_regclass('public.' || source)
+    LOOP
+        RAISE NOTICE 'open-work: coverage table=% counted=% estimate=%',
+            coverage.source, coverage.counted, COALESCE(coverage.estimate, 'unknown');
+    END LOOP;
+    IF outstanding > 0 THEN
+        RAISE EXCEPTION 'open-work: jobs outstanding';
+    END IF;
+    IF recent > 0 THEN
+        RAISE EXCEPTION 'open-work: session activity within 30 minutes';
+    END IF;
 END $$;
 ROLLBACK;

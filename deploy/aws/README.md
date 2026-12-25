@@ -168,11 +168,10 @@ for completed successful push runs on the gate SHA. Without a revision argument,
 new image) between `register` and `roll`. `roll-api-worker` and `roll-app` remain
 available as separate stages and use the same PRIMARY poll. `scale-worker-<n>`
 (1–9) changes only workers for one-shots. Rolls preserve counts.
-`scale-batch` checks the live RDS class against an 80% connection budget.
-Close entry before `scale-rest`. Its `open-work-read` migrations task needs
-green CI and `aiw-admin`. It blocks on outstanding work or session activity
-in the last 30 minutes. Both stages set [capacity](capacity.json) in worker,
-API, app order and verify stable counts.
+Read the [batch capacity checks](terraform/staging/README.md#batch-capacity)
+before `scale-batch`. A deploy at batch size can double the possible database
+connections from 396 to 792. Before `scale-rest`, close entry and push the API
+image for the chosen SHA. It must contain `deploy/aws/one-shots/open-work-read.sql`.
 
 Build refuses a dirty tree or a `HEAD` that differs from the SHA. Run
 `plan` after `render`; unchanged units are skipped. Build, push, and scan may
