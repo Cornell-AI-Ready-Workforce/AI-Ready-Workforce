@@ -143,7 +143,12 @@ import builtins
 import contextlib
 import io
 import json
+import os
 import sys
+
+# OpenBLAS reserves address space for each thread and defaults to one thread per host
+# core, which exceeds the memory cap below before participant code starts.
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
 payload = json.loads(sys.stdin.read())
 segments = payload["segments"]
