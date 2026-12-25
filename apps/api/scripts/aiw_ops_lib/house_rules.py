@@ -8,8 +8,10 @@ from lxml import html
 
 YOU = re.compile(r'\[You\] <you@[^<>\s@]+>')
 YOU_ADDRESS = re.compile(r'(?:^|[<\s,;])you@', re.I)
+ADDRESS = re.compile(r'[^\s<>,;@]+@[^\s<>,;@]+')
 NUMBERED = re.compile(r'(?m)^[ \t]*(\d+)[.)][ \t]+\S')
 RETIRED = re.compile(r'\buse the templates\b|\bencouraged to use the AI Assistant\b', re.I)
+POSSESSIVE = re.compile(r"['’]s\b")
 NAME_PART = r"[^\W\d_]+(?:[-'’][^\W\d_]+)*"
 NAME = re.compile(rf"(?<![\w'’-])(?=({NAME_PART}) (?:de )?({NAME_PART})(?![\w'’-]))")
 IDENTIFIER = re.compile(r'\b(?:[A-Z]+(?:-[A-Z]+)*(?:-\d+|\d{3,})[A-Z0-9-]*|\d{5,})\b')
@@ -27,6 +29,15 @@ def _prompts(manifest, key):
             yield path, str(variant['prompt']).strip()
 
 
+def _list_ends_paragraph(paragraph):
+    for line in reversed(paragraph.splitlines()):
+        if NUMBERED.match(line):
+            return True
+        if not line.startswith((' ', '\t')):
+            return False
+    return False
+
+
 def _brief(path, prompt, count):
     # A numbered ask may have a blank line before it. It belongs to the first paragraph.
     paragraphs = re.split(r'\n[ \t\r]*\n(?!\s*\d+[.)]\s)', prompt)
@@ -40,7 +51,7 @@ def _brief(path, prompt, count):
         if count >= 2:
             yield _finding('P14', path, f'This task has {count} deliverables. '
                            'Use a numbered list if they are separate asks.')
-    elif numbers != NUMBERED.findall(paragraphs[0]) or not NUMBERED.match(paragraphs[0].splitlines()[-1]):
+    elif numbers != NUMBERED.findall(paragraphs[0]) or not _list_ends_paragraph(paragraphs[0]):
         yield _finding('P14', path, 'The numbered list must end the first paragraph.')
     elif len(numbers) < 2 or numbers != [str(i + 1) for i in range(len(numbers))]:
         yield _finding('P14', path, 'Number two or more asks in order starting at 1.')
@@ -48,18 +59,19 @@ def _brief(path, prompt, count):
         yield _finding('P14', path, 'Retired template or Assistant instructions remain.')
 
 
-def _email(path, headers, first, draft):
+def _email(path, headers, first, draft, primary):
     recipient = headers.get('to', '')
     participant = '[You]' in recipient or YOU_ADDRESS.search(recipient)
     if draft:
         if not YOU.fullmatch(headers.get('from', '')) or not recipient or participant:
             yield _finding('P12', path, 'Expected [You] <you@domain> as sender and a recipient other than [You].')
         return
-    if not participant or re.search(r'[,;\n]', recipient) or headers.get('cc') or headers.get('bcc'):
+    # A primary request can have a placeholder instead of an address. Only To determines the group.
+    if not (participant or primary) or len(ADDRESS.findall(recipient)) > 1:
         return
     if not YOU.fullmatch(recipient):
         yield _finding('P10', path, 'Expected [You] <you@domain> in To.')
-    if not first.startswith('Hi,') or '[You]' in first:
+    if not first.startswith('Hi,') or re.search(r'\[[^]]*\]', first):
         yield _finding('P11', path, 'Expected Hi, on the first line.')
 
 
@@ -74,14 +86,14 @@ def _document(item, path):
         profile = root.get('data-profile')
         if profile not in ('email', 'document'):
             return
+        for br in root.iter('br'):
+            br.tail = '\n' + (br.tail or '')
         headers = {p.get('data-field'): p.text_content().strip()
                    for p in root.xpath('//header[@data-email]//*[@data-field]')}
         body = root.xpath('//section[@data-body]' if profile == 'email' else '//main')
-        selector = './/p|.//table|.//ul|.//ol|.//blockquote' if draft else './/p'
+        selector = './/p|.//table|.//ul|.//ol|.//blockquote' if draft else './p'
         blocks = [node for container in body for node in container.xpath(selector)]
         # A source may use a paragraph containing only a line break as a spacer.
-        for br in root.iter('br'):
-            br.tail = '\n' + (br.tail or '')
         lines = [block.text_content().strip() for block in blocks
                  if draft or block.text_content().strip() or block.find('br') is None]
     elif mode == 'document_v1':
@@ -95,7 +107,7 @@ def _document(item, path):
         return
     if profile == 'email':
         first = lines[0].splitlines()[0] if lines and lines[0] else ''
-        yield from _email(path, headers, first, draft)
+        yield from _email(path, headers, first, draft, meta.get('primary_source') is True)
     # Blank paragraphs in a draft provide an editing target. Header-only drafts have none (L695).
     if draft and not lines:
         yield _finding('body', path, 'Draft has no editable body block.')
@@ -118,6 +130,7 @@ def _names(text):
     # Capitalization cannot reliably distinguish people from titles or organizations.
     # Overlapping pairs let a name follow another capitalized word.
     text = re.sub(r'\bTitle:[^\n"]+', '', text)
+    text = POSSESSIVE.sub('', text)
     names = set()
     for match in NAME.finditer(text):
         first, last = match.groups()
@@ -145,7 +158,7 @@ def _leftovers(unit, texts):
              for row in binding['facts']}
     if 1 not in facts or 2 not in facts:
         return
-    words = set(re.findall(r"[\w'’-]+", facts[2].casefold()))
+    words = set(re.findall(r"[\w'’-]+", POSSESSIVE.sub('', facts[2]).casefold()))
     names = {name for name in _names(facts[1]) if not words.issuperset(name.casefold().split())}
     identifiers = set(IDENTIFIER.findall(facts[1])) - set(IDENTIFIER.findall(facts[2]))
     for path, text in texts:

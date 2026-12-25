@@ -149,13 +149,19 @@ def test_numbered_list_must_end_the_first_paragraph():
     assert [w['detail'] for w in findings(data)] == ['The numbered list must end the first paragraph.']
 
 
+def test_last_numbered_item_can_continue_on_indented_lines():
+    data = bundle(draft('a'), draft('b'), prompt='Role\n1. A\n2. B\n   C\n\tD\n\nEmail\n\n15 minutes')
+    assert not findings(data)
+
+
 @pytest.mark.parametrize('first', ['Hi, A.', 'Hi,\u00a0<br>A.'])
 def test_greeting_can_share_the_first_line(first):
     assert not findings(bundle(email('A', YOU, first)))
 
 
-def test_placeholder_in_greeting_is_flagged():
-    assert [w['rule'] for w in findings(bundle(email('A', YOU, 'Hi, [You]')))] == ['P11']
+@pytest.mark.parametrize('first', ['Hi, [You]', 'Hi, [Your name]'])
+def test_placeholder_in_greeting_is_flagged(first):
+    assert [w['rule'] for w in findings(bundle(email('A', YOU, first)))] == ['P11']
 
 
 def test_you_must_start_the_address():
@@ -163,10 +169,21 @@ def test_you_must_start_the_address():
     assert not findings(bundle(email('A', address, 'B,'), email(YOU, address, '', draft=True)))
 
 
-@pytest.mark.parametrize('separator', [', ', '; '])
+@pytest.mark.parametrize('separator', [', ', '; ', '<br>'])
 def test_group_email_is_exempt_from_recipient_and_greeting_rules(separator):
     message = email('A', 'you@example.org' + separator + 'b@example.org', 'B,', primary=True)
     assert not findings(bundle(message))
+
+
+@pytest.mark.parametrize('separator', [' and ', '<br>'])
+def test_group_email_with_display_names_is_exempt(separator):
+    message = email('A', YOU + separator + 'B &lt;b@x&gt;', 'Hi [You],')
+    assert not findings(bundle(message))
+
+
+def test_comma_in_display_name_is_one_recipient():
+    message = email('A', '[You], Analyst &lt;you@example.org&gt;', 'Hi [You],')
+    assert [w['rule'] for w in findings(bundle(message))] == ['P10', 'P11']
 
 
 def test_task_two_brief_is_checked_for_leftovers():
@@ -184,10 +201,31 @@ def test_task_one_name_variants(name):
     assert [w['rule'] for w in findings(data)] == ['leftovers']
 
 
+@pytest.mark.parametrize(('notes', 'text'), [('Ada Lane', "Ada Lane's note"), ('Ada Lane’s note', 'Ada Lane')])
+def test_task_one_name_matches_across_possessive_forms(notes, text):
+    data = two_tasks(notes)
+    data['materials']['attempt_2'] = [{'title': 'File', 'file': 'f', 'content': text, 'metadata': {}}]
+    assert [w['rule'] for w in findings(data)] == ['leftovers']
+
+
+def test_possessive_name_in_task_two_facts_is_shared():
+    data = two_tasks("Ada O'Neil")
+    data['scoring']['files']['2'] = json.dumps({'notes': "Ada O'Neil’s note"})
+    data['materials']['attempt_2'] = [{'title': "Ada O'Neil", 'file': 'f', 'content': '', 'metadata': {}}]
+    assert not findings(data)
+
+
 def test_blank_source_table_is_not_an_empty_paragraph():
     item = {'file': 'source.html', 'metadata': {'content_mode': 'source_html_v1'},
             'content': '<html data-profile="document"><body><main>'
                        '<table><tr><td></td></tr></table></main></body></html>'}
+    assert not findings(bundle(item))
+
+
+def test_empty_source_paragraph_in_a_table_cell_is_allowed():
+    item = {'file': 'source.html', 'metadata': {'content_mode': 'source_html_v1'},
+            'content': '<html data-profile="document"><body><main>'
+                       '<table><tr><td>A</td><td><p></p></td></tr></table></main></body></html>'}
     assert not findings(bundle(item))
 
 
@@ -199,14 +237,17 @@ def test_draft_with_nested_paragraph_has_editable_body():
     assert not findings(bundle(item))
 
 
-def test_primary_source_addressed_to_someone_else_is_not_a_participant_request():
-    assert not findings(bundle(email('A', 'person@example.org', 'B,', primary=True)))
+@pytest.mark.parametrize('recipient', ['You', '[Your name] &lt;name@x.example&gt;', 'person@example.org'])
+def test_primary_source_checks_recipient_and_greeting_without_participant_marker(recipient):
+    message = email('A', recipient, 'Hi [You],', primary=True)
+    assert [w['rule'] for w in findings(bundle(message))] == ['P10', 'P11']
 
 
-def test_participant_email_with_a_copy_is_a_group_message():
-    message = email('A', YOU, 'B,')
-    message['content'] = message['content'].replace('</header>', '<p data-field="cc">b@example.org</p></header>')
-    assert not findings(bundle(message))
+@pytest.mark.parametrize('field', ['cc', 'bcc'])
+def test_participant_email_with_a_copy_still_checks_the_greeting(field):
+    message = email('A', YOU, 'Hi [You],')
+    message['content'] = message['content'].replace('</header>', f'<p data-field="{field}">b@example.org</p></header>')
+    assert [w['rule'] for w in findings(bundle(message))] == ['P11']
 
 
 def test_list_numbering_must_start_at_one_and_have_no_gaps():
