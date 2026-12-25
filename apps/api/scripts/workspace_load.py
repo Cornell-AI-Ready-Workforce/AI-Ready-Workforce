@@ -1,176 +1,41 @@
-"""Measure active candidate workspaces followed by synchronized scoring submissions."""
+"""Measure participant batches or synchronized scoring submissions."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import hmac
 import json
 import math
+import os
 import random
 import re
 import sys
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import AsyncExitStack
-from datetime import datetime, timezone
 from pathlib import Path
-from threading import Barrier, BrokenBarrierError
 from urllib.parse import parse_qs, urlsplit
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import httpx
-import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.workspace_load_turn import pending_turn, settled_outcome
 from scripts.scale_post_submit import DebriefReadFailure, post_submit
-from scripts.scale_artifacts import UnsupportedArtifactFormat, revision_payload, save_artifact
+from scripts.scale_artifacts import save_artifact
+from scripts.scale_score_burst import load_participants, requests as requests, run_load
 from scripts.scale_latency import latency_summary
 
 
-class LoadFailure(Exception):
-    """A bounded diagnostic safe for the aggregate report."""
-
-
-def load_participants(path: Path, *, expected_count: int) -> list[dict]:
-    participants = json.loads(path.read_text())
-    if not isinstance(participants, list) or len(participants) != expected_count:
-        raise ValueError(f"Manifest must contain exactly {expected_count} participants")
-    for row in participants:
-        UUID(row["session_id"])
-        UUID(row["artifact_id"])
-        if not isinstance(row.get("token"), str) or not row["token"].strip():
-            raise ValueError("Every participant requires a candidate token")
-        contents = row.get("save_contents")
-        if (not isinstance(contents, list) or len(contents) != 2 or contents[0] == contents[1]
-                or not all(isinstance(value, str) and 0 < len(value) <= 200_000 for value in contents)):
-            raise ValueError("Each editable artifact requires two distinct synthetic text revisions")
-    for field in ("session_id", "token", "artifact_id"):
-        if len({row[field] for row in participants}) != expected_count:
-            raise ValueError("Participants must have independent sessions, tokens, and artifacts")
-    return participants
-
-
-def run_load(
-    base_url: str, participants: list[dict], *, active_seconds: float = 300,
-    interval_seconds: float = 5, score_deadline_seconds: float = 900,
-    request_timeout: float = 30, max_p95_ms: float = 500, max_submission_spread_ms: float = 1000,
-) -> dict:
-    if not participants:
-        raise ValueError("At least one participant is required")
-    parsed = urlsplit(base_url)
-    if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password
-            or parsed.query or parsed.fragment or parsed.path not in {"", "/"}
-            or (parsed.scheme == "http" and parsed.hostname not in {"127.0.0.1", "localhost", "::1"})):
-        raise ValueError("Use an HTTPS API base URL, or HTTP on local loopback, without credentials or a path")
-    start = Barrier(len(participants))
-    submit = Barrier(len(participants))
-    wall_started = time.monotonic()
-    started_at = datetime.now(timezone.utc).isoformat()
-
-    def participant_run(participant):
-        metrics = defaultdict(list)
-        result = {"metrics": metrics, "error": None, "submitted_at": None, "completion_ms": None}
-        submission_released = False
-        root = f"{base_url.rstrip('/')}/v1/sessions/{participant['session_id']}"
-        artifact_url = f"{root}/workspace/artifacts/{participant['artifact_id']}"
-
-        with requests.Session() as client:
-            client.trust_env = False
-            client.headers["Authorization"] = f"Bearer {participant['token']}"
-
-            def request(method, url, operation, expected=200, **kwargs):
-                began = time.monotonic()
-                try:
-                    response = client.request(method, url, timeout=request_timeout, **kwargs)
-                except requests.RequestException:
-                    raise LoadFailure(f"{operation}_transport_error") from None
-                finally:
-                    metrics[operation].append((time.monotonic() - began) * 1000)
-                if response.status_code != expected:
-                    raise LoadFailure(f"{operation}_http_{response.status_code}")
-                try:
-                    return response.json()
-                except ValueError:
-                    raise LoadFailure(f"{operation}_invalid_json") from None
-
-            try:
-                session = request("GET", root, "preflight")
-                if session.get("id") != participant["session_id"] or session.get("status") != "active":
-                    raise LoadFailure("preflight_session_not_active")
-                start.wait(timeout=request_timeout * 5)
-                deadline = time.monotonic() + active_seconds
-                cycle = 0
-                while cycle == 0 or time.monotonic() < deadline:
-                    cycle_started = time.monotonic()
-                    for endpoint in ("artifacts", "conversation", "progress"):
-                        body = request("GET", f"{root}/workspace/{endpoint}", "workspace_read")
-                        if endpoint == "progress" and (
-                            not body.get("deliverables")
-                            or any(not item.get("selected_artifact_id") for item in body["deliverables"])
-                        ):
-                            raise LoadFailure("workspace_unlinked_deliverable")
-                    artifact = request("GET", artifact_url, "workspace_read")
-                    payload = revision_payload(artifact, content=participant["save_contents"][cycle % 2])
-                    request("POST", f"{artifact_url}/revisions", "workspace_save", expected=201, json=payload)
-                    cycle += 1
-                    time.sleep(max(0, min(deadline, cycle_started + interval_seconds) - time.monotonic()))
-                preflight = request("GET", f"{root}/score-preflight", "score_preflight")
-                if preflight.get("status") != "ready":
-                    raise LoadFailure("score_preflight_not_ready")
-                # No participant submits until every workspace has finished and passed preflight.
-                submit.wait(timeout=active_seconds + request_timeout * 5)
-                submission_released = True
-                result["submitted_at"] = time.monotonic()
-                submitted = request("POST", f"{root}/submit", "submit", json={})
-                job_id = str(UUID(submitted["score_job_id"]))
-                deadline = result["submitted_at"] + score_deadline_seconds
-                while time.monotonic() < deadline:
-                    job = request("GET", f"{base_url.rstrip('/')}/v1/jobs/{job_id}", "job_poll")
-                    if time.monotonic() >= deadline:
-                        raise LoadFailure("score_deadline_exceeded")
-                    if job.get("status") == "completed":
-                        result["completion_ms"] = (time.monotonic() - result["submitted_at"]) * 1000
-                        break
-                    if job.get("status") in {"failed_permanent", "cancelled"}:
-                        raise LoadFailure(f"score_{job['status']}")
-                    time.sleep(min(interval_seconds, max(0, deadline - time.monotonic())))
-                else:
-                    raise LoadFailure("score_deadline_exceeded")
-            except (LoadFailure, BrokenBarrierError, KeyError, ValueError, TypeError) as exc:
-                # Abort both barriers on preparation failure so peers cannot hang or partially submit.
-                if not submission_released:
-                    start.abort()
-                    submit.abort()
-                result["error"] = str(exc) if isinstance(exc, (LoadFailure, UnsupportedArtifactFormat)) else "workload_aborted"
-        return result
-
-    with ThreadPoolExecutor(max_workers=len(participants)) as pool:
-        results = list(pool.map(participant_run, participants))
-    metrics = defaultdict(list)
-    for result in results:
-        for operation, samples in result["metrics"].items():
-            metrics[operation].extend(samples)
-    operations = {name: latency_summary(samples) for name, samples in metrics.items()}
-    completions = [row["completion_ms"] for row in results if row["completion_ms"] is not None]
-    submissions = [row["submitted_at"] for row in results if row["submitted_at"] is not None]
-    spread = (max(submissions) - min(submissions)) * 1000 if submissions else None
-    errors = dict(Counter(row["error"] for row in results if row["error"]))
-    passed = (
-        len(completions) == len(participants) and not errors
-        and spread is not None and spread <= max_submission_spread_ms
-        and all(operations.get(name, {}).get("p95_ms", math.inf) < max_p95_ms
-                for name in ("workspace_read", "workspace_save", "submit"))
-    )
+def web_headers(session_id, token, secret):
+    # Match assessment-session-cookies.ts and session-binding.ts for disposable sessions.
+    signature = hmac.digest(secret.encode(), session_id.encode(), "sha256").hex()
+    csrf = uuid4().hex
     return {
-        "participants": len(participants), "completed": len(completions), "passed": passed,
-        "started_at": started_at, "finished_at": datetime.now(timezone.utc).isoformat(),
-        "active_seconds": active_seconds, "interval_seconds": interval_seconds,
-        "score_deadline_seconds": score_deadline_seconds, "max_p95_ms": max_p95_ms,
-        "max_submission_spread_ms": max_submission_spread_ms, "submission_spread_ms": spread,
-        "elapsed_seconds": time.monotonic() - wall_started, "operations": operations,
-        "submit_to_score": latency_summary(completions) if completions else None, "errors": errors,
+        "Cookie": f"aiw-session.{session_id}={token}; aiw-session-id.{session_id}={session_id}; "
+                  f"aiw-session-sig.{session_id}={signature}; aiw-csrf.{session_id}={csrf}",
+        "X-CSRF-Token": csrf,
     }
 
 
@@ -199,6 +64,7 @@ async def _gather_load_tasks(*coroutines):
 async def run_batch_load(
     base_url: str, participants: list[dict], *, active_seconds: float = 300, launch_seconds: float = 60,
     additional_base_urls: tuple[str, ...] = (),
+    app_base_urls: tuple[str, ...] = (),
     idle_poll_seconds: float = 4, active_poll_seconds: float = 2,
     turn_interval_seconds: float = 60, save_interval_seconds: float = 30,
     request_timeout: float = 300, max_p95_ms: float = 500,
@@ -207,7 +73,7 @@ async def run_batch_load(
     seed: int = 406,
 ) -> dict:
     """Launch a batch while polls continue independently of model latency."""
-    from scripts.scale_workload import model_delay
+    from scripts.scale_workload import model_delay, working_times
 
     parsed = urlsplit(base_url)
     if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password
@@ -218,11 +84,17 @@ async def run_batch_load(
                                 save_interval_seconds, request_timeout, max_p95_ms) <= 0
             or active_seconds < 0 or not 0 <= launch_seconds <= 60):
         raise ValueError("Positive intervals and budgets required; launch window must be within 0..60 seconds")
-    for origin in additional_base_urls:
+    for origin in (*additional_base_urls, *app_base_urls):
         parsed_origin = urlsplit(origin)
         if parsed_origin.scheme != "http" or parsed_origin.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed_origin.path not in {"", "/"} or parsed_origin.username or parsed_origin.password or parsed_origin.query or parsed_origin.fragment:
-            raise ValueError("Additional API replicas must use local loopback URLs")
+            raise ValueError("Additional API replicas and web apps must use local loopback URLs")
     origins = (base_url.rstrip('/'), *(url.rstrip('/') for url in additional_base_urls))
+    apps = tuple(url.rstrip("/") for url in app_base_urls)
+    binding_secret = os.environ["AIW_SESSION_BINDING_SECRET"] if apps else None
+    web_sessions = {}
+    durations = working_times(len(participants), active_seconds, seed) if apps else [active_seconds] * len(participants)
+    submissions = []
+    web_routes = Counter()
     metrics, errors, route_errors = defaultdict(list), Counter(), defaultdict(Counter)
     error_details = defaultdict(Counter)
     transport_errors = Counter()
@@ -268,8 +140,30 @@ async def run_batch_load(
                 poll_counts[route] += 1
                 if key in cache:
                     headers["If-None-Match"] = cache[key][0]
+            via_app = apps and (conditional or "/workspace/" in path or route == "feedback_chat_post")
+            if via_app:
+                app_origin, cookie_headers = web_sessions[key[0]]
+                _, _, resource, session_id, suffix = urlsplit(path).path.split("/", 4)
+                if resource not in {"sessions", "assessment-sessions"}:
+                    raise ValueError("Unexpected participant route")
+                path = f"{app_origin}/api/candidate/{session_id}/{suffix}"
+                del headers["Authorization"]
+                headers.update(cookie_headers)
+                if turn is not None:
+                    path += "?scale_seed=" + headers.pop("X-Scale-Seed")
+                    turn["app_origin"] = app_origin
+                web_routes[route] += 1
+            if route == "submit":
+                submissions.append(began - started)
             try:
                 response = await client_for(key[0]).request(method, path, headers=headers, **kwargs)
+                if via_app:
+                    # Next generates the ID used by request_completed, including for 304s.
+                    proxy_id = response.headers.get("X-Request-Id")
+                    if proxy_id:
+                        request_routes[proxy_id] = request_routes.pop(request_id)
+                    else:
+                        lifecycle_failures["missing_proxy_request_id"] += 1
                 if response.status_code == 304 and conditional and key in cache:
                     not_modified[route] += 1
                     return cache[key][1]
@@ -280,13 +174,14 @@ async def run_batch_load(
                     if pending_turn(response, turn, (time.monotonic() - began) * 1000):
                         return None
                     try:
-                        delay = float(response.headers["X-Scale-Model-Delay-Ms"])
-                        calls = int(response.headers["X-Scale-Model-Calls"])
-                        turn_deadline = float(response.headers["X-Scale-Turn-Deadline-Ms"])
+                        timing = response.json()["_scale"] if via_app else response.headers
+                        delay = float(timing["X-Scale-Model-Delay-Ms"])
+                        calls = int(timing["X-Scale-Model-Calls"])
+                        turn_deadline = float(timing["X-Scale-Turn-Deadline-Ms"])
                         if (not math.isfinite(delay) or delay < 0 or calls < 0
                                 or not math.isfinite(turn_deadline) or turn_deadline <= 0):
                             raise ValueError("Invalid model measurement")
-                    except (KeyError, ValueError):
+                    except (KeyError, TypeError, ValueError):
                         lifecycle_failures["missing_model_delay_measurement"] += 1
                     else:
                         turn.update(synthetic_delay_ms=delay, model_calls=calls, turn_deadline_ms=turn_deadline,
@@ -304,7 +199,8 @@ async def run_batch_load(
                     route_errors[route][f"{response.status_code}:invalid_json"] += 1
                     return DebriefReadFailure() if waiting and response.status_code < 500 else None
                 if (waiting and response.status_code == 409 and isinstance(body, dict)
-                        and body.get("detail") in {"Assessment feedback is not ready yet.", "self_assessment_required"}):
+                        and (body.get("detail") in {"Assessment feedback is not ready yet.", "self_assessment_required"}
+                             or (via_app and body.get("error_code") in {"feedback_pending", "self_assessment_required"}))):
                     pending[route] += 1
                     return None
                 if response.status_code != expected:
@@ -368,6 +264,10 @@ async def run_batch_load(
                     return
                 participant = {**participant, **launched, "token": launched["access_token"]}
             headers = {"Authorization": f"Bearer {participant['token']}"}
+            if apps:
+                web_sessions[headers["Authorization"]] = (
+                    apps[index % len(apps)], web_headers(participant["session_id"], participant["token"], binding_secret),
+                )
             root = origin + f"/v1/sessions/{participant['session_id']}"
             if "launch_token" in participant:
                 if await request("POST", root + "/events", "preflight", headers, expected=202, json={"events": [
@@ -388,7 +288,7 @@ async def run_batch_load(
                         return
             else:
                 launches.append(time.monotonic())
-            deadline = time.monotonic() + active_seconds
+            deadline = time.monotonic() + durations[index]
             turning = False
             conversation = None
             conversation_updated = asyncio.Event()
@@ -430,7 +330,8 @@ async def run_batch_load(
                             turn_records.append(turn)
                             turn_started = time.monotonic()
                             turn_origin = origin_rng.choice(origins)
-                            turn["api_origin"] = turn_origin
+                            if not apps:
+                                turn["api_origin"] = turn_origin
                             await request("POST", turn_origin + f"/v1/sessions/{participant['session_id']}/workspace/assistant/turn", "assistant_turn",
                                           {**headers, "X-Scale-Seed": str(turn["seed"])},
                                           expected=201, turn=turn,
@@ -546,6 +447,8 @@ async def run_batch_load(
             "conflicts_409_by_route": dict(conflicts), "expected_pending_by_route": dict(pending),
             "lifecycle_failures": dict(lifecycle_failures),
             "elapsed_seconds": elapsed, "launch_spread_seconds": spread,
+            "working_seconds": durations, "app_requests_by_route": dict(web_routes),
+            "submission_spread_seconds": max(submissions) - min(submissions) if submissions else None,
             "idle_poll_seconds": idle_poll_seconds, "active_poll_seconds": active_poll_seconds,
             "turn_interval_seconds": turn_interval_seconds, "save_interval_seconds": save_interval_seconds,
             "requests_per_second": sum(len(v) for v in metrics.values()) / elapsed,
@@ -559,6 +462,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--api-base-url", action="append", default=[])
+    parser.add_argument("--app-base-url", action="append", default=[])
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--participants", type=int, default=200)
     parser.add_argument("--mode", choices=("batch", "score-burst"), default="batch")
@@ -592,6 +496,7 @@ def main() -> int:
         report = asyncio.run(run_batch_load(
             args.base_url, participants, active_seconds=args.active_seconds, launch_seconds=args.launch_seconds,
             additional_base_urls=tuple(args.api_base_url),
+            app_base_urls=tuple(args.app_base_url),
             turn_interval_seconds=args.turn_interval_seconds, save_interval_seconds=args.save_interval_seconds,
             max_p95_ms=args.max_p95_ms, score_deadline_seconds=args.score_deadline_seconds,
             seed=args.seed,

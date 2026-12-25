@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import secrets
 import signal
 import socket
 from pathlib import Path
@@ -17,14 +18,44 @@ sys.path.insert(0, str(ROOT / "apps/api"))
 from scripts.scale_latency import apply_server_latencies, latency_summary
 
 
+def add_capacity_report(report, stats, services, lines):
+    # Docker reports 100% per CPU. Each app replica is limited to half a CPU.
+    apps = {name for name, service in services.items() if service == "app"}
+    samples = [row for row in stats if row["Name"] in apps]
+    cpu = sorted(float(row["CPUPerc"].removesuffix("%")) / 0.5 for row in samples)
+    if not apps or apps != {row["Name"] for row in samples}:
+        report["failures"].append("missing_app_cpu")
+    if cpu:
+        report["app_cpu_percent"] = {"count": len(cpu), "p95": cpu[(95 * len(cpu) - 1) // 100], "max": cpu[-1]}
+    waits = []
+    for line in lines:
+        start = line.find('{"event": "scale_pool_acquire"')
+        if start >= 0:
+            waits.append(json.loads(line[start:])["wait_ms"])
+    if waits:
+        report["db_pool_wait_ms"] = latency_summary(waits)
+    else:
+        report["failures"].append("missing_db_pool_wait")
+    report["passed"] = not report["failures"]
+
+
+def service_origins(rows, service, port, count):
+    origins = [f"http://127.0.0.1:{p['PublishedPort']}" for c in rows if c["Service"] == service
+               for p in c["Publishers"] if p["TargetPort"] == port and p["PublishedPort"]]
+    if len(set(origins)) != count:
+        raise RuntimeError(f"Every {service} replica needs a loopback port")
+    return sorted(origins)
+
+
 def add_worker_report(report_path, log_path, assumptions, *, total_slots):
     from scripts.scale_replay_report import markdown_report, replay_report
     report = json.loads(report_path.read_text())
     events = []
-    for line in log_path.read_text().splitlines():
-        start = line.find('{"event": "scale_')
-        if start >= 0:
-            events.append(json.loads(line[start:]))
+    with log_path.open() as lines:
+        for line in lines:
+            start = line.find('{"event": "scale_')
+            if start >= 0 and not line.startswith('{"event": "scale_pool_acquire"', start):
+                events.append(json.loads(line[start:]))
     waits = [row["queue_wait_ms"] for row in events
              if row["event"] == "scale_queue_wait" and row["job_type"] == "score"]
     active, samples = {}, []
@@ -109,6 +140,7 @@ def main():
     add_delay_options(parser)
     parser.add_argument("--participants", type=int, default=200)
     parser.add_argument("--api-containers", type=int, default=3)
+    parser.add_argument("--app-containers", type=int, default=1)
     parser.add_argument("--worker-containers", type=int, default=2)
     parser.add_argument("--family-manifest", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
@@ -116,7 +148,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "output/db-scale")
     args = parser.parse_args()
     args.output = args.output.resolve()
-    if min(args.sessions, args.tenants, args.participants, args.api_containers, args.worker_containers) < 1 or args.active_seconds <= 0:
+    if min(args.sessions, args.tenants, args.participants, args.api_containers,
+           args.app_containers, args.worker_containers) < 1 or args.active_seconds <= 0:
         parser.error("Counts and duration must be positive")
     try:
         distributions = delay_distributions(args)
@@ -131,7 +164,9 @@ def main():
     compose_env = {**os.environ, "AIW_SCALE_SEED": str(args.seed)}
     if args.mode == "load":
         assumptions.update(load_identity())
+        assumptions["workload"]["app_containers"] = args.app_containers
         compose_env["AIW_GIT_SHA"] = assumptions["revision"]
+        compose_env["AIW_SCALE_BINDING_SECRET"] = secrets.token_hex(32)
     for kind, distribution in distributions.items():
         compose_env.update({f"AIW_SCALE_{kind.upper()}_DELAY_{name.upper()}": str(value)
                             for name, value in distribution.items()})
@@ -195,14 +230,13 @@ def main():
         else:
             assumptions["replay_targets"] = prepare_arrivals(args.output / "participants.json", seed=args.seed)
             run([*compose, "up", "-d", "--build", "--wait", "--scale", f"api={args.api_containers}",
-                 "--scale", f"worker={args.worker_containers}", "api", "worker"],
+                 "--scale", f"worker={args.worker_containers}", "--scale", f"app={args.app_containers}",
+                 "api", "worker", "app"],
                 env={**compose_env, "AIW_SCALE_RUNTIME_PASSWORD": password, "AIW_SCALE_DB_PORT": str(port)})
-            containers = run([*compose, "ps", "--format", "json", "api"], capture_output=True, text=True).stdout
-            rows = json.loads(containers) if containers.lstrip().startswith("[") else [json.loads(line) for line in containers.splitlines()]
-            origins = [f"http://127.0.0.1:{p['PublishedPort']}" for c in rows for p in c["Publishers"] if p["TargetPort"] == 8000]
-            assert len(origins) == args.api_containers, "Every API replica needs a loopback port"
             inventory = run([*compose, "ps", "--format", "json"], capture_output=True, text=True).stdout
             all_rows = json.loads(inventory) if inventory.lstrip().startswith("[") else [json.loads(line) for line in inventory.splitlines()]
+            origins = service_origins(all_rows, "api", 8000, args.api_containers)
+            apps = service_origins(all_rows, "app", 3000, args.app_containers)
             services = {row["Name"]: row["Service"] for row in all_rows}
             # Profile in the same one-CPU API image before mixed traffic starts.
             # Pin one replica: exec and cp otherwise pick different API containers.
@@ -218,6 +252,7 @@ def main():
             # The host UID and GID let the driver read the private manifest and share reports.
             command = [
                 "docker", "run", "--rm", "--init", "--name", driver, "--network", "host",
+                "--env", "AIW_SESSION_BINDING_SECRET",
                 "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
                 "-v", f"{args.output}:{args.output}", f"{project}-api",
                 "python", "apps/api/scripts/workspace_load.py", "--mode", "batch",
@@ -227,7 +262,9 @@ def main():
             ]
             for origin in origins[1:]:
                 command += ["--api-base-url", origin]
-            run(command)
+            for origin in apps:
+                command += ["--app-base-url", origin]
+            run(command, env={**os.environ, "AIW_SESSION_BINDING_SECRET": compose_env["AIW_SCALE_BINDING_SECRET"]})
     finally:
         for sig in previous_handlers:
             signal.signal(sig, signal.SIG_IGN)
@@ -242,7 +279,7 @@ def main():
                 (args.output / "container-stats.json").write_text(json.dumps({
                     "samples": stats, "errors": stats_errors, "services": services,
                 }, indent=2) + "\n")
-                for service in ("postgres", "api", "worker"):
+                for service in ("postgres", "api", "worker", "app"):
                     (args.output / f"{service}-stats.json").write_text(json.dumps({
                         "samples": [sample for sample in stats if services.get(sample["Name"]) == service],
                         "errors": stats_errors,
@@ -252,7 +289,10 @@ def main():
             if args.mode == "load" and (args.output / "load.json").is_file():
                 report_path = args.output / "load.json"
                 report = json.loads(report_path.read_text())
-                apply_server_latencies(report, (args.output / "containers.log").read_text().splitlines())
+                with (args.output / "containers.log").open() as lines:
+                    apply_server_latencies(report, lines)
+                    lines.seek(0)
+                    add_capacity_report(report, stats, services, lines)
                 report_path.write_text(json.dumps(report, indent=2) + "\n")
                 add_worker_report(args.output / "load.json", args.output / "containers.log", assumptions,
                                   total_slots=args.worker_containers * 8)
@@ -261,13 +301,14 @@ def main():
                 run([*compose, "down", "--volumes", "--remove-orphans"])
             finally:
                 try:
-                    image = f"{project}-api"
-                    exists = subprocess.run(["docker", "image", "inspect", image], cwd=ROOT,
-                                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-                    if exists.returncode == 0:
-                        run(["docker", "image", "rm", image])
-                    elif f"No such image: {image}" not in exists.stderr:
-                        raise RuntimeError(f"Image inspect failed ({exists.returncode}): {exists.stderr.strip()}")
+                    for service in (("api", "app") if args.mode == "load" else ("api",)):
+                        image = f"{project}-{service}"
+                        exists = subprocess.run(["docker", "image", "inspect", image], cwd=ROOT,
+                                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                        if exists.returncode == 0:
+                            run(["docker", "image", "rm", image])
+                        elif f"No such image: {image}" not in exists.stderr:
+                            raise RuntimeError(f"Image inspect failed ({exists.returncode}): {exists.stderr.strip()}")
                 finally:
                     (args.output / "runtime-password").unlink(missing_ok=True)
                     os.environ.pop("AIW_SCALE_RUNTIME_PASSWORD", None)

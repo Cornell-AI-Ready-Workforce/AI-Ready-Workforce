@@ -5,6 +5,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import threading
 import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -173,6 +174,13 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     driver = f"{project}-driver"
     output = tmp_path / "output"
     commands = []
+    inventory = [
+        {"Name": f"{service}-{i}", "Service": service, "ID": f"{service}-{i}",
+         "Publishers": [{"TargetPort": port, "PublishedPort": port + i}]}
+        for service, port in (("api", 8000), ("app", 3000)) for i in (1, 2)
+    ]
+    sampled = threading.Event()
+    binding = []
 
     def run(command, **kwargs):
         commands.append(command)
@@ -180,13 +188,14 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
         if "apps/api/scripts/seed_scale.py" in command:
             (output / "runtime-password").write_text("secret")
             (output / "participants.json").write_text("[]")
-        elif command[-4:] == ["ps", "--format", "json", "api"]:
-            stdout = json.dumps([
-                {"Publishers": [{"TargetPort": 8000, "PublishedPort": port}]} for port in (8001, 8002)
-            ])
+        elif "--build" in command:
+            assert "app=2" in command and "app" in command
+            binding.append(kwargs["env"]["AIW_SCALE_BINDING_SECRET"])
         elif command[-3:] == ["ps", "--format", "json"]:
-            stdout = "[]"
+            stdout = json.dumps(inventory)
         elif "apps/api/scripts/workspace_load.py" in command:
+            assert sampled.wait(timeout=2)
+            assert binding == [kwargs["env"]["AIW_SESSION_BINDING_SECRET"]]
             if outcome == "interrupted":
                 os.kill(os.getpid(), signal.SIGTERM)
             if outcome == "failure":
@@ -196,6 +205,12 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
 
     def subprocess_run(command, **kwargs):
         commands.append(command)
+        if "stats" in command:
+            sampled.set()
+            samples = [json.dumps({"Name": row["Name"], "CPUPerc": "10%"}) for row in inventory]
+            return subprocess.CompletedProcess(command, 0, stdout="\n".join(samples))
+        if "logs" in command:
+            kwargs["stdout"].write('api | {"event": "scale_pool_acquire", "wait_ms": 2}\n')
         if command == ["docker", "rm", "-f", "-v", driver]:
             if outcome == "success":
                 return subprocess.CompletedProcess(command, 1, stderr=f"Error response from daemon: No such container: {driver}\n")
@@ -213,7 +228,7 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     monkeypatch.setattr(scale_gate, "add_worker_report", lambda *args, **kwargs: None)
     monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
     monkeypatch.setattr(sys, "argv", ["scale_gate", "load", "--family-manifest", "unused.yaml",
-                                    "--api-containers", "2", "--output", "output"])
+                                    "--api-containers", "2", "--app-containers", "2", "--output", "output"])
     if outcome == "interrupted":
         with pytest.raises(SystemExit) as exit_info:
             scale_gate.main()
@@ -231,16 +246,19 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     output = output.resolve()
     assert launch == [
         "docker", "run", "--rm", "--init", "--name", driver, "--network", "host",
+        "--env", "AIW_SESSION_BINDING_SECRET",
         "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
         "-v", f"{output}:{output}", f"{project}-api",
         "python", "apps/api/scripts/workspace_load.py", "--mode", "batch", "--base-url", "http://127.0.0.1:8001",
         "--manifest", str(output / "participants.json"), "--participants", "200", "--seed", "406",
         "--allow-pending", "--active-seconds", "300", "--output", str(output / "load.json"),
         "--api-base-url", "http://127.0.0.1:8002",
+        "--app-base-url", "http://127.0.0.1:3001", "--app-base-url", "http://127.0.0.1:3002",
     ]
     cleanup = ["docker", "rm", "-f", "-v", driver]
     assert commands.index(launch) < commands.index(cleanup)
     [down] = [command for command in commands if command[-3:] == ["down", "--volumes", "--remove-orphans"]]
     assert commands.index(cleanup) < commands.index(down)
     assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-api"])
+    assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-app"])
     assert not (output / "runtime-password").exists()

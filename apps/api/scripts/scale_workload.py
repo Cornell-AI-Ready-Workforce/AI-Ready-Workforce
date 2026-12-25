@@ -1,6 +1,8 @@
 """Synthetic lifecycle shared by the scale seeder and query-plan gate (#406)."""
 from __future__ import annotations
 
+import json
+import logging
 import os
 import math
 import random
@@ -8,6 +10,7 @@ import time
 from contextvars import ContextVar
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
@@ -26,6 +29,35 @@ def model_delay(rng, *, median: float = 26, p95: float = 109, cap: float = 175) 
     return min(cap, rng.lognormvariate(math.log(median), math.log(p95 / median) / 1.644853626951))
 
 
+def working_times(count, minimum_seconds, seed):
+    """Shuffle evenly spaced work windows independently of model delay draws."""
+    durations = [minimum_seconds + 1200 * i / max(count - 1, 1) for i in range(count)]
+    random.Random(f"{seed}:work").shuffle(durations)
+    return durations
+
+
+def install_pool_timing(service):
+    """Use the telemetry checkout timer with a local metric sink instead of OTLP."""
+    from app.core import telemetry
+
+    logger = logging.getLogger("aiw.scale")
+    original = telemetry.database_operation
+
+    class PoolTiming:
+        def record(self, seconds, attributes):
+            logger.info(json.dumps({"event": "scale_pool_acquire", "service": service,
+                                    "wait_ms": seconds * 1000, "outcome": attributes["outcome"]}))
+
+    runtime = SimpleNamespace(duration=PoolTiming())
+
+    def timed(name):
+        if name == "db.pool.acquire":
+            return telemetry._database_duration(runtime, name)
+        return original(name)
+
+    telemetry.database_operation = timed
+
+
 def configure(database_url: str) -> None:
     os.environ.update({
         "AIW_DATABASE_URL": database_url, "LITELLM_MODE": "PRODUCTION",
@@ -33,13 +65,16 @@ def configure(database_url: str) -> None:
         "AIW_JWT_SIGNING_KEYS": '{"v1":"' + 'b' * 64 + '"}',
         "AIW_ASSESSMENT_TOKEN_SECRET": "a" * 64,
         "AIW_AUTH_BOOTSTRAP_TOKEN": "aiw-scale-local",
-        "AIW_ASSESSMENT_PUBLIC_RATE_LIMIT": "100000",
+        "AIW_ASSESSMENT_PUBLIC_RATE_LIMIT": "600",
     })
+    if service := os.environ.get("AIW_SCALE_SERVICE"):
+        install_pool_timing(service)
 
 
 def create_api():
     """Local API factory; seeded request state stays outside application code."""
     from starlette.middleware.base import BaseHTTPMiddleware
+    from starlette.responses import JSONResponse
     configure(os.environ["AIW_DATABASE_URL"])
     seed = int(os.environ.get("AIW_SCALE_SEED", "406"))
     install_provider(None, seed=seed)
@@ -49,12 +84,27 @@ def create_api():
     async def model_delay_header(request, call_next):
         delays = []
         delay_token = MODEL_DELAYS.set(delays)
-        rng_token = MODEL_RNG.set(random.Random(int(request.headers.get("X-Scale-Seed", seed))))
+        web_seed = request.query_params.get("scale_seed")
+        draw = web_seed if web_seed is not None else request.headers.get("X-Scale-Seed", seed)
+        rng_token = MODEL_RNG.set(random.Random(int(draw)))
         try:
             response = await call_next(request)
-            response.headers["X-Scale-Model-Delay-Ms"] = str(sum(delays) * 1000)
-            response.headers["X-Scale-Model-Calls"] = str(len(delays))
-            response.headers["X-Scale-Turn-Deadline-Ms"] = str(_assistant_turn_stale_after().total_seconds() * 1000)
+            timing = {
+                "X-Scale-Model-Delay-Ms": str(sum(delays) * 1000),
+                "X-Scale-Model-Calls": str(len(delays)),
+                "X-Scale-Turn-Deadline-Ms": str(_assistant_turn_stale_after().total_seconds() * 1000),
+            }
+            # The candidate proxy forwards the query and success body, but strips custom headers.
+            if web_seed is not None and response.status_code == 201:
+                body = json.loads(b"".join([chunk async for chunk in response.body_iterator]))
+                return JSONResponse({**body, "_scale": timing}, status_code=201)
+            if request.url.path.endswith("/debrief") and response.status_code == 409:
+                # The proxy sanitizes detail. Preserve only the known pending state as a code.
+                body = json.loads(b"".join([chunk async for chunk in response.body_iterator]))
+                if body.get("detail") == "Assessment feedback is not ready yet.":
+                    body["error_code"] = "feedback_pending"
+                return JSONResponse(body, status_code=409)
+            response.headers.update(timing)
             return response
         finally:
             MODEL_DELAYS.reset(delay_token)

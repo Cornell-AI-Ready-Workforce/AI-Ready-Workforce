@@ -3,10 +3,36 @@
 `make load-test-local` uses the seed and isolated Compose stack of the [pre-batch database gate](../aws/README.md#pre-batch-database-gate-406).
 
 The load runs study-entry, workspace turns with tool calls, conditional polls, saves, scoring workers, feedback chat, and Task 2 launch.
-The driver runs in the API image on Docker's host network. On Colima it reaches the published API ports on the VM's loopback.
+The driver runs in the API image on Docker's host network. On Colima it reaches the published web app and API ports on the VM's loopback.
 Docker mounts the output directory at the same absolute path in the driver.
 The output directory must be inside a directory that Docker shares with the VM. Colima shares the home directory by default.
 The driver uses the invoking user's UID and GID to read the manifest and write the reports.
+
+For 25 people and 2,000 historical sessions, run this command from the repository root.
+
+```sh
+AIW_SCALE_DB_PORT=56433 make load-test-local SCALE_ARGS='--family-manifest examples/assessments/mint-manifests/ai-fluency-recovery-day-v3/manifest.yaml --sessions 2000 --participants 25 --api-containers 1 --worker-containers 2 --app-containers 1 --seed 406 --output output/scale-25'
+```
+
+The stack has its own PostgreSQL database (`aiw_scale_gate`), network, and data volume under the Compose project `aiw-scale-<pid>`.
+The command binds PostgreSQL to `127.0.0.1:56433`. Omit `AIW_SCALE_DB_PORT` to select a free port.
+The gate rejects ports 5432, 5433, and 55433. Docker assigns a separate loopback port to each API (8000 inside Docker) and web app (3000 inside Docker). Workers publish no ports.
+PostgreSQL has 2 CPUs, 8 GiB and 901 connections. Each API has 1 CPU and 2 GiB. Each worker has 0.5 CPU and 2 GiB.
+`--app-containers` sets the number of replicas of the production web app build (default 1). Each replica has 0.5 CPU and 1 GiB.
+The example has 15 GiB in service limits. Allow extra memory for Docker, builds and the driver.
+Budget about 30 to 40 minutes after startup for this example. Image builds and database seeding take additional time.
+
+The driver assigns participants to web replicas in round-robin order. It binds the access token from the launch response to a synthetic session with cookies and a CSRF token.
+Workspace reads, saves, messages, assistant turns, post-submit polls and feedback chat go through the web app's candidate proxy.
+The proxy calls the API at `http://api:8000`. The driver calls the API directly for readiness, study entry, launch, preflight, submission, self-assessment writes, reflection and reaction.
+The local entry limit is 600 requests per minute per address per API process. Replicas do not share a rate counter.
+The batch launches over 60 seconds. The seed assigns evenly spaced work periods from `--active-seconds` (default 300) to 1,200 seconds above that minimum.
+Each participant finishes the current turn before submitting. `working_seconds` lists planned durations and `submission_spread_seconds` measures the time between the first and last submission attempts.
+
+The example writes `output/scale-25/load.json`. A pass requires `passed: true`, no failures, 25 completions and server latency checks.
+`app_requests_by_route` counts requests through the web app. `app_cpu_percent` gives the count, p95 and maximum across replica samples as a percentage of each replica's CPU limit.
+`db_pool_wait_ms` gives the count, p50, p95, p99 and maximum for API and worker `db.pool.acquire` timings. They include connection setup and checks during checkout.
+Missing CPU samples for any web replica or no pool timings fail the gate. Neither metric has a pass threshold.
 `load.json` records client latencies, correlated server latencies, route budgets, 304 shares, model overhead, transport classes, and 409 counts.
 Ordinary-route budgets use server `request_completed.latency_ms` values matched by request ID; missing measurements fail admission.
 Standalone batch runs exit nonzero until `passed` is true.
@@ -21,7 +47,7 @@ The p95 budget is 500 ms for workspace polls, saves, and feedback reads.
 The p95 budget is 5 seconds for ready, entry, launch, preflight, and Task 2.
 Assistant p95 overhead above 5 seconds fails. Each turn requires exactly two model calls.
 Model delays use a capped lognormal distribution: median 26 seconds, p95 109 seconds, and cap 175 seconds per call.
-Two calls run per assistant turn. `--seed` defaults to 406; each turn's seed, synthetic delay, and independently selected API origin appear in `load.json`.
+Two calls run per assistant turn. `--seed` defaults to 406. Each turn's seed, synthetic delay and web app origin appear in `load.json`. Standalone API-only runs record the independently selected API origin.
 The turn deadline stops retries; it does not interrupt the synthetic provider's sleeping calls.
 `turn_deadline_synthetic_delay` requires HTTP 201, `kind=assistant_message`, no error code, and two measured calls whose total delay exceeds the reported deadline.
 HTTP 503 with `assistant_turn_provider_unavailable` remains a failure, even after the deadline.
@@ -57,7 +83,7 @@ Another failed or partial score job, including a failed final attempt without a 
 An arrival without a score job also fails the gate as `missing_worker_measurements`.
 `score_replay.jobs[*].incomplete_code` names the code of each incomplete job, and `score_replay.incomplete_codes` lists the codes of the incomplete jobs.
 A missing arrival has no job row, so its code appears only in the report's `failures`.
-`container-stats.json` samples every API, worker, and database container; `launch.json` measures isolated launch CPU and rows.
+`container-stats.json` samples every web app, API, worker and database container. `app-stats.json` holds the web app samples. `launch.json` measures isolated launch CPU and rows.
 Workload rates and limits live in `workspace_load.py`, `scale_workload.py`, and `deploy/scale/compose.yml`; post-submit rules live in `scale_post_submit.py`.
 Local smoke calls and Docker limits do not reproduce provider failures, ALB behavior, or RDS storage and burst credits.
 

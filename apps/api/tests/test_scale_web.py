@@ -1,0 +1,181 @@
+"""The batch gate exercises the built candidate proxy and records local capacity."""
+
+import asyncio
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+import httpx
+import pytest
+
+
+def test_working_times_replay_and_spread_over_twenty_minutes():
+    from scripts.scale_workload import working_times
+    times = working_times(25, 300, 406)
+    assert times == working_times(25, 300, 406)
+    assert times != working_times(25, 300, 407)
+    assert min(times) == 300 and max(times) == 1500
+    assert len(set(times)) == 25
+    assert working_times(1, 300, 406) == [300]
+
+
+def test_study_entry_limit_from_one_address(client, monkeypatch):
+    from app.api.v1.endpoints import assessment_runs
+    from app.core.config import get_settings
+    from app.core import rate_limit
+    from scripts import scale_workload
+
+    with monkeypatch.context() as env:
+        env.setattr(scale_workload.os, "environ", os.environ.copy())
+        scale_workload.configure("unused")
+        limit = int(os.environ["AIW_ASSESSMENT_PUBLIC_RATE_LIMIT"])
+    api = Path(__file__).resolve().parents[3] / "deploy/aws/ecs/task-definitions/api.json"
+    settings = json.loads(api.read_text())["containerDefinitions"][0]["environment"]
+    assert limit == int(next(row["value"] for row in settings if row["name"] == "AIW_ASSESSMENT_PUBLIC_RATE_LIMIT")) == 600
+    monkeypatch.setattr(get_settings(), "assessment_public_rate_limit", limit)
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+    clock = [0]
+    monkeypatch.setattr(rate_limit, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(assessment_runs, "enter_study_participant",
+                        lambda **kwargs: (SimpleNamespace(start_url="https://example.test/start"), True))
+
+    def enter():
+        return client.post("/v1/assessment-study-entry", headers={"X-Forwarded-For": "192.0.2.1"},
+                           json=scale_workload.arrival("scale-0")["study_entry"])
+
+    for _ in range(600):
+        assert enter().status_code == 201
+    clock[0] = 59
+    refused = enter()
+    assert refused.status_code == 429 and refused.headers["Retry-After"] == "60"
+    clock[0] = 60
+    assert enter().status_code == 201
+
+
+def test_batch_sends_conditional_polls_and_turns_to_candidate_proxy(monkeypatch):
+    from scripts import workspace_load
+    key = "ab" * 32
+    monkeypatch.setenv("AIW_SESSION_BINDING_SECRET", key)
+    seen = []
+    clock = [0.0]
+
+    def respond(request):
+        path = request.url.path
+        if path == "/v1/meta/ready":
+            assert request.url.port == 8001
+            return httpx.Response(200, json={})
+        if path == "/v1/assessment-launch":
+            assert request.url.port == 8001
+            return httpx.Response(201, json={"session_id": "s", "access_token": "synthetic"})
+        if path == "/v1/sessions/s/events":
+            assert request.url.port == 8001
+            return httpx.Response(202, json={})
+        assert request.url.port == 3001 and path.startswith("/api/candidate/s/workspace/")
+        assert "authorization" not in request.headers
+        cookies = request.headers["cookie"]
+        assert "aiw-session.s=synthetic" in cookies and "aiw-session-id.s=s" in cookies
+        assert "aiw-session-sig.s=" + hmac.new(key.encode(), b"s", hashlib.sha256).hexdigest() in cookies
+        if request.method != "GET":
+            assert "aiw-csrf.s=" + request.headers["X-CSRF-Token"] in cookies
+        name = path.split("/")[-1]
+        seen.append(name)
+        headers = {"x-request-id": f"proxy-{len(seen)}", "etag": '"v1"'}
+        if name == "progress":
+            if seen.count(name) == 1:
+                return httpx.Response(200, headers=headers, json={"deliverables": []})
+            assert request.headers["If-None-Match"] == '"v1"'
+            return httpx.Response(304, headers=headers)
+        if name == "messages":
+            return httpx.Response(201, json={"message_id": "m"}, headers=headers)
+        if name == "turn":
+            assert int(request.url.params["scale_seed"]) > 0
+            clock[0] = 1
+            return httpx.Response(201, headers=headers, json={"kind": "assistant_message", "_scale": {
+                "X-Scale-Model-Delay-Ms": "0", "X-Scale-Model-Calls": "2", "X-Scale-Turn-Deadline-Ms": "60000"}})
+        if name == "a":
+            return httpx.Response(200, headers=headers, json={"format": "text", "latest_revision": {
+                "content": "sample", "revision_id": "r", "content_hash": "h"}})
+        return httpx.Response(201 if name == "revisions" else 200, headers=headers, json={"items": []})
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    monkeypatch.setattr(workspace_load, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    report = asyncio.run(asyncio.wait_for(workspace_load.run_batch_load(
+        "http://127.0.0.1:8001", [{"launch_token": "synthetic-launch", "artifact_id": "a"}],
+        app_base_urls=("http://127.0.0.1:3001",), active_seconds=.01, launch_seconds=0), timeout=3))
+    assert {"conversation", "progress", "artifacts", "turn"} <= set(seen)
+    assert report["conditional_polls"]["progress"]["not_modified"] == 1
+    assert report["app_requests_by_route"]["assistant_turn"] == 1
+    assert report["model_calls_per_turn"] == {"2": 1}
+    assert not report["failures"]
+    assert all(key.startswith("proxy-") for key, route in report["request_routes"].items()
+               if route not in {"ready", "launch", "preflight"})
+
+
+def test_gate_reports_quota_normalized_cpu_and_pool_acquisition():
+    from scripts.scale_gate import add_capacity_report
+    samples = [{"Name": "web1", "CPUPerc": "20%"}, {"Name": "web2", "CPUPerc": "45%"},
+               {"Name": "api1", "CPUPerc": "75%"}]
+    services = {"web1": "app", "web2": "app", "api1": "api"}
+    report = {"passed": True, "failures": []}
+    lines = ['api | {"event": "scale_pool_acquire", "wait_ms": 4.5}',
+             'worker | {"event": "scale_pool_acquire", "wait_ms": 1.0}']
+    add_capacity_report(report, samples, services, lines)
+    assert report["app_cpu_percent"]["p95"] == 90 and report["app_cpu_percent"]["count"] == 2
+    assert report["db_pool_wait_ms"]["p95_ms"] == 4.5 and report["db_pool_wait_ms"]["count"] == 2
+    assert report["passed"]
+    add_capacity_report(report, samples[:1], services, [])
+    assert not report["passed"]
+    assert set(report["failures"]) == {"missing_app_cpu", "missing_db_pool_wait"}
+
+
+def test_local_pool_timing_records_a_real_checkout(monkeypatch, caplog):
+    from app.core import telemetry
+    from app.db.session import engine
+    from scripts.scale_workload import install_pool_timing
+
+    monkeypatch.setattr(telemetry, "database_operation", telemetry.database_operation)
+    install_pool_timing("api")
+    with caplog.at_level("INFO", logger="aiw.scale"), engine.connect():
+        pass
+    event, = [json.loads(record.message) for record in caplog.records if record.name == "aiw.scale"]
+    assert event["event"] == "scale_pool_acquire" and event["wait_ms"] >= 0
+    assert event["outcome"] == "ok" and event["service"] == "api"
+
+
+@pytest.mark.parametrize("detail, code", [
+    ("Assessment feedback is not ready yet.", "feedback_pending"),
+    ("other", "conflict"),
+])
+def test_rig_keeps_turn_measurements_and_only_marks_known_pending_feedback(monkeypatch, detail, code):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from fastapi.responses import JSONResponse
+    from app import main
+    from scripts import scale_workload
+
+    api = FastAPI()
+
+    @api.post("/turn", status_code=201)
+    def run_turn():
+        import random
+        assert scale_workload.MODEL_RNG.get().random() == random.Random(42).random()
+        scale_workload.MODEL_DELAYS.get().extend([2.0, 3.0])
+        return {"kind": "assistant_message"}
+
+    @api.get("/debrief")
+    def debrief():
+        return JSONResponse({"detail": detail, "error_code": "conflict"}, status_code=409)
+
+    monkeypatch.setattr(main, "app", api)
+    monkeypatch.setattr(scale_workload, "configure", lambda url: None)
+    monkeypatch.setattr(scale_workload, "install_provider", lambda *args, **kwargs: None)
+    with TestClient(scale_workload.create_api()) as client:
+        response = client.post("/turn?scale_seed=42")
+        assert response.status_code == 201
+        timing = response.json()["_scale"]
+        assert timing["X-Scale-Model-Calls"] == "2" and float(timing["X-Scale-Model-Delay-Ms"]) == 5000
+        assert client.get("/debrief").json()["error_code"] == code

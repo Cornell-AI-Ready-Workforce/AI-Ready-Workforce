@@ -7,9 +7,9 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-aiw-scale}-postgres
     restart: "no"
     cpus: 2
-    mem_limit: 4g
-    # Matches db.t4g.medium: 2 vCPU, 4 GiB, max_connections 450 (alarms.tf).
-    command: ["postgres", "-c", "max_connections=450"]
+    mem_limit: 8g
+    # Model db.t4g.large independently of the deployed database class.
+    command: ["postgres", "-c", "max_connections=901"]
     environment:
       POSTGRES_DB: aiw_scale_gate
     ports: !override
@@ -32,6 +32,7 @@ services:
     # One uvicorn process per replica, as in the ECS API task definition.
     command: ["python", "-m", "uvicorn", "scripts.scale_workload:create_api", "--factory", "--app-dir", "apps/api", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--timeout-keep-alive", "310"]
     environment: &runtime
+      AIW_SCALE_SERVICE: api
       AIW_DATABASE_URL: postgresql+psycopg://aiw_scale_runtime:${AIW_SCALE_RUNTIME_PASSWORD:-unprovisioned}@postgres:5432/aiw_scale_gate
       # ECS does not override these Settings defaults (5+5, 10s acquisition).
       AIW_DATABASE_POOL_SIZE: 5
@@ -55,6 +56,29 @@ services:
       timeout: 6s
       retries: 30
 
+  app:
+    image: ${COMPOSE_PROJECT_NAME:-aiw-scale}-app
+    build:
+      context: ../..
+      dockerfile: apps/app/Dockerfile
+    cpus: 0.5
+    mem_limit: 1g
+    environment:
+      AIW_API_BASE_URL: http://api:8000
+      AIW_SESSION_BINDING_SECRET: ${AIW_SCALE_BINDING_SECRET:-unprovisioned}
+      AIW_GIT_SHA: ${AIW_GIT_SHA:-}
+      AIW_TELEMETRY_ENABLED: "false"
+    ports:
+      - "127.0.0.1::3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+
   worker:
     image: ${COMPOSE_PROJECT_NAME:-aiw-scale}-api
     cpus: 0.5
@@ -72,6 +96,7 @@ services:
               "--worker-delay-cap-seconds", "${AIW_SCALE_WORKER_DELAY_CAP:-175}"]
     environment:
       <<: *runtime
+      AIW_SCALE_SERVICE: worker
       AIW_DATABASE_POOL_SIZE: 18
       AIW_DATABASE_MAX_OVERFLOW: 4
       AIW_WORKER_CONCURRENCY: 8
