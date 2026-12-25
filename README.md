@@ -252,7 +252,7 @@ Coverage includes unexecuted production files. Backend reports cover application
 
 `mise.toml` and `mise.lock` select Python 3.14.11, Node 26.15.1, npm 12.2.3, uv 0.14.0, and Terraform 1.17.3. The API image uses Amazon Linux's Python 3.14 package; the session image pins the official Python 3.14.11 image.
 
-The explicit `npm run typecheck` uses native TypeScript 7.0.2. The package named `typescript` remains the TypeScript 6.0.2 API alias for OpenAPI generation and Next's build resolver. Both checks remain required. Typed routes need a separate change to the existing dynamic navigation contracts.
+The explicit `npm run typecheck` uses native TypeScript 7.1.2. The package named `typescript` remains the TypeScript 6.0.2 API alias for OpenAPI generation and Next's build resolver. Both checks remain required. Typed routes need a separate change to the existing dynamic navigation contracts.
 
 npm 12's `allowScripts` pins approved install hooks to exact dependency versions. A clean `npm ci` enforces that policy. Oxlint lints the app; it runs one rule from `@next/eslint-plugin-next` as a JS plugin. CI audits both production and the full dependency graph.
 

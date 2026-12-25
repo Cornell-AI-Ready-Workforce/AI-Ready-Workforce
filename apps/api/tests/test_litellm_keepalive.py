@@ -70,10 +70,12 @@ def expected_options():
 @pytest.mark.parametrize("site", ["api", "worker", "supervised_worker"])
 def test_startup_silences_per_request_sdk_output(site, start, monkeypatch):
     monkeypatch.setattr(litellm, "suppress_debug_info", False)
-    monkeypatch.setattr(logging.getLogger("httpx"), "level", logging.NOTSET)
+    loggers = [logging.getLogger("httpx"), logging.getLogger("httpx2")]
+    for logger in loggers:
+        monkeypatch.setattr(logger, "level", logging.NOTSET)
     start(site)
     assert litellm.suppress_debug_info is True
-    assert logging.getLogger("httpx").level == logging.WARNING
+    assert [logger.level for logger in loggers] == [logging.WARNING] * 2
 
 
 @pytest.mark.parametrize("site", ["api", "worker", "supervised_worker"])

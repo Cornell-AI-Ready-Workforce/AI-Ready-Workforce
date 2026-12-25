@@ -14,7 +14,8 @@ def install_litellm_keepalive() -> None:
     from litellm.llms.openai.common_utils import BaseOpenAILLM
 
     # LiteLLM 1.114 stopped quieting httpx, which logs one INFO line per provider request.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    for name in ("httpx", "httpx2"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     # Gateway route names otherwise print a "Provider List" banner to stdout on each lookup.
     litellm.suppress_debug_info = True
     if litellm.client_session is None:
