@@ -37,7 +37,8 @@ The staging root is one opinionated foundation. It creates:
 - an encrypted S3 operational bucket that expires noncurrent versions after
   90 days;
 - PostgreSQL 18.4 on `db.t4g.medium`, 20 GB gp3 autoscaling to 100 GB,
-  Single-AZ, automatic minor upgrades, with seven-day backups;
+  Single-AZ, automatic minor upgrades, seven-day backups, deletion protection
+  and a required final snapshot (`aiw-staging-postgres-final`);
 - one `cache.t4g.small` Valkey 9.1 node with TLS, at-rest encryption, and
   authentication;
 - the ALB with access logs in a dedicated SSE-S3 bucket (30-day expiry), app

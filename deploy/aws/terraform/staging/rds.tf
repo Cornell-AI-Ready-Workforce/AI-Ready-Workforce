@@ -128,10 +128,11 @@ resource "aws_db_instance" "main" {
   publicly_accessible    = false
   multi_az               = false
 
-  backup_retention_period = 7
-  copy_tags_to_snapshot   = true
-  deletion_protection     = false
-  skip_final_snapshot     = true
+  backup_retention_period   = 7
+  copy_tags_to_snapshot     = true
+  deletion_protection       = true
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "${local.name_prefix}-postgres-final"
 
   auto_minor_version_upgrade            = true
   allow_major_version_upgrade           = false
