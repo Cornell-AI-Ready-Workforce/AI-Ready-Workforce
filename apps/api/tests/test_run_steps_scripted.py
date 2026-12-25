@@ -11,7 +11,7 @@ def test_scripted_seed_installs_the_pack_unit_for_launch(client, tmp_path):
         family = scripted.seed(out=tmp_path)
 
     require_launchable_family(family)
-    assert family.scoring_unit.version_label == "recovery_day_v1"
+    assert family.scoring_unit.version_label == "recovery_day_v3"
 
 
 def test_configure_can_use_environment_without_reading_any_env_file(monkeypatch):
