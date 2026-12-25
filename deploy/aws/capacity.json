@@ -1,0 +1,4 @@
+{
+  "rest": {"api": 1, "worker": 2, "app": 1},
+  "batch": {"api": 10, "worker": 13, "app": 3}
+}

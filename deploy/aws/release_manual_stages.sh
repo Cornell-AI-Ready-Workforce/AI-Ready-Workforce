@@ -72,7 +72,51 @@ restore_release() {
   echo "restore OK"
 }
 
+scale_services() {
+  local sizes database_class maximum connections component count live
+  local -a services=(aiw-dedicated-worker aiw-dedicated-api aiw-dedicated-app)
+  sizes="$(jq -ce --arg size "${STAGE#scale-}" '
+    .[$size] | select(all(.worker, .api, .app; type == "number" and . > 0 and . == floor))
+  ' deploy/aws/capacity.json)" || { echo "invalid $STAGE counts in capacity.json" >&2; return 1; }
+
+  if [[ "$STAGE" == scale-batch ]]; then
+    database_class="$(aws rds describe-db-instances --region "$AWS_REGION" \
+      --db-instance-identifier aiw-staging-postgres --query 'DBInstances[0].DBInstanceClass' --output text)"
+    case "$database_class" in
+      db.t4g.medium) maximum=450 ;;
+      db.t4g.large) maximum=901 ;;
+      *) echo "no verified connection limit for $database_class" >&2; return 1 ;;
+    esac
+    connections="$(jq -r '11 * .api + 22 * .worker' <<<"$sizes")"
+    if (( connections * 100 > maximum * 80 )); then
+      echo "$database_class: $connections possible connections exceed 80% of $maximum" >&2
+      return 1
+    fi
+  else
+    # The reviewed migrations task uses the admin context and the release CI gate.
+    deploy/aws/release_fast_lane.sh schema-one-shot-open-work-read "$SHA" || {
+      echo "scale-rest blocked: check the open-work task and wait for idle sessions and jobs" >&2
+      return 1
+    }
+  fi
+
+  for component in "${services[@]}"; do
+    count="$(jq -r --arg name "${component#aiw-dedicated-}" '.[$name]' <<<"$sizes")"
+    aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" \
+      --service "$component" --desired-count "$count" --output json >/dev/null
+  done
+  aws ecs wait services-stable --region "$AWS_REGION" --cluster "$CLUSTER" --services "${services[@]}"
+  live="$(read_release_services "${services[@]}")" || { echo "cannot verify ECS service counts" >&2; return 1; }
+  jq -r '.services[] | "\(.serviceName) desired=\(.desiredCount) running=\(.runningCount)"' <<<"$live"
+  jq -e --argjson sizes "$sizes" 'all(.services[];
+    .desiredCount == $sizes[.serviceName | ltrimstr("aiw-dedicated-")] and .runningCount == .desiredCount
+  )' <<<"$live" >/dev/null || { echo "ECS counts differ from $STAGE" >&2; return 1; }
+  echo "$STAGE OK"
+}
+
 case "$STAGE" in
+scale-batch|scale-rest)
+  scale_services;;
 restore)
   restore_release;;
 reissue)
@@ -102,7 +146,7 @@ schema-one-shot-*)
   [[ "$(cut -f3 <<<"$result")" == 0 ]] || { echo "one-shot $name failed" >&2; exit 1; }
   echo "$STAGE OK";;
 scale-worker-[1-9])
-  # Manual worker capacity for a Connect batch: 4 while a batch is open, 1 between batches. Survives later rolls (roll-api-worker only swaps the task definition).
+  # One-shot runbooks adjust only the worker count. Later rolls keep that count.
   n="${STAGE##scale-worker-}"
   aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" --service aiw-dedicated-worker --desired-count "$n" --output json >/dev/null
   aws ecs wait services-stable --region "$AWS_REGION" --cluster "$CLUSTER" --services aiw-dedicated-worker

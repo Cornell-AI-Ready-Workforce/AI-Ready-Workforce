@@ -1,0 +1,95 @@
+"""Exercise the release wrapper, including the migrations task used by scale-rest."""
+
+import sys
+
+STUBS = r'''
+authmux() {
+  case "$*" in
+    "exec -- aws "*) shift 3 ;;
+    "exec --context aiw-admin -- aws "*) shift 5 ;;
+    *) return 98 ;;
+  esac
+  "$FIXTURES/aws" "$@"
+}
+uv() { printf '{"gate_sha":"%s","reason":"fixture"}\n' "$SHA"; }
+gh() { echo '[{"status":"completed","conclusion":"success"}]'; }
+'''
+
+AWS = r'''
+import json
+import os
+from pathlib import Path
+import sys
+
+root = Path(os.environ["FIXTURES"])
+scenario = os.environ["SCENARIO"]
+args = sys.argv[1:]
+
+
+def value(flag):
+    return args[args.index(flag) + 1]
+
+
+def log(line):
+    with (root / "actions").open("a") as stream:
+        print(line, file=stream)
+
+
+match args[:2]:
+    case ["sts", "get-caller-identity"]:
+        pass
+    case ["rds", "describe-db-instances"]:
+        assert value("--db-instance-identifier") == "aiw-staging-postgres"
+        log("budget")
+        print("db.t4g.medium" if scenario == "budget" else "db.t4g.large")
+    case ["ecs", "describe-task-definition"]:
+        print('{"taskDefinition":{"containerDefinitions":[{"name":"migrations"}]}}')
+    case ["ecs", "register-task-definition"]:
+        print('{"taskDefinition":{"taskDefinitionArn":"arn:test"}}')
+    case ["ecs", "run-task"]:
+        command = json.loads(value("--overrides"))["containerOverrides"][0]["command"]
+        assert command == ["python", "apps/api/scripts/apply_schema_one_shot.py", "open-work-read.sql"]
+        print('{"tasks":[{"taskArn":"arn:task"}]}')
+    case ["ecs", "wait"] if args[2] == "tasks-stopped":
+        pass
+    case ["ecs", "describe-tasks"]:
+        log("open-work")
+        container = {"name": "migrations", "exitCode": int(scenario == "busy")}
+        print(json.dumps({"tasks": [{"lastStatus": "STOPPED", "containers": [container]}]}))
+    case ["ecs", "update-service"]:
+        service = value("--service")
+        count = value("--desired-count")
+        log(f"{service} {count}")
+        (root / service).write_text(count)
+    case ["ecs", "wait"] if args[2] == "services-stable":
+        services = args[args.index("--services") + 1:]
+        assert services == ["aiw-dedicated-" + name for name in ("worker", "api", "app")]
+        log("wait")
+        sys.exit(42 if scenario == "unstable" else 0)
+    case ["ecs", "describe-services"]:
+        log("counts")
+        services = []
+        for path in root.glob("aiw-dedicated-*"):
+            count = int(path.read_text())
+            services.append({"serviceName": path.name, "desiredCount": count,
+                             "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
+        print(json.dumps({"services": services, "failures": []}))
+    case _:
+        sys.exit(f"unexpected command {args}")
+'''
+
+
+def run_scale(run_lane, tmp_path, stage, scenario):
+    aws = tmp_path / "aws"
+    aws.write_text(f"#!/bin/sh\nexec \"$TEST_PYTHON\" - \"$@\" <<'PYTHON'\n{AWS}\nPYTHON\n")
+    aws.chmod(0o755)
+    result = run_lane(tmp_path, stage, STUBS, {
+        "TEST_PYTHON": sys.executable,
+        "SCENARIO": scenario,
+        "AIW_PRIVATE_SUBNET_ID_1": "subnet-1",
+        "AIW_PRIVATE_SUBNET_ID_2": "subnet-2",
+        "AIW_API_SECURITY_GROUP_ID": "sg-test",
+    })
+    actions = tmp_path / "actions"
+    assert actions.exists(), result.stdout + result.stderr
+    return result, actions.read_text().splitlines()

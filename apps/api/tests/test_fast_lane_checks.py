@@ -7,6 +7,7 @@ import subprocess
 import pytest
 
 from deploy_scan_helpers import SCAN_CASES, run_scan_gate
+from scale_stage_stub import run_scale
 
 ROOT = Path(__file__).resolve().parents[3]
 SHA = "a" * 40
@@ -235,6 +236,7 @@ def test_render_requires_the_ses_identity_domain_before_authentication(tmp_path)
 @pytest.mark.parametrize("stage", [
     "push", "scan", "render", "register", "roll", "roll-api-worker", "roll-app",
     "reissue", "schema-one-shot-library-org-read", "scale-worker-1", "scale-worker-9",
+    "scale-batch", "scale-rest",
     "schema-one-shot-job-attempt-duplicates-read",
     "schema-one-shot-job-attempt-duplicates-repair",
 ])
@@ -426,3 +428,27 @@ source "$MANUAL_STAGES"
         assert not (tmp_path / "ci-calls").exists()
     else:
         assert (tmp_path / "ci-calls").read_text().splitlines() == ["api-ci.yml", "secret-scan.yml"]
+
+
+@pytest.mark.parametrize(("stage", "scenario", "counts"), [
+    ("scale-batch", "ok", (13, 10, 3)),
+    ("scale-rest", "ok", (2, 1, 1)),
+    ("scale-batch", "budget", ()),
+    ("scale-rest", "busy", ()),
+    ("scale-batch", "unstable", (13, 10, 3)),
+])
+def test_scale_stages(tmp_path, stage, scenario, counts):
+    result, actions = run_scale(_run_lane, tmp_path, stage, scenario)
+    expected = ["budget" if stage == "scale-batch" else "open-work"]
+    for name, count in zip(("worker", "api", "app"), counts, strict=False):
+        expected.append(f"aiw-dedicated-{name} {count}")
+        if scenario == "ok":
+            assert f"aiw-dedicated-{name} desired={count} running={count}" in result.stdout
+    if counts:
+        expected.append("wait")
+    if scenario == "ok":
+        expected.append("counts")
+    assert actions == expected, result.stderr
+    if scenario == "budget":
+        assert "396 possible connections exceed 80% of 450" in result.stderr
+    assert (result.returncode == 0) == (scenario == "ok"), result.stdout + result.stderr

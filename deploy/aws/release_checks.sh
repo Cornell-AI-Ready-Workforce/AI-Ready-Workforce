@@ -6,7 +6,7 @@ require_aws_login() {
       aws sts get-caller-identity >/dev/null || {
         echo "Schema one-shots require --context aiw-admin (cu-aiw). Run authmux aws --context aiw-admin in a separate terminal." >&2; exit 1;
       } ;;
-    login|push|scan|render|register|roll|roll-api-worker|roll-app|restore|reissue|scale-worker-[1-9])
+    login|push|scan|render|register|roll|roll-api-worker|roll-app|restore|reissue|scale-batch|scale-rest|scale-worker-[1-9])
       aws sts get-caller-identity >/dev/null || {
         echo "AWS authentication failed: the AWS browser login is missing or expired. Run authmux aws in a separate terminal, then run this stage again." >&2; exit 1;
       } ;;

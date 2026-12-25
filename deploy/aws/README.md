@@ -1,6 +1,6 @@
 # AWS synthetic staging deployment
 
-Last verified: 2026-12-18
+Last verified: 2026-12-24
 
 This directory contains the repository-owned deployment contract for the
 non-HA, synthetic-only AI-Ready Workforce staging environment on ECS/Fargate.
@@ -167,9 +167,14 @@ for completed successful push runs on the gate SHA. Without a revision argument,
 `deploy/aws/one-shots/<name>.sql`, applied by the migrations one-shot on the
 new image) between `register` and `roll`. `roll-api-worker` and `roll-app` remain
 available as separate stages and use the same PRIMARY poll. `scale-worker-<n>`
-(1–9) sets the worker service's desired count for a Connect batch — 4 while a
-batch is open, 1 between batches; rolls keep whatever count is set. It refuses a dirty
-tree or a `HEAD` that differs from the SHA, and it never runs migrations. Run
+(1–9) changes only workers for one-shots. Rolls preserve counts.
+`scale-batch` checks the live RDS class against an 80% connection budget.
+Close entry before `scale-rest`. Its `open-work-read` migrations task needs
+green CI and `aiw-admin`. It blocks on outstanding work or session activity
+in the last 30 minutes. Both stages set [capacity](capacity.json) in worker,
+API, app order and verify stable counts.
+
+Build refuses a dirty tree or a `HEAD` that differs from the SHA. Run
 `plan` after `render`; unchanged units are skipped. Build, push, and scan may
 start before CI concludes. `register`, all roll stages, and `schema-one-shot-<name>`
 require the same green push runs as `gate`. Before any update, a roll checks
