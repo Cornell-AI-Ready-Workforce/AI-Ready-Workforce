@@ -76,13 +76,3 @@ def read_folder(root: Path, *, verbatim: bool = False) -> dict:
     except (TypeError, ValueError) as exc:
         raise OpsError(f'{root} holds a value that JSON cannot carry: {exc}.', INPUT,
                        'Quote dates and other special values in the YAML.') from None
-
-
-def read_for_comparison(root: Path) -> dict:
-    # Push and import store canonical content. Only retired formats require the stored bytes.
-    try:
-        return read_folder(root)
-    except OpsError as exc:
-        if not str(exc).startswith('format_retired:'):
-            raise
-        return read_folder(root, verbatim=True)

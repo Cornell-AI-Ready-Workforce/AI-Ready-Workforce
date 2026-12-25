@@ -19,7 +19,7 @@ import yaml
 from aiw_ops_lib import keychain, scoring_folder
 from aiw_ops_lib.core import GENERAL, INPUT, PROGRAM, Confirm, Ops, OpsError, check
 from aiw_ops_lib.scenario_folder import (
-    MANIFEST, METADATA, STATE, _layout, _name, read_for_comparison, read_folder,
+    MANIFEST, METADATA, STATE, _layout, _name, read_folder,
 )
 
 BASE = '/v1/operator/scenario-library/scenarios'
@@ -118,11 +118,12 @@ def _hidden(relative: PurePosixPath) -> bool:
 
 def _local_changes(root: Path, state: dict) -> str | None:
     try:
-        bundle = read_for_comparison(root)
+        # The API stores submitted bytes. CLI pushes canonicalize HTML before sending it.
+        bundle = read_folder(root, verbatim=True)
+        if digest(bundle) != state['digest'] and digest(read_folder(root)) != state['digest']:
+            return f'it differs from version {state["version"]}'
     except OpsError as exc:
         return f'it does not load: {exc}'
-    if digest(bundle) != state['digest']:
-        return f'it differs from version {state["version"]}'
     present = {PurePosixPath(path.relative_to(root).as_posix()) for path in root.rglob('*') if not path.is_dir()}
     extra = sorted(str(path) for path in present - set(_render(bundle)) if not _hidden(path))
     return 'it holds files outside the bundle: ' + ', '.join(extra[:5]) if extra else None

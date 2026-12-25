@@ -10,7 +10,7 @@ import yaml
 
 from scripts import aiw_ops
 from aiw_ops_lib import core, scenario_bundles
-from scenario_bundle_fixtures import SMOKE, bundle_library, imported, revisions, smoke_bundle
+from scenario_bundle_fixtures import SMOKE, bundle_library, imported, material, revisions, smoke_bundle
 from test_aiw_ops_script import SCENARIO_ID, app_factory, catalog, cli, config_dir, keychain
 
 __all__ = ['bundle_library', 'config_dir', 'keychain']
@@ -364,3 +364,15 @@ def test_pull_after_push_compares_the_authored_html(ops, client, operator_header
     code, pulled, error = ops(*pull)
     assert code == 0, error
     assert pulled['digest'] == pushed['digest']
+
+
+def test_pull_twice_after_api_import_keeps_the_submitted_html(ops, client, operator_headers, tmp_path):
+    bundle = smoke_bundle()
+    memo = material(bundle, 'decision_memo_template')
+    memo['content'] += '\n'
+    scenario_id = imported(client, operator_headers, bundle)
+    folder = tmp_path / 'pulled'
+    for _ in range(2):
+        code, _, error = ops('scenarios', 'pull', scenario_id, '--dir', folder)
+        assert code == 0, error
+        assert (folder / 'materials/attempt_1' / memo['file']).read_text() == memo['content']
