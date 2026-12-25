@@ -6,49 +6,49 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
-  "fastapi[opentelemetry]>=0.165.1",
+  "fastapi[opentelemetry]>=0.168.5",
   "cryptography>=51.0.1",
   "certifi>=2026.11.20",
-  "uvicorn>=0.55.0",
+  "uvicorn>=0.58.0",
   "pydantic>=2.14.4",
   "pydantic-settings>=2.16.4",
-  "sqlalchemy>=2.1.9",
+  "sqlalchemy>=2.1.10",
   "alembic>=1.20.1",
-  "psycopg[binary]>=3.3.9",
+  "psycopg[binary]>=3.3.11",
   "pyjwt>=2.15.1",
-  "pyyaml>=6.0.4",
-  "litellm[mcp]>=1.112.1",
-  "openai>=3.63.0",
+  "pyyaml>=6.0.5",
+  "litellm>=1.115.1",
+  "openai>=3.76.1",
   "httpx>=0.29.0",
-  "httpx2>=2.17.1",
+  "httpx2>=2.18.2",
   "pandas>=3.1.2",
   "numpy>=2.5.5",
   "matplotlib>=3.11.2",
   "seaborn>=0.13.2",
-  "scikit-learn>=1.9.1",
-  "python-multipart>=0.0.34",
+  "scikit-learn>=1.10.0",
+  "python-multipart>=0.0.37",
   "duckdb>=2.0.1",
   "openpyxl>=3.1.5",
-  "boto3>=1.44.18",
-  "redis>=8.2.0",
-  "resend>=2.56.3",
+  "boto3>=1.45.8",
+  "redis>=8.2.1",
+  "resend>=2.61.2",
   "svix>=2.11.2",
-  "standardwebhooks>=1.4.1",
+  "standardwebhooks>=1.4.2",
   "tenacity>=9.2.1",
   "lxml>=6.2.1",
   "jmespath>=1.1.0",
-  "justhtml>=3.18.0",
-  "markdown-it-py>=4.3.0",
+  "justhtml>=3.22.0",
+  "markdown-it-py>=4.4.0",
   "aiw-scoring",
 ]
 
 [project.optional-dependencies]
 dev = [
   "pytest>=9.2.0",
-  "ruff>=0.17.6",
-  "mypy>=2.4.1",
-  "types-pyyaml>=6.0.12.20261122",
-  "import-linter>=2.17",
+  "ruff>=0.17.8",
+  "mypy>=2.5.0",
+  "types-pyyaml>=6.0.12.20261223",
+  "import-linter>=2.18",
 ]
 
 [tool.uv.workspace]
@@ -84,10 +84,10 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
-    "fakeredis>=2.41.0",
+    "fakeredis>=2.42.0",
     "pytest-cov>=7.1.0",
     "pytest-randomly>=5.1.0",
-    "pytest-xdist>=3.8.0",
+    "pytest-xdist>=3.9.0",
 ]
 
 [tool.setuptools]

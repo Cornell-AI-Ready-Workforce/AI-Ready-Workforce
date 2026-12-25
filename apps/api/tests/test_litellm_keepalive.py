@@ -3,6 +3,7 @@
 from contextlib import nullcontext
 import io
 import json
+import logging
 from pathlib import Path
 import runpy
 import socket
@@ -64,6 +65,15 @@ def expected_options():
         if hasattr(socket, name):
             options.append((socket.IPPROTO_TCP, getattr(socket, name), value))
     return options
+
+
+@pytest.mark.parametrize("site", ["api", "worker", "supervised_worker"])
+def test_startup_silences_per_request_sdk_output(site, start, monkeypatch):
+    monkeypatch.setattr(litellm, "suppress_debug_info", False)
+    monkeypatch.setattr(logging.getLogger("httpx"), "level", logging.NOTSET)
+    start(site)
+    assert litellm.suppress_debug_info is True
+    assert logging.getLogger("httpx").level == logging.WARNING
 
 
 @pytest.mark.parametrize("site", ["api", "worker", "supervised_worker"])

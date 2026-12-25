@@ -7,7 +7,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.14"
 dependencies = [
     "fastjsonschema>=2.22.3",
-    "justhtml>=3.18.0",
+    "justhtml>=3.22.0",
     "lxml>=6.2.1",
 ]
 

@@ -9,5 +9,7 @@ import httpx2
 from openai import APITimeoutError
 
 TIMEOUTS = (TimeoutError, APITimeoutError, httpx.TimeoutException, httpx2.TimeoutException)
-CONNECTION_FAILURES = (ConnectionError, httpx.ConnectError, httpx.RemoteProtocolError,
-                       httpx2.ConnectError, httpx2.RemoteProtocolError)
+# NetworkError covers connect, read, write and close failures; httpx2 2.18.1 raises
+# ReadError for a TLS connection that drops while a response is read.
+CONNECTION_FAILURES = (ConnectionError, httpx.NetworkError, httpx.RemoteProtocolError,
+                       httpx2.NetworkError, httpx2.RemoteProtocolError)

@@ -24,8 +24,8 @@ forbidden_modules =
     app.workers
     app.sim
 allow_indirect_imports = True
-unmatched_ignore_imports_alerting = error
-ignore_imports =
+unmatched_ignored_imports_alerting = error
+ignored_imports =
     app.projections.employer_session_view -> app.services.participant_identity
     app.projections.employer_session_view -> app.services.public_scores
     app.projections.scoring_input -> app.services.instrument_snapshot
@@ -52,8 +52,8 @@ source_modules =
 forbidden_modules =
     app.api
 allow_indirect_imports = True
-unmatched_ignore_imports_alerting = error
-ignore_imports =
+unmatched_ignored_imports_alerting = error
+ignored_imports =
 
 # The score job, unit checks, feedback and the score-version import load only the engine
 # closure of engine_api; the lab rerun, local-run, snapshot and run-journal tools stay out.
@@ -87,7 +87,7 @@ protected_modules =
     aiw_scoring
 allowed_importers =
     aiw_scoring
-ignore_imports =
+ignored_imports =
     app.** -> aiw_scoring.engine_api
 
 [importlinter:contract:scoring-no-app]

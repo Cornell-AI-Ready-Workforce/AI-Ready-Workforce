@@ -286,7 +286,7 @@ def worker_main(connection, tree, guard, environment, scratch=None, semaphore=No
 
             scripts.__path__ = [str(HARNESS_SCRIPTS)]
             select_tree(Path(tree))
-            import litellm  # noqa: F401 - avoid SDK import-lock deadlocks in case threads
+            import litellm.cost_calculator  # noqa: F401 - avoid SDK import-lock deadlocks in case threads
 
             if scratch:
                 scratch.migrate(Path(tree))
