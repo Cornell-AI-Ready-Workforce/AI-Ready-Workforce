@@ -86,3 +86,57 @@ def test_pin_preserves_quoted_manifest_values_and_rejects_an_invalid_label(folde
     assert pin(folder, '--label', 'invalid') == core.INPUT
     assert 'version_label' in json.loads(capsys.readouterr().err)['detail']
     assert snapshot(folder) == original
+
+
+def test_pin_updates_a_changed_local_overlay_and_passes_check(folder):
+    path = folder / 'scoring/scenario/generator_smoke-facts-fields.json'
+    overlay = json.loads(path.read_text())
+    overlay['1']['material_gaps'].reverse()
+    path.write_text(json.dumps(overlay))
+    assert pin(folder) == 0
+    assert aiw_ops.main(['scenarios', 'check', str(folder)]) == 0
+
+
+def test_pin_names_the_engine_refusal_location(folder, capsys):
+    extra = folder / 'scoring/scenario/unreferenced.json'
+    extra.write_text('{}')
+    assert pin(folder) == core.INPUT
+    detail = json.loads(capsys.readouterr().err)['detail']
+    assert 'outside_pin_extra' in detail and 'scenario/unreferenced.json' in detail
+
+
+def test_pin_preserves_each_changed_file_mode(folder):
+    manifest = folder / 'manifest.yaml'
+    metadata = folder / 'scoring/unit.yaml'
+    binding = folder / 'scoring/scenario/generator_smoke-binding.json'
+    facts = folder / 'scoring/scenario/generator_smoke-facts-task1.json'
+    facts.write_text(facts.read_text() + '\n')
+    modes = {manifest: 0o644, metadata: 0o640, binding: 0o660}
+    for path, mode in modes.items():
+        path.chmod(mode)
+    assert pin(folder, '--label', 'generator_smoke_v3') == 0
+    assert {path: path.stat().st_mode & 0o777 for path in modes} == modes
+
+
+def test_pin_names_missing_facts_file(folder, capsys):
+    path = folder / 'scoring/scenario/generator_smoke-facts-task1.json'
+    path.unlink()
+    assert pin(folder) == core.INPUT
+    detail = json.loads(capsys.readouterr().err)['detail']
+    assert 'facts_file_missing' in detail and str(path.relative_to(folder)) in detail
+
+
+def test_pin_formats_nested_unit_locations(folder, capsys):
+    path = folder / 'scoring/unit.yaml'
+    path.write_text(path.read_text() + '\ndimensions: [invalid]\n')
+    assert pin(folder) == core.INPUT
+    assert 'invalid dimensions.0' in json.loads(capsys.readouterr().err)['detail']
+
+
+def test_pin_keeps_single_quotes_around_a_changed_hash(folder):
+    path = folder / 'manifest.yaml'
+    text = path.read_text()
+    value = yaml.safe_load(text)['flow_config']['scoring_binding']['facts_sha256']
+    path.write_text(text.replace(value, "'" + '0' * 64 + "'"))
+    assert pin(folder) == 0
+    assert path.read_text() == text.replace(value, f"'{value}'")

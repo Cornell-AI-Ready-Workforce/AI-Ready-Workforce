@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -22,7 +23,7 @@ def _document(files: dict, name: str, role: str) -> dict:
     try:
         data = read_json(files[name])
     except KeyError:
-        raise OpsError(f'{role}_file_missing', INPUT) from None
+        raise OpsError(f'{role}_file_missing: scoring/{name}', INPUT) from None
     except RubricError:
         raise OpsError(f'{role}_json_invalid: scoring/{name}', INPUT) from None
     if not isinstance(data, dict):
@@ -33,9 +34,12 @@ def _document(files: dict, name: str, role: str) -> dict:
 def _compile(unit: ScoringUnit):
     files = {key: text for key, text in unit.files.items() if key != unit.wording}
     binding = _document(files, unit.binding, 'binding')
-    changed = False
     try:
-        overlay = _document(files, binding['overlay']['file'], 'overlay')
+        reference = binding['overlay']
+        overlay = _document(files, reference['file'], 'overlay')
+        overlay_sha = hashlib.sha256(files[reference['file']].encode()).hexdigest()
+        changed = reference['sha256'] != overlay_sha
+        reference['sha256'] = overlay_sha
         for row in binding['facts']:
             approved = row['approved']
             name = approved['file']
@@ -53,7 +57,8 @@ def _compile(unit: ScoringUnit):
     try:
         resolved = compile_unit(files, unit.rubric, unit.binding, unit.dimensions)
     except RubricError as exc:
-        raise OpsError(f'Scoring unit refused: {exc.code}', INPUT) from None
+        location = f': {exc.location}' if exc.location else ''
+        raise OpsError(f'Scoring unit refused: {exc.code}{location}', INPUT) from None
     except (TypeError, AttributeError):
         # The engine traverses nested facts before it validates every list and mapping.
         raise OpsError('Scoring unit refused: check the structure of the facts and binding.', INPUT) from None
@@ -77,6 +82,7 @@ def _write(changes: dict[Path, bytes]) -> None:
             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
                 staged[path] = Path(handle.name)
                 handle.write(data)
+            shutil.copymode(path, staged[path])
         for path, temporary in staged.items():
             os.replace(temporary, path)
     finally:
@@ -99,7 +105,8 @@ def pin(root: Path, label: str | None) -> dict:
             unit = ScoringUnit.model_validate(source)
             version = TypeAdapter(StepsVersionLabel).validate_python(unit.version_label if label is None else label)
         except ValidationError as exc:
-            raise OpsError(f'scoring/unit.yaml: invalid {exc.errors()[0]["loc"] or "version_label"}', INPUT) from None
+            field = '.'.join(map(str, exc.errors()[0]['loc'])) or 'version_label'
+            raise OpsError(f'scoring/unit.yaml: invalid {field}', INPUT) from None
         resolved, binding = _compile(unit)
         raw = manifest.read_bytes()
         try:

@@ -93,7 +93,9 @@ def repin_manifest(raw, resolved):
             raise ValueError('scoring_binding_scalar_required')
         if node.value == value:
             continue
-        if node.style:
+        if node.style == "'":
+            value = "'" + value.replace("'", "''") + "'"
+        elif node.style:
             value = json.dumps(value)
         updates.append((node.start_mark.index, node.end_mark.index, value))
     for start, end, value in sorted(updates, reverse=True):

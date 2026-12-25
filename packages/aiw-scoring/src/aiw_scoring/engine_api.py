@@ -26,6 +26,8 @@ step_tiers gives the dimension and rubric tier of each step, in rubric order. fi
 gives the acts behind the steps dil_6 and dil_7 that the feedback chat shows as
 final_review. source_title gives the title that matches a workspace source file to a facts
 source.
+effective_sha256 hashes a task's effective facts after the overlay fills missing fields.
+read_json parses JSON and rejects duplicate keys and non-finite numbers.
 library_choice_for builds the library snapshot pin and chosen item hashes for a compiled unit.
 render_prompt joins the rules, the evidence as compact JSON and the task into one prompt; the
 feedback assistant calls it, so its evidence has the same format as the card writer's.
