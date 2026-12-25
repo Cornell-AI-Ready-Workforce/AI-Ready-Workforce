@@ -347,3 +347,20 @@ def test_scenarios_without_an_action_still_lists_scenarios(argv, path):
 
     assert cli(argv, handler, seen) == 0
     assert [(request.method, request.url.path) for request in seen][-1] == ('GET', path)
+
+
+def test_pull_after_push_compares_the_authored_html(ops, client, operator_headers, tmp_path):
+    scenario_id = imported(client, operator_headers)
+    folder = tmp_path / 'pulled'
+    pull = ('scenarios', 'pull', scenario_id, '--dir', folder)
+    assert ops(*pull)[0] == 0
+    memo = folder / 'materials/attempt_1/templates/decision_memo.md'
+    memo.write_text(memo.read_text() + '\n')
+    edit_queue(folder, 'CS-12')
+
+    code, pushed, error = ops('scenarios', 'push', folder, '--yes')
+    assert code == 0, error
+    assert pushed['version'] == 2
+    code, pulled, error = ops(*pull)
+    assert code == 0, error
+    assert pulled['digest'] == pushed['digest']
