@@ -103,16 +103,25 @@ alarm delivery as live. The destroy target removes selected resources after
 approval. It cannot cap spending. Retained snapshots can still incur charges.
 
 For an approved teardown, first confirm that the bootstrap deployment role
-has permission to create the final snapshot. Use the staging account and region.
+has permission to create and tag the final snapshot. Use the staging account and region.
 
-1. Turn off deletion protection for `aiw-staging-postgres` in RDS and wait
+1. Check `aws_db_instance.main` in the applied staging Terraform state.
+   From the staging root initialized with the same backend as the destroy
+   target, run `terraform state show aws_db_instance.main`. Confirm
+   `skip_final_snapshot = false` and
+   `final_snapshot_identifier = "aiw-staging-postgres-final"`.
+   The settings in `rds.tf` reach state only after an apply. If the read
+   fails or either value differs, stop. Resolve the read failure or complete
+   an approved apply and check state again before continuing.
+2. Turn off deletion protection for `aiw-staging-postgres` in RDS and wait
    for the change to take effect. Keep protection enabled in Terraform.
-2. Confirm in RDS that the snapshot name `aiw-staging-postgres-final` is free.
+3. Confirm in RDS that the snapshot name `aiw-staging-postgres-final` is free.
    If the name is in use, stop and preserve the existing snapshot. Restore
    deletion protection if you defer the teardown.
-3. Run the command below. The target reads deletion protection before any
-   change to schedules or services. It stops if protection is on or the read
-   cannot confirm it is off. The snapshot name check is manual.
+4. Run the command below. Before changing schedules or services, the target
+   confirms that deletion protection is off and checks the two snapshot
+   settings in state. It stops if either check fails or cannot run. The
+   snapshot name availability check is manual.
 
 ```bash
 CONFIRM_STAGING_DESTROY=aiw-staging \

@@ -1,16 +1,18 @@
 """The staging destroy guard must run before any change to the stack."""
 
+import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
+SNAPSHOT = "aiw-staging-postgres-final"
 
 
-@pytest.mark.parametrize("protection", ["True", "None", "lookup-error", "False"])
-def test_destroy_checks_protection_before_schedules_or_services(tmp_path, protection):
+def run_destroy(tmp_path, *, protection="False", state="safe"):
     log = tmp_path / "calls"
     aws = tmp_path / "aws"
     aws.write_text("""#!/bin/bash
@@ -27,23 +29,81 @@ case "$3 $4" in
 esac
 """)
     aws.chmod(0o755)
+    values = {"skip_final_snapshot": state == "skip", "final_snapshot_identifier": SNAPSHOT}
+    if state == "wrong-name":
+        values["final_snapshot_identifier"] = "another-snapshot"
+    if state == "missing-setting":
+        del values["skip_final_snapshot"]
+    resources = [{"address": "aws_db_instance.other", "values": {
+        "skip_final_snapshot": False, "final_snapshot_identifier": SNAPSHOT,
+    }}]
+    if state != "missing-instance":
+        resources.append({"address": "aws_db_instance.main", "values": values})
     terraform = tmp_path / "terraform"
-    terraform.write_text('#!/bin/bash\necho terraform >> "$CALLS"\nexit 99\n')
+    terraform.write_text("""#!/bin/bash
+echo "terraform $2" >> "$CALLS"
+[[ "$1" == "-chdir=$STAGING_DIR" ]] || exit 98
+case "$2" in
+    init)
+        [[ "$3" == "-backend-config=$AWS_STAGING_BACKEND_CONFIG" ]] || exit 98
+        [[ "$STATE_CASE" != init-error ]] || exit 1 ;;
+    show)
+        [[ "$3" == "-json" ]] || exit 98
+        echo "$STATE_JSON"
+        [[ "$STATE_CASE" != read-error ]] || exit 1 ;;
+    *) exit 99 ;;
+esac
+""")
     terraform.chmod(0o755)
     result = subprocess.run(
         ["make", "staging-destroy", "AWS_STAGING_ACCOUNT_ID=123456789012",
          "AWS_STAGING_DEPLOYMENT_ROLE_ARN=fixture", f"AWS_STAGING_BACKEND_CONFIG={aws}",
-         f"AWS_STAGING_TFVARS_FILE={aws}"],
+         f"AWS_STAGING_TFVARS_FILE={aws}", f"AWS_STAGING_TERRAFORM_DIR={tmp_path}"],
         cwd=ROOT, capture_output=True, text=True, timeout=10,
         env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(log),
-             "CONFIRM_STAGING_DESTROY": "aiw-staging", "PROTECTION": protection},
+             "CONFIRM_STAGING_DESTROY": "aiw-staging", "PROTECTION": protection,
+             "STAGING_DIR": str(tmp_path), "STATE_CASE": state,
+             "STATE_JSON": json.dumps({"values": {"root_module": {"resources": resources}},
+                                       "sensitive_marker": "synthetic-private-value"})},
     )
     # The stub refuses the first schedule read even when protection is off.
     assert result.returncode != 0
-    expected = ["sts assume-role", "sts get-caller-identity", "rds describe-db-instances"]
-    if protection == "False":
+    assert "synthetic-private-value" not in result.stdout + result.stderr
+    return result, log.read_text().splitlines()
+
+
+@pytest.mark.parametrize("protection", ["True", "None", "lookup-error"])
+def test_destroy_checks_protection_before_schedules_or_services(tmp_path, protection):
+    result, actions = run_destroy(tmp_path, protection=protection)
+    assert "deletion protection" in result.stderr
+    assert SNAPSHOT in result.stderr
+    assert actions == ["sts assume-role", "sts get-caller-identity", "rds describe-db-instances"]
+
+
+@pytest.mark.parametrize("state", [
+    "skip", "wrong-name", "missing-setting", "missing-instance", "init-error", "read-error", "safe",
+])
+def test_destroy_requires_snapshot_in_applied_state(tmp_path, state):
+    result, actions = run_destroy(tmp_path, state=state)
+    expected = ["sts assume-role", "sts get-caller-identity", "rds describe-db-instances", "terraform init"]
+    if state != "init-error":
+        expected.append("terraform show")
+    if state == "safe":
         expected.append("scheduler get-schedule")
     else:
-        assert "deletion protection" in result.stderr
-        assert "aiw-staging-postgres-final" in result.stderr
-    assert log.read_text().splitlines() == expected
+        assert "aws_db_instance.main" in result.stderr
+        assert SNAPSHOT in result.stderr
+    assert actions == expected, result.stderr
+
+
+def test_deployment_role_can_create_and_tag_only_the_named_final_snapshot():
+    policy = (ROOT / "deploy/aws/terraform/bootstrap/deployment-data.tf").read_text()
+    statement, = [block for block in re.findall(r"(?ms)^  statement\s*\{(.*?)^  \}", policy)
+                  if '"rds:CreateDBSnapshot"' in block]
+    assert '"rds:AddTagsToResource"' in statement
+    prefix = "arn:aws:rds:${var.aws_region}:${var.aws_account_id}:"
+    resources = re.search(r"resources\s*=\s*\[(.*?)\]", statement, re.S)
+    assert resources
+    assert set(re.findall(r'"([^"]+)"', resources[1])) == {
+        prefix + "db:aiw-staging-postgres", prefix + "snapshot:" + SNAPSHOT,
+    }

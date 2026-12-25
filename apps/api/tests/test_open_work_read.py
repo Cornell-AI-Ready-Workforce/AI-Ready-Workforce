@@ -7,6 +7,7 @@ import psycopg
 import pytest
 from sqlalchemy import text
 
+from diagnostic_census_fixtures import DiagnosticSeed
 from job_rollout_fixtures import migration_owner
 from latency_census_fixtures import LatencySeed
 from rubric_backfill_fixtures import plane
@@ -74,17 +75,26 @@ def test_idle_read_reports_registry_coverage(plane, capsys):
     assert "outside_registry" not in output
 
 
-@pytest.mark.parametrize("activity", ["score", "tool"])
+@pytest.mark.parametrize("activity", ["score", "tool", "message", "artifact-revision"])
 def test_recent_activity_on_an_old_session_blocks_scale_rest(plane, activity):
     command.upgrade(plane.cfg, "head")
     with plane.engine.begin() as conn:
-        seed = LatencySeed(conn)
+        seed = DiagnosticSeed(conn)
         seed.now -= timedelta(hours=1)
         session = seed.session_for("synthetic")
-        seed.now += timedelta(hours=1)
+    apply_schema_one_shot(database_url=plane.url, filename="open-work-read.sql")
+    with plane.engine.begin() as conn:
+        seed = DiagnosticSeed(conn)
         if activity == "score":
             seed.score_run("synthetic", session)
-        else:
+        elif activity == "tool":
             seed.tool("synthetic", session, seed.identity(), 1)
+        elif activity == "message":
+            conn.execute(text("""INSERT INTO candidate_workspace_messages
+                (message_id, tenant_id, session_id, role, body, metadata, seq, created_by_actor, created_at)
+                VALUES (:id, 'synthetic', :session, 'candidate', '', '{}', 1, 'candidate', :at)"""),
+                dict(id=seed.identity(), session=session, at=seed.now))
+        else:
+            seed.artifact("synthetic", session)
     with pytest.raises(psycopg.Error, match="session activity"):
         apply_schema_one_shot(database_url=plane.url, filename="open-work-read.sql")

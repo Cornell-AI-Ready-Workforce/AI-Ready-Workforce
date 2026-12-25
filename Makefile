@@ -122,7 +122,7 @@ staging-destroy:
 		assumed_aws() { AWS_ACCESS_KEY_ID="$$access_key" AWS_SECRET_ACCESS_KEY="$$secret_key" AWS_SESSION_TOKEN="$$session_token" aws --region "$(AWS_STAGING_REGION)" "$$@"; }; \
 		actual_account="$$(assumed_aws sts get-caller-identity --query Account --output text)"; \
 		[[ "$$actual_account" == "$(AWS_STAGING_ACCOUNT_ID)" ]] || { echo "Refusing staging destroy in AWS account $$actual_account." >&2; exit 2; }; \
-		check_database_deletion_protection; \
+		check_database_destroy "$(AWS_STAGING_TERRAFORM_DIR)" "$(abspath $(AWS_STAGING_BACKEND_CONFIG))"; \
 		for schedule in aiw-dedicated-analytics-delivery-hourly aiw-dedicated-audit-chain-nightly; do \
 			if schedule_lookup="$$(assumed_aws scheduler get-schedule --group-name default --name "$$schedule" 2>&1)"; then \
 				assumed_aws scheduler delete-schedule --group-name default --name "$$schedule"; \
@@ -183,7 +183,6 @@ staging-destroy:
 			fi; \
 		done; \
 		(( empty_task_scans >= 3 )) || { echo "ECS tasks did not remain quiescent across the 45-second visibility window." >&2; exit 2; }; \
-		terraform -chdir="$(AWS_STAGING_TERRAFORM_DIR)" init -backend-config="$(abspath $(AWS_STAGING_BACKEND_CONFIG))"; \
 		terraform -chdir="$(AWS_STAGING_TERRAFORM_DIR)" destroy -var-file="$(abspath $(AWS_STAGING_TFVARS_FILE))" \
 			-target=aws_route53_record.app \
 			-target=aws_route53_record.api \
