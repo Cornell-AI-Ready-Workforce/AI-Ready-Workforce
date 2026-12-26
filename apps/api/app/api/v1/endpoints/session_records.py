@@ -283,7 +283,7 @@ def list_sessions(
     limit: int | None = Query(default=None, ge=1, le=500),
     user: UserContext = Depends(require_roles("admin", "hiring_manager", "hiring_specialist", "developer")),
 ) -> dict[str, list[Session]]:
-    items = [redact_session_raw_content(item) for item in session_repository.list_sessions(user.tenant_id, limit=limit)]
+    items = [redact_session_raw_content(item) for item in session_repository.list_session_rows(user.tenant_id, limit=limit)]
     return {"items": items}
 
 

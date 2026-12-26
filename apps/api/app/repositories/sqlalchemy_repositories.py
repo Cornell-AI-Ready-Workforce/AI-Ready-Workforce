@@ -205,11 +205,14 @@ class SQLAlchemySessionRepository:
     def get_session(self, session_id: str | UUID) -> Session | None:
         return session_reads.get_session(self._store.sessions._session_factory, session_id)
 
-    def get_sessions(self, session_ids: Iterable[UUID]) -> list[Session]:
+    def get_sessions(self, session_ids: Iterable[UUID]) -> list[session_reads.SessionState]:
         return session_reads.get_sessions(self._store.sessions._session_factory, session_ids)
 
     def list_sessions(self, tenant_id: str, limit: int | None = None) -> list[Session]:
         return session_reads.list_sessions(self._store.sessions._session_factory, tenant_id, limit)
+
+    def list_session_rows(self, tenant_id: str, limit: int | None = None) -> list[Session]:
+        return session_reads.list_session_rows(self._store.sessions._session_factory, tenant_id, limit)
 
     def append_events(
         self,
