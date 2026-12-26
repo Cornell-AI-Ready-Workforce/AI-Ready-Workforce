@@ -4,6 +4,9 @@ from datetime import datetime, timedelta, timezone
 from submission_fixtures import persist_assessment_score_job
 from uuid import UUID, uuid4
 
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
 from tests_tenancy_postgres.staff_identity import provisioned_access_token
 from app.db.session import SessionLocal
 from app.models.jobs import JobRunModel
@@ -222,6 +225,25 @@ def test_retry_failed_score_jobs_requeues_all_failures_and_is_idempotent(
         {"requeued": 2, "remaining_failed": 0},
         {"requeued": 0, "remaining_failed": 0},
     ]
+
+
+def test_retry_failed_score_jobs_reads_the_latest_jobs_once(client, admin_headers, monkeypatch) -> None:
+    run_id, _session_jobs = _create_run_with_score_jobs(
+        client, admin_headers, monkeypatch, statuses=("pending", "pending", "pending"))
+    reads: list[str] = []
+
+    def record(_conn, _cursor, statement, _parameters, _context, _many):
+        if statement.startswith("SELECT") and "FROM job_runs" in statement:
+            reads.append(statement)
+
+    event.listen(Engine, "before_cursor_execute", record)
+    try:
+        response = client.post(f"/v1/assessment-runs/{run_id}/score-jobs/retry-failed", headers=admin_headers)
+    finally:
+        event.remove(Engine, "before_cursor_execute", record)
+
+    assert response.json() == {"run_id": run_id, "requeued": [], "remaining_failed": 0}
+    assert len(reads) == 1
 
 
 def test_retry_failed_score_jobs_skips_missing_input_and_is_idempotent(

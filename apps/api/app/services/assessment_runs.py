@@ -84,6 +84,7 @@ from app.services.jobs import (
     score_job_stage,
 )
 from app.services.job_lifecycle import requeue_permanently_failed_job
+from app.services.job_reads import permanently_failed_jobs
 from app.services.score_job_lifecycle import ScoringInputUnavailableError
 from app.services.email_deliveries import (
     list_assessment_email_deliveries_by_participant_ids,
@@ -868,18 +869,12 @@ def retry_failed_assessment_score_jobs(
     ]
     requeued: list[AssessmentRunScoreRetryItem] = []
     remaining_failed = 0
-    for session_id in launched_session_ids:
-        job = get_latest_job_for_target(
-            tenant_id,
-            target_type="session",
-            target_id=session_id,
-            job_type="score",
-        )
-        if job is None or job.status != "failed_permanent":
-            continue
+    for session_id, job_id in permanently_failed_jobs(
+        tenant_id, launched_session_ids, target_type="session", job_type="score",
+    ):
         try:
             updated = requeue_permanently_failed_job(
-                job.job_id,
+                job_id,
                 tenant_id,
                 request_id=request_id,
             )
@@ -893,7 +888,7 @@ def retry_failed_assessment_score_jobs(
             requeued.append(
                 AssessmentRunScoreRetryItem(
                     session_id=session_id,
-                    job_id=str(job.job_id),
+                    job_id=str(job_id),
                 )
             )
 
