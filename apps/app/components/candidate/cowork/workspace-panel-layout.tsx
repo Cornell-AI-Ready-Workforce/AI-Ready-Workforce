@@ -5,15 +5,9 @@ import type { ReactNode } from "react"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 import { cn } from "@/lib/utils"
 
-import type { WorkspacePanels } from "./use-workspace-panels"
+import { openFilePanelSizes, type WorkspacePanels } from "./use-workspace-panels"
 
-// Panel sizes with no file open, and while a file is open. A deck opens the
-// file pane at half the workspace; the candidate drags the handles for more.
 const CLOSED_FILE_PANEL_SIZES = { task: "18%", conversation: "60%", files: "22%" } as const
-const OPEN_FILE_PANEL_SIZES = {
-  file: { task: "16%", conversation: "33%", files: "13%", activeFile: "38%" },
-  deck: { task: "14%", conversation: "23%", files: "13%", activeFile: "50%" },
-} as const
 
 // L609: the conversation and the open file float as soft cards on the canvas.
 // Panels with this class also carry data-cowork-tour-card: the tour lights a
@@ -48,7 +42,7 @@ export function WorkspacePanelLayout({
   activeFile: ReactNode
 }) {
   const { panelOpen, setPanelOpen, taskPanelRef, filesPanelRef, activeFilePanelRef } = panels
-  const openFileSizes = OPEN_FILE_PANEL_SIZES[deckOpen ? "deck" : "file"]
+  const openFileSizes = openFilePanelSizes(deckOpen)
   const sizes = fileOpen ? openFileSizes : CLOSED_FILE_PANEL_SIZES
   return (
     <div className="min-h-0 flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="Workspace panels">

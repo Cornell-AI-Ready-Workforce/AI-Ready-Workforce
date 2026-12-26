@@ -204,7 +204,7 @@ function SendOrStopButton({
       size="icon"
       aria-label="Send message"
       disabled={sendDisabled}
-      className="rounded-full"
+      className="rounded-full disabled:bg-[var(--color-surface-sunken)] disabled:text-[var(--color-body)] disabled:opacity-100"
     >
       <ArrowUpIcon className="size-4" />
     </Button>

@@ -80,3 +80,15 @@ it("shows the cut name in the row and keeps the full name in its title and butto
   expect(within(row).getByTitle(LONG_NAME)).toBeInTheDocument()
   expect(screen.getByRole("button", { name: "Open Insurance review.html" })).toHaveTextContent(/^Insurance review\.html$/)
 })
+
+it("marks the row of the open file, and no row when no file is open (L787)", () => {
+  const { rerender } = render(<RightRail steps={[]} artifacts={artifacts} openArtifactId="src-1" onArtifactOpen={vi.fn()} />)
+  const current = () => screen.getAllByRole("button", { current: true }).map((row) => row.getAttribute("aria-label"))
+  expect(current()).toEqual([`Open ${LONG_NAME}`])
+
+  rerender(<RightRail steps={[]} artifacts={artifacts} openArtifactId="out-1" onArtifactOpen={vi.fn()} />)
+  expect(current()).toEqual(["Open Insurance review.html"])
+
+  rerender(<RightRail steps={[]} artifacts={artifacts} openArtifactId={null} onArtifactOpen={vi.fn()} />)
+  expect(screen.queryAllByRole("button", { current: true })).toEqual([])
+})

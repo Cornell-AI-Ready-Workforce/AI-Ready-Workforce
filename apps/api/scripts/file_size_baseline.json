@@ -116,7 +116,7 @@
  "apps/app/__tests__/components/cowork/cowork-workspace-conversation.test.tsx": 138803,
  "apps/app/__tests__/components/cowork/cowork-workspace-live.test.tsx": 88390,
  "apps/app/__tests__/components/cowork/cowork-workspace-reconnect.test.tsx": 23892,
- "apps/app/__tests__/components/cowork/cowork-workspace.test.tsx": 77156,
+ "apps/app/__tests__/components/cowork/cowork-workspace.test.tsx": 77155,
  "apps/app/__tests__/components/cowork/deck-editor.test.tsx": 32729,
  "apps/app/__tests__/components/cowork/file-viewer-pane.test.tsx": 97090,
  "apps/app/__tests__/components/operator/ops-scenarios.test.tsx": 32909,

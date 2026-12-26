@@ -6,9 +6,20 @@ import { buildCoworkApi, buildCoworkSnapshot, served } from "@/__tests__/factori
 import { CoworkWorkspace } from "@/components/candidate/cowork/cowork-workspace"
 import type { CandidateWorkspaceArtifact } from "@/lib/aiw/types"
 
+const panel = vi.hoisted(() => ({
+  collapse: vi.fn(),
+  expand: vi.fn(),
+  getSize: vi.fn(() => ({ asPercentage: 22, inPixels: 316 })),
+  isCollapsed: vi.fn(() => false),
+  resize: vi.fn(),
+}))
 vi.mock("@/components/ui/resizable", () => import("@/__tests__/mocks/resizable"))
+vi.mock("react-resizable-panels", () => ({ usePanelRef: () => ({ current: panel }) }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
 
 const railFile = (
   artifactId: string,
@@ -103,4 +114,29 @@ it("flattens the implicit source root while keeping real subfolders and unknown 
   expect(within(sources).getByRole("button", { name: /open routing\.md/i })).toBeInTheDocument()
   expect(within(unclassified).getByRole("button", { name: /open legacy\.txt/i })).toBeInTheDocument()
   expect(within(unclassified).getByRole("button", { name: /open mystery\.bin/i })).toBeInTheDocument()
+})
+
+it("marks the open file in the list until it closes, and Files reopens at its size beside a document (L787)", async () => {
+  const source = railFile("artifact-source", "routing.md", "source", "sources/routing.md")
+  const api = buildCoworkApi({
+    listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: [source, railFile("artifact-other", "policy.md", "source", "sources/policy.md")] }),
+    getWorkspaceArtifact: vi.fn().mockResolvedValue(source),
+  })
+  render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={buildCoworkSnapshot("empty")} sessionId="session-1" api={api} />)
+  const row = await screen.findByRole("button", { name: "Open routing.md" })
+  expect(row).not.toHaveAttribute("aria-current")
+
+  fireEvent.click(row)
+  // The first open in a test file loads the file pane's code.
+  const close = await screen.findByRole("button", { name: "Close file" }, { timeout: 4_000 })
+  expect(row).toHaveAttribute("aria-current", "true")
+  expect(screen.getByRole("button", { name: "Open policy.md" })).not.toHaveAttribute("aria-current")
+
+  fireEvent.click(screen.getByRole("button", { name: "Hide Files" }))
+  panel.resize.mockClear()
+  fireEvent.click(screen.getByRole("button", { name: "Files" }))
+  expect(panel.resize).toHaveBeenCalledWith("17%")
+
+  fireEvent.click(close)
+  expect(screen.getByRole("button", { name: "Open routing.md" })).not.toHaveAttribute("aria-current")
 })

@@ -307,7 +307,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         timeboxDeadlineAt={liveSnapshot.task.timeboxDeadlineAt}
         workspaceMutable={workspaceMutable}
         panelOpen={panelOpen}
-        onTogglePanel={() => panels.toggleFiles(artifactView.active)}
+        onTogglePanel={() => panels.toggleFiles(artifactView)}
         filesLocked={tour.tourRunning}
         filesButtonRef={filesButtonRef}
         {...timebox.topBar}
@@ -352,6 +352,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
           <RightRail
             steps={liveSnapshot.progress.steps}
             artifacts={liveSnapshot.artifacts}
+            openArtifactId={artifactView.active ? (artifactView.artifact?.artifact_id ?? null) : null}
             onStepClick={scrollToTarget}
             onArtifactOpen={taskEmail.openTaskArtifact}
           />

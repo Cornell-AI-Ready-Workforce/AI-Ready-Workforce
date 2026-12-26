@@ -242,11 +242,11 @@ describe("LeftBrief deliverable slots (L743)", () => {
 
     const same = screen.getByRole("button", { name: "Change the artifact for Kickoff plan" })
     expect(same).toHaveTextContent(/^Kickoff plan$/)
-    expect(same.children).toHaveLength(1)
+    expect(Array.from(same.children, (part) => part.textContent).filter(Boolean)).toEqual(["Kickoff plan"])
     expect(same.querySelector("svg")).not.toBeNull()
 
     const renamed = screen.getByRole("button", { name: "Change the artifact for Kickoff note" })
-    expect(Array.from(renamed.children, (line) => line.textContent)).toEqual(["Kickoff note", "Kickoff note v2"])
+    expect(Array.from(renamed.children, (part) => part.textContent).filter(Boolean)).toEqual(["Kickoff note", "Kickoff note v2"])
     expect(renamed.querySelector("svg")).not.toBeNull()
 
     const unlinked = screen.getByRole("button", { name: "Link an artifact to Budget memo" })

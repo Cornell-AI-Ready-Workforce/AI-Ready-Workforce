@@ -8,7 +8,7 @@ import type { CandidateWorkspaceArtifact } from "@/lib/aiw/types"
 
 import type { CoworkWorkspaceApi } from "./cowork-workspace"
 import type { ArtifactViewState, OpenArtifactReadsState } from "./use-open-artifact-reads"
-import type { WorkspacePanels } from "./use-workspace-panels"
+import { openFilePanelSizes, type WorkspacePanels } from "./use-workspace-panels"
 import { isDeckArtifact } from "./workspace-artifact-renderer"
 import type { WorkspaceTourState } from "./workspace-tour"
 
@@ -81,16 +81,16 @@ export function useOpenArtifactActions({
     liveArtifactOpenIdRef.current = openId
     liveOpenArtifactIdRef.current = artifactId
     resetOpenArtifactRefresh()
-    setPanelOpen(true)
-    resizeFilesPreservingConversation(() => {
-      filesPanelRef.current?.expand()
-      // Leave room for the active-file peer when it joins the shared group.
-      if (!artifactView.active) filesPanelRef.current?.resize("13%")
-    })
     // The file list says whether a deck opens, so the pane opens at its size
     // before the detail read lands.
     const listed = tourArtifact ?? backendState?.artifacts.items.find((item) => item.artifact_id === artifactId)
     const deck = listed ? isDeckArtifact(listed) : false
+    setPanelOpen(true)
+    resizeFilesPreservingConversation(() => {
+      filesPanelRef.current?.expand()
+      // Leave room for the active-file peer when it joins the shared group.
+      if (!artifactView.active) filesPanelRef.current?.resize(openFilePanelSizes(deck).files)
+    })
     if (!tourArtifact && !api?.getWorkspaceArtifact) {
       setArtifactView({ active: true, artifact: null, revisions: [], requestedTitle: title, loading: false, error: "artifact viewer endpoint is unavailable", mode: "preview", openId, refreshState: null, deck })
       return

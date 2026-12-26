@@ -2,12 +2,12 @@ import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
-/** Section label - 13/600 sentence case, body color (L609). */
+/** Section label - 14/600 sentence case, heading color. */
 function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "text-[13px] font-semibold text-[var(--color-body)]",
+        "text-[14px] font-semibold text-[var(--color-heading)]",
         className
       )}
     >

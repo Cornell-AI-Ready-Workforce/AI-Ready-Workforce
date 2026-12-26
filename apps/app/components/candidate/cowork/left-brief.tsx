@@ -58,7 +58,7 @@ export function LeftBrief({
       }}
       onPointerEnter={preloadFileViewerPane}
       onFocus={preloadFileViewerPane}
-      className="inline h-auto whitespace-normal border-transparent p-0 text-left font-medium text-[var(--color-accent)] underline underline-offset-4 hover:bg-transparent disabled:cursor-not-allowed disabled:text-[var(--color-muted)]"
+      className="inline h-auto whitespace-normal border-transparent p-0 text-left text-[15px] font-medium text-[var(--color-accent)] underline underline-offset-4 hover:bg-transparent disabled:cursor-not-allowed disabled:text-[var(--color-muted)]"
     >
       {task.primarySource.label}
     </Button>
@@ -69,8 +69,8 @@ export function LeftBrief({
       <div className="min-h-0 flex-1 overflow-y-auto ops-scroll-region" tabIndex={0} aria-label="Task instructions">
         <div id="cowork-tour-task">
           {/* Title */}
-          <section className="flex flex-col gap-2 px-5 pt-4 pb-1.5">
-            <h1 className="text-[19px] font-medium leading-[1.25] tracking-[-0.015em] text-[var(--color-heading)]">
+          <section className="flex flex-col gap-2 px-5 pt-4 pb-2">
+            <h1 className="text-pretty text-[20px] font-medium leading-[1.25] tracking-[-0.015em] text-[var(--color-heading)]">
               {task.title}
             </h1>
           </section>
@@ -78,7 +78,7 @@ export function LeftBrief({
           {/* Task text */}
           <section className="flex flex-col gap-2 px-5 pt-2.5 pb-4">
             <Eyebrow>Task</Eyebrow>
-            <p className="whitespace-pre-wrap text-[15px] leading-[1.55] text-[var(--color-label)]">
+            <p className="whitespace-pre-wrap text-[15px] leading-[1.6] text-[var(--color-label)]">
               {task.primarySource && primarySourceIndex >= 0 ? (
                 <>
                   {task.objective.slice(0, primarySourceIndex)}
@@ -118,7 +118,7 @@ export function LeftBrief({
           ) : null}
         </section>
 
-        {footer ? <div className="shrink-0 px-4 pb-4 pt-1">{footer}</div> : null}
+        {footer ? <div className="shrink-0 px-5 pb-4 pt-1">{footer}</div> : null}
       </div>
     </aside>
   )

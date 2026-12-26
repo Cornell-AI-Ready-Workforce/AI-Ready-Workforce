@@ -9,7 +9,7 @@ export function AssistantHeader({ name, time }: { name: string; time?: string })
         <SparklesIcon className="size-[14px] text-[var(--color-accent)]" aria-hidden="true" />
       </span>
       <span className="text-[14px] font-semibold text-[var(--color-heading)]">{name}</span>
-      {time ? <span className="text-[13px] tabular-nums text-[var(--color-muted)]">{time}</span> : null}
+      {time ? <span className="text-[13px] tabular-nums text-[var(--color-body)]">{time}</span> : null}
     </div>
   )
 }

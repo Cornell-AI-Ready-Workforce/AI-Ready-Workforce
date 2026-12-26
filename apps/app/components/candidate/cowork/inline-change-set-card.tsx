@@ -102,12 +102,12 @@ export function InlineChangeSetCard({
             // Spans only: the receipt is a button's content.
             const receipt = (
               <>
-                <span className="flex h-12 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)]">
-                  <FileTypeIcon ext={ext} deck={known?.deck} className="mt-0 size-5" />
+                <span className="flex h-11 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-accent-tint)] text-[var(--color-accent)]">
+                  <FileTypeIcon ext={ext} deck={known?.deck} className="mt-0 size-5 text-[var(--color-accent)]" />
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span title={label} className="truncate text-[15px] font-medium leading-[1.35] text-[var(--color-heading)]">{label}</span>
-                  <span className="truncate text-[13px] leading-[1.35] text-[var(--color-muted)]">
+                  <span className="truncate text-[13px] leading-[1.35] text-[var(--color-body)]">
                     {`${fileTypeLabel(ext, known?.deck)} · ${changed.created ? "Created" : "Updated"}`}
                   </span>
                 </span>

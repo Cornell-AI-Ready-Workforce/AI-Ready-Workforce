@@ -336,7 +336,7 @@ view of an output, so the document's own view has no label. A press opens
 History, the icon turns to a cross, and the next press goes back; an unsaved
 draft stays. A source shows **Source · read only** and has no History. When the
 pane is too narrow for the row, the name shortens first and then the controls
-take a second line.
+take a second line. In the Files list, the open file's row carries a tint.
 
 A deck's open view is its editor and exposes **Add to chat**. The file type label reads **Deck**.
 The **Notes** toggle sits in the title row, left of the status; the notes text shows under the filmstrip. There is no **Expand** control.

@@ -195,7 +195,7 @@ function ConversationComposer({
     <div
       inert={tourRunning}
       className={cn(
-        "mx-auto mb-[22px] flex w-[calc(100%-80px)] max-w-[720px] flex-col",
+        "mx-auto mb-[22px] flex w-[calc(100%-48px)] max-w-[720px] flex-col",
         noteShown &&
           "supports-[grid-template-rows:subgrid]:row-span-2 supports-[grid-template-rows:subgrid]:row-start-4 supports-[grid-template-rows:subgrid]:grid supports-[grid-template-rows:subgrid]:grid-cols-[minmax(0,1fr)] supports-[grid-template-rows:subgrid]:grid-rows-subgrid",
       )}

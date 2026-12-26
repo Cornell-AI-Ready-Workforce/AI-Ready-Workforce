@@ -1142,13 +1142,13 @@ describe("Cowork Workspace — files and activity rail", () => {
     expect(screen.getByLabelText("Resize file navigator and active file")).toBeInTheDocument()
     expect(screen.getByLabelText("Ask the AI Assistant")).toBeInTheDocument()
     expect(getWorkspaceArtifact).toHaveBeenCalledWith("artifact-output")
-    expect(panelControl.resize).toHaveBeenCalledWith("13%")
+    expect(panelControl.resize).toHaveBeenCalledWith("17%")
 
     panelControl.resize.mockClear()
     fireEvent.doubleClick(screen.getByLabelText("Resize task and conversation"))
     fireEvent.doubleClick(screen.getByLabelText("Resize conversation and files"))
     fireEvent.doubleClick(screen.getByLabelText("Resize file navigator and active file"))
-    expect(panelControl.resize.mock.calls).toEqual([["16%"], ["13%"], ["13%"], ["38%"]])
+    expect(panelControl.resize.mock.calls).toEqual([["16%"], ["17%"], ["17%"], ["38%"]])
 
     chip.focus()
     fireEvent.click(chip)
@@ -1384,7 +1384,7 @@ describe("Cowork Workspace — files and activity rail", () => {
       await new Promise((resolve) => window.setTimeout(resolve, 0))
     })
 
-    expect(panelControl.resize).toHaveBeenCalledWith("13%")
+    expect(panelControl.resize).toHaveBeenCalledWith("17%")
     expect(thread.scrollTop).toBe(73)
   })
 

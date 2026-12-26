@@ -14,6 +14,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { artifactBasename, type CoworkArtifact, type CoworkDeliverable } from "@/lib/aiw/cowork-workspace"
+import { cn } from "@/lib/utils"
 
 import { FileTypeIcon } from "./ext-chip"
 import { WorkspacePausedContext } from "./workspace-paused"
@@ -195,30 +196,30 @@ export function DeliverableSlot({
     : undefined
   const linkedExt = linkedArtifact?.ext ?? (linkedTitle ? fileExtension(linkedTitle) : "")
   const linkedName = linkedTitle ? artifactBasename(linkedTitle) : null
-  const label = <span className="min-w-0 text-[14px] font-medium leading-[1.35] text-[var(--color-label)]">{deliverable.label}</span>
-  const fileIcon = <FileTypeIcon ext={linkedExt} deck={linkedArtifact?.deck} className="mt-[2px] size-3.5 text-[var(--color-muted)]" />
+  const label = <span className="col-start-2 min-w-0 text-[15px] font-medium leading-[1.35] text-[var(--color-label)]">{deliverable.label}</span>
+  const fileIcon = <FileTypeIcon ext={linkedExt} deck={linkedArtifact?.deck} className={cn("col-start-1 row-start-1 mt-0 size-[18px] self-center justify-self-center text-[var(--color-body)]", linkedName !== deliverable.label && "row-span-2")} />
 
   // A linked file named as its slot shows one line, the file icon and the
   // name (L743); any other linked file shows on its own line under the label.
   const content = linkedName === deliverable.label ? (
-    <span className="flex min-w-0 items-start gap-2">
+    <>
       {fileIcon}
       {label}
-    </span>
+    </>
   ) : (
     <>
       {label}
       {linkedName ? (
-        <span className="flex min-w-0 items-start gap-2">
+        <>
           {fileIcon}
-          <span className="wrap-anywhere text-[14px] leading-[1.35] text-[var(--color-body)]">{linkedName}</span>
-        </span>
+          <span className="col-start-2 wrap-anywhere text-[14px] leading-[1.35] text-[var(--color-body)]">{linkedName}</span>
+        </>
       ) : null}
     </>
   )
 
   const rowClassName =
-    "flex h-auto min-h-10 w-full flex-col items-start gap-1 whitespace-normal rounded-[var(--radius-control)] px-2 py-1.5 text-left"
+    "grid h-auto min-h-9 w-full grid-cols-[20px_minmax(0,1fr)] content-center items-start justify-start gap-x-2.5 gap-y-1 whitespace-normal rounded-[var(--radius-control)] px-2 py-1.5 text-left"
 
   if (!onSelect) {
     return (
