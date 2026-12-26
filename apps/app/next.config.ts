@@ -28,8 +28,6 @@ const nextConfig: NextConfig = {
   experimental: {
     // `next dev` would write its own upgrade block into apps/app/AGENTS.md.
     agentUpgrade: false,
-    // A new worktree starts from the main checkout's Turbopack cache instead of a cold compile.
-    turbopackSeedCacheFromWorktree: true,
     instantInsights: {
       validationLevel: "manual-warning",
     },
