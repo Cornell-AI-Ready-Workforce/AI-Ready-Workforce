@@ -1,6 +1,6 @@
 # Live steps scoring
 
-Status: canonical | Last verified: 2026-12-18
+Status: canonical | Last verified: 2026-12-25
 
 ## Score history in the evidence packet
 
@@ -22,7 +22,44 @@ The score job of a `steps_v1` session runs the [AI Fluency Scorer](../apps/api/a
 
 ## Streamed judge and card send
 
+Each `steps_judge_call` line keeps the response body's `model_served` and the
+gateway's `x-litellm-model-id` header as `litellm_model_id`. The latter is null
+when absent. Each attempt retains its own deployment ID even if the stream breaks
+after the headers arrive. The lab journal keeps the header under its wire name.
+Neither field changes scoring or billing.
+
 Before go-live, four checks run on staging: provider usage of a known stalled call, to learn whether a closed stream is still billed; the LiteLLM `stream_timeout` and `request_timeout` of `nto.gemini-4-hydrogen` (judge and card) are not below 600 s, and `x-litellm-timeout` applies to a stream; the route headers `x-litellm-attempted-fallbacks`, `x-litellm-attempted-retries` and `x-litellm-response-duration-ms` are present on stream replies; gateway evidence of upstream completion for a sample of accepted streamed sends, which answers the upstream-completion adoption gate under Local scoring diagnostics.
+
+## Judge replay
+
+[`replay_gate.py run`](../packages/aiw-scoring/scripts/replay_gate.py) tests
+validation, repair and level calculation when the original judge requests stay
+unchanged. It also measures drift behind the recorded lab route. Changes to
+the judge prompt, rubric, facts or packet that alter a stored request cause
+exit 2 before any model call. The replay uses the lab transport and saved model.
+It cannot test changes to `STEPS_JUDGE_ROUTE` or `steps_transport.py`.
+
+The private baseline must contain `replay-paths.json`. Its `source_run`,
+`additional_run`, `official_run`, `reliability_run`, `routing_run` and
+`credentials_dir` entries name directories relative to `--lab`.
+The sample of 160 takes the first 80 sessions per task in SHA-256 order of
+`sim-gate-v1:` followed by the session ID. The three baseline tables must cover
+exactly this sample. Their settings file supplies the limits.
+
+`--check` rebuilds the official requests with an empty nonce and checks the
+stored hashes before any gateway access. A mismatch stops the run. The paid
+`--out` mode repeats these checks, then sends one pilot request per dimension
+through the lab route at the recorded reasoning effort. All four must succeed
+before the remaining requests start. Up to 128 calls can run at once. Keep
+the shared gateway free for active study cohorts.
+
+The private run folder holds the manifest, call journal, accepted answers,
+candidate levels and receipt. An interrupted run resumes in that folder only
+with matching code, inputs, route and baseline. Twenty failed cells stop queued
+work. Any missing cell prevents a verdict. A live replay exits 0 within the
+limits and 1 outside them. A refused or incomplete run exits 2. A failed replay
+must block release, but the release script does not check the receipt yet.
+The offline `compare` command remains advisory.
 
 ## Local scoring diagnostics
 
