@@ -37,6 +37,9 @@ The temporary Unix-socket bootstrap server cannot pass this check. A
 retains the forced-RLS and cross-tenant negative tests. Backend fixtures use the
 migrated schema directly; they no longer repeat ORM schema creation before each API test.
 
+[The shard plugin](../apps/api/scripts/pytest_shard.py) gives each test file to one shard by its
+recorded seconds, and a shard does not import the files of other shards. Slow cases start first.
+A new file gets the mean time until `update_ci_test_durations.py RUN_ID` records it.
 Sharding preserves every test. Extra jobs repeat
 dependency setup and can increase runner usage. Measure total completion time,
 including queues and aggregate jobs, separately from runner usage.
