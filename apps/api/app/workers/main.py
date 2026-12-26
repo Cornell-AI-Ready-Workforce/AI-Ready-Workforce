@@ -21,6 +21,7 @@ from app.core.secrets import load_managed_secrets
 from app.core.telemetry import TelemetryRuntime
 from app.providers.llm_call_context import current_llm_progress
 from app.services.assessment_autorevoke import enqueue_assessment_autorevoke_jobs
+from app.services.job_claim import INTERACTIVE_JOB_TYPE, MODEL_FREE_JOB_TYPES
 from app.services.job_dispatch import SlotDispatch, TenantDiscovery, current_slot_dispatch
 from app.services.job_errors import job_error_detail
 from app.services.job_queue_metrics import emit_job_queue_slo_metrics
@@ -130,7 +131,7 @@ def _run_worker_slot(
     stop_event: Event,
     before_claim: Callable[[str], bool] | None = None,
     discovery: TenantDiscovery | None = None,
-    interactive_only: bool = False,
+    job_types: frozenset[str] | None = None,
 ) -> None:
     def run_job():
         progress_lock = Lock()
@@ -152,7 +153,7 @@ def _run_worker_slot(
                 running = False
             current_llm_progress.reset(token)
 
-    dispatch = SlotDispatch(discovery or TenantDiscovery(poll_interval_seconds), interactive_only)
+    dispatch = SlotDispatch(discovery or TenantDiscovery(poll_interval_seconds), job_types)
     dispatch_token = current_slot_dispatch.set(dispatch)
     try:
         while not stop_event.is_set():
@@ -267,8 +268,13 @@ def _run_worker(settings, *, once: bool, worker_id: str | None = None, stop_even
 
         discovery = TenantDiscovery(settings.worker_poll_interval_seconds)
         slot_started_at = time.monotonic()
-        slots = [_WorkerSlot(last_progress_at=slot_started_at) for _ in range(concurrency)]
-        for index, slot in enumerate(slots, start=1):
+        slot_job_types: list[frozenset[str] | None] = [frozenset({INTERACTIVE_JOB_TYPE})] * interactive_slots
+        slot_job_types += [None] * (concurrency - interactive_slots)
+        if concurrency > 1:
+            # An extra slot, so the model work keeps its configured concurrency.
+            slot_job_types.append(MODEL_FREE_JOB_TYPES)
+        slots = [_WorkerSlot(last_progress_at=slot_started_at) for _ in slot_job_types]
+        for index, (slot, job_types) in enumerate(zip(slots, slot_job_types), start=1):
             slot.thread = Thread(
                 target=_run_worker_slot,
                 kwargs={
@@ -278,7 +284,7 @@ def _run_worker(settings, *, once: bool, worker_id: str | None = None, stop_even
                     "stop_event": stop_event,
                     "before_claim": before_claim,
                     "discovery": discovery,
-                    "interactive_only": index <= interactive_slots,
+                    "job_types": job_types,
                 },
                 name=f"worker-slot-{index}",
                 daemon=True,

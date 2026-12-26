@@ -13,6 +13,8 @@ from app.services.job_lifecycle import interrupt_lost_attempts
 
 INTERACTIVE_JOB_TYPE = "feedback_chat_reply"
 EXPORT_JOB_TYPE = "research_export"
+# These jobs call no model. One worker slot takes only these, so scores that fill the other slots cannot hold them.
+MODEL_FREE_JOB_TYPES = frozenset({"assessment_autorevoke", EXPORT_JOB_TYPE, "send_email", "session_timebox_sweep"})
 
 
 def _ready_job_clause(now: datetime):
@@ -39,9 +41,9 @@ def claim_job(
     now: datetime,
     lease_expires_at: datetime,
     supported_job_types: frozenset[str],
-    interactive_only: bool,
+    slot_types: frozenset[str] | None,
 ) -> tuple[Row, str] | None:
-    eligible_types = supported_job_types & {INTERACTIVE_JOB_TYPE} if interactive_only else supported_job_types
+    eligible_types = supported_job_types if slot_types is None else supported_job_types & slot_types
     candidate = (
         db.execute(
             select(

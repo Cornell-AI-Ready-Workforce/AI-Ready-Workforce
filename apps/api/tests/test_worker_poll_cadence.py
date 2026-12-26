@@ -80,7 +80,7 @@ def test_idle_slots_share_one_discovery_per_interval(tmp_path, monkeypatch, poll
 
     def tick(interval):
         # Every slot gets to poll at the same time before the clock advances.
-        sleepers = [waiting.get(timeout=10) for _ in range(concurrency)]
+        sleepers = [waiting.get(timeout=10) for _ in range(concurrency + (concurrency > 1))]
         poll_clock.now += interval
         if poll_clock.now == 5:
             stop.set()
@@ -139,8 +139,8 @@ def test_failed_discovery_reaches_each_slots_retry_and_refreshes(monkeypatch, po
         return ["recovered"]
 
     monkeypatch.setattr(job_dispatch, "list_tenants_with_pending_jobs", discover)
-    for interactive_only in (False, True):
-        dispatch = job_dispatch.SlotDispatch(discovery, interactive_only)
+    for job_types in (None, frozenset({"feedback_chat_reply"})):
+        dispatch = job_dispatch.SlotDispatch(discovery, job_types)
         stop = Event()
         monkeypatch.setattr(stop, "wait", lambda _delay: stop.set())
 
