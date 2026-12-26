@@ -77,7 +77,7 @@
  "apps/api/tests/test_post_submit_polling.py": 21806,
  "apps/api/tests/test_prompt_lab_assistant.py": 28878,
  "apps/api/tests/test_prompt_lab_core.py": 33180,
- "apps/api/tests/test_quick_retry.py": 32365,
+ "apps/api/tests/test_quick_retry.py": 31919,
  "apps/api/tests/test_report_summary.py": 29827,
  "apps/api/tests/test_research_export_jobs.py": 22152,
  "apps/api/tests/test_runtime_dev_paths.py": 21241,

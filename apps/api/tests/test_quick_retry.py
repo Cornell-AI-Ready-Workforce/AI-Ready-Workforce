@@ -17,7 +17,7 @@ from app.services.candidate_workspace import artifact_path
 from app.repositories.runtime import session_repository
 from workspace_turn_helpers import _artifact, _post_message, _session
 from litellm_stream_helpers import FakeStream, chunk
-from quick_retry_helpers import fault_completion as fault_completion
+from quick_retry_helpers import assert_retry, fault_completion as fault_completion
 from test_feedback_chat import REPAIR_CHECKS, bundle, chat_context, failed_reply, post, reply, reply_job
 
 
@@ -25,22 +25,6 @@ from test_feedback_chat import REPAIR_CHECKS, bundle, chat_context, failed_reply
 def transient(status):
     error = RateLimitError if status == 429 else ServiceUnavailableError
     return error(message='PRIVATE', model='test', llm_provider='openai')
-
-
-def assert_retry(calls, waits):
-    assert len(calls) == 2 and len(waits) == 1
-    assert 1.0 <= waits[0] <= 2.0
-    call_ids = [call['headers']['x-litellm-call-id'] for call in calls]
-    assert call_ids[0].rsplit('.', 1)[0] == call_ids[1].rsplit('.', 1)[0]
-    assert [call.rsplit('.', 1)[1] for call in call_ids] == ['1', '2']
-    UUID(call_ids[0].rsplit('.', 1)[0])
-    trace_ids = {call['headers']['x-litellm-trace-id'] for call in calls}
-    assert len(trace_ids) == 1
-    UUID(next(iter(trace_ids)))
-    assert calls[0]['messages'] == calls[1]['messages']
-    assert compute_request_fingerprint(calls[0]) == compute_request_fingerprint(calls[1])
-    assert normalize_request_params(calls[0]) == normalize_request_params(calls[1])
-    assert all(call['num_retries'] == call['max_retries'] == 0 for call in calls)
 
 
 @pytest.mark.parametrize('fault,duration,retried', [
@@ -515,10 +499,18 @@ def test_assistant_later_step_retries_before_one_write(assistant_retry_turn):
     turn = assistant_retry_turn
     path = 'outputs/quick_retry.txt'
     read = tool_response('read', {'artifact_id': turn['artifact']['artifact_id']})
-    write = tool_response('write', dict(summary=reply()['answer'], rationale=reply()['answer'],
-        files=[dict(path=path, content=turn['artifact']['latest_revision']['content'], artifact_type='file',
-                    title=turn['artifact']['title'])]), call_id='step-2')
-    turn['outcomes'].extend([(0.25, read), (0.25, transient(429)), (0.25, write)])
+    source = turn['artifact']['latest_revision']['content']
+
+    def write_what_the_read_returned(kwargs):
+        exchange = kwargs['messages'][-1]
+        assert (exchange['role'], exchange['tool_call_id']) == ('tool', 'step-1')
+        content = json.loads(exchange['content'])['content']
+        assert content == source
+        return tool_response('write', dict(summary=reply()['answer'], rationale=reply()['answer'],
+            files=[dict(path=path, content=content, artifact_type='file', title=turn['artifact']['title'])]),
+            call_id='step-2')
+
+    turn['outcomes'].extend([(0.25, read), (0.25, transient(429)), (0.25, write_what_the_read_returned)])
     response = turn['run']()
     assert response.status_code == 201, response.text
     assert response.json()['changeset']['status'] == 'applied'
@@ -531,7 +523,8 @@ def test_assistant_later_step_retries_before_one_write(assistant_retry_turn):
                  if artifact_path(artifact) == path]
     assert len(artifacts) == 1
     artifact = artifacts[0]
-    assert len(turn['workspace'].list_revisions(artifact['artifact_id'])) == 1
+    revisions = turn['workspace'].list_revisions(artifact['artifact_id'])
+    assert [revision['content'] for revision in revisions] == [source]
     assert sum(event['event_type'] == 'assistant_turn_completed' for event in events) == 1
 
     replay = turn['run']()
