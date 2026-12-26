@@ -147,8 +147,8 @@ export function niceMax(peak: number): number {
 
 /**
  * Gridlines of the daily chart: quarters of the maximum when the axis can print
- * each one exactly, else halves. The spend axis prints cents, the compact axis
- * two digits. A spend maximum below one cent gets no step in between, because
+ * each one exactly, else halves. The spend axis prints up to three decimals, the
+ * compact axis two digits. A spend maximum below one cent gets no step in between, because
  * each one would print the same "<$0.01".
  */
 export function axisTicks(max: number, metric: UsageMetric): number[] {
