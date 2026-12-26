@@ -211,3 +211,9 @@ variable "analytics_delivery_task_definition_arn" {
     error_message = "analytics_delivery_task_definition_arn must be an exact aiw-dedicated-analytics-delivery revision ARN in this account and region."
   }
 }
+
+variable "service_autoscaling_enabled" {
+  description = "Let Application Auto Scaling set the ECS service counts. Enable it after first boot has created the services."
+  type        = bool
+  default     = false
+}

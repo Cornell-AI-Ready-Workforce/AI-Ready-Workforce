@@ -19,6 +19,9 @@ alb_ingress_cidrs = ["203.0.113.10/32"]
 # public mode. Protected application routes still require credentials.
 public_alb_ingress_enabled = false
 
+# Enable only after first boot has created the three ECS services.
+service_autoscaling_enabled = false
+
 # Schedules remain absent during the foundation apply. After Gate D registers
 # both task definitions, set these to exact revision ARNs and enable them in a
 # reviewed follow-up apply. Family-only or cross-account ARNs are rejected.
