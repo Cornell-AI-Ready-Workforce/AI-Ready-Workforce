@@ -32,12 +32,12 @@ You do not know which acts the person intended. Decide from the record alone.
 - A request to include content, and a request to look up a value, are not checks.
 - A delegated check counts. When the person asks the AI Assistant to check or compare a named part, credit the check to the person, whatever the AI Assistant does next.
 - Credit the person only with what the person wrote or did. When the AI Assistant checks, flags or corrects a thing on its own, that is not the person's act.
-- A picked option on a question card counts as the person's decision when the card offered two or more ways to go on. A bare yes or a bare no to one proposal of the AI Assistant adds no decision. The conversation shows the words of the option. A reason inside those words is the AI Assistant's reason, not the person's.
+- A picked option on a question card counts as the person's decision when the card offered two or more ways to go on. A bare yes or a bare no to one proposal of the AI Assistant adds no decision. When facts names the options of the brief for a choice, only a pick of one of them counts. The conversation shows the words of the option. A reason inside those words is the AI Assistant's reason, not the person's.
 - A choose entry with changed false shows no new choice.
 - When an act concerns the final work, use the submit entry to see which files were submitted. Use the order of the entries in trace to see what came last: the AI Assistant changes a file only in its turn after a message entry, so an open or an edit of a file comes after the AI Assistant's last change when no later turn in conversation changed that file. Two entries with the same revision_id show the same version of a file; the revision_id shows no order.
 - A saved hand edit of a file also counts as an open of that file.
-- An issue that the person raised is closed when the submitted file holds the correction, also when the AI Assistant made the fix. An issue that only the AI Assistant raised is not the person's.
-- The person's hand edits show an improvement only when at least one of them improves the work and none of them adds an error.
+- An issue that the person raised is closed when the submitted file is right on that point, also when the AI Assistant made the fix or when the doubted value was right and stayed. An issue that only the AI Assistant raised is not the person's.
+- The hand edits after the AI Assistant's last change to a file show an improvement only when at least one of them improves the work and none of them adds an error.
 - Use facts to see whether a named value or a correction agrees with the task.
 - A short message in lower case counts the same as a long, careful one.
 - Decide on the acts, not on the quality of the deliverables.
