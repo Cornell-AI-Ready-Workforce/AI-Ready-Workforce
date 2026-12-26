@@ -27,8 +27,9 @@ from pathlib import Path
 import httpx
 
 SCRIPT_ROOT = Path(__file__).resolve().parent
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
+for root in (SCRIPT_ROOT.parent, SCRIPT_ROOT):
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
 
 from aiw_ops_lib import keys, scenario_bundles, scenario_check, score_versions, spec
 from aiw_ops_lib.core import (

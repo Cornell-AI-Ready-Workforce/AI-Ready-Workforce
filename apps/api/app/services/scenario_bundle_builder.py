@@ -83,7 +83,7 @@ _METADATA_SUFFIX = '.metadata.yaml'
 
 
 def _check_file(file: str, label: str) -> None:
-    """``file`` is the material's path under its attempt folder, as curation_sync reads it."""
+    """``file`` is the material's path under its attempt folder, as scenario_material_files reads it."""
     if not file:
         raise ValueError(f'material file must not be empty: {label}')
     if file.startswith('/'):
@@ -92,7 +92,7 @@ def _check_file(file: str, label: str) -> None:
         raise ValueError(f'material file must use "/" separators, not "\\": {label}')
     if any(part in ('', '.', '..') for part in file.split('/')):
         raise ValueError(f'material file must not have empty, "." or ".." parts: {label}')
-    # curation_sync skips hidden files such as .DS_Store, so a pull could not read this material back.
+    # scenario_material_files skips hidden files such as .DS_Store, so a pull could not read this material back.
     if any(part.startswith('.') for part in file.split('/')):
         raise ValueError(f'material file must not have a part that starts with ".": {label}')
     if file.endswith(_METADATA_SUFFIX):

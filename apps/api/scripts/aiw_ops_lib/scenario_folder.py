@@ -5,12 +5,12 @@ from pathlib import Path, PurePosixPath
 
 import yaml
 
-import curation_sync
 from aiw_ops_lib import scoring_folder
 from aiw_ops_lib.core import INPUT, OpsError
+from scripts import scenario_material_files
 
 MANIFEST, STATE = 'manifest.yaml', '.aiw-scenario.json'
-METADATA = curation_sync.METADATA_SUFFIX
+METADATA = scenario_material_files.METADATA_SUFFIX
 
 
 def _name(value, label: str, *, single: bool) -> str:
@@ -33,13 +33,13 @@ def _yaml_error(message: str, exc: yaml.YAMLError) -> OpsError:
     # Parser text can quote authored values, such as an undefined alias; report the position and a repeated key only.
     mark = getattr(exc, 'problem_mark', None)
     at = f' at line {mark.line + 1}, column {mark.column + 1}' if mark else ''
-    repeated = f': duplicate key {exc.key!r}' if isinstance(exc, curation_sync.DuplicateKeyError) else ''
+    repeated = f': duplicate key {exc.key!r}' if isinstance(exc, scenario_material_files.DuplicateKeyError) else ''
     return OpsError(f'{message}{at}{repeated}.', INPUT)
 
 
 def _yaml(path: Path, *, required: bool):
     try:
-        value = curation_sync.load_yaml(path.read_text(encoding='utf-8'))
+        value = scenario_material_files.load_yaml(path.read_text(encoding='utf-8'))
     except FileNotFoundError:
         if required:
             raise OpsError(f'{path} is missing.', INPUT) from None
@@ -59,10 +59,12 @@ def read_folder(root: Path, *, verbatim: bool = False) -> dict:
     materials_dir, publish_name = _layout(manifest)
     publish = _yaml(root / publish_name, required=False)
     try:
-        materials = curation_sync.load_material_groups(root / materials_dir, include_file=True, verbatim=verbatim)
+        materials = scenario_material_files.load_material_groups(
+            root / materials_dir, include_file=True, verbatim=verbatim,
+        )
     except ValueError as exc:
         if isinstance(exc.__cause__, yaml.YAMLError):
-            # curation_sync appends the parser text to the file name.
+            # scenario_material_files appends the parser text to the file name.
             raise _yaml_error(str(exc).removesuffix(f': {exc.__cause__}'), exc.__cause__) from None
         codes = {'document_presentation_unsupported', 'document_block_unsupported'}
         api = {'error_code': str(exc)} if str(exc) in codes else None

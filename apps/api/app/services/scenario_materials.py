@@ -1,6 +1,6 @@
-"""Material metadata and content checks shared by curation_sync and scenario bundles.
+"""Material metadata and content checks shared by scenario_material_files and scenario bundles.
 
-Kept free of database imports: curation_sync runs over HTTP without AIW_DATABASE_URL.
+The scenario_material_files reader must work without AIW_DATABASE_URL.
 """
 
 from __future__ import annotations

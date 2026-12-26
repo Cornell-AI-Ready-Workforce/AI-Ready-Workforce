@@ -13,7 +13,6 @@ from uuid import UUID
 import httpx
 
 SCRIPT_ROOT = Path(__file__).resolve().parent
-# aiw_ops_lib imports curation_sync as a top-level module.
 for root in (SCRIPT_ROOT.parent, SCRIPT_ROOT):
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
