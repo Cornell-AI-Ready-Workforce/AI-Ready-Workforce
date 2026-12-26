@@ -4,7 +4,7 @@ import { Suspense } from "react"
 
 import { Card } from "@/components/ui/card"
 import { ERROR_PAGE_COPY, ERROR_PAGE_PRODUCT_NAME } from "@/lib/error-page-copy"
-import { ERROR_PAGE_LOGO_DATA_URI } from "@/lib/error-page-logo"
+import logo from "@/public/brand/logo.png"
 
 import NotFoundDashboardAction from "./not-found-dashboard-action"
 
@@ -25,13 +25,15 @@ export default function NotFound() {
         className="w-[min(420px,100%)] animate-in items-center gap-[22px] text-center duration-180 ease-[cubic-bezier(0.4,0,0.2,1)] fade-in slide-in-from-bottom-1 motion-reduce:animate-none"
       >
         <div className="flex items-center gap-2.5">
-          {/* The BrandMark tile with the inline logo: on an unknown or missing
-              organization host the proxy answers /brand/logo.png with a 404. */}
+          {/* The BrandMark tile with the bundled logo: on an unknown or missing
+              organization host the proxy answers /brand/logo.png with a 404, but
+              every host serves /_next/static. The logo is not inline, because Next
+              puts this page's markup in every document. */}
           <span
             aria-hidden="true"
             className="inline-flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-white p-1"
           >
-            <Image src={ERROR_PAGE_LOGO_DATA_URI} alt="" width={68} height={68} unoptimized className="size-full object-contain" />
+            <Image src={logo.src} alt="" width={68} height={68} unoptimized className="size-full object-contain" />
           </span>
           <b className="font-semibold text-[var(--color-heading)]">{ERROR_PAGE_PRODUCT_NAME}</b>
         </div>
