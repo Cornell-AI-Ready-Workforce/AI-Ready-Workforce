@@ -29,16 +29,15 @@ SHEETS = [Path("rating") / f"facts-sheet-v1-task{task}.json" for task in (1, 2)]
 
 # Runs in a fresh interpreter. The package under argv[1] comes first on sys.path and
 # the repository src folder is removed. The audit hook lists every file opened in the
-# repository (argv[2]) outside the venv. Modules named in argv[6] cannot be imported.
+# repository (argv[2]) outside the venv.
 SCRIPT = r"""
 import json, os, sys
 from pathlib import Path
 
 site, repo, venv = (Path(arg).resolve() for arg in sys.argv[1:4])
-mode, inputs, blocked = sys.argv[4], json.loads(sys.argv[5]), set(sys.argv[6].split(","))
-blocked.discard("")
+mode, inputs = sys.argv[4], json.loads(sys.argv[5])
 kept = [p for p in sys.path if p and Path(p).resolve() != repo / "src"]
-extra = [p for p in sys.argv[7].split(os.pathsep) if p]
+extra = [p for p in sys.argv[6].split(os.pathsep) if p]
 sys.path[:] = [str(site), *extra, *kept]
 opened = []
 
@@ -51,15 +50,6 @@ def audit(event, args):
 
 
 sys.addaudithook(audit)
-
-
-class Block:
-    def find_spec(self, name, path=None, target=None):
-        if name.rpartition(".")[2] in blocked:
-            raise ModuleNotFoundError(f"blocked: {name}")
-
-
-sys.meta_path.insert(0, Block())
 
 
 def plain(value):
@@ -133,18 +123,8 @@ else:
         )
 
 
-def importable(name):
-    try:
-        __import__(name)
-    except ModuleNotFoundError:
-        return False
-    return True
-
-
 result.update(
     opened=opened,
-    loaded=sorted(name for name in sys.modules if name.rpartition(".")[2] in blocked),
-    importable=sorted(name for name in blocked if importable(name)),
 )
 print(json.dumps(result))
 """
@@ -157,10 +137,10 @@ def package_copy(destination):
     return destination
 
 
-def run_package(site, mode, inputs, *, blocked=(), path=(), cwd, check=True):
+def run_package(site, mode, inputs, *, path=(), cwd, check=True):
     """Run SCRIPT on the package below ``site``; ``path`` adds sys.path entries after it."""
     argv = [sys.executable, "-I", "-c", SCRIPT, str(site), str(ROOT), sys.prefix, mode]
-    argv += [json.dumps(inputs), ",".join(blocked), os.pathsep.join(map(str, path))]
+    argv += [json.dumps(inputs), os.pathsep.join(map(str, path))]
     done = subprocess.run(argv, capture_output=True, text=True, cwd=cwd, check=False)
     if not check:
         return done

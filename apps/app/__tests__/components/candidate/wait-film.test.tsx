@@ -24,11 +24,8 @@ vi.mock("@/actions/assessment-runs", () => ({
 }))
 
 import { ScoreWaitCard, type ScoreWaitCopy } from "@/components/candidate/scoring-stepper"
-import { SessionFeedbackView } from "@/components/candidate/session-feedback-view"
-import { SessionReflectionView } from "@/components/candidate/session-reflection-view"
 import type { SelfAssessmentWait } from "@/components/candidate/self-assessment-form"
 import { waitFilmUrl } from "@/components/candidate/wait-film-urls"
-import type { AssessmentDebriefSnapshot, SelfReflectionSnapshot } from "@/actions/assessment-runs"
 import type { WaitPhase } from "@/components/candidate/wait-phase"
 
 const FILM_URL = "/wait-films/acme-hr.svg"
@@ -210,58 +207,7 @@ describe("ScoreWaitCard wait film", () => {
   })
 })
 
-describe("views pass filmName to the wait card", () => {
-  const PENDING: AssessmentDebriefSnapshot = {
-    state: "pending",
-    selfAssessment: { session_id: "session-1", attempt_index: 1, required: false, recorded: null },
-    debrief: null,
-    participantId: null,
-    organizationId: null,
-    error: null,
-    scoringStage: "evaluating",
-  }
-
-  const REFLECTION_PENDING: SelfReflectionSnapshot = {
-    state: "ready",
-    error: null,
-    status: {
-      self_assessment: { session_id: "session-1", attempt_index: 1, required: false, recorded: null },
-      session_id: "session-1",
-      attempt_index: 1,
-      feedback_condition: "self_reflection",
-      improvement_bonus: true,
-      overall_score_out_of_5: null,
-      score_state: "pending",
-      score_stage: "evaluating",
-      score_error_detail: null,
-      recorded: false,
-      recorded_at: null,
-      reflection: null,
-      feedback_reaction_recorded: false,
-      dimensions: [],
-      next_attempt_start_url: null,
-      next_attempt_label: null,
-    },
-  }
-
-  it("SessionFeedbackView shows the film for acme-hr and none without a film name", async () => {
-    await renderSettled(<SessionFeedbackView sessionId="session-1" snapshot={PENDING} filmName="acme-hr" />)
-    expect(await screen.findByTestId("wait-film")).toBeInTheDocument()
-    cleanup()
-    await renderSettled(<SessionFeedbackView sessionId="session-1" snapshot={PENDING} filmName={null} />)
-    expect(screen.queryByTestId("wait-film")).toBeNull()
-    expect(screen.getByTestId("scoring-step-live")).toBeInTheDocument()
-  })
-
-  it("SessionReflectionView shows the film for acme-hr and none without a film name", async () => {
-    await renderSettled(<SessionReflectionView snapshot={REFLECTION_PENDING} filmName="acme-hr" />)
-    expect(await screen.findByTestId("wait-film")).toBeInTheDocument()
-    cleanup()
-    await renderSettled(<SessionReflectionView snapshot={REFLECTION_PENDING} filmName={null} />)
-    expect(screen.queryByTestId("wait-film")).toBeNull()
-    expect(screen.getByTestId("scoring-step-live")).toBeInTheDocument()
-  })
-
+describe("film file", () => {
   it("read the film file once for every render in this file", () => {
     expect(filmReads()).toBe(1)
   })

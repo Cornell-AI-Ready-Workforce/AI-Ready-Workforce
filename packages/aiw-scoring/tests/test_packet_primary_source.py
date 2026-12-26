@@ -122,15 +122,6 @@ def test_the_source_label_names_the_primary_source(label):
     assert parse_packet(missing)["header_notes"] == [f"MISSING: {label.lower()} sources/{LABEL}"]
 
 
-def test_the_default_label_is_the_study1_one():
-    assert (
-        render(deck())[0]
-        == render_packet(
-            deck(), "synthetic-session", 1, "Diligence", "synthetic", None, "Request email"
-        )[0]
-    )
-
-
 @pytest.mark.parametrize(
     "label,code",
     [

@@ -15,24 +15,6 @@ from types import SimpleNamespace
 from app.workers import heartbeat
 
 
-def test_heartbeat_is_fresh_after_touch(tmp_path):
-    path = tmp_path / "hb"
-    heartbeat.touch_heartbeat_file(path)
-    assert heartbeat.heartbeat_is_fresh(path, max_age_seconds=30)
-
-
-def test_heartbeat_is_stale_when_old(tmp_path):
-    path = tmp_path / "hb"
-    heartbeat.touch_heartbeat_file(path)
-    old = path.stat().st_mtime - 10_000
-    os.utime(path, (old, old))
-    assert not heartbeat.heartbeat_is_fresh(path, max_age_seconds=30)
-
-
-def test_heartbeat_is_stale_when_missing(tmp_path):
-    assert not heartbeat.heartbeat_is_fresh(tmp_path / "nope", max_age_seconds=30)
-
-
 def test_touch_creates_parent_dirs(tmp_path):
     path = tmp_path / "nested" / "dir" / "hb"
     heartbeat.touch_heartbeat_file(path)

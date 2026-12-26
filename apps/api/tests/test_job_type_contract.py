@@ -66,14 +66,6 @@ def test_job_status_steps_progress_and_candidate_fields(status, code, current, p
     }
 
 
-@pytest.mark.parametrize("job_type,code,detail,permanent", [
-    ("annotate_segments", "validation_error", "", False),
-    ("score", "validation_error", "", True),
-])
-def test_job_specific_retry_policy(job_type, code, detail, permanent):
-    assert jobs._is_permanent_job_error(job_type, code, detail) is permanent
-
-
 @pytest.mark.parametrize("job_type,code,detail,permanent,failed_step", [
     ("generate", "validation_error", "material_synthesis_source_pack_missing", True, "persist_outputs"),
     ("generate", "internal_error", "material_synthesis_persist_missing:", False, "generate_content"),

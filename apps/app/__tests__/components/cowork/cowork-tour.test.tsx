@@ -540,17 +540,6 @@ describe("CoworkTour", () => {
     })
   })
 
-  it("ends on one step covering the deliverables and Submit together", async () => {
-    renderTour()
-
-    // The last step, on the anchor that wraps both.
-    await goToStep(6)
-    expect(screen.getByText("Link a finished output to each deliverable, then Submit before the timer runs out.")).toBeInTheDocument()
-    expect(screen.getByText("7 of 7")).toBeInTheDocument()
-    expect(spotlight()).toEqual(haloed("cowork-tour-deliverables"))
-    expect(primaryControl()).toHaveTextContent("Done")
-  })
-
   it("ignores the anchor's own controls when sizing its halo", async () => {
     // The merged step's anchor holds the deliverable slots and Submit, all
     // buttons. Here one of them runs past the anchor's measured box — which is

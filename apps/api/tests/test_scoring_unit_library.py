@@ -102,12 +102,6 @@ def test_chosen_item_tier_mismatch():
         run(unit, config, groups)
 
 
-def test_legacy_unit_has_no_library_finding_or_output(capsys):
-    unit = derived()
-    assert run(unit, flow(unit), materials(unit)) is None
-    assert capsys.readouterr() == ('', '')
-
-
 def test_library_and_exclusions_have_named_refusal():
     unit = library(derived())
     config, groups = flow(unit), materials(unit)

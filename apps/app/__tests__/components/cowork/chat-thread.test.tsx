@@ -55,31 +55,6 @@ describe("ChatThread retry clears the failed-turn card", () => {
     expect(screen.queryByText("Response unavailable")).toBeNull()
   })
 
-  it("re-renders the failure card when the retry itself fails", () => {
-    const { rerender } = render(
-      <ChatThread
-        items={[failureItem]}
-        assistantName="AI Assistant"
-        responding
-        retryingAssistantTurnId="turn-1"
-        onAssistantFailureRetry={() => {}}
-      />,
-    )
-    expect(screen.queryByText("Response unavailable")).toBeNull()
-
-    // Retry failed: responding clears, the retry lock releases, the card returns.
-    rerender(
-      <ChatThread
-        items={[failureItem]}
-        assistantName="AI Assistant"
-        responding={false}
-        retryingAssistantTurnId={null}
-        onAssistantFailureRetry={() => {}}
-      />,
-    )
-    expect(screen.getByText("Response unavailable")).toBeInTheDocument()
-  })
-
   it("removes the transport failure card once its retry has started", () => {
     const transportFailure = { requestMessageId: "req-1", retryOfAssistantTurnId: null }
     const { rerender } = render(

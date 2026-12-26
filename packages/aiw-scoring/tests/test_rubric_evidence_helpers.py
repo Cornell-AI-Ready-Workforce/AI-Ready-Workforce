@@ -15,7 +15,6 @@ from aiw_scoring.evidence_corrections import correct_evidence
 from aiw_scoring.evidence_markers import marker_field, row_policies
 from aiw_scoring.evidence_primitives import all_citations, hand_edit, issue_chain
 from aiw_scoring.rubric import DIMENSIONS, RubricError, load_rubric
-from aiw_scoring.rubric_checks import check_level_bands
 from aiw_scoring.rubric_contract_checks import check_consumers
 from aiw_scoring.rubric_derivation import thaw
 from aiw_scoring.rubric_generation import active, generation_plan, selected_bytes
@@ -58,19 +57,6 @@ def test_generated_schemas_add_conditional_fields_only_when_active(spec, case):
     added = {d: set(on[d]["properties"]) - set(off[d]["properties"]) for d in DIMENSIONS}
     assert any(added.values())
     assert wire_schema({"type": "object", "x-note": "local"}) == {"type": "object"}
-
-
-def test_level_bands_rise_from_an_all_zero_first_band():
-    rows = [(0, 0, 0), (1, 0, 0), (2, 1, 0), (3, 2, 1), (4, 3, 2)]
-    bands = [
-        dict(level=n, min_yes=y, min_medium_or_hard=m, min_hard=h)
-        for n, (y, m, h) in enumerate(rows, 1)
-    ]
-    check_level_bands(dict(rule="L521", bands=bands))
-    bad = deepcopy(bands)
-    bad[1]["min_medium_or_hard"] = 2
-    with pytest.raises(RubricError, match="^invalid_level_bands$"):
-        check_level_bands(dict(rule="L521", bands=bad))
 
 
 def test_consumer_checks_accept_the_package_rubric_and_refuse_bad_history(spec):

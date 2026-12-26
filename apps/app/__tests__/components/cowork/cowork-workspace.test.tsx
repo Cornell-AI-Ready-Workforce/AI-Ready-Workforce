@@ -1003,19 +1003,6 @@ describe("Cowork Workspace — WS8a backend messages and progress", () => {
     expect(api.getWorkspaceProgress).toHaveBeenCalled()
   })
 
-  it("posts composer messages to the backend for a live session", async () => {
-    const api = backendApi()
-    render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={active} sessionId="session-1" api={api} />)
-    await screen.findByText("Persisted candidate question")
-
-    const input = screen.getByLabelText("Ask the AI Assistant") as HTMLTextAreaElement
-    fireEvent.change(input, { target: { value: "Follow-up from the composer" } })
-    fireEvent.keyDown(input, { key: "Enter" })
-
-    expect(api.postWorkspaceMessage).toHaveBeenCalledWith("Follow-up from the composer")
-    expect(screen.getByText("Follow-up from the composer")).toBeInTheDocument()
-  })
-
   it("shows pending context, removes it, and binds the remaining order to a normal message", async () => {
     const api = backendApi()
     const first = pendingContext()

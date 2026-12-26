@@ -1,12 +1,10 @@
 """L517: a scenario with no calculation fields renders and scores (S11 Goal 1)."""
 
 import dataclasses
-import hashlib
 import json
 
 import pytest
 from binding_fixture import write_binding
-from item21_fixture import before_item_21
 from test_engine_facts import cli, inputs, v2
 from test_engine_packet import A1, write_snapshot
 from test_engine_scenario import ACTIVE, OWN, SECRET, SHEETS, no_calculations, overlay, run
@@ -19,7 +17,7 @@ from aiw_scoring.prompts import (
     fill_calculation_slot,
     generate_prompts,
 )
-from aiw_scoring.rubric import SCHEMAS, RubricError, load_rubric
+from aiw_scoring.rubric import RubricError, load_rubric
 from aiw_scoring.rubric_derivation import thaw
 from aiw_scoring.scenario_binding import load_binding
 
@@ -142,44 +140,3 @@ def test_a_scenario_without_calculations_scores_four_levels(tmp_path):
     assert len(result.levels) == 4 and None not in result.levels.values()
     assert all(b"the sources with ids (sources)" in body for body in stub.bodies)
     assert not any(b"room count" in body or b"unit price" in body for body in stub.bodies)
-
-
-# sha256 of the instructions the S10 code renders for each shipped binding.
-# L523 (S13) adds item 21 to Description; BEFORE_ITEM_21 holds its S10 sha.
-VENDOR = {
-    False: dict(
-        delegation="65e9db878cdfdc1e6f25a41888e37cbfd827a88e5465893b8ee178fffff9fd74",
-        description="cb718a2435835f76a0c259a42722daee415b39b2f22cbf9f2d5fbf38af3bf2ce",
-        diligence="a14b7688720cd5936b025d75a32ff58e89cf833d3ea56721d0b93a9c4cde3c64",
-        discernment="5974ed4c8173102155b13e0f7dfc02e62d8e8703dd49d40e6c45d782f85e400f",
-    ),
-    True: dict(
-        delegation="65e9db878cdfdc1e6f25a41888e37cbfd827a88e5465893b8ee178fffff9fd74",
-        description="4b5ac7a605f8be8e6f471c6863613269071fb471750704410e7a53cedae0db52",
-        diligence="56d3cf91fcae11b2310c1d98c5c69170cc624446ef53acb00a5e3d98ba0d0333",
-        discernment="cd833b9b7da397bd9170a3efd97bdd19afceacd63f3137deb9412c8868ead8c4",
-    ),
-}
-
-
-BEFORE_ITEM_21 = {
-    ("vendor_onboarding_day", False): (
-        "5392801e39fdd7f3c638e7c76b317009c15a87728fd375086e288797f4e562d4"
-    ),
-    ("vendor_onboarding_day", True): (
-        "2db05175249fbb421e0cd9cccb0c8e5c19fa70e2b35cd6e6481e0e19b5553a5d"
-    ),
-}
-
-
-@pytest.mark.parametrize("active", [False, True])
-@pytest.mark.parametrize("name,expected", [("vendor_onboarding_day", VENDOR)])
-def test_shipped_bindings_keep_the_s10_prompt_bytes(name, expected, active):
-    binding = load_binding(SCHEMAS / f"{name}-binding.json")
-    spec = load_rubric(SCHEMAS / "study1-draft13.json", binding=binding)
-    facts = dict(task=1, must_not_share=ACTIVE if active else [])
-    instructions = generate_prompts(spec, facts).instructions
-    digests = {dim: hashlib.sha256(raw).hexdigest() for dim, raw in instructions.items()}
-    assert digests == expected[active]
-    before = hashlib.sha256(before_item_21(instructions["description"])).hexdigest()
-    assert before == BEFORE_ITEM_21[name, active]

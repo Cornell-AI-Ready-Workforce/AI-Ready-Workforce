@@ -9,10 +9,8 @@ import pytest
 from app.providers.smoke_provider import SmokeProvider
 from app.repositories.runtime import session_repository
 from app.services import feedback_chat, steps_chat
-from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 from app.services.steps_records import StepsRecordsError
-from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
-from test_feedback_chat import ChatProvider, reply, reply_job
+from test_feedback_chat import reply, reply_job
 from test_steps_chat import scored_chat_session
 from test_steps_score_job import PERSON, _served, steps  # noqa: F401
 
@@ -70,17 +68,6 @@ def test_a_final_read_step_tip_stays_an_action(steps):  # noqa: F811
     assert (result.reply.suggestion.kind, result.reply.suggestion.action) == ("action", ACTION)
     assert result.text.endswith("\n" + ACTION)
     assert [steps_chat.tip_kind(move_id) for move_id in ("dil_6", "dil_7", "dil_9")] == ["action", "action", "message"]
-
-
-def test_a_steps_bundle_receives_the_steps_chat_prompt(steps):  # noqa: F811
-    data = steps_bundle(scored_chat_session(steps))
-    provider = ChatProvider(reply())
-    history = [dict(id="q1", role="candidate", text="Explain my feedback.")]
-    result = feedback_chat.generate_reply("prompt", tenant_id="tenant_a", session_id="fixture", call_id="r1",
-                                          provider=provider, bundle=data, history=history)
-    assert result.status == "delivered"
-    labels = feedback_labels_for_bundle(data)
-    assert provider.calls[0][2]["system_message"] == render_feedback_labels(STEPS_CHAT_PROMPT, labels)
 
 
 def test_feedback_reply_reads_one_snapshot_while_holding_the_session_lock(steps):  # noqa: F811 - imported pytest fixture

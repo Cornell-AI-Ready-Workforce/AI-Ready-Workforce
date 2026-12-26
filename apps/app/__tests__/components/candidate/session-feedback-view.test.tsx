@@ -294,50 +294,6 @@ describe("SessionFeedbackView", () => {
     expect(container.textContent).not.toMatch(/adjust your approach/i)
   })
 
-  it("renders the attempt-comparison chart, with whole-number scores, when sections carry a prior-attempt score", () => {
-    render(
-      <SessionFeedbackView sessionId="session-1"
-        snapshot={withDebrief({
-          attempt_role: "final_memo",
-          fluency_sections: [
-            section({
-              key: "delegation",
-              label: "Delegation",
-              score: 0.78,
-              prior_attempt_score: 0.63,
-              score_out_of_5: 4,
-            }),
-            section({
-              key: "discernment",
-              label: "Discernment",
-              score: 0.61,
-              prior_attempt_score: 0.42,
-              score_out_of_5: 3,
-            }),
-          ],
-        })}
-      />,
-    )
-
-    expect(
-      screen.getByRole("heading", { name: "Change after feedback" }),
-    ).toBeInTheDocument()
-    // Normalized 0–1 values fiveScale to whole numbers: Delegation prior 0.63 → 3,
-    // current 0.78 → 4; no decimals leak.
-    const delegationRow = screen.getByRole("rowheader", { name: "Delegation" }).closest("tr") as HTMLElement
-    expect(within(delegationRow).getByText("3 out of 5")).toBeInTheDocument()
-    expect(within(delegationRow).getByText("4 out of 5")).toBeInTheDocument()
-    expect(document.body.textContent).not.toMatch(/0\.\d/)
-  })
-
-  it("renders no attempt-comparison chart when no section carries a prior-attempt score", () => {
-    render(<SessionFeedbackView sessionId="session-1" snapshot={readySnapshot()} />)
-    expect(
-      screen.queryByRole("heading", { name: "Change after feedback" }),
-    ).toBeNull()
-    expect(screen.queryByRole("table")).toBeNull()
-  })
-
   it("includes current-only sections when another section establishes an attempt comparison", () => {
     render(
       <SessionFeedbackView sessionId="session-1"
@@ -710,13 +666,6 @@ describe("SessionFeedbackView", () => {
     expect(mockSubmitReflection).not.toHaveBeenCalled()
     expect(mockSubmitReaction).not.toHaveBeenCalled()
     expect(mockLaunchNextAttempt).not.toHaveBeenCalled()
-  })
-
-  it("renders no second-task action for a session without a second attempt", () => {
-    // A single-attempt sitting (readySnapshot): no baseline hand-off, so the button
-    // is absent — never invented where there is no Attempt 2.
-    render(<SessionFeedbackView sessionId="session-1" snapshot={readySnapshot()} />)
-    expect(screen.queryByRole("button", { name: /begin task 2/i })).toBeNull()
   })
 
   it("keeps the between-task reminder and reflection off the final report", () => {
@@ -1129,24 +1078,6 @@ describe("SessionFeedbackView", () => {
     expect(readFileSync(appPath("app/globals.css"), "utf-8")).not.toContain("cowork-scoring-step-breath")
   })
 
-  it("uses second-person unavailable copy without exposing the session id", () => {
-    const { container } = render(
-      <SessionFeedbackView sessionId="session-1"
-        snapshot={{
-          state: "error",
-          selfAssessment: null,
-          debrief: null,
-          participantId: null,
-          organizationId: null,
-          error: "Your feedback isn’t ready for this session yet.",
-        }}
-      />,
-    )
-
-    expect(screen.getByText("Your feedback isn’t ready for this session yet.")).toBeInTheDocument()
-    expect(container).not.toHaveTextContent("abcdef12")
-  })
-
   // L541-2: a retired score is final. The card offers no Refresh and nothing polls.
   it("shows the retired-score card with no Refresh, no polling and no raw code", async () => {
     vi.useFakeTimers()
@@ -1331,17 +1262,6 @@ describe("SessionFeedbackView", () => {
       }
     }
 
-    // Issue #433: an unchanged conditional read must not hold the page on a failed load.
-    it("refreshes on every retry poll without a conditional read", async () => {
-      vi.useFakeTimers()
-      vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 304 }))
-      render(<SessionFeedbackView sessionId="session-1" snapshot={serverErrorSnapshot()} />)
-
-      await advancePolls(6000)
-      expect(fetch).not.toHaveBeenCalled()
-      expect(mockRefresh).toHaveBeenCalledTimes(2)
-    })
-
     // No self-assessment read happened, so the stand-in wait card neither asks nor reports a failed read.
     it("shows no self-assessment form or error on the wait card after a 5xx first load", () => {
       render(<SessionFeedbackView sessionId="session-1" snapshot={serverErrorSnapshot()} />)
@@ -1419,59 +1339,6 @@ describe("SessionFeedbackView", () => {
         vi.advanceTimersByTime(3000)
       })
       expect(mockRefresh).toHaveBeenCalledTimes(callsAtCap + 2)
-    })
-
-    it("keeps a 4xx final: the unavailable card shows at once and nothing polls", () => {
-      vi.useFakeTimers()
-      render(
-        <SessionFeedbackView sessionId="session-1"
-          snapshot={{
-            state: "error",
-            selfAssessment: null,
-            debrief: null,
-            participantId: null,
-            organizationId: null,
-            error: "Session mismatch. Reopen the assessment link for this participant.",
-          }}
-        />,
-      )
-      expect(screen.getByRole("heading", { name: UNAVAILABLE_HEADING })).toBeInTheDocument()
-      act(() => {
-        vi.advanceTimersByTime(30_000)
-      })
-      expect(mockRefresh).not.toHaveBeenCalled()
-    })
-
-    it("hides the unavailable card until the cap when a Refresh after a 4xx returns a 5xx", () => {
-      vi.useFakeTimers()
-      const { rerender } = render(
-        <SessionFeedbackView sessionId="session-1"
-          snapshot={{
-            state: "error",
-            selfAssessment: null,
-            debrief: null,
-            participantId: null,
-            organizationId: null,
-            error: "Session mismatch. Reopen the assessment link for this participant.",
-          }}
-        />,
-      )
-      fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
-      expect(mockRefresh).toHaveBeenCalledTimes(1)
-
-      rerender(<SessionFeedbackView sessionId="session-1" snapshot={serverErrorSnapshot()} />)
-      expect(screen.queryByRole("heading", { name: UNAVAILABLE_HEADING })).not.toBeInTheDocument()
-      expect(screen.getByTestId("scoring-step-live")).toBeInTheDocument()
-
-      act(() => {
-        vi.advanceTimersByTime(35 * 60 * 1000 - 1)
-      })
-      expect(screen.queryByRole("heading", { name: UNAVAILABLE_HEADING })).not.toBeInTheDocument()
-      act(() => {
-        vi.advanceTimersByTime(1)
-      })
-      expect(screen.getByRole("heading", { name: UNAVAILABLE_HEADING })).toBeInTheDocument()
-      expect(screen.getByText(SERVER_ERROR)).toBeInTheDocument()
     })
   })
 

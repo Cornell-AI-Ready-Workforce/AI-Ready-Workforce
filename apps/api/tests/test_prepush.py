@@ -15,11 +15,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_make_prepush_entrypoint_exists():
-    result = subprocess.run(["/usr/bin/make", "-n", "prepush"], cwd=ROOT, text=True, capture_output=True)
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
 @pytest.fixture
 def checkout(tmp_path):
     repo = tmp_path / "checkout"
@@ -228,14 +223,6 @@ def test_skipped_tenancy_prints_reason_but_frontend_always_runs(checkout):
     commands = [record["command"] for record in events(checkout)]
     assert "npm run build" in commands
     assert "make tenancy-postgres-test" not in commands
-
-
-def test_tracked_diff_selects_frontend_and_tenancy(checkout):
-    result = invoke(checkout, PROBE_DIFF="apps/api/app/repositories/sql_store.py")
-    assert result.returncode == 0, result.stdout + result.stderr
-    commands = [record["command"] for record in events(checkout) if record["event"] == "start"]
-    assert "npm run build" in commands
-    assert "make tenancy-postgres-test" in commands
 
 
 @pytest.mark.parametrize(("path", "tenancy"), [

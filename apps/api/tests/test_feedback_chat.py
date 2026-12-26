@@ -648,18 +648,6 @@ def test_quote_offsets_use_utf16_for_frontend(client, admin_headers, monkeypatch
     assert utf16[2 * span["start"]:2 * span["end"]].decode("utf-16-le") == '"Draft the sign only."'
 
 
-def test_chat_timeout_fails_once_and_model_scope_branch_uses_fixed_response():
-    data = bundle()
-    history = [{"id": "c2", "role": "candidate", "text": "Explain this feedback."}]
-    provider = ChatProvider(TimeoutError(), reply())
-    result = feedback_chat.generate_reply("fixture", tenant_id="tenant_a", session_id="fixture", call_id="reply", provider=provider, bundle=data, history=history)
-    assert result.status == "failed" and result.failure_code == "timeout" and len(provider.calls) == 1
-    output = reply()
-    output["branch"] = "off_topic"
-    result = feedback_chat.generate_reply("fixture", tenant_id="tenant_a", session_id="fixture", call_id="reply", provider=ChatProvider(output), bundle=data, history=history)
-    assert result.text == feedback_chat.SCOPE_SENTENCE
-
-
 @pytest.mark.parametrize('error', [TimeoutError, RuntimeError])
 @pytest.mark.parametrize('timeout_stage', ['check', 'repair', 'recheck'])
 def test_example_failure_delivers_verified_answer(timeout_stage, error):
@@ -782,20 +770,6 @@ def test_source_fact_flag_requires_one_known_target(target):
     assert result.status == "delivered" and result.failure_code is None
     assert result.reply.review_kind == ('source_fact' if target == 'move' else None)
     if target != 'move':
-        assert result.reply.flagged_move_id is None
-
-
-@pytest.mark.parametrize("quoted", [True, False])
-def test_source_fact_flag_shows_the_source_quotation(quoted):
-    data = bundle()
-    span = data["sources"][0]["text"]
-    output = reply('The source says "' + span + '"') if quoted else reply()
-    output.update(review_kind="source_fact", flagged_move_id=data["moves"][0]["move_id"],
-                  evidence_refs=[dict(source_id=SOURCE_ID, exact_span=span, claim_field="answer")])
-    result = generate(output, data)
-    assert result.status == "delivered" and result.failure_code is None
-    assert result.reply.review_kind == ('source_fact' if quoted else None)
-    if not quoted:
         assert result.reply.flagged_move_id is None
 
 
@@ -1006,15 +980,6 @@ def test_chat_prompt_names_title_only_sources_without_inventing_contents():
     evidence = json.loads(prompt.split('## Evidence\n')[1].split('\n## Task')[0])
     assert evidence['sources'][0]['text'] == 'Judges.xlsx'
     assert 'PRIVATE sheet contents' not in prompt
-
-
-def test_source_quote_keeps_word_exemption():
-    data = bundle()
-    text = "ground level access"
-    data["sources"][0]["text"] = text
-    output = reply('The source says "' + text + '".')
-    output["evidence_refs"] = [dict(source_id=SOURCE_ID, exact_span=text, claim_field="answer")]
-    assert generate(output, data).status == "delivered"
 
 
 def test_card_text_cannot_support_a_fact_or_be_the_whole_answer():

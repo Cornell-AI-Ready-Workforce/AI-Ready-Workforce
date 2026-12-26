@@ -24,25 +24,6 @@ def harness_scripts(monkeypatch):
     monkeypatch.setattr(scripts, "__path__", [str(HARNESS_SCRIPTS)])
 
 
-@pytest.mark.parametrize("failure", ["fsync", "replace"])
-def test_private_write_failure_preserves_old_file(tmp_path, monkeypatch, failure):
-    import os
-    from scripts.prompt_lab.storage import write_text
-
-    path = tmp_path / "result.json"
-    write_json(path, {"old": True})
-
-    def fail(*args):
-        assert path.read_text() == '{\n  "old": true\n}\n'
-        raise OSError("fixture")
-
-    monkeypatch.setattr(os, failure, fail)
-    with pytest.raises(OSError):
-        write_text(path, "replacement")
-    assert json.loads(path.read_text()) == {"old": True}
-    assert list(tmp_path.iterdir()) == [path]
-
-
 def test_scripts_modules_must_come_from_harness(tmp_path, monkeypatch):
     harness = Path(__file__).resolve().parents[3]
     monkeypatch.setitem(

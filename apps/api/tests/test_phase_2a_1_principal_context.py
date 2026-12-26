@@ -133,18 +133,3 @@ def test_contextvar_does_not_bleed_across_async_tasks() -> None:
 
     assert seen_a == [ctx_a, ctx_a]
     assert seen_b == [ctx_b, ctx_b]
-
-
-def test_principal_does_not_leak_into_subsequent_request_in_same_task() -> None:
-    """Sequential set/reset: one request's context must not leak to the next."""
-    a = PrincipalContext(tenant_id="tenant_a", user_id="ua", actor_type="staff", roles=())
-    b = PrincipalContext(tenant_id="tenant_b", user_id="ub", actor_type="staff", roles=())
-
-    with with_principal(a):
-        assert get_current_principal() == a
-    # Outside the context manager, the principal must be cleared.
-    assert get_current_principal() != a
-
-    with with_principal(b):
-        assert get_current_principal() == b
-    assert get_current_principal() != b

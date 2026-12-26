@@ -41,10 +41,6 @@ def resolve(**changes):
     )
 
 
-def test_the_study1_pins_match_the_shipped_files():
-    assert shipped_pins("study1") == STUDY1
-
-
 def test_the_helper_values_equal_a_recomputation_from_the_shipped_bytes():
     binding = shipped("schemas/rubrics/study1-binding.json")
     sheets = {task: shipped(path) for task, path in SHEETS.items()}

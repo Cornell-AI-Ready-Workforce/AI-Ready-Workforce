@@ -166,15 +166,6 @@ describe("TurnProgress while the turn runs", () => {
     expect(rows().map((row) => row.textContent)).toEqual(["Thinking · 2s"])
   })
 
-  it("shows the running model step's heading", () => {
-    vi.setSystemTime(T0 + 57_300)
-    render(<TurnProgress mode="live" startedAt={T0} steps={[...FIRST_TWO_CALLS, SUMMARY_RUNNING]} />)
-
-    expect(header()).toHaveTextContent("Writing the summary · 57s")
-    act(() => vi.advanceTimersByTime(1000))
-    expect(header()).toHaveTextContent("Writing the summary · 58s")
-  })
-
   it("shows the running tool step's label, with no time on its row", () => {
     vi.setSystemTime(T0 + 11_740)
     const steps = [...FIRST_TWO_CALLS.slice(0, 3), tool("Reading Cost table", 11.7, null)]

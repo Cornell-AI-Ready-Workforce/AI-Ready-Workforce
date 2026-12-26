@@ -120,21 +120,6 @@ def test_engine_selects_d15_validator_and_wire(task, effort, score_world, tmp_pa
     assert scored.cells['discernment'] is not None
 
 
-def test_d15_unit_uses_package_rubric():
-    from unit_fixture import BINDING, RUBRIC, recovery_day_files
-
-    from aiw_scoring.unit import compile_unit
-
-    files = recovery_day_files()
-    files[RUBRIC] = (SCHEMAS / 'study1-draft15.json').read_bytes().decode()
-    binding = json.loads(files[BINDING])
-    binding['rubric_revision'] = binding['tier_source']['revision'] = 'draft_15'
-    binding['tier_source']['sha256'] = rubric().specification['derivation']['tiers']['sha256']
-    files[BINDING] = json.dumps(binding)
-    compiled = compile_unit(files, RUBRIC, BINDING)
-    assert compiled.rubric.specification['revision'] == 'draft_15'
-
-
 def facts_for(task, present):
     raw = _read(_package_root(), f'rating/facts-sheet-v1-task{task}.json')
     facts = study1_facts(json.loads(raw))

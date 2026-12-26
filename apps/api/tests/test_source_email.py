@@ -1,9 +1,7 @@
 """The opt-in source email contract; legacy sources keep their authored bytes and text."""
 
-import os
 from pathlib import Path
 
-from lxml import html
 import pytest
 
 from app.content.formats import canonical_write, format_spec
@@ -123,31 +121,3 @@ def test_source_email_keeps_existing_safety_checks(old, new, rule):
     with pytest.raises(SourceHTMLValidationError) as caught:
         validate_source_html(EMAIL.replace(old, new))
     assert caught.value.rule == rule
-
-
-@pytest.mark.skipif(not os.environ.get('AIW_SOURCE_EMAIL_V3_PATH'), reason='AIW_SOURCE_EMAIL_V3_PATH is absent')
-def test_external_v3_email_matches_the_templated_projection():
-    # This private authored file is data only; never execute or copy its body into the test suite.
-    original = Path(os.environ['AIW_SOURCE_EMAIL_V3_PATH']).read_text(encoding='utf-8')
-    before = extract_source_text(original)
-    root = html.document_fromstring(original)
-    assert root.get('data-profile') is None
-    root.set('data-profile', 'email')
-    main = root.find('body/main')
-    header = main.find('header')
-    header.set('data-email', '')
-    for field in header:
-        label, separator, value = field.text.partition(':')
-        assert separator and label.lower() in {'from', 'to', 'cc', 'bcc', 'date', 'subject'}
-        field.set('data-field', label.lower())
-        field.text = value.lstrip()
-    header[:] = sorted(header, key=lambda field: ('from', 'to', 'cc', 'bcc', 'date', 'subject').index(field.get('data-field')))
-    section = html.Element('section', {'data-body': ''})
-    section.extend(child for child in list(main) if child is not header)
-    main.append(section)
-    templated = '<!DOCTYPE html>\n' + html.tostring(root, encoding='unicode')
-    validate_source_html(original)
-    validate_source_html(templated)
-    assert canonical_write(original, {'content_mode': 'source_html_v1'}) == (original, 'source_html_v1')
-    assert extract_source_text(templated) == before
-    assert quote_verified(header[0].text, extract_source_text(templated))

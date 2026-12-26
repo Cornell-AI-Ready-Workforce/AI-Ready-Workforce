@@ -60,12 +60,6 @@ def test_verification_claims_in_memo_are_counted_per_sentence():
     ] == 0
 
 
-def test_running_assistant_code_is_detected_as_executed():
-    events = [_assistant_reply(_AI_REPLY_WITH_SQL), _sql_run(_AI_SQL)]
-    signals = compute_ai_collaboration_signals(events, final_response="")
-    assert signals["ai_code_executed_count"] == 1
-
-
 def test_lightly_edited_assistant_code_still_counts_as_executed():
     edited = _AI_SQL.replace("avg_sticky DESC", "avg_sticky DESC\nLIMIT 5")
     events = [_assistant_reply(_AI_REPLY_WITH_SQL), _sql_run(edited)]

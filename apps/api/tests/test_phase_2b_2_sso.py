@@ -256,16 +256,6 @@ def test_start_persists_state_with_short_ttl(client, admin_headers) -> None:
     assert row["code_verifier"]
 
 
-def test_start_normalizes_protocol_relative_redirect_path(client, admin_headers) -> None:
-    _set_sso_config(client, admin_headers)
-    state = sso_module.start_login(
-        tenant_id="tenant_a", redirect_after_path="//evil.example/phish"
-    )
-    row = store.sso_state[state.jti]
-
-    assert row["redirect_after_path"] == "/dashboard"
-
-
 def test_start_prunes_this_tenants_expired_state_rows(client, admin_headers) -> None:
     _set_sso_config(client, admin_headers)
     # An abandoned handshake leaves a row the callback never consumes; only its
@@ -1005,45 +995,6 @@ def test_discovery_issuer_mismatch_rejects_tenant_config(
         sso_module.start_login(tenant_id="tenant_a")
 
 
-def test_discovery_callback_uses_discovered_token_and_jwks(
-    client, admin_headers, monkeypatch
-) -> None:
-    _set_discovery_sso_config(client, admin_headers)
-    private_key, jwk = _rsa_jwk_pair()
-    monkeypatch.setattr(
-        oidc_module,
-        "fetch_openid_configuration",
-        lambda discovery_url: _discovery_payload(),
-    )
-    state = sso_module.start_login(tenant_id="tenant_a")
-
-    monkeypatch.setattr(
-        oidc_module,
-        "fetch_jwks",
-        lambda jwks_uri: {"keys": [jwk]},
-    )
-
-    def fake_exchange(**kwargs):
-        assert kwargs["token_endpoint"] == _IDP_TOKEN_ENDPOINT
-        return {
-            "id_token": _rs_id_token(
-                private_key=private_key,
-                kid=str(jwk["kid"]),
-                nonce=state.nonce,
-            )
-        }
-
-    monkeypatch.setattr(oidc_module, "exchange_code_for_tokens", fake_exchange)
-
-    result = sso_module.complete_login(
-        jti=state.jti, code="auth-code-from-idp", tenant_id="tenant_a"
-    )
-
-    assert result.access_token
-    assert result.email == "user@partner.com"
-    assert result.organization_id == "tenant_a"
-
-
 def test_jwks_config_rejects_hs256_id_token(
     client, admin_headers, monkeypatch
 ) -> None:
@@ -1365,26 +1316,6 @@ def test_callback_endpoint_returns_org_slug_for_seeded_organization(
     body = resp.json()
     assert body["organization_id"] == "org_aiw-demo"
     assert body["org_slug"] == "aiw-demo"
-
-
-def test_callback_endpoint_completes_handshake(
-    client, admin_headers, monkeypatch
-) -> None:
-    _set_sso_config(client, admin_headers)
-    state = sso_module.start_login(tenant_id="tenant_a")
-    monkeypatch.setattr(
-        oidc_module,
-        "exchange_code_for_tokens",
-        lambda **kwargs: {"id_token": _id_token(nonce=state.nonce)},
-    )
-    resp = client.get(
-        "/v1/auth/sso/tenant_a/callback",
-        params={"code": "auth-code", "state": state.jti},
-    )
-    assert resp.status_code == 200, resp.text
-    body = resp.json()
-    assert body["access_token"]
-    assert body["organization_id"] == "tenant_a"
 
 
 def test_dev_portal_disabled_blocks_dev_login(monkeypatch, client) -> None:

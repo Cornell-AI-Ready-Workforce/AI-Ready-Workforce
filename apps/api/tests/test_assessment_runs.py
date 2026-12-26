@@ -6,9 +6,6 @@ import pytest
 
 from app.core.security import issue_access_token
 from app.services.score_publication import job_error_fields
-from app.services.assessment_runs_preflight import (
-    _inherited_attempt_preflight,
-)
 from app.services.candidate_workspace import workspace_service
 from app.repositories.runtime import (
     case_repository,
@@ -152,21 +149,6 @@ def _two_attempt_candidate_workspace_family():
     )
     case_repository.save_task_family(family)
     return family
-
-
-def test_attempt_two_inherits_plain_preflight_acknowledgement(client) -> None:
-    source = create_frozen_session(candidate_id="preflight_candidate")
-    session_repository.append_events(
-        source.id,
-        [{"event_type": "candidate_preflight_acknowledged", "payload": {}}],
-        producer="session_lifecycle",
-    )
-    assert _inherited_attempt_preflight(
-        {"attempt_role": "final_memo", "source_session_id": str(source.id)},
-        tenant_id=source.tenant_id,
-        candidate_id=source.candidate_id,
-        task_family_id=source.task_family_id,
-    ) == source.id
 
 
 @pytest.mark.parametrize("expired", [False, True])

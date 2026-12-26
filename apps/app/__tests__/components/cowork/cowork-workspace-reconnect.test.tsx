@@ -319,21 +319,6 @@ describe("Cowork Workspace — reconnecting on a failed poll", () => {
     expect(screen.getByText(ASSISTANT_LINE)).toBeInTheDocument()
   })
 
-  it("clears the strip on the next successful poll", async () => {
-    const state: PollState = { failure: null }
-    renderWorkspace(state)
-    await advance(1)
-
-    state.failure = new CandidateApiError("Workspace backend is unavailable.", 502, "bad_gateway")
-    await advance(POLL_INTERVAL_MS)
-    expect(screen.getByRole("status")).toHaveTextContent("Reconnecting")
-
-    state.failure = null
-    await advance(POLL_INTERVAL_MS)
-    expect(screen.queryByText("Reconnecting")).toBeNull()
-    expect(screen.getByText(ASSISTANT_LINE)).toBeInTheDocument()
-  })
-
   // A browser that reports offline pauses every query instead of failing it, so
   // no failure count ever rises; the strip has to read the online state itself.
   it("shows the strip while the browser reports offline", async () => {

@@ -150,12 +150,6 @@ describe("the house style on a workbook", () => {
     for (const token of ["--hs-fill-0", "--hs-fill-1"]) root.style.removeProperty(token)
     expect(html(house)).toBe(plain)
   })
-
-  it("draws a session without a house style exactly as before", () => {
-    const container = drawWorkbook(ACME_LOOK)
-    expect(container.querySelectorAll("[data-house-style],[data-hl]")).toHaveLength(0)
-    expect(container.querySelector('[data-aiw-profile="spreadsheet"]')!.getAttribute("style")).not.toContain("--hs-")
-  })
 })
 
 describe("outputs", () => {

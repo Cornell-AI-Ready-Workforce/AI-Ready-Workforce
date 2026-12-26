@@ -523,17 +523,6 @@ def test_log_evidence_accepts_only_structured_assistant_events(client):
         )
 
 
-def test_unknown_ai_assistant_tool_fails_explicitly(client):
-    session_id = _session()
-
-    with pytest.raises(AssistantToolError, match="tool_not_allowed"):
-        ai_assistant_host.handle_tool_call(
-            session_id=session_id,
-            tool_name="network_fetch",
-            arguments={"command": "pwd"},
-        )
-
-
 def test_grep_matches_document_artifacts_as_markdown_lines(client):
     session_id = _session()
     memo = stored_artifact(

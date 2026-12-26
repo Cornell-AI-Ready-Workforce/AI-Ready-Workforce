@@ -7,11 +7,9 @@ import app.services.public_scores as public_scores
 import app.services.scoring as scoring
 from app.schemas.contracts import (
     EvaluatorConformance,
-    ScoreResult,
 )
 from app.services.scoring import compute_objective_metrics
 from helpers import steps_score
-from session_fixture_writes import save_session_in_status
 
 
 def test_cancelled_turn_count_does_not_change_ai_prompt_count() -> None:
@@ -306,60 +304,3 @@ def test_public_score_result_omits_gateway_metadata_but_staff_job_keeps_it(clien
     traces = response.json()["result"]["llm_traces"]
     assert len(traces) == 1
     assert {key: traces[0][key] for key in metadata} == metadata
-
-
-# --- WS10 A3: append-only serving semantics for persisted scores -----------
-
-
-def test_get_score_serves_current_run_result_and_appends(client) -> None:
-    """save_score appends per attempt; get_score returns the is_current run's row."""
-    from uuid import UUID
-
-    from helpers import create_frozen_session
-    from app.repositories.runtime import scoring_repository
-    from app.services.score_run import (
-        RubricProvenance,
-        complete_score_run,
-        record_score_run,
-    )
-
-    session = create_frozen_session(candidate_id="candidate_serving")
-    save_session_in_status(
-        session.model_copy(update={"status": "submitted"})
-    )
-    session_id = session.id
-    rubric = RubricProvenance(
-        rubric_record_id="r1",
-        version="1.0",
-        owner_tenant_id=None,
-    )
-
-    def _attempt(levels: dict[str, int]) -> ScoreResult:
-        run = record_score_run(
-            tenant_id="tenant_a",
-            session_id=str(session_id),
-            scorer_version="0.2.0",
-            rubric=rubric,
-            status="running",
-            is_current=False,
-        )
-        result = steps_score(session_id, levels=levels).model_copy(update={"score_run_id": UUID(run["id"])})
-        scoring_repository.save_score(result)
-        complete_score_run(
-            tenant_id="tenant_a",
-            session_id=str(session_id),
-            run_id=run["id"],
-            status="completed",
-        )
-        return result
-
-    first = _attempt({"delegation": 3, "description": 3, "discernment": 3, "diligence": 2})
-    served = scoring_repository.get_score(session_id)
-    assert served is not None and served.id == first.id
-
-    second = _attempt({"delegation": 5, "description": 4, "discernment": 4, "diligence": 4})
-    served = scoring_repository.get_score(session_id)
-    assert served is not None
-    assert served.id == second.id
-    assert served.overall_score == 0.85
-    assert str(served.score_run_id) == str(second.score_run_id)

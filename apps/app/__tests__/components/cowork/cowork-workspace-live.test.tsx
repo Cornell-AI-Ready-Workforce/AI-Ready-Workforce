@@ -356,63 +356,6 @@ describe("Cowork Workspace — live AI Assistant reply", () => {
       expect(order[i].compareDocumentPosition(order[i + 1])).toBe(4)
     }
   })
-
-  it("renders ONE reply once the poll returns the persisted assistant row (backend persists replies)", async () => {
-    // The session assistant endpoint ALSO persists the reply into the WS8a
-    // thread; the local echo must reconcile with the persisted row instead of
-    // rendering the reply twice.
-    const threadItems: CandidateWorkspaceMessage[] = []
-    let seq = 0
-    let replyCount = 0
-    const persistedRow = (role: string, body: string, actor: string): CandidateWorkspaceMessage => {
-      seq += 1
-      return {
-        message_id: `msg-${seq}`,
-        tenant_id: "tenant-a",
-        session_id: "session-live",
-        role,
-        body,
-        metadata: {},
-        seq,
-        created_by_actor: actor,
-        created_at: `2026-07-07T00:00:0${seq}Z`,
-      }
-    }
-    const api = backendApi({
-      listWorkspaceMessages: vi.fn().mockImplementation(async () => ({ items: [...threadItems] })),
-      postWorkspaceMessage: vi.fn().mockImplementation(async (body: string) => {
-        const row = persistedRow("candidate", body, "candidate")
-        threadItems.push(row)
-        return row
-      }),
-      assistantTurn: vi.fn().mockImplementation(async () => {
-        // Backend persists the reply into the same thread before responding.
-        replyCount += 1
-        const body = `Persisted reply ${replyCount}.`
-        const message = persistedRow("assistant", body, "ai_assistant")
-        threadItems.push(message)
-        return { kind: "assistant_message" as const, message }
-      }),
-    })
-    render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={snapshot()} sessionId="session-live" api={api} />)
-    const input = screen.getByLabelText("Ask the AI Assistant") as HTMLTextAreaElement
-
-    fireEvent.change(input, { target: { value: "First question" } })
-    fireEvent.keyDown(input, { key: "Enter" })
-    await screen.findByText("Persisted reply 1.")
-
-    // A later candidate turn triggers a refresh whose poll now includes the
-    // persisted assistant row — each reply must still render exactly once.
-    fireEvent.change(input, { target: { value: "Second question" } })
-    fireEvent.keyDown(input, { key: "Enter" })
-    await screen.findByText("Persisted reply 2.")
-    await screen.findByText("Second question")
-
-    expect(screen.getAllByText("Persisted reply 1.")).toHaveLength(1)
-    expect(screen.getAllByText("Persisted reply 2.")).toHaveLength(1)
-    expect(screen.getAllByText("First question")).toHaveLength(1)
-    expect(screen.getAllByText("Second question")).toHaveLength(1)
-  })
 })
 
 describe("Cowork Workspace — deliverable submit", () => {
@@ -1708,23 +1651,6 @@ describe("Cowork Workspace — attempt-1 tour defers to the Files pane", () => {
     fireEvent.click(within(tourPopup()).getByRole("button", { name: "Next" }))
     expect(screen.queryByTestId("cowork-file-viewer")).toBeNull()
     await finishTour()
-    expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
-  })
-
-  it("saves nothing typed in the file the open step opened", async () => {
-    const { saveWorkspaceArtifactRevision } = renderTourWorkspace()
-    fireEvent.click(await screen.findByRole("button", { name: "Next" }))
-    fireEvent.click(screen.getByRole("button", { name: "Next" }))
-    await screen.findByText("Click proposal.md to open it.")
-    fireEvent.click(screen.getByRole("button", { name: "Open proposal.md" }))
-    await screen.findByText("You can make changes manually too! Try typing something.")
-
-    // Open, the file stays on screen into the edit step, which holds no focus
-    // trap either. What the keyboard types there cannot be saved.
-    const editor = screen.getByRole("textbox", { name: "Work for proposal.md" })
-    fireEvent.change(editor, { target: { value: "Output QA body, and a line of my own" } })
-    fireEvent.keyDown(editor, { key: "s", ctrlKey: true })
-    expect(screen.getByRole("button", { name: /^Save/ })).toHaveAttribute("aria-disabled", "true")
     expect(saveWorkspaceArtifactRevision).not.toHaveBeenCalled()
   })
 

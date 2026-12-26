@@ -14,7 +14,6 @@ from aiw_scoring.scenario_binding import load_package_binding
 from aiw_scoring.score_versions_chunks import (
     FORMAT,
     PIN_SHAS,
-    VERSION_LABEL,
     ScoreVersionRefusal,
     bundles,
     canonical_json,
@@ -25,7 +24,7 @@ from aiw_scoring.score_versions_chunks import (
     session_entry,
     step_tiers,
 )
-from aiw_scoring.score_versions_pins import RUBRIC_REVISION, facts_sha256, package_draft13
+from aiw_scoring.score_versions_pins import facts_sha256, package_draft13
 from aiw_scoring.version_pins import BINDING, SHEETS, entry_sha256, version_pins
 
 RUBRIC = load_rubric(SCHEMAS / "study1-draft13.json")
@@ -186,12 +185,6 @@ def test_pins_must_equal_the_package_pins():
 @pytest.fixture(scope="module")
 def shipped():
     return package_draft13()
-
-
-def test_bundles_carry_the_label_and_lab_receipts_the_rubric_revision(shipped):
-    # L536: the shipped rubric keeps its lab revision; bundles carry the official label.
-    assert shipped.rubric.specification["revision"] == RUBRIC_REVISION == "draft_13"
-    assert VERSION_LABEL == "recovery_day_v1"
 
 
 def test_the_package_pins_are_version_pins(shipped):

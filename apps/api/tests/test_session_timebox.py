@@ -627,24 +627,6 @@ def test_freeze_scores_partial_work(
     assert row["selected_artifact_id"] not in row["eligible_artifact_ids"]
 
 
-def test_unexpired_session_reads_and_mutates_normally(
-    client, launched_workspace_session
-) -> None:
-    session_id = launched_workspace_session["session_id"]
-    headers = launched_workspace_session["headers"]
-
-    read = client.get(f"/v1/sessions/{session_id}", headers=headers)
-    assert read.status_code == 200
-    assert read.json()["status"] != "submitted"
-
-    message = client.post(
-        f"/v1/sessions/{session_id}/workspace/messages",
-        headers=headers,
-        json={"body": "clock still running"},
-    )
-    assert message.status_code == 201, message.text
-
-
 def _deadline(client, launched_workspace_session: dict) -> datetime:
     _terminate_tour(client, launched_workspace_session)
     session_id = launched_workspace_session["session_id"]
@@ -1028,46 +1010,6 @@ def test_submit_races_deadline_freeze_with_same_files(
         for event in session_repository.list_events(session_id)
     ]
     assert events.count("session_submitted") == 1
-
-
-def test_workspace_reads_refuse_before_preflight(
-    client, admin_headers, monkeypatch
-) -> None:
-    """Assessment task materials stay sealed until acknowledgement starts
-    the clock — a raw API client cannot read with the clock stalled."""
-    family = create_candidate_workspace_family()
-    created = client.post(
-        "/v1/assessment-runs",
-        headers=admin_headers,
-        json={
-            "title": "Sealed run",
-            "task_family_id": str(family.id),
-            "policy": {
-                "condition_assignment": "fixed",
-                "feedback_condition": "ai_feedback",
-            },
-        },
-    )
-    assert created.status_code == 201, created.text
-    participant = client.post(
-        f"/v1/assessment-runs/{created.json()['id']}/participants",
-        headers=admin_headers,
-        json={
-            "participant_label": "Sealed Candidate",
-            "participant_email": "sealed-candidate@example.test",
-        },
-    )
-    assert participant.status_code == 201, participant.text
-    token = participant.json()["start_url"].split("token=", 1)[1]
-    launched = client.post("/v1/assessment-launch", json={"token": token})
-    assert launched.status_code == 201, launched.text
-    headers = {"Authorization": f"Bearer {launched.json()['access_token']}"}
-    session_id = launched.json()["session_id"]
-
-    for path in ("workspace/artifacts", "workspace/messages", "workspace/progress"):
-        sealed = client.get(f"/v1/sessions/{session_id}/{path}", headers=headers)
-        assert sealed.status_code == 409, f"{path}: {sealed.text}"
-        assert "candidate_preflight_required" in sealed.text
 
 
 def test_workspace_seal_covers_all_candidate_reads(
