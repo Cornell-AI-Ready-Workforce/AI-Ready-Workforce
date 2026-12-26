@@ -23,6 +23,9 @@ export const portalTableClassName = [
  */
 export const portalFixedTableClassName = "min-w-[920px] table-fixed [&_td]:[overflow-wrap:anywhere]"
 
+/** Equal row height for tables where only some rows hold a button. */
+export const portalEvenRowsClassName = "[&_td]:h-[57px]"
+
 // Cells wrap by default (as in the mock); numbers and dates stay on one line.
 // `!` outranks the table's descendant `[&_td]` rule.
 

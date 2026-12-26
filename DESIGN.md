@@ -69,6 +69,9 @@ remains a label on two-task reports.
   own maximum and its share of the selected metric.
 - Tables that share a page have fixed column widths, so their columns line up.
   Long names wrap inside the column. An email breaks only before the "@".
+- Row actions use the neutral button. Accent text stays on the section action.
+- The Employees section accepts a dropped CSV anywhere. The dashed button in
+  its heading row shows the drop target.
 
 Categorical charts use `chart-cat-1` to `chart-cat-5` in fixed order; colour
 follows the series, never its rank, and any further series uses

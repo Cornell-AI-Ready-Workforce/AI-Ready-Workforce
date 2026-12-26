@@ -6,8 +6,13 @@ import { BanIcon, CheckIcon, CircleAlertIcon, ClockIcon, CopyIcon, EyeIcon } fro
 import { DecisionMarker } from "@/components/portal/decision-marker"
 import { DECISION } from "@/components/portal/decisions"
 import { FieldError, PendingButton, PortalField, portalInputClassName } from "@/components/portal/portal-form"
-import { dateCellClassName, portalTableClassName } from "@/components/portal/portal-format"
-import { RuledBlock } from "@/components/portal/portal-page"
+import {
+  dateCellClassName,
+  portalEvenRowsClassName,
+  portalFixedTableClassName,
+  portalTableClassName,
+} from "@/components/portal/portal-format"
+import { EmailText, RuledBlock } from "@/components/portal/portal-page"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -107,17 +112,17 @@ export function StaffTable({
       ) : null}
       {setupLink && !readOnly ? <SetupLinkPanel link={setupLink} onDone={onDismissSetupLink} /> : null}
       <RuledBlock>
-        <Table className={cn(portalTableClassName, "min-w-[720px]")}>
+        <Table className={cn(portalTableClassName, portalFixedTableClassName, portalEvenRowsClassName)}>
           <TableHeader>
             <TableRow>
-              <TableHead>Email</TableHead>
-              <TableHead>
+              <TableHead className="w-[36%]">Email</TableHead>
+              <TableHead className="w-[11%]">
                 Role
                 {showRoleDecision ? <DecisionMarker tip={DECISION.staffRoles} /> : null}
               </TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="w-[17%]">Status</TableHead>
               <TableHead>Last sign-in</TableHead>
-              <TableHead className="text-right">
+              <TableHead className="w-[220px] text-right">
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
@@ -132,7 +137,9 @@ export function StaffTable({
             ) : (
               members.map((member) => (
                 <TableRow key={member.email}>
-                  <TableCell className="font-medium text-[var(--color-heading)]">{member.email}</TableCell>
+                  <TableCell className="font-medium text-[var(--color-heading)]">
+                    <EmailText email={member.email} />
+                  </TableCell>
                   <TableCell>{member.roleLabel}</TableCell>
                   <TableCell>
                     <StatusBadge
@@ -147,7 +154,7 @@ export function StaffTable({
                       <div className="flex flex-nowrap justify-end gap-1.5">
                         <PendingButton
                           type="button"
-                          variant="ghost"
+                          variant="neutral"
                           size="portal-sm"
                           pending={pendingLinkEmail === member.email}
                           onClick={() => onNewSetupLink(member.email)}

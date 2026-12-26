@@ -10,11 +10,14 @@ import {
   formatCount,
   formatMinutes,
   numericCellClassName,
+  portalEvenRowsClassName,
+  portalFixedTableClassName,
   portalTableClassName,
 } from "@/components/portal/portal-format"
 import {
   BackLink,
   DefinitionList,
+  EmailText,
   NameLink,
   PageHead,
   PageHeadGroup,
@@ -94,6 +97,7 @@ export function OrgDetailHeader({
       </div>
       <RuledBlock padded>
         <DefinitionList
+          className="min-[1101px]:grid-cols-[36fr_28fr_36fr] min-[1101px]:gap-x-0 min-[1101px]:[&>div+div]:pl-4"
           items={[
             { term: "Host", detail: host, mono: true },
             { term: "Allowed email domain", detail: emailDomain ? `@${emailDomain}` : "—", mono: true },
@@ -145,18 +149,18 @@ export function AssignedScenariosSection({
         </Button>
       </SectionHead>
       <RuledBlock>
-        <Table className={portalTableClassName}>
+        <Table className={cn(portalTableClassName, portalFixedTableClassName, portalEvenRowsClassName)}>
           <TableHeader>
             <TableRow>
-              <TableHead>Scenario</TableHead>
+              <TableHead className="w-[36%]">Scenario</TableHead>
               <TableHead>
                 Arm
                 <DecisionMarker tip="Open: whether the arm can change after links are issued. Shown: it cannot." />
               </TableHead>
-              <TableHead className="text-right">Tasks</TableHead>
-              <TableHead className="text-right">Length</TableHead>
-              <TableHead className="text-right">Links issued</TableHead>
-              <TableHead className="text-right">
+              <TableHead className="w-[7%] text-right">Tasks</TableHead>
+              <TableHead className="w-[10%] text-right">Length</TableHead>
+              <TableHead className="w-[98px] text-right">Links issued</TableHead>
+              <TableHead className="w-[168px] text-right">
                 <DecisionMarker tip="Open: whether a scenario with issued links can be removed, and what happens to those links." />
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -216,7 +220,7 @@ export interface EmployeesSectionProps {
   emailDomain: string | null
   batches: UploadBatchRow[]
   onUpload: () => void
-  /** A CSV dropped on the upload zone. */
+  /** A CSV dropped on the section. */
   onFileDrop: (file: File) => void
   onDownloadLinks: (batchId: string) => void
   /** Batches whose links export is running. */
@@ -236,54 +240,62 @@ export function EmployeesSection({
   const numeric = numericCellClassName
 
   return (
-    <PortalSection labelledBy="employees-heading">
+    // The whole section takes a dropped file; the dashed zone shows where a drop goes.
+    <PortalSection
+      labelledBy="employees-heading"
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return
+        event.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={(event) => {
+        // Moving between elements inside the section is not a leave.
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+      }}
+      onDrop={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return
+        event.preventDefault()
+        setDragging(false)
+        const file = event.dataTransfer.files[0]
+        if (file) onFileDrop(file)
+      }}
+    >
       <SectionHead>
         <SectionTitle id="employees-heading">
           Employees
           <DecisionMarker tip="Open: who uploads the list, ops or the employer." />
         </SectionTitle>
+        <div
+          data-testid="upload-zone"
+          className={cn(
+            "rounded-[var(--radius-control)] border border-dashed",
+            dragging
+              ? "border-[var(--color-accent)] bg-[var(--ops-accent-soft)]"
+              : "border-[var(--color-border-control)] bg-[var(--color-surface-card)]",
+          )}
+        >
+          <Button variant="quiet" size="portal-sm" className="text-[var(--color-accent)]" onClick={onUpload}>
+            <UploadIcon aria-hidden="true" />
+            Upload CSV
+          </Button>
+        </div>
       </SectionHead>
-      <div
-        data-testid="upload-zone"
-        className={cn(
-          "flex flex-wrap items-center gap-3.5 rounded-[var(--radius-card)] border border-dashed p-5",
-          dragging
-            ? "border-[var(--color-accent)] bg-[var(--ops-accent-soft)]"
-            : "border-[var(--color-border-strong)] bg-[var(--color-surface-card)]",
-        )}
-        onDragOver={(event) => {
-          event.preventDefault()
-          setDragging(true)
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault()
-          setDragging(false)
-          const file = event.dataTransfer.files[0]
-          if (file) onFileDrop(file)
-        }}
-      >
-        <Button variant="ghost" size="portal" onClick={onUpload}>
-          <UploadIcon aria-hidden="true" />
-          Upload CSV
-        </Button>
-      </div>
       <RuledBlock>
-        <Table className={cn(portalTableClassName, "min-w-[720px]")}>
+        <Table className={cn(portalTableClassName, portalFixedTableClassName, portalEvenRowsClassName)}>
           <TableHeader>
             <TableRow>
-              <TableHead>File</TableHead>
-              <TableHead>Scenario</TableHead>
-              <TableHead>Uploaded</TableHead>
+              <TableHead className="w-[16%]">File</TableHead>
+              <TableHead className="w-[20%]">Scenario</TableHead>
+              <TableHead className="w-[114px]">Uploaded</TableHead>
               <TableHead>Uploaded by</TableHead>
-              <TableHead className="text-right">Links</TableHead>
-              <TableHead className="text-right">
+              <TableHead className="w-[62px] text-right">Links</TableHead>
+              <TableHead className="w-[98px] text-right">
                 Skipped
                 <DecisionMarker
                   tip={`Open: whether employee emails must match @${emailDomain ?? "—"} (skipped rows here are duplicates or other domains).`}
                 />
               </TableHead>
-              <TableHead className="text-right">
+              <TableHead className="w-[168px] text-right">
                 <DecisionMarker tip="Open: whether a repeat download returns the same links or issues new ones that replace them." />
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -312,12 +324,14 @@ export function EmployeesSection({
                     )}
                   </TableCell>
                   <TableCell className={dateCellClassName}>{batch.uploaded}</TableCell>
-                  <TableCell>{batch.uploadedBy}</TableCell>
+                  <TableCell>
+                    <EmailText email={batch.uploadedBy} />
+                  </TableCell>
                   <TableCell className={numeric}>{formatCount(batch.links)}</TableCell>
                   <TableCell className={numeric}>{batch.skipped}</TableCell>
                   <TableCell className="text-right">
                     <Button
-                      variant="ghost"
+                      variant="neutral"
                       size="portal-sm"
                       disabled={downloadingBatchIds.has(batch.id)}
                       aria-busy={downloadingBatchIds.has(batch.id) || undefined}

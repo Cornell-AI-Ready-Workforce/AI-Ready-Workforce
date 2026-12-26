@@ -65,16 +65,22 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   )
 }
 
-export function DefinitionList({ items }: { items: { term: string; detail: ReactNode; mono?: boolean }[] }) {
+export function DefinitionList({
+  items,
+  className,
+}: {
+  items: { term: string; detail: ReactNode; mono?: boolean }[]
+  className?: string
+}) {
   return (
-    <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-6 gap-y-4">
+    <dl className={cn("m-0 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-6 gap-y-4", className)}>
       {items.map((item) => (
         <div key={item.term} className="min-w-0">
           <dt className="mb-1 flex items-center text-portal-label text-[var(--color-body)] uppercase">{item.term}</dt>
           <dd
             className={cn(
-              "m-0 [overflow-wrap:anywhere] text-[var(--color-heading)]",
-              item.mono && "font-mono text-portal-small",
+              "m-0 leading-6 [overflow-wrap:anywhere] text-[var(--color-heading)]",
+              item.mono && "font-mono text-[15px]",
             )}
           >
             {item.detail}
