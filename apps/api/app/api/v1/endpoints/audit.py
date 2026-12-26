@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from app.api.deps import require_roles
 from app.core.security import UserContext
 from app.schemas.audit import AuditChainVerificationResponse, AuditLog
-from app.services.audit_integrity import verify_audit_chain
+from app.services.audit_integrity import verify_tenant_audit_logs
 from app.repositories.store import store
 
 router = APIRouter(prefix="/v1/audit-logs", tags=["audit"])
@@ -36,8 +36,7 @@ def list_audit_logs(
 def verify_audit_logs(
     user: UserContext = Depends(require_roles("admin")),
 ) -> AuditChainVerificationResponse:
-    tenant_entries = store.audit_logs.values_where(tenant_id=user.tenant_id)
-    result = verify_audit_chain(tenant_entries)
+    result = verify_tenant_audit_logs(user.tenant_id)
     return AuditChainVerificationResponse(
         valid=result.valid,
         checked_entries=result.checked_entries,

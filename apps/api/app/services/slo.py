@@ -8,11 +8,10 @@ from sqlalchemy import text
 
 from app.db.session import SessionLocal
 from app.schemas.jobs import SLOProbeResponse, SLOProbeResult
-from app.services.audit_integrity import verify_audit_chain
+from app.services.audit_integrity import verify_tenant_audit_logs
 from app.services.evaluator_conformance_artifacts import scan_score_evaluator_conformance_artifacts
 from app.services.jobs import get_queue_runtime_metrics
 from app.services.memory_eval import run_memory_benchmark_fixture
-from app.repositories.store import store
 
 _SLO_PROBE_CACHE: dict[str, tuple[float, SLOProbeResponse]] = {}
 _SLO_PROBE_CACHE_LOCK = Lock()
@@ -28,8 +27,7 @@ def _probe_database() -> SLOProbeResult:
 
 def _probe_audit_chain(tenant_id: str) -> SLOProbeResult:
     started = perf_counter()
-    tenant_entries = store.audit_logs.values_where(tenant_id=tenant_id)
-    result = verify_audit_chain(tenant_entries)
+    result = verify_tenant_audit_logs(tenant_id)
     latency_ms = max(1, int((perf_counter() - started) * 1000))
     status = "ok" if result.valid else "degraded"
     return SLOProbeResult(

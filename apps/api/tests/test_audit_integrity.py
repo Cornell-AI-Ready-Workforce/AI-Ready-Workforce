@@ -5,7 +5,7 @@ from sqlalchemy import select
 from app.core.audit_hash import compute_audit_entry_hash
 from app.db.session import SessionLocal
 from app.models.events import AuditLogModel
-from app.services.audit_integrity import verify_audit_chain
+from app.services.audit_integrity import _intact_length, verify_audit_chain
 
 
 def test_audit_verify_follows_hash_links_when_entries_share_timestamp():
@@ -59,6 +59,13 @@ def test_audit_verify_follows_hash_links_when_entries_share_timestamp():
 
     assert result.valid is True
     assert result.checked_entries == 2
+    assert _intact_length([]) == 0
+    rows = [{**row, "created_at": row["created_at"].isoformat()} for row in (first, second)]
+    assert _intact_length(rows) == _intact_length(reversed(rows)) == 2
+    assert _intact_length(rows[1:]) is None
+    assert _intact_length([*rows, rows[1]]) is None
+    assert _intact_length([rows[1], rows[1], rows[0]]) is None
+    assert _intact_length([{**rows[0], "action": "tampered"}, rows[1]]) is None
 
 
 def test_audit_entries_include_hash_chain(client, admin_headers):
