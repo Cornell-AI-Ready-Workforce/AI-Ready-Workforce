@@ -14,9 +14,10 @@ collect_ignore = ["private"]
 # worker (single-process runs get one). Each worker computes its own database
 # name at import time, pins ``AIW_DATABASE_URL`` to it before any app module is
 # imported (so the module-level engine in ``app.db.session`` binds correctly).
-# Workers and serial runs create + migrate under a shared admin-database lock;
-# the xdist controller only reclaims stale DBs. ``pytest_unconfigure`` drops
-# each worker or serial database.
+# Workers and serial runs create their database under a shared admin-database
+# lock. The first worker migrates; later workers clone its empty schema. The
+# xdist controller reclaims stale DBs and drops the clone source.
+# ``pytest_unconfigure`` drops each worker or serial database.
 #
 # The connecting role is the server owner (a superuser on the dev container),
 # which is RLS-transparent — matching the suite's historical no-RLS behavior on
@@ -35,6 +36,7 @@ _ADMIN_URL = os.environ.get(_ADMIN_URL_ENV, _DEFAULT_ADMIN_URL)
 # crashed/killed run (see reclaim_stale_databases); pid liveness is the
 # ownership signal, so a live concurrent run's databases are never touched.
 _DB_NAME = f"aiw_test_{_WORKER_ID}_{os.getpid()}_{secrets.token_hex(4)}"
+_RUN_TEMPLATE = f"aiw_test_template_{os.getpid()}_{secrets.token_hex(4)}"
 
 
 def _replace_database(url: str, database: str) -> str:
@@ -75,7 +77,16 @@ os.environ.setdefault("AIW_SESSION_EXECUTOR_BACKEND", "local_subprocess")
 os.environ.setdefault("AIW_EMAIL_PROVIDER", "resend")
 os.environ.setdefault("AIW_APP_BASE_URL", "http://localhost:3024")
 
-from database_bootstrap import admin_engine, bootstrap_connection, reclaim_stale_databases, wipe_tables
+from database_bootstrap import (
+    bootstrap_connection,
+    create_migrated_database,
+    drop_database,
+    drop_run_template,
+    migrate,
+    migrated_template,
+    reclaim_stale_databases,
+    wipe_tables,
+)
 from fastapi.testclient import TestClient
 import pytest
 
@@ -116,6 +127,11 @@ _SKIP_REASON: str | None = None
 _DB_CREATED = False
 
 
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node) -> None:
+    node.workerinput["run_template"] = _RUN_TEMPLATE
+
+
 def pytest_configure(config: pytest.Config) -> None:
     global _SKIP_REASON, _DB_CREATED
     if not _postgres_reachable(_ADMIN_URL):
@@ -130,49 +146,28 @@ def pytest_configure(config: pytest.Config) -> None:
         _SKIP_REASON = reason
         return
 
-    from sqlalchemy import text
-
     with bootstrap_connection(_ADMIN_URL) as conn:
         if not hasattr(config, "workerinput"):
             reclaim_stale_databases(conn)
             if config.getoption("numprocesses", default=None):
                 # The controller coordinates workers; it never runs test bodies.
                 return
-        conn.execute(text(f'CREATE DATABASE "{_DB_NAME}"'))
+        # Set first, so pytest_unconfigure also drops a database whose migration failed.
         _DB_CREATED = True
-
-        from alembic import command
-        from alembic.config import Config
-
-        api_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        cfg = Config(os.path.join(api_dir, "alembic.ini"))
-        cfg.set_main_option("script_location", os.path.join(api_dir, "alembic"))
-        cfg.set_main_option("sqlalchemy.url", _EPHEMERAL_DATABASE_URL)
-        cfg.attributes["database_url_override"] = _EPHEMERAL_DATABASE_URL
-        command.upgrade(cfg, "head")
+        template = config.workerinput["run_template"] if hasattr(config, "workerinput") else None
+        create_migrated_database(conn, _DB_NAME, lambda: migrate(_EPHEMERAL_DATABASE_URL, "head"), template)
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
     if not _DB_CREATED:
+        if _SKIP_REASON is None and not hasattr(config, "workerinput"):
+            with bootstrap_connection(_ADMIN_URL) as conn:
+                drop_run_template(conn, _RUN_TEMPLATE)
         return
-    from sqlalchemy import text
-
     from app.db.session import engine as _shared_engine
 
     _shared_engine.dispose()
-    admin = admin_engine(_ADMIN_URL)
-    try:
-        with admin.connect() as conn:
-            conn.execute(
-                text(
-                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
-                    "WHERE datname = :db AND pid <> pg_backend_pid()"
-                ),
-                {"db": _DB_NAME},
-            )
-            conn.execute(text(f'DROP DATABASE IF EXISTS "{_DB_NAME}"'))
-    finally:
-        admin.dispose()
+    drop_database(_ADMIN_URL, _DB_NAME)
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list) -> None:
@@ -181,6 +176,15 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list) -> None:
     marker = pytest.mark.skip(reason=_SKIP_REASON)
     for item in items:
         item.add_marker(marker)
+
+
+@pytest.fixture(scope="session")
+def predecessor_template():
+    """One empty database per process at the ``plane`` fixture's revision, for cloning."""
+    from rubric_backfill_fixtures import PREDECESSOR
+
+    with migrated_template(_ADMIN_URL, PREDECESSOR) as template:
+        yield template
 
 
 @pytest.fixture(autouse=True)
