@@ -219,6 +219,7 @@ class SQLAlchemySessionRepository:
         producer: str,
         unique_event_types: frozenset[str] = frozenset(),
         guard: Callable[[list[dict[str, Any]]], None] | None = None,
+        guard_event_types: tuple[str, ...] | None = None,
         session_guard: Callable[[Any, list[dict[str, Any]]], None] | None = None,
         on_insert: Callable[[Any], None] | None = None,
     ) -> int:
@@ -228,6 +229,7 @@ class SQLAlchemySessionRepository:
             stream_events,
             unique_event_types=unique_event_types,
             guard=guard,
+            guard_event_types=guard_event_types,
             session_guard=session_guard,
             on_insert=on_insert,
         )
@@ -271,6 +273,9 @@ class SQLAlchemySessionRepository:
 
     def list_events(self, session_id: UUID) -> list[dict[str, Any]]:
         return self._store.session_events.get(session_id, [])
+
+    def count_events(self, session_id: UUID) -> int:
+        return self._store.session_events.count(session_id)
 
     def assistant_turn_stop_state(
         self, session_id: UUID, *, turn_id: str, request_message_id: str,

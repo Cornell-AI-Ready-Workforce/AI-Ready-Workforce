@@ -684,13 +684,13 @@ class SessionDigestService:
         self._projection_service = projection_service or MemoryProjectionService()
 
     def refresh(self, session_id: UUID, *, tenant_id: str, force: bool = False) -> SessionMemoryDigest:
-        raw_events = session_repository.list_events(session_id)
         existing = store.session_memory_digests.get(session_id)
-        if existing is not None:
+        if existing is not None and not force:
             current = SessionMemoryDigest.model_validate(existing)
-            if not force and len(raw_events) - int(current.last_event_offset) < 10:
+            if session_repository.count_events(session_id) - current.last_event_offset < 10:
                 return current
 
+        raw_events = session_repository.list_events(session_id)
         events = scoring_evidence_projection(raw_events)
         event_counts = Counter(str(event.get("event_type", "")) for event in events)
         score = scoring_repository.get_score(session_id)
@@ -716,7 +716,6 @@ class SessionDigestService:
         open_questions: list[str] = []
         if "verification_step_completed" not in event_counts:
             open_questions.append("verification")
-        open_questions = sorted(set(open_questions))
 
         digest = SessionMemoryDigest(
             session_id=session_id,

@@ -10,6 +10,7 @@ from uuid import uuid4
 from sqlalchemy import and_, case, or_, select, update
 
 from app.db.router import get_session_for_tenant
+from app.events.timebox import PAUSE_EVENTS
 from app.models.sessions import SessionModel, WorkspaceDictationRecordingModel
 from app.providers.model_catalog import TRANSCRIPTION_MODEL_ID
 from app.schemas.sessions import Session
@@ -287,6 +288,7 @@ def transcribe_workspace_dictation(
             ],
             producer="candidate_workspace",
             guard=refuse_paused_append,
+            guard_event_types=PAUSE_EVENTS,
         )
         raise WorkspaceDictationError(
             "workspace_dictation_transcription_failed"
@@ -352,6 +354,7 @@ def transcribe_workspace_dictation(
         ],
         producer="candidate_workspace",
         guard=refuse_paused_append,
+        guard_event_types=PAUSE_EVENTS,
     )
     return {
         "transcript": transcript,

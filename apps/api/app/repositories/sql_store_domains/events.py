@@ -68,6 +68,12 @@ class SQLEventMap:
             return default if default is not None else []
         return items
 
+    def count(self, session_id: Any) -> int:
+        with self._session_factory() as db:
+            return db.scalar(select(func.count()).select_from(EventLogModel).where(
+                EventLogModel.session_id == _to_storage_key(session_id),
+            ))
+
     def assistant_turn_stop_state(
         self, session_id: Any, *, turn_id: str, request_message_id: str,
     ) -> str | None:
@@ -126,6 +132,7 @@ class SQLEventMap:
         *,
         unique_event_types: frozenset[str] = frozenset(),
         guard: Callable[[list[dict[str, Any]]], None] | None = None,
+        guard_event_types: tuple[str, ...] | None = None,
         session_guard: Callable[[Any, list[dict[str, Any]]], None] | None = None,
         on_insert: Callable[[Any], None] | None = None,
     ) -> int:
@@ -142,6 +149,8 @@ class SQLEventMap:
         insert. Raising from it aborts the whole batch (transaction rolls back,
         nothing is appended) — this lets a caller re-check and veto a terminal
         write atomically against a concurrent appender under the same lock.
+        ``guard_event_types`` limits that read to the types the guards use; without
+        it the guards receive the whole stream.
         ``session_guard`` also receives the locked session for status/deadline
         checks in the append transaction.
         ``on_insert`` writes retained content in this transaction only when a new
@@ -153,7 +162,8 @@ class SQLEventMap:
         with self._session_factory() as db:
             inserted = self.append_batch_in(
                 db, session_id, events, unique_event_types=unique_event_types,
-                guard=guard, session_guard=session_guard, on_insert=on_insert,
+                guard=guard, guard_event_types=guard_event_types,
+                session_guard=session_guard, on_insert=on_insert,
             )
             db.commit()
         return inserted
@@ -166,6 +176,7 @@ class SQLEventMap:
         *,
         unique_event_types: frozenset[str] = frozenset(),
         guard: Callable[[list[dict[str, Any]]], None] | None = None,
+        guard_event_types: tuple[str, ...] | None = None,
         session_guard: Callable[[Any, list[dict[str, Any]]], None] | None = None,
         on_insert: Callable[[Any], None] | None = None,
     ) -> int:
@@ -182,15 +193,12 @@ class SQLEventMap:
             session = self._lock_session(db, key)
             tenant_id = session.tenant_id if session is not None else None
             if guard is not None or session_guard is not None:
+                stream = select(EventLogModel).where(EventLogModel.session_id == key)
+                if guard_event_types is not None:
+                    stream = stream.where(EventLogModel.event_type.in_(guard_event_types))
                 current = [
                     self._serialize(row)
-                    for row in db.execute(
-                        select(EventLogModel)
-                        .where(EventLogModel.session_id == key)
-                        .order_by(EventLogModel.stream_position.asc())
-                    )
-                    .scalars()
-                    .all()
+                    for row in db.scalars(stream.order_by(EventLogModel.stream_position.asc()))
                 ]
                 if session_guard is not None:
                     session_guard(session, current)

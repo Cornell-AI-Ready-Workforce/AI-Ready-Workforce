@@ -23,6 +23,7 @@ from app.api.workspace_assistant_turn import _TURN_WAIT_SECONDS, TURN_RESPONSES,
 from app.api.v1.endpoints.session_access import get_session_for_access
 from app.core.config import get_settings
 from app.core.security import UserContext
+from app.events.timebox import PAUSE_EVENTS
 from app.repositories.workspace_poll import list_workspace_artifacts as read_workspace_artifacts, workspace_poll_version
 from app.schemas.workspace import (
     CandidateWorkspaceArtifactRevisionRestore,
@@ -124,7 +125,7 @@ def list_workspace_artifacts(
     response: Response,
     user: UserContext = Depends(require_roles("candidate", "admin", "hiring_manager", "hiring_specialist")),
 ) -> CandidateWorkspaceArtifactListResponse:
-    # Files are the largest poll body, so messages, events and model calls do not resend them.
+    # Messages and events must not resend the files.
     version = workspace_poll_version(str(session_id), tenant_id=user.tenant_id, files_only=True)
     etag = poll_etag(version, session_id, user, "artifacts")
     unchanged = poll_not_modified(request, etag)
@@ -201,7 +202,7 @@ def view_workspace_artifact(
                 "view_mode": payload.view_mode,
                 "content_hash": revision["content_hash"],
             },
-        }], producer="candidate_workspace", guard=refuse_paused_append)
+        }], producer="candidate_workspace", guard=refuse_paused_append, guard_event_types=PAUSE_EVENTS)
 
 
 @router.get(
