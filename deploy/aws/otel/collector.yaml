@@ -29,10 +29,15 @@ exporters:
     resource_to_telemetry_conversion:
       enabled: true
     metric_declarations:
-      - dimensions: [[service.name, http.route, http.request.method, http.response.status_code]]
-        metric_name_selectors: ["^http.server.request.duration$"]
-      - dimensions: [[service.name, operation, outcome], [service.name, operation, job.type, outcome]]
+      # Each published series is billed for every hour it has a sample.
+      - dimensions: [[service.name, operation, outcome]]
         metric_name_selectors: ["^aiw.operation.duration$"]
+      # The scheduled jobs (assessment_autorevoke, session_timebox_sweep) run every hour, so they get no job.type series.
+      - dimensions: [[service.name, operation, job.type, outcome]]
+        metric_name_selectors: ["^aiw.operation.duration$"]
+        label_matchers:
+          - label_names: [job.type]
+            regex: "^(generate|score|annotate_segments|redteam|export|evidence_packet|quality_evaluate|interpretation_generate|candidate_debrief_summary|fairness_smoke_run|memory_reindex|session_digest_refresh|send_email|feedback_chat_reply|research_export|other)$"
       - dimensions: [[service.name, http.route, http.request.method, outcome]]
         metric_name_selectors: ["^aiw.db.queries_per_request$"]
 service:
