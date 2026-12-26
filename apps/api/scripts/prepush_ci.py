@@ -7,7 +7,7 @@ LOCAL_DATABASE_ENV = frozenset({
 })
 # Standalone Make recipes must keep these guards; the drift test checks their assignments.
 RECIPE_ENV = {
-    "backend": frozenset({"AIW_TEST_REQUIRE_DB", "OPENBLAS_NUM_THREADS"}),
+    "backend": frozenset({"AIW_TEST_REQUIRE_DB"}),
     "tenancy": frozenset({"AIW_TENANCY_TEST_REQUIRE_DB"}),
     "scoring": frozenset(),
 }

@@ -81,7 +81,7 @@ def run_bootstrap_probe(folder: Path, workers: int):
     (folder / "bootstrap_probe.py").write_text(BOOTSTRAP_PROBE)
     env = {**os.environ, "AIW_DATABASE_OWNER_URL": "postgresql+psycopg://unused:unused@127.0.0.1:1/unused", "AIW_BOOTSTRAP_PROBE": str(folder),
            "AIW_TEST_ADMIN_URL": os.environ.get("AIW_TEST_ADMIN_URL", "postgresql+psycopg://aiw:aiw@localhost:5433/aiw_demo"),
-           "AIW_TEST_REQUIRE_DB": "1", "OPENBLAS_NUM_THREADS": "1",
+           "AIW_TEST_REQUIRE_DB": "1",
            "PYTHONPATH": str(folder) + os.pathsep + os.environ.get("PYTHONPATH", "")}
     result = subprocess.run([
         sys.executable, "-m", "pytest", "-p", "bootstrap_probe", "-n", str(workers), "-q",

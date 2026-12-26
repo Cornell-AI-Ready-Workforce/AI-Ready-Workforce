@@ -178,8 +178,6 @@ jobs:
       # Fail loud rather than skip if Postgres is unreachable: a session skip
       # would cascade to the whole suite and report a false green.
       AIW_TEST_REQUIRE_DB: "1"
-      # xdist already runs tests in parallel; keep BLAS within sandbox memory limits.
-      OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

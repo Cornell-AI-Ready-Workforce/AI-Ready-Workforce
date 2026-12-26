@@ -1,7 +1,7 @@
 .PHONY: test tenancy-postgres-test
 
 test:
-	AIW_TEST_REQUIRE_DB=1 OPENBLAS_NUM_THREADS=1 uv run --extra dev python -m pytest -n auto --max-warnings 0
+	AIW_TEST_REQUIRE_DB=1 uv run --extra dev python -m pytest -n auto --max-warnings 0
 
 tenancy-postgres-test:
 	@docker compose ps postgres --status running --quiet | grep -q . \

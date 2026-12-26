@@ -158,7 +158,6 @@ def test_environment_drift_names_variable(job, step_name, variable, value):
 
 @pytest.mark.parametrize(("old", "new", "variable"), [
     ("AIW_TEST_REQUIRE_DB=1 ", "", "AIW_TEST_REQUIRE_DB"),
-    ("OPENBLAS_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=2", "OPENBLAS_NUM_THREADS"),
     ("AIW_TENANCY_TEST_REQUIRE_DB=1", "AIW_TENANCY_TEST_REQUIRE_DB=0", "AIW_TENANCY_TEST_REQUIRE_DB"),
 ])
 def test_recipe_environment_drift_names_variable(checkout, old, new, variable):

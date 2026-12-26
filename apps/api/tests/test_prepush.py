@@ -83,7 +83,7 @@ if label in {"make test", "uv run pytest -n auto packages/aiw-scoring", "make te
 def record(event):
     with (root / "events.jsonl").open("a") as output:
         output.write(json.dumps({"event": event, "command": label, "cwd": os.getcwd(),
-            "env": {k: v for k, v in os.environ.items() if k.startswith(("AIW_", "PYTEST_")) or k in {"PROBE_STEP_ENV", "OPENBLAS_NUM_THREADS"}}}) + "\n")
+            "env": {k: v for k, v in os.environ.items() if k.startswith(("AIW_", "PYTEST_")) or k == "PROBE_STEP_ENV"}}) + "\n")
 record("start")
 print("stub output: " + label)
 if label == os.environ.get("PROBE_SLEEP"):
