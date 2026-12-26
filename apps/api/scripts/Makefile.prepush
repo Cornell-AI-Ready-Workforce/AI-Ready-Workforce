@@ -2,10 +2,10 @@
 
 # Local QA defaults must match qa_stack.sh.
 ifeq ($(origin AIW_PLATFORM_OPERATOR_EMAILS),undefined)
-e2e generator-e2e-smoke qa-library-fixture: export AIW_PLATFORM_OPERATOR_EMAILS = ["ops-qa@cornell.edu"]
-e2e generator-e2e-smoke qa-library-fixture: export AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN = cornell.edu
+e2e generator-e2e-smoke qa-library-fixture frontend-smoke demo-gate: export AIW_PLATFORM_OPERATOR_EMAILS = ["ops-qa@cornell.edu"]
+e2e generator-e2e-smoke qa-library-fixture frontend-smoke demo-gate: export AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN = cornell.edu
 endif
-e2e generator-e2e-smoke qa-library-fixture: export AIW_PLATFORM_OPERATOR_PASSWORD ?= local-ops-qa-password
+e2e generator-e2e-smoke qa-library-fixture frontend-smoke demo-gate: export AIW_PLATFORM_OPERATOR_PASSWORD ?= local-ops-qa-password
 
 test tenancy-postgres-test:
 	$(MAKE) -f apps/api/scripts/Makefile.tests $@

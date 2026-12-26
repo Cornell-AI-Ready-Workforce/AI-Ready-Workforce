@@ -14,17 +14,32 @@ weekly schedules: they do not produce a check on every pull request.
 
 ## Job dependencies
 
+The `plan` job only plans, because every test job waits for it. `workflow-checks` lints the
+workflows and runs the file-size and repository rules beside the tests.
+
+GitHub runs at most 20 jobs at once for this account. More jobs wait for a free runner, and the last
+one to start sets the total time. A full run therefore has 19 jobs after the plan: 11 backend shards,
+two tenancy jobs, and one each for scoring, frontend tests, the frontend build, backend checks,
+workflow checks and release smoke. Count the jobs before you add one. On `main`, the secret scan,
+Release Please and the two dependency audits use the same limit.
+
 Frontend static checks stay in `frontend-build` so skipping tests cannot omit these gates.
 Frontend tests and the build remain independent; neither waits for the other.
 `CI` checks every job directly, so no intermediate gate job waits for a runner.
 
-Tenancy shards use separate PostgreSQL containers because their runtime role is
+Each tenancy job [runs four of the eight shards](scripts/run-tenancy-shards.sh) as separate
+processes. Each process has its own PostgreSQL container because the runtime role is
 cluster-wide. They run without xdist. A local [composite action](actions/start-postgres/action.yml)
-starts the pinned image for each database job and polls TCP readiness once per second, for up to 90 attempts.
-The temporary Unix-socket bootstrap server cannot pass this check. Each shard migrates a fresh database and
+[starts the pinned image](scripts/start-postgres.sh) in the background while the job installs Python.
+It polls TCP readiness once per second, for up to 90 attempts.
+The temporary Unix-socket bootstrap server cannot pass this check. A
+[wait step](scripts/wait-postgres.sh) before the first use returns its exit code. Each shard migrates a fresh database and
 retains the forced-RLS and cross-tenant negative tests. Backend fixtures use the
 migrated schema directly; they no longer repeat ORM schema creation before each API test.
 
+[The shard plugin](../apps/api/scripts/pytest_shard.py) gives each test file to one shard by its
+recorded seconds, and a shard does not import the files of other shards. Slow cases start first.
+A new file gets the mean time until `update_ci_test_durations.py RUN_ID` records it.
 Sharding preserves every test. Extra jobs repeat
 dependency setup and can increase runner usage. Measure total completion time,
 including queues and aggregate jobs, separately from runner usage.
@@ -55,7 +70,7 @@ usage estimate, not an invoice. The speedup trades runner usage for shorter wait
 Two warmups and superseded candidates are excluded. One candidate failed an
 obsolete synthetic timing assertion; its replacement checks concurrency directly.
 Another hit ECR image-pull throttling. Both database jobs now restore the pinned
-image from the Actions cache, keyed by its digest. On a miss they make up to
+image from the Actions cache, keyed by the script that pins its digest. On a miss they make up to
 three pull attempts with bounded delays, fail on exhaustion, and save the tarball
 for later runs. Health checks remain mandatory. Earlier successful revisions are not pooled with the final result.
 
@@ -86,6 +101,7 @@ mise exec -- uv run --frozen --extra dev python -m pytest --noconftest \
   apps/api/tests/test_ci_plan.py \
   apps/api/tests/test_ci_main_plan.py \
   apps/api/tests/test_pytest_shard.py \
+  apps/api/tests/test_ci_database_jobs.py \
   apps/api/tests/test_release_gate_workflow.py \
   apps/api/tests/test_deploy_staging_workflow.py -q
 ```

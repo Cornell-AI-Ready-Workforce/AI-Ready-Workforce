@@ -65,8 +65,9 @@ the change.
 - Run the affected checks and name them in your report: trace imports,
   callers, and contracts to choose them. Name each deferred check. A skipped
   or unavailable check is not a pass.
-- Backend: name pytest files or nodes, without xdist (each xdist worker
-  migrates its own database).
+- Backend: name pytest files or nodes. For about ten files or more, add
+  `-n 4 --dist worksteal`. Run fewer files without xdist, because each
+  worker takes seconds to start.
 - Frontend, from `apps/app`: `npm exec vitest related -- <file> --run`,
   `./node_modules/.bin/tsc --noEmit` for typed surfaces, and
   `npm run react-doctor -- --scope changed` for React changes. Run by path a

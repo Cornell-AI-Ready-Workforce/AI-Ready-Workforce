@@ -137,7 +137,8 @@ def ephemeral_database_url(postgres_admin_url: str) -> Iterator[str]:
     Yields a SQLAlchemy URL pointing at the new database, owned by the same
     role as the admin URL (so Alembic migrations have full DDL access).
     """
-    db_name = f"aiw_tenancy_{secrets.token_hex(6)}"
+    # reclaim_stale_databases owns this name shape after a killed run.
+    db_name = f"aiw_test_tenancy_{os.getpid()}_{secrets.token_hex(4)}"
     admin_engine = create_engine(postgres_admin_url, isolation_level="AUTOCOMMIT", future=True)
     try:
         with admin_engine.connect() as conn:
@@ -224,7 +225,11 @@ def migrated_database_url(ephemeral_database_url: str) -> str:
     # to the current process so model imports work.
     if api_dir not in sys.path:
         sys.path.insert(0, api_dir)
-    command.upgrade(cfg, "head")
+    # One migration holds thousands of locks, and eight at once can fill the server lock table.
+    from tests.database_bootstrap import bootstrap_connection
+
+    with bootstrap_connection(_admin_url()):
+        command.upgrade(cfg, "head")
     return ephemeral_database_url
 
 
@@ -252,10 +257,19 @@ def runtime_role_url(migrated_database_url: str) -> str:
         END
         $$;
     """
+    # Roles belong to the server, and two workers that alter one role at the same time
+    # fail with "tuple concurrently updated". The advisory lock is per database, so
+    # every worker takes it in the shared admin database.
+    admin_engine = create_engine(_admin_url(), future=True)
+    try:
+        with admin_engine.begin() as conn:
+            conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:role))"), {"role": _RUNTIME_ROLE})
+            conn.execute(text(create_role_sql))
+    finally:
+        admin_engine.dispose()
     owner_engine = create_engine(migrated_database_url, future=True)
     try:
         with owner_engine.begin() as conn:
-            conn.execute(text(create_role_sql))
             conn.execute(
                 text(f'GRANT USAGE ON SCHEMA public TO "{_RUNTIME_ROLE}"')
             )

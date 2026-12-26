@@ -83,7 +83,7 @@ def test_pr_emits_plan_for_base_ref_and_changes(repository, tmp_path, base_ref, 
     assert result.returncode == 0, result.stderr
     plan = dict(line.split("=", 1) for line in output.read_text().splitlines())
     assert plan == {"platform": platform, "frontend_mode": frontend, "tenancy": tenancy, "reason": scope}
-    scoring_scope = "full suite, 2 shards" if platform == "true" else "skipped, 0 shards"
+    scoring_scope = "full suite" if platform == "true" else "skipped"
     assert f"Scoring: {scoring_scope}" in result.stdout
 
 

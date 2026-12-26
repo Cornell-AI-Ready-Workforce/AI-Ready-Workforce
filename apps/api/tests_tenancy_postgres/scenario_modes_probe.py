@@ -22,6 +22,7 @@ from app.services.assessment_runs_attempts import _ensure_next_assessment_attemp
 from app.services.research_exports import build_raw_research_export, build_derived_research_export
 from scenario_bundle_fixtures import BUNDLES, two_attempt_bundle
 from session_fixture_writes import save_session_in_status
+from steps_served import serve_steps
 from test_ws23_organizations import create_org
 from tests_tenancy_postgres.staff_identity import provisioned_access_token
 
@@ -170,6 +171,7 @@ def isolation():
         source = session_repository.get_session(UUID(new['session_id']))
         save_session_in_status(source.model_copy(update={'status': 'scored'}))
         session_repository.append_events(source.id, [{'event_type': 'candidate_preflight_acknowledged', 'payload': {}}], producer='session_lifecycle')
+        serve_steps(source.id, tenant_id=ta)
         session_repository.append_events(source.id, [
             {'event_type': 'self_reflection_submitted', 'payload': {}},
             {'event_type': 'feedback_reaction_submitted', 'payload': {}}], producer='session_ingest')

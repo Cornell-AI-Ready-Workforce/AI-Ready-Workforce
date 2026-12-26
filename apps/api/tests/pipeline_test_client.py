@@ -36,7 +36,7 @@ class _TestPipelineClient:
         )
         return {"task_family_id": family_id, "validator_report": curated["validator_report"]}
 
-    def _request(
+    def request(
         self,
         method: str,
         path: str,
@@ -65,7 +65,7 @@ class _TestPipelineClient:
         return payload
 
     def get(self, path: str, *, step: str) -> dict:
-        return self._request(
+        return self.request(
             "GET",
             path,
             expected_status=200,
@@ -81,7 +81,7 @@ class _TestPipelineClient:
         json_payload: dict | None = None,
         headers: dict[str, str] | None = None,
     ) -> dict:
-        return self._request(
+        return self.request(
             "POST",
             path,
             expected_status=expected_status,
@@ -97,7 +97,7 @@ class _TestPipelineClient:
         step: str,
         json_payload: dict,
     ) -> dict:
-        return self._request(
+        return self.request(
             "PATCH",
             path,
             expected_status=200,

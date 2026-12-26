@@ -83,13 +83,18 @@ class Tree:
     def target(self, path: str) -> str:
         return git("show", self.revision + path)
 
-    def lines(self, paths, suffixes: frozenset[str] = SOURCE_SUFFIXES):
+    def lines(self, paths, tokens: tuple[str, ...], suffixes: frozenset[str] = SOURCE_SUFFIXES):
+        """Lines that hold a token. Each caller's pattern needs one, and a substring test costs far less."""
         for path in paths:
             if PurePosixPath(path).suffix not in suffixes or path in SELF or path.startswith(EXEMPT) \
                     or "/fixtures/" in path:
                 continue
-            for number, line in enumerate((self.read(path) or "").splitlines(), 1):
-                yield path, number, line
+            text = self.read(path) or ""
+            if not any(token in text for token in tokens):
+                continue
+            for number, line in enumerate(text.splitlines(), 1):
+                if any(token in line for token in tokens):
+                    yield path, number, line
 
 
 def agent_file_link(tree: Tree) -> list[str]:
@@ -102,13 +107,13 @@ def agent_file_link(tree: Tree) -> list[str]:
 
 def markers_name_a_reference(tree: Tree) -> list[str]:
     return [f"{path}:{number}: name an issue (#123), a roadmap slice (WS4 slice 2) or a lock (L123) on the {match[1]} line"
-            for path, number, line in tree.lines(tree.paths)
+            for path, number, line in tree.lines(tree.paths, ("TODO", "FIXME"))
             if (match := MARKER.search(line)) and not TRACKED_WORK.search(line)]
 
 
 def suppressions_name_a_rule(tree: Tree) -> list[str]:
     return [f"{path}:{number}: name the suppressed rule (noqa: F401, type: ignore[arg-type])"
-            for path, number, line in tree.lines(tree.paths) if path.endswith((".py", ".pyi"))
+            for path, number, line in tree.lines([path for path in tree.paths if path.endswith((".py", ".pyi"))], ("#",))
             for match in SUPPRESSION.finditer(line) if not match["code"]]
 
 
@@ -174,7 +179,8 @@ def document_references(tree: Tree) -> list[str]:
 
     found = []
     readers = [path for path in docs if PurePosixPath(path).name != "CHANGELOG.md"]
-    for path, number, line in [*tree.lines(tree.paths), *tree.lines(readers, suffixes=frozenset({".md"}))]:
+    for path, number, line in [*tree.lines(tree.paths, (".md",)),
+                               *tree.lines(readers, (".md",), suffixes=frozenset({".md"}))]:
         line = URL.sub("", line)
         for link in DOC_LINK.finditer(line) if path.endswith(".md") else ():
             if not resolve(path, link[1]):

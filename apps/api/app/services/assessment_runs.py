@@ -1204,8 +1204,7 @@ def _launch_assessment_session_for_participant(
                 )
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"detail": gate_error, "error_code": gate_error}
-                if gate_error == "task1_feedback_pending" else gate_error,
+                detail={"detail": gate_error, "error_code": gate_error},
             )
 
     session_id_value = participant_payload.get("session_id")

@@ -82,7 +82,7 @@ def test_dashboard_before_statistics_include_new_organization(client, operator_h
     batch = upload_employees(client, operator_headers, first, scenario)
     assert batch.status_code == 201
     with SessionLocal.begin() as db:
-        _fill_batch(db, first["organization_id"], batch.json()["id"], 20000)
+        _fill_batch(db, first["organization_id"], batch.json()["id"], 3000)
         _start_sessions(db, first["organization_id"])
         db.execute(text("ANALYZE assessment_participants, employee_links, employee_upload_batches, sessions, event_logs"))
 
@@ -95,12 +95,20 @@ def test_dashboard_before_statistics_include_new_organization(client, operator_h
     assert response.status_code == 201
     other = upload_employees(client, operator_headers, second, scenario, b"email\na@second.example\n")
     assert other.status_code == 201
+    arrivals = 250
+    # Measure this transaction's work so other test lanes cannot affect the result.
+    participant_reads = text("""
+        SELECT seq_tup_read + idx_tup_fetch FROM pg_stat_xact_user_tables
+        WHERE relid = 'assessment_participants'::regclass
+    """)
     # Read in the insert transaction so automatic analysis cannot see the new population.
     with SessionLocal.begin() as db:
-        _fill_batch(db, tenant, other.json()["id"], 1000)
+        _fill_batch(db, tenant, other.json()["id"], arrivals)
         _start_sessions(db, tenant)
-        db.execute(text("SET LOCAL statement_timeout = '5s'"))
+        before = db.scalar(participant_reads)
         report = org_dashboard.read_dashboard(db, tenant, range_days=7)
-    assert report.totals.invited == report.totals.entered == report.status.in_progress == 1000
+        # The reader needs a few participant reads for each arrival.
+        assert db.scalar(participant_reads) - before < arrivals * 10
+    assert report.totals.invited == report.totals.entered == report.status.in_progress == arrivals
     assert report.status.not_started == report.hero_completed == 0
-    assert sum(day.entered for day in report.daily) == 1000
+    assert sum(day.entered for day in report.daily) == arrivals
