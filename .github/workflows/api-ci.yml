@@ -373,7 +373,18 @@ jobs:
           uv run python scripts/provision_runtime_role.py
       - name: Provision release-gate tenants
         run: uv run python apps/api/scripts/bootstrap_release_gate_tenants.py
+      - name: Configure the local bundle operator
+        run: |
+          password=$(openssl rand -hex 32)
+          echo "::add-mask::$password"
+          {
+            echo 'AIW_PLATFORM_OPERATOR_EMAILS=["smoke@example.test"]'
+            echo 'AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN=example.test'
+            echo "AIW_PLATFORM_OPERATOR_PASSWORD=$password"
+          } >> "$GITHUB_ENV"
       - name: Start API and worker
+        env:
+          AIW_GIT_SHA: ${{ github.sha }}
         run: |
           cd apps/api
           nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/aiw-api.log 2>&1 &

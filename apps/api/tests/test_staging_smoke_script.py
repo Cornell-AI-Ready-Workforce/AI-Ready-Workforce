@@ -171,3 +171,91 @@ def test_staging_smoke_deployed_session_preflight_fails_closed(payload, error):
             tenant_id="org_aiw-demo",
             request_get=lambda *_args, **_kwargs: Response(),
         )
+
+
+def test_bootstrap_smoke_waits_for_a_worker_and_completes_a_score_job(
+    client, operator_headers, monkeypatch, capsys, tmp_path,
+):
+    import sys
+    import requests
+    from sqlalchemy import select
+    from app.core.config import get_settings
+    from app.db.session import SessionLocal
+    from app.models.jobs import JobRunModel
+    from app.services.dev_org_cleanup import cleanup_dev_organizations
+    from app.workers.main import _run_worker
+    from scripts import load_pilot, staging_smoke
+    from seed_test_client import connect_seed
+
+    monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
+    cleanup_dev_organizations(dry_run=False)
+    tenant_id = "org_aiw-demo"
+    base_url = "http://testserver"
+    monkeypatch.setattr(sys, "argv", ["staging_smoke.py", "--tenant-id", tenant_id, "--base-url", base_url])
+    connect_seed(monkeypatch, staging_smoke, client, operator_headers)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "model_provider", "smoke")
+    monkeypatch.setattr(settings, "git_sha", "a" * 40)
+    monkeypatch.setattr(settings, "worker_heartbeat_file", str(tmp_path / "heartbeat"))
+    send = requests.request
+    health = []
+
+    def send_with_worker(method, url, **kwargs):
+        response = send(method, url, **kwargs)
+        if url.endswith("/v1/workers/health"):
+            health.append(response.json()["overall_status"])
+            if len(health) == 1:
+                _run_worker(settings, once=True)
+        if url.endswith("/submit") and response.status_code == 200:
+            _run_worker(settings, once=True)
+        return response
+
+    monkeypatch.setattr(requests, "request", send_with_worker)
+    assert staging_smoke.main() == 0
+    auth = resolve_remote_gate_auth(_build_parser().parse_args([]), environ={})
+    load_pilot._resolve_load_tokens(
+        auth=auth, base_url=base_url, bootstrap_token="aiw-bootstrap-dev", tenant_id=tenant_id,
+    )
+    cleanup = cleanup_dev_organizations(dry_run=True, keep_scenario_library=True)
+    assert cleanup.removed_user_ids == []
+    assert cleanup.removed_tenant_ids == []
+    assert staging_smoke.main() == 0
+    assert health == ["degraded", "ok", "ok"]
+    with SessionLocal() as db:
+        jobs = db.scalars(select(JobRunModel).where(JobRunModel.job_type == "score")).all()
+        assert [job.status for job in jobs] == ["completed", "completed"]
+    assert "FULL PASS" in capsys.readouterr().out
+    assigned = client.get(f"/v1/operator/organizations/{tenant_id}/scenarios", headers=operator_headers)
+    assert [item["scenario_slug"] for item in assigned.json()["items"]] == ["seed-generator-smoke"]
+
+
+def test_worker_health_timeout_rejects_a_successful_http_response():
+    from unittest.mock import Mock
+    from scripts import staging_smoke
+
+    admin = Mock()
+    admin.get.return_value = {"overall_status": "degraded", "workers": []}
+    with pytest.raises(RuntimeError, match="degraded"):
+        staging_smoke.wait_for_worker(admin, timeout_seconds=0)
+
+
+def test_deployed_smoke_rejects_degraded_worker_health(client, admin_headers, monkeypatch, capsys):
+    import sys
+    from functools import partial
+
+    import requests
+    from scripts import staging_smoke
+    from seed_test_client import connect_seed
+
+    connect_seed(monkeypatch, staging_smoke, client, admin_headers)
+    monkeypatch.setenv("AIW_SMOKE_STAFF_TOKEN", admin_headers["Authorization"].removeprefix("Bearer "))
+    monkeypatch.setattr(sys, "argv", ["staging_smoke.py", "--tenant-id", "tenant_a", "--base-url", "http://testserver"])
+    monkeypatch.setattr(
+        staging_smoke, "validate_deployed_staff_session",
+        partial(validate_deployed_staff_session, request_get=requests.get),
+    )
+    monkeypatch.setattr(staging_smoke, "wait_for_worker", partial(staging_smoke.wait_for_worker, timeout_seconds=0))
+
+    with pytest.raises(RuntimeError, match="overall_status=degraded"):
+        staging_smoke.main()
+    assert "SUBSET PASS" not in capsys.readouterr().out

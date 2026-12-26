@@ -377,7 +377,9 @@ def test_tenancy_shards_and_release_smoke_keep_the_release_checks():
     assert smoke["if"] == "needs.workflow-checks.outputs.platform == 'true'"
     assert "strategy" not in smoke
     assert smoke["env"] == shards["env"]
+    assert smoke["env"]["AIW_MODEL_PROVIDER"] == "smoke"
     steps = {step.get("name"): step for step in smoke["steps"]}
+    assert steps["Start API and worker"]["env"]["AIW_GIT_SHA"] == "${{ github.sha }}"
     for name in ("Postgres migration gate", "Provision release-gate tenants", "Start API and worker",
                  "Wait for API health", "Staging smoke gate", "Load gate"):
         assert "if" not in steps[name]

@@ -61,6 +61,33 @@ def test_smoke_posts_only_candidate_preflight_intent() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    "tenant_id,environment_user,options,expected_user",
+    [
+        ("org_aiw-demo", None, [], "aiw_demo_admin"),
+        ("tenant_a", None, [], "generation-operator"),
+        ("org_aiw-demo", "configured", [], "configured"),
+        ("org_aiw-demo", "configured", ["--user-id", "explicit"], "explicit"),
+    ],
+)
+def test_assessment_smoke_bootstrap_user(monkeypatch, tenant_id, environment_user, options, expected_user):
+    from unittest.mock import Mock
+    from scripts import generation_tooling
+
+    module = _load_module()
+    monkeypatch.delenv("AIW_API_TOKEN", raising=False)
+    monkeypatch.delenv("AIW_GENERATION_OPERATOR_USER_ID", raising=False)
+    if environment_user is not None:
+        monkeypatch.setenv("AIW_GENERATION_OPERATOR_USER_ID", environment_user)
+    args = module._parser().parse_args(["--tenant-id", tenant_id, "--bootstrap-token", "test", *options])
+    issue_token = Mock(side_effect=RuntimeError("stop at bootstrap"))
+    monkeypatch.setattr(generation_tooling, "issue_role_token", issue_token)
+
+    with pytest.raises(RuntimeError, match="stop at bootstrap"):
+        module.run_smoke(args)
+    assert issue_token.call_args.kwargs["user_id"] == expected_user
+
+
 def test_run_level_ai_interaction_fails_without_message_or_changeset() -> None:
     coverage, missing = assessment_event_coverage(
         RUN_LEVEL_EVENTS_WITHOUT_AI_INTERACTION
@@ -86,6 +113,7 @@ def test_workspace_completion_fails_when_selection_remains_incomplete() -> None:
                 }
             if path.endswith("/workspace/artifacts/artifact-1"):
                 return {
+                    "format": "text",
                     "latest_revision": {
                         "revision_id": "00000000-0000-4000-8000-000000000101",
                         "content_hash": "1" * 64,
@@ -161,7 +189,7 @@ def test_smoke_completes_required_deliverables_before_submit_and_uses_poll_deadl
             if path == "/v1/assessment-launch":
                 return {
                     "session_id": "session-1",
-                    "candidate_id": "candidate-1",
+                    "access_token": "candidate-token",
                 }
             raise AssertionError(
                 f"unexpected admin POST {path} ({expected_status}, {step}, "
@@ -206,6 +234,7 @@ def test_smoke_completes_required_deliverables_before_submit_and_uses_poll_deadl
                 return {
                     "artifact_id": artifact_id,
                     "latest_revision_id": revision_ids[deliverable_key],
+                    "format": "text",
                     "latest_revision": {
                         "revision_id": revision_ids[deliverable_key],
                         "content": f"Seeded {deliverable_key} draft.",
@@ -310,7 +339,6 @@ def test_smoke_completes_required_deliverables_before_submit_and_uses_poll_deadl
     monkeypatch.setattr(module, "client_from_args", lambda parsed: _AdminClient())
     monkeypatch.setattr(module, "operator_client", lambda base_url: "operator")
     monkeypatch.setattr(module, "seed_bundle", _seed_bundle)
-    monkeypatch.setattr(module, "issue_role_token", lambda **kwargs: "candidate-token")
     monkeypatch.setattr(module, "PipelineClient", lambda **kwargs: _CandidateClient())
 
     if debrief_status != 200:

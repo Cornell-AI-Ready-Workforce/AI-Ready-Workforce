@@ -35,3 +35,12 @@ def test_load_pilot_deployed_mode_reuses_one_token_without_bootstrap_minting(
         "admin": "staff.jwt.token",
         "hiring_specialist": "staff.jwt.token",
     }
+
+
+def test_load_pilot_reads_assessment_runs_and_staff_sessions(client, hiring_specialist_headers):
+    endpoints = {item.path: item for item in load_pilot._build_endpoints()}
+    for path in ("/v1/assessment-runs", "/v1/auth/session"):
+        endpoint = endpoints[path]
+        assert endpoint.role == "hiring_specialist"
+        response = client.request(endpoint.method, path, headers=hiring_specialist_headers)
+        assert response.status_code == endpoint.expected_status == 200

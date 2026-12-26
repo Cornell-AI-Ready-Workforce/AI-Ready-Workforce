@@ -27,6 +27,13 @@ class RemoteGateAuth:
         return f"RemoteGateAuth(mode={self.mode!r}, staff_token={token_state})"
 
 
+def bootstrap_user_id(tenant_id: str, role: str, *, default: str) -> str:
+    # Demo cleanup permits only the seeded staff accounts.
+    if tenant_id == "org_aiw-demo":
+        return f"aiw_demo_{role}"
+    return default
+
+
 def add_remote_gate_auth_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--staff-token",

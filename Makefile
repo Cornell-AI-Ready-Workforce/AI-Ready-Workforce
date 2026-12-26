@@ -265,8 +265,7 @@ generator-e2e-smoke:
 console-retirement-check:
 	cd apps/app && npm run test:instant
 
-demo-gate: demo-org-cleanup-check tenancy-gate tenancy-postgres-test
-	uv run python apps/api/scripts/staging_smoke.py --base-url $${AIW_API_BASE_URL:-http://localhost:8000} --tenant-id $${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}
+demo-gate: demo-org-cleanup-check tenancy-gate tenancy-postgres-test frontend-smoke
 	uv run python apps/api/scripts/load_pilot.py --base-url $${AIW_API_BASE_URL:-http://localhost:8000} --tenant-id $${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo} --samples 240 --concurrency 8 --max-p95-ms 500
 	uv run python apps/api/scripts/check_contract_governance.py
 	uv run python apps/api/scripts/check_openapi_sync.py

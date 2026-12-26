@@ -3,12 +3,12 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import sys
 import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
-from uuid import uuid4
 
 SCRIPT_ROOT = Path(__file__).resolve().parent
 API_ROOT = SCRIPT_ROOT.parent
@@ -22,8 +22,9 @@ from scripts.generation_tooling import (
     PipelineClient,
     add_connection_arguments,
     client_from_args,
-    issue_role_token,
 )
+from scripts.remote_gate_auth import bootstrap_user_id
+from scripts.scale_artifacts import TEXT_FORMATS, revision_payload
 from scripts.seed_bundles import operator_client, seed_bundle
 
 
@@ -133,6 +134,12 @@ def complete_required_workspace_deliverables(
         ):
             raise RuntimeError("candidate workspace seeded draft is invalid")
 
+        content = CANDIDATE_FINAL_RESPONSE
+        if artifact["format"] in TEXT_FORMATS:
+            content = (
+                f"{base_content.rstrip()}\n\nCandidate smoke revision:\n"
+                f"{CANDIDATE_FINAL_RESPONSE}"
+            )
         client.post(
             (
                 f"/v1/sessions/{session_id}/workspace/artifacts/"
@@ -140,15 +147,7 @@ def complete_required_workspace_deliverables(
             ),
             expected_status=201,
             step=f"revise required workspace deliverable {deliverable_key}",
-            json_payload={
-                "base_revision_id": base_revision_id,
-                "base_content_hash": base_content_hash,
-                "content": (
-                    f"{base_content.rstrip()}\n\nCandidate smoke revision:\n"
-                    f"{CANDIDATE_FINAL_RESPONSE}"
-                ),
-                "client_save_id": str(uuid4()),
-            },
+            json_payload=revision_payload(artifact, content=content),
         )
         selection = client.request(
             "PUT",
@@ -170,24 +169,52 @@ def complete_required_workspace_deliverables(
 def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
     started = time.monotonic()
     manifest_path = args.manifest.resolve()
+    if args.user_id is None:
+        args.user_id = bootstrap_user_id(args.tenant_id, "admin", default="generation-operator")
     admin_client = client_from_args(args)
 
     admin_client.get("/health", step="API health")
-    worker_health = admin_client.get(
-        "/v1/workers/health",
-        step="worker health",
-    )
-    if worker_health.get("overall_status") != "ok":
-        raise RuntimeError(
-            "worker health is not ready: "
-            f"overall_status={worker_health.get('overall_status')} "
-            f"workers={worker_health.get('workers')}"
-        )
+    wait_for_worker(admin_client)
 
     # The assignment creates the run; the seed gives it the old seed policy (seed_bundles.SEED_POLICY).
     assigned = seed_bundle(operator_client(args.base_url), manifest_path, str(args.tenant_id), admin=admin_client)
-    family_id = str(assigned["task_family_id"])
-    run_id = str(assigned["run_id"])
+    result = score_assigned_run(
+        admin_client, str(assigned["run_id"]), base_url=args.base_url,
+        poll_deadline_seconds=args.poll_deadline_seconds, poll_interval=args.poll_interval,
+    )
+    return {
+        "status": "passed",
+        "wall_clock_seconds": round(time.monotonic() - started, 3),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "manifest": str(manifest_path),
+        "scenario_id": assigned["scenario_id"],
+        "task_family_id": str(assigned["task_family_id"]),
+        "run_id": str(assigned["run_id"]),
+        **result,
+    }
+
+
+def wait_for_worker(admin_client: PipelineClient, *, timeout_seconds: float = 30) -> None:
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        health = admin_client.get("/v1/workers/health", step="worker health")
+        status = health["overall_status"]
+        if status == "ok":
+            return
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError(f"worker health timed out after {timeout_seconds}s: overall_status={status}")
+        time.sleep(min(1.0, remaining))
+
+
+def score_assigned_run(
+    admin_client: PipelineClient,
+    run_id: str,
+    *,
+    base_url: str,
+    poll_deadline_seconds: float = DEFAULT_POLL_DEADLINE_SECONDS,
+    poll_interval: float = 1.0,
+) -> dict[str, Any]:
     participant = admin_client.post(
         f"/v1/assessment-runs/{run_id}/participants",
         expected_status=201,
@@ -208,23 +235,10 @@ def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
         json_payload={"token": launch_token},
     )
     session_id = str(launch["session_id"])
-    candidate_id = str(launch["candidate_id"])
-    if not args.bootstrap_token:
-        raise RuntimeError(
-            "generator smoke requires --bootstrap-token/"
-            "AIW_BOOTSTRAP_TOKEN to issue the launched candidate token"
-        )
-    candidate_token = issue_role_token(
-        base_url=str(args.base_url),
-        bootstrap_token=str(args.bootstrap_token),
-        role="candidate",
-        user_id=candidate_id,
-        tenant_id=str(args.tenant_id),
-    )
-    candidate_client = PipelineClient(
-        base_url=str(args.base_url),
-        token=candidate_token,
-    )
+    candidate_token = str(launch.get("access_token") or "")
+    if not candidate_token:
+        raise RuntimeError("assessment launch response is missing candidate access token")
+    candidate_client = PipelineClient(base_url=base_url, token=candidate_token)
     candidate_client.post(
         f"/v1/sessions/{session_id}/events",
         expected_status=202,
@@ -254,8 +268,8 @@ def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
         raise RuntimeError("submit response is missing the automatic scoring job id")
     score_result = admin_client.poll_job(
         score_job_id,
-        deadline_seconds=args.poll_deadline_seconds,
-        interval_seconds=args.poll_interval,
+        deadline_seconds=poll_deadline_seconds,
+        interval_seconds=poll_interval,
     )
     dashboard = admin_client.get(
         f"/v1/assessment-runs/{run_id}",
@@ -267,7 +281,7 @@ def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
             "assessment participant did not reach scored status: "
             f"{dashboard_participant}"
         )
-    response = request_candidate_debrief(str(args.base_url), candidate_token, session_id)
+    response = request_candidate_debrief(base_url, candidate_token, session_id)
     if response.status_code != 200:
         raise RuntimeError(
             f"read candidate feedback failed: status={response.status_code} body={response.text[:1000]}"
@@ -281,13 +295,6 @@ def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     return {
-        "status": "passed",
-        "wall_clock_seconds": round(time.monotonic() - started, 3),
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "manifest": str(manifest_path),
-        "scenario_id": assigned["scenario_id"],
-        "task_family_id": family_id,
-        "run_id": run_id,
         "participant_id": participant_id,
         "session_id": session_id,
         "score_job_id": score_job_id,
@@ -323,6 +330,7 @@ def _parser() -> argparse.ArgumentParser:
         help="Optional path for the redacted smoke result JSON",
     )
     add_connection_arguments(parser)
+    parser.set_defaults(user_id=os.getenv("AIW_GENERATION_OPERATOR_USER_ID"))
     return parser
 
 

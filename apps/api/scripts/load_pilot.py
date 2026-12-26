@@ -14,6 +14,7 @@ import requests
 from scripts.remote_gate_auth import (
     RemoteGateAuth,
     add_remote_gate_auth_arguments,
+    bootstrap_user_id,
     resolve_remote_gate_auth,
     validate_deployed_staff_session,
 )
@@ -79,8 +80,10 @@ def _build_endpoints() -> list[EndpointSpec]:
     return [
         EndpointSpec(name="health", method="GET", path="/health", expected_status=200),
         EndpointSpec(name="meta_version", method="GET", path="/v1/meta/version", expected_status=200),
-        EndpointSpec(name="cases_list", method="GET", path="/v1/cases", expected_status=200, role="hiring_specialist"),
-        EndpointSpec(name="task_families_list", method="GET", path="/v1/task-families?limit=20", expected_status=200, role="hiring_specialist"),
+        EndpointSpec(name="assessment_runs_list", method="GET", path="/v1/assessment-runs",
+                     expected_status=200, role="hiring_specialist"),
+        EndpointSpec(name="staff_session", method="GET", path="/v1/auth/session",
+                     expected_status=200, role="hiring_specialist"),
         EndpointSpec(name="sessions_list", method="GET", path="/v1/sessions?limit=20", expected_status=200, role="hiring_specialist"),
         EndpointSpec(name="jobs_list", method="GET", path="/v1/jobs", expected_status=200, role="admin"),
         EndpointSpec(name="jobs_stale_leases", method="GET", path="/v1/jobs/stale-leases", expected_status=200, role="admin"),
@@ -129,22 +132,14 @@ def _resolve_load_tokens(
             "admin": auth.staff_token,
             "hiring_specialist": auth.staff_token,
         }
-    return {
-        "admin": token_issuer(
-            base_url,
-            bootstrap_token,
-            tenant_id,
-            "admin",
-            "load_admin",
-        ),
-        "hiring_specialist": token_issuer(
-            base_url,
-            bootstrap_token,
-            tenant_id,
-            "hiring_specialist",
-            "load_hiring_specialist",
-        ),
-    }
+    tokens = {}
+    for role in ("admin", "hiring_specialist"):
+        print(f"load-pilot: RUN step=issue_{role}_token mode=bootstrap-full")
+        tokens[role] = token_issuer(
+            base_url, bootstrap_token, tenant_id, role,
+            bootstrap_user_id(tenant_id, role, default=f"load_{role}"),
+        )
+    return tokens
 
 
 def main() -> int:
@@ -181,33 +176,12 @@ def main() -> int:
             token=auth.staff_token,
             tenant_id=args.tenant_id,
         )
-        tokens = _resolve_load_tokens(
-            auth=auth,
-            base_url=base_url,
-            bootstrap_token=args.bootstrap_token,
-            tenant_id=args.tenant_id,
-        )
-    else:
-        print(f"load-pilot: RUN step=issue_admin_token mode={report_mode}")
-        admin_token = _issue_token(
-            base_url,
-            args.bootstrap_token,
-            args.tenant_id,
-            "admin",
-            "load_admin",
-        )
-        print(f"load-pilot: RUN step=issue_hiring_specialist_token mode={report_mode}")
-        hiring_specialist_token = _issue_token(
-            base_url,
-            args.bootstrap_token,
-            args.tenant_id,
-            "hiring_specialist",
-            "load_hiring_specialist",
-        )
-        tokens = {
-            "admin": admin_token,
-            "hiring_specialist": hiring_specialist_token,
-        }
+    tokens = _resolve_load_tokens(
+        auth=auth,
+        base_url=base_url,
+        bootstrap_token=args.bootstrap_token,
+        tenant_id=args.tenant_id,
+    )
 
     print(f"load-pilot: RUN step=prewarm_cached_endpoints mode={report_mode}")
     _prewarm_cached_endpoints(base_url, endpoints, tokens, args.request_timeout)
