@@ -18,6 +18,7 @@ import { GET as getCandidateConversation } from "@/app/api/candidate/[sessionId]
 import { GET as getCandidateProgress } from "@/app/api/candidate/[sessionId]/workspace/progress/route"
 import { GET as getCandidateDebrief } from "@/app/api/candidate/[sessionId]/debrief/route"
 import { GET as getCandidateScoringJob } from "@/app/api/candidate/[sessionId]/scoring-job/route"
+import { GET as getCandidateFeedbackChat } from "@/app/api/candidate/[sessionId]/feedback-chat/route"
 import { GET as getCandidateSelfAssessment } from "@/app/api/candidate/[sessionId]/self-assessment/route"
 import { POST as recordFeedbackDisplay } from "@/app/api/candidate/[sessionId]/feedback-instance/[instanceId]/displayed/route"
 import { createCandidateRouteHandler } from "@/app/api/candidate/_lib/proxy"
@@ -73,6 +74,7 @@ describe("candidate API proxy authentication", () => {
     ["debrief", getCandidateDebrief, "assessment-sessions"],
     ["scoring-job", getCandidateScoringJob, "sessions"],
     ["self-assessment", getCandidateSelfAssessment, "assessment-sessions"],
+    ["feedback-chat", getCandidateFeedbackChat, "sessions"],
   ] as const)("%s conditional polling", (path, handler, resource) => {
     it("forwards If-None-Match and preserves a changed 200 body and ETag", async () => {
       const body = { items: [{ id: "new-item" }] }
