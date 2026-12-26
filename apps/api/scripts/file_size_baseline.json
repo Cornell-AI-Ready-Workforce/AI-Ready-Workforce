@@ -134,6 +134,5 @@
  "apps/app/lib/aiw/cowork-workspace.ts": 25836,
  "apps/app/lib/aiw/operator-client.ts": 20018,
  "apps/app/lib/aiw/types.ts": 38869,
- "apps/app/tests/support/evidence_readback.py": 24956,
- "deploy/aws/terraform/staging/alarms.tf": 20069
+ "apps/app/tests/support/evidence_readback.py": 24956
 }

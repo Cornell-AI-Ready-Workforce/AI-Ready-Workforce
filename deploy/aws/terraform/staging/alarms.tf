@@ -408,6 +408,29 @@ resource "aws_cloudwatch_metric_alarm" "ecs_memory" {
   }
 }
 
+resource "aws_cloudwatch_metric_alarm" "ecs_above_rest" {
+  for_each = local.ecs_service_names
+
+  alarm_name          = "${local.name_prefix}-ecs-${each.key}-above-rest"
+  alarm_description   = "${each.value} desired task count stayed above rest for 12 hours. Check for an active batch before scaling down."
+  namespace           = "ECS/ContainerInsights"
+  metric_name         = "DesiredTaskCount"
+  statistic           = "Minimum"
+  period              = 3600
+  evaluation_periods  = 12
+  datapoints_to_alarm = 12
+  threshold           = jsondecode(file("${path.module}/../../capacity.json")).rest[each.key]
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+
+  dimensions = {
+    ClusterName = aws_ecs_cluster.main.name
+    ServiceName = each.value
+  }
+}
+
 # Pages when a service cannot keep its desired task count (a crash-looping or
 # stopped worker included). Silent when the operator sets desired count to 0,
 # because the shortfall is then 0.
@@ -461,64 +484,6 @@ resource "aws_cloudwatch_metric_alarm" "ecs_task_shortfall" {
         ServiceName = each.value
       }
     }
-  }
-}
-
-resource "aws_cloudwatch_metric_alarm" "valkey_engine_cpu" {
-  alarm_name          = "${local.name_prefix}-valkey-engine-cpu"
-  alarm_description   = "Valkey engine CPU above 90 percent for five minutes"
-  namespace           = "AWS/ElastiCache"
-  metric_name         = "EngineCPUUtilization"
-  statistic           = "Average"
-  period              = 60
-  evaluation_periods  = 5
-  datapoints_to_alarm = 5
-  threshold           = 90
-  comparison_operator = "GreaterThanThreshold"
-  treat_missing_data  = "missing"
-  alarm_actions       = local.alarm_actions
-  ok_actions          = local.alarm_actions
-
-  dimensions = {
-    CacheClusterId = tolist(aws_elasticache_replication_group.main.member_clusters)[0]
-  }
-}
-
-resource "aws_cloudwatch_metric_alarm" "valkey_memory" {
-  alarm_name          = "${local.name_prefix}-valkey-memory"
-  alarm_description   = "Valkey memory usage above 80 percent for five minutes"
-  namespace           = "AWS/ElastiCache"
-  metric_name         = "DatabaseMemoryUsagePercentage"
-  statistic           = "Average"
-  period              = 60
-  evaluation_periods  = 5
-  datapoints_to_alarm = 5
-  threshold           = 80
-  comparison_operator = "GreaterThanThreshold"
-  treat_missing_data  = "missing"
-  alarm_actions       = local.alarm_actions
-  ok_actions          = local.alarm_actions
-
-  dimensions = {
-    CacheClusterId = tolist(aws_elasticache_replication_group.main.member_clusters)[0]
-  }
-}
-
-resource "aws_cloudwatch_metric_alarm" "valkey_evictions" {
-  alarm_name          = "${local.name_prefix}-valkey-evictions"
-  alarm_description   = "Valkey evicted keys; the node is out of memory for rate-limit and cache state"
-  namespace           = "AWS/ElastiCache"
-  metric_name         = "Evictions"
-  statistic           = "Sum"
-  period              = 60
-  evaluation_periods  = 1
-  threshold           = 0
-  comparison_operator = "GreaterThanThreshold"
-  treat_missing_data  = "notBreaching"
-  alarm_actions       = local.alarm_actions
-
-  dimensions = {
-    CacheClusterId = tolist(aws_elasticache_replication_group.main.member_clusters)[0]
   }
 }
 

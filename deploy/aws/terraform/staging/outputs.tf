@@ -250,6 +250,7 @@ output "service_health_alarm_arns" {
     { for name, alarm in aws_cloudwatch_metric_alarm.api_database_failure : "api_${name}" => alarm.arn },
     { for name, alarm in aws_cloudwatch_metric_alarm.ecs_cpu : "ecs_${name}_cpu" => alarm.arn },
     { for name, alarm in aws_cloudwatch_metric_alarm.ecs_memory : "ecs_${name}_memory" => alarm.arn },
+    { for name, alarm in aws_cloudwatch_metric_alarm.ecs_above_rest : "ecs_${name}_above_rest" => alarm.arn },
     { for name, alarm in aws_cloudwatch_metric_alarm.ecs_task_shortfall : "ecs_${name}_task_shortfall" => alarm.arn },
   )
 }

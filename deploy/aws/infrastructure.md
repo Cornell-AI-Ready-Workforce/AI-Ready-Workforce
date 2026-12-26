@@ -51,6 +51,13 @@ The staging root is one opinionated foundation. It creates:
   percent forecasted alerts, Cost Anomaly Detection, RDS, ALB, ECS, and Valkey
   CloudWatch alarms, and monitoring outputs.
 
+Each ECS service alerts the staging SNS topic when its hourly minimum
+`DesiredTaskCount` exceeds the resting count in [capacity.json](capacity.json)
+for 12 consecutive hours. Rest is one API task, two workers and one app task.
+Missing data counts as nonbreaching. A long batch can trigger the alert.
+Check for active work before scaling down. The alarm sends a recovery notice
+and never changes capacity.
+
 The Valkey authentication token is accepted in KMS-encrypted Terraform state as
 an explicit synthetic-staging exception. Rotate it before promotion.
 
