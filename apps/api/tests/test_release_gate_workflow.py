@@ -143,10 +143,7 @@ def test_ci_postgres_health_wait_fails_closed(tmp_path):
     import subprocess
 
     workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
-    action = yaml.safe_load((ROOT / ".github/actions/start-postgres/action.yml").read_text())
-    action_steps = {step.get("name"): step for step in action["runs"]["steps"]}
-    script = action_steps["Start Postgres"]["run"]
-    assert action_steps["Start Postgres"]["env"] == {"POSTGRES_DB": "${{ inputs.database }}"}
+    script = (ROOT / ".github/scripts/start-postgres.sh").read_text()
     assert "public.ecr.aws/docker/library/postgres:" in script
     docker = tmp_path / "docker"
     docker.write_text('''#!/bin/sh
@@ -180,13 +177,19 @@ esac
     sleep.chmod(0o755)
     cache_root = tmp_path / "cache-root"
     tarball = cache_root / ".cache/aiw/postgres-image.tar"
-    for name, database in (("backend-tests", "aiw_test"), ("release-checks", "aiw_ci"),
-                           ("release-smoke", "aiw_ci")):
+    for name, inputs in (("backend-tests", {"database": "aiw_test"}),
+                         ("release-checks", {"database": "aiw_ci"}),
+                         ("release-smoke", {"database": "aiw_ci"})):
         job = workflow["jobs"][name]
         assert "services" not in job
         steps = {step.get("name"): step for step in job["steps"]}
         assert steps["Start Postgres"]["uses"] == "./.github/actions/start-postgres"
-        assert steps["Start Postgres"]["with"] == {"database": database}
+        assert steps["Start Postgres"]["with"] == inputs
+        names = [step.get("name") for step in job["steps"]]
+        assert steps["Wait for Postgres"] == {"name": "Wait for Postgres", "run": "bash .github/scripts/wait-postgres.sh"}
+        first_use = {"backend-tests": "Run tests", "release-checks": "RLS / tenant-isolation suite (Postgres)",
+                     "release-smoke": "Postgres migration gate"}[name]
+        assert names.index("Start Postgres") < names.index("Wait for Postgres") < names.index(first_use)
     for ready_after, failures, succeeds, cached in (
         (1, 0, True, False), (3, 0, True, False), (0, 0, False, False),
         (1, 1, True, False), (1, 3, False, False), (1, 0, True, True),
@@ -204,7 +207,7 @@ esac
             ["bash", "-e", "-o", "pipefail", "-c", script],
             env={
                 **os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}",
-                "POSTGRES_DB": "aiw_ci",
+                "POSTGRES_DB": "aiw_ci", "POSTGRES_COUNT": "2",
                 "PULL_FAILURES": str(failures), "PULL_COUNT": str(pull_count),
                 "READY_AFTER": str(ready_after), "READY_COUNT": str(ready_count),
                 "DOCKER_LOG": str(docker_log), "SLEEP_LOG": str(sleep_log),
@@ -218,9 +221,11 @@ esac
         if failures < 3:
             probes = [line for line in docker_log.read_text().splitlines() if line.startswith("exec ")]
             assert probes and set(probes) == {
-                "exec aiw-postgres pg_isready -h 127.0.0.1 -p 5432 -U aiw -d aiw_ci -t 1"
+                f"exec aiw-postgres-{index} pg_isready -h 127.0.0.1 -p 5432 -U aiw -d aiw_ci -t 1"
+                for index in ((1, 2) if succeeds else (1,))
             }
-            assert len(probes) == ready_after if succeeds else 1 < len(probes) <= 90
+            # The shared probe counter is past ready_after when the second container is checked.
+            assert len(probes) == ready_after + 1 if succeeds else 1 < len(probes) <= 90
             if failures == 0 and ready_after != 1:
                 assert set(sleep_log.read_text().splitlines()) == {"1"}
             if not succeeds:

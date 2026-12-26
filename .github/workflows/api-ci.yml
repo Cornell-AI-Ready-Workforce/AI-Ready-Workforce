@@ -201,6 +201,8 @@ jobs:
         run: uv sync --frozen --extra dev
       - name: Remove private files before platform checks
         run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
+      - name: Wait for Postgres
+        run: bash .github/scripts/wait-postgres.sh
       # No warnings tolerated; TestClient uses the supported HTTPX2 transport.
       - name: Run tests
         run: uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 -n auto --max-warnings 0 --durations=25 --durations-min=0.5
@@ -322,6 +324,8 @@ jobs:
           cache-suffix: sync
       - name: Sync dependencies
         run: uv sync --frozen --extra dev
+      - name: Wait for Postgres
+        run: bash .github/scripts/wait-postgres.sh
       - name: RLS / tenant-isolation suite (Postgres)
         # Runtime-role RLS and cross-tenant negatives; see architecture/frontend-and-deployment.md.
         env:
@@ -365,6 +369,8 @@ jobs:
           cache-suffix: sync
       - name: Sync dependencies
         run: uv sync --frozen --extra dev
+      - name: Wait for Postgres
+        run: bash .github/scripts/wait-postgres.sh
       - name: Postgres migration gate
         run: |
           cd apps/api

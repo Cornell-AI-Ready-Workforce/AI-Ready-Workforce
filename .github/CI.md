@@ -20,8 +20,10 @@ Frontend tests and the build remain independent; neither waits for the other.
 
 Tenancy shards use separate PostgreSQL containers because their runtime role is
 cluster-wide. They run without xdist. A local [composite action](actions/start-postgres/action.yml)
-starts the pinned image for each database job and polls TCP readiness once per second, for up to 90 attempts.
-The temporary Unix-socket bootstrap server cannot pass this check. Each shard migrates a fresh database and
+[starts the pinned image](scripts/start-postgres.sh) in the background while the job installs Python.
+It polls TCP readiness once per second, for up to 90 attempts.
+The temporary Unix-socket bootstrap server cannot pass this check. A
+[wait step](scripts/wait-postgres.sh) before the first use returns its exit code. Each shard migrates a fresh database and
 retains the forced-RLS and cross-tenant negative tests. Backend fixtures use the
 migrated schema directly; they no longer repeat ORM schema creation before each API test.
 
@@ -55,7 +57,7 @@ usage estimate, not an invoice. The speedup trades runner usage for shorter wait
 Two warmups and superseded candidates are excluded. One candidate failed an
 obsolete synthetic timing assertion; its replacement checks concurrency directly.
 Another hit ECR image-pull throttling. Both database jobs now restore the pinned
-image from the Actions cache, keyed by its digest. On a miss they make up to
+image from the Actions cache, keyed by the script that pins its digest. On a miss they make up to
 three pull attempts with bounded delays, fail on exhaustion, and save the tarball
 for later runs. Health checks remain mandatory. Earlier successful revisions are not pooled with the final result.
 
@@ -86,6 +88,7 @@ mise exec -- uv run --frozen --extra dev python -m pytest --noconftest \
   apps/api/tests/test_ci_plan.py \
   apps/api/tests/test_ci_main_plan.py \
   apps/api/tests/test_pytest_shard.py \
+  apps/api/tests/test_ci_database_jobs.py \
   apps/api/tests/test_release_gate_workflow.py \
   apps/api/tests/test_deploy_staging_workflow.py -q
 ```

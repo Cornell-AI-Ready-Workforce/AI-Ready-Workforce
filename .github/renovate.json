@@ -13,7 +13,7 @@
       "customType": "regex",
       "managerFilePatterns": [
         "/^Makefile$/",
-        "/^\\.github/actions/start-postgres/action\\.yml$/",
+        "/^\\.github/scripts/start-postgres\\.sh$/",
         "/^\\.github/workflows/arm-canary\\.yml$/",
         "/^deploy/aws/ecs/task-definitions/[^/]+\\.json$/"
       ],

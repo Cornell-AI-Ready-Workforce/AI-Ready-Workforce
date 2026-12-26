@@ -20,7 +20,7 @@ CI_ONLY = {
     "runner setup and private-file removal": (
         "uv sync --frozen --extra dev",
         "git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests",
-        "npm install --global npm@12.2.2", "npm ci",
+        "npm install --global npm@12.2.2", "npm ci", "bash .github/scripts/wait-postgres.sh",
     ),
     "pytest duration and verbosity reporting": ("--durations=25", "--durations-min=0.5", "-q", "-v"),
     "CI result aggregation": ("job:ci",),
