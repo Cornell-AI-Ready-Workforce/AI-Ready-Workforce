@@ -14,6 +14,9 @@ weekly schedules: they do not produce a check on every pull request.
 
 ## Job dependencies
 
+The `plan` job only plans, because every test job waits for it. `workflow-checks` lints the
+workflows and runs the file-size and repository rules beside the tests.
+
 Frontend static checks stay in `frontend-build` so skipping tests cannot omit these gates.
 Frontend tests and the build remain independent; neither waits for the other.
 `CI` checks every job directly, so no intermediate gate job waits for a runner.

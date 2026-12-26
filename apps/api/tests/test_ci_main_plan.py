@@ -224,11 +224,12 @@ def test_planned_skips_reach_successful_final_gate(main_history, tmp_path):
     assert gate["if"] == "always()"
     assert set(gate["needs"]) == set(jobs) - {"ci"}
     env = {**os.environ, "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
-           "CHECKS_RESULT": "success", "RUN_PLATFORM": str(plan["platform"]).lower(),
+           "PLAN_RESULT": "success", "CHECKS_RESULT": "success", "RUN_PLATFORM": str(plan["platform"]).lower(),
            "FRONTEND_MODE": plan["frontend_mode"], "RUN_TENANCY": str(plan["tenancy"]).lower()}
-    for name in set(jobs) - {"ci", "workflow-checks"}:
-        assert jobs[name]["needs"] == "workflow-checks"
-        assert "needs.workflow-checks.outputs.platform == 'true'" in jobs[name]["if"]
+    assert jobs["workflow-checks"]["needs"] == "plan" and "if" not in jobs["workflow-checks"]
+    for name in set(jobs) - {"ci", "plan", "workflow-checks"}:
+        assert jobs[name]["needs"] == "plan"
+        assert "needs.plan.outputs.platform == 'true'" in jobs[name]["if"]
         env[name.upper().replace("-", "_") + "_RESULT"] = "skipped"
     step = next(step for step in gate["steps"] if step.get("name") == "Require every planned check")
     result = subprocess.run(["bash", "-c", step["run"]], cwd=ROOT, env=env, capture_output=True, text=True)
@@ -244,24 +245,23 @@ def test_only_main_push_concurrency_changes(name):
     }
     assert workflow["permissions"] == {"contents": "read"}
     if name == "api-ci":
-        planner = workflow["jobs"]["workflow-checks"]
+        planner = workflow["jobs"]["plan"]
         assert planner["permissions"] == {"contents": "read", "actions": "read"}
         step = next(step for step in planner["steps"] if step.get("id") == "plan")
         assert step["env"] == {"GITHUB_TOKEN": "${{ github.token }}"}
         assert planner["steps"][0]["with"]["fetch-depth"] == 0
-        assert all("permissions" not in job for key, job in workflow["jobs"].items() if key != "workflow-checks")
+        assert all("permissions" not in job for key, job in workflow["jobs"].items() if key != "plan")
 
 
 def size_gate():
     workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
     steps = workflow["jobs"]["workflow-checks"]["steps"]
-    assert next(i for i, step in enumerate(steps) if step.get("id") == "plan") < next(
-        i for i, step in enumerate(steps) if step.get("name") == "File size gate"
-    )
+    assert workflow["jobs"]["workflow-checks"]["needs"] == "plan"
+    assert workflow["jobs"]["plan"]["outputs"]["base_sha"] == "${{ steps.plan.outputs.base_sha }}"
     step = next(step for step in steps if step.get("name") == "File size gate")
     assert step["env"]["BASE"] == (
         "${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && "
-        "(steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || "
+        "(needs.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || "
         "github.event.merge_group.base_sha || github.event.before }}"
     )
     return step["run"]

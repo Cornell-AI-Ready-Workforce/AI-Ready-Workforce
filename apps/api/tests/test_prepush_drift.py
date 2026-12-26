@@ -18,7 +18,7 @@ from prepush_ci import CI_ONLY
 from test_prepush import checkout as checkout
 
 
-JOBS = {"workflow-checks", "backend-checks", "frontend-build", "frontend-checks", "backend-tests",
+JOBS = {"plan", "workflow-checks", "backend-checks", "frontend-build", "frontend-checks", "backend-tests",
         "scoring-tests", "release-checks", "release-smoke", "ci"}
 LANE_JOBS = {"frontend-build": "frontend", "frontend-checks": "frontend", "backend-tests": "backend",
              "scoring-tests": "scoring", "release-checks": "tenancy", "backend-checks": "light"}

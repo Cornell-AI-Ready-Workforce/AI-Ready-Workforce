@@ -264,6 +264,7 @@ def test_ci_final_gate_rejects_failures_cancellations_and_unexpected_skips(tmp_p
     base_env = {
         **os.environ,
         "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
+        "PLAN_RESULT": "success",
         "CHECKS_RESULT": "success",
         "RUN_PLATFORM": "true",
         "RUN_TENANCY": "true",
@@ -273,7 +274,9 @@ def test_ci_final_gate_rejects_failures_cancellations_and_unexpected_skips(tmp_p
     skipped = {f"{job}_RESULT": "skipped" for job in jobs}
     cases = [
         ({}, True),
-        ({"CHECKS_RESULT": "failure", "RUN_PLATFORM": ""}, False),
+        ({"PLAN_RESULT": "failure", "CHECKS_RESULT": "skipped", "RUN_PLATFORM": ""}, False),
+        ({"PLAN_RESULT": "failure"}, False),
+        ({"CHECKS_RESULT": "failure"}, False),
         ({"RUN_PLATFORM": ""}, False),
         ({"RUN_TENANCY": ""}, False),
         ({"RUN_TENANCY": "false", "RELEASE_CHECKS_RESULT": "skipped"}, True),
@@ -300,10 +303,10 @@ def test_ci_final_gate_rejects_failures_cancellations_and_unexpected_skips(tmp_p
 def test_selected_frontend_keeps_the_existing_frontend_checks():
     workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
     jobs = workflow["jobs"]
-    assert jobs["frontend-build"]["needs"] == "workflow-checks"
-    assert jobs["frontend-build"]["if"] == "needs.workflow-checks.outputs.platform == 'true'"
-    assert jobs["frontend-checks"]["needs"] == "workflow-checks"
-    assert "needs.workflow-checks.outputs.frontend_mode == 'full'" in jobs["frontend-checks"]["if"]
+    assert jobs["frontend-build"]["needs"] == "plan"
+    assert jobs["frontend-build"]["if"] == "needs.plan.outputs.platform == 'true'"
+    assert jobs["frontend-checks"]["needs"] == "plan"
+    assert "needs.plan.outputs.frontend_mode == 'full'" in jobs["frontend-checks"]["if"]
     commands = {
         step["run"] for name in ("frontend-checks", "frontend-build")
         for step in jobs[name]["steps"] if "run" in step
@@ -329,9 +332,9 @@ def test_backend_shards_keep_the_existing_tests_and_checks():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     shards = jobs["backend-tests"]
     assert shards["strategy"]["matrix"]["shard"] == [1, 2, 3, 4, 5, 6, 7, 8]
-    assert shards["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert shards["if"] == "needs.plan.outputs.platform == 'true'"
     assert shards["strategy"]["fail-fast"] is False
-    assert shards["needs"] == "workflow-checks"
+    assert shards["needs"] == "plan"
     steps = {step.get("name"): step for step in shards["steps"]}
     assert steps["Run tests"]["run"] == (
         "uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 "
@@ -339,8 +342,8 @@ def test_backend_shards_keep_the_existing_tests_and_checks():
     )
     assert "if" not in steps["Run tests"]
     contracts = jobs["backend-checks"]
-    assert contracts["needs"] == "workflow-checks"
-    assert contracts["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert contracts["needs"] == "plan"
+    assert contracts["if"] == "needs.plan.outputs.platform == 'true'"
     assert any(step.get("run") == "uv run mypy" and "if" not in step for step in contracts["steps"])
     runs = {step.get("run") for step in contracts["steps"] if "if" not in step}
     assert "uv run ruff check apps/api/app apps/api/scripts packages/aiw-scoring" in runs
@@ -350,8 +353,8 @@ def test_backend_shards_keep_the_existing_tests_and_checks():
 def test_scoring_shards_keep_the_package_suite_and_platform_plan():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     scoring = jobs["scoring-tests"]
-    assert scoring["needs"] == "workflow-checks"
-    assert scoring["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert scoring["needs"] == "plan"
+    assert scoring["if"] == "needs.plan.outputs.platform == 'true'"
     assert scoring["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2]}}
     steps = {step.get("name"): step for step in scoring["steps"]}
     assert steps["Run tests"]["run"] == (
@@ -368,8 +371,8 @@ def test_tenancy_shards_and_release_smoke_keep_the_release_checks():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     shards = jobs["release-checks"]
     assert shards["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2, 3, 4, 5, 6, 7, 8]}}
-    assert shards["needs"] == "workflow-checks"
-    assert shards["if"] == "needs.workflow-checks.outputs.platform == 'true' && needs.workflow-checks.outputs.tenancy == 'true'"
+    assert shards["needs"] == "plan"
+    assert shards["if"] == "needs.plan.outputs.platform == 'true' && needs.plan.outputs.tenancy == 'true'"
     steps = {step.get("name"): step for step in shards["steps"]}
     tenancy = steps["RLS / tenant-isolation suite (Postgres)"]
     assert "-p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8" in tenancy["run"]
@@ -379,8 +382,8 @@ def test_tenancy_shards_and_release_smoke_keep_the_release_checks():
     assert tenancy["env"]["AIW_TENANCY_TEST_REQUIRE_DB"] == "1"
     assert "if" not in tenancy
     smoke = jobs["release-smoke"]
-    assert smoke["needs"] == "workflow-checks"
-    assert smoke["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert smoke["needs"] == "plan"
+    assert smoke["if"] == "needs.plan.outputs.platform == 'true'"
     assert "strategy" not in smoke
     assert smoke["env"] == shards["env"]
     steps = {step.get("name"): step for step in smoke["steps"]}

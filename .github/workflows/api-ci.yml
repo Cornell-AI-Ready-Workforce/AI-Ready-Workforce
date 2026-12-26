@@ -25,7 +25,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  workflow-checks:
+  # Every test job waits for this job, so it does nothing but the plan.
+  plan:
     permissions:
       contents: read
       actions: read
@@ -35,6 +36,23 @@ jobs:
       platform: ${{ steps.plan.outputs.platform }}
       frontend_mode: ${{ steps.plan.outputs.frontend_mode }}
       tenancy: ${{ steps.plan.outputs.tenancy }}
+      base_sha: ${{ steps.plan.outputs.base_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The planner uses only the standard library, so the runner's own Python avoids a uv setup.
+      - name: Plan platform checks
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 apps/api/scripts/plan_ci.py
+
+  workflow-checks:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,27 +74,22 @@ jobs:
           echo "${ACTIONLINT_SHA256_AMD64}  ${archive}" | sha256sum --check --strict -
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color -shellcheck= -pyflakes=
-      - name: Plan platform checks
-        id: plan
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: uv run --no-project python apps/api/scripts/plan_ci.py
       - name: File size gate
         env:
-          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (needs.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           uv run --no-project python apps/api/scripts/check_file_size.py --base "${BASE:-HEAD^}"
       - name: Repository rules
         env:
-          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (steps.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (needs.plan.outputs.base_sha || 'HEAD^') || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           # A run on main cannot repair a commit message, and a failed push run would keep every later run red.
           # The hooks and the pull request run check the messages.
           uv run --no-project python apps/api/scripts/check_repo_rules.py --base "${BASE:-HEAD^}" ${{ github.ref == 'refs/heads/main' && '--no-messages' || '' }}
 
   backend-checks:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -138,8 +151,8 @@ jobs:
         run: uv run python apps/api/scripts/check_rebrand_contract.py
 
   scoring-tests:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
@@ -165,8 +178,8 @@ jobs:
         run: uv run pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/2 -n auto packages/aiw-scoring
 
   backend-tests:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -208,8 +221,8 @@ jobs:
         run: uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 -n auto --max-warnings 0 --durations=25 --durations-min=0.5
 
   frontend-checks:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true' && needs.workflow-checks.outputs.frontend_mode == 'full'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true' && needs.plan.outputs.frontend_mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -244,8 +257,8 @@ jobs:
         run: npm run test -- --shard=${{ matrix.shard }}/3
 
   frontend-build:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     defaults:
@@ -291,8 +304,8 @@ jobs:
         run: npm run build
 
   release-checks:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true' && needs.workflow-checks.outputs.tenancy == 'true'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true' && needs.plan.outputs.tenancy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
@@ -337,8 +350,8 @@ jobs:
         run: env -u AIW_DATABASE_URL -u AIW_DATABASE_OWNER_URL uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 --max-warnings 0 apps/api/tests_tenancy_postgres -q
 
   release-smoke:
-    needs: workflow-checks
-    if: needs.workflow-checks.outputs.platform == 'true'
+    needs: plan
+    if: needs.plan.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -419,7 +432,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [workflow-checks, backend-checks, backend-tests, scoring-tests, frontend-checks, frontend-build, release-checks, release-smoke]
+    needs: [plan, workflow-checks, backend-checks, backend-tests, scoring-tests, frontend-checks, frontend-build, release-checks, release-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -428,10 +441,11 @@ jobs:
           persist-credentials: false
       - name: Require every planned check
         env:
+          PLAN_RESULT: ${{ needs.plan.result }}
           CHECKS_RESULT: ${{ needs.workflow-checks.result }}
-          RUN_PLATFORM: ${{ needs.workflow-checks.outputs.platform }}
-          RUN_TENANCY: ${{ needs.workflow-checks.outputs.tenancy }}
-          FRONTEND_MODE: ${{ needs.workflow-checks.outputs.frontend_mode }}
+          RUN_PLATFORM: ${{ needs.plan.outputs.platform }}
+          RUN_TENANCY: ${{ needs.plan.outputs.tenancy }}
+          FRONTEND_MODE: ${{ needs.plan.outputs.frontend_mode }}
           BACKEND_CHECKS_RESULT: ${{ needs.backend-checks.result }}
           BACKEND_TESTS_RESULT: ${{ needs.backend-tests.result }}
           SCORING_TESTS_RESULT: ${{ needs.scoring-tests.result }}
