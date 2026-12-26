@@ -21,12 +21,14 @@ resource "aws_lb" "main" {
 }
 
 resource "aws_lb_target_group" "app" {
-  name                 = "${local.name_prefix}-app"
-  port                 = 3000
-  protocol             = "HTTP"
-  target_type          = "ip"
-  vpc_id               = aws_vpc.main.id
-  deregistration_delay = 10 # Default 300s stalls every deploy; staging accepts fast drain.
+  name        = "${local.name_prefix}-app"
+  port        = 3000
+  protocol    = "HTTP"
+  target_type = "ip"
+  vpc_id      = aws_vpc.main.id
+
+  # A chat request waits up to 60 seconds for its reply. A shorter delay can cut it when a copy stops.
+  deregistration_delay = 65
 
   health_check {
     enabled             = true
@@ -40,12 +42,14 @@ resource "aws_lb_target_group" "app" {
 }
 
 resource "aws_lb_target_group" "api" {
-  name                 = "${local.name_prefix}-api"
-  port                 = 8000
-  protocol             = "HTTP"
-  target_type          = "ip"
-  vpc_id               = aws_vpc.main.id
-  deregistration_delay = 10 # Default 300s stalls every deploy; staging accepts fast drain.
+  name        = "${local.name_prefix}-api"
+  port        = 8000
+  protocol    = "HTTP"
+  target_type = "ip"
+  vpc_id      = aws_vpc.main.id
+
+  # A chat request waits up to 60 seconds for its reply. A shorter delay can cut it when a copy stops.
+  deregistration_delay = 65
 
   health_check {
     enabled             = true
