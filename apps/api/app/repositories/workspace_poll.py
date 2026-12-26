@@ -27,22 +27,29 @@ from app.models.sessions import (
 )
 
 
-def workspace_poll_version(session_id: str, *, tenant_id: str) -> str:
+# Every input of the artifact list: its body reads no other table.
+_FILE_INPUTS = (
+    (SessionModel, SessionModel.id),
+    (CandidateWorkspaceArtifactModel, CandidateWorkspaceArtifactModel.artifact_id),
+    (CandidateWorkspaceArtifactRevisionModel, CandidateWorkspaceArtifactRevisionModel.revision_id),
+)
+_PROJECTION_INPUTS = (
+    *_FILE_INPUTS,
+    (EventLogModel, EventLogModel.id),
+    (CandidateWorkspaceMessageModel, CandidateWorkspaceMessageModel.message_id),
+    (CandidateWorkspaceChangeSetModel, CandidateWorkspaceChangeSetModel.changeset_id),
+    (CandidateWorkspaceContextItemModel, CandidateWorkspaceContextItemModel.context_item_id),
+    (CandidateWorkspaceToolInvocationModel, CandidateWorkspaceToolInvocationModel.invocation_id),
+    (LLMCallRecordModel, LLMCallRecordModel.id),
+)
+
+
+def workspace_poll_version(session_id: str, *, tenant_id: str, files_only: bool = False) -> str:
     # Include every projection input, including in-place retention purges and
     # changeset transitions. A max message/event id alone misses these writes.
     # xmin identifies an MVCC row version without fetching JSON/text bodies.
     versions = []
-    for model, key in (
-        (SessionModel, SessionModel.id),
-        (EventLogModel, EventLogModel.id),
-        (CandidateWorkspaceArtifactModel, CandidateWorkspaceArtifactModel.artifact_id),
-        (CandidateWorkspaceArtifactRevisionModel, CandidateWorkspaceArtifactRevisionModel.revision_id),
-        (CandidateWorkspaceMessageModel, CandidateWorkspaceMessageModel.message_id),
-        (CandidateWorkspaceChangeSetModel, CandidateWorkspaceChangeSetModel.changeset_id),
-        (CandidateWorkspaceContextItemModel, CandidateWorkspaceContextItemModel.context_item_id),
-        (CandidateWorkspaceToolInvocationModel, CandidateWorkspaceToolInvocationModel.invocation_id),
-        (LLMCallRecordModel, LLMCallRecordModel.id),
-    ):
+    for model, key in _FILE_INPUTS if files_only else _PROJECTION_INPUTS:
         row_version = key + ":" + cast(literal_column(f"{model.__tablename__}.xmin"), String)
         session_column = SessionModel.id if model is SessionModel else model.session_id
         versions.append(select(func.md5(func.string_agg(row_version, aggregate_order_by(literal(","), key)))).where(

@@ -15,7 +15,7 @@ from app.api.deps import (
     require_roles,
 )
 from app.api.workspace_access import _require_workspace_mutable, _require_workspace_readable, refuse_retired_workspace
-from app.api.polling import poll_etag, poll_not_modified
+from app.api.polling import poll_etag, poll_not_modified, set_poll_etag
 from app.api.workspace_payloads import artifact_payloads, revision_payloads, save_body, stale_revision_conflict
 from app.api.workspace_progress_poll import progress_etag, progress_not_modified
 from app.api.workspace_conversation_poll import conversation_turn_etag, conversation_poll_etag
@@ -103,20 +103,6 @@ router = APIRouter(prefix="/v1/sessions", tags=["candidate-workspace"])
 _ASSISTANT_TURN_LIMITER = CapacityLimiter(get_settings().assistant_turn_thread_limit)
 
 
-def _set_poll_etag(response: Response, etag: str, version: str, session_id: UUID, user: UserContext) -> None:
-    # Services read in several transactions. Never attach a reusable validator
-    # to a body assembled across a concurrent write (including lazy freeze).
-    # A unique validator is strong but deliberately cannot match the next poll.
-    if workspace_poll_version(str(session_id), tenant_id=user.tenant_id) != version:
-        etag = f'"{uuid4()}"'
-    response.headers["ETag"] = etag
-    response.headers["Cache-Control"] = "private, no-cache"
-
-
-
-
-
-
 @router.get("/{session_id}/workspace/runtime-profile", response_model=CandidateRuntimeProfile)
 def get_runtime_profile(
     session_id: UUID,
@@ -138,7 +124,8 @@ def list_workspace_artifacts(
     response: Response,
     user: UserContext = Depends(require_roles("candidate", "admin", "hiring_manager", "hiring_specialist")),
 ) -> CandidateWorkspaceArtifactListResponse:
-    version = workspace_poll_version(str(session_id), tenant_id=user.tenant_id)
+    # Files are the largest poll body, so messages, events and model calls do not resend them.
+    version = workspace_poll_version(str(session_id), tenant_id=user.tenant_id, files_only=True)
     etag = poll_etag(version, session_id, user, "artifacts")
     unchanged = poll_not_modified(request, etag)
     session = get_session_for_access(session_id, user, access_only=unchanged is not None)
@@ -147,7 +134,7 @@ def list_workspace_artifacts(
         return unchanged
     body = CandidateWorkspaceArtifactListResponse(items=artifact_payloads(
         read_workspace_artifacts(str(session_id), tenant_id=user.tenant_id), session, staff=user.role != "candidate"))
-    _set_poll_etag(response, etag, version, session_id, user)
+    set_poll_etag(response, etag, version, workspace_poll_version(str(session_id), tenant_id=user.tenant_id, files_only=True))
     return body
 
 
@@ -510,7 +497,7 @@ def get_workspace_conversation(
     body = CandidateWorkspaceConversationResponse.model_validate(conversation)
     if expiry := conversation["expiry"]:
         etag = conversation_turn_etag(version, session_id, user, expiry, conversation["live_progress"])
-    _set_poll_etag(response, etag, version, session_id, user)
+    set_poll_etag(response, etag, version, workspace_poll_version(str(session_id), tenant_id=user.tenant_id))
     return body
 
 
@@ -677,7 +664,7 @@ def get_workspace_progress(
         time_remaining_minutes=time_remaining_minutes,
         **clock,
     )
-    _set_poll_etag(response, etag, version, session_id, user)
+    set_poll_etag(response, etag, version, workspace_poll_version(str(session_id), tenant_id=user.tenant_id))
     return body
 
 

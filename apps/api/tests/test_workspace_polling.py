@@ -100,6 +100,10 @@ def test_poll_etag_preserves_body_and_tracks_messages_and_revisions(client, cand
                 content="After", created_by_actor="system",
             )
         changed = client.get(url, headers={**candidate_headers, "If-None-Match": tag})
+        if endpoint == "artifacts" and change == "message":
+            # A message changes no file, so the poll must not resend the file bodies.
+            assert changed.status_code == 304
+            continue
         assert changed.status_code == 200, changed.text
         assert changed.headers["etag"] != tag
         assert changed.json() == client.get(url, headers=candidate_headers).json()
