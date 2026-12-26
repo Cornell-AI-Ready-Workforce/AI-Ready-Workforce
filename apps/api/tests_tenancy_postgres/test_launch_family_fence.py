@@ -92,7 +92,11 @@ def _wait_for_a_lock_wait(owner_engine):
     deadline = time.monotonic() + 3
     with owner_engine.connect() as connection:
         while time.monotonic() < deadline:
-            if connection.execute(text("SELECT count(*) FROM pg_locks WHERE NOT granted")).scalar_one():
+            # pg_locks covers the whole server, so it also shows lock waits of parallel workers.
+            if connection.execute(text(
+                "SELECT count(*) FROM pg_stat_activity "
+                "WHERE datname = current_database() AND wait_event_type = 'Lock'"
+            )).scalar_one():
                 return True
             connection.rollback()
             time.sleep(0.05)
