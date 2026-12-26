@@ -78,3 +78,32 @@ The offline `compare` command remains advisory.
 
 A full job succeeds only with a validated judge and a valid card for each dimension of the unit. Jobs above 240 seconds miss the upper target; 180 seconds is preferred.
 One supervised transport pair gates further repeated comparisons. Production adoption requires reliability evidence; early stream activity alone is insufficient.
+
+## Local persona runs
+
+[The persona runner](../apps/api/scripts/persona_run/command.py) reads the same bundle digest as
+`scenarios check`. It compiles the scoring unit and selects the tiered steps in the declared dimensions.
+The weak persona plans easy steps. The average persona adds medium steps. The strong persona plans all steps.
+The player gets a neutral task summary and its planned acts. A separate review gets the task facts, item
+questions and workspace trace. It sees neither the plan nor the score. Both Codex calls use `xhigh`.
+Each gets one retry for a malformed reply. The review must give exactly one answer per selected item,
+with a value of `yes`, `no` or `cannot_assess`.
+
+The runner uses an existing loopback API and worker. It creates synthetic QA sessions, drives the candidate
+workspace and submits to the stack's scorer. A slot with several eligible files requires an explicit choice.
+The runner reads the served score from the derived research export and the model calls from the raw research
+export. It checks each archive's run ID, kind and file hash, then verifies the scored sessions, dimensions,
+rubric, binding and facts. Only a judge answer of `yes` or `no`
+counts as a chance. For a planned miss, the review distinguishes a skipped act from an observed act without
+credit. Uncertain reviews stay unresolved.
+
+A supervised run covers one person. After owner sign-off, a full run covers four strong, two average and two
+weak people per task, split equally between terse and wordy styles. A finding means no strong person earned
+an item despite at least one chance, or both weak people earned an unplanned item. Two further strong people
+can retest the first finding. The runner prints the number of items without a chance alongside the status.
+The runner writes results beside the bundle. A supervised run writes `participant-check.single.json`.
+The fleet writes `participant-check.json`. When a complete fleet result exists, a failed rerun writes
+`participant-check.failed.json` and a failed follow-up writes `participant-check.follow-up.json`.
+Both leave the complete result intact. Repeating a failed fleet or follow-up reuses complete people
+from the matching result. A changed digest invalidates the result.
+Findings are diagnostic and never block import or release.
