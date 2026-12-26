@@ -11,18 +11,23 @@ import json
 import logging
 import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any, Protocol
 
+from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import RedisError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from app.core.config import get_settings
 from app.providers.llm_call_context import LLMCallContext
 from app.services.candidate_workspace_turn.thought_heading import latest_heading
 
 TTL_SECONDS = 600
-SOCKET_TIMEOUT_SECONDS = 0.5
+SOCKET_TIMEOUT_SECONDS = 0.25
+# After a lost connection, skip the store for this time: every step, heading and poll would wait for the timeout.
+UNREACHABLE_PAUSE_SECONDS = 10.0
 
 logger = logging.getLogger("aiw.turn_progress")
 
@@ -36,12 +41,22 @@ class TurnProgressStore(Protocol):
 class RedisTurnProgressStore:
     def __init__(self, client) -> None:
         self._client = client
+        self._paused_until = 0.0
 
     def set(self, key: str, value: str, *, ttl_seconds: int) -> None:
-        self._client.set(key, value, ex=ttl_seconds)
+        self._call(lambda: self._client.set(key, value, ex=ttl_seconds))
 
     def get(self, key: str) -> str | None:
-        return self._client.get(key)
+        return self._call(lambda: self._client.get(key))
+
+    def _call(self, command: Callable[[], Any]) -> Any:
+        if time.monotonic() < self._paused_until:
+            return None
+        try:
+            return command()
+        except (RedisConnectionError, RedisTimeoutError):
+            self._paused_until = time.monotonic() + UNREACHABLE_PAUSE_SECONDS
+            raise
 
 
 class InMemoryTurnProgressStore:

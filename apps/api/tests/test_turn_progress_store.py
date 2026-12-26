@@ -3,9 +3,12 @@
 import json
 import logging
 from datetime import datetime
+from types import SimpleNamespace
 
 import fakeredis
 import pytest
+from redis.exceptions import RedisError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from app.core.config import get_settings
 from app.providers.llm_call_context import LLMCallContext
@@ -69,11 +72,42 @@ def test_write_failure_logs_without_heading_text_and_the_turn_continues(monkeypa
     assert sink.heading() == "Private Heading Words"
     # The ids live in the message itself: the production log format drops ``extra`` fields.
     records = [record for record in caplog.records if record.name == "aiw.turn_progress"]
-    assert len(records) == 2 and {record.levelno for record in records} == {logging.ERROR}
+    # The heading write came inside the pause after the first failure, so it neither waited nor logged.
+    assert [record.levelno for record in records] == [logging.ERROR]
     assert json.loads(records[0].getMessage()) == {
         "event": "turn_progress_write_failed", "tenant_id": "tenant_a", "session_id": "session-1",
         "assistant_turn_id": "turn-1", "step_index": 2, "error_type": "ConnectionError"}
     assert all("Private Heading" not in str(vars(record)) for record in caplog.records)
+
+
+def test_unreachable_store_is_tried_again_after_the_pause(monkeypatch):
+    server = fakeredis.FakeServer()
+    store = progress.RedisTurnProgressStore(fakeredis.FakeRedis(server=server, decode_responses=True))
+    now = 100.0
+    monkeypatch.setattr(progress, "time", SimpleNamespace(monotonic=lambda: now))
+    store.set(KEY, "{}", ttl_seconds=600)
+    server.connected = False
+    with pytest.raises(RedisError):
+        store.get(KEY)
+    server.connected = True
+    assert store.get(KEY) is None
+    now += progress.UNREACHABLE_PAUSE_SECONDS
+    assert store.get(KEY) == "{}"
+
+
+def test_store_that_never_answers_is_skipped_during_the_pause():
+    commands = []
+
+    class SilentRedis:
+        def get(self, key):
+            commands.append(key)
+            raise RedisTimeoutError("no answer")
+
+    store = progress.RedisTurnProgressStore(SilentRedis())
+    with pytest.raises(RedisTimeoutError):
+        store.get(KEY)
+    assert store.get(KEY) is None
+    assert commands == [KEY]
 
 
 def test_in_process_store_expires_entries():
@@ -94,6 +128,6 @@ def test_store_uses_redis_with_short_socket_timeouts_only_when_configured(monkey
         monkeypatch.setattr(settings, "redis_url", "redis://localhost:6399/0")
         store = progress.get_turn_progress_store()
         connection = store._client.connection_pool.connection_kwargs
-        assert (connection["socket_timeout"], connection["socket_connect_timeout"]) == (0.5, 0.5)
+        assert (connection["socket_timeout"], connection["socket_connect_timeout"]) == (0.25, 0.25)
     finally:
         progress.get_turn_progress_store.cache_clear()
