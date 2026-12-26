@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import io
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -23,6 +24,7 @@ from sqlalchemy import func, select
 from app.db.router import get_session_for_tenant
 from app.models.entities import AppealRequestModel, HumanReviewModel
 from app.models.events import EventLogModel
+from app.models.sessions import SessionModel
 from app.schemas.contracts import ScoreResult
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, is_retired_protocol, stored_scoring_protocol
 from app.services.exporting import assert_export_headers_safe
@@ -31,6 +33,7 @@ from app.repositories.runtime import session_repository
 from app.repositories.store import store
 
 
+_SNAPSHOT_BATCH = 50
 # Keep the stored evidence-gap event types with the metric that counts them.
 _EVIDENCE_GAP_EVENT_TYPES: frozenset[str] = frozenset(
     {"score_evidence_gap", "score_evidence_signals_missing"}
@@ -81,11 +84,15 @@ _CSV_HEADER: tuple[str, ...] = (
 )
 
 
-def _template_id_for_session(session) -> str | None:
-    return score_template_id_from_snapshot(
-        session.instrument_snapshot,
-        requested_template_id=None,
+def _template_ids(db, tenant_id: str, session_ids: Collection[str]) -> dict[str, str | None]:
+    """Read in batches: each snapshot holds the whole scenario, about 600 KB in memory."""
+    rows = db.execute(
+        select(SessionModel.id, SessionModel.instrument_snapshot)
+        .where(SessionModel.tenant_id == tenant_id)
+        .execution_options(yield_per=_SNAPSHOT_BATCH)
     )
+    return {session_id: score_template_id_from_snapshot(snapshot, requested_template_id=None)
+            for session_id, snapshot in rows if session_id in session_ids}
 
 
 def _notice_to_decision_minutes(created_at: datetime, notice_delivered_at: datetime | None) -> float | None:
@@ -102,7 +109,7 @@ def compute_session_metrics(
     """
     # Read the sessions first: a score that commits later must not leave a scored session without its score.
     sessions = {
-        str(session.id): session for session in session_repository.list_sessions(tenant_id)
+        str(session.id): session for session in session_repository.list_session_rows(tenant_id)
         if session.status != "void" and not session.is_preview
     }
     # None marks a retired score.
@@ -111,6 +118,7 @@ def compute_session_metrics(
         for key, payload in store.current_score_results(set(sessions), tenant_id=tenant_id)
     }
     with get_session_for_tenant(tenant_id) as db:
+        template_ids = _template_ids(db, tenant_id, sessions.keys())
         gap_counts = {session_id: count for session_id, count in db.execute(
             select(EventLogModel.session_id, func.count()).where(
                 EventLogModel.tenant_id == tenant_id, EventLogModel.event_type.in_(_EVIDENCE_GAP_EVENT_TYPES),
@@ -126,7 +134,7 @@ def compute_session_metrics(
                 session_id=session.id,
                 candidate_id=session.candidate_id,
                 task_family_id=session.task_family_id,
-                template_id=_template_id_for_session(session),
+                template_id=template_ids.get(key),
                 status=session.status,
                 created_at=session.created_at,
                 updated_at=session.updated_at,

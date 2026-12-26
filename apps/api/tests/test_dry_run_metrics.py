@@ -208,14 +208,14 @@ def test_compute_session_metrics_keeps_serving_score_rules(client, mutation, err
 def test_compute_session_metrics_includes_a_score_that_commits_after_the_session_read(client, monkeypatch):
     del client
     session = create_frozen_session(status="scored")
-    list_sessions = session_repository.list_sessions
+    list_sessions = session_repository.list_session_rows
 
     def list_then_score(tenant_id):
         sessions = list_sessions(tenant_id)
         persist_scored_result(session.id, steps_score(session.id))
         return sessions
 
-    monkeypatch.setattr(session_repository, "list_sessions", list_then_score)
+    monkeypatch.setattr(session_repository, "list_session_rows", list_then_score)
     row, = compute_session_metrics("tenant_a")
     assert (row.has_score, row.overall_score) == (True, 0.7)
 
