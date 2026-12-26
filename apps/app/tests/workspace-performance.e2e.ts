@@ -46,11 +46,12 @@ test(
     const viewer = screen.getByRole("region", MEMO)
     await expect(viewer.getByRole("heading", MEMO)).toBeVisible()
 
-    // Tab switches: Work, the editable Output's editor, then History and back.
-    await expect(viewer.getByRole("tab", "Work")).toBeVisible()
-    await viewer.getByRole("tab", "History").click()
-    await expect(viewer.getByRole("tabpanel", { visible: true }).first()).toContainText(/Revision \d+/)
-    await viewer.getByRole("tab", "Work").click()
+    // View switches: from the editable Output to History and back.
+    const history = viewer.getByRole("button", "History")
+    await expect(history).toHaveAttribute("aria-pressed", "false")
+    await history.click()
+    await expect(viewer.getByRole("region", "History")).toContainText(/Revision \d+/)
+    await history.click()
 
     // Save: text typed at the end of the first heading on the memo's output page.
     const saved = viewer.getByText(/^Saved · revision \d+$/)

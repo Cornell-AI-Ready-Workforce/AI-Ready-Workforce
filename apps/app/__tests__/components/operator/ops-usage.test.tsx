@@ -157,6 +157,18 @@ describe("OpsUsageScreen", () => {
     expect(within(categories).getByText("2,000")).toBeInTheDocument()
   })
 
+  it("shows each category as a share of the selected metric", async () => {
+    renderScreen()
+    await hero()
+
+    const categories = screen.getByRole("region", { name: "By category" })
+    const shares = () => within(categories).getAllByText(/^<?\d+%$/).map((share) => share.textContent)
+    expect(shares()).toEqual(["66%", "34%", "<1%"])
+
+    await userEvent.click(screen.getByRole("button", { name: "Calls" }))
+    expect(shares()).toEqual(["53%", "45%", "1%"])
+  })
+
   it("shows only the categories the API sends, in its order, with an unmapped purpose under its raw key", async () => {
     client.fetchOperatorSpend.mockResolvedValue({
       ...USAGE,

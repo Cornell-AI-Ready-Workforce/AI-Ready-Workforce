@@ -155,7 +155,8 @@ export type OutputPreviewProps = {
   editable?: boolean
   // The email's system-owned date, drawn by the app.
   date?: string | null
-  // History has no tab row, so a deck revision carries its own Notes control.
+  // The title row's Notes switch follows the open deck, so a deck revision in
+  // History carries its own.
   inlineNotesToggle?: boolean
   // The Work view warns when a save or an Assistant update made a slide overflow more (H16).
   showOverflow?: boolean

@@ -1,5 +1,5 @@
 /**
- * The ai_feedback_chat arm: the submitted footer. The narrow-screen drawer
+ * The ai_feedback_chat arm: the submitted footer. The narrow-screen chat
  * scroll is in __tests__/components/candidate/feedback-chat.test.tsx.
  */
 import { describe, expect, it } from "vitest"

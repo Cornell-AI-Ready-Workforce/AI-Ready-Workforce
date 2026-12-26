@@ -4,7 +4,7 @@
 // it was made on, the identity its selections carry to chat, the check before
 // Save, the save itself (output_transaction_v1), and the conflict view's
 // Return to editor. It follows the deck editor's host (deck-editor-host.tsx);
-// the pane calls it, so the draft survives the Work tab leaving and returning.
+// the pane calls it, so the draft survives a visit to History.
 
 import { useRef, useState } from "react"
 

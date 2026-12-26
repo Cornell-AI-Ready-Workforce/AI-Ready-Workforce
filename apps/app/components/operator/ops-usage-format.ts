@@ -65,9 +65,10 @@ export function formatUsd(value: string): string {
   return `$${dollars.toLocaleString("en-US")}.${remainder.toString().padStart(2, "0")}`
 }
 
-/** Axis ticks are JS numbers, so they format directly. */
+/** Axis values are JS numbers, so they format directly; a third decimal keeps $0.025 exact. */
 export function formatAxisUsd(value: number): string {
-  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  if (value > 0 && value < 0.01) return "<$0.01"
+  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`
 }
 
 const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 })
@@ -142,6 +143,22 @@ export function niceMax(peak: number): number {
   const fraction = peak / exponent
   const step = [1, 2, 2.5, 4, 5, 8].find((candidate) => fraction <= candidate) ?? 10
   return step * exponent
+}
+
+/**
+ * Gridlines of the daily chart: quarters of the maximum when the axis can print
+ * each one exactly, else halves. The spend axis prints up to three decimals, the
+ * compact axis two digits. A spend maximum below one cent gets no step in between, because
+ * each one would print the same "<$0.01".
+ */
+export function axisTicks(max: number, metric: UsageMetric): number[] {
+  if (metric === "spend" && max < 0.01) return [0, max]
+  const quarter = max / 4
+  const exact =
+    metric === "spend"
+      ? Number.isInteger(Number((quarter * 100).toFixed(4)))
+      : Number.isInteger(quarter) && Number(quarter.toPrecision(2)) === quarter
+  return exact ? [0, quarter, quarter * 2, quarter * 3, max] : [0, max / 2, max]
 }
 
 // The API sends New York calendar dates ("2026-09-30"); format them as dates,

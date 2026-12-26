@@ -87,7 +87,7 @@ describe("Work and History", () => {
     expect(screen.queryByRole("textbox")).toBeNull()
     expect(screen.queryByRole("button", { name: /^Save/ })).toBeNull()
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
-    expect(screen.getByRole("tab", { name: "Preview" })).toHaveAttribute("data-active")
+    expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
     // The label every read-only Output shows today; the owner's wording pick is open.
     expect(screen.getByText("Source · read only")).toBeInTheDocument()
   })
@@ -110,7 +110,7 @@ describe("Work and History", () => {
         onClose={() => {}}
       />,
     )
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
 
     expect(screen.getByText("Revision 1")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Restore this version" })).toBeNull()
@@ -144,7 +144,7 @@ describe("Work and History", () => {
         onClose={() => {}}
       />,
     )
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
 
     expect(screen.getByRole("button", { name: "Restore this version" })).not.toHaveAttribute("aria-disabled", "true")
   })
@@ -289,9 +289,9 @@ describe("Work and History", () => {
         onClose={() => {}}
       />,
     )
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     fireEvent.click(screen.getByText("View revision"))
-    const historyPanel = screen.getAllByRole("tabpanel").find((panel) => panel.tabIndex === 0)!
+    const historyPanel = screen.getByRole("region", { name: "History" })
     const historyText = within(historyPanel).getByText("Draft the plan")
     const range = document.createRange()
     range.selectNodeContents(historyText)

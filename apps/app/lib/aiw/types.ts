@@ -714,7 +714,7 @@ export interface FeedbackReactionResponse {
 // WS22 arm 3 feedback chat (spec §6a), from the generated OpenAPI schema.
 export type FeedbackChatMessage = ApiSchemas["FeedbackChatMessage"]
 
-/** GET …/feedback-chat. The drawer builds its own chips; `suggestion_chips` is unused. */
+/** GET …/feedback-chat. The chat builds its own chips; `suggestion_chips` is unused. */
 export type FeedbackChatState = ApiSchemas["FeedbackChatState"]
 
 /** POST …/feedback-chat/messages → 202: the stored question and the reply as a pending row (L139), which GET polls until it is delivered or failed. */
@@ -732,7 +732,7 @@ export type FeedbackChatClosedErrorCode =
 // Pilot RCT arm. `ai_feedback` is the treatment (Task 1 → AI feedback →
 // reaction → Task 2); `self_reflection` is the control, where Task 1 feedback is
 // WITHHELD and the candidate writes their own reflection before Task 2;
-// `ai_feedback_chat` (WS22) is the treatment plus the feedback chat drawer.
+// `ai_feedback_chat` (WS22) is the treatment plus the feedback chat.
 export type FeedbackCondition = "self_reflection" | "ai_feedback" | "ai_feedback_chat"
 
 // How a run picks each participant's arm: `randomized` assigns per participant

@@ -132,7 +132,7 @@ describe("steps_v1 report parts", () => {
     expect(screen.queryByText(/Reminder:/)).toBeNull()
   })
 
-  it("renders arm 3 Task 1 as the mock: a talk row on each card, and the drawer open on load", async () => {
+  it("renders arm 3 Task 1 as the mock: a talk row on each card, and the chat open on load", async () => {
     const { container } = renderWithQuery(<SessionFeedbackView sessionId="session-1" snapshot={stepsTask1Snapshot("ai_feedback_chat")} timeLimitMinutes={30} />)
     await waitFor(() => expect(screen.queryByText("Loading the chat")).toBeNull())
     expect(readingOrder(container)).toMatchInlineSnapshot(`

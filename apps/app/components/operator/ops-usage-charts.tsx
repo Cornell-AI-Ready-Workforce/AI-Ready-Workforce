@@ -12,6 +12,7 @@ import {
 } from "recharts"
 
 import {
+  axisTicks,
   categoryLabel,
   categoryTone,
   formatDay,
@@ -41,6 +42,7 @@ interface ChartRow {
 const CHART_CLASS = [
   "aspect-auto w-full tabular-nums",
   "[&_.recharts-cartesian-axis-tick-label_text]:fill-[var(--color-body)] [&_.recharts-cartesian-axis-tick-label_text]:font-mono [&_.recharts-cartesian-axis-tick-label_text]:text-[12px]",
+  "[&_.recharts-label]:font-mono [&_.recharts-label]:text-[12px]",
   "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-[var(--color-accent-tint)]!",
 ].join(" ")
 const NO_CHART_CONFIG = {}
@@ -179,7 +181,7 @@ export function DailyUsageChart({
           ? `${spec.name} per day by category, ${formatDay(first)} to ${formatDay(last)}: ${spec.format(total)} total`
           : `${spec.name} per day by category`
       }
-      className={cn(CHART_CLASS, "h-[268px] max-[760px]:h-[200px]")}
+      className={cn(CHART_CLASS, "h-[316px] max-[760px]:h-[200px]")}
     >
       <BarChart data={rows} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap={gap}>
         <CartesianGrid vertical={false} {...DOTTED} />
@@ -195,7 +197,7 @@ export function DailyUsageChart({
         <YAxis
           width={72}
           domain={[0, max]}
-          ticks={[0, max / 2, max]}
+          ticks={axisTicks(max, metric)}
           tickFormatter={spec.axis}
           tickLine={false}
           axisLine={false}
@@ -247,7 +249,8 @@ export function CategoryUsageChart({
 }) {
   const spec = USAGE_METRICS[metric]
   const rows = rowsFor(days, [category], metric)
-  const max = niceMax(Math.max(0, ...rows.map((row) => row.value)))
+  const peak = Math.max(0, ...rows.map((row) => row.value))
+  const max = niceMax(peak)
   const tone = categoryTone(category)
   const first = days[0]?.date
   const last = days[days.length - 1]?.date
@@ -257,11 +260,20 @@ export function CategoryUsageChart({
       config={NO_CHART_CONFIG}
       role="img"
       aria-label={`${categoryLabel(category)} ${spec.name.toLowerCase()} per day`}
-      className={cn(CHART_CLASS, "h-[112px]")}
+      className={cn(CHART_CLASS, "h-[148px]")}
     >
-      <BarChart data={rows} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barCategoryGap={days.length <= 7 ? "35%" : "25%"}>
+      <BarChart data={rows} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} barCategoryGap={days.length <= 7 ? "35%" : "25%"}>
         <YAxis hide domain={[0, max]} />
-        <ReferenceLine y={max} {...DOTTED} />
+        <ReferenceLine
+          y={max}
+          {...DOTTED}
+          // The scale of this chart: each category has its own, and one without a value has none.
+          label={
+            peak > 0
+              ? { value: spec.axis(max), position: "insideBottomRight", offset: 0, dy: -7, fill: "var(--color-body)" }
+              : undefined
+          }
+        />
         <XAxis
           dataKey="date"
           ticks={first && last ? [first, last] : []}

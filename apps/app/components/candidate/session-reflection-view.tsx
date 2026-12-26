@@ -11,7 +11,8 @@ import { beginTask2, nextTaskSentence } from "@/components/candidate/begin-task-
 import { BeginTask2Gaps, task2Gaps } from "@/components/candidate/begin-task-2-gaps"
 import { FeedbackRetired } from "@/components/candidate/feedback-unavailable"
 import { FeedbackUsefulnessQuestion } from "@/components/candidate/feedback-usefulness-question"
-import { StepsReflectionIntro, StepsReportLayout } from "@/components/candidate/steps-report"
+import { StepsReportLayout } from "@/components/candidate/steps-report-layout"
+import { StepsReflectionIntro } from "@/components/candidate/steps-report"
 import { ScoreWaitCard, type ScoreWaitCopy } from "@/components/candidate/scoring-stepper"
 import { useScoreWait, type ScoreWait } from "@/components/candidate/use-score-wait"
 import { reflectionScorePending, selfAssessmentWait, type WaitPhase } from "@/components/candidate/wait-phase"
@@ -197,7 +198,7 @@ function ReflectionForm({
                 firstOptionRef={firstOptionRef}
               />
             )}
-            <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
+            <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-5">
               <p className="max-w-prose text-[16px] leading-[1.55] text-[var(--color-body)]">
                 {nextTaskSentence(timeLimitMinutes)}
               </p>

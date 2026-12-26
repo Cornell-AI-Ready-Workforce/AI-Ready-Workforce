@@ -123,7 +123,7 @@ test(
     await row.click()
     await expect(viewer.getByRole("heading", fileName, { level: 2 })).toBeVisible()
     await expect.poll(() => pageText(page)).toBe(original)
-    await viewer.getByRole("tab", "History").click()
+    await viewer.getByRole("button", "History").click()
     const history = viewer.getByText(/^Revision \d+$/)
     await expect(history).toHaveCount(1)
     const revision = (await history.textContent())!
@@ -153,7 +153,7 @@ test(
 
     // After the reload the file still has only the revision it had before the tour.
     await row.click()
-    await viewer.getByRole("tab", "History").click()
+    await viewer.getByRole("button", "History").click()
     await expect(viewer.getByText(/^Revision \d+$/)).toHaveText([revision])
   },
 )

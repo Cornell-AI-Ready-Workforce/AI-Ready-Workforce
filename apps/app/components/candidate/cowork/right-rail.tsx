@@ -53,7 +53,7 @@ function StepLabel({ step }: { step: CoworkProgressStep }) {
     )
   }
   return (
-    <span className={cn("text-[15px] leading-[1.3] text-[var(--color-body)]", step.state === "done" && "line-through")}>
+    <span className={cn("text-[15px] leading-[1.3] text-[var(--color-body)]", step.state === "done" && "line-through decoration-[var(--color-border-strong)]")}>
       {step.label}
     </span>
   )
@@ -62,12 +62,12 @@ function StepLabel({ step }: { step: CoworkProgressStep }) {
 function StepRow({ step, index, onStepClick }: { step: CoworkProgressStep; index: number; onStepClick?: (targetId: string) => void }) {
   const linkable = Boolean(step.messageId && onStepClick)
   const content = <><StepCircle step={step} index={index} /><StepLabel step={step} /></>
-  const className = "flex min-h-8 w-full items-start gap-3 py-1 text-left"
+  const className = "flex min-h-8 w-full items-start gap-2.5 px-2 py-1.5 text-left"
   return linkable ? (
     <Button
       type="button"
       onClick={() => onStepClick?.(step.messageId!)}
-      className={cn(className, "h-auto justify-start whitespace-normal rounded-[var(--radius-control)] border-transparent bg-transparent px-0 hover:bg-[var(--color-accent-tint)]")}
+      className={cn(className, "h-auto justify-start whitespace-normal rounded-[var(--radius-control)] border-transparent bg-transparent hover:bg-[var(--color-accent-tint)]")}
     >
       {content}
     </Button>
@@ -78,15 +78,15 @@ function AssistantProgress({ steps, onStepClick }: { steps: CoworkProgressStep[]
   const total = steps.length
   const done = steps.filter((step) => step.state === "done").length
   return (
-    <section className="flex flex-col gap-3 px-3 py-4">
-      <div className="flex items-center justify-between gap-2 px-2">
+    <section className="flex flex-col gap-2 px-3 pt-4 pb-3">
+      <div className="flex h-6 items-center justify-between gap-2 px-2">
         <Eyebrow>Progress</Eyebrow>
-        <span className="text-[12px] tabular-nums text-[var(--color-muted)]">{done} / {total}</span>
+        <span className="text-[13px] tabular-nums text-[var(--color-body)]">{done} / {total}</span>
       </div>
       <Progress
         value={Math.round((done / total) * 100)}
         aria-label="Progress"
-        className="w-full [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:rounded-[var(--radius-pill)] [&_[data-slot=progress-track]]:bg-[var(--color-surface-sunken)] [&_[data-slot=progress-indicator]]:bg-[var(--color-accent)]"
+        className="px-2 [&_[data-slot=progress-track]]:h-2 [&_[data-slot=progress-track]]:rounded-[var(--radius-pill)] [&_[data-slot=progress-track]]:bg-[var(--color-surface-sunken)] [&_[data-slot=progress-indicator]]:bg-[var(--color-accent)]"
       />
       <div className="flex flex-col" aria-live="polite">
         {steps.map((step, index) => <StepRow key={step.id} step={step} index={index} onStepClick={onStepClick} />)}
@@ -97,22 +97,26 @@ function AssistantProgress({ steps, onStepClick }: { steps: CoworkProgressStep[]
 
 function ArtifactRow({
   artifact,
+  openArtifactId,
   onArtifactOpen,
 }: {
   artifact: CoworkArtifact
+  openArtifactId: string | null
   onArtifactOpen?: (artifactId: string, title: string, trigger: HTMLButtonElement) => void
 }) {
   const artifactId = artifact.artifactId
+  const open = artifactId !== undefined && artifactId === openArtifactId
   const displayName = artifactBasename(artifact.name)
   // Only a `source` file can be attached; the backend refuses `read_only`.
   const attachableId = artifact.status === "source" ? artifactId : undefined
   return (
-    <div className="flex min-h-10 items-center gap-2 rounded-[var(--radius-control)]">
+    <div className={cn("flex min-h-9 items-center rounded-[var(--radius-control)]", open && "bg-[var(--color-accent-tint-hi)]")}>
       <Button
         type="button"
         variant="quiet"
         id={artifactId ? `workspace-artifact-${artifactId}` : undefined}
         aria-label={`Open ${displayName}`}
+        aria-current={open || undefined}
         disabled={!artifactId || !onArtifactOpen}
         onClick={(event) => {
           if (artifactId) onArtifactOpen?.(artifactId, artifact.name, event.currentTarget)
@@ -128,9 +132,11 @@ function ArtifactRow({
         }}
         className="h-auto min-h-9 min-w-0 flex-1 items-center justify-start gap-2.5 whitespace-normal rounded-[var(--radius-control)] px-2 py-1.5 text-left disabled:opacity-70"
       >
-        <FileTypeIcon ext={artifact.ext} deck={artifact.deck} className="mt-0 text-[var(--color-muted)]" />
+        <span className="flex w-5 shrink-0 justify-center">
+          <FileTypeIcon ext={artifact.ext} deck={artifact.deck} className="mt-0 size-[18px] text-[var(--color-body)]" />
+        </span>
         {/* L741: the icon and the name only, on one line. */}
-        <FileNameLine name={displayName} className="flex-1 text-[15px] leading-[1.35] text-[var(--color-label)]" />
+        <FileNameLine name={displayName} className={cn("flex-1 text-[15px] leading-[1.35]", open ? "font-medium text-[var(--color-heading)]" : "text-[var(--color-label)]")} />
       </Button>
     </div>
   )
@@ -163,7 +169,7 @@ function sourceTree(artifacts: CoworkArtifact[]): SourceFolder {
   return root
 }
 
-function SourceFolderRows({ node, depth, onArtifactOpen }: { node: SourceFolder; depth: number; onArtifactOpen?: (artifactId: string, title: string, trigger: HTMLButtonElement) => void }) {
+function SourceFolderRows({ node, depth, openArtifactId, onArtifactOpen }: { node: SourceFolder; depth: number; openArtifactId: string | null; onArtifactOpen?: (artifactId: string, title: string, trigger: HTMLButtonElement) => void }) {
   const folders = [...node.folders.values()].toSorted((left, right) => left.name.localeCompare(right.name))
   const files = node.files.toSorted((left, right) => left.name.localeCompare(right.name))
   return (
@@ -180,13 +186,13 @@ function SourceFolderRows({ node, depth, onArtifactOpen }: { node: SourceFolder;
             <span className="truncate">{folder.name}</span>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <SourceFolderRows node={folder} depth={depth + 1} onArtifactOpen={onArtifactOpen} />
+            <SourceFolderRows node={folder} depth={depth + 1} openArtifactId={openArtifactId} onArtifactOpen={onArtifactOpen} />
           </CollapsibleContent>
         </Collapsible>
       ))}
       {files.map((artifact) => (
         <div key={artifact.artifactId ?? artifact.path ?? artifact.name} style={{ paddingLeft: `${depth * 12}px` }}>
-          <ArtifactRow artifact={artifact} onArtifactOpen={onArtifactOpen} />
+          <ArtifactRow artifact={artifact} openArtifactId={openArtifactId} onArtifactOpen={onArtifactOpen} />
         </div>
       ))}
     </>
@@ -197,31 +203,34 @@ function FileSection({
   title,
   artifacts,
   emptyCopy,
+  openArtifactId,
   onArtifactOpen,
   folders = false,
 }: {
   title: string
   artifacts: CoworkArtifact[]
   emptyCopy: string
+  openArtifactId: string | null
   onArtifactOpen?: (artifactId: string, title: string, trigger: HTMLButtonElement) => void
   folders?: boolean
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-1.5 px-3 py-4">
-      <div className="flex items-center justify-between gap-2 px-2">
+    <section aria-label={title} className="flex flex-col gap-1.5 px-3 pt-4 pb-3">
+      <div className="flex h-6 items-center justify-between gap-2 px-2">
         <Eyebrow>{title}</Eyebrow>
-        {artifacts.length > 0 ? <span className="text-[12px] tabular-nums text-[var(--color-muted)]">{artifacts.length}</span> : null}
+        {artifacts.length > 0 ? <span className="text-[13px] tabular-nums text-[var(--color-body)]">{artifacts.length}</span> : null}
       </div>
       {artifacts.length === 0 ? (
         <p className="px-2 text-[14px] text-[var(--color-muted)]">{emptyCopy}</p>
       ) : folders ? (
-        <div className="flex flex-col"><SourceFolderRows node={sourceTree(artifacts)} depth={0} onArtifactOpen={onArtifactOpen} /></div>
+        <div className="flex flex-col"><SourceFolderRows node={sourceTree(artifacts)} depth={0} openArtifactId={openArtifactId} onArtifactOpen={onArtifactOpen} /></div>
       ) : (
         <div className="flex flex-col">
           {artifacts.map((artifact) => (
             <ArtifactRow
               key={artifact.artifactId ?? artifact.name}
               artifact={artifact}
+              openArtifactId={openArtifactId}
               onArtifactOpen={onArtifactOpen}
             />
           ))}
@@ -236,11 +245,14 @@ const SOURCE_STATUSES = new Set(["source", "read_only"])
 export function RightRail({
   steps,
   artifacts,
+  openArtifactId = null,
   onStepClick,
   onArtifactOpen,
 }: {
   steps: CoworkProgressStep[]
   artifacts: CoworkArtifact[]
+  // The file in the open file pane; its row is marked.
+  openArtifactId?: string | null
   onStepClick?: (targetId: string) => void
   onArtifactOpen?: (artifactId: string, title: string, trigger: HTMLButtonElement) => void
 }) {
@@ -257,10 +269,11 @@ export function RightRail({
           title="Outputs"
           artifacts={outputs}
           emptyCopy="No outputs yet"
+          openArtifactId={openArtifactId}
           onArtifactOpen={onArtifactOpen}
         />
-        <FileSection title="Sources" artifacts={sources} emptyCopy="No source files" onArtifactOpen={onArtifactOpen} folders />
-        {unclassified.length > 0 ? <FileSection title="Unclassified files" artifacts={unclassified} emptyCopy="" onArtifactOpen={onArtifactOpen} /> : null}
+        <FileSection title="Sources" artifacts={sources} emptyCopy="No source files" openArtifactId={openArtifactId} onArtifactOpen={onArtifactOpen} folders />
+        {unclassified.length > 0 ? <FileSection title="Unclassified files" artifacts={unclassified} emptyCopy="" openArtifactId={openArtifactId} onArtifactOpen={onArtifactOpen} /> : null}
       </div>
     </aside>
   )

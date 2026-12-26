@@ -16,7 +16,13 @@ import {
   ZERO_METRIC,
   type UsageMetric,
 } from "@/components/operator/ops-usage-format"
-import { formatCount, numericCellClassName, portalTableClassName } from "@/components/portal/portal-format"
+import {
+  formatCount,
+  formatPercent,
+  numericCellClassName,
+  portalFixedTableClassName,
+  portalTableClassName,
+} from "@/components/portal/portal-format"
 import {
   PageHead,
   PageTitle,
@@ -116,21 +122,22 @@ function MetricCells({ metric }: { metric: OperatorSpendMetric | null }) {
   )
 }
 
+// Fixed widths, so the five number columns share their positions in both tables.
 function MetricHeads() {
   return (
     <>
-      <TableHead className="text-right">Spend</TableHead>
-      <TableHead className="text-right">Input tokens</TableHead>
-      <TableHead className="text-right">Output tokens</TableHead>
-      <TableHead className="text-right">Calls</TableHead>
-      <TableHead className="text-right">Unpriced</TableHead>
+      <TableHead className="w-[10%] text-right">Spend</TableHead>
+      <TableHead className="w-[11.5%] text-right">Input tokens</TableHead>
+      <TableHead className="w-[12%] text-right">Output tokens</TableHead>
+      <TableHead className="w-[9%] text-right">Calls</TableHead>
+      <TableHead className="w-[9%] text-right">Unpriced</TableHead>
     </>
   )
 }
 
 function ModelTable({ models }: { models: OperatorSpendResponse["by_model"] }) {
   return (
-    <Table className={cn(portalTableClassName, "min-w-[680px]")}>
+    <Table className={cn(portalTableClassName, portalFixedTableClassName)}>
       <TableHeader>
         <TableRow>
           <TableHead>Model</TableHead>
@@ -165,10 +172,10 @@ function ModelTable({ models }: { models: OperatorSpendResponse["by_model"] }) {
 
 function OrganizationTable({ organizations }: { organizations: OperatorSpendResponse["by_organization"] }) {
   return (
-    <Table className={cn(portalTableClassName, "min-w-[820px]")}>
+    <Table className={cn(portalTableClassName, portalFixedTableClassName)}>
       <TableHeader>
         <TableRow>
-          <TableHead>Organization</TableHead>
+          <TableHead className="w-[19%]">Organization</TableHead>
           <TableHead>Status</TableHead>
           <MetricHeads />
         </TableRow>
@@ -183,16 +190,16 @@ function OrganizationTable({ organizations }: { organizations: OperatorSpendResp
         ) : (
           organizations.map((organization) => (
             <TableRow key={organization.organization_id}>
-              <TableCell>
+              <TableCell className="[&_span]:whitespace-normal">
                 <span className="block font-medium text-[var(--color-heading)]">{organization.name}</span>
                 <SubLine>{organization.slug}</SubLine>
               </TableCell>
               <TableCell>
-                <span className="flex flex-col items-start gap-1">
+                <span className="flex items-center gap-3">
                   <StatusBadge display={describeOperatorTenantStatus(organization.status)} size="portal" />
                   {organization.error ? (
                     // Same code-then-detail treatment as the Organizations list read failure.
-                    <span className="inline-flex flex-wrap items-baseline gap-x-2">
+                    <span className="flex min-w-0 flex-col">
                       <span className="font-mono text-portal-micro text-[var(--color-label)]">{organization.error.code}</span>
                       <span className="text-portal-micro text-[var(--color-body)]">{organization.error.detail}</span>
                     </span>
@@ -225,24 +232,24 @@ function UsageBody({
   return (
     <>
       <div className="flex flex-col gap-[22px]">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="text-portal-label text-[var(--color-body)] uppercase">{spec.hero}</div>
-            <div className="mt-2 text-portal-hero tabular-nums text-[var(--color-heading)] max-[760px]:text-[52px]">
-              {spec.format(usage.total)}
-            </div>
+        <div>
+          <div className="text-portal-label text-[var(--color-body)] uppercase">{spec.hero}</div>
+          <div className="mt-2 text-portal-hero tabular-nums text-[var(--color-heading)] max-[760px]:text-[52px]">
+            {spec.format(usage.total)}
           </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
+          <ul aria-label="Categories" className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-portal-small text-[var(--color-body)]">
+            {categories.map((category) => (
+              <li key={category} className="inline-flex items-center gap-2">
+                <Swatch category={category} />
+                {categoryLabel(category)}
+              </li>
+            ))}
+          </ul>
           <SegmentedControl label="Metric" options={METRIC_OPTIONS} value={metric} onValueChange={onMetricChange} small />
         </div>
-        <ul aria-label="Categories" className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-portal-small text-[var(--color-body)]">
-          {categories.map((category) => (
-            <li key={category} className="inline-flex items-center gap-2">
-              <Swatch category={category} />
-              {categoryLabel(category)}
-            </li>
-          ))}
-        </ul>
-        <Suspense fallback={<ChartFallback className="h-[268px] max-[760px]:h-[200px]" />}>
+        <Suspense fallback={<ChartFallback className="h-[316px] max-[760px]:h-[200px]" />}>
           <DailyUsageChart days={usage.daily} categories={categories} metric={metric} total={usage.total} />
         </Suspense>
         <UsageStats total={usage.total} />
@@ -251,17 +258,29 @@ function UsageBody({
       <PortalSection labelledBy="usage-categories">
         <SectionTitle id="usage-categories">By category</SectionTitle>
         <RuledBlock>
-          <div className="grid grid-cols-3 gap-x-8 gap-y-7 pt-[18px] max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1">
-            {categories.map((category) => (
-              <div key={category} className="min-w-0">
+          <div className="grid grid-cols-6 gap-x-8 gap-y-9 pt-[18px] max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1">
+            {categories.map((category, index) => (
+              <div
+                key={category}
+                className={cn(
+                  "min-w-0",
+                  // Two charts fill the first row when the last row of three would have an empty cell.
+                  index < 2 && categories.length % 3 === 2 ? "min-[1101px]:col-span-3" : "min-[1101px]:col-span-2",
+                )}
+              >
                 <div className="flex items-center gap-2 text-portal-small text-[var(--color-label)]">
                   <Swatch category={category} />
                   {categoryLabel(category)}
                 </div>
-                <div className="mt-1.5 mb-2.5 text-portal-stat tabular-nums text-[var(--color-heading)]">
-                  {spec.format(byCategory.get(category) ?? ZERO_METRIC)}
+                <div className="mt-1.5 mb-1 flex items-baseline gap-2.5 tabular-nums">
+                  <span className="text-portal-stat text-[var(--color-heading)]">
+                    {spec.format(byCategory.get(category) ?? ZERO_METRIC)}
+                  </span>
+                  <span className="text-portal-small text-[var(--color-body)]">
+                    {formatPercent(spec.value(byCategory.get(category) ?? ZERO_METRIC), spec.value(usage.total))}
+                  </span>
                 </div>
-                <Suspense fallback={<ChartFallback className="h-[112px]" />}>
+                <Suspense fallback={<ChartFallback className="h-[148px]" />}>
                   <CategoryUsageChart days={usage.daily} category={category} metric={metric} />
                 </Suspense>
               </div>

@@ -21,9 +21,9 @@ async function openFollowUp(app: App, screen: Screen, browser: Browser) {
   return { sessionId: seeded.sessionId, ...(await openFile(screen, FOLLOW_UP)) }
 }
 
-// The Work tab's sender line, stored From and avatar, as the page draws them.
+// The open email's sender line, stored From and avatar, as the page draws them.
 async function senderParts(browser: Browser) {
-  const [header] = await emailHeaders(browser, '[role="tabpanel"]')
+  const [header] = await emailHeaders(browser, "[data-file-view]")
   return {
     me: header.find((node) => node.drawn === "me-from"),
     from: header.find((node) => node.field === "from")!,

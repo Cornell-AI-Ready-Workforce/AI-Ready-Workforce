@@ -386,4 +386,4 @@ def validate_and_repair_tips(tips, bundle, provider, context, traces, *, first_c
 # When fixed copy changes, add a new version/hash pair in test_feedback_copy_version.py
 # and apps/app/__tests__/lib/feedback-copy-version.test.ts.
 # Never change an existing version's hash. Prompts and code-only edits do not bump this.
-FEEDBACK_COPY_VERSION = "v0.1.18"
+FEEDBACK_COPY_VERSION = "v0.1.19"

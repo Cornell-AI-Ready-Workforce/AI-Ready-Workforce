@@ -73,10 +73,10 @@ export function placeBubble(lines: SelectionLine[], visible: Box, size: BubbleSi
   return { left: place.left - size.width / 2, top: place.top }
 }
 
-// The part of the pane on screen: the tab panel that scrolls the preview, an
+// The part of the pane on screen: the file view that scrolls the preview, an
 // inner scroll box that holds it (History's Before and After), and the window.
 export function visiblePane(preview: Element, view: Window): Box {
-  const boxes = [preview.closest("[data-deck-scroll]"), preview.closest('[role="tabpanel"]') ?? preview]
+  const boxes = [preview.closest("[data-deck-scroll]"), preview.closest("[data-file-view]") ?? preview]
     .flatMap((element) => (element ? [element.getBoundingClientRect()] : []))
   return boxes.reduce<Box>(
     (visible, box) => ({

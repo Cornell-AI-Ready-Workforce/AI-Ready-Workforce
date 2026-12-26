@@ -30,9 +30,9 @@ import type {
 import type { AddWorkspaceContext } from "./context-selection"
 import { fileDraftSaves } from "./file-draft-saves"
 import { draftAdapter, type DraftAdapter } from "./formats/draft-adapter"
-import { FileViewerTabs, FileViewStatus, TITLE_BADGE_CLASS } from "./file-viewer-tabs"
+import { FileViewerBody, FileViewStatus, TITLE_BADGE_CLASS } from "./file-viewer-body"
 import { EDITABLE_ARTIFACT_STATUSES, type FileDraft, RESTORE_COPY, useFileDraft, type SaveInput } from "./use-file-draft"
-import { useTabSwitchTiming } from "./use-tab-switch-timing"
+import { useViewSwitchTiming } from "./use-view-switch-timing"
 import { WorkspacePausedContext } from "./workspace-paused"
 
 // The floating "assistant updated" notice is pinned this many pixels above the
@@ -42,10 +42,8 @@ import { WorkspacePausedContext } from "./workspace-paused"
 // put while the document scrolls.
 export const COWORK_UPDATED_NOTICE_INSET_PX = 60
 
-function artifactStatusLabel(status: string): string {
-  if (status === "source" || status === "read_only") return "Source"
-  if (EDITABLE_ARTIFACT_STATUSES.has(status) || status === "generated_evidence") return "Output"
-  return "Unclassified"
+function isOutputStatus(status: string): boolean {
+  return EDITABLE_ARTIFACT_STATUSES.has(status) || status === "generated_evidence"
 }
 
 type FileViewerMode = "preview" | "source" | "history"
@@ -53,7 +51,7 @@ type FileViewerMode = "preview" | "source" | "history"
 // The views the open file offers and the one it shows. Source files are
 // read-only and unmodifiable (owner decision 2026-08-25), so History belongs
 // only to output artifacts — never to a source. "Source" here is exactly the
-// status the header badge labels "Source".
+// status the title row labels "Source · read only".
 function fileViewerModes(artifact: CandidateWorkspaceArtifact | null, mode: FileViewerMode, canEdit: boolean, canEditLegacy: boolean) {
   const isSource = artifact !== null && (artifact.status === "source" || artifact.status === "read_only")
   const showHistory = artifact !== null && !isSource
@@ -142,7 +140,7 @@ export type FileViewerPaneHandle = {
   saveDraft: () => Promise<boolean> | null
 }
 
-// React Compiler skips this pane and the hooks and tabs it composes ("use no
+// React Compiler skips this pane and the hooks and views it composes ("use no
 // memo"): compiling them would change when their parts re-render.
 export function FileViewerPane({
   ref,
@@ -237,7 +235,7 @@ export function FileViewerPane({
   } = draft
   const title = artifactBasename(artifact?.title ?? requestedTitle)
   const { isSource, showHistory, isEditableOutput, activeMode } = fileViewerModes(artifact, mode, canEdit, canEditLegacy)
-  const { switchTab, endTabSwitch } = useTabSwitchTiming(activeMode, setMode)
+  const { switchView, endViewSwitch } = useViewSwitchTiming(activeMode, setMode)
   const titleId = "cowork-file-viewer-title"
   const saves = fileDraftSaves(draft, { onSave, onReadLatestArtifact, onDirtyChange, onArtifactUpdated })
   const adapter = draftAdapter(draft, saves)
@@ -254,7 +252,7 @@ export function FileViewerPane({
     onClose()
   }
 
-  // Records the view the candidate switched to. Work and Preview name the
+  // Records the view the candidate switched to. The file's own view names the
   // saved revision on screen: a draft with changes shows its base revision,
   // never a newer one that waits behind Load latest.
   const recordView = (viewMode: CandidateWorkspaceArtifactViewMode, revisionId?: string | null) => {
@@ -300,30 +298,29 @@ export function FileViewerPane({
 
   return (
     <section
-      ref={endTabSwitch}
+      ref={endViewSwitch}
       aria-labelledby={titleId}
       aria-busy={loading || saving || undefined}
       data-testid="cowork-file-viewer"
       onKeyDown={handleKeyDown}
       className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--color-surface-card)]"
     >
-      <header className="flex min-h-14 items-center gap-3 px-4 py-3">
+      {/* The file name shortens first; the controls take a second line only when it would keep under 96 px. */}
+      <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
         {/* A tour do-it step keeps the file open: its pane is the step's anchor (L751). */}
         <Button ref={closeButtonRef} autoFocus={autoFocusCloseButton} type="button" variant="quiet" onClick={requestClose} disabled={tourDemo} aria-label="Close file" className="size-8 shrink-0 p-0">
           <XIcon className="size-4" aria-hidden="true" />
         </Button>
-        <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="truncate text-[16px] font-semibold text-[var(--color-heading)]">{title}</h2>
+        <div className="min-w-0 flex-[1_1_96px]">
+          <h2 id={titleId} className="truncate text-[18px] font-semibold tracking-[-0.01em] text-[var(--color-heading)]">{title}</h2>
         </div>
         {artifact ? (
-          isSource ? (
-            <FileViewStatus artifact={artifact} draft={draft} activeMode={activeMode} recordView={recordView} markdownSource={markdownSource}
-              setMarkdownSource={setMarkdownSource} isSource submitted={submitted} tourDemo={tourDemo} />
-          ) : (
-            <span className={TITLE_BADGE_CLASS}>
-              {artifactStatusLabel(artifact.status)}
-            </span>
-          )
+          <>
+            {isSource || isOutputStatus(artifact.status) ? null : <span className={TITLE_BADGE_CLASS}>Unclassified</span>}
+            <FileViewStatus artifact={artifact} draft={draft} activeMode={activeMode} setMode={switchView} onModeChange={onModeChange}
+              recordView={recordView} markdownSource={markdownSource} setMarkdownSource={setMarkdownSource} isSource={isSource}
+              showHistory={showHistory} submitted={submitted} tourDemo={tourDemo} />
+          </>
         ) : null}
       </header>
       {loading ? <p role="status" className="p-4 text-[15px] text-[var(--color-body)]">Opening file…</p> : null}
@@ -334,21 +331,15 @@ export function FileViewerPane({
       ) : null}
       {refreshState ? <RefreshFailedAlert refreshState={refreshState} onRetry={onRetryRefresh} /> : null}
       {artifact ? (
-        <FileViewerTabs
+        <FileViewerBody
           artifact={artifact}
           title={title}
           draft={draft}
           saves={saves}
           activeMode={activeMode}
-          setMode={switchTab}
-          onModeChange={onModeChange}
           recordView={recordView}
           markdownSource={markdownSource}
-          setMarkdownSource={setMarkdownSource}
-          isSource={isSource}
-          isEditableOutput={isEditableOutput}
           showHistory={showHistory}
-          submitted={submitted}
           tourDemo={tourDemo}
           textEditorRef={textEditorRef}
           onReadLatestArtifact={onReadLatestArtifact}

@@ -74,7 +74,7 @@ export const chartLabels = (browser: Browser) =>
     return Array.from(root?.querySelectorAll("[data-chart-render] text.aiw-chart-label") ?? [], (node) => node.textContent ?? "")
   })
 
-// The email header of each page in a region (the Work tab; a History
+// The email header of each page in a region (the open file's view; a History
 // revision's Before and After), as the page shows it: the mail look's drawn
 // nodes (with their generated words) and the stored fields, in order, each with
 // its display and outline style, and the mask image its ::before draws (the

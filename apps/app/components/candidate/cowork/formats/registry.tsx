@@ -1,8 +1,8 @@
 "use client"
 
 // The frontend format registry's React half (architecture/workspace-formats.md
-// § Frontend registry): for each server format ID, its Work view (the Work or
-// Preview tab, with the editor where there is one) and its History body. The
+// § Frontend registry): for each server format ID, its Work view (the
+// document, with the editor where there is one) and its History body. The
 // data half, draft adapter and anchor, is format-spec.ts.
 
 import type { ComponentType } from "react"

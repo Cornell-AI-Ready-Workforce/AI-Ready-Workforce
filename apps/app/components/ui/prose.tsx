@@ -186,13 +186,13 @@ const HEADING_SIZE: Record<1 | 2 | 3, string> = {
 }
 
 // `workspace` is the workspace assistant chat. `report` is the feedback chat
-// drawer at the steps report's text scale (owner pick, 5 Oct 2026). It also sets
+// at the steps report's text scale (owner pick, 5 Oct 2026). It also sets
 // a paragraph that is only a quoted message in its own block, like the example
-// message in the report cards; the drawer bubble is the subtle surface, so the
+// message in the report cards; the chat bubble is the subtle surface, so the
 // block uses the card surface. Prose renders Assistant text only, so it wraps
 // with overflow-wrap: anywhere, as the chat thread does: a long link breaks
 // inside itself only when it cannot fit on a line, and its full width does not
-// widen the reply's box (the feedback drawer's bubble) past its column.
+// widen the reply's box (the feedback chat's bubble) past its column.
 type ProseVariant = "workspace" | "report"
 
 const VARIANT_CLASS: Record<ProseVariant, string> = {

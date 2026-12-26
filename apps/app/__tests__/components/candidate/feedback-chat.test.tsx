@@ -1,10 +1,10 @@
 /**
- * WS22 arm 3 chat drawer on the Task 1 report (spec §6, C2; L90, L94, L137,
+ * WS22 arm 3 chat on the Task 1 report (spec §6, C2; L90, L94, L137,
  * L139; owner picks 3A and 4B): open with the history loaded when the report
  * loads, no offer card or close control, the three suggestion chips, the cards'
  * talk buttons, sends through the BFF route, the length limit, the pending
  * reply the POST answers with and the poll that ends it, the running and
- * failed-reply states, the drawer's place at each width, the reply's text scale
+ * failed-reply states, the chat's place at each width, the reply's text scale
  * and quote block, the message limit, and closing when Task 2 begins without
  * Begin Task 2 waiting on it.
  */
@@ -128,7 +128,7 @@ function routeFetch(handlers: {
   vi.stubGlobal("fetch", fetchMock)
 }
 
-function drawer(): HTMLElement {
+function chat(): HTMLElement {
   return screen.getByRole("complementary", { name: "Chat about your feedback" })
 }
 
@@ -138,7 +138,7 @@ function talkButton(label: string): HTMLElement {
 
 async function renderArm3(overrides = {}) {
   const view = renderWithQuery(<SessionFeedbackView sessionId="session-1" snapshot={stepsTask1Snapshot("ai_feedback_chat", overrides)} />)
-  await waitFor(() => expect(within(drawer()).queryByText("Loading the chat")).toBeNull())
+  await waitFor(() => expect(within(chat()).queryByText("Loading the chat")).toBeNull())
   return view
 }
 
@@ -159,7 +159,7 @@ function shownSeconds(running: HTMLElement): number {
   return Number(/(\d+)s$/.exec(running.textContent ?? "")?.[1])
 }
 
-// user-event waits on the same fake clock as the drawer.
+// user-event waits on the same fake clock as the chat.
 function setupUser() {
   return userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) })
 }
@@ -170,7 +170,7 @@ function sentBodies(): string[] {
     .map(([, init]) => (JSON.parse(String((init as RequestInit).body)) as { text: string }).text)
 }
 
-describe("feedback chat drawer", () => {
+describe("feedback chat", () => {
   beforeEach(() => {
     mockLaunchNextAttempt.mockReset()
     mockSubmitReaction.mockReset()
@@ -192,28 +192,28 @@ describe("feedback chat drawer", () => {
     routeFetch({})
     renderWithQuery(<SessionFeedbackView sessionId="session-1" snapshot={stepsTask1Snapshot("ai_feedback_chat")} />)
 
-    // Owner pick 3A: the drawer is there from the report's load and loads the history at once.
-    expect(drawer()).toHaveClass("flex")
-    await waitFor(() => expect(within(drawer()).queryByText("Loading the chat")).toBeNull())
+    // Owner pick 3A: the chat is there from the report's load and loads the history at once.
+    expect(chat()).toHaveClass("flex")
+    await waitFor(() => expect(within(chat()).queryByText("Loading the chat")).toBeNull())
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(within(drawer()).getByRole("heading", { name: "Chat about your feedback" })).toBeInTheDocument()
+    expect(within(chat()).getByRole("heading", { name: "Chat about your feedback" })).toBeInTheDocument()
     expect(screen.queryByText("Would you like to talk about your feedback?")).toBeNull()
     expect(screen.queryByRole("button", { name: "Talk about it" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Hide the chat" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Close the chat" })).toBeNull()
     // L137: "Feedback assistant" names replies only; no reply shows yet.
-    expect(within(drawer()).queryByText("Feedback assistant")).toBeNull()
-    expect(within(drawer()).queryByText("You")).toBeNull()
+    expect(within(chat()).queryByText("Feedback assistant")).toBeNull()
+    expect(within(chat()).queryByText("You")).toBeNull()
     // The icon-only send control carries no text.
     expect(
-      within(drawer())
+      within(chat())
         .getAllByRole("button")
         .map((button) => button.textContent)
         .filter(Boolean),
     ).toEqual([NEXT_TIME, "Why did I lose points on Discernment?", "Help me understand this feedback"])
-    expect(within(drawer()).getByRole("button", { name: NEXT_TIME })).toHaveClass("text-[13px]")
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toBeInTheDocument()
-    expect(drawer()).not.toHaveTextContent("Closes when")
+    expect(within(chat()).getByRole("button", { name: NEXT_TIME })).toHaveClass("text-[13px]")
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toBeInTheDocument()
+    expect(chat()).not.toHaveTextContent("Closes when")
     expect(fetchMock).toHaveBeenCalledWith(CHAT_URL, expect.objectContaining({ method: "GET" }))
   })
 
@@ -221,10 +221,10 @@ describe("feedback chat drawer", () => {
     [false, "smooth"],
     [true, "auto"],
   ] as const)(
-    "at 1040 px and below puts the drawer in the report before the reflection, and a talk press brings it into view (reduced motion %s)",
+    "at 1160 px and below puts the chat in the report before the reflection, and a talk press brings it into view (reduced motion %s)",
     async (reduceMotion, behavior) => {
       vi.stubGlobal("matchMedia", (query: string) => ({
-        matches: query === "(width < 1041px)" || (reduceMotion && query === "(prefers-reduced-motion: reduce)"),
+        matches: query === "(width < 1161px)" || (reduceMotion && query === "(prefers-reduced-motion: reduce)"),
         media: query,
         addEventListener: () => {},
         removeEventListener: () => {},
@@ -236,14 +236,14 @@ describe("feedback chat drawer", () => {
 
       expect(screen.getAllByRole("complementary", { name: "Chat about your feedback" })).toHaveLength(1)
       const reflect = screen.getByRole("heading", { name: "Reflect on Task 1" })
-      expect(drawer().compareDocumentPosition(reflect)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-      expect(document.getElementById("report-section-diligence")?.compareDocumentPosition(drawer())).toBe(
+      expect(chat().compareDocumentPosition(reflect)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      expect(document.getElementById("report-section-diligence")?.compareDocumentPosition(chat())).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       )
 
       await user.click(talkButton("Discernment"))
       expect(scroll).toHaveBeenCalledTimes(1)
-      expect(scroll.mock.contexts[0]).toBe(drawer())
+      expect(scroll.mock.contexts[0]).toBe(chat())
       expect(scroll).toHaveBeenCalledWith({ behavior, block: "start" })
       scroll.mockRestore()
     },
@@ -260,7 +260,7 @@ describe("feedback chat drawer", () => {
     })
     const user = setupUser()
     await renderArm3()
-    await user.type(within(drawer()).getByRole("textbox", { name: "Type a question" }), "Half a question")
+    await user.type(within(chat()).getByRole("textbox", { name: "Type a question" }), "Half a question")
 
     for (const [key, label] of CARDS) {
       const button = talkButton(label)
@@ -268,10 +268,10 @@ describe("feedback chat drawer", () => {
       expect(button.closest(`#report-section-${key}`)).not.toBeNull()
       await user.click(button)
       expect(sentBodies().at(-1)).toBe(`Let’s talk about my feedback for ${label}`)
-      expect(await within(drawer()).findByText(`Reply to: Let’s talk about my feedback for ${label}`)).toBeInTheDocument()
+      expect(await within(chat()).findByText(`Reply to: Let’s talk about my feedback for ${label}`)).toBeInTheDocument()
     }
     expect(sentBodies()).toHaveLength(4)
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toHaveValue("Half a question")
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toHaveValue("Half a question")
   })
 
   it("turns every talk button off while a send is out and while its reply is pending", async () => {
@@ -290,12 +290,12 @@ describe("feedback chat drawer", () => {
       answer(pendingTurn("Let’s talk about my feedback for Delegation"))
     })
     await nextPoll()
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("Thinking…")
+    expect(within(chat()).getByRole("status")).toHaveTextContent("Thinking…")
     expect(buttons.every((button) => (button as HTMLButtonElement).disabled)).toBe(true)
 
     finishReply({ text: "Here is the answer." })
     await nextPoll()
-    expect(await within(drawer()).findByText("Here is the answer.")).toBeInTheDocument()
+    expect(await within(chat()).findByText("Here is the answer.")).toBeInTheDocument()
     expect(buttons.every((button) => !(button as HTMLButtonElement).disabled)).toBe(true)
   })
 
@@ -308,7 +308,7 @@ describe("feedback chat drawer", () => {
 
     await user.click(talkButton("Diligence"))
 
-    expect(await within(drawer()).findByText(endLine)).toBeInTheDocument()
+    expect(await within(chat()).findByText(endLine)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: TALK_NAME })).toBeNull()
   })
 
@@ -318,15 +318,15 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    await user.click(within(drawer()).getByRole("button", { name: NEXT_TIME }))
+    await user.click(within(chat()).getByRole("button", { name: NEXT_TIME }))
     expect(sentBodies()).toEqual([NEXT_TIME])
-    expect(within(drawer()).getAllByText("You")).toHaveLength(1)
+    expect(within(chat()).getAllByText("You")).toHaveLength(1)
     // Pilot feedback item 09: every chip goes after the first message.
-    expect(within(drawer()).queryByRole("button", { name: "Help me understand this feedback" })).toBeNull()
-    const sending = within(drawer()).getByRole("status")
+    expect(within(chat()).queryByRole("button", { name: "Help me understand this feedback" })).toBeNull()
+    const sending = within(chat()).getByRole("status")
     expect(sending).toHaveTextContent("Thinking…")
     expect(shownSeconds(sending)).toBe(0)
-    expect(within(drawer()).getByRole("button", { name: "Send message" })).toBeDisabled()
+    expect(within(chat()).getByRole("button", { name: "Send message" })).toBeDisabled()
 
     await act(async () => {
       answer(pendingTurn(NEXT_TIME))
@@ -334,16 +334,16 @@ describe("feedback chat drawer", () => {
     // The poll runs only once the stored pending reply is in the list.
     await nextPoll()
     // The stored rows took the place of the local ones: one question, one running row.
-    expect(within(drawer()).getAllByText("You")).toHaveLength(1)
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("Thinking…")
-    expect(within(drawer()).getByRole("button", { name: "Send message" })).toBeDisabled()
+    expect(within(chat()).getAllByText("You")).toHaveLength(1)
+    expect(within(chat()).getByRole("status")).toHaveTextContent("Thinking…")
+    expect(within(chat()).getByRole("button", { name: "Send message" })).toBeDisabled()
 
     finishReply({ text: "Before you submit, read the final plan once." })
     await nextPoll()
-    expect(await within(drawer()).findByText("Before you submit, read the final plan once.")).toBeInTheDocument()
-    expect(within(drawer()).getAllByText("Feedback assistant")).toHaveLength(1)
-    expect(within(drawer()).queryByRole("status")).toBeNull()
-    expect(within(drawer()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
+    expect(await within(chat()).findByText("Before you submit, read the final plan once.")).toBeInTheDocument()
+    expect(within(chat()).getAllByText("Feedback assistant")).toHaveLength(1)
+    expect(within(chat()).queryByRole("status")).toBeNull()
+    expect(within(chat()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
 
     // No reply is pending, so the polling stopped.
     const loads = chatLoads()
@@ -357,7 +357,7 @@ describe("feedback chat drawer", () => {
     routeFetch({ send: ({ text }) => pendingTurn(text) })
     const user = setupUser()
     await renderArm3()
-    await user.click(within(drawer()).getByRole("button", { name: NEXT_TIME }))
+    await user.click(within(chat()).getByRole("button", { name: NEXT_TIME }))
     await nextPoll()
 
     // The next poll fails, and so does its one retry, so the load ends in error.
@@ -368,17 +368,17 @@ describe("feedback chat drawer", () => {
     })
     expect(chatLoads()).toBe(loads + 2)
     expect(failingLoads).toBe(0)
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("Thinking…")
-    expect(within(drawer()).getByText(NEXT_TIME)).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("alert")).toBeNull()
-    expect(within(drawer()).queryByText("The chat couldn’t load.")).toBeNull()
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toBeEnabled()
+    expect(within(chat()).getByRole("status")).toHaveTextContent("Thinking…")
+    expect(within(chat()).getByText(NEXT_TIME)).toBeInTheDocument()
+    expect(within(chat()).queryByRole("alert")).toBeNull()
+    expect(within(chat()).queryByText("The chat couldn’t load.")).toBeNull()
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toBeEnabled()
 
     // Polling goes on; the next poll succeeds and delivers the reply.
     finishReply({ text: "Before you submit, read the final plan once." })
     await nextPoll()
-    expect(await within(drawer()).findByText("Before you submit, read the final plan once.")).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("alert")).toBeNull()
+    expect(await within(chat()).findByText("Before you submit, read the final plan once.")).toBeInTheDocument()
+    expect(within(chat()).queryByRole("alert")).toBeNull()
   })
 
   it("stops polling and drops the running row once a load answers that the chat is closed while a reply is pending", async () => {
@@ -396,17 +396,17 @@ describe("feedback chat drawer", () => {
       },
     })
     await renderArm3()
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("Thinking…")
+    expect(within(chat()).getByRole("status")).toHaveTextContent("Thinking…")
 
     closedOnServer = true
     await nextPoll()
-    expect(await within(drawer()).findByText("The chat is closed.")).toBeInTheDocument()
+    expect(await within(chat()).findByText("The chat is closed.")).toBeInTheDocument()
     // The closed line is the only status left: no running state and no clock.
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("The chat is closed.")
-    expect(within(drawer()).queryByText("Thinking…")).toBeNull()
-    expect(within(drawer()).queryByText("Still writing. This can take a minute.")).toBeNull()
-    expect(within(drawer()).queryByText(/^\d+s$/)).toBeNull()
-    expect(within(drawer()).queryByRole("button", { name: "Retry" })).toBeNull()
+    expect(within(chat()).getByRole("status")).toHaveTextContent("The chat is closed.")
+    expect(within(chat()).queryByText("Thinking…")).toBeNull()
+    expect(within(chat()).queryByText("Still writing. This can take a minute.")).toBeNull()
+    expect(within(chat()).queryByText(/^\d+s$/)).toBeNull()
+    expect(within(chat()).queryByRole("button", { name: "Retry" })).toBeNull()
 
     const loads = chatLoads()
     await act(async () => {
@@ -419,18 +419,18 @@ describe("feedback chat drawer", () => {
     routeFetch({ send: ({ text }) => pendingTurn(text) })
     const user = setupUser()
     await renderArm3()
-    await user.click(within(drawer()).getByRole("button", { name: NEXT_TIME }))
+    await user.click(within(chat()).getByRole("button", { name: NEXT_TIME }))
     await nextPoll()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50_000)
     })
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("Thinking…")
+    expect(within(chat()).getByRole("status")).toHaveTextContent("Thinking…")
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10_000)
     })
-    const running = within(drawer()).getByRole("status")
+    const running = within(chat()).getByRole("status")
     expect(running).toHaveTextContent("Still writing. This can take a minute.")
     expect(running).not.toHaveTextContent("Thinking…")
     expect(shownSeconds(running)).toBeGreaterThanOrEqual(60)
@@ -453,24 +453,24 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    const running = within(drawer()).getByRole("status")
+    const running = within(chat()).getByRole("status")
     expect(running).toHaveTextContent("Still writing. This can take a minute.")
     expect(shownSeconds(running)).toBe(75)
 
     // The composer still takes typing, but nothing sends while the reply is pending.
-    const composer = within(drawer()).getByRole("textbox", { name: "Type a question" })
+    const composer = within(chat()).getByRole("textbox", { name: "Type a question" })
     await user.type(composer, "A follow-up{Enter}")
     expect(composer).toBeEnabled()
     expect(composer).toHaveValue("A follow-up")
-    expect(within(drawer()).getByRole("button", { name: "Send message" })).toBeDisabled()
-    expect(within(drawer()).queryByRole("button", { name: "Help me understand this feedback" })).toBeNull()
+    expect(within(chat()).getByRole("button", { name: "Send message" })).toBeDisabled()
+    expect(within(chat()).queryByRole("button", { name: "Help me understand this feedback" })).toBeNull()
     expect(sentBodies()).toEqual([])
 
     await nextPoll()
     finishReply({ text: "Here is the answer." })
     await nextPoll()
-    expect(await within(drawer()).findByText("Here is the answer.")).toBeInTheDocument()
-    expect(within(drawer()).getByRole("button", { name: "Send message" })).toBeEnabled()
+    expect(await within(chat()).findByText("Here is the answer.")).toBeInTheDocument()
+    expect(within(chat()).getByRole("button", { name: "Send message" })).toBeEnabled()
     const loads = chatLoads()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(9000)
@@ -483,16 +483,16 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    await user.type(within(drawer()).getByRole("textbox", { name: "Type a question" }), "Why a 3?{Shift>}{Enter}{/Shift}Not a 4?{Enter}")
+    await user.type(within(chat()).getByRole("textbox", { name: "Type a question" }), "Why a 3?{Shift>}{Enter}{/Shift}Not a 4?{Enter}")
 
     expect(sentBodies()).toEqual(["Why a 3?\nNot a 4?"])
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toHaveValue("")
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toHaveValue("")
   })
 
   it("does not send on the Enter that confirms an IME composition", async () => {
     routeFetch({ send: ({ text }) => pendingTurn(text) })
     await renderArm3()
-    const composer = within(drawer()).getByRole("textbox", { name: "Type a question" })
+    const composer = within(chat()).getByRole("textbox", { name: "Type a question" })
 
     fireEvent.change(composer, { target: { value: "なぜ3ですか" } })
     fireEvent.keyDown(composer, { key: "Enter", isComposing: true })
@@ -506,20 +506,20 @@ describe("feedback chat drawer", () => {
     routeFetch({ send: ({ text }) => pendingTurn(text) })
     const user = setupUser()
     await renderArm3()
-    const composer = within(drawer()).getByRole("textbox", { name: "Type a question" })
+    const composer = within(chat()).getByRole("textbox", { name: "Type a question" })
 
     fireEvent.change(composer, { target: { value: "a".repeat(8001) } })
-    await user.click(within(drawer()).getByRole("button", { name: "Send message" }))
-    expect(within(drawer()).getByRole("alert")).toHaveTextContent(
+    await user.click(within(chat()).getByRole("button", { name: "Send message" }))
+    expect(within(chat()).getByRole("alert")).toHaveTextContent(
       "Your message is over 8,000 characters. Shorten it and send again.",
     )
     expect(sentBodies()).toEqual([])
     expect(composer).toHaveValue("a".repeat(8001))
 
     fireEvent.change(composer, { target: { value: "a".repeat(8000) } })
-    await user.click(within(drawer()).getByRole("button", { name: "Send message" }))
+    await user.click(within(chat()).getByRole("button", { name: "Send message" }))
     expect(sentBodies()).toEqual(["a".repeat(8000)])
-    expect(within(drawer()).queryByRole("alert")).toBeNull()
+    expect(within(chat()).queryByRole("alert")).toBeNull()
   })
 
   it.each([
@@ -530,10 +530,10 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    await user.click(within(drawer()).getByRole("button", { name: NEXT_TIME }))
+    await user.click(within(chat()).getByRole("button", { name: NEXT_TIME }))
     finishReply(reply)
     await nextPoll()
-    const failure = await within(drawer()).findByRole("alert")
+    const failure = await within(chat()).findByRole("alert")
     expect(failure).toHaveTextContent("The reply failed. Try again.")
 
     await user.click(within(failure).getByRole("button", { name: "Retry" }))
@@ -557,10 +557,10 @@ describe("feedback chat drawer", () => {
     })
     const user = setupUser()
     await renderArm3()
-    const composer = within(drawer()).getByRole("textbox", { name: "Type a question" })
+    const composer = within(chat()).getByRole("textbox", { name: "Type a question" })
 
     await user.type(composer, "Why a 3?{Enter}")
-    expect(await within(drawer()).findByRole("alert")).toHaveTextContent("Your message couldn’t be sent. Try again.")
+    expect(await within(chat()).findByRole("alert")).toHaveTextContent("Your message couldn’t be sent. Try again.")
     expect(composer).toHaveValue("Why a 3?")
 
     // Send A, type B while it is out, then A fails: A stays with a retry and B stays in the composer.
@@ -568,25 +568,25 @@ describe("feedback chat drawer", () => {
     await user.type(composer, "What is Discernment?{Enter}")
     await user.type(composer, "Draft B")
     await act(async () => held.fail?.())
-    expect(await within(drawer()).findByRole("alert")).toHaveTextContent("Your message couldn’t be sent. Try again.")
-    expect(within(drawer()).getByText("What is Discernment?")).toBeInTheDocument()
+    expect(await within(chat()).findByRole("alert")).toHaveTextContent("Your message couldn’t be sent. Try again.")
+    expect(within(chat()).getByText("What is Discernment?")).toBeInTheDocument()
     expect(composer).toHaveValue("Draft B")
 
     // Sending B instead of retrying A leaves A's failure and Retry in place.
     await user.type(composer, "{Enter}")
     finishReply({ text: "Reply to: Draft B" })
     await nextPoll()
-    expect(await within(drawer()).findByText("Reply to: Draft B")).toBeInTheDocument()
-    const failure = within(drawer()).getByRole("alert")
+    expect(await within(chat()).findByText("Reply to: Draft B")).toBeInTheDocument()
+    const failure = within(chat()).getByRole("alert")
     expect(failure).toHaveTextContent("Your message couldn’t be sent. Try again.")
-    expect(within(drawer()).getByText("What is Discernment?")).toBeInTheDocument()
+    expect(within(chat()).getByText("What is Discernment?")).toBeInTheDocument()
 
     await user.click(within(failure).getByRole("button", { name: "Retry" }))
     finishReply({ text: "Reply to: What is Discernment?" })
     await nextPoll()
-    expect(await within(drawer()).findByText("Reply to: What is Discernment?")).toBeInTheDocument()
+    expect(await within(chat()).findByText("Reply to: What is Discernment?")).toBeInTheDocument()
     expect(sentBodies()).toEqual(["Why a 3?", "What is Discernment?", "Draft B", "What is Discernment?"])
-    expect(within(drawer()).queryByRole("alert")).toBeNull()
+    expect(within(chat()).queryByRole("alert")).toBeNull()
   })
 
   it("says the chat is closed when a send is refused with a chat 409, with no retry", async () => {
@@ -594,12 +594,12 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    await user.type(within(drawer()).getByRole("textbox", { name: "Type a question" }), "Why a 3?{Enter}")
+    await user.type(within(chat()).getByRole("textbox", { name: "Type a question" }), "Why a 3?{Enter}")
 
-    expect(await within(drawer()).findByText("The chat is closed.")).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("alert")).toBeNull()
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toBeDisabled()
-    expect(within(drawer()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
+    expect(await within(chat()).findByText("The chat is closed.")).toBeInTheDocument()
+    expect(within(chat()).queryByRole("alert")).toBeNull()
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toBeDisabled()
+    expect(within(chat()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
   })
 
   it("ends the list with the limit line and disables the composer when the history load reports every message sent", async () => {
@@ -618,13 +618,13 @@ describe("feedback chat drawer", () => {
     })
     await renderArm3()
 
-    const status = within(drawer()).getByRole("status")
+    const status = within(chat()).getByRole("status")
     expect(status).toHaveTextContent("You’ve sent all 40 messages.")
     expect(status.parentElement?.lastElementChild).toBe(status)
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toBeDisabled()
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toBeDisabled()
     // A Retry of the last reply would only be refused.
-    expect(within(drawer()).queryByRole("button", { name: "Retry" })).toBeNull()
-    expect(within(drawer()).queryByText("The chat is closed.")).toBeNull()
+    expect(within(chat()).queryByRole("button", { name: "Retry" })).toBeNull()
+    expect(within(chat()).queryByText("The chat is closed.")).toBeNull()
     expect(screen.queryByRole("button", { name: TALK_NAME })).toBeNull()
   })
 
@@ -633,13 +633,13 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    await user.type(within(drawer()).getByRole("textbox", { name: "Type a question" }), "Why a 3?{Enter}")
+    await user.type(within(chat()).getByRole("textbox", { name: "Type a question" }), "Why a 3?{Enter}")
 
-    expect(await within(drawer()).findByText("You’ve sent all 40 messages.")).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("alert")).toBeNull()
-    expect(within(drawer()).queryByRole("button", { name: "Retry" })).toBeNull()
-    expect(within(drawer()).getByRole("textbox", { name: "Type a question" })).toBeDisabled()
-    expect(within(drawer()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
+    expect(await within(chat()).findByText("You’ve sent all 40 messages.")).toBeInTheDocument()
+    expect(within(chat()).queryByRole("alert")).toBeNull()
+    expect(within(chat()).queryByRole("button", { name: "Retry" })).toBeNull()
+    expect(within(chat()).getByRole("textbox", { name: "Type a question" })).toBeDisabled()
+    expect(within(chat()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
   })
 
   it("drops the Retry of an unsent question once a later send reaches the limit", async () => {
@@ -658,19 +658,19 @@ describe("feedback chat drawer", () => {
     })
     const user = setupUser()
     await renderArm3()
-    const composer = within(drawer()).getByRole("textbox", { name: "Type a question" })
+    const composer = within(chat()).getByRole("textbox", { name: "Type a question" })
 
     // A fails while B sits in the composer, so A stays in the list with its Retry.
     await user.type(composer, "What is Discernment?{Enter}")
     await user.type(composer, "Draft B")
     await act(async () => held.fail?.())
-    expect(await within(drawer()).findByRole("button", { name: "Retry" })).toBeInTheDocument()
+    expect(await within(chat()).findByRole("button", { name: "Retry" })).toBeInTheDocument()
 
     await user.type(composer, "{Enter}")
 
-    expect(await within(drawer()).findByText("You’ve sent all 40 messages.")).toBeInTheDocument()
-    expect(within(drawer()).getByText("What is Discernment?")).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("button", { name: "Retry" })).toBeNull()
+    expect(await within(chat()).findByText("You’ve sent all 40 messages.")).toBeInTheDocument()
+    expect(within(chat()).getByText("What is Discernment?")).toBeInTheDocument()
+    expect(within(chat()).queryByRole("button", { name: "Retry" })).toBeNull()
   })
 
   it("drops the Retry of an unsent question once a history load reports the limit", async () => {
@@ -687,13 +687,13 @@ describe("feedback chat drawer", () => {
     })
     const user = setupUser()
     await renderArm3()
-    const composer = within(drawer()).getByRole("textbox", { name: "Type a question" })
+    const composer = within(chat()).getByRole("textbox", { name: "Type a question" })
 
     // A fails while B sits in the composer, so A stays in the list with its Retry.
     await user.type(composer, "What is Discernment?{Enter}")
     await user.type(composer, "Draft B")
     await act(async () => held.fail?.())
-    expect(await within(drawer()).findByRole("button", { name: "Retry" })).toBeInTheDocument()
+    expect(await within(chat()).findByRole("button", { name: "Retry" })).toBeInTheDocument()
 
     // B is sent; the other messages were sent from another tab, so the poll for
     // B's reply reports the limit.
@@ -711,9 +711,9 @@ describe("feedback chat drawer", () => {
     )
     await nextPoll()
 
-    expect(await within(drawer()).findByText("You’ve sent all 40 messages.")).toBeInTheDocument()
-    expect(within(drawer()).getByText("What is Discernment?")).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("button", { name: "Retry" })).toBeNull()
+    expect(await within(chat()).findByText("You’ve sent all 40 messages.")).toBeInTheDocument()
+    expect(within(chat()).getByText("What is Discernment?")).toBeInTheDocument()
+    expect(within(chat()).queryByRole("button", { name: "Retry" })).toBeNull()
   })
 
   it.each(["feedback_chat_not_task_1", "scoring_protocol_retired"])(
@@ -722,8 +722,8 @@ describe("feedback chat drawer", () => {
       vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ detail: "closed", error_code: errorCode }, 409)))
       renderWithQuery(<SessionFeedbackView sessionId="session-1" snapshot={stepsTask1Snapshot("ai_feedback_chat")} />)
 
-      expect(await within(drawer()).findByText("The chat is closed.")).toBeInTheDocument()
-      expect(within(drawer()).queryByRole("button", { name: "Retry" })).toBeNull()
+      expect(await within(chat()).findByText("The chat is closed.")).toBeInTheDocument()
+      expect(within(chat()).queryByRole("button", { name: "Retry" })).toBeNull()
       expect(screen.queryByRole("button", { name: TALK_NAME })).toBeNull()
     },
   )
@@ -737,20 +737,20 @@ describe("feedback chat drawer", () => {
           message({ id: "q1", role: "candidate", text: NEXT_TIME }),
           message({ id: "a1", role: "assistant", text: "Read the final version before you submit." }),
         ],
-        // The backend's fixed list; the drawer builds its own chips.
+        // The backend's fixed list; the chat builds its own chips.
         suggestion_chips: [NEXT_TIME, "Why did I lose points on [dimension]?", "Help me understand this feedback"],
         candidate_message_count: 1,
         candidate_message_limit: LIMIT,
       },
     })
     const { unmount } = await renderArm3()
-    expect(within(drawer()).getByText("Read the final version before you submit.")).toBeInTheDocument()
-    expect(within(drawer()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
+    expect(within(chat()).getByText("Read the final version before you submit.")).toBeInTheDocument()
+    expect(within(chat()).queryByRole("button", { name: NEXT_TIME })).toBeNull()
     unmount()
 
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ detail: "unavailable" }, 502)))
     renderWithQuery(<SessionFeedbackView sessionId="session-1" snapshot={stepsTask1Snapshot("ai_feedback_chat")} />)
-    const failure = await within(drawer()).findByRole("alert", {}, { timeout: 4000 })
+    const failure = await within(chat()).findByRole("alert", {}, { timeout: 4000 })
     expect(failure).toHaveTextContent("The chat couldn’t load.")
     expect(within(failure).getByRole("button", { name: "Retry" })).toBeInTheDocument()
   })
@@ -772,8 +772,8 @@ describe("feedback chat drawer", () => {
     const user = setupUser()
     await renderArm3()
 
-    await user.click(within(drawer()).getByRole("button", { name: NEXT_TIME }))
-    expect(within(drawer()).getByRole("status")).toHaveTextContent("Thinking…")
+    await user.click(within(chat()).getByRole("button", { name: NEXT_TIME }))
+    expect(within(chat()).getByRole("status")).toHaveTextContent("Thinking…")
 
     fireEvent.change(document.getElementById("reflection-did_well") as HTMLTextAreaElement, {
       target: { value: "I planned the work before asking.".padEnd(100, ".") },
@@ -791,7 +791,7 @@ describe("feedback chat drawer", () => {
     expect(screen.queryByRole("button", { name: TALK_NAME })).toBeNull()
   })
 
-  it("renders no drawer or talk button when the backend says the chat is not available, or for arm 2", () => {
+  it("renders no chat or talk button when the backend says the chat is not available, or for arm 2", () => {
     routeFetch({})
     const { unmount } = renderWithQuery(
       <SessionFeedbackView sessionId="session-1"

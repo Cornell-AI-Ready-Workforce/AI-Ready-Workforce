@@ -192,7 +192,7 @@ function TimeFact({ timeLimitMinutes, secondTask }: { timeLimitMinutes: number; 
 
 function LaunchFact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[96px_1fr] gap-3">
+    <div className="grid gap-x-3 gap-y-0.5 py-3.5 max-lg:grid-cols-[96px_1fr]">
       <dt className="font-semibold text-[var(--color-heading)]">{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -201,7 +201,7 @@ function LaunchFact({ label, children }: { label: string; children: ReactNode })
 
 function LaunchFacts({ timeLimitMinutes, secondTask }: { timeLimitMinutes: number | null; secondTask: boolean }) {
   return (
-    <dl className="flex flex-col gap-2 rounded-[var(--radius-box)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-5 py-4 text-[17px] leading-[1.65] text-[var(--color-label)]">
+    <dl className="flex flex-col divide-y divide-[var(--color-border-strong)] rounded-[var(--radius-box)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-2 text-[17px] leading-[1.55] text-[var(--color-label)]">
       <LaunchFact label="Role">{ROLE_FACT}</LaunchFact>
       {timeLimitMinutes === null ? null : (
         <LaunchFact label="Time">
@@ -275,18 +275,18 @@ export default async function CandidateSessionLaunchPage({
   }
 
   return (
-    <main className="min-h-screen bg-[var(--color-canvas)] px-6 pt-14 pb-12 text-[var(--color-heading)]">
+    <main className="flex min-h-screen flex-col justify-center bg-[var(--color-canvas)] px-6 py-8 text-[var(--color-heading)]">
       {/* L609: one paper sheet holds the whole column. */}
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7 rounded-[var(--radius-sheet)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-8 py-10 sm:px-16 sm:pt-14 sm:pb-12">
-        <div className="flex items-stretch gap-5">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-7 rounded-[var(--radius-sheet)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-8 py-10 sm:px-14 lg:grid-cols-[minmax(0,1fr)_376px] lg:gap-x-14">
+        <div className="flex items-stretch gap-5 lg:col-span-2">
           <Image
             src="/brand/logo.png"
-            width={86}
-            height={86}
+            width={72}
+            height={72}
             alt=""
             aria-hidden="true"
             unoptimized
-            className="h-[86px] w-[86px] shrink-0 object-contain"
+            className="h-[72px] w-[72px] shrink-0 object-contain"
           />
           <h1 className="self-center text-balance text-[36px] font-medium leading-[1.2] tracking-[-0.02em] text-[var(--color-heading)]">
             Cornell AI-Ready Workforce Initiative Simulation Center
@@ -309,13 +309,15 @@ export default async function CandidateSessionLaunchPage({
 
         <LaunchFeedbackSkills scoringDimensions={scoringDimensions} />
 
-        <LaunchFacts timeLimitMinutes={timeLimitMinutes} secondTask={secondTask} />
+        <div className="flex flex-col gap-5 lg:col-start-2 lg:row-start-2">
+          <LaunchFacts timeLimitMinutes={timeLimitMinutes} secondTask={secondTask} />
 
-        <form method="post" action={action}>
-          <Button type="submit" variant="primary" size="lg" className="h-12 w-full rounded-[var(--radius-box)]">
-            Begin the task
-          </Button>
-        </form>
+          <form method="post" action={action}>
+            <Button type="submit" variant="primary" size="lg" className="h-12 w-full rounded-[var(--radius-box)]">
+              Begin the task
+            </Button>
+          </form>
+        </div>
       </div>
     </main>
   )

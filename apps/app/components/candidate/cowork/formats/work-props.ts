@@ -6,7 +6,7 @@ import type { AddWorkspaceContext, ContextSelectionSource } from "@/components/c
 import type { FileDraftSaves } from "@/components/candidate/cowork/file-draft-saves"
 import type { FileDraft } from "@/components/candidate/cowork/use-file-draft"
 
-/** What every format's Work view (the Work or Preview tab) receives from the file pane. */
+/** What every format's Work view (the document, History closed) receives from the file pane. */
 export type FormatWorkProps = {
   artifact: CandidateWorkspaceArtifact
   title: string

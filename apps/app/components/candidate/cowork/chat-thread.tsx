@@ -51,7 +51,7 @@ function UserMessage({
       id={messageDomId(message.id)}
       className="ml-auto flex max-w-[min(660px,100%)] flex-col items-end gap-1"
     >
-      <span className="text-[12px] font-medium text-[var(--color-muted)]">
+      <span className="text-[13px] font-semibold text-[var(--color-body)]">
         You
       </span>
       {attached.length > 0 ? (
@@ -140,8 +140,9 @@ function AssistantMessage({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-1">
+      <div className="-ml-1.5 flex items-center gap-1">
         <IconButton
+          className="text-[var(--color-body)]"
           label={copied ? "Copied" : "Copy message"}
           onClick={copy}
           icon={copied ? <CheckIcon className="size-[14px]" /> : <CopyIcon className="size-[14px]" />}
@@ -245,7 +246,7 @@ export function ChatThread({
     ? `transport:${assistantTransportFailure.requestMessageId}:${assistantTransportFailure.retryOfAssistantTurnId ?? "initial"}`
     : null
   return (
-    <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 px-10 py-6 wrap-anywhere" aria-live="polite">
+    <div className="mx-auto flex w-full max-w-[768px] flex-col gap-6 px-6 py-6 wrap-anywhere" aria-live="polite">
       {items.map((item) => {
         if (item.kind === "message") {
           const message = item.message

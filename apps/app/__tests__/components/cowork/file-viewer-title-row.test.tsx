@@ -1,7 +1,8 @@
 /**
- * L585: a source shows its read-only label, and its Source or Notes switch, in
- * the title row and has no second bar; an output keeps both rows. L586: an
- * empty output field shows no mark but keeps one line.
+ * A file has one title row and no second bar. A source shows its read-only
+ * label and its Source or Notes switch there (L585); an output shows its save
+ * status with the revision, and History (L787). L586: an empty output field
+ * shows no mark but keeps one line.
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
@@ -50,29 +51,18 @@ function open(artifact: CandidateWorkspaceArtifact, props: Partial<Parameters<ty
 }
 
 const titleRow = () => screen.getByTestId("cowork-file-viewer").querySelector("header")!
-// The "Output" badge as an output's title row renders it.
-function outputBadgeClass(): string {
-  const output = textArtifact("memo.txt", "Before", "active")
-  const { unmount } = open(output, { editable: true, onSave: vi.fn() })
-  const className = screen.getByText("Output").className
-  unmount()
-  return className
-}
 const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 describe("the title row of a source (L585)", () => {
   it("shows the read-only label as the title-row badge and renders no second bar", () => {
-    const outputBadge = outputBadgeClass()
     open(textArtifact("roster.txt", "Plain text", "source"))
     const label = screen.getByText("Source · read only")
     expect(titleRow().contains(label)).toBe(true)
-    expect(label.className).toBe(outputBadge)
     // The title shortens at a narrow panel; the badge keeps one line.
     expect(label).toHaveClass("shrink-0", "whitespace-nowrap")
     expect(screen.getAllByText("Source · read only")).toHaveLength(1)
-    // After the title row comes the tab root, whose first child is the content, not a bar.
-    expect(titleRow().nextElementSibling!.firstElementChild).toHaveAttribute("role", "tabpanel")
-    expect(screen.queryByRole("tablist")).toBeNull()
+    expect(titleRow().nextElementSibling).toHaveAttribute("data-file-view")
+    expect(screen.queryByRole("button", { name: "History" })).toBeNull()
   })
 
   it("keeps the live label text in a submitted session", () => {
@@ -117,17 +107,52 @@ describe("the title row of a source (L585)", () => {
   })
 })
 
-describe("the rows of an output (L585)", () => {
-  it("keeps the Output badge in the title row and the tabs and save status in the second bar", () => {
-    const output = textArtifact("memo.txt", "Before", "active")
-    open(output, { editable: true, onSave: vi.fn(), revisions: [output.latest_revision!] })
-    expect(titleRow().textContent).toContain("Output")
-    expect(titleRow().querySelector("button[aria-pressed]")).toBeNull()
+describe("the title row of an output (L787)", () => {
+  const output = textArtifact("memo.txt", "Before", "active")
+  const editable = { editable: true, onSave: vi.fn(), revisions: [output.latest_revision!] }
+
+  it("shows the save status with the revision, then History, with no second bar and no Output label", () => {
+    open(output, editable)
     const status = screen.getByText("Saved · revision 1")
-    expect(titleRow().contains(status)).toBe(false)
-    expect(status.closest("div")!.parentElement!.contains(screen.getByRole("tablist"))).toBe(true)
-    expect(screen.getByRole("tab", { name: "Work" })).toBeInTheDocument()
-    expect(screen.getByRole("tab", { name: "History" })).toBeInTheDocument()
+    const history = screen.getByRole("button", { name: "History" })
+    expect(titleRow().contains(status)).toBe(true)
+    expect(titleRow().contains(history)).toBe(true)
+    expect(before(status, history)).toBe(true)
+    expect(screen.queryByText("Output")).toBeNull()
+    expect(screen.queryByRole("tablist")).toBeNull()
+    expect(titleRow().nextElementSibling).toHaveAttribute("data-file-view")
+  })
+
+  it("opens History with one press and goes back to the kept draft with the next", () => {
+    const onView = vi.fn()
+    open(output, { ...editable, onView })
+    fireEvent.change(screen.getByRole("textbox", { name: "Work for memo.txt" }), { target: { value: "My draft" } })
+    const history = screen.getByRole("button", { name: "History" })
+    expect(history).toHaveAttribute("aria-pressed", "false")
+
+    fireEvent.click(history)
+    expect(history).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("region", { name: "History" })).toHaveTextContent("Revision 1")
+    expect(screen.queryByRole("textbox")).toBeNull()
+    expect(screen.getByText("Unsaved changes")).toBeInTheDocument()
+
+    fireEvent.click(history)
+    expect(history).toHaveAttribute("aria-pressed", "false")
+    expect(screen.queryByRole("region", { name: "History" })).toBeNull()
+    expect(screen.getByRole("textbox", { name: "Work for memo.txt" })).toHaveValue("My draft")
+    expect(onView).toHaveBeenLastCalledWith("artifact-memo.txt", { view_mode: "preview", revision_id: "revision-a" })
+  })
+
+  it("keeps History in a submitted session", () => {
+    open(output, { submitted: true, revisions: [output.latest_revision!] })
+    expect(titleRow().contains(screen.getByText("Submitted · read only"))).toBe(true)
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
+    expect(screen.getByRole("region", { name: "History" })).toHaveTextContent("Revision 1")
+  })
+
+  it("keeps the label of a file with an unknown status", () => {
+    open(textArtifact("odd.txt", "Text", "imported"))
+    expect(titleRow().contains(screen.getByText("Unclassified"))).toBe(true)
   })
 })
 

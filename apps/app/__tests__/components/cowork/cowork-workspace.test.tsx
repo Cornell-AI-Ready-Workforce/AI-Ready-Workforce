@@ -1342,7 +1342,7 @@ describe("Cowork Workspace — free panel resize", () => {
     await screen.findByTestId("resizable-panel-active-file")
 
     const navigator = screen.getByTestId("resizable-panel-files")
-    expect(navigator).toHaveAttribute("data-default-size", "13%")
+    expect(navigator).toHaveAttribute("data-default-size", "17%")
     expect(navigator).toHaveAttribute("data-min-size", "192")
     expect(navigator).not.toHaveAttribute("data-max-size")
     const activeFile = screen.getByTestId("resizable-panel-active-file")
@@ -1353,7 +1353,7 @@ describe("Cowork Workspace — free panel resize", () => {
     // task and conversation give up width so the preview opens wide, and the
     // low files floor lets a preview-widening drag cascade into conversation.
     expect(screen.getByTestId("resizable-panel-task")).toHaveAttribute("data-default-size", "16%")
-    expect(screen.getByTestId("resizable-panel-conversation")).toHaveAttribute("data-default-size", "33%")
+    expect(screen.getByTestId("resizable-panel-conversation")).toHaveAttribute("data-default-size", "29%")
     expect(screen.getByTestId("resizable-panel-conversation")).toHaveAttribute("data-min-size", "320")
 
     const peerGroup = screen.getByTestId("resizable-panel-task").parentElement
@@ -1483,7 +1483,7 @@ describe("Cowork Workspace — free panel resize", () => {
     await screen.findByTestId("cowork-file-viewer")
 
     // Regression: opening a file used to disable the toggle, stranding the panel
-    // open. It must stay a true open<->close toggle with a file open.
+    // open. It must stay an open<->close toggle with a file open.
     const hide = screen.getByRole("button", { name: "Hide Files" })
     expect(hide).toBeEnabled()
     panelRefs.controls.files.collapse.mockClear()

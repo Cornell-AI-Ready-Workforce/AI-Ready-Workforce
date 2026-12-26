@@ -187,8 +187,8 @@ describe("Cowork Workspace timer pause", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Open first.txt" }))
     moveClock()
 
-    fireEvent.click(await screen.findByRole("tab", { name: "History" }))
-    fireEvent.click(screen.getByRole("tab", { name: "Preview" }))
+    fireEvent.click(await screen.findByRole("button", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
 
     expect(await screen.findByRole("dialog", { name: "Paused" })).toBeInTheDocument()
     expect(recordWorkspaceArtifactView).toHaveBeenCalled()

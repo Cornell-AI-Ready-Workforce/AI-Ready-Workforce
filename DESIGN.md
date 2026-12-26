@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-19
+Status: canonical | Last verified: 2026-12-25
 
 ## 0. Sources and precedence
 
@@ -55,8 +55,28 @@ remains a label on two-task reports.
 - The pressed segmented-control option uses the card fill and a 1.5 px inset
   ring in label color.
 - Split bars are 5 px on a 1 px border-colored rule, with the leading bar in
-  `chart-bar` and the rest in `border-strong`.
+  `chart-bar` and the rest in `border-strong`. The Completed batches and the
+  Status rows use them, each with its share. Status shares are of links issued,
+  and that total closes the list.
 - The stat strip has top and bottom rules and no fill.
+- The dashboard rows share one column edge: 2 to 3 above the stat strip and
+  3 to 2 below it. Status rows stretch to at most two Breakdown rows.
+- The Daily chart has four or five gridlines at round whole numbers, evenly
+  spaced date labels with the last day always labelled, and the highest day
+  marked with its value. On a narrow chart the label before the last one is
+  dropped. The pointer shows both counts of a day.
+- Usage charts label their scale: gridlines are quarters of the maximum, or
+  halves when a quarter would print rounded. Each category chart prints its
+  own maximum and its share of the selected metric; a category without a value
+  prints no maximum. A spend maximum below one cent prints "<$0.01".
+- A share above zero but below 1 percent prints "<1%".
+- Tables that share a page have fixed column widths, so their columns line up.
+  A table alone on its page, such as Team, sizes its columns to its content.
+  Long names wrap inside the column. An email can break before the "@" and
+  after a hyphen; a part that is still too long breaks inside.
+- Row actions use the neutral button. Accent text stays on the section action.
+- The Employees section accepts a dropped CSV anywhere. The dashed button in
+  its heading row shows the drop target.
 
 Categorical charts use `chart-cat-1` to `chart-cat-5` in fixed order; colour
 follows the series, never its rank, and any further series uses
@@ -114,8 +134,8 @@ All page text is in `content.ts`.
 - No oversized radii on dense UI or shadows on buttons. Use token radii and
   named shadow levels (candidate radius tokens: `registers.candidate.radius`). The candidate report's
   wrapping section links are an approved pill exception; they have no false
-  active state. The workspace's change receipts and active Output tab segment
-  carry the soft shadow (L609).
+  active state. The minimized feedback chat is the other one (L787). The workspace's change receipts carry the soft
+  shadow (L609).
 - No invented colors, abstract AI-generated hero shapes, or sections added just
   to fill space.
 
@@ -153,7 +173,7 @@ fallback. Do not hand-pad a pill control beyond that fallback: change its
 spacing through the inputs.
 
 Icon-only circles do not take the utility. Pill labels, such as the title-row
-Output and Source labels, do not take it yet.
+Source label, do not take it yet.
 
 Badges use the shared semantic tones: success, accent, ruby, warn, navy, and
 rare magenta for anchor cases. Use no more than three badges per row; additional
@@ -178,13 +198,28 @@ Rules: `apps/app/lib/error-page-copy.ts`, `apps/app/lib/error-page-html.ts`, `ap
 
 Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/components/candidate/steps-report-parts.test.tsx`, `apps/app/__tests__/components/candidate/wait-film.test.tsx`.
 
-### Feedback chat drawer
+- The bonus reminder is a block of its own under the score box. Only a run that
+  pays a bonus shows it, and the score box is the same without it.
+- Each dimension card shows its level as an `N/5` chip. The five drawn steps
+  beside the chip repeat it and are hidden from screen readers.
 
-- Begin Task 2 never waits on the chat. The drawer and the talk buttons (the
+### Feedback chat window
+
+Rules: `apps/app/components/candidate/feedback-chat.tsx`, `apps/app/__tests__/components/candidate/feedback-chat-minimize.test.tsx`, `apps/app/tests/feedback-wait-and-chat.e2e.ts`.
+
+- Above 1160 px the chat is a window in the page's bottom right corner, open
+  when the report loads. The report stays centred and keeps its place while the
+  chat is open, minimized or ended, and the window covers no card (L787).
+- The person can minimize the window to a pill with the chat's title. A red dot
+  marks a reply that ended while the chat was minimized. The draft stays. A
+  talk button or a failed send opens the window again.
+- At 1160 px and below the chat sits in the report, before the reflection, with
+  no minimize control.
+- Begin Task 2 never waits on the chat. The chat and the talk buttons (the
   **Let’s talk about this** button on each dimension card) go away once Task 2
   launches.
 - On a single sitting the usefulness question and its Submit stay under the
-  report. Submit closes the chat: the drawer and the talk buttons go away, and
+  report. Submit closes the chat: the chat and the talk buttons go away, and
   the end screen follows (L576).
 
 ## 5. Interaction conventions
@@ -309,9 +344,17 @@ table wider than its pane scrolls sideways in its own box, with a drawn scroll
 bar and a tab stop, and the text around it stays in place. In a document Output, a wider
 table scrolls the page sideways, and the page shows its scroll bar.
 
-A deck Output has exactly **Preview · History**. Preview is the editor and
-exposes **Add to chat**. The file type label reads **Deck**.
-The **Notes** toggle sits at the right end of the Output tab row; the notes text shows under the filmstrip. There is no **Expand** control.
+An open file has one title row and no second bar: Close, the file name, then at
+the right the file's controls and its status (L787). An output shows its save
+status with the revision, then the **History** switch. History is the only other
+view of an output, so the document's own view has no label. A press opens
+History, the icon turns to a cross, and the next press goes back; an unsaved
+draft stays. A source shows **Source · read only** and has no History. When the
+pane is too narrow for the row, the name shortens first and then the controls
+take a second line. In the Files list, the open file's row carries a tint.
+
+A deck's open view is its editor and exposes **Add to chat**. The file type label reads **Deck**.
+The **Notes** toggle sits in the title row, left of the status; the notes text shows under the filmstrip. There is no **Expand** control.
 A slide whose text is larger than its 960 × 540 frame scrolls inside the frame. This is interim; the owner decides the final shape.
 The **Add to chat** toolbar follows that scroll and hides when the selection leaves the slide.
 Cancel keeps the current slide.
@@ -393,7 +436,7 @@ and the stored From does not change. A From typed to `[You]` shows as typed,
 with its initials, until its edit ends (L742).
 
 While an `output_html_v1` email is edited, an empty Cc or Bcc row shows; its
-read-only views and History hide it. In Work, an empty field of an email, document or deck
+read-only views and History hide it. Outside History, an empty field of an email, document or deck
 output shows no mark. It keeps its row and one line of height (L586). Output
 text shows no box, neither under the pointer nor on the element in edit: the
 caret alone shows where the text goes. An edit begun from the keyboard (Tab

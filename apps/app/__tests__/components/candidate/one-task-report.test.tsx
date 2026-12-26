@@ -37,7 +37,7 @@ const SINGLE: Partial<AssessmentDebrief> = {
 }
 const ONE_TASK_PROMPT = "What can I do better next time I work with AI?"
 
-function drawer(): HTMLElement | null {
+function chatWindow(): HTMLElement | null {
   return screen.queryByRole("complementary", { name: "Chat about your feedback" })
 }
 
@@ -65,7 +65,7 @@ describe("one-task report", () => {
 
     expect(screen.getByText("AI FLUENCY ASSESSMENT")).toBeInTheDocument()
     expect(screen.queryByText(/AI FLUENCY ASSESSMENT · TASK/)).toBeNull()
-    expect(drawer()).toBeNull()
+    expect(chatWindow()).toBeNull()
     expect(screen.getByText("How useful was the feedback on this page?")).toBeInTheDocument()
   })
 
@@ -77,8 +77,8 @@ describe("one-task report", () => {
     )
 
     expect(screen.getByText("AI FLUENCY ASSESSMENT")).toBeInTheDocument()
-    const chat = drawer()
-    if (!chat) throw new Error("no chat drawer")
+    const chat = chatWindow()
+    if (!chat) throw new Error("no feedback chat")
     await waitFor(() => expect(within(chat).queryByText("Loading the chat")).toBeNull())
     expect(within(chat).getAllByRole("button").map((button) => button.textContent).filter(Boolean)).toEqual([
       ONE_TASK_PROMPT,
@@ -93,7 +93,7 @@ describe("one-task report", () => {
     await user.click(screen.getByRole("button", { name: "Submit" }))
     expect(mockSubmitReaction).toHaveBeenCalledWith("session-1", "very")
     expect(mockRefresh).toHaveBeenCalled()
-    expect(drawer()).toBeNull()
+    expect(chatWindow()).toBeNull()
     expect(screen.queryByRole("button", { name: /^Let’s talk about this/ })).toBeNull()
 
     // The refreshed debrief: the backend closed the chat and minted the code.
@@ -108,7 +108,7 @@ describe("one-task report", () => {
         })}
       />,
     )
-    expect(drawer()).toBeNull()
+    expect(chatWindow()).toBeNull()
     expect(screen.getByRole("heading", { name: "You’re all set" })).toBeInTheDocument()
     expect(screen.getByLabelText("Completion code")).toHaveTextContent("K7QM4P")
     expect(screen.queryByRole("button", { name: "Submit" })).toBeNull()

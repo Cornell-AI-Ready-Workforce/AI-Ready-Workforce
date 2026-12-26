@@ -17,6 +17,15 @@ export const portalTableClassName = [
   "[&_tr[data-total]_td]:border-t-2 [&_tr[data-total]_td]:text-portal-small [&_tr[data-total]_td]:text-[var(--color-body)]",
 ].join(" ")
 
+/**
+ * Fixed column widths, so the tables of one page share their column lines. The
+ * header cells set the widths; a long name breaks inside its own column.
+ */
+export const portalFixedTableClassName = "min-w-[920px] table-fixed [&_td]:[overflow-wrap:anywhere]"
+
+/** Equal row height for tables where only some rows hold a button. */
+export const portalEvenRowsClassName = "[&_td]:h-[57px]"
+
 // Cells wrap by default (as in the mock); numbers and dates stay on one line.
 // `!` outranks the table's descendant `[&_td]` rule.
 
@@ -41,7 +50,9 @@ export function formatScore(value: number): string {
   return value.toFixed(1)
 }
 
+/** Whole percent; a share above zero but below 1 percent is "<1%". */
 export function formatPercent(part: number, whole: number): string {
+  if (part > 0 && part / whole < 0.01) return "<1%"
   return whole ? `${Math.round((part / whole) * 100)}%` : "—"
 }
 

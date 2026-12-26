@@ -20,6 +20,8 @@ const FEEDBACK_COPY_SOURCE_SHA256: Record<string, string> = {
   "v0.1.17": "f14cf1ea3e36813f4a8dcb15223486fc16398e38c839cc5fdd52cd5a77baa978",
   // v0.1.18: the wait film's pause button names, "Pause animation" and "Play animation" (L711).
   "v0.1.18": "f7c79e084dd98258b8aa7dcc9ba8b02e4b6c585e5b18b39710903533fbb6c3a4",
+  // v0.1.19: the minimized chat's screen-reader names, "Minimize chat" and "New reply" (L787).
+  "v0.1.19": "bb997a2cc780daa2624d48cbd099d64c00ea71a79ffad0f5a5cc1c4b17871de3",
 }
 
 const strings = (...names: string[]) => Object.fromEntries(names.map((name) => [name, null]))
@@ -37,6 +39,7 @@ const FRONTEND_COPY_SOURCES: Record<string, Record<string, string[] | null>> = {
     "TERMINAL_HEADING", "TERMINAL_BODY", "SURVEY_EXIT_HEADING", "SURVEY_EXIT_BODY", "LAUNCH_FAILED_ERROR",
     "OVERVIEW_LABEL", "PROCESS_GROUP_LABEL",
   ),
+  "apps/app/components/candidate/completion-action.tsx": {},
   "apps/app/components/candidate/terminal-reaction-step.tsx": {}, // REACTION_FAILED_ERROR is an exported string.
   "apps/app/components/candidate/feedback-wait-copy.ts": strings(
     "SCORING_STEPPER_FOOTER", "WAIT_HEADLINES", "WAIT_LINES", "WAIT_COPY",
@@ -53,9 +56,12 @@ const FRONTEND_COPY_SOURCES: Record<string, Record<string, string[] | null>> = {
     BONUS_PHRASE: null, FIELDS: ["label"], BLANK_FIELD_ERROR: null, SHORT_FIELD_ERROR: null, RECORD_FAILED_ERROR: null,
   },
   "apps/app/components/candidate/feedback-chat.tsx": strings(
-    "HEADING", "ASSISTANT_NAME", "RESPONDING", "STILL_WORKING", "COMPOSER_LABEL", "LOADING", "LOAD_FAILED",
-    "SEND_FAILED", "REPLY_FAILED", "TOO_LONG", "CLOSED", "TALK_LABEL", "talkMessage",
+    "HEADING", "COMPOSER_LABEL", "LOADING", "LOAD_FAILED", "TOO_LONG", "CLOSED", "MINIMIZE_LABEL", "TALK_LABEL", "talkMessage",
   ),
+  "apps/app/components/candidate/feedback-chat-transcript.tsx": strings(
+    "ASSISTANT_NAME", "RESPONDING", "STILL_WORKING", "SEND_FAILED", "REPLY_FAILED",
+  ),
+  "apps/app/components/candidate/feedback-chat-minimized.tsx": {},
   "apps/app/components/candidate/feedback-chat-chip-list.ts": strings("feedbackChatChips"),
   "apps/app/components/candidate/scoring-stepper.tsx": { SCORING_STEPS: ["label", "detail"] },
   "apps/app/components/candidate/wait-film.tsx": {}, // The pause button's name; the film file holds no text.

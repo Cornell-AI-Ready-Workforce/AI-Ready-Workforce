@@ -60,6 +60,15 @@ afterEach(() => {
 })
 
 describe("StaffTable", () => {
+  it("takes the wide shared columns only next to the other organization tables", () => {
+    const { rerender } = render(<StaffTable {...props()} />)
+    expect(screen.getByRole("table")).toHaveClass("min-w-[720px]")
+    expect(screen.getByRole("table")).not.toHaveClass("table-fixed")
+
+    rerender(<StaffTable {...props({ sharedColumns: true })} />)
+    expect(screen.getByRole("table")).toHaveClass("min-w-[920px]", "table-fixed")
+  })
+
   it("offers setup-link and disable actions on every account except disabled ones", () => {
     render(<StaffTable {...props()} />)
 
