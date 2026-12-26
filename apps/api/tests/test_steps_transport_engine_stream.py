@@ -28,6 +28,19 @@ def with_headers(head=HEAD, headers=ROUTE_HEADERS):
     return head[:-2] + b''.join(f'{k}: {v}\r\n'.encode() for k, v in headers.items()) + b'\r\n'
 
 
+def test_deployment_id_survives_a_broken_stream_and_reaches_the_lab_row_on_retry(caplog):
+    caplog.set_level("INFO", logger="aiw.llm")
+    route = Route(
+        [(0, with_headers(headers={"X-LiteLLM-Model-ID": "deployment-a"})), (1, stream()[:-14])],
+        [(0, with_headers(headers={"X-LiteLLM-Model-ID": "deployment-b"})), (1, stream())],
+    )
+    result = run(route.transport())
+    assert result.stages[-1]["headers"]["x-litellm-model-id"] == "deployment-b"
+    lines = [json.loads(row.message) for row in caplog.records if '"event": "steps_judge_call"' in row.message]
+    assert [line["litellm_model_id"] for line in lines] == ["deployment-a", "deployment-b"]
+    assert lines[-1]["model_served"] == "synthetic-model"
+
+
 @pytest.mark.parametrize("usage", [
     pytest.param(USAGE, id="numeric"),
     pytest.param({**USAGE, "prompt_tokens": None}, id="null_prompt"),

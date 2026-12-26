@@ -88,6 +88,7 @@ class AttemptState:
         self.last_byte: float | None = None
         self.last_data: float | None = None
         self.parser: StreamParser | None = None
+        self.litellm_model_id: str | None = None
         self.fields: dict[str, Any] = dict(kind=kind, resend=resend, stream=False,
             request_sent_ms=None, first_body_byte_ms=None, first_content_ms=None, last_byte_ms=None,
             max_data_gap_ms=None, max_gap_before_content_ms=None, max_gap_after_content_ms=None,
@@ -213,6 +214,8 @@ def post(transport: StepsTransport, body: bytes, headers: dict[str, str], end: f
         state.fields["request_sent_ms"] = state.elapsed()
         response = connection.getresponse()
         timing["headers_ms"] = state.elapsed()
+        # A broken stream returns a TransportError with no response headers.
+        state.litellm_model_id = response.headers.get("x-litellm-model-id")
         state.header = None
         state.phase, state.phase_start = "gap", transport._monotonic()
         is_stream = response.status == 200 and response.headers.get_content_type() == "text/event-stream"

@@ -12,6 +12,7 @@ class StepsCallRecord:
     ``status`` is the reply's HTTP status, else None. ``transport_error`` names the cause class
     of a failed call or of a failed non-2xx body read, or is job_runtime_exceeded.
     ``model_served`` is the model that the reply body names.
+    ``litellm_model_id`` identifies the deployment when the gateway returns its header.
     """
 
     call_id: str
@@ -38,6 +39,7 @@ class StepsCallRecord:
     headers_ms: float | None = None
     total_ms: float | None = None
     resend: int = 0
+    litellm_model_id: str | None = None
 
 
 def call_log_fields(record: StepsCallRecord) -> dict[str, Any]:

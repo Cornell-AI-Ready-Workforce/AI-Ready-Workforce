@@ -219,6 +219,7 @@ class StepsTransport:
             route=self.route,
             model_served=(gateway_text(envelope.get("model"), 128) if envelope is not None
                           else state.parser.model if state.parser is not None else None),
+            litellm_model_id=gateway_text(state.litellm_model_id, 128),
             started_at=started_at,
             ended_at=ended_at,
             timeout_seconds=timeout,

@@ -14,6 +14,7 @@ def response_metadata(row, envelope, headers):
             "x-litellm-attempted-retries",
             "x-litellm-attempted-fallbacks",
             "x-litellm-model-group",
+            "x-litellm-model-id",
         )
         if headers is not None and headers.get(name) is not None
     }
