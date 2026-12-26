@@ -198,6 +198,11 @@ Rules: `apps/app/lib/error-page-copy.ts`, `apps/app/lib/error-page-html.ts`, `ap
 
 Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/components/candidate/steps-report-parts.test.tsx`, `apps/app/__tests__/components/candidate/wait-film.test.tsx`.
 
+- The bonus reminder is a block of its own under the score box. Only a run that
+  pays a bonus shows it, and the score box is the same without it.
+- Each dimension card shows its level as an `N/5` chip. The five drawn steps
+  beside the chip repeat it and are hidden from screen readers.
+
 ### Feedback chat drawer
 
 - Begin Task 2 never waits on the chat. The drawer and the talk buttons (the

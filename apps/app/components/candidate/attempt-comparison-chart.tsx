@@ -159,7 +159,7 @@ export function AttemptComparisonChart({
 
   return (
     <section
-      className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-4"
+      className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-5"
       aria-labelledby="attempt-comparison-heading"
     >
       <h3 id="attempt-comparison-heading" className="text-[15px] font-medium text-[var(--color-heading)]">

@@ -1,4 +1,4 @@
-import type { StepsChat } from "@/components/candidate/steps-report"
+import type { StepsChat } from "@/components/candidate/steps-report-layout"
 import type { AssessmentDebrief } from "@/lib/aiw/types"
 
 // The overall averages these four dimensions.

@@ -14,7 +14,7 @@ export function CompletionAction({ redirectUrl, code }: { redirectUrl: string | 
   }
   if (!code) return null
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-4">
+    <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-5">
       <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
         Completion code
       </span>

@@ -1,8 +1,8 @@
-import type { ReactNode, Ref } from "react"
+import type { Ref } from "react"
 import { ArrowRightIcon, CheckIcon } from "lucide-react"
 
 import { fourDSections, hasOverallScore } from "@/components/candidate/card-report"
-import { FeedbackChatDrawer, FeedbackChatProvider, FeedbackChatTalkRow } from "@/components/candidate/feedback-chat"
+import { FeedbackChatDrawer, FeedbackChatTalkRow } from "@/components/candidate/feedback-chat"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { DefinitionGloss } from "@/components/ui/definition-gloss"
@@ -33,14 +33,15 @@ const ADAPTIVE_FLEXIBILITY_LABEL = "Adaptive Flexibility"
 const CARDS_FAILED_ERROR = "Your written feedback couldn’t be prepared."
 const ADAPTIVE_FLEXIBILITY_KEY = "adaptive_flexibility"
 
-const labelClass = "text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-body)]"
-const lineClass = "text-[14px] leading-[1.5] text-[var(--color-label)]"
+const labelClass = "text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-body)]"
+const lineClass = "text-[15px] leading-[1.5] text-[var(--color-label)]"
 const detailClass = "text-[14px] leading-[1.5] text-[var(--color-body)]"
-const chipClass = "h-auto border-[var(--color-border-default)] py-1 tabular-nums"
-// A pill on the default inputs (DESIGN.md §4); rounded-full, px-3 and py-1 are
+const chipClass = "h-auto border-[var(--color-border-strong)] px-2.5 py-1 text-[15px] font-semibold tabular-nums"
+const SCORE_STEPS = [1, 2, 3, 4, 5] as const
+// A pill on the default inputs (DESIGN.md §4); rounded-full, px-4 and py-1.5 are
 // the fallback where the browser has no lh, cap or :has().
 const navLinkClass =
-  "pill rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-1 text-[11px] text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+  "pill rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-4 py-1.5 text-[13px] font-medium text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
 
 type CardsState = "ready" | "failed"
 
@@ -49,55 +50,14 @@ function cardsState(debrief: AssessmentDebrief): CardsState {
   return debrief.card_check?.status === "failed" ? "failed" : "ready"
 }
 
-// Arm 3 on Task 1 or on a one-task session. `available` is false before the
-// backend opens the chat, after Task 2 launches, and after a one-task Submit.
-export interface StepsChat {
-  sessionId: string
-  sections: FluencyDimensionSection[]
-  available: boolean
-  oneTask: boolean
-}
-
-// The mock's page: a 760 px report frame. With the chat (owner pick 3A: open
-// from the report's load) the drawer takes a second 300–370 px column above
-// 1040 px; at 1040 px and below, and without the chat, there is one column.
-// Pilot feedback item 07 (Option A): the report stays centred, and the drawer
-// docks 32 px from the right edge. The report moves left only as far as it
-// must to clear the drawer and its 22 px gap (760 + 22 + 370 + 32 = 1184 px),
-// and below 1216 px the pair fills the width as one block. The chat sets each
-// side's padding: Tailwind emits `sm:` rules after the `min-[1041px]:` rules,
-// so a symmetric `sm:px-8` would override the computed left padding and pin
-// the report 32 px from the left edge. The arm 3 page keeps the chat provider
-// mounted while the chat is not available, so the report under it keeps its
-// state when the chat starts or ends.
-export function StepsReportLayout({ chat = null, children }: { chat?: StepsChat | null; children: ReactNode }) {
-  const columns = chat?.available
-    ? "sm:pr-8 sm:max-[1041px]:pl-8 min-[1041px]:max-w-none min-[1041px]:grid-cols-[minmax(0,760px)_minmax(300px,370px)] min-[1041px]:justify-between min-[1041px]:pl-[max(32px,min(calc((100%_-_760px)_/_2),calc(100%_-_1184px)))]"
-    : "sm:px-8 min-[1041px]:grid-cols-[minmax(0,760px)]"
-  const page = (
-    <div className={`mx-auto grid w-full max-w-[824px] items-start gap-[22px] px-4 py-12 ${columns}`}>
-      <Card className="min-w-0 gap-0 rounded-[var(--radius-card)] bg-canvas px-4 pt-[22px] pb-8 sm:px-8">{children}</Card>
-      <FeedbackChatDrawer placement="column" />
-    </div>
-  )
-  if (!chat) return page
-  return (
-    <FeedbackChatProvider
-      source={chat.available ? { sessionId: chat.sessionId, dimensions: fourDSections(chat.sections), oneTask: chat.oneTask } : null}
-    >
-      {page}
-    </FeedbackChatProvider>
-  )
-}
-
 // A null task is a one-task session: the header names no task (L568).
 function StepsPageHeader({ task, heading, lead = null }: { task: number | null; heading: string; lead?: string | null }) {
   return (
-    <header className="flex flex-col gap-3">
-      <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--color-body)]">
+    <header className="flex flex-col gap-3 pb-2">
+      <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--color-body)]">
         AI FLUENCY ASSESSMENT{task === null ? null : ` · TASK ${task}`}
       </p>
-      <h1 className="text-[25px] font-[var(--aiw-heading-weight)] leading-[1.15] tracking-[-0.01em] text-[var(--color-heading)]">
+      <h1 className="text-[32px] font-[var(--aiw-heading-weight)] leading-[1.15] tracking-[-0.01em] text-[var(--color-heading)]">
         {heading}
       </h1>
       {lead ? <p className="max-w-[62ch] text-[15px] leading-[1.5] text-[var(--color-body)]">{lead}</p> : null}
@@ -105,25 +65,23 @@ function StepsPageHeader({ task, heading, lead = null }: { task: number | null; 
   )
 }
 
-// The score box is identical across the three arms: the shown overall, the four
-// dimensions it averages, and the bonus reminder when the run pays one.
+// The score box is identical across the three arms: the shown overall and the
+// four dimensions it averages.
 function StepsScoreBox({
   overall,
   error = null,
   errorRef,
   dimensionLabels,
-  reminder,
 }: {
   overall: number | null
   error?: string | null
   /** L282: a Begin Task 2 press focuses the error when the score gate is the first gap. */
   errorRef?: Ref<HTMLParagraphElement>
   dimensionLabels: string[]
-  reminder: BonusReminderVariant | null
 }) {
   return (
     <Card size="report">
-      <CardContent className="flex flex-col gap-1 px-4 py-4">
+      <CardContent className="flex flex-col gap-1.5 px-6 py-4">
         {error ? (
           <p ref={errorRef} tabIndex={-1} role="alert" className="text-[14px] leading-[1.5] text-ruby">{error}</p>
         ) : overall === null ? (
@@ -131,20 +89,30 @@ function StepsScoreBox({
         ) : (
           <>
             <p className="flex flex-wrap items-baseline gap-1.5">
-              <span className="text-[36px] font-[var(--aiw-heading-weight)] leading-none tabular-nums text-[var(--color-accent)]">
+              <span className="text-[56px] font-[var(--aiw-heading-weight)] leading-none tabular-nums text-[var(--color-accent)]">
                 {overall}
               </span>
-              <span className="text-[14px] text-[var(--color-body)]">/5 overall</span>
+              <span className="text-[18px] text-[var(--color-body)]">/5 overall</span>
             </p>
-            <p className="text-[11px] leading-[1.5] text-[var(--color-muted)]">{dimensionLabels.join(" · ")}</p>
+            <p className="text-[13px] leading-[1.5] text-[var(--color-body)]">{dimensionLabels.join(" · ")}</p>
           </>
         )}
       </CardContent>
-      {reminder ? (
-        <p className="border-t border-border-default bg-[var(--color-accent-tint)] px-4 py-3 text-[14px] leading-[1.5] text-[var(--color-label)]">
-          <ImprovementBonusReminder variant={reminder} />
+    </Card>
+  )
+}
+
+// Only a study run that pays a bonus shows this block, so it stands apart from
+// the score box.
+function StepsBonusReminder({ variant }: { variant: BonusReminderVariant | null }) {
+  if (variant === null) return null
+  return (
+    <Card size="report">
+      <CardContent className="bg-[var(--color-accent-tint)] px-6 py-4">
+        <p className="text-pretty text-[16px] leading-[1.55] text-[var(--color-label)]">
+          <ImprovementBonusReminder variant={variant} />
         </p>
-      ) : null}
+      </CardContent>
     </Card>
   )
 }
@@ -154,7 +122,7 @@ function StepsSummary({ debrief, state }: { debrief: AssessmentDebrief; state: C
   if (state === "failed") {
     return (
       <Card size="report" className="bg-[var(--color-ruby-bg)] ring-[var(--color-ruby-bd)]">
-        <CardContent className="px-4 py-4">
+        <CardContent className="px-6 py-4">
           <p role="alert" className="text-[14px] leading-[1.5] text-[var(--color-heading)]">
             {CARDS_FAILED_ERROR}
           </p>
@@ -166,9 +134,9 @@ function StepsSummary({ debrief, state }: { debrief: AssessmentDebrief; state: C
   if (tip === null) return null
   return (
     <Card size="report">
-      <CardContent className="flex flex-col gap-1.5 bg-[var(--color-accent-tint)] px-4 py-3">
+      <CardContent className="flex flex-col gap-1.5 bg-[var(--color-accent-tint)] px-6 py-4">
         <p className={labelClass}>{TOP_TIP_LABEL}</p>
-        <p className={lineClass}>{tip}</p>
+        <p className="text-[18px] leading-[1.4] text-[var(--color-heading)]">{tip}</p>
       </CardContent>
     </Card>
   )
@@ -191,11 +159,13 @@ export function StepsReportTop({
       <StepsPageHeader task={task} heading={REPORT_HEADING} />
       <div id={overviewId} data-testid="report-overview" className="flex scroll-mt-4 flex-col gap-4">
         {hasOverallScore(debrief.fluency_sections) ? (
-          <StepsScoreBox
-            overall={debrief.overall_score_out_of_5 ?? null}
-            dimensionLabels={fourDSections(debrief.fluency_sections).map((section) => section.label)}
-            reminder={showBonusReminder ? (debrief.bonus_reminder_variant ?? "improve") : null}
-          />
+          <>
+            <StepsScoreBox
+              overall={debrief.overall_score_out_of_5 ?? null}
+              dimensionLabels={fourDSections(debrief.fluency_sections).map((section) => section.label)}
+            />
+            <StepsBonusReminder variant={showBonusReminder ? (debrief.bonus_reminder_variant ?? "improve") : null} />
+          </>
         ) : null}
         <StepsSummary debrief={debrief} state={cardsState(debrief)} />
       </div>
@@ -224,8 +194,8 @@ export function StepsReflectionIntro({
         error={status.score_state === "failed" ? status.score_error_detail : null}
         errorRef={scoreErrorRef}
         dimensionLabels={status.dimensions.map((dimension) => dimension.label)}
-        reminder={status.improvement_bonus ? (status.bonus_reminder_variant ?? "improve") : null}
       />
+      <StepsBonusReminder variant={status.improvement_bonus ? (status.bonus_reminder_variant ?? "improve") : null} />
       <StepsDefinitionsCard lead={definitionsLead} dimensions={status.dimensions} />
     </>
   )
@@ -234,7 +204,7 @@ export function StepsReflectionIntro({
 function StepsDefinitionsCard({ lead, dimensions }: { lead: string; dimensions: SelfReflectionDimension[] }) {
   return (
     <Card size="report">
-      <CardContent className="flex flex-col gap-2 px-4 py-4">
+      <CardContent className="flex flex-col gap-2 px-6 py-4">
         <p className={lineClass}>{lead}</p>
         <dl className="flex flex-col gap-2">
           {dimensions.map((dimension) => (
@@ -275,13 +245,13 @@ function FeedbackLineItem({
   const tryMessage = kind === "improve" ? sanitizeQuotingText(item.try_message) : null
   const Marker = kind === "did_well" ? CheckIcon : ArrowRightIcon
   return (
-    <li className="grid grid-cols-[16px_minmax(0,1fr)] items-start gap-1.5">
+    <li className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-2.5">
       <Marker
         aria-hidden="true"
-        className={`mt-[3px] size-4 ${kind === "did_well" ? "text-[var(--color-accent)]" : "text-[var(--color-heading)]"}`}
+        className={`mt-[2px] size-[18px] ${kind === "did_well" ? "text-[var(--color-accent)]" : "text-[var(--color-heading)]"}`}
       />
       <div className="flex min-w-0 flex-col gap-1 wrap-anywhere">
-        <p className={lineClass}>
+        <p className="text-[15px] font-medium leading-[1.5] text-[var(--color-heading)]">
           {markTopTip ? (
             <Badge
               variant="accent"
@@ -295,7 +265,7 @@ function FeedbackLineItem({
         {quote ? <p className={detailClass}>“{quote}”</p> : null}
         {why ? <p className={detailClass}>{why}</p> : null}
         {tryMessage ? (
-          <p className="rounded-[var(--radius-control)] bg-[var(--color-surface-subtle)] px-2 py-1.5 text-[14px] leading-[1.5] text-[var(--color-label)]">
+          <p className="mt-1 rounded-[var(--radius-control)] bg-[var(--color-surface-subtle)] px-3 py-2 text-[14px] leading-[1.5] text-[var(--color-label)]">
             “{tryMessage}”
           </p>
         ) : null}
@@ -304,11 +274,26 @@ function FeedbackLineItem({
   )
 }
 
+// The chip's level drawn as five steps. The chip carries the number, so the
+// drawing stays out of the accessibility tree.
+function ScoreSteps({ level }: { level: number }) {
+  return (
+    <span aria-hidden="true" className="hidden items-center gap-1 sm:flex">
+      {SCORE_STEPS.map((step) => (
+        <span
+          key={step}
+          className={`h-2 w-6 rounded-[var(--radius-pill)] ${step <= level ? "bg-[var(--color-accent)]" : "bg-[var(--color-border-default)]"}`}
+        />
+      ))}
+    </span>
+  )
+}
+
 function CardHeading({ label, definition, subtitle }: { label: string; definition: string | null; subtitle: string | null }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <div className="flex items-center gap-1.5">
-        <h2 className="min-w-0 text-[18px] font-normal leading-[1.3] text-[var(--color-heading)]">{label}</h2>
+        <h2 className="min-w-0 text-[20px] font-medium leading-[1.3] text-[var(--color-heading)]">{label}</h2>
         {definition ? <DefinitionGloss label={label} definition={definition} /> : null}
       </div>
       {subtitle ? <p className={detailClass}>{subtitle}</p> : null}
@@ -328,11 +313,11 @@ function LineColumn({
   topTipIndex: number | null
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-3">
       <h3 className={labelClass}>{label}</h3>
       {/* Only "What you did well" renders with no items; "Ways to improve" is left out instead. */}
       {items.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-4">
           {items.map((item, index) => (
             <FeedbackLineItem key={item.line_id ?? String(index)} item={item} kind={kind} markTopTip={index === topTipIndex} />
           ))}
@@ -367,17 +352,20 @@ function StepsDimensionCard({
   const chip = level == null ? null : `${level}/5`
   return (
     <Card size="report" id={anchorId} className="scroll-mt-4">
-      <CardContent className="flex flex-col gap-3 px-4 py-4">
-        <div className="flex items-start justify-between gap-3">
+      <CardContent className="flex flex-col gap-5 px-6 pt-5 pb-6">
+        <div className={`flex items-start justify-between gap-3 ${lines === "ready" ? "border-b border-[var(--color-border-default)] pb-4" : ""}`}>
           <CardHeading label={section.label} definition={section.definition} subtitle={section.subtitle} />
-          {chip === null ? null : (
-            <Badge data-testid="dimension-chip" variant="neutral" className={chipClass}>
-              {chip}
-            </Badge>
+          {level == null ? null : (
+            <div className="flex shrink-0 items-center gap-3">
+              <ScoreSteps level={level} />
+              <Badge data-testid="dimension-chip" variant="neutral" className={chipClass}>
+                {chip}
+              </Badge>
+            </div>
           )}
         </div>
         {lines === "ready" ? (
-          <div className={`grid gap-4 ${improve.length > 0 ? "sm:grid-cols-2" : ""}`}>
+          <div className={`grid gap-6 ${improve.length > 0 ? "sm:grid-cols-2 sm:gap-10" : ""}`}>
             <LineColumn label={DID_WELL_LABEL} items={didWell} kind="did_well" topTipIndex={null} />
             {improve.length > 0 ? (
               <LineColumn label={WAYS_TO_IMPROVE_LABEL} items={improve} kind="improve" topTipIndex={topTipLineIndex} />
@@ -404,7 +392,7 @@ function StepsAdaptiveFlexibilityCard({
 }) {
   return (
     <Card size="report" id={anchorId} className="scroll-mt-4">
-      <CardContent className="flex flex-col gap-3 px-4 py-4">
+      <CardContent className="flex flex-col gap-4 px-6 pt-5 pb-6">
         <CardHeading label={ADAPTIVE_FLEXIBILITY_LABEL} definition={adaptive.definition} subtitle={adaptive.subtitle} />
         {adaptive.af_line ? <p className={lineClass}>{adaptive.af_line}</p> : null}
         <StepsAfLines debrief={debrief} />
@@ -451,7 +439,7 @@ export function StepsReportSections({
   ]
   return (
     <>
-      <nav aria-label="Report sections" className="flex flex-wrap gap-1.5">
+      <nav aria-label="Report sections" className="flex flex-wrap gap-2">
         {links.map(([id, label]) => (
           <a key={id} href={`#${id}`} className={navLinkClass}>
             {label}
@@ -460,8 +448,11 @@ export function StepsReportSections({
       </nav>
       {groups.map(([label, sections]) =>
         sections.length > 0 ? (
-          <div key={label} className="flex flex-col gap-3">
-            <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-[var(--color-body)]">{label}</p>
+          <div key={label} className="flex flex-col gap-4 pt-3">
+            <div className="flex items-center gap-4">
+              <p className="shrink-0 text-[13px] font-semibold uppercase tracking-[0.1em] text-[var(--color-heading)]">{label}</p>
+              <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-strong)]" />
+            </div>
             {sections.map((section) => (
               <StepsDimensionCard
                 key={section.key}

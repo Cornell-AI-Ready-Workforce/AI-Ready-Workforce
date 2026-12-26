@@ -15,7 +15,8 @@ import { reportFeedbackDisplayOnce } from "@/components/candidate/feedback-displ
 import { FeedbackRetired, FeedbackUnavailable } from "@/components/candidate/feedback-unavailable"
 import { FeedbackUsefulnessQuestion } from "@/components/candidate/feedback-usefulness-question"
 import { stepsChatFor } from "@/components/candidate/card-report"
-import { StepsReportLayout, StepsReportSections, StepsReportTop } from "@/components/candidate/steps-report"
+import { StepsReportLayout } from "@/components/candidate/steps-report-layout"
+import { StepsReportSections, StepsReportTop } from "@/components/candidate/steps-report"
 import { FeedbackWait } from "@/components/candidate/feedback-wait"
 import { REACTION_FAILED_ERROR, TerminalReactionStep } from "@/components/candidate/terminal-reaction-step"
 import { useScoreWait } from "@/components/candidate/use-score-wait"
@@ -295,7 +296,7 @@ function ReportNextStep({
         // all set / close this tab" must not appear while the completion code is
         // still being fetched, or a paid participant could leave before it exists
         // (D88 intent: no path past feedback).
-        <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
+        <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-5">
           <h2 className="text-[20px] font-medium text-[var(--color-heading)]">
             {completionRedirectUrl ? SURVEY_EXIT_HEADING : TERMINAL_HEADING}
           </h2>
