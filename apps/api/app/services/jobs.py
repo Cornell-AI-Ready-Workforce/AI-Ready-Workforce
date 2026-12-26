@@ -31,7 +31,7 @@ from app.schemas.jobs import (
 )
 from app.services.idempotency import get_cached, set_cached
 from app.services.job_claim import claim_job
-from app.services.job_metric_reads import queue_metrics_statement
+from app.services.job_metric_reads import read_queue_metrics
 from app.services.job_idempotency import insert_job_once
 from app.services.job_lifecycle import ERROR_CODE_LEASE_EXPIRED, interrupt_lost_attempts, return_job_to_pending
 from app.services.job_catalog import build_job_catalog, build_scope_error_classifiers
@@ -441,9 +441,9 @@ def get_queue_runtime_metrics(tenant_id: str) -> dict[str, int]:
         seconds=QUEUE_COMPLETION_RECENT_WINDOW_SECONDS
     )
     with get_session_for_tenant(tenant_id) as db:
-        aggregate = db.execute(queue_metrics_statement(
-            tenant_id, SUPPORTED_JOB_TYPES, failure_cutoff, completion_cutoff,
-        )).one()
+        aggregate = read_queue_metrics(
+            db, tenant_id, SUPPORTED_JOB_TYPES, failure_cutoff, completion_cutoff,
+        )
 
     oldest_pending_age_seconds = 0
     if aggregate.oldest_pending_at is not None:
