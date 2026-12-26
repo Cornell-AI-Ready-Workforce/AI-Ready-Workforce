@@ -32,6 +32,8 @@ vi.mock("@/lib/aiw/operator-client", async (importActual) => ({
   ...client,
 }))
 
+// ops-portal imports this screen on demand. Load it first, or a slow import uses up the first findBy wait.
+import "@/components/operator/ops-usage-screen"
 import { OpsUsageScreen } from "@/components/operator/ops-portal"
 import { OperatorApiError } from "@/lib/aiw/operator-client"
 import type { OperatorSpendResponse } from "@/lib/aiw/types"
