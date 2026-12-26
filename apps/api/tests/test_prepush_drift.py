@@ -18,7 +18,7 @@ from prepush_ci import CI_ONLY
 from test_prepush import checkout as checkout
 
 
-JOBS = {"workflow-checks", "backend-checks", "frontend-build", "frontend-checks", "backend-tests",
+JOBS = {"plan", "workflow-checks", "backend-checks", "frontend-build", "frontend-checks", "backend-tests",
         "scoring-tests", "release-checks", "release-smoke", "ci"}
 LANE_JOBS = {"frontend-build": "frontend", "frontend-checks": "frontend", "backend-tests": "backend",
              "scoring-tests": "scoring", "release-checks": "tenancy", "backend-checks": "light"}
@@ -39,6 +39,7 @@ def assignments(command):
 def normalize(command):
     words = shlex.split(re.sub(r"\$\{\{\s*matrix\.[^}]+\}\}", "MATRIX", command))
     prefix = words.index("uv") if "uv" in words else 0
+    is_pytest = re.match(r"^(?:uv run (?:--extra dev )?)?(?:python -m )?pytest(?: |$)", shlex.join(words[prefix:]))
     words = [word for index, word in enumerate(words)
              if index >= prefix or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", word) is None]
     result = []
@@ -49,24 +50,37 @@ def normalize(command):
             result.append("pytest")
             index += 3
             continue
+        # The tenancy wrapper adds the shard and the database of each process to the command that follows it.
+        if words[index:index + 2] == ["bash", ".github/scripts/run-tenancy-shards.sh"]:
+            assert words[index + 2] == "MATRIX"
+            index += 3
+            continue
         if word in {"--ci-shard", "-p"}:
             if word == "-p":
                 assert words[index + 1] == "scripts.pytest_shard"
             index += 2
             continue
-        if word.startswith("--shard=") or word in CI_ONLY["pytest duration and verbosity reporting"]:
+        if is_pytest and "--" not in result and word in {"-n", "--dist"} and index + 1 < len(words):
+            value = words[index + 1]
+            # These schedulers assign each test to one worker.
+            if (word == "-n" and (value in {"auto", "logical"} or value.isdecimal())) or (
+                word == "--dist" and value in {"load", "loadfile", "loadscope", "worksteal"}
+            ):
+                index += 2
+                continue
+        if word in CI_ONLY["pytest duration and verbosity reporting"]:
             index += 1
             continue
         result.append(word)
         index += 1
     if result[-1:] == ["--"]:
         result.pop()
-    if "pytest" in result:
+    if is_pytest:
         split = result.index("pytest") + 1
         groups = []
         suffix = iter(result[split:])
         for word in suffix:
-            groups.append(f"{word}={next(suffix)}" if word in {"-n", "--max-warnings"} else word)
+            groups.append(f"{word}={next(suffix)}" if word == "--max-warnings" else word)
         result = result[:split] + sorted(groups)
     return tuple(result)
 
@@ -127,12 +141,17 @@ def test_api_ci_jobs_and_commands_match_local_lanes(capsys):
     assert capsys.readouterr().out.splitlines()[-1] == "Only CI: " + ", ".join(CI_ONLY) + "."
 
 
-@pytest.mark.parametrize("change", ["job", "step"])
+@pytest.mark.parametrize("change", ["job", "step", "each"])
 def test_workflow_drift_names_new_job_or_gate(change):
     workflow = deepcopy(yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text()))
     if change == "job":
         workflow["jobs"]["new-job"] = {"steps": []}
         expected = "new-job"
+    elif change == "each":
+        steps = workflow["jobs"]["backend-tests"]["steps"]
+        step = next(step for step in steps if "pytest" in step.get("run", ""))
+        step["run"] += " --dist each"
+        expected = "--dist each"
     else:
         workflow["jobs"]["frontend-build"]["steps"].append({"name": "New frontend gate", "run": "npm run new-gate"})
         expected = "New frontend gate"

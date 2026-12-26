@@ -93,6 +93,13 @@ def test_tenant_configs_remains_protected_without_principal(
     Reading without a principal must return zero rows. This is the contrast
     that motivates the materialized public-profile table.
     """
+    # Without a row of its own, this test passes on an empty table even when RLS is off.
+    with owner_engine.begin() as conn:
+        conn.execute(text(
+            "INSERT INTO tenant_configs (tenant_id, branding, ai_policy, review_policy, sso_config, integration_config, "
+            "created_at, updated_at) VALUES ('tenant_pub_a', '{}'::json, '{}'::json, '{}'::json, '{}'::json, "
+            "'{}'::json, now(), now()) ON CONFLICT (tenant_id) DO NOTHING"
+        ))
     factory = _factory(runtime_engine)
     token = set_current_principal(None)
     try:

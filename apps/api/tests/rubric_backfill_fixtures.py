@@ -1,16 +1,16 @@
 """A fresh database at 20261107_0001_thought_heading and seed rows for the rubric owner one-shots."""
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
-from alembic import command
-from alembic.config import Config
 import pytest
 from sqlalchemy import create_engine, text
 
 from scripts.apply_schema_one_shot import ONE_SHOTS_DIR, apply_schema_one_shot
+from tests.database_bootstrap import migration_config
 
 PREDECESSOR = "20261107_0001_thought_heading"
 API_DIR = Path(__file__).resolve().parents[1]
@@ -18,20 +18,18 @@ NOTICE = "schema-one-shot: NOTICE "
 
 
 @pytest.fixture()
-def plane():
+def plane(predecessor_template):
     from app.db.session import engine
 
-    database = "rubric_backfill_" + uuid4().hex[:12]
+    # reclaim_stale_databases owns this name shape after a killed run.
+    database = f"aiw_test_plane_{os.getpid()}_{uuid4().hex[:8]}"
     admin = create_engine(engine.url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     url = engine.url.set(database=database).render_as_string(hide_password=False)
-    cfg = Config(str(API_DIR / "alembic.ini"))
-    cfg.set_main_option("script_location", str(API_DIR / "alembic"))
-    cfg.attributes["database_url_override"] = url
+    cfg = migration_config(url)
     with admin.connect() as conn:
-        conn.execute(text(f'CREATE DATABASE "{database}"'))
+        conn.execute(text(f'CREATE DATABASE "{database}" TEMPLATE "{predecessor_template}"'))
     db_engine = create_engine(url)
     try:
-        command.upgrade(cfg, PREDECESSOR)
         yield SimpleNamespace(url=url, cfg=cfg, engine=db_engine)
     finally:
         db_engine.dispose()

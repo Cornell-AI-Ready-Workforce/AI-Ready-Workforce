@@ -16,20 +16,22 @@ if str(API_DIR) not in sys.path:
 
 from scripts.pytest_shard import DURATIONS, LOG_MARKER
 
-# Eight backend, eight tenancy and two scoring shards each print one record.
-EXPECTED_RECORDS = 18
+# Eleven backend and eight tenancy shards each print one record.
+EXPECTED_RECORDS = 19
 
 
 def merge_records(log: str) -> dict:
     records = [json.loads(line.split(LOG_MARKER, 1)[1]) for line in log.splitlines() if LOG_MARKER + "{" in line]
     if len(records) != EXPECTED_RECORDS:
         raise SystemExit(f"expected {EXPECTED_RECORDS} shard duration records, found {len(records)}")
-    durations: dict[str, float] = {}
+    files: dict[str, float] = {}
+    slow: dict[str, float] = {}
     for record in records:
-        durations.update(record["durations"])
-    rest_count = sum(record["rest_count"] for record in records)
-    default = sum(record["rest_seconds"] for record in records) / rest_count if rest_count else 0.0
-    return {"default": round(default, 3), "durations": dict(sorted(durations.items()))}
+        files.update(record["files"])
+        slow.update(record["slow"])
+    # A new test file weighs the same as the mean recorded file.
+    default = sum(files.values()) / len(files)
+    return {"default": round(default, 2), "files": dict(sorted(files.items())), "slow": dict(sorted(slow.items()))}
 
 
 def main(run_id: str) -> None:
@@ -41,7 +43,7 @@ def main(run_id: str) -> None:
         raise SystemExit(f"run {run_id} concluded {conclusion!r}; use a successful run")
     merged = merge_records(gh("--log"))
     DURATIONS.write_text(json.dumps(merged, indent=1) + "\n")
-    print(f"{DURATIONS}: {len(merged['durations'])} recorded cases, default {merged['default']}s")
+    print(f"{DURATIONS}: {len(merged['files'])} files, {len(merged['slow'])} slow cases, default {merged['default']}s")
 
 
 if __name__ == "__main__":

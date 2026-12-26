@@ -285,10 +285,10 @@ def test_unit_pin_census_exact_counts_under_forced_rls_and_no_writes(owner_engin
 
 def test_unit_pin_census_timeout_withholds_row_text(owner_engine):
     tenant_a, tenant_b = ("pins_" + uuid4().hex[:12] for _ in range(2))
-    sql = (ONE_SHOTS_DIR / FILE).read_text().replace("statement_timeout = '300s'", "statement_timeout = '1ms'", 1)
+    sql = (ONE_SHOTS_DIR / FILE).read_text().replace("statement_timeout = '300s'", "statement_timeout = '100ms'", 1)
     lines = []
     with owner_engine.begin() as holder:
-        # Keep the 1ms deadline deterministic even on a warm database.
+        # Keep the 100ms deadline deterministic even on a warm database.
         holder.exec_driver_sql("LOCK TABLE public.tenant_public_profiles IN ACCESS EXCLUSIVE MODE")
         with (pytest.raises(psycopg.errors.QueryCanceled) as error,
               owner_engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn,

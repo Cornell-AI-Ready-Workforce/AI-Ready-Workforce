@@ -222,10 +222,10 @@ def main() -> int:
         for name, value in plan.items():
             output.write(f"{name}={value if isinstance(value, str) else json.dumps(value)}\n")
     print(f"CI scope: {plan['reason']}")
-    print(f"Backend: {'full suite, 8 shards' if plan['platform'] else 'skipped, 0 shards'}")
-    print(f"Scoring: {'full suite, 2 shards' if plan['platform'] else 'skipped, 0 shards'}")
-    print(f"Frontend: {'full suite, 3 shards' if plan['frontend_mode'] == 'full' else 'skipped, 0 shards'}")
-    print(f"Tenancy: {'full suite, 3 shards' if plan['tenancy'] else 'skipped, inputs unchanged'}")
+    print(f"Backend: {'full suite, 11 shards' if plan['platform'] else 'skipped, 0 shards'}")
+    print(f"Scoring: {'full suite' if plan['platform'] else 'skipped'}")
+    print(f"Frontend: {'full suite' if plan['frontend_mode'] == 'full' else 'skipped'}")
+    print(f"Tenancy: {'full suite, 8 shards in 2 jobs' if plan['tenancy'] else 'skipped, inputs unchanged'}")
     return 0
 
 

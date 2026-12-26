@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 import tempfile
 import time
 from typing import Iterator
@@ -239,6 +240,9 @@ def run(stop: Stop) -> int:
 
 
 def main() -> int:
+    if sys.platform == "darwin":
+        # A Mac that idles into sleep suspends the suites and fails their time limits. This exits with this process.
+        subprocess.Popen(["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())])
     with handle_signals() as stop:
         return run(stop)
 

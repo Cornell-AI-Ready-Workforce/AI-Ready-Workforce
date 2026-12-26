@@ -142,10 +142,7 @@ def test_ci_postgres_health_wait_fails_closed(tmp_path):
     import subprocess
 
     workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
-    action = yaml.safe_load((ROOT / ".github/actions/start-postgres/action.yml").read_text())
-    action_steps = {step.get("name"): step for step in action["runs"]["steps"]}
-    script = action_steps["Start Postgres"]["run"]
-    assert action_steps["Start Postgres"]["env"] == {"POSTGRES_DB": "${{ inputs.database }}"}
+    script = (ROOT / ".github/scripts/start-postgres.sh").read_text()
     assert "public.ecr.aws/docker/library/postgres:" in script
     docker = tmp_path / "docker"
     docker.write_text('''#!/bin/sh
@@ -179,13 +176,19 @@ esac
     sleep.chmod(0o755)
     cache_root = tmp_path / "cache-root"
     tarball = cache_root / ".cache/aiw/postgres-image.tar"
-    for name, database in (("backend-tests", "aiw_test"), ("release-checks", "aiw_ci"),
-                           ("release-smoke", "aiw_ci")):
+    for name, inputs in (("backend-tests", {"database": "aiw_test"}),
+                         ("release-checks", {"database": "aiw_ci", "count": "4"}),
+                         ("release-smoke", {"database": "aiw_ci"})):
         job = workflow["jobs"][name]
         assert "services" not in job
         steps = {step.get("name"): step for step in job["steps"]}
         assert steps["Start Postgres"]["uses"] == "./.github/actions/start-postgres"
-        assert steps["Start Postgres"]["with"] == {"database": database}
+        assert steps["Start Postgres"]["with"] == inputs
+        names = [step.get("name") for step in job["steps"]]
+        assert steps["Wait for Postgres"] == {"name": "Wait for Postgres", "run": "bash .github/scripts/wait-postgres.sh"}
+        first_use = {"backend-tests": "Run tests", "release-checks": "RLS / tenant-isolation suite (Postgres)",
+                     "release-smoke": "Postgres migration gate"}[name]
+        assert names.index("Start Postgres") < names.index("Wait for Postgres") < names.index(first_use)
     for ready_after, failures, succeeds, cached in (
         (1, 0, True, False), (3, 0, True, False), (0, 0, False, False),
         (1, 1, True, False), (1, 3, False, False), (1, 0, True, True),
@@ -203,7 +206,7 @@ esac
             ["bash", "-e", "-o", "pipefail", "-c", script],
             env={
                 **os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}",
-                "POSTGRES_DB": "aiw_ci",
+                "POSTGRES_DB": "aiw_ci", "POSTGRES_COUNT": "2",
                 "PULL_FAILURES": str(failures), "PULL_COUNT": str(pull_count),
                 "READY_AFTER": str(ready_after), "READY_COUNT": str(ready_count),
                 "DOCKER_LOG": str(docker_log), "SLEEP_LOG": str(sleep_log),
@@ -217,9 +220,11 @@ esac
         if failures < 3:
             probes = [line for line in docker_log.read_text().splitlines() if line.startswith("exec ")]
             assert probes and set(probes) == {
-                "exec aiw-postgres pg_isready -h 127.0.0.1 -p 5432 -U aiw -d aiw_ci -t 1"
+                f"exec aiw-postgres-{index} pg_isready -h 127.0.0.1 -p 5432 -U aiw -d aiw_ci -t 1"
+                for index in ((1, 2) if succeeds else (1,))
             }
-            assert len(probes) == ready_after if succeeds else 1 < len(probes) <= 90
+            # The shared probe counter is past ready_after when the second container is checked.
+            assert len(probes) == ready_after + 1 if succeeds else 1 < len(probes) <= 90
             if failures == 0 and ready_after != 1:
                 assert set(sleep_log.read_text().splitlines()) == {"1"}
             if not succeeds:
@@ -258,6 +263,7 @@ def test_ci_final_gate_rejects_failures_cancellations_and_unexpected_skips(tmp_p
     base_env = {
         **os.environ,
         "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
+        "PLAN_RESULT": "success",
         "CHECKS_RESULT": "success",
         "RUN_PLATFORM": "true",
         "RUN_TENANCY": "true",
@@ -267,7 +273,9 @@ def test_ci_final_gate_rejects_failures_cancellations_and_unexpected_skips(tmp_p
     skipped = {f"{job}_RESULT": "skipped" for job in jobs}
     cases = [
         ({}, True),
-        ({"CHECKS_RESULT": "failure", "RUN_PLATFORM": ""}, False),
+        ({"PLAN_RESULT": "failure", "CHECKS_RESULT": "skipped", "RUN_PLATFORM": ""}, False),
+        ({"PLAN_RESULT": "failure"}, False),
+        ({"CHECKS_RESULT": "failure"}, False),
         ({"RUN_PLATFORM": ""}, False),
         ({"RUN_TENANCY": ""}, False),
         ({"RUN_TENANCY": "false", "RELEASE_CHECKS_RESULT": "skipped"}, True),
@@ -294,17 +302,17 @@ def test_ci_final_gate_rejects_failures_cancellations_and_unexpected_skips(tmp_p
 def test_selected_frontend_keeps_the_existing_frontend_checks():
     workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
     jobs = workflow["jobs"]
-    assert jobs["frontend-build"]["needs"] == "workflow-checks"
-    assert jobs["frontend-build"]["if"] == "needs.workflow-checks.outputs.platform == 'true'"
-    assert jobs["frontend-checks"]["needs"] == "workflow-checks"
-    assert "needs.workflow-checks.outputs.frontend_mode == 'full'" in jobs["frontend-checks"]["if"]
+    assert jobs["frontend-build"]["needs"] == "plan"
+    assert jobs["frontend-build"]["if"] == "needs.plan.outputs.platform == 'true'"
+    assert jobs["frontend-checks"]["needs"] == "plan"
+    assert "needs.plan.outputs.frontend_mode == 'full'" in jobs["frontend-checks"]["if"]
     commands = {
         step["run"] for name in ("frontend-checks", "frontend-build")
         for step in jobs[name]["steps"] if "run" in step
     }
     assert {"npm run check:api-types", "npm run lint", "npm run typecheck", "npm run build",
-            "npm run test -- --shard=${{ matrix.shard }}/3"} <= commands
-    assert jobs["frontend-checks"]["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2, 3]}}
+            "npm run test"} <= commands
+    assert "strategy" not in jobs["frontend-checks"]
     build_steps = {step.get("name"): step for step in jobs["frontend-build"]["steps"]}
     for name in ("API types drift check", "Lint", "Native TypeScript check"):
         assert "if" not in build_steps[name]
@@ -322,36 +330,33 @@ def test_selected_frontend_keeps_the_existing_frontend_checks():
 def test_backend_shards_keep_the_existing_tests_and_checks():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     shards = jobs["backend-tests"]
-    assert shards["strategy"]["matrix"]["shard"] == [1, 2, 3, 4, 5, 6, 7, 8]
-    assert shards["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert shards["strategy"]["matrix"]["shard"] == list(range(1, 12))
+    assert shards["if"] == "needs.plan.outputs.platform == 'true'"
     assert shards["strategy"]["fail-fast"] is False
-    assert shards["needs"] == "workflow-checks"
+    assert shards["needs"] == "plan"
     steps = {step.get("name"): step for step in shards["steps"]}
     assert steps["Run tests"]["run"] == (
-        "uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 "
+        "uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/11 "
         "-n auto --max-warnings 0 --durations=25 --durations-min=0.5"
     )
     assert "if" not in steps["Run tests"]
     contracts = jobs["backend-checks"]
-    assert contracts["needs"] == "workflow-checks"
-    assert contracts["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert contracts["needs"] == "plan"
+    assert contracts["if"] == "needs.plan.outputs.platform == 'true'"
     assert any(step.get("run") == "uv run mypy" and "if" not in step for step in contracts["steps"])
     runs = {step.get("run") for step in contracts["steps"] if "if" not in step}
     assert "uv run ruff check apps/api/app apps/api/scripts packages/aiw-scoring" in runs
     assert not any("pytest" in run and "packages/aiw-scoring" in run for run in runs if run)
 
 
-def test_scoring_shards_keep_the_package_suite_and_platform_plan():
+def test_scoring_job_keeps_the_package_suite_and_platform_plan():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     scoring = jobs["scoring-tests"]
-    assert scoring["needs"] == "workflow-checks"
-    assert scoring["if"] == "needs.workflow-checks.outputs.platform == 'true'"
-    assert scoring["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2]}}
+    assert scoring["needs"] == "plan"
+    assert scoring["if"] == "needs.plan.outputs.platform == 'true'"
+    assert "strategy" not in scoring
     steps = {step.get("name"): step for step in scoring["steps"]}
-    assert steps["Run tests"]["run"] == (
-        "uv run pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/2 "
-        "-n auto packages/aiw-scoring"
-    )
+    assert steps["Run tests"]["run"] == "uv run pytest -n auto packages/aiw-scoring"
     assert "if" not in steps["Run tests"]
     assert steps["Sync dependencies"]["run"] == "uv sync --frozen --extra dev"
     gate = next(step for step in jobs["ci"]["steps"] if step.get("name") == "Require every planned check")
@@ -361,20 +366,21 @@ def test_scoring_shards_keep_the_package_suite_and_platform_plan():
 def test_tenancy_shards_and_release_smoke_keep_the_release_checks():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     shards = jobs["release-checks"]
-    assert shards["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2, 3, 4, 5, 6, 7, 8]}}
-    assert shards["needs"] == "workflow-checks"
-    assert shards["if"] == "needs.workflow-checks.outputs.platform == 'true' && needs.workflow-checks.outputs.tenancy == 'true'"
+    assert shards["strategy"] == {"fail-fast": False, "matrix": {"job": [1, 2]}}
+    assert shards["needs"] == "plan"
+    assert shards["if"] == "needs.plan.outputs.platform == 'true' && needs.plan.outputs.tenancy == 'true'"
     steps = {step.get("name"): step for step in shards["steps"]}
     tenancy = steps["RLS / tenant-isolation suite (Postgres)"]
-    assert "-p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8" in tenancy["run"]
+    assert "bash .github/scripts/run-tenancy-shards.sh ${{ matrix.job }} uv run" in tenancy["run"]
+    assert "-p scripts.pytest_shard" in tenancy["run"]
     assert "apps/api/tests_tenancy_postgres" in tenancy["run"]
     assert "--max-warnings 0" in tenancy["run"]
     assert " -n " not in tenancy["run"]
     assert tenancy["env"]["AIW_TENANCY_TEST_REQUIRE_DB"] == "1"
     assert "if" not in tenancy
     smoke = jobs["release-smoke"]
-    assert smoke["needs"] == "workflow-checks"
-    assert smoke["if"] == "needs.workflow-checks.outputs.platform == 'true'"
+    assert smoke["needs"] == "plan"
+    assert smoke["if"] == "needs.plan.outputs.platform == 'true'"
     assert "strategy" not in smoke
     assert smoke["env"] == shards["env"]
     assert smoke["env"]["AIW_MODEL_PROVIDER"] == "smoke"

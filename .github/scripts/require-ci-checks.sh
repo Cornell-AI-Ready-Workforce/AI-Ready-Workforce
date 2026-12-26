@@ -4,6 +4,7 @@ set -euo pipefail
 {
   echo '| Check | Result |'
   echo '| --- | --- |'
+  printf '| Plan | %s |\n' "$PLAN_RESULT"
   printf '| Workflow validation | %s |\n' "$CHECKS_RESULT"
   printf '| Backend checks | %s |\n' "$BACKEND_CHECKS_RESULT"
   printf '| Backend tests | %s |\n' "$BACKEND_TESTS_RESULT"
@@ -13,6 +14,7 @@ set -euo pipefail
   printf '| Tenancy suite | %s |\n' "$RELEASE_CHECKS_RESULT"
   printf '| Release smoke | %s |\n' "$RELEASE_SMOKE_RESULT"
 } >> "$GITHUB_STEP_SUMMARY"
+test "$PLAN_RESULT" = success
 test "$CHECKS_RESULT" = success
 case "$RUN_PLATFORM" in
   true) expected=success ;;
