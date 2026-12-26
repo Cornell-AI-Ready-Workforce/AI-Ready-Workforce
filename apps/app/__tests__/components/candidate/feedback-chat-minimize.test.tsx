@@ -76,7 +76,7 @@ async function answer(url: string, init?: RequestInit): Promise<Response> {
 
 const chatWindow = () => screen.queryByRole("complementary", { name: CHAT })
 const minimizeButton = () => screen.getByRole("button", { name: "Minimize chat" })
-const openButton = (name = CHAT) => screen.getByRole("button", { name })
+const openButton = (name: string | RegExp = CHAT) => screen.getByRole("button", { name })
 const composer = () => screen.getByRole("textbox", { name: "Type a question" })
 
 function renderReport() {
@@ -275,6 +275,92 @@ describe("minimizing the feedback chat", () => {
 
     await user.click(within(chatWindow()!).getByRole("button", { name: "Retry" }))
     await waitFor(() => expect(alerts()).toHaveLength(1), { timeout: 4000 })
+  })
+
+  it("alerts on the first reopen, and not on later ones, when a reply fails while the chat is minimized", async () => {
+    stored = [row("q1", "candidate", "Why a 3?"), row("a1", "assistant", "", "failed")]
+    const user = setupUser()
+    await openReport()
+    await user.type(composer(), "Why a 4?{Enter}")
+    await user.click(minimizeButton())
+    finishReply({ status: "failed", text: null })
+    await nextPoll()
+
+    await user.click(await screen.findByRole("button", { name: /^New reply/ }))
+    expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2)
+    expect(alerts()).toHaveLength(1)
+    expect(alerts()[0]).toHaveTextContent(REPLY_FAILED)
+
+    await user.click(minimizeButton())
+    await user.click(openButton())
+    expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2)
+    expect(alerts()).toHaveLength(0)
+  })
+
+  it("alerts on the first reopen, and not on later ones, when the history load fails while the chat is minimized", async () => {
+    historyStatus = 502
+    const user = setupUser()
+    renderReport()
+    expect(within(chatWindow()!).getByText("Loading the chat")).toBeInTheDocument()
+    await user.click(minimizeButton())
+    // The load is tried twice, one second apart.
+    await nextPoll()
+    await nextPoll()
+
+    await user.click(openButton())
+    expect(alerts()).toHaveLength(1)
+    expect(alerts()[0]).toHaveTextContent("The chat couldn’t load.")
+
+    await user.click(minimizeButton())
+    await user.click(openButton())
+    expect(within(chatWindow()!).getByText("The chat couldn’t load.")).toBeInTheDocument()
+    expect(alerts()).toHaveLength(0)
+  })
+
+  it("alerts only for the reply that failed after the history loaded into a minimized chat", async () => {
+    stored = [
+      row("q1", "candidate", "Why a 3?"), row("a1", "assistant", "", "failed"),
+      row("q2", "candidate", "Why a 4?"), row("a2", "assistant", "", "pending"),
+    ]
+    let answerHistory = () => {}
+    historyGate = new Promise((resolve) => {
+      answerHistory = resolve
+    })
+    const user = setupUser()
+    renderReport()
+    await user.click(minimizeButton())
+    await act(async () => answerHistory())
+    finishReply({ status: "failed", text: null })
+    await nextPoll()
+
+    await user.click(openButton(/Chat about your feedback$/))
+    expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2)
+    expect(alerts()).toHaveLength(1)
+  })
+
+  it("does not alert again when the page narrows and the open chat moves into the report", async () => {
+    let narrow = false
+    const listeners = new Set<() => void>()
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      get matches() {
+        return narrow && query === "(width < 1161px)"
+      },
+      media: query,
+      addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+    }))
+    const user = setupUser()
+    await openReport()
+    await user.type(composer(), "Why a 4?{Enter}")
+    finishReply({ status: "failed", text: null })
+    await nextPoll()
+    await waitFor(() => expect(alerts()).toHaveLength(1))
+
+    narrow = true
+    act(() => listeners.forEach((listener) => listener()))
+    expect(screen.queryByRole("button", { name: "Minimize chat" })).toBeNull()
+    expect(within(chatWindow()!).getByText(REPLY_FAILED)).toBeInTheDocument()
+    expect(alerts()).toHaveLength(0)
   })
 
   it("gives focus to the window when a send from the minimized chat finds the chat closed", async () => {

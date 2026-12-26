@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { ChatChips } from "@/components/candidate/feedback-chat-chips"
 import type { ChipDimension } from "@/components/candidate/feedback-chat-chip-list"
 import { MinimizedChat } from "@/components/candidate/feedback-chat-minimized"
+import { useOldFailures } from "@/components/candidate/feedback-chat-old-failures"
 import { ChatTranscript, SEND_FAILED, type UnsentMessage } from "@/components/candidate/feedback-chat-transcript"
 import { Textarea } from "@/components/ui/textarea"
 import { useNarrowPage } from "@/hooks/use-narrow-page"
@@ -165,6 +166,12 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
   const finishedReplies = messages.filter((message) => message.role === "assistant" && message.status !== "pending").length
   // The window in the report has no minimize control, so it is never minimized.
   const minimized = !narrow && repliesAtMinimize !== null
+  const oldFailures = useOldFailures(
+    narrow ? "report" : minimized ? "minimized" : "corner",
+    chat.data?.messages,
+    chat.errorUpdateCount,
+    Math.max(sendError?.id ?? 0, unsent.at(-1)?.id ?? 0),
+  )
 
   function changeDraft(value: string): void {
     draftRef.current = value
@@ -215,8 +222,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
       const refusal = sendRefusal(error)
       if (refusal) flushSync(() => setRefusedSend(refusal))
       // A failed send leaves no reply to mark, so a minimized chat opens to show
-      // it. Focus moves only from the button that goes away. The chat opens
-      // before the failure is added, so that the failure is new to it.
+      // it. Focus moves only from the button that goes away.
       if (openButtonRef.current && document.activeElement === openButtonRef.current) reopen()
       else flushSync(() => setRepliesAtMinimize(null))
       if (!refusal) {
@@ -257,6 +263,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     pendingText,
     unsent,
     sendError,
+    oldFailures,
     send,
     talkAbout,
     narrow,
@@ -297,12 +304,9 @@ export function FeedbackChatWindow({ placement }: { placement: "corner" | "repor
   return <OpenChat state={state} corner={placement === "corner"} />
 }
 
-// It mounts each time the chat opens. A load or send error from before that
-// shows, but is not an alert.
 function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useFeedbackChat>>; corner: boolean }) {
   const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingText, unsent, sendError, send } = state
-  const { windowRef, minimize, composerRef } = state
-  const [atOpen] = useState({ loadErrors: chat.errorUpdateCount, sendErrorId: sendError?.id })
+  const { windowRef, minimize, composerRef, oldFailures } = state
   const closed = end === "closed"
 
   return (
@@ -332,7 +336,7 @@ function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useF
           <p role="status" className="text-[14px] text-[var(--color-body)]">{LOADING}</p>
         ) : null}
         {chat.isError && chat.data === undefined && !closed ? (
-          <div role={chat.errorUpdateCount > atOpen.loadErrors ? "alert" : undefined} className="flex flex-col items-start gap-2">
+          <div role={chat.errorUpdateCount > oldFailures.loadErrors ? "alert" : undefined} className="flex flex-col items-start gap-2">
             <p className="text-[14px] text-[var(--color-ruby)]">{LOAD_FAILED}</p>
             <Button type="button" variant="neutral" size="sm" disabled={chat.isFetching} onClick={() => void chat.refetch()}>
               Retry
@@ -344,6 +348,7 @@ function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useF
             messages={messages}
             pendingText={pendingText}
             unsent={unsent}
+            oldFailures={oldFailures}
             canSend={canSend}
             closed={closed}
             limitReached={end === "limit"}
@@ -407,7 +412,7 @@ function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useF
       {sendError ? (
         <p
           key={sendError.id}
-          role={sendError.id === atOpen.sendErrorId ? undefined : "alert"}
+          role={sendError.id > oldFailures.sendFailureId ? "alert" : undefined}
           className="px-4 pb-3 text-[14px] leading-[1.5] text-[var(--color-ruby)]"
         >
           {sendError.text}
