@@ -105,6 +105,7 @@ from app.services.assessment_runs_access import (
 )
 from app.services.assessment_runs_attempts import (
     _ensure_next_assessment_attempt,
+    task_two_launch_error,
 )
 from app.core.assessment_runs_common import (
     ASSESSMENT_ATTEMPT_ROLE_FINAL_MEMO,
@@ -1173,7 +1174,8 @@ def _launch_assessment_session_for_participant(
         )
 
     # D103: both arms require reflection and reaction,
-    # and bonus control requires the Task 1 score. Existing Task 2 stays reachable.
+    # feedback groups need served cards, and bonus control requires the Task 1 score.
+    # Existing Task 2 stays reachable.
     if (
         not is_preview
         and not participant_payload.get("session_id")
@@ -1187,22 +1189,9 @@ def _launch_assessment_session_for_participant(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Task 2 source session is unavailable.",
             )
-        source_condition = _session_feedback_condition(source_session)
-        source_event_types = {
-            event.get("event_type")
-            for event in session_repository.list_events(source_session_id)
-        }
-        gate_error = None
-        if "self_reflection_submitted" not in source_event_types:
-            gate_error = "self_reflection_required"
-        elif "feedback_reaction_submitted" not in source_event_types:
-            gate_error = "feedback_reaction_required"
-        elif (
-            source_condition == "self_reflection"
-            and source_session.policy.get("improvement_bonus", False)
-            and scoring_repository.get_report(source_session_id) is None
-        ):
-            gate_error = "score_pending"
+        gate_error = task_two_launch_error(
+            source_session, feedback_condition=_session_feedback_condition(source_session),
+        )
         if gate_error:
             if source_feedback_on_reaction_required:
                 return (
@@ -1215,7 +1204,8 @@ def _launch_assessment_session_for_participant(
                 )
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=gate_error,
+                detail={"detail": gate_error, "error_code": gate_error}
+                if gate_error == "task1_feedback_pending" else gate_error,
             )
 
     session_id_value = participant_payload.get("session_id")

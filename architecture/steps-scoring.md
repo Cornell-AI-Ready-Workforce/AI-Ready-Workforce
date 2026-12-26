@@ -2,6 +2,14 @@
 
 Status: canonical | Last verified: 2026-12-25
 
+## Task 2 launch
+
+Before the first Task 2 launch, the API requires the Task 1 reflection and reaction.
+For `ai_feedback` and `ai_feedback_chat`, it also requires the `feedback_instance_served`
+event. A direct launch returns HTTP 409 with `task1_feedback_pending` while the
+cards are pending. The `self_reflection` group has no Task 1 cards. Its bonus
+check still requires the Task 1 score when the improvement bonus is enabled.
+
 ## Score history in the evidence packet
 
 The Task 2 packet keeps the Task 1 score history. Before selecting the served

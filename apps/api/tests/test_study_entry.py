@@ -10,6 +10,7 @@ stores the Connect IDs in ``launch_metadata.external_ref``.
 from __future__ import annotations
 
 from submission_fixtures import persist_assessment_submission
+from steps_served import serve_steps
 from uuid import UUID, uuid4
 
 import pytest
@@ -210,11 +211,8 @@ def provisioned_second_attempt(client, admin_headers, monkeypatch) -> dict[str, 
     }
 
 
-@pytest.fixture()
-def active_second_attempt(
-    client,
-    provisioned_second_attempt,
-) -> dict[str, str]:
+def _complete_task_one_feedback(provisioned_second_attempt):
+    serve_steps(provisioned_second_attempt["first_session_id"])
     session_repository.append_events(
         UUID(provisioned_second_attempt["first_session_id"]),
         [
@@ -233,6 +231,14 @@ def active_second_attempt(
         ],
         producer="session_ingest",
     )
+
+
+@pytest.fixture()
+def active_second_attempt(
+    client,
+    provisioned_second_attempt,
+) -> dict[str, str]:
+    _complete_task_one_feedback(provisioned_second_attempt)
     second_launch = client.post(
         "/v1/assessment-launch",
         json={"token": provisioned_second_attempt["second_token"]},
@@ -269,24 +275,7 @@ def test_study_entry_resume_launches_second_attempt_after_reaction(
     client,
     provisioned_second_attempt,
 ) -> None:
-    session_repository.append_events(
-        UUID(provisioned_second_attempt["first_session_id"]),
-        [
-            {
-                "event_type": "self_reflection_submitted",
-                "payload": {
-                    "attempt_index": 1,
-                    "did_well": "x" * 100,
-                    "improve_next": "y" * 100,
-                },
-            },
-            {
-                "event_type": "feedback_reaction_submitted",
-                "payload": {"usefulness": "very"},
-            }
-        ],
-        producer="session_ingest",
-    )
+    _complete_task_one_feedback(provisioned_second_attempt)
 
     launched = client.post(
         "/v1/assessment-launch",

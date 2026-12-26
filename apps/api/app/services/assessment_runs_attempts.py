@@ -6,9 +6,12 @@ from uuid import UUID, uuid4
 from fastapi import HTTPException, status
 
 from app.repositories.runtime import (
+    scoring_repository,
     session_repository,
 )
 from app.repositories.store import store
+from app.schemas.sessions import Session
+from app.services.score_publication import feedback_required
 from app.services.assessment_attempt_family import source_family_id
 from app.services.assessment_runs_access import (
     _raise_if_participant_revoked,
@@ -33,6 +36,21 @@ from app.services.assessment_runs_tokens import (
     _launch_expires_at,
     _new_launch_token,
 )
+
+
+def task_two_launch_error(source: Session, *, feedback_condition: str) -> str | None:
+    """A score report can commit before the worker serves the feedback instance."""
+    events = {event.get("event_type") for event in session_repository.list_events(source.id)}
+    if "self_reflection_submitted" not in events:
+        return "self_reflection_required"
+    if "feedback_reaction_submitted" not in events:
+        return "feedback_reaction_required"
+    if feedback_required(feedback_condition=feedback_condition, attempt_index=1):
+        if "feedback_instance_served" not in events:
+            return "task1_feedback_pending"
+    elif source.policy.get("improvement_bonus", False) and scoring_repository.get_report(source.id) is None:
+        return "score_pending"
+    return None
 
 
 def _next_attempt_pack_variant(session_id: UUID, *, attempt_key: str) -> str:
