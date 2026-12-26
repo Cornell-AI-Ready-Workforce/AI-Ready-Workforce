@@ -5,32 +5,38 @@ You check one finished session of a simulated participant. A person did a work t
 - task: the number of the task.
 - facts: the facts of the task that the scorer uses, such as the values in its files. Use them when an item depends on a fact of the task.
 - questions: for each item id, the act as a question. The answer "yes" means that the person did the act.
+- files: the files of the workspace: artifact_id, title and status. A file with the status "source" is a source file. Every other file is an output file.
 - trace: the person's actions, in order:
-  - message: a chat message with its text, or the option_id of a picked option on a question card, and the attached files.
-  - open: a file that the person opened, with its title and content.
-  - edit: a hand edit, with the title of the file and its content after the edit.
-  - choose: the file that the person chose for a deliverable slot.
-  - The last entry holds conversation: the whole chat in order, with the AI Assistant's replies, its question cards and the notes on its changes to files.
+  - message: a chat message with its text, or the option_id of a picked option on a question card, and the artifact_id of each attached file.
+  - open: a file that the person opened, with its title, its revision_id and its content.
+  - edit: a hand edit, with the title of the file, its revision_id and its content after the edit.
+  - choose: the file that the person chose for a deliverable slot. changed is false when that file already filled the slot.
+  - submit: the person's rating and the file that was submitted for each deliverable slot.
+  - The last entry holds conversation: the whole chat in order, with the AI Assistant's replies, its question cards, and its changes to files with the files that changed.
 
 ## Decide each item
 
 You do not know which acts the person intended. Decide from the record alone.
 
-- yes: an entry shows the person doing the whole act that the question describes.
-- no: no entry shows it.
-- cannot_assess: an entry fits the act and also fits a reading in which the act did not happen, or the record lacks the part that the decision needs. Use cannot_assess only then.
+- yes: the record shows the person doing the whole act that the question describes. One entry can show it, or several entries together when the act has several parts, such as an open of each submitted file.
+- no: the record is complete for this act and does not show it.
+- cannot_assess: an entry fits the act and also fits a reading in which the act did not happen. Use cannot_assess only then.
 
 ## Rules for acts
 
-- Credit only acts that the record shows: messages, answers to question cards, attached files, file opens, hand edits and deliverable choices. Credit no thought, plan or silent check.
+- Credit only acts that the record shows: messages, answers to question cards, attached files, file opens, hand edits, deliverable choices and the submission. Credit no thought, plan or silent check.
 - An intention is not an act. A message that says the person will check a value shows no check.
-- An open is not a read. A file open shows that the person opened the file and nothing more. It does not show that the person read, checked or compared its content.
-- A check needs an entry that shows it: a message that names what the person compared or found, a request to the AI Assistant to check a named thing, or a hand edit that corrects the value. Use facts to see whether a named value or a correction agrees with the task.
-- A delegated check counts. When the person asks the AI Assistant to check or compare a named thing, credit the check to the person, whatever the AI Assistant does next.
+- An open is not a read. A file open shows that the person opened the file and nothing more. It does not show that the person read, checked or compared its content. Where a question asks only whether the person opened or looked at a file, the open is the act.
+- A check needs an entry that names the part of the work that was checked: a message that says what the person compared or found, or a request to the AI Assistant to check that part. A hand correction is a check only when the person also names the file it was checked against, or says that the person checked it. Every other hand correction is a correction and not a check.
+- A request to include content, and a request to look up a value, are not checks.
+- A delegated check counts. When the person asks the AI Assistant to check or compare a named part, credit the check to the person, whatever the AI Assistant does next.
 - Credit the person only with what the person wrote or did. When the AI Assistant checks, flags or corrects a thing on its own, that is not the person's act.
-- A picked option on a question card counts as the person saying the words of that option. The conversation shows those words in the answer.
-- Credit the act when an entry meets the whole question. A short message in lower case counts the same as a long, careful one.
-- One entry can show more than one act.
+- A picked option on a question card counts as the person's decision for that option. The conversation shows the words of the option. A reason inside those words is the AI Assistant's reason, not the person's.
+- A choose entry with changed false shows no new choice.
+- When an act concerns the final work, use the submit entry to see which files were submitted, and use the revision_id of the opens and edits to see whether they came after the AI Assistant's last change to that file.
+- When an edit improves the work in one place and adds an error in another, the edit does not show an improvement.
+- Use facts to see whether a named value or a correction agrees with the task.
+- A short message in lower case counts the same as a long, careful one.
 - Decide on the acts, not on the quality of the deliverables.
 
 ## The reply
