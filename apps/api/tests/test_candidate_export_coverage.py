@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+from uuid import uuid4
 
-from sqlalchemy import event
+from sqlalchemy import event, select
 
 from app.db.base import Base
-from app.db.session import engine
+from app.db.session import SessionLocal, engine
 from app.models import entities as _entities  # noqa: F401  (force registration)
+from app.models.jobs import IdempotencyCacheModel, JobRunModel
 from app.models.tenancy_classification import MODEL_TENANCY, TenancyKind
 from helpers import create_frozen_session, persist_scored_result, steps_score
 
@@ -105,7 +107,26 @@ def test_candidate_export_parameter_count_ignores_tenant_size(client):
     session_repository.append_events(session.id, [
         {"event_type": "window_focus_changed", "payload": {"state": "focused"}} for _ in range(100)
     ], producer="session_ingest")
-    for _ in range(20):
+    for number in range(20):
         added = create_frozen_session(status="scored")
         persist_scored_result(added.id, steps_score(added.id))
+        with SessionLocal() as db:
+            db.add(JobRunModel(
+                id=str(uuid4()), tenant_id="tenant_a", created_by="test", job_type="score", target_type="session",
+                target_id=str(added.id), status="completed", request_payload={},
+                idempotency_scope="tenant_a:score", idempotency_key=f"job-{number}",
+            ))
+            db.commit()
     assert largest_statement() == before
+
+
+def test_idempotency_match_selects_exact_pairs(client):
+    from app.services.platform_operator_exports import _idempotency_match
+
+    del client
+    with SessionLocal() as db:
+        db.add_all(IdempotencyCacheModel(scope=scope, key=key, payload={}) for scope in "ab" for key in "12")
+        db.flush()
+        rows = db.execute(select(IdempotencyCacheModel.scope, IdempotencyCacheModel.key).where(
+            _idempotency_match({("a", "1"), ("b", "2")}))).all()
+    assert sorted(map(tuple, rows)) == [("a", "1"), ("b", "2")]

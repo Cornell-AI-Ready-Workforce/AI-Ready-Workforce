@@ -4,7 +4,7 @@ import json
 import logging
 from typing import Any
 
-from sqlalchemy import ARRAY, String, and_, any_, inspect as sqlalchemy_inspect, literal, or_, select
+from sqlalchemy import ARRAY, String, and_, any_, func, inspect as sqlalchemy_inspect, literal, or_, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.core.principal_context import (
@@ -131,6 +131,13 @@ def _any_id(ids: set[str]) -> Any:
     # One array parameter: PostgreSQL accepts 65,535 parameters for each statement, and
     # these ids grow with the sessions, jobs and events of the tenant.
     return any_(literal(list(ids), ARRAY(String)))
+
+
+def _idempotency_match(pairs: set[tuple[str, str]]) -> Any:
+    # Two array parameters, for the same reason as _any_id. PostgreSQL unnests them in step.
+    scopes, keys = zip(*pairs)
+    return tuple_(IdempotencyCacheModel.scope, IdempotencyCacheModel.key).in_(select(
+        func.unnest(literal(list(scopes), ARRAY(String))), func.unnest(literal(list(keys), ARRAY(String)))))
 
 
 def _select_rows(db: Session, model: Any, *criteria: Any) -> list[Any]:
@@ -389,19 +396,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
             if row.idempotency_scope is not None and row.idempotency_key is not None
         }
         idempotency_rows = (
-            _select_rows(
-                db,
-                IdempotencyCacheModel,
-                or_(
-                    *(
-                        and_(
-                            IdempotencyCacheModel.scope == scope,
-                            IdempotencyCacheModel.key == key,
-                        )
-                        for scope, key in idempotency_pairs
-                    )
-                ),
-            )
+            _select_rows(db, IdempotencyCacheModel, _idempotency_match(idempotency_pairs))
             if idempotency_pairs
             else []
         )
