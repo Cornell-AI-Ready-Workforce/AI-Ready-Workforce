@@ -29,6 +29,7 @@ from app.services.job_errors import job_error_detail
 from app.repositories.runtime import (
     case_repository,
 )
+from app.repositories.session_reads import session_gates
 from app.repositories.store import store
 from app.services.assessment_runs import (
     _launch_assessment_session_for_participant,
@@ -189,9 +190,17 @@ def update_assessment_run(
     from app.services.session_timebox import finalize_session_for_run_close
 
     sweep_errors: list[str] = []
-    for participant_payload in _participant_payloads(run_id, tenant_id):
-        session_id_value = participant_payload.get("session_id")
-        if not session_id_value:
+    session_ids = [
+        str(payload["session_id"])
+        for payload in _participant_payloads(run_id, tenant_id)
+        if payload.get("session_id")
+    ]
+    with get_session_for_current_tenant() as db:
+        gates = session_gates(db, tenant_id, session_ids)
+    for session_id_value in session_ids:
+        # A scored or void session never changes at close, so it needs no full read.
+        gate = gates.get(session_id_value)
+        if gate is not None and gate.status in {"scored", "void"}:
             continue
         try:
             finalize_session_for_run_close(
