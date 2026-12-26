@@ -58,7 +58,7 @@ def main() -> int:
 
     from app.services.dev_org_cleanup import cleanup_dev_organizations
 
-    result = cleanup_dev_organizations(dry_run=not args.apply)
+    result = cleanup_dev_organizations(dry_run=not args.apply, keep_scenario_library=True)
     print(json.dumps(result.__dict__, indent=2, sort_keys=True))
     if args.assert_clean:
         needs_cleanup = (
@@ -66,12 +66,12 @@ def main() -> int:
             or bool(result.removed_slugs)
             or bool(result.removed_tenant_ids)
             or bool(result.removed_user_ids)
-            or result.kept_slugs != ["aiw-demo"]
+            or "aiw-demo" not in result.kept_slugs
         )
         if needs_cleanup:
             print(
                 "dev organization cleanup check failed; run "
-                "cleanup_dev_organizations.py --apply to keep only AIW Demo",
+                "cleanup_dev_organizations.py --apply to keep AIW Demo and the scenario library",
                 file=sys.stderr,
             )
             return 1

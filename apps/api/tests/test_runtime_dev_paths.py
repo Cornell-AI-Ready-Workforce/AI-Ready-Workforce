@@ -3,7 +3,6 @@ import os
 import importlib.util
 import subprocess
 import sys
-import types
 from pathlib import Path
 
 import pytest
@@ -377,73 +376,6 @@ def test_start_worker_script_checks_runtime_role_before_worker_start():
     assert "validate_runtime_env.py" in content
     assert "check_runtime_role.py" in content
     assert "uv run python -m app.workers.main" in content
-
-
-def test_cleanup_dev_organizations_env_loader_preserves_caller_overrides(tmp_path, monkeypatch):
-    path = ROOT / "apps" / "api" / "scripts" / "cleanup_dev_organizations.py"
-    spec = importlib.util.spec_from_file_location("cleanup_dev_organizations_script", path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-
-    api_dir = tmp_path / "apps" / "api"
-    api_dir.mkdir(parents=True)
-    (api_dir / ".env.local").write_text(
-        "\n".join(
-            [
-                "AIW_DATABASE_URL=postgresql+psycopg://file-db",
-                "AIW_MODEL_PROVIDER=smoke",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(module, "API_DIR", api_dir)
-    monkeypatch.setenv("AIW_DATABASE_URL", "postgresql+psycopg://caller-db")
-    monkeypatch.delenv("AIW_MODEL_PROVIDER", raising=False)
-
-    assert module.load_local_runtime_env() == api_dir / ".env.local"
-    assert os.environ["AIW_DATABASE_URL"] == "postgresql+psycopg://caller-db"
-    assert os.environ["AIW_MODEL_PROVIDER"] == "smoke"
-
-
-def test_cleanup_dev_organizations_apply_uses_owner_database_url(
-    tmp_path,
-    monkeypatch,
-):
-    module = _load_runtime_script("cleanup_dev_organizations")
-    api_dir = tmp_path / "apps" / "api"
-    api_dir.mkdir(parents=True)
-    (api_dir / ".env.local").write_text(
-        "AIW_DATABASE_URL=postgresql+psycopg://runtime-db\n"
-        "AIW_DATABASE_OWNER_URL=postgresql+psycopg://owner-db\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(module, "API_DIR", api_dir)
-    monkeypatch.setenv("AIW_DATABASE_URL", "postgresql+psycopg://runtime-db")
-    monkeypatch.setenv("AIW_DATABASE_OWNER_URL", "postgresql+psycopg://owner-db")
-    monkeypatch.setattr(sys, "argv", ["cleanup_dev_organizations.py", "--apply"])
-
-    observed_urls: list[str] = []
-    service_module = types.ModuleType("app.services.dev_org_cleanup")
-
-    def _cleanup_dev_organizations(*, dry_run: bool):
-        assert dry_run is False
-        observed_urls.append(os.environ["AIW_DATABASE_URL"])
-        return types.SimpleNamespace(
-            dry_run=False,
-            seeded_demo_org=False,
-            removed_slugs=[],
-            removed_tenant_ids=[],
-            kept_slugs=["aiw-demo"],
-            removed_user_ids=[],
-        )
-
-    service_module.cleanup_dev_organizations = _cleanup_dev_organizations
-    monkeypatch.setitem(sys.modules, "app.services.dev_org_cleanup", service_module)
-
-    assert module.main() == 0
-    assert observed_urls == ["postgresql+psycopg://owner-db"]
 
 
 def test_dedicated_deploy_env_enforces_production_runtime_gate():

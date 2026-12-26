@@ -386,3 +386,25 @@ def test_strict_cleanup_prunes_extra_demo_members(client):
         "aiw_demo_hiring_specialist",
     }
     assert store.users.get("sso:http://old-local-smoke:local-sso-user") is None
+
+
+def test_demo_cleanup_keeps_the_library_and_its_bundle(client, operator_headers, monkeypatch, tmp_path):
+    import sys
+    from scripts import cleanup_dev_organizations as command
+    from scripts.seed_bundles import import_seed
+    from pipeline_test_client import _TestPipelineClient
+    from scenario_bundle_fixtures import SMOKE
+
+    cleanup_dev_organizations(dry_run=False)
+    operator = _TestPipelineClient(client, operator_headers)
+    scenario_id = import_seed(operator, SMOKE, slug="seed-generator-smoke")["scenario_id"]
+    monkeypatch.setattr(command, "API_DIR", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["cleanup_dev_organizations.py", "--assert-clean"])
+    assert command.main() == 0
+    ensure_organization("org_extra", slug="extra", name="Extra")
+    assert command.main() == 1
+    result = cleanup_dev_organizations(dry_run=False, keep_scenario_library=True)
+    assert result.removed_slugs == ["extra"]
+    assert result.kept_slugs == ["aiw-demo", "scenario-library"]
+    assert command.main() == 0
+    assert operator.get(f"/v1/operator/scenarios/{scenario_id}", step="read preserved scenario")["id"] == scenario_id

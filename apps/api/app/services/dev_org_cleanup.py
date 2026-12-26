@@ -51,13 +51,6 @@ def _require_dev_cleanup_allowed() -> None:
         raise RuntimeError("Refusing to clean dev organizations when AIW_DEV_PORTAL_ENABLED=false")
 
 
-def _duplicate_demo_slug(org: object) -> bool:
-    return (
-        getattr(org, "slug", None) == DEMO_ORG_SLUG
-        and getattr(org, "organization_id", None) != DEMO_ORGANIZATION_ID
-    )
-
-
 def _seed_demo_org() -> None:
     ensure_organization(DEMO_ORGANIZATION_ID, slug=DEMO_ORG_SLUG, name=DEMO_ORG_NAME)
     ensure_user("aiw_demo_admin", email="admin@aiw-demo.test", display_name="AIW Demo Admin")
@@ -291,23 +284,27 @@ def _prune_demo_members_to_seeded_staff() -> list[str]:
         return removed_user_ids
 
 
-def cleanup_dev_organizations(*, dry_run: bool = True) -> DevOrgCleanupResult:
+def cleanup_dev_organizations(
+    *, dry_run: bool = True, keep_scenario_library: bool = False,
+) -> DevOrgCleanupResult:
     _require_dev_cleanup_allowed()
 
     organizations = list_organizations(include_scenario_library=True)
     existing_ids = {org.organization_id for org in organizations}
     seed_demo_org = DEMO_ORGANIZATION_ID not in existing_ids
-    removable = [
-        org
-        for org in organizations
-        if _duplicate_demo_slug(org)
-        or org.organization_id != DEMO_ORGANIZATION_ID
-    ]
+    kept_ids = {DEMO_ORGANIZATION_ID}
+    if keep_scenario_library:
+        with SessionLocal() as db:
+            library = select(OrganizationModel.id).where(OrganizationModel.is_scenario_library.is_(True))
+            kept_ids.update(db.scalars(library))
+    removable = [org for org in organizations if org.organization_id not in kept_ids]
     removed_org_ids = [org.organization_id for org in removable]
     removed_slugs = [org.slug for org in removable]
     removed_tenant_ids = _tenant_ids_targeted_for_cleanup(
         removed_org_ids=removed_org_ids,
     )
+    # The tenant scan also finds rows outside the list of removable organizations.
+    removed_tenant_ids = [tenant_id for tenant_id in removed_tenant_ids if tenant_id not in kept_ids]
     removed_user_ids = _user_ids_targeted_for_cleanup(tenant_ids=removed_tenant_ids)
 
     if dry_run:
@@ -336,11 +333,7 @@ def cleanup_dev_organizations(*, dry_run: bool = True) -> DevOrgCleanupResult:
     _seed_demo_org()
     removed_user_ids = sorted({*removed_user_ids, *_prune_demo_members_to_seeded_staff()})
 
-    kept_slugs = [
-        org.slug
-        for org in list_organizations()
-        if org.organization_id not in set(removed_org_ids)
-    ]
+    kept_slugs = sorted(org.slug for org in list_organizations(include_scenario_library=True))
     return DevOrgCleanupResult(
         dry_run=False,
         seeded_demo_org=seed_demo_org,
