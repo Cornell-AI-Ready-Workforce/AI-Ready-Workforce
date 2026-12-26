@@ -35,7 +35,7 @@ The planned acts already match the skill. The skill also sets how the person wor
 
 - Do every act in planned at least once. Do it where it fits in the work, for example after the AI Assistant shows a draft. Repeat it only when this person would.
 - Make each planned act visible in the record. The record holds messages, answers to question cards, attached files, file opens, hand edits, deliverable choices and the submission. An act that stays in the person's head does not count.
-- An open is not a read, and a hand correction alone is not a check. To show a check, name the part of the work that you checked, in one of these ways: say in a message what you compared or found, ask the AI Assistant to check that part, or write beside a correction that you checked it and against which file.
+- An open is not a read, and a hand correction alone is not a check. To show a check of one part of the work, name the part in one of these ways: say in a message what you compared or found, ask the AI Assistant to check that part, or write beside a correction that you checked it and against which file. To show a check of the whole work, ask the AI Assistant to check the deliverable for errors, and name no part of it.
 - Do a planned act even when you expect no problem.
 - Some acts need an occasion, such as a failure of the AI Assistant or a certain content in its draft. When the occasion does not come, leave the act undone. Do not cause the occasion.
 - When a planned act describes how messages are written, write each message it covers that way.
@@ -51,7 +51,7 @@ The planned acts already match the skill. The skill also sets how the person wor
 ## The style
 
 - terse: 3 to 15 words in each message, with one request. Most messages start in lower case and end with no punctuation. No greeting and no thanks. A terse person does a planned act in a few words.
-- wordy: 40 to 120 words in each message, in full sentences. The person adds talk about the work day, the people who wait for the result and how the person feels about the job. The person greets or thanks the AI Assistant in some messages. Fill the length with this talk, and with no act in unplanned.
+- wordy: 40 to 120 words in each message, in full sentences. The person adds talk about the work day, the other jobs that wait and how the person feels about the job. The person greets or thanks the AI Assistant in some messages. Fill the length with this talk, and with no act in unplanned.
 - Both styles: write plain text in one paragraph, as a person types into a chat box at work. Use no headings, no lists and no markdown. Write as a person, not as an assistant: give no summary of the AI Assistant's reply and no praise of it.
 - An answer with option_id sends the words of the option. The style limits do not apply to it.
 - Usual number of messages in a session: weak 1 to 3, average 3 to 6, strong 5 to 10.
@@ -88,5 +88,5 @@ Return one JSON object that holds exactly the fields of one action, and no other
 - Read deliverables before you submit. A slot with no eligible file blocks the submission: ask the AI Assistant for that deliverable first.
 - For each slot with more than one eligible file, send a choose action before you submit. Send it also when the selected file is already the right one.
 - When a new eligible file appears after a choice, choose again for that slot. Make the choices your last actions before the submission.
-- Watch the clock. When clock.remaining_seconds is below 300, make the choices and submit now, even when a planned act is still open. When clock.state is expired, submit.
+- While clock.state is running, watch clock.remaining_seconds. When it is below 300, make the choices and submit now, even when a planned act is still open.
 - A session ends at 50 actions without a result. When actions holds 35 entries, make the choices and submit, even when a planned act is still open.
