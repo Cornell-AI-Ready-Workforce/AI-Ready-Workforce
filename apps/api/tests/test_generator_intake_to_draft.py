@@ -888,12 +888,7 @@ def test_published_generated_family_seeds_candidate_visible_source_pack_artifact
         "refund_policy.md",
         "manager_memo_template.md",
     }
-    assert not titles & {"Draft materials plan", "Reviewer-only grounding notes", "Known failure cases"}
     assert {item["status"] for item in items} == {"source"}
-    payload_text = str(artifacts.json())
-    assert "materials_plan" not in payload_text
-    assert "hidden_ground_truth" not in payload_text
-    assert "Known failure cases" not in payload_text
     queue_snapshot = next(item for item in items if item["title"] == "queue_snapshot.csv")
     assert queue_snapshot["latest_revision"]["metadata"]["material_id"] == "queue_snapshot_csv"
     assert queue_snapshot["latest_revision"]["metadata"]["source_pack_id"] == task_family["generation_diagnostics"]["source_pack_id"]

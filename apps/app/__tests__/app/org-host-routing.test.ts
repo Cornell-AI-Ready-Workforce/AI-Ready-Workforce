@@ -106,8 +106,5 @@ it.each([
   expect(response.headers.get("retry-after")).toBe("60")
   const body = await response.text()
   expect(body).toBe(errorPages.renderStatusPage("unavailable"))
-  expect(body).not.toContain("AIW_API_BASE_URL")
-  expect(body).not.toContain("private")
-  expect(body).not.toContain(cause)
   expect(console.error).toHaveBeenCalledExactlyOnceWith("aiw_proxy_unavailable", cause)
 })

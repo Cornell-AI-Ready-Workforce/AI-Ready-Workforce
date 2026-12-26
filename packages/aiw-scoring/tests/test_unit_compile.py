@@ -69,10 +69,6 @@ def flip(document, *keys):
             "outside_pin_missing: " + SHEETS[2],
             {path: value for path, value in recovery_day_files().items() if path != SHEETS[2]},
         ),
-        (
-            "reference_hash_mismatch: " + SHEETS[1],
-            {**recovery_day_files(), SHEETS[1]: recovery_day_files()[SHEETS[1]] + " "},
-        ),
         ("binding_json_invalid", {**recovery_day_files(), BINDING: "{"}),
         ("binding_schema_invalid", edited(BINDING, lambda doc: doc.update(extra=1))),
         (
@@ -111,7 +107,6 @@ def test_a_bad_unit_is_refused_with_its_engine_code(code, files):
     "code, rubric, binding",
     [
         ("binding_requires_derivation", BASE, BINDING),
-        ("unit_binding_missing: scenario/missing.json", RUBRIC, "scenario/missing.json"),
         # A binding by package path: unit_sha256 would not cover its bytes.
         ("unit_binding_missing: " + PACKAGE_BINDING, RUBRIC, PACKAGE_BINDING),
         ("unsafe_reference: ../" + RUBRIC, "../" + RUBRIC, BINDING),

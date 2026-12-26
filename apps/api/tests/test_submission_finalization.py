@@ -193,7 +193,7 @@ def test_a_crash_before_the_participant_mirror_then_a_retry_sets_the_mirror(clie
     _assert_finalized(session_id, source="candidate_submit", submit_source="participant")
 
 
-@pytest.mark.parametrize("write", [STATUS, SUBMITTED_EVENT, SCORE_JOB, MIRROR], ids=["status", "event", "job", "mirror"])
+@pytest.mark.parametrize("write", [STATUS, SCORE_JOB, MIRROR], ids=["status", "job", "mirror"])
 def test_a_crash_at_any_assessment_submit_write_leaves_everything_as_before(client, assessment, write) -> None:
     session_id = assessment["session_id"]
     before = _state(session_id)

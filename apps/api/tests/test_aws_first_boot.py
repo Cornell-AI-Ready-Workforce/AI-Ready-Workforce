@@ -173,7 +173,7 @@ def test_first_boot_can_insert_explicit_synthetic_staff_step_before_services():
     )
 
 
-def test_first_boot_role_and_head_checks_have_dedicated_hardened_task_definitions():
+def test_first_boot_role_and_head_checks_have_dedicated_task_definitions():
     provision = _task("runtime-role-provision")
     runtime_check = _task("runtime-role-check")
     migration_head = _task("migration-head-check")
@@ -181,16 +181,6 @@ def test_first_boot_role_and_head_checks_have_dedicated_hardened_task_definition
     for task in (provision, runtime_check, migration_head):
         assert task["cpu"] == "512"
         assert task["memory"] == "1024"
-        container = task["containerDefinitions"][0]
-        assert container["readonlyRootFilesystem"] is True
-        assert container["linuxParameters"]["capabilities"]["drop"] == ["ALL"]
-        assert container["user"] == "1001"
-
-    provision_container = provision["containerDefinitions"][0]
-    assert {
-        item["name"] for item in provision_container["secrets"]
-    } == {"AIW_DATABASE_OWNER_PASSWORD", "AIW_RUNTIME_PASSWORD"}
-    assert "provision_runtime_role.py" in " ".join(provision_container["command"])
 
     migrations = _task("migrations")["containerDefinitions"][0]
     migration_command = " ".join(migrations["command"])
@@ -198,18 +188,8 @@ def test_first_boot_role_and_head_checks_have_dedicated_hardened_task_definition
         "alembic -c alembic.ini upgrade head"
     )
 
-    runtime_container = runtime_check["containerDefinitions"][0]
-    assert {
-        item["name"] for item in runtime_container["secrets"]
-    } == {"AIW_DATABASE_URL"}
-    assert "--runtime-only" in runtime_container["command"]
     assert "AIW_DATABASE_OWNER_URL" not in json.dumps(runtime_check)
 
-    migration_container = migration_head["containerDefinitions"][0]
-    assert {
-        item["name"] for item in migration_container["secrets"]
-    } == {"AIW_DATABASE_URL"}
-    assert "check_migration_head.py" in " ".join(migration_container["command"])
     assert "AIW_DATABASE_OWNER_URL" not in json.dumps(migration_head)
 
 

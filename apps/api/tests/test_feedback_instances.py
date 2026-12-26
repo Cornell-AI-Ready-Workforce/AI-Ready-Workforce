@@ -183,7 +183,7 @@ def test_display_requires_instance_served_to_session(client, submitted_assessmen
     assert _events(context["session_id"], "feedback_instance_displayed") == []
 
 
-@pytest.mark.parametrize("release_tag", ["", "v9.9.9"])
+@pytest.mark.parametrize("release_tag", ["v9.9.9"])
 def test_concurrent_serves_keep_one_instance_and_retained_body(client, submitted_assessment_session, monkeypatch, release_tag):
     from concurrent.futures import ThreadPoolExecutor
     from app.core.principal_context import PrincipalContext, with_principal

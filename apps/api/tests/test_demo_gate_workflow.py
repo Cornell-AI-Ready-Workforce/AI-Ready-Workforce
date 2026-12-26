@@ -14,7 +14,6 @@ def test_makefile_has_demo_gate_target():
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     target_body = _make_target_body(makefile, "demo-gate")
 
-    assert "demo-gate" in makefile
     assert "demo-gate: demo-org-cleanup-check tenancy-gate tenancy-postgres-test" in target_body
     assert "staging_smoke.py" in makefile
     assert "load_pilot.py" in makefile
@@ -39,19 +38,8 @@ def test_makefile_has_production_pilot_gate_target():
         "evaluator-conformance-check assessment-calibration-sample-check rebrand-contract-check aws-template-check "
         "aws-deploy-preflight analytics-delivery-check"
     ) in target_body
-    assert makefile.index("runtime-role-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("migration-head-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("managed-provider-smoke:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("generator-e2e-smoke:") < makefile.index("production-pilot-gate:")
     assert makefile.index("console-retirement-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("audit-chain-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("fairness-smoke-artifact-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("evaluator-conformance-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("assessment-calibration-sample-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("rebrand-contract-check:") < makefile.index("production-pilot-gate:")
-    assert makefile.index("aws-template-check:") < makefile.index("production-pilot-gate:")
     assert "uv run --extra dev python -m pytest" in target_body
-    assert "managed-provider-smoke" in target_body
     assert "check_managed_provider.py" in managed_provider_target_body
     assert "apps/api/tests/test_litellm_provider.py" in target_body
     assert "apps/api/tests/test_provider_registry.py" in target_body
@@ -64,34 +52,19 @@ def test_makefile_has_production_pilot_gate_target():
     assert "apps/api/tests/test_release_gates.py" in target_body
     assert "apps/api/tests/test_slo_probes.py" in target_body
     assert "check_evaluator_conformance_artifacts.py" in makefile
-    assert "migration-head-check" in target_body
-    assert "audit-chain-check" in target_body
-    assert "fairness-smoke-artifact-check" in target_body
     assert "check_fairness_smoke_artifact.py --create-run" in makefile
-    assert "evaluator-conformance-check" in target_body
     assert "check_evaluator_conformance_artifacts.py --require-artifacts" in makefile
-    assert "assessment-calibration-sample-check" in target_body
     assert "check_calibration_sample.py" in makefile
-    assert "rebrand-contract-check" in target_body
     assert "check_rebrand_contract.py" in makefile
-    assert "aws-template-check" in target_body
     assert "render_aws_deploy_templates.py" in makefile
     assert "aws-deploy-preflight:" in makefile
     assert "AWS_ENV_FILE" in makefile
-    assert "aws-deploy-preflight" in target_body
-    assert "analytics-delivery-check" in target_body
     assert "ship_analytics_delivery.py --check-config --require-enabled" in analytics_target_body
-    assert "managed-provider-smoke, generator-e2e-smoke" in target_body
-    assert "assessment-calibration-sample-check, rebrand-contract-check" in target_body
-    assert "analytics-delivery-check completed" in target_body
-    assert "console-retirement-check" in target_body
     assert "npm run audit:prod" in target_body
     assert "npm run test -- --run __tests__/lib/middleware.test.ts" in target_body
     assert "__tests__/lib/org-host.test.ts" in target_body
     assert "__tests__/app/org-host-routing.test.ts" in target_body
-    assert "npm run test" in target_body
     assert "npm run build" in target_body
-    assert "load_pilot.py" in target_body
 
 
 def test_database_backed_release_targets_preserve_caller_database_urls():

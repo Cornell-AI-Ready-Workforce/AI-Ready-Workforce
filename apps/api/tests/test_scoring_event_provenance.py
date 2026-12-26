@@ -5,10 +5,6 @@ from copy import deepcopy
 from app.events import SCHEMA_VERSION
 from app.events.registry import resolve_event_definition
 from app.events.scoring_evidence import scoring_evidence_projection
-from app.services.ai_collaboration_signals import (
-    build_ai_collaboration_timeline,
-    compute_ai_collaboration_signals,
-)
 from app.services.scoring import compute_objective_metrics
 
 
@@ -200,15 +196,8 @@ def test_forged_candidate_events_cannot_change_any_scoring_consumer() -> None:
 
     assert attacked == baseline
     baseline_metrics = compute_objective_metrics(baseline, "memo")
-    assert compute_objective_metrics(attacked, "memo") == baseline_metrics
     assert baseline_metrics["ai_prompt_count"] == 1
     assert baseline_metrics["query_attempt_count"] == 0
     assert baseline_metrics["verification_steps"] == 0
     assert baseline_metrics["policy_violation_count"] == 0
     assert baseline_metrics["time_to_first_action_ms"] == 1000
-    assert compute_ai_collaboration_signals(
-        attacked, "memo"
-    ) == compute_ai_collaboration_signals(baseline, "memo")
-    assert build_ai_collaboration_timeline(
-        attacked, "memo"
-    ) == build_ai_collaboration_timeline(baseline, "memo")

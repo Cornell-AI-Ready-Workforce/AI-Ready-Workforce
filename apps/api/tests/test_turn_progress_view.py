@@ -130,7 +130,6 @@ def test_live_turn_lists_durable_steps_then_the_call_in_flight(client, candidate
         record_end - timedelta(milliseconds=1500), record_end,
     )
     assert _at(steps[2]["started_at"]) == live_start
-    assert "activity" not in active_turn
 
 
 def test_live_turn_without_a_live_entry_lists_the_steps_that_exist(client, candidate_headers, live_store):

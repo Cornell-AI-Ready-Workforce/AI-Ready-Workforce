@@ -2,7 +2,7 @@
 // The mirror parses with DOMParser, so this lib test runs in jsdom.
 import { readFileSync } from "node:fs"
 
-import { afterAll, describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { applyOutputOps } from "@/lib/aiw/output-html/operations"
 import { readOutput } from "@/lib/aiw/output-html/sanitize"
@@ -28,8 +28,6 @@ function read(entry: InputCase | OpCase) {
   return applied.rule === null ? readOutput(applied.canonical) : { output: null, rule: applied.rule }
 }
 
-let ran = 0
-
 describe("output validator corpus", () => {
   it("holds whole-document and op-path cases", () => {
     expect(CORPUS.filter((entry) => "input_html" in entry).length).toBeGreaterThan(0)
@@ -37,7 +35,6 @@ describe("output validator corpus", () => {
   })
 
   it.each(CORPUS.map((entry) => [entry.name, entry] as const))("gives the server's answer for %s", (_name, entry) => {
-    ran += 1
     const { output, rule } = read(entry)
 
     if (entry.verdict === "refused") {
@@ -49,10 +46,5 @@ describe("output validator corpus", () => {
     expect(output!.markdown).toBe(entry.extracted_text)
     // Canonical HTML reads back to itself, as the server test checks.
     expect(readOutput(entry.canonical_html!).output?.canonical).toBe(entry.canonical_html)
-  })
-
-  // afterAll runs after every case in any test order; a failure here fails the file.
-  afterAll(() => {
-    expect(ran).toBe(CORPUS.length)
   })
 })

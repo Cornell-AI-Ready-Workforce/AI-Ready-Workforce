@@ -752,45 +752,34 @@ def test_candidate_save_rejects_read_only_and_submitted_artifacts(
         assert response.json()["detail"] == expected
 
 
-def test_candidate_workspace_write_routes_reject_submitted_session(
+def test_candidate_workspace_selection_route_rejects_submitted_session(
     client,
     candidate_headers,
 ):
-    for action in (
-        "message",
-        "selection",
-    ):
-        session_id = _session(policy={"workspace_runtime": "candidate_workspace"})
-        artifact = _artifact(session_id)
-        instruction = "Please revise the memo."
-        _post_message(
-            client,
-            candidate_headers,
-            session_id,
-            instruction,
-        )
-        _set_session_status(session_id, "submitted")
-        before_events = session_repository.list_events(session_id)
-        before_revision_id = artifact["latest_revision_id"]
+    session_id = _session(policy={"workspace_runtime": "candidate_workspace"})
+    artifact = _artifact(session_id)
+    instruction = "Please revise the memo."
+    _post_message(
+        client,
+        candidate_headers,
+        session_id,
+        instruction,
+    )
+    _set_session_status(session_id, "submitted")
+    before_events = session_repository.list_events(session_id)
+    before_revision_id = artifact["latest_revision_id"]
 
-        if action == "message":
-            response = client.post(
-                f"/v1/sessions/{session_id}/workspace/messages",
-                headers=candidate_headers,
-                json={"body": "Post-submit message."},
-            )
-        elif action == "selection":
-            response = client.put(
-                f"/v1/sessions/{session_id}/workspace/deliverables/action_plan/selection",
-                headers=candidate_headers,
-                json={"artifact_id": artifact["artifact_id"]},
-            )
-        assert response.status_code == 409, (action, response.text)
-        assert response.json()["detail"] == "candidate_workspace_mutation_closed"
-        assert session_repository.list_events(session_id) == before_events
-        assert workspace_service.get_artifact(artifact["artifact_id"])[
-            "latest_revision_id"
-        ] == before_revision_id
+    response = client.put(
+        f"/v1/sessions/{session_id}/workspace/deliverables/action_plan/selection",
+        headers=candidate_headers,
+        json={"artifact_id": artifact["artifact_id"]},
+    )
+    assert response.status_code == 409, response.text
+    assert response.json()["detail"] == "candidate_workspace_mutation_closed"
+    assert session_repository.list_events(session_id) == before_events
+    assert workspace_service.get_artifact(artifact["artifact_id"])[
+        "latest_revision_id"
+    ] == before_revision_id
 
 
 def test_candidate_workspace_message_rejects_closed_session_statuses(

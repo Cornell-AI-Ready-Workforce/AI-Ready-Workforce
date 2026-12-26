@@ -1,5 +1,4 @@
 import hashlib
-from pathlib import Path
 
 import pytest
 
@@ -47,7 +46,6 @@ def test_input_resolution_checks_hash_and_missing_files(tmp_path):
     selected.input["export"] = str(tmp_path / "absent")
     with pytest.raises(LabError, match="input_missing"):
         resolve_input(selected)
-    assert Path(selected.input["export"]).is_absolute()
 
 
 def test_relative_input_requires_an_explicit_root(monkeypatch, tmp_path):

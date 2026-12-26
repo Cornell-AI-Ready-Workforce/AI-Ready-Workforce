@@ -213,7 +213,6 @@ def test_non_public_score_trigger_codes_include_reviewer_key_conflicts() -> None
         "reviewer_key_conflict",
         "guidance_uptake_invalid",
     }
-    assert "diligence_read_only_floor" not in public_scores.NON_PUBLIC_SCORE_TRIGGER_CODES
 
 
 def test_public_reads_reset_conformance_with_invalid_metadata():

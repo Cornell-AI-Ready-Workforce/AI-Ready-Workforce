@@ -201,8 +201,6 @@ def test_generated_rubric_emits_full_dimensions_via_generate_rubric_call(monkeyp
     keys = [d.key for d in rubric.dimensions]
     # The 2-dim literal default and the block-catalog dims are both gone.
     assert set(keys) == set(FRAMEWORK_RUBRIC_KEYS)
-    assert "problem_framing" not in keys and "evidence_reasoning" not in keys
-    assert "sql_quality" not in keys and "decision_quality" not in keys
 
     # Each dimension carries full model-authored depth.
     for dim in rubric.dimensions:

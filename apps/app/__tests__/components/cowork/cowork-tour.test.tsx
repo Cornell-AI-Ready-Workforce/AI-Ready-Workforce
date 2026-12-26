@@ -424,7 +424,6 @@ describe("CoworkTour", () => {
     expect(screen.getByText(`Click ${FILE_NAME} to open it.`)).toBeInTheDocument()
 
     openFileRow()
-    fireEvent.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
 
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled()
@@ -574,7 +573,6 @@ describe("CoworkTour", () => {
     })
 
     openFileRow()
-    clickPrimary()
     expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
     await waitFor(() => {
       expect(positioner()?.style.getPropertyValue("--anchor-width")).toBe("270px")

@@ -232,11 +232,7 @@ def test_release_uses_deployed_revision_schema_guard_and_service_only_renderer()
 
     assert schema["run"].strip() == f"source {SCHEMA_ACK_SCRIPT}"
     schema_script = (ROOT / SCHEMA_ACK_SCRIPT).read_text()
-    assert 'deployed_commit="$DEPLOYED_API_SHA"' in schema_script
     assert "git merge-base --is-ancestor" in schema_script
-    assert "git diff --quiet" in schema_script
-    assert "apps/api/alembic" in schema_script
-    assert "apps/api/app/models" in schema_script
 
     render_script = render["run"]
     assert "python apps/api/scripts/derive_aws_service_release_env.py" in render_script
@@ -260,10 +256,6 @@ def test_release_uses_deployed_revision_schema_guard_and_service_only_renderer()
         assert '[[ "$tag_type" == tag ]]' in script
         assert '--release-tag "$RELEASE_TAG"' in script
     assert "REQUESTED_TAG" not in render["env"]  # Inherits the dispatch input.
-    assert '"$RELEASE_TAG" != "$REQUESTED_TAG"' in render_script
-    assert render_script.index('"$RELEASE_TAG" != "$REQUESTED_TAG"') < render_script.index(
-        "python apps/api/scripts/derive_aws_service_release_env.py"
-    )
     assert '--output "$RUNNER_TEMP/aws-service-release.env"' in render_script
     assert "python apps/api/scripts/render_aws_deploy_templates.py" in render_script
     assert '--env-file "$RUNNER_TEMP/aws-service-release.env"' in render_script

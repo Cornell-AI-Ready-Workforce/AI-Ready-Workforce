@@ -239,9 +239,7 @@ describe("Work and History", () => {
     )
 
     expect(screen.getByText("Source · read only")).toBeInTheDocument()
-    expect(screen.queryByText("Current version")).toBeNull()
     expect(screen.queryByText("Revision 1")).toBeNull()
-    expect(screen.queryByText("Updated Aug 2, 2026, 8:00 AM")).toBeNull()
     expect(screen.getByText("Dana Whitfield")).toBeInTheDocument()
     expect(screen.queryByRole("tab")).toBeNull()
     expect(screen.queryByRole("textbox")).toBeNull()

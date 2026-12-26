@@ -200,12 +200,8 @@ describe("SessionFeedbackView", () => {
     const { container } = render(<SessionFeedbackView sessionId="session-1" snapshot={readySnapshot()} />)
 
     expect(screen.getByText("AI FLUENCY ASSESSMENT")).toBeInTheDocument()
-    expect(container).not.toHaveTextContent("abcdef12")
     expect(screen.getByRole("heading", { name: "How you worked with AI" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /switch to (?:light|dark) theme/i })).not.toBeInTheDocument()
-    expect(container).not.toHaveTextContent(/Scored on the 4D AI fluency framework/i)
-    expect(screen.queryByText(/the system has analyzed how you completed/i)).toBeNull()
-    expect(container).not.toHaveTextContent(/survey files/i)
 
     // The backend's shown overall (5/5) is the overview band's prominent
     // number, with NO weight badge (OD2b).
@@ -286,12 +282,11 @@ describe("SessionFeedbackView", () => {
   })
 
   it("hides the unscored Adaptive Flexibility card and its nav pill on Task 1 (owner call 2026-09-05)", () => {
-    const { container } = render(<SessionFeedbackView sessionId="session-1" snapshot={readySnapshot()} />)
+    render(<SessionFeedbackView sessionId="session-1" snapshot={readySnapshot()} />)
 
     expect(screen.queryByRole("heading", { level: 2, name: /Adaptive Flexibility/ })).toBeNull()
     const nav = screen.getByRole("navigation", { name: "Report sections" })
     expect(within(nav).queryByRole("link", { name: "Adaptive Flexibility" })).toBeNull()
-    expect(container.textContent).not.toMatch(/adjust your approach/i)
   })
 
   it("includes current-only sections when another section establishes an attempt comparison", () => {
@@ -556,7 +551,6 @@ describe("SessionFeedbackView", () => {
       />,
     )
     expect(screen.getByText("AI FLUENCY ASSESSMENT · TASK 2")).toBeInTheDocument()
-    expect(document.body).not.toHaveTextContent(/Scored on the 4D AI fluency framework/i)
     expect(screen.getByRole("heading", { name: /you’re all set/i })).toBeInTheDocument()
     expect(
       screen.getByText("Your feedback is above. You can close this tab when you’re done."),

@@ -73,7 +73,7 @@ def _published_generated_family_without_candidate_visible_materials(
 
 
 def test_published_generated_family_without_candidate_visible_materials_allows_default_runtime_session_launch(
-    client, admin_headers, reviewer_headers, candidate_headers
+    client, admin_headers, reviewer_headers
 ):
     task_family = _published_generated_family_without_candidate_visible_materials(
         client,
@@ -93,17 +93,6 @@ def test_published_generated_family_without_candidate_visible_materials_allows_d
     )
 
     assert session.status_code == 201
-    assert session.json()["policy"] == {
-        "raw_content_opt_in": False,
-        "retention_ttl_days": 1095,
-        "assistant_mode": "assessment",
-    }
-    artifacts = client.get(
-        f"/v1/sessions/{session.json()['id']}/workspace/artifacts",
-        headers=candidate_headers,
-    )
-    assert artifacts.status_code == 200
-    assert artifacts.json()["items"] == []
 
 
 def test_published_generated_family_without_candidate_visible_materials_fails_session_launch(

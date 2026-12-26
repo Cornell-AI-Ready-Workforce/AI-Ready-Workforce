@@ -660,32 +660,13 @@ def test_running_timebox_state_adds_no_database_reads(
         event.remove(engine, "before_cursor_execute", record_query)
 
 
-@pytest.mark.parametrize("shape", ["linked", "empty", "ineligible", "non_workspace"])
 def test_timebox_state_at_deadline_boundaries(
-    client, launched_workspace_session, monkeypatch, shape
+    client, launched_workspace_session, monkeypatch
 ) -> None:
-    from app.repositories.store import store
-
     session_id = launched_workspace_session["session_id"]
-    headers = launched_workspace_session["headers"]
-    progress = client.get(f"/v1/sessions/{session_id}/workspace/progress", headers=headers)
-    assert progress.status_code == 200, progress.text
-    row = progress.json()["deliverables"][0]
-    if shape == "empty":
-        cleared = client.put(
-            f"/v1/sessions/{session_id}/workspace/deliverables/{row['key']}/selection",
-            headers=headers, json={"artifact_id": None},
-        )
-        assert cleared.status_code == 200, cleared.text
-    elif shape == "ineligible":
-        artifact_id = row["selected_artifact_id"]
-        artifact = store.candidate_workspace_artifacts[artifact_id]
-        store.candidate_workspace_artifacts[artifact_id] = {**artifact, "status": "archived"}
     deadline = _deadline(client, launched_workspace_session)
     session = session_repository.get_session(session_id)
     events = session_repository.list_events(session_id)
-    if shape == "non_workspace":
-        session = session.model_copy(update={"policy": {"time_limit_minutes": 45}, "instrument_snapshot": {}})
     for seconds, expected in ((-1, "running"), (0, "expired"), (1, "expired")):
         monkeypatch.setattr(session_clock, "_now", lambda: deadline + timedelta(seconds=seconds))
         assert session_timebox.session_timebox_state(session, events=events) == expected

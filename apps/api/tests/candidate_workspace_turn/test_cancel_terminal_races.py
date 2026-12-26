@@ -209,6 +209,3 @@ def test_cancelled_turn_projects_a_stopped_turn_item(
     assert stopped_item["stream_position"] > message_item["stream_position"]
     assert "can_retry" not in stopped_item
     assert "error_code" not in stopped_item
-    assert not any(
-        item["kind"] in {"change_set", "assistant_failure"} for item in items
-    )

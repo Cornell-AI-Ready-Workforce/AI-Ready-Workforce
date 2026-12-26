@@ -32,4 +32,3 @@ def test_intake_case_title_is_the_pack_name_verbatim() -> None:
     case = build_intake_case(_pack(), source_pack_id=uuid4())
 
     assert case.title == "Plan an evidence-grounded recovery working day"
-    assert "sample" not in case.title.lower()

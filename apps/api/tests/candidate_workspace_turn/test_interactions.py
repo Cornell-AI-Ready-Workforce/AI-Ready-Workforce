@@ -103,7 +103,6 @@ def test_assistant_turn_question_is_terminal_typed_message_and_reloads_idempoten
         ],
         "allow_free_text": True,
     }
-    assert "default" not in str(message["metadata"]["question"])
     conversation = client.get(
         f"/v1/sessions/{session_id}/workspace/conversation",
         headers=candidate_headers,

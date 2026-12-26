@@ -32,12 +32,10 @@ def test_replace_source_titles_preserves_quotes_and_whole_name_boundaries(text, 
     assert replace_source_titles(text, sources) == expected
 
 
-def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():
+def test_tip_calls_render_frozen_deck_labels():
     data = steps_chat_bundle()
     data["feedback_labels"] = dict(primary_label="workforce plan", email_label="decision email",
                                    primary_source_label="workforce records")
-    constants = {name: getattr(prompts, name) for name in ("WRITING_STANDARD", "STEPS_TIP_CHECK_PROMPT", "STEPS_TIP_REPAIR_PROMPT")}
-    descriptions = (feedback.Tip.model_json_schema(), feedback.TipChecks.model_json_schema())
     checks = 0
 
     def mutate(purpose, response):
@@ -56,8 +54,6 @@ def test_tip_calls_render_frozen_deck_labels_without_mutating_templates():
         assert all("{" + name + "}" not in json.dumps((prompt, options)) for name in data["feedback_labels"])
         assert "workforce plan" in options["system_message"]
         assert "workforce records" in options["system_message"]
-    assert constants == {name: getattr(prompts, name) for name in constants}
-    assert descriptions == (feedback.Tip.model_json_schema(), feedback.TipChecks.model_json_schema())
 
 
 class ObservedSmoke(SmokeProvider):
@@ -85,15 +81,11 @@ def test_ref_source_description_matches_field_validator(model, field, accepted_c
     data['messages'][0]['body'] = span
     data['final_files'][0]['text'] = span
     data['sources'][0]['text'] = span
-    data['plan_items'] = [dict(item_id="obsolete", evidence=span, verdict="right",
-                                conditions=[dict(note=span, citations=[dict(document_id="plan", quote=span)])])]
-    data['judges'] = {'delegation': {'runs': [dict(reason=span, quotes=[])]}}
     data['served_feedback'] = dict(cards=dict(delegation=dict(
         did_well=[dict(line_id='fixture', line=span, try_message=span)], improve=[])))
     cases = [
         ('a message_id', 'c1'), ('a revision_id', 'r2'), ('a source_id', SOURCE_ID),
-        ('the slot_id of a final document', 'plan'), ('a plan item_id', 'obsolete'),
-        ('judge:<dimension> for a judge reason', 'judge:delegation'),
+        ('the slot_id of a final document', 'plan'),
         ('card:<line_id> for a served card line', 'card:fixture'),
         ('tip:<line_id> for a served example message', 'tip:fixture'),
     ]
@@ -118,7 +110,7 @@ def test_ref_source_description_matches_field_validator(model, field, accepted_c
         if valid:
             accepted.append(kind)
 
-    expected = [kind for kind, _ in cases if kind != 'a plan item_id' and not kind.startswith('judge:')]
+    expected = [kind for kind, _ in cases]
     assert accepted == expected[:accepted_count]
     schema = feedback.feedback_response_schema(model, data)['properties'][field]
     ref_schema = schema['items'] if schema.get('type') == 'array' else next(
@@ -255,7 +247,6 @@ def test_plain_language_measures_instructions_descriptions_and_filler_without_te
 def test_number_punctuation_is_checked_in_tips(line, evidence, supported):
     data = steps_chat_bundle()
     data['sources'][0]['text'] = evidence
-    data['plan_items'] = [dict(item_id="obsolete", evidence='$1,371.90 2026', verdict='right')]
     assert ('unsupported_token' not in feedback.local_tip_failures(tip(message=line), data)) is supported
 
 

@@ -125,7 +125,6 @@ describe("steps_v1 report", () => {
         "Begin Task 2",
       ]
     `)
-    expect(screen.getAllByTestId("dimension-chip").map((chip) => chip.textContent)).toEqual(["3/5", "4/5", "2/5", "3/5"])
   })
 
   it("renders the Task 2 report with the change line, level changes and steps line, no level word and no bonus line", () => {

@@ -722,7 +722,6 @@ def test_session_progress_derives_states_from_backend_state(client):
         },
     ]
     assert workspace_service.session_progress(session_id) == expected
-    assert workspace_service.session_progress(session_id) == expected
 
 
 def test_session_progress_fails_closed_on_applied_row_without_applied_event(client):

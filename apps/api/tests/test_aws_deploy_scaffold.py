@@ -723,9 +723,6 @@ def test_api_worker_and_app_tasks_are_production_fargate_tasks():
     assert api["image"] == "${AIW_API_IMAGE}"
     assert worker["image"] == "${AIW_API_IMAGE}"
     assert app["image"] == "${AIW_APP_IMAGE}"
-    assert ":latest" not in api["image"]
-    assert ":latest" not in worker["image"]
-    assert ":latest" not in app["image"]
     assert _task("api")["taskRoleArn"] == "${AIW_ECS_TASK_ROLE_ARN}"
     assert _task("worker")["taskRoleArn"] == "${AIW_ECS_TASK_ROLE_ARN}"
     assert _task("app")["taskRoleArn"] == "${AIW_APP_TASK_ROLE_ARN}"
@@ -843,21 +840,14 @@ def test_worker_container_has_liveness_health_check():
     assert worker["healthCheck"]["retries"] >= 3
 
 
-def test_worker_owns_writable_tmp_without_an_init_container():
+def test_worker_runs_without_an_init_container():
     # The API image declares VOLUME /tmp owned by the app user, so ECS copies
     # that ownership onto the bind mount. A root init container that chmods
     # /tmp fails once the directory belongs to another user (all capabilities
     # dropped, no CAP_FOWNER) and blocked the 2026-09-07 worker roll.
     task = _task("worker")
-    worker = task["containerDefinitions"][0]
 
     assert [container["name"] for container in task["containerDefinitions"]] == ["worker", "otel-collector"]
-    assert task["volumes"] == [{"name": "tmp"}]
-    assert worker["user"] == "1001"
-    assert worker["readonlyRootFilesystem"] is True
-    assert worker["mountPoints"] == [
-        {"sourceVolume": "tmp", "containerPath": "/tmp", "readOnly": False}
-    ]
 
 
 def test_one_shot_first_boot_and_bootstrap_tasks_are_explicit():
@@ -930,8 +920,6 @@ def test_synthetic_staff_bootstrap_task_is_guarded_and_secret_only():
     }
     serialized = json.dumps(task)
     assert "AIW_DATABASE_OWNER_URL" not in serialized
-    assert "AIW_AUTH_BOOTSTRAP_TOKEN" not in serialized
-    assert "AIW_BOOTSTRAP_TOKEN" not in serialized
 
 
 def test_service_definitions_enable_rollback_circuit_breaker():

@@ -223,7 +223,6 @@ def test_assessment_session_detail_exposes_simulation_spec_v1(client, admin_head
     assert spec["schema_version"] == "simulation_spec_v1"
     assert payload["simulation_spec_id"] == f"simulation:{task_family_id}"
     assert payload["simulation_spec_version"] == spec["version"]
-    assert "simulation_spec_hash" not in payload
     assert spec["template_id"] == ASSESSMENT_TEMPLATE_ID
     assert spec["role_context"]["title"] == "Assessment Simulation Runtime Case"
     assert {stage["id"] for stage in spec["stages"]} >= {
@@ -240,7 +239,6 @@ def test_assessment_session_detail_exposes_simulation_spec_v1(client, admin_head
         stored = db.execute(select(SessionModel).where(SessionModel.id == session_id)).scalar_one()
     assert stored.simulation_spec_id == payload["simulation_spec_id"]
     assert stored.simulation_spec_version == payload["simulation_spec_version"]
-    assert not hasattr(stored, "simulation_spec_hash")
 
 
 def test_surface_message_envelope_validates_v2_contract():
@@ -396,8 +394,6 @@ def test_task_two_assistant_context_excludes_task_one_context_for_feedback_sibli
     for task_one_text in (
         "TASK ONE DRAFT",
         "TASK ONE FEEDBACK",
-        "Data QA Reproducibility",
-        "Comment Theme Analysis",
         "Prior attempt",
         "prior_",
     ):

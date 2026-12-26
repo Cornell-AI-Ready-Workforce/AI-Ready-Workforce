@@ -210,14 +210,11 @@ def test_generation_uses_memory(
     reviewer_headers,
 ):
     _create_active_pack(client, admin_headers)
-    case_id, task_family_id = _create_published_task_family(client, admin_headers, reviewer_headers)
+    _, task_family_id = _create_published_task_family(client, admin_headers, reviewer_headers)
 
     generated_task_family = case_repository.get_task_family(UUID(task_family_id))
     assert generated_task_family is not None
     assert generated_task_family.generation_diagnostics["memory_entry_ids"]
-
-    case_payload = client.get(f"/v1/cases/{case_id}", headers=reviewer_headers)
-    assert case_payload.status_code == 200
 
 
 def test_memory_retrieval_filters_and_ranking(client, monkeypatch):

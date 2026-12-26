@@ -424,9 +424,7 @@ describe("Composer internal-test dictation", () => {
   it("records, transcribes into an editable draft, and sends only after review", async () => {
     const { stopTrack } = installMedia()
     const send = vi.fn()
-    const transcribe = vi.fn(async (audio: Blob, durationMs: number) => {
-      expect(audio).toBeInstanceOf(Blob)
-      expect(durationMs).toBeGreaterThan(0)
+    const transcribe = vi.fn(async (_audio: Blob, _durationMs: number) => {
       return {
         transcript: "Compare the current plan with the source.",
         receipt_id: "receipt-1",

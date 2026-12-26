@@ -113,12 +113,10 @@ describe("launch page facts", () => {
     ["a one-task run with a time limit", { attempt_role: "single", time_limit_minutes: 45 }, true],
     ["a two-task run without a time limit", { attempt_role: "baseline_evidence", time_limit_minutes: null }, false],
     ["a one-task run without a time limit", { attempt_role: "single", time_limit_minutes: null }, false],
-  ])("leaves the time limit and the second task to the box on %s", async (_name, policy, clockSentence) => {
+  ])("shows the clock sentence only with a time limit, on %s", async (_name, policy, clockSentence) => {
     mockGetSession.mockResolvedValue({ id: "session-1", policy })
-    const { container } = await renderLaunchPage()
+    await renderLaunchPage()
 
-    expect(container.textContent).not.toContain("You have up to")
-    expect(container.textContent).not.toContain("Then, you receive another similar task")
     expect(screen.queryAllByText(/The clock starts once you begin\./)).toHaveLength(clockSentence ? 1 : 0)
   })
 

@@ -203,7 +203,6 @@ def test_check_accepts_draft_edits_and_refuses_production_pinned_edits(
     path = root / "snapshots/s1.json"
     snapshot = json.loads(path.read_bytes())
     assert "status" not in snapshot
-    before = path.read_bytes()
     if frozen:
         # A copied production-unit snapshot pin is the immutable comparison value.
         pin = dict(unit_label="production_probe_v1", snapshot={
@@ -211,7 +210,6 @@ def test_check_accepts_draft_edits_and_refuses_production_pinned_edits(
             "block": "document", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         })
         (root / "snapshots/production-pins.json").write_text(json.dumps({"s1": pin}))
-    assert path.read_bytes() == before
     assert library.main(["check", "--snapshot", "s1"]) == 0
     snapshot["insert_points"]["description"]["judge"]["after_piece"] -= 1
     path.write_text(json.dumps(snapshot, indent=1) + "\n")

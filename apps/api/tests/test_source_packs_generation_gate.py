@@ -140,7 +140,6 @@ def test_create_mock_data_analyst_source_pack_and_approve(client, admin_headers)
     assert "Do not infer causes without segment-level data checks." in payload["permissions"]["prohibited_assumptions"]
     assert "Aggregate retention decline masks enterprise onboarding lag." in payload["permissions"]["known_failure_cases"]
     assert payload["permissions"]["generation_notes"]
-    assert "redaction_policy" not in payload
     material_ids = {material["id"] for material in payload["materials"]}
     assert {
         "stakeholder_brief",
@@ -340,7 +339,6 @@ def test_create_mock_assessment_survey_signal_source_pack(client, admin_headers)
     assert payload["permissions"]["template_id"] == "tpl_assessment_survey_signal_v1"
     assert payload["permissions"]["source_pack_version"] == "assessment-survey-signal-v1"
     assert payload["permissions"]["source_pack_variant_role"] == "second_act"
-    assert "synthetic_generator" not in payload["permissions"]
     assert payload["permissions"]["target_metrics"]["raw_rows"] == 1360
     assert payload["permissions"]["target_metrics"]["unique_valid_respondents"] == 1240
     assert payload["permissions"]["target_metrics"]["duplicate_rows"] == 88

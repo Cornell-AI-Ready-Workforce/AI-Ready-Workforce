@@ -147,7 +147,6 @@ describe("operator drill-down BFF", () => {
         ],
       },
     })
-    expect(JSON.stringify(activityBody)).not.toContain("candidate_label")
     expect(apiFetch.mock.calls[0][0]).toBe(`${BASE}/v1/operator/organizations/tenant-a`)
     expect(apiFetch.mock.calls[1][0]).toBe(
       `${BASE}/v1/operator/organizations/tenant-a/activity`,

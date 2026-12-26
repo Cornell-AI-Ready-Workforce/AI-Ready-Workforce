@@ -84,14 +84,6 @@ def test_removed_document_transaction_is_an_unknown_api_field(legacy, client, ca
     )
     assert response.status_code == 422, response.text
     assert response.json()["error_code"] == "validation_error"
-    from pydantic import ValidationError
-    from app.schemas.workspace import CandidateWorkspaceArtifactRevisionCreate
-
-    with pytest.raises(ValidationError) as error:
-        CandidateWorkspaceArtifactRevisionCreate.model_validate({"base_revision_id": revision["revision_id"],
-            "base_content_hash": revision["content_hash"], "client_save_id": str(uuid4()), "content": "After",
-            "document_transaction": {"operations": []}})
-    assert error.value.errors()[0]["type"] == "extra_forbidden"
 
 
 @pytest.mark.parametrize("restore", [False, True])

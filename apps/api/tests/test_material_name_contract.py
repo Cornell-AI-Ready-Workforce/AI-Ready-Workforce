@@ -51,7 +51,6 @@ def _synthesis_context(materials_hints: object) -> dict[str, object]:
 
 
 def test_material_hint_requires_a_non_empty_basename_with_extension_and_hint() -> None:
-    assert hasattr(intake, "MaterialHint")
     material_hint = intake.MaterialHint.model_validate(
         {"name": "queue_snapshot.csv", "hint": " Queue evidence "}
     )

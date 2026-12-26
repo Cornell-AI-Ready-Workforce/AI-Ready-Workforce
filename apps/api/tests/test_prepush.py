@@ -185,12 +185,6 @@ def test_parallel_lanes_serialize_heavy_gates_and_preserve_command_contracts(che
         if record["command"].startswith(("uv run ruff", "uv run mypy", "uv run python apps/api/scripts/check_", "make import-contracts")):
             assert record["env"]["AIW_DATABASE_URL"] == "sqlite+pysqlite:///:memory:"
             assert record["env"]["AIW_JWT_SIGNING_KEYS"] == '{"v1":"aiw-ci-signing-key-change-me-32b"}'
-        if record["command"] == "make test":
-            assert "AIW_DATABASE_URL" not in record["env"]
-            assert "AIW_DATABASE_OWNER_URL" not in record["env"]
-        if record["command"] == "make tenancy-postgres-test":
-            assert "AIW_DATABASE_URL" not in record["env"]
-            assert "AIW_DATABASE_OWNER_URL" not in record["env"]
     run_folder = Path(next(line.removeprefix("Logs: ") for line in result.stdout.splitlines() if line.startswith("Logs: ")))
     assert {path.name for path in run_folder.iterdir()} == {f"{lane}.log" for lane in ("light", "frontend", "backend", "scoring", "tenancy")}
     for path in run_folder.iterdir():

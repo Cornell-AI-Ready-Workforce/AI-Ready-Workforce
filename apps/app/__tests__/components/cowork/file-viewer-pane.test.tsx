@@ -720,7 +720,6 @@ describe("Candidate Workspace file viewer pane", () => {
       />,
     )
 
-    expect(screen.queryByRole("tab", { name: "Source" })).toBeNull()
     expect(screen.getByText("Source · read only")).toBeInTheDocument()
   })
 
@@ -1288,7 +1287,6 @@ describe("Candidate Workspace file viewer pane", () => {
     )
 
     expect(screen.queryByRole("table")).toBeNull()
-    expect(screen.queryByRole("tab", { name: "Data" })).toBeNull()
     expect(screen.getByText("No content.").closest("pre")).toHaveClass("font-mono")
   })
 

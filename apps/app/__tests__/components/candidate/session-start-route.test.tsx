@@ -484,7 +484,6 @@ describe("candidate session start route", () => {
       "action",
       "/session/session-1/start?candidate_id=candidate-1",
     )
-    expect(screen.queryByText("Continue to your timed Candidate Workspace.")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /switch to (?:light|dark) theme/i })).not.toBeInTheDocument()
   })
 

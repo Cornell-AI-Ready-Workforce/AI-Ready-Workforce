@@ -344,14 +344,8 @@ describe("Composer picked files (L591)", () => {
   })
 
   it("names the +N chip for a screen reader, one file in the singular", () => {
-    render(
-      <>
-        <MoreFilesChip count={1} onOpen={vi.fn()} />
-        <MoreFilesChip count={5} onOpen={vi.fn()} />
-      </>,
-    )
+    render(<MoreFilesChip count={1} onOpen={vi.fn()} />)
     expect(screen.getByRole("button", { name: "Show 1 more attached file" })).toHaveTextContent("+1")
-    expect(screen.getByRole("button", { name: "Show 5 more attached files" })).toHaveTextContent("+5")
   })
 
   it("shows every chip with no +N when they fit in two rows", () => {

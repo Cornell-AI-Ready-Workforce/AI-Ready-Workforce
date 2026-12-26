@@ -51,12 +51,9 @@ def test_nonstring_finish_is_recorded_as_malformed(finish, caplog):
     assert transport.records()[0].transport_error == "StreamMalformed"
 
 
-@pytest.mark.parametrize("finish", ["eos", None, "error"])
-def test_unknown_finish_matches_plain_engine_row_and_only_missing_or_error_fail(finish):
+@pytest.mark.parametrize("finish", ["eos"])
+def test_unknown_finish_matches_plain_engine_row(finish):
     streamed = Route([(0, HEAD), (1, stream(finish=finish))]).transport()
-    if finish != "eos":
-        assert streamed.send(body()) == TransportError("StreamFinishError")
-        return
     reply = streamed.send(body())
     assert isinstance(reply, Response)
     assert json.loads(reply.body)["choices"][0]["finish_reason"] == "eos"

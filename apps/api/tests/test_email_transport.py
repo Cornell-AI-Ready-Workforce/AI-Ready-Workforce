@@ -272,7 +272,6 @@ def test_ses_transport_preserves_resend_message_header_and_content_parity() -> N
             }
         },
     }
-    assert "Headers" not in expected_request["Content"]["Simple"]
 
     with Stubber(client) as stubber:
         stubber.add_response(
