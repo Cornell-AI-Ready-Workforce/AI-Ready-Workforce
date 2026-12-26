@@ -158,8 +158,9 @@ export function FileViewStatus({
   )
 }
 
+// The focus outline is inside the box, because the pane clips anything outside it.
 const SCROLL_VIEW_CLASS =
-  "min-h-0 flex-1 overflow-auto px-4 pb-4 focus-visible:-outline-offset-2 ops-scroll-region scrollbar-thin scrollbar-thumb-[var(--ops-border-strong)] scrollbar-track-transparent"
+  "min-h-0 flex-1 overflow-auto px-4 pb-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)] scrollbar-thin scrollbar-thumb-[var(--ops-border-strong)] scrollbar-track-transparent"
 
 // The open file's two views: its editor or rendering, and History.
 export function FileViewerBody({
