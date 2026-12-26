@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from copy import deepcopy
 from datetime import datetime
 from typing import Any, Callable
@@ -92,7 +92,7 @@ from app.models.organizations import (
 )
 from app.repositories.session_reads import lock_session
 from app.repositories.score_run_results import AmbiguousScoreResult, ScoreServingIntegrityError, score_result_for_run
-from app.repositories.serving_report_reads import session_result_key
+from app.repositories.serving_report_reads import current_score_result, current_score_results, session_result_key
 from app.repositories.sql_store_domains.audit import SQLAuditLogList
 from app.repositories.sql_store_domains.events import SQLEventMap
 from app.repositories.sql_store_domains.idempotency import SQLIdempotencyCache
@@ -541,28 +541,11 @@ class SQLStore(
 
     def current_score_result(self, session_id: Any) -> dict[str, Any] | None:
         """A scored session must have one result for its completed current run."""
-        key = _to_storage_key(session_id)
-        with self._scores_session_factory() as db:
-            if db.get_bind().dialect.name == "postgresql" and not db.in_transaction():
-                db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            identity = session_result_key(key)
-            result, serving_count, total = db.execute(
-                select(ScoreResultModel, identity.c.serving_count, identity.c.result_count)
-                .select_from(identity).outerjoin(ScoreResultModel, and_(
-                    ScoreResultModel.session_id == key, ScoreResultModel.id == identity.c.serving_id,
-                ))
-            ).one()
-            if serving_count > 1:
-                raise AmbiguousScoreResult()
-            if not total:
-                return None
-            if result is not None:
-                from app.repositories.score_promotion_reads import serving_score_payload
+        return current_score_result(self._scores_session_factory, self.scores._serialize_row, _to_storage_key(session_id))
 
-                return serving_score_payload(db, result, self.scores._serialize_row(result))
-            raise ScoreServingIntegrityError(
-                f"session {key} has score results but no completed current run"
-            )
+    def current_score_results(self, session_ids: set[str], *, tenant_id: str) -> Iterator[tuple[str, dict[str, Any]]]:
+        """Each scored session's id and payload, under the rules of :meth:`current_score_result`."""
+        return current_score_results(self._scores_session_factory, self.scores._serialize_row, session_ids, tenant_id=tenant_id)
 
     def score_result_for_run(self, session_id: Any, score_run_id: Any, *, db=None) -> dict[str, Any] | None:
         """Read the specified completed run (L161)."""

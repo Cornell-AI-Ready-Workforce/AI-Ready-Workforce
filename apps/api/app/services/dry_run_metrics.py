@@ -18,10 +18,16 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import func, select
+
+from app.db.router import get_session_for_tenant
+from app.models.entities import AppealRequestModel, HumanReviewModel
+from app.models.events import EventLogModel
+from app.schemas.contracts import ScoreResult
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, is_retired_protocol, stored_scoring_protocol
 from app.services.exporting import assert_export_headers_safe
 from app.services.instrument_snapshot import score_template_id_from_snapshot
-from app.repositories.runtime import scoring_repository, session_repository
+from app.repositories.runtime import session_repository
 from app.repositories.store import store
 
 
@@ -82,15 +88,6 @@ def _template_id_for_session(session) -> str | None:
     )
 
 
-def _count_evidence_gap_events(session_id: UUID) -> int:
-    events = session_repository.list_events(session_id)
-    return sum(
-        1
-        for event in events
-        if isinstance(event, dict) and str(event.get("event_type", "")) in _EVIDENCE_GAP_EVENT_TYPES
-    )
-
-
 def _notice_to_decision_minutes(created_at: datetime, notice_delivered_at: datetime | None) -> float | None:
     if notice_delivered_at is None:
         return None
@@ -98,29 +95,32 @@ def _notice_to_decision_minutes(created_at: datetime, notice_delivered_at: datet
     return round(delta.total_seconds() / 60.0, 3)
 
 
-def _appeal_exists_for_session(session_id: UUID, tenant_id: str) -> bool:
-    for payload in store.appeal_requests.values_where(tenant_id=tenant_id, session_id=str(session_id)):
-        if payload.get("tenant_id") != tenant_id:
-            continue
-        if str(payload.get("session_id")) == str(session_id):
-            return True
-    return False
-
-
 def compute_session_metrics(
     tenant_id: str,
 ) -> list[DryRunSessionMetrics]:
     """Build one DryRunSessionMetrics per session for the tenant.
     """
+    # Read the sessions first: a score that commits later must not leave a scored session without its score.
+    sessions = {
+        str(session.id): session for session in session_repository.list_sessions(tenant_id)
+        if session.status != "void" and not session.is_preview
+    }
+    # None marks a retired score.
+    scores: dict[str, ScoreResult | None] = {
+        key: None if is_retired_protocol(stored_scoring_protocol(payload)) else ScoreResult.model_validate(payload)
+        for key, payload in store.current_score_results(set(sessions), tenant_id=tenant_id)
+    }
+    with get_session_for_tenant(tenant_id) as db:
+        gap_counts = {session_id: count for session_id, count in db.execute(
+            select(EventLogModel.session_id, func.count()).where(
+                EventLogModel.tenant_id == tenant_id, EventLogModel.event_type.in_(_EVIDENCE_GAP_EVENT_TYPES),
+            ).group_by(EventLogModel.session_id))}
+        reviewed = set(db.scalars(select(HumanReviewModel.session_id).where(HumanReviewModel.tenant_id == tenant_id)))
+        appealed = set(db.scalars(select(AppealRequestModel.session_id).where(AppealRequestModel.tenant_id == tenant_id)))
 
     rows: list[DryRunSessionMetrics] = []
-    for session in session_repository.list_sessions(tenant_id):
-        if session.status == "void" or session.is_preview:
-            continue
-        stored = store.current_score_result(session.id)
-        retired = stored is not None and is_retired_protocol(stored_scoring_protocol(stored))
-        score = None if retired else scoring_repository.get_score(session.id)
-        review_payload = store.human_reviews.get(session.id)
+    for key, session in sessions.items():
+        score = scores.get(key)
         rows.append(
             DryRunSessionMetrics(
                 session_id=session.id,
@@ -135,12 +135,12 @@ def compute_session_metrics(
                 notice_to_decision_minutes=_notice_to_decision_minutes(
                     session.created_at, session.notice_delivered_at
                 ),
-                score_evidence_gap_count=_count_evidence_gap_events(session.id),
-                has_score=retired or score is not None,
-                overall_score=(score.overall_score if score is not None else None),
-                has_human_review=review_payload is not None,
-                has_appeal=_appeal_exists_for_session(session.id, tenant_id),
-                score_status=SCORING_PROTOCOL_RETIRED if retired else None,
+                score_evidence_gap_count=gap_counts.get(key, 0),
+                has_score=key in scores,
+                overall_score=score.overall_score if score is not None else None,
+                has_human_review=key in reviewed,
+                has_appeal=key in appealed,
+                score_status=SCORING_PROTOCOL_RETIRED if key in scores and score is None else None,
             )
         )
     rows.sort(key=lambda row: row.created_at, reverse=True)

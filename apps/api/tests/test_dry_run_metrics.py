@@ -12,6 +12,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from uuid import uuid4
 
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import event, update
+
+from app.db.session import SessionLocal, engine
+from app.models.entities import ScoreResultModel, ScoreRunModel
+from app.repositories.score_run_results import ScoreServingIntegrityError
 from helpers import create_validated_case
 from helpers import create_frozen_session, ensure_task_family, persist_scored_result, steps_score, valid_publish_payload
 
@@ -146,6 +153,71 @@ def test_compute_session_metrics_uses_frozen_template_identity(client):
 
     assert len(rows) == 1
     assert rows[0].template_id == "tpl_data_analyst"
+
+
+def test_compute_session_metrics_statement_count_ignores_session_count(client):
+    del client
+    statements: list[str] = []
+
+    def capture(_conn, _cursor, statement, _parameters, _context, _many):
+        statements.append(statement)
+
+    def count(sessions: int) -> int:
+        statements.clear()
+        event.listen(engine, "before_cursor_execute", capture)
+        try:
+            assert len(compute_session_metrics("tenant_a")) == sessions
+        finally:
+            event.remove(engine, "before_cursor_execute", capture)
+        return len(statements)
+
+    create_frozen_session()
+    compute_session_metrics("tenant_a")  # Warm the tenant routing cache.
+    one = count(1)
+    create_frozen_session()
+    create_frozen_session()
+    assert count(3) == one
+
+
+@pytest.mark.parametrize("mutation,error", [
+    ("not_current", "has score results but no completed current run"),
+    ("record_mismatch", "steps_score_record_mismatch"),
+    ("retired", None),
+])
+def test_compute_session_metrics_keeps_serving_score_rules(client, mutation, error):
+    del client
+    session = create_frozen_session(status="scored")
+    persist_scored_result(session.id, steps_score(session.id))
+    with SessionLocal() as db:
+        if mutation == "not_current":
+            db.execute(update(ScoreRunModel).values(is_current=False))
+        elif mutation == "record_mismatch":
+            db.execute(update(ScoreResultModel).values(overall_score=0.123))
+        else:
+            db.execute(update(ScoreResultModel).values(scoring_protocol="retired_v0"))
+        db.commit()
+
+    if error is not None:
+        with pytest.raises((ScoreServingIntegrityError, ValidationError), match=error):
+            compute_session_metrics("tenant_a")
+        return
+    row, = compute_session_metrics("tenant_a")
+    assert (row.has_score, row.overall_score, row.score_status) == (True, None, "scoring_protocol_retired")
+
+
+def test_compute_session_metrics_includes_a_score_that_commits_after_the_session_read(client, monkeypatch):
+    del client
+    session = create_frozen_session(status="scored")
+    list_sessions = session_repository.list_sessions
+
+    def list_then_score(tenant_id):
+        sessions = list_sessions(tenant_id)
+        persist_scored_result(session.id, steps_score(session.id))
+        return sessions
+
+    monkeypatch.setattr(session_repository, "list_sessions", list_then_score)
+    row, = compute_session_metrics("tenant_a")
+    assert (row.has_score, row.overall_score) == (True, 0.7)
 
 
 def test_compute_session_metrics_excludes_void_sessions(client):

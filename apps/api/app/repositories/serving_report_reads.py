@@ -1,4 +1,7 @@
-"""Serving report identity checks, score summaries and optional export scores."""
+"""Serving score and report identity checks, score summaries and optional export scores."""
+from collections.abc import Iterator
+from typing import Any
+
 from sqlalchemy import Select, and_, case, func, select
 
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
@@ -119,3 +122,50 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str, inc
             elif row.report_session_id is not None:
                 raise ScoreServingIntegrityError(f"session {row.id} has a report but no backing score result")
     return summaries
+
+
+def _snapshot(db) -> None:
+    # A promotion reversal between two reads must not look like a broken score.
+    if db.get_bind().dialect.name == "postgresql" and not db.in_transaction():
+        db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+
+
+def _score_payload(db, serialize, session_id: str, serving_count: int, result) -> dict[str, Any]:
+    from app.repositories.score_promotion_reads import serving_score_payload
+
+    if serving_count > 1:
+        raise AmbiguousScoreResult()
+    if result is None:
+        raise ScoreServingIntegrityError(f"session {session_id} has score results but no completed current run")
+    return serving_score_payload(db, result, serialize(result))
+
+
+def current_score_result(session_factory, serialize, session_id: str) -> dict[str, Any] | None:
+    identity = session_result_key(session_id)
+    with session_factory() as db:
+        _snapshot(db)
+        result, serving_count, total = db.execute(
+            select(ScoreResultModel, identity.c.serving_count, identity.c.result_count)
+            .select_from(identity).outerjoin(ScoreResultModel, and_(
+                ScoreResultModel.session_id == session_id, ScoreResultModel.id == identity.c.serving_id,
+            ))
+        ).one()
+        return _score_payload(db, serialize, session_id, serving_count, result) if total else None
+
+
+def current_score_results(
+    session_factory, serialize, session_ids: set[str], *, tenant_id: str,
+) -> Iterator[tuple[str, dict[str, Any]]]:
+    # The ids filter the rows here, not in SQL: a tenant can have more sessions
+    # than a statement can have parameters.
+    identity = serving_result_keys(tenant_id)
+    with session_factory() as db:
+        _snapshot(db)
+        for session_id, serving_count, result in db.execute(
+            select(identity.c.session_id, identity.c.serving_count, ScoreResultModel)
+            .select_from(identity).outerjoin(ScoreResultModel, and_(
+                ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.id == identity.c.serving_id,
+            )).execution_options(yield_per=500)
+        ):
+            if session_id in session_ids:
+                yield session_id, _score_payload(db, serialize, session_id, serving_count, result)
