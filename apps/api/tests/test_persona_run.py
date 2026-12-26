@@ -89,11 +89,14 @@ def test_unit_with_one_unearnable_step(client, admin_headers, monkeypatch, tmp_p
     seed = {"run_id": run, "url": "/assessment/start?token=synthetic", "session_id": sid}
     monkeypatch.setattr(seed_qa_session, "seed_qa_session", lambda args, progress: seed)
     monkeypatch.setattr(player.Player, "load", lambda *args: player.Player("stub", "", "", {"1": "fixture"}))
-    slot = {"key": "memo", "selected_artifact_id": "draft", "eligible_artifact_ids": ["draft", aid]}
+    source_id, saved_rev = str(uuid4()), str(uuid4())
+    slot = {"key": "memo", "label": "Memo", "selected_artifact_id": "draft",
+            "eligible_artifact_ids": ["draft", aid]}
     actions = iter([
-        {"kind": "message", "text": "synthetic", "attachments": [aid]},
+        {"kind": "message", "text": "synthetic", "attachments": [source_id]},
         {"kind": "open", "artifact_id": aid},
         {"kind": "edit", "artifact_id": aid, "text": "new", "element_id": "p1", "expected_text": "old"},
+        {"kind": "choose", "slot": "memo", "artifact_id": aid},
         {"kind": "choose", "slot": "memo", "artifact_id": aid},
         {"kind": "submit", "rating": 3},
     ])
@@ -101,15 +104,28 @@ def test_unit_with_one_unearnable_step(client, admin_headers, monkeypatch, tmp_p
     def stub_player(model, instructions, inputs):
         if "trace" in inputs:
             assert "planned" not in inputs and "persona" not in inputs
-            assert inputs["trace"][2]["content"] == "new"
+            assert "unplanned" not in inputs
+            assert inputs["files"] == [
+                {"artifact_id": aid, "title": "synthetic", "status": "output"},
+                {"artifact_id": source_id, "title": "synthetic source", "status": "source"},
+            ]
+            trace = inputs["trace"]
+            assert trace[1]["revision_id"] == rev
+            assert trace[2]["content"] == "new" and trace[2]["revision_id"] == saved_rev
+            assert trace[3]["changed"] is True and trace[4]["changed"] is False
+            assert trace[-2] == {"kind": "submit", "rating": 3, "deliverables": [
+                {"slot": "memo", "label": "Memo", "artifact_id": aid, "title": "synthetic"},
+            ]}
+            assert list(trace[-1]) == ["conversation"]
             return {"blocked": "yes"}
         assert inputs["planned"] == task.questions
+        assert inputs["workspace"]["clock"] == {"state": "running", "remaining_seconds": 143}
         assert "facts" not in inputs
         assert inputs["workspace"]["deliverables"] == [slot]
         return next(actions)
 
     monkeypatch.setattr(player, "invoke", stub_player)
-    client = workspace_client(sid, run, aid, rev, job, message, slot)
+    client = workspace_client(sid, run, aid, rev, job, message, slot, source_id, saved_rev)
     monkeypatch.setattr(command.httpx, "Client", lambda **kwargs: client)
     monkeypatch.setattr(research_export_client, "download_research_export",
                         lambda url, kind, headers: SimpleNamespace(content=exports[kind]))
@@ -121,6 +137,7 @@ def test_unit_with_one_unearnable_step(client, admin_headers, monkeypatch, tmp_p
     assert result["status"] == "findings"
     assert result["findings"] == [{"kind": "item_never_earned", "task": 1, "item_id": "blocked"}]
     row, = result["sessions"]
+    assert "trace" not in row and "files" not in row and result["checker_version"] == "persona_run_v2"
     assert row["cards"] == [{"line": "synthetic card"}]
     assert row["chat"] == [{"role": "assistant", "text": "synthetic reply"}]
     assert row["judge_did_not_credit"] == ["blocked"]
@@ -194,24 +211,30 @@ def test_ambiguous_submission_needs_a_choice(selected):
 
 
 @pytest.mark.parametrize("failure", ["assistant_turn_failed", "edit_requires_open", "reflection_missing"])
-def test_driver_refusals(failure):
+def test_driver_refusals(failure, monkeypatch):
     aid, mid = str(uuid4()), str(uuid4())
     actions = iter([player.Open(kind="open", artifact_id=aid), player.Message(kind="message", text="test"),
+                    player.Edit(kind="edit", artifact_id=aid, text="test"),
                     player.Edit(kind="edit", artifact_id=aid, text="test")])
     if failure == "reflection_missing":
-        actions = iter([player.Submit(kind="submit", rating=3)])
+        actions = iter([player.Submit(kind="submit", rating=3)] * 2)
+    file = {"artifact_id": aid, "title": "fixture", "status": "active", "read_only": False, "format": "text"}
     outcome = "failed" if failure == "assistant_turn_failed" else "completed"
     replies = {
-        "conversation": {"items": []}, "artifacts": {"items": []}, "progress": {"deliverables": []},
-        "open": {"artifact_id": aid, "title": "fixture", "latest_revision": {"content": "sample"}},
+        "conversation": {"items": []}, "artifacts": {"items": [file]},
+        "progress": {"deliverables": [], "timebox_state": "running", "timebox_remaining_seconds": 100},
+        "open": {**file, "latest_revision": {"content": "sample", "revision_id": str(uuid4())}},
         "message": {"message_id": mid}, "assistant_turn": {},
         "turn_poll": {"items": [{"kind": "assistant_turn", "request_message_id": mid, "outcome": outcome}]},
     }
     api = driver.Driver(None)
     api.workspace = "/workspace"
     api.request = lambda step, *args: replies[step]
+    actor = player.Player("stub", "", "", {"1": "fixture"})
+    task = player.Task(1, {}, {}, {}, {}, {})
+    monkeypatch.setattr(player, "invoke", lambda model, prompt, inputs: next(actions).model_dump())
     with pytest.raises((RuntimeError, ValueError), match=failure):
-        api.play(SimpleNamespace(decide=lambda *args: next(actions)), None, report.PLAN[0], True)
+        api.play(actor, task, report.PLAN[0], True)
 
 
 def test_option_only_question():
@@ -237,10 +260,11 @@ def test_player_retries_once_and_keeps_effort_for_review(monkeypatch):
     monkeypatch.setattr(subprocess, "run", fake_cli)
     actor = player.Player("stub", "", "", {"1": "fixture"})
     task = player.Task(1, {}, {}, {}, {}, {})
-    assert actor.decide(task, report.PLAN[0], {}).rating == 3
-    assert actor.review(task, []) == {}
+    workspace = {"files": [], "reflection_required": False, "deliverables": [{"eligible_artifact_ids": ["file"]}]}
+    assert actor.decide(task, report.PLAN[0], workspace, {}, {}).rating == 3
+    assert actor.review(task, [], []) == {}
     with pytest.raises(ValueError):
-        actor.decide(task, report.PLAN[0], {})
+        actor.decide(task, report.PLAN[0], workspace, {}, {})
     assert list(replies) == []
     assert report.receipt("abc", [], [])["reasoning_effort"] == {"player": "xhigh", "review": "xhigh"}
 
@@ -339,7 +363,7 @@ def test_review_retries_invalid_reply_once(monkeypatch, invalid):
         return json.loads(next(replies))
 
     monkeypatch.setattr(player, "invoke", invoke)
-    assert actor.review(task, []) == {"key": "cannot_assess"}
+    assert actor.review(task, [], []) == {"key": "cannot_assess"}
     with pytest.raises(ValueError):
-        actor.review(task, [])
+        actor.review(task, [], [])
     assert list(replies) == []

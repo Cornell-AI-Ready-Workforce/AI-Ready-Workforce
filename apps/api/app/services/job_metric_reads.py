@@ -6,8 +6,30 @@ from sqlalchemy import Integer, and_, case, cast, func, literal, select, true
 from app.models.jobs import JobRunModel as Job, JobRunStatus
 
 
-def queue_metrics_statement(tenant_id: str, supported_types: frozenset[str],
-                            failure_cutoff: datetime, completion_cutoff: datetime):
+def _completion_metrics(recent, cutoff, dialect):
+    if dialect == "sqlite":
+        # SQLite stores timestamps as text and has no WITHIN GROUP aggregate.
+        # The discrete percentile is the first duration covering 95% of jobs.
+        elapsed = func.round((func.julianday(recent.c.terminal_at) - func.julianday(recent.c.created_at)) * 86400)
+        duration = cast(func.max(elapsed, 0), Integer)
+        ranked = select(
+            duration.label("seconds"), func.cume_dist().over(order_by=duration).label("fraction"),
+        ).where(recent.c.terminal_at >= cutoff).subquery()
+        return select(
+            func.count().label("recent_completion_count"),
+            func.min(ranked.c.seconds).filter(ranked.c.fraction >= 0.95).label("recent_completion_p95_seconds"),
+        ).subquery()
+
+    elapsed = func.extract("epoch", recent.c.terminal_at - recent.c.created_at)
+    duration = cast(case((elapsed > 0, elapsed), else_=0), Integer)
+    return select(
+        func.count().label("recent_completion_count"),
+        func.percentile_disc(0.95).within_group(duration).label("recent_completion_p95_seconds"),
+    ).where(recent.c.terminal_at >= cutoff).subquery()
+
+
+def read_queue_metrics(db, tenant_id: str, supported_types: frozenset[str],
+                       failure_cutoff: datetime, completion_cutoff: datetime):
     # Inline fixed statuses so generic prepared plans can prove the partial index predicates.
     pending = literal(JobRunStatus.PENDING.value, literal_execute=True)
     retrying = literal(JobRunStatus.RETRYING.value, literal_execute=True)
@@ -53,13 +75,9 @@ def queue_metrics_statement(tenant_id: str, supported_types: frozenset[str],
         Job.tenant_id == tenant_id, Job.status.in_((running, failed)),
     ).subquery()
 
-    elapsed = func.extract("epoch", recent.c.terminal_at - recent.c.created_at)
-    duration = cast(case((elapsed > 0, elapsed), else_=0), Integer)
-    completions = select(
-        func.count().label("recent_completion_count"),
-        func.percentile_disc(0.95).within_group(duration).label("recent_completion_p95_seconds"),
-    ).where(recent.c.terminal_at >= completion_cutoff).subquery()
+    completions = _completion_metrics(recent, completion_cutoff, db.get_bind().dialect.name)
     # Each aggregate returns one row even when no jobs match. Keep one snapshot for all counts.
-    return select(waiting, failures_and_running, completions).select_from(
+    statement = select(waiting, failures_and_running, completions).select_from(
         waiting.join(failures_and_running, true()).join(completions, true())
     )
+    return db.execute(statement).one()

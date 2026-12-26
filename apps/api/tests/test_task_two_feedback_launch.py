@@ -14,9 +14,10 @@ from app.services import steps_scoring
 from app.services.assessment_runs_attempts import task_two_launch_error
 from app.services.feedback_instances import first_served_feedback
 from app.services.jobs import process_jobs_until_empty
+from helpers import submit_self_assessment
 from scale_seed_fixture import synthetic_manifest
 from scripts import scale_workload as workload
-from test_self_reflection import _answers
+from test_self_reflection import _answers, _launch_condition_session, _record_reaction, _set_status
 
 
 @pytest.mark.parametrize("condition,bonus,report_ready,expected", [
@@ -61,7 +62,34 @@ def test_task_two_launch_requires_served_feedback_after_score_commit(client, mon
     token = parse_qs(urlsplit(reflection["next_attempt_start_url"]).query)["token"][0]
     assert first_served_feedback(tenant_id=tenant, session_id=UUID(row["session_id"])) is None
     response = client.post("/v1/assessment-launch", json={"token": token})
-    assert response.status_code == 409
-    assert response.json()["error_code"] == "task1_feedback_pending"
+    assert_launch_refusal(response, "task1_feedback_pending")
     status = workload.request(client, "GET", path + "/self-reflection", headers=row["headers"])
     assert status["next_attempt_session_id"] is None
+
+
+def assert_launch_refusal(response, code):
+    assert response.status_code == 409, response.text
+    body = response.json()
+    assert body["detail"] == body["error_detail"] == body["error_code"] == code
+
+
+@pytest.mark.parametrize("code", ["self_reflection_required", "feedback_reaction_required", "score_pending"])
+def test_bonus_launch_refusal_identifies_the_missing_step(client, admin_headers, monkeypatch, code):
+    context = _launch_condition_session(client, admin_headers, monkeypatch, improvement_bonus=True)
+    session_id = context["session_id"]
+    headers = context["headers"]
+    _set_status(session_id)
+    submit_self_assessment(client, session_id, headers)
+    path = f"/v1/assessment-sessions/{session_id}/self-reflection"
+    reflection = client.get(path, headers=headers)
+    assert reflection.status_code == 200, reflection.text
+    token = parse_qs(urlsplit(reflection.json()["next_attempt_start_url"]).query)["token"][0]
+    if code != "self_reflection_required":
+        recorded = client.post(path, headers=headers, json=_answers())
+        assert recorded.status_code == 201, recorded.text
+    if code == "score_pending":
+        _record_reaction(client, context)
+        # A reaction requires a report. Simulate the report becoming unavailable at launch.
+        monkeypatch.setattr(scoring_repository, "get_report", lambda session_id: None)
+
+    assert_launch_refusal(client.post("/v1/assessment-launch", json={"token": token}), code)

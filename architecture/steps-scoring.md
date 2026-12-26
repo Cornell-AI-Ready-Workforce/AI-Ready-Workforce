@@ -84,10 +84,15 @@ One supervised transport pair gates further repeated comparisons. Production ado
 [The persona runner](../apps/api/scripts/persona_run/command.py) reads the same bundle digest as
 `scenarios check`. It compiles the scoring unit and selects the tiered steps in the declared dimensions.
 The weak persona plans easy steps. The average persona adds medium steps. The strong persona plans all steps.
-The player gets a neutral task summary and its planned acts. A separate review gets the task facts, item
-questions and workspace trace. It sees neither the plan nor the score. Both Codex calls use `xhigh`.
-Each gets one retry for a malformed reply. The review must give exactly one answer per selected item,
-with a value of `yes`, `no` or `cannot_assess`.
+The runner reads `task-summary.json` from the bundle's parent directory and checks its bundle digest.
+The player gets a neutral task summary, planned and unplanned acts, and the workspace clock.
+Before sending an action, the player checks the reply against the current files, card, open revisions
+and deliverable slots. A malformed or refused decision gets one retry with a fixed refusal code.
+A separate review gets the task facts, item questions, file inventory and workspace trace. The trace
+identifies opened and edited revisions, selection changes and submitted files. It stays in memory.
+The review sees neither the plan nor the score. Both Codex calls use `xhigh`. The review gets one retry
+for a malformed reply. It must give exactly one answer per selected item, with a value of `yes`, `no`
+or `cannot_assess`.
 
 The runner uses an existing loopback API and worker. It creates synthetic QA sessions, drives the candidate
 workspace and submits to the stack's scorer. A slot with several eligible files requires an explicit choice.

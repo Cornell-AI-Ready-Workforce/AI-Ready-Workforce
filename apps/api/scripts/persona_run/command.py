@@ -24,7 +24,7 @@ for root in (SCRIPT_ROOT.parent, SCRIPT_ROOT):
 from aiw_ops_lib.scenario_bundles import digest, read_folder
 from scripts.persona_run import report
 from scripts.persona_run.driver import ActionError, Driver
-from scripts.persona_run.player import Player, Task, tasks
+from scripts.persona_run.player import AuthorFileError, Player, Task, tasks
 
 
 def export_rows(archive: bytes, run_id: str, kind: str, name: str) -> list[dict]:
@@ -83,7 +83,7 @@ def run(args, units, plan, fingerprint, sessions):
     driver = None
     persona = None
     try:
-        player = Player.load(args.model, fingerprint, units)
+        player = Player.load(args.model, fingerprint, units, args.bundle)
         step = "local_stack"
         load_local_runtime_env()
         parser = argparse.ArgumentParser()
@@ -128,7 +128,7 @@ def run(args, units, plan, fingerprint, sessions):
     except (Exception, KeyboardInterrupt) as exc:
         # Exceptions from the API, model and validators can contain credentials or authored content.
         failure = {"step": driver.step if driver else step, "error": type(exc).__name__}
-        if isinstance(exc, ActionError):
+        if isinstance(exc, (ActionError, AuthorFileError)):
             failure["error"] = str(exc)
         if persona:
             failure.update(asdict(persona))
