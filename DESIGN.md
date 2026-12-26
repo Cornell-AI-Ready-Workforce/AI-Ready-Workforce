@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-19
+Status: canonical | Last verified: 2026-12-25
 
 ## 0. Sources and precedence
 
@@ -55,8 +55,16 @@ remains a label on two-task reports.
 - The pressed segmented-control option uses the card fill and a 1.5 px inset
   ring in label color.
 - Split bars are 5 px on a 1 px border-colored rule, with the leading bar in
-  `chart-bar` and the rest in `border-strong`.
+  `chart-bar` and the rest in `border-strong`. The Completed batches and the
+  Status rows use them, each with its share. Status shares are of links issued,
+  and that total closes the list.
 - The stat strip has top and bottom rules and no fill.
+- The dashboard rows share one column edge: 2 to 3 above the stat strip and
+  3 to 2 below it. Status rows stretch to at most two Breakdown rows.
+- The Daily chart has four or five gridlines at round whole numbers, evenly
+  spaced date labels with the last day always labelled, and the highest day
+  marked with its value. The pointer shows both counts of a day.
+- An email breaks only before the "@".
 
 Categorical charts use `chart-cat-1` to `chart-cat-5` in fixed order; colour
 follows the series, never its rank, and any further series uses

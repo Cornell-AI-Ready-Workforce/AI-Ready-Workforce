@@ -15,6 +15,7 @@ import type {
 import {
   dateCellClassName,
   formatCount,
+  formatPercent,
   formatScore,
   numericCellClassName,
   portalTableClassName,
@@ -27,6 +28,7 @@ import {
   SectionTitle,
 } from "@/components/portal/portal-page"
 import { SegmentedControl } from "@/components/portal/segmented-control"
+import { SplitBar } from "@/components/portal/split-bar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
@@ -108,13 +110,13 @@ function DimensionTable({ breakdown }: { breakdown: Extract<DimensionBreakdown, 
   const numeric = numericCellClassName
   const dash = cn(numeric, "text-[var(--color-body)]")
   return (
-    <Table className={portalTableClassName}>
+    <Table className={cn(portalTableClassName, "table-fixed")}>
       <TableHeader>
         <TableRow>
           <TableHead>Dimension</TableHead>
-          <TableHead className="text-right">Task 1</TableHead>
-          <TableHead className="text-right">Task 2</TableHead>
-          <TableHead className="text-right">
+          <TableHead className="w-[19%] text-right">Task 1</TableHead>
+          <TableHead className="w-[19%] text-right">Task 2</TableHead>
+          <TableHead className="w-[19%] text-right">
             Change
             <DecisionMarker tip={DECISION.change} />
           </TableHead>
@@ -259,26 +261,44 @@ export function DashboardBreakdown({ byDimension, byWeek, skillSubset }: Dashboa
   )
 }
 
-/** Status key-value list; counts are all time. */
+/**
+ * Status key-value list; counts are all time. The three statuses are shares of
+ * the links issued, so that total closes the list. Rows stretch to the
+ * Breakdown table up to the height of two table rows, so the rules line up in
+ * the dimension view and a long week view leaves no wide gaps.
+ */
 export function DashboardStatusList({ status }: { status: DashboardStatus }) {
   const rows = [
     { label: "Not started", value: status.notStarted },
     { label: "In progress", value: status.inProgress },
     { label: "Completed", value: status.completed },
-    { label: "Links issued", value: status.linksIssued },
   ]
+  const largest = Math.max(...rows.map((row) => row.value))
   return (
-    <PortalSection labelledBy="status-heading">
+    <PortalSection labelledBy="status-heading" className="h-full">
       <SectionHead className="min-h-[30px]">
         <SectionTitle id="status-heading">Status</SectionTitle>
       </SectionHead>
-      <dl className="m-0 flex flex-col">
+      <dl className="m-0 flex flex-1 flex-col">
         {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-3 border-b border-[var(--color-border-default)] py-3">
-            <dt className="text-[var(--color-label)]">{row.label}</dt>
-            <dd className="m-0 tabular-nums text-[var(--color-heading)]">{formatCount(row.value)}</dd>
+          <div
+            key={row.label}
+            className="flex max-h-[100px] flex-1 flex-col justify-center gap-2 border-b border-[var(--color-border-default)] py-3"
+          >
+            <div className="flex justify-between gap-3">
+              <dt className="text-[var(--color-heading)]">{row.label}</dt>
+              <dd className="m-0 flex gap-3 tabular-nums">
+                <span className="text-[var(--color-body)]">{formatPercent(row.value, status.linksIssued)}</span>
+                <span className="min-w-10 text-right font-medium text-[var(--color-heading)]">{formatCount(row.value)}</span>
+              </dd>
+            </div>
+            <SplitBar part={row.value} whole={status.linksIssued} leading={row.value === largest} />
           </div>
         ))}
+        <div className="flex justify-between gap-3 border-t border-[var(--color-border-default)] py-3">
+          <dt className="text-portal-small text-[var(--color-body)]">Links issued</dt>
+          <dd className="m-0 text-portal-small tabular-nums text-[var(--color-body)]">{formatCount(status.linksIssued)}</dd>
+        </div>
       </dl>
     </PortalSection>
   )

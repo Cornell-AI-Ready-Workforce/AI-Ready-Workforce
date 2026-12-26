@@ -33,6 +33,19 @@ describe("OrgPortalShell", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/staff-auth/session", expect.objectContaining({ method: "DELETE" }))
     expect(replace).toHaveBeenCalledWith("/sign-in")
   })
+
+  it("breaks a long sidebar email only before the @", () => {
+    const { container } = render(
+      <OrgPortalShell orgName="Acme" email="sam.ortiz@acme.example" role="org_admin" page="dashboard">
+        <p>Body</p>
+      </OrgPortalShell>,
+    )
+
+    const breaks = [...container.querySelectorAll("wbr")]
+    expect(breaks).toHaveLength(1)
+    expect(breaks[0].parentElement?.textContent).toBe("sam.ortiz@acme.example")
+    expect(breaks[0].nextSibling?.textContent).toMatch(/^@/)
+  })
 })
 
 describe("OrgPortalTeam", () => {

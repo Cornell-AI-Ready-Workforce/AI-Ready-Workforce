@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { type ReactNode } from "react"
+import { type ComponentProps, type ReactNode } from "react"
 import { ChevronLeftIcon, LockIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -40,12 +40,8 @@ export function SectionTitle({ id, children }: { id?: string; children: ReactNod
   )
 }
 
-export function PortalSection({ labelledBy, children }: { labelledBy: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={labelledBy} className="flex flex-col gap-3.5">
-      {children}
-    </section>
-  )
+export function PortalSection({ labelledBy, className, ...props }: ComponentProps<"section"> & { labelledBy: string }) {
+  return <section aria-labelledby={labelledBy} className={cn("flex flex-col gap-3.5", className)} {...props} />
 }
 
 export function SectionHead({ className, children }: { className?: string; children: ReactNode }) {
@@ -86,6 +82,19 @@ export function DefinitionList({ items }: { items: { term: string; detail: React
         </div>
       ))}
     </dl>
+  )
+}
+
+/** A complete email address that breaks before the "@" when it does not fit on one line. */
+export function EmailText({ email }: { email: string }) {
+  const at = email.lastIndexOf("@")
+  if (at < 1) return email
+  return (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
   )
 }
 

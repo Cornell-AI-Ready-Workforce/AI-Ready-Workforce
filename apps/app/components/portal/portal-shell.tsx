@@ -6,6 +6,7 @@ import { EyeIcon, LayoutDashboardIcon, LogOutIcon, UsersIcon } from "lucide-reac
 
 import { BrandMark } from "@/components/brand-mark"
 import { PendingButton } from "@/components/portal/portal-form"
+import { EmailText } from "@/components/portal/portal-page"
 import { cn } from "@/lib/utils"
 
 // Portal app frame (WS23 round-3 mock): 256 px sidebar spanning a 56 px top
@@ -164,8 +165,8 @@ export function EmployerShell({ orgName, page, dashboardHref, teamHref, viewer, 
                 {initials(viewer.email)}
               </span>
               <div className="min-w-0 leading-[1.25]">
-                <b className="block truncate text-portal-small font-medium whitespace-nowrap text-sidebar-accent-foreground">
-                  {viewer.email}
+                <b className="block text-portal-small font-medium [overflow-wrap:anywhere] text-sidebar-accent-foreground">
+                  <EmailText email={viewer.email} />
                 </b>
                 <span className="block text-portal-micro text-sidebar-foreground">{viewer.roleLabel}</span>
               </div>
