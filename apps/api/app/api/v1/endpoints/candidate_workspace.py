@@ -6,7 +6,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from anyio import CapacityLimiter
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from app.core.candidate_session import (
     CANDIDATE_MUTABLE_SESSION_STATUSES,
@@ -21,6 +21,7 @@ from app.api.workspace_progress_poll import progress_etag, progress_not_modified
 from app.api.workspace_conversation_poll import conversation_turn_etag, conversation_poll_etag
 from app.api.workspace_assistant_turn import _TURN_WAIT_SECONDS, TURN_RESPONSES, wait_turn
 from app.api.v1.endpoints.session_access import get_session_for_access
+from app.api.v1.endpoints.workspace_dictation import post_workspace_dictation
 from app.core.config import get_settings
 from app.core.security import UserContext
 from app.events.timebox import PAUSE_EVENTS
@@ -92,12 +93,6 @@ from app.api.workspace_access import record_artifact_open, record_artifact_view,
 from app.services.candidate_session_access import refuse_paused_append
 from app.services.session_runtime_profiles import RuntimeProfileError, load_runtime_profile, runtime_profile_summary
 from app.services.workspace_source_attachments import post_candidate_message
-from app.services.workspace_dictation import (
-    MAX_DICTATION_BYTES,
-    WorkspaceDictationError,
-    effective_workspace_dictation_mode,
-    transcribe_workspace_dictation,
-)
 
 router = APIRouter(prefix="/v1/sessions", tags=["candidate-workspace"])
 
@@ -389,51 +384,10 @@ def delete_workspace_context(
     return CandidateWorkspaceContextItem.model_validate(item)
 
 
-@router.post(
-    "/{session_id}/workspace/dictation/transcribe",
-    response_model=CandidateWorkspaceDictationTranscription,
-    status_code=201,
+router.add_api_route(
+    "/{session_id}/workspace/dictation/transcribe", post_workspace_dictation, methods=["POST"],
+    response_model=CandidateWorkspaceDictationTranscription, status_code=201,
 )
-def post_workspace_dictation(
-    session_id: UUID,
-    duration_ms: int = Form(...),
-    file: UploadFile = File(...),
-    user: UserContext = Depends(require_roles("candidate")),
-) -> CandidateWorkspaceDictationTranscription:
-    session = get_session_for_access(session_id, user, allow_reviewer=False)
-    _require_workspace_mutable(session, user)
-    if effective_workspace_dictation_mode(session) == "off":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="workspace_dictation_unavailable",
-        )
-    try:
-        audio_bytes = file.file.read(MAX_DICTATION_BYTES + 1)
-    finally:
-        file.file.close()
-    try:
-        policy = session.get("policy") if isinstance(session.get("policy"), dict) else {}
-        result = transcribe_workspace_dictation(
-            tenant_id=user.tenant_id,
-            session_id=str(session_id),
-            audio_bytes=audio_bytes,
-            media_type=file.content_type or "application/octet-stream",
-            duration_ms=duration_ms,
-            raw_content_retained=bool(policy.get("raw_content_opt_in")),
-        )
-    except WorkspaceDictationError as exc:
-        code = str(exc)
-        status_code = (
-            status.HTTP_502_BAD_GATEWAY
-            if code == "workspace_dictation_transcription_failed"
-            else (
-                status.HTTP_409_CONFLICT
-                if code == "workspace_dictation_recording_unavailable"
-                else status.HTTP_400_BAD_REQUEST
-            )
-        )
-        raise HTTPException(status_code=status_code, detail=code) from exc
-    return CandidateWorkspaceDictationTranscription.model_validate(result)
 
 
 @router.post(

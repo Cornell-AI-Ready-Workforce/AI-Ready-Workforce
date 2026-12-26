@@ -2,7 +2,7 @@
  ".github/workflows/deploy-staging.yml": 46074,
  "Makefile": 28185,
  "apps/api/app/api/v1/endpoints/assessment_runs.py": 26407,
- "apps/api/app/api/v1/endpoints/candidate_workspace.py": 26355,
+ "apps/api/app/api/v1/endpoints/candidate_workspace.py": 24731,
  "apps/api/app/events/registry.py": 20519,
  "apps/api/app/models/entities.py": 20519,
  "apps/api/app/providers/litellm_provider.py": 48884,
