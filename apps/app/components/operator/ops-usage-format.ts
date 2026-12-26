@@ -144,6 +144,20 @@ export function niceMax(peak: number): number {
   return step * exponent
 }
 
+/**
+ * Gridlines of the daily chart: quarters of the maximum when the axis can print
+ * each one exactly, else halves. The spend axis prints cents, the compact axis
+ * two digits.
+ */
+export function axisTicks(max: number, metric: UsageMetric): number[] {
+  const quarter = max / 4
+  const exact =
+    metric === "spend"
+      ? Number.isInteger(Number((quarter * 100).toFixed(4)))
+      : Number.isInteger(quarter) && Number(quarter.toPrecision(2)) === quarter
+  return exact ? [0, quarter, quarter * 2, quarter * 3, max] : [0, max / 2, max]
+}
+
 // The API sends New York calendar dates ("2026-09-30"); format them as dates,
 // not instants, so the viewer's time zone cannot shift the day.
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })

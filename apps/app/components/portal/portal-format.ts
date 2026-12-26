@@ -17,6 +17,12 @@ export const portalTableClassName = [
   "[&_tr[data-total]_td]:border-t-2 [&_tr[data-total]_td]:text-portal-small [&_tr[data-total]_td]:text-[var(--color-body)]",
 ].join(" ")
 
+/**
+ * Fixed column widths, so the tables of one page share their column lines. The
+ * header cells set the widths; a long name breaks inside its own column.
+ */
+export const portalFixedTableClassName = "min-w-[920px] table-fixed [&_td]:[overflow-wrap:anywhere]"
+
 // Cells wrap by default (as in the mock); numbers and dates stay on one line.
 // `!` outranks the table's descendant `[&_td]` rule.
 

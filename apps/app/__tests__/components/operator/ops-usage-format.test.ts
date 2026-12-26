@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest"
 
-import { formatCompact, formatSpendPerCall, formatUsd } from "@/components/operator/ops-usage-format"
+import { axisTicks, formatCompact, formatSpendPerCall, formatUsd } from "@/components/operator/ops-usage-format"
+
+describe("axisTicks", () => {
+  it("uses quarters when the axis can print each one exactly", () => {
+    expect(axisTicks(20_000_000, "tokens")).toEqual([0, 5_000_000, 10_000_000, 15_000_000, 20_000_000])
+    expect(axisTicks(1, "spend")).toEqual([0, 0.25, 0.5, 0.75, 1])
+  })
+
+  it("uses halves when a quarter would print rounded", () => {
+    expect(axisTicks(0.25, "spend")).toEqual([0, 0.125, 0.25])
+    expect(axisTicks(10, "calls")).toEqual([0, 5, 10])
+  })
+})
 
 describe("ops usage formatting", () => {
   it("rounds money half-up to cents from the exact decimal string", () => {

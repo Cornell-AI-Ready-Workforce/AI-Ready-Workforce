@@ -64,7 +64,11 @@ remains a label on two-task reports.
 - The Daily chart has four or five gridlines at round whole numbers, evenly
   spaced date labels with the last day always labelled, and the highest day
   marked with its value. The pointer shows both counts of a day.
-- An email breaks only before the "@".
+- Usage charts label their scale: gridlines are quarters of the maximum, or
+  halves when a quarter would print rounded. Each category chart prints its
+  own maximum and its share of the selected metric.
+- Tables that share a page have fixed column widths, so their columns line up.
+  Long names wrap inside the column. An email breaks only before the "@".
 
 Categorical charts use `chart-cat-1` to `chart-cat-5` in fixed order; colour
 follows the series, never its rank, and any further series uses
