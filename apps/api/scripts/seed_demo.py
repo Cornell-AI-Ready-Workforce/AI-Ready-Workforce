@@ -29,27 +29,6 @@ DEFAULT_MANIFEST = (
     / "generator-smoke"
     / "manifest.yaml"
 )
-# seed_internal_testing.py still mints its families; it imports the template and the provider check.
-DEFAULT_PUBLISH_TEMPLATE = DEFAULT_MANIFEST.parent / "publish.yaml"
-
-
-def require_seed_provider(
-    family: dict[str, Any],
-    *,
-    live_provider: bool,
-) -> None:
-    diagnostics = family.get("generation_diagnostics")
-    provider = (
-        diagnostics.get("model_provider")
-        if isinstance(diagnostics, dict)
-        else None
-    )
-    if not live_provider and provider != "smoke":
-        raise RuntimeError(
-            "deterministic demo seed requires AIW_MODEL_PROVIDER=smoke; "
-            f"observed provider={provider!r}. Pass --live-provider only when "
-            "a live generation run is intended."
-        )
 
 
 def seed_demo(args: argparse.Namespace) -> dict[str, Any]:

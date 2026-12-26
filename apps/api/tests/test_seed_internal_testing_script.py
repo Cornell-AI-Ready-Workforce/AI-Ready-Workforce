@@ -60,29 +60,24 @@ def test_internal_testing_seed_accepts_explicit_non_production_environment() -> 
 
 def test_internal_testing_fixture_is_idempotent_with_safe_manifest_and_cohort_shape(
     client,
+    operator_headers,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from seed_test_client import connect_seed
+
     module = _load_module()
-    ensure_organization(
-        "it_alpha",
-        slug="it-alpha",
-        name="IT Alpha Synthetic",
-    )
-    family = create_candidate_workspace_family(tenant_id="it_alpha")
-
-    first = module.seed_fixture_records(
-        family_id=family.id,
-        family_version=family.version,
-        environment="test",
-        git_sha="815e0769",
-    )
-    second = module.seed_fixture_records(
-        family_id=family.id,
-        family_version=family.version,
-        environment="test",
-        git_sha="815e0769",
-    )
-
+    connect_seed(monkeypatch, module, client, operator_headers)
+    monkeypatch.setenv("AIW_RUNTIME_ENV", "test")
+    args = module._parser().parse_args([])
+    first = module.seed_internal_testing(args)
+    second = module.seed_internal_testing(args)
+    assigned = client.get("/v1/operator/organizations/it_alpha/scenarios", headers=operator_headers)
+    [assignment] = assigned.json()["items"]
+    assert first["task_family"] == second["task_family"] == {
+        "id": assignment["task_family_id"],
+        "version": str(assignment["source_version"]),
+        "status": "published",
+    }
     assert second["organizations"] == first["organizations"]
     assert second["runs"] == first["runs"]
     assert second["participants"] == first["participants"]
@@ -226,9 +221,12 @@ def test_internal_testing_seed_keeps_a_session_scored_by_hand(
     assert [item["key"] for item in second["participants"]] == [item["key"] for item in first["participants"]]
 
 
-def test_internal_testing_seed_skips_provider_guard_only_for_authored_manifests() -> None:
-    module = _load_module()
+def test_old_internal_run_names_the_local_database_reset(monkeypatch):
+    from types import SimpleNamespace
+    from uuid import uuid4
 
-    assert module.provider_guard_required({"generation_mode": "authored"}) is False
-    assert module.provider_guard_required({"generation_mode": "generated"}) is True
-    assert module.provider_guard_required({}) is True
+    module = _load_module()
+    old = SimpleNamespace(title="IT-Populated", task_family_id=uuid4())
+    monkeypatch.setattr(module, "list_assessment_runs", lambda **kwargs: [old])
+    with pytest.raises(RuntimeError, match="IT-Populated.*reset the local database"):
+        module._get_or_create_run(title=old.title, family_id=uuid4(), findings=True)

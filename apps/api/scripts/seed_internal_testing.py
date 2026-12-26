@@ -78,23 +78,12 @@ from app.repositories.runtime import (
 from app.repositories.session_writes import SESSION_STATUS_EDGES
 from app.repositories.store import store
 from app.services.submission_reviews import submit_review
-from scripts.curation_sync import curate_family
-from scripts.generation_tooling import (
-    DEFAULT_MINT_POLL_DEADLINE_SECONDS,
-    add_connection_arguments,
-    client_from_args,
-)
-from scripts.mint_variant import load_manifest
-from scripts.publish_family import publish_family
-from scripts.seed_units import mint_family
+from scripts.generation_tooling import add_connection_arguments, client_from_args
+from scripts.seed_bundles import operator_client, seed_bundle
+from scripts.seed_demo import DEFAULT_MANIFEST
 from scripts.seed_internal_testing_participants import (
     ParticipantSpec,
     participant_specs,
-)
-from scripts.seed_demo import (
-    DEFAULT_MANIFEST,
-    DEFAULT_PUBLISH_TEMPLATE,
-    require_seed_provider,
 )
 
 
@@ -135,18 +124,6 @@ STAFF_ROLE_MATRIX = (
     ("it_alpha_reviewer_b", TENANT_ID, "hiring_specialist"),
     ("it_beta_admin", EMPTY_TENANT_ID, "admin"),
 )
-
-
-def family_pipeline_required(family: Mapping[str, object]) -> bool:
-    # A re-run finds the idempotently minted family already published;
-    # published families reject re-review, so curation/publish must skip.
-    return str(family.get("status") or "") != "published"
-
-
-def provider_guard_required(source_manifest: Mapping[str, object]) -> bool:
-    # Authored manifests mint deterministic codex-authored content with no
-    # model generation, so generation_diagnostics carries no provider.
-    return str(source_manifest.get("generation_mode") or "").strip() != "authored"
 
 
 def require_non_production_environment(environ: Mapping[str, str]) -> RuntimeMode:
@@ -251,7 +228,8 @@ def _get_or_create_run(
         run = matches[0]
         if run.task_family_id != family_id:
             raise RuntimeError(
-                f"internal-testing run {title!r} belongs to another family"
+                f"internal-testing run {title!r} belongs to another family. "
+                "For a disposable local stack, reset the local database before seeding again."
             )
         return run
     return create_assessment_run(
@@ -939,59 +917,12 @@ def seed_internal_testing(args: argparse.Namespace) -> dict:
         name="IT Beta Synthetic Empty",
     )
 
-    manifest_path = args.manifest.resolve()
-    publish_template = args.publish_template.resolve()
-    source_manifest = load_manifest(manifest_path)
-    materials_dir = manifest_path.parent / str(
-        source_manifest["materials_dir"]
-    )
-    client = client_from_args(args)
-
-    client.get("/health", step="API health")
-    worker_health = client.get("/v1/workers/health", step="worker health")
-    if worker_health.get("overall_status") != "ok":
-        raise RuntimeError(
-            "worker health is not ready for deterministic internal-testing "
-            f"seeding: {worker_health}"
-        )
-
-    minted_id, family = mint_family(
-        manifest_path=manifest_path,
-        client=client,
-        tenant_id=TENANT_ID,
-        poll_deadline_seconds=args.poll_deadline_seconds,
-        poll_interval=args.poll_interval,
-    )
-    family_id = UUID(minted_id)
-    if provider_guard_required(source_manifest):
-        require_seed_provider(family, live_provider=args.live_provider)
-    if family_pipeline_required(family):
-        curate_family(
-            family_id=str(family_id),
-            materials_dir=materials_dir,
-            client=client,
-            review_note=(
-                "Named internal-testing operator synchronized and reviewed "
-                "both synthetic PRO Intake source packs."
-            ),
-        )
-        published = publish_family(
-            family_id=str(family_id),
-            manifest_path=manifest_path,
-            template_path=publish_template,
-            client=client,
-        )
-        if published.get("publish_status") != "published":
-            raise RuntimeError(
-                "internal-testing family did not reach published status"
-            )
-    family_version = str(family.get("version") or "").strip()
-    if not family_version:
-        raise RuntimeError("internal-testing family version is unavailable")
-
+    admin = client_from_args(args)
+    admin.get("/health", step="API health")
+    assigned = seed_bundle(operator_client(args.base_url), args.manifest.resolve(), TENANT_ID, admin=admin)
     return seed_fixture_records(
-        family_id=family_id,
-        family_version=str(family_version),
+        family_id=UUID(assigned["task_family_id"]),
+        family_version=str(assigned["source_version"]),
         environment=environment,
         git_sha=_git_sha(),
     )
@@ -1010,24 +941,6 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_MANIFEST,
         help="PRO Intake assessment manifest",
     )
-    parser.add_argument(
-        "--publish-template",
-        type=Path,
-        default=DEFAULT_PUBLISH_TEMPLATE,
-        help="Named internal-testing validity/governance template",
-    )
-    parser.add_argument(
-        "--live-provider",
-        action="store_true",
-        help="Explicitly allow the stack's configured live generation provider",
-    )
-    parser.add_argument(
-        "--poll-deadline-seconds",
-        type=float,
-        default=DEFAULT_MINT_POLL_DEADLINE_SECONDS,
-        help="Operator deadline for the durable generate job",
-    )
-    parser.add_argument("--poll-interval", type=float, default=1.0)
     parser.add_argument(
         "--output",
         type=Path,

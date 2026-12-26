@@ -17,7 +17,6 @@ import httpx
 
 SCRIPT_ROOT = Path(__file__).resolve().parent
 API_ROOT = SCRIPT_ROOT.parent
-# aiw_ops_lib imports curation_sync as a top-level module.
 for root in (API_ROOT, SCRIPT_ROOT):
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -29,8 +28,7 @@ from scripts.seed_units import require_folder_unit
 
 # The policy the seeds' runs had before they became library bundles. The assignment sets the arm and
 # no oral defense; the seed patches the rest when the assigned run differs.
-SEED_ARM = {"condition_assignment": "fixed", "feedback_condition": "ai_feedback"}
-SEED_POLICY = {**SEED_ARM, "improvement_bonus": True}
+SEED_POLICY = {"improvement_bonus": True}
 
 
 def mint_operator_token(base_url: str, email: str, password: str) -> str:
@@ -109,7 +107,12 @@ def import_seed(client: PipelineClient, folder: Path, *, slug: str, name: str | 
 
 
 def seed_bundle(
-    client: PipelineClient, manifest: Path, organization_id: str, *, admin: PipelineClient
+    client: PipelineClient,
+    manifest: Path,
+    organization_id: str,
+    *,
+    admin: PipelineClient,
+    feedback_condition: str = "ai_feedback",
 ) -> dict[str, Any]:
     """Import the manifest's folder as seed-<folder name>, assign it to the organization and give its run the
     old seed policy; return the assignment. admin is an organization admin: only it can change a run policy."""
@@ -117,15 +120,18 @@ def seed_bundle(
         raise ValueError(f"a seed folder holds its manifest as manifest.yaml: {manifest}")
     folder = manifest.parent
     scenario_id = import_seed(client, folder, slug=f"seed-{folder.name}")["scenario_id"]
+    arm = {"condition_assignment": "fixed", "feedback_condition": feedback_condition}
     # The library is rebuilt when the local stack restarts, so the key names the library scenario.
     assigned = client.post(
         f"/v1/operator/organizations/{organization_id}/scenarios", expected_status=201,
         step=f"assign seed-{folder.name} to {organization_id}",
-        json_payload={"scenario_id": scenario_id, **SEED_ARM}, headers={"Idempotency-Key": f"seed-assign-{scenario_id}"},
+        json_payload={"scenario_id": scenario_id, **arm},
+        headers={"Idempotency-Key": f"seed-assign-{scenario_id}"},
     )
     run_path = f"/v1/assessment-runs/{assigned['run_id']}"
     policy = admin.get(run_path, step=f"read the seed-{folder.name} run")["run"]["policy"]
-    patch = {key: value for key, value in SEED_POLICY.items() if policy.get(key) != value}
+    desired = {**arm, **SEED_POLICY}
+    patch = {key: value for key, value in desired.items() if policy.get(key) != value}
     if patch:
         admin.patch(run_path, step=f"set the seed-{folder.name} run policy", json_payload={"policy": patch})
     return assigned

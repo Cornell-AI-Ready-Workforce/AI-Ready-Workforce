@@ -66,6 +66,8 @@ def configure(database_url: str) -> None:
         "AIW_JWT_SIGNING_KEYS": '{"v1":"' + 'b' * 64 + '"}',
         "AIW_ASSESSMENT_TOKEN_SECRET": "a" * 64,
         "AIW_AUTH_BOOTSTRAP_TOKEN": "aiw-scale-local",
+        "AIW_PLATFORM_OPERATOR_EMAILS": '["scale@example.test"]',
+        "AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN": "example.test",
         "AIW_ASSESSMENT_PUBLIC_RATE_LIMIT": "600",
     })
     if service := os.environ.get("AIW_SCALE_SERVICE"):
@@ -200,53 +202,41 @@ def candidate_headers(candidate_id: str, tenant_id: str) -> dict:
 
 
 def create_catalog(client, tenant_id: str, manifest: Path) -> dict:
+    from app.core.config import get_settings
     from app.core.principal_context import PrincipalContext, with_principal
-    from app.core.security import issue_access_token
+    from app.core.security import issue_access_token, issue_platform_operator_token
+    from app.db.session import SessionLocal
+    from app.models.organizations import OrganizationModel
     from app.services.org_directory import ensure_organization, ensure_user, ensure_membership
+    from app.services.workers import touch_worker_heartbeat
+    from scripts.generation_tooling import PipelineClient
+    from scripts.seed_bundles import seed_bundle
+
     ensure_organization(tenant_id, slug=tenant_id, name=tenant_id)
     with with_principal(PrincipalContext(tenant_id, "scale-owner", "staff", ("admin",))):
         ensure_user("scale-owner", email="scale-owner@example.test")
         ensure_membership(organization_id=tenant_id, user_id="scale-owner", role="admin")
-    headers = {"Authorization": "Bearer " + issue_access_token(
+    admin_token = issue_access_token(
         role="admin", user_id="scale-owner", tenant_id=tenant_id, expires_in_seconds=86400,
-    ).access_token}
-    from scripts.generation_tooling import PipelineClient
-    from scripts.seed_qa_session import ensure_document_family
-    from scripts.sync_family import sync_family
-    from app.services.jobs import process_jobs_until_empty
-    from app.services.workers import touch_worker_heartbeat
+    ).access_token
 
     class LocalClient(PipelineClient):
         def request(self, method, path, *, expected_status, step, json_payload=None, headers=None):
             return request(client, method, path, expected=expected_status,
                            headers={**self.headers, **(headers or {})}, json=json_payload)
 
-        def poll_job(self, job_id, **kwargs):
-            process_jobs_until_empty(worker_id="scale-worker")
-            return self.get(f"/v1/jobs/{job_id}/result", step="job")
-
-    local = LocalClient(base_url="http://testserver", token=headers["Authorization"].removeprefix("Bearer "))
-    touch_worker_heartbeat("scale-worker")
-    family = ensure_document_family(local, progress=lambda _: None, poll_deadline_seconds=120,
-                                    poll_interval=0, manifest_path=manifest, tenant_id=tenant_id)
-    sync_family(family_id=family["id"], manifest_path=manifest, client=local)
-    run = request(client, "POST", "/v1/assessment-runs", expected=201, headers=headers, json={
-        "title": "scale", "task_family_id": family["id"], "status": "active",
-        "policy": {"condition_assignment": "fixed", "feedback_condition": "ai_feedback_chat", "oral_defense_required": False},
-    })
-    from app.db.session import SessionLocal
-    from app.models.organizations import OrganizationModel
-    from app.models.assessments import ScenarioAssignmentModel
+    # The scale process and the API test fixture each configure one synthetic operator.
+    [subject] = get_settings().platform_operator_emails
+    operator_token = issue_platform_operator_token(subject=subject).access_token
+    operator = LocalClient(base_url="http://testserver", token=operator_token)
+    admin = LocalClient(base_url="http://testserver", token=admin_token)
+    assigned = seed_bundle(operator, manifest, tenant_id, admin=admin, feedback_condition="ai_feedback_chat")
     with SessionLocal() as db:
-        db.get(OrganizationModel, tenant_id).study_entry_run_id = run["id"]
-        # One configured scenario per tenant, never amplified with sessions.
-        db.add(ScenarioAssignmentModel(
-            id=str(uuid4()), tenant_id=tenant_id, scenario_id=family["id"], scenario_slug="scale",
-            scenario_name="scale", source_version=family["version"], task_family_id=family["id"],
-            run_id=run["id"], task_count=2, assigned_by="scale-owner", idempotency_key="scale",
-        ))
+        db.get(OrganizationModel, tenant_id).study_entry_run_id = assigned["run_id"]
         db.commit()
-    return {"tenant_id": tenant_id, "run_id": run["id"], "headers": headers}
+    # In-process workloads drain jobs themselves. Submission checks worker readiness.
+    touch_worker_heartbeat("scale-worker")
+    return {"tenant_id": tenant_id, "run_id": assigned["run_id"], "headers": admin.headers}
 
 
 def create_participant(client, catalog: dict) -> dict:

@@ -11,8 +11,7 @@ The script reads ``apps/api/.env.local`` or ``apps/api/.env`` without printing
 secret values. The API must already be running; the frontend is needed only
 when opening the returned URL. The manifest's folder is imported and assigned
 as a library bundle, which needs AIW_PLATFORM_OPERATOR_EMAILS and
-AIW_PLATFORM_OPERATOR_PASSWORD, or an operator token in AIW_QA_OPERATOR_TOKEN. A family reused from before the
-scoring unit rule needs a database reset.
+AIW_PLATFORM_OPERATOR_PASSWORD, or an operator token in AIW_QA_OPERATOR_TOKEN.
 """
 
 from __future__ import annotations
@@ -32,14 +31,11 @@ REPO_ROOT = SCRIPT_ROOT.parents[2]
 if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
-from scripts.curation_sync import curate_family
 from scripts.generation_tooling import (
-    DEFAULT_MINT_POLL_DEADLINE_SECONDS,
     PipelineClient,
     add_connection_arguments,
     client_from_args,
 )
-from scripts.publish_family import publish_family
 from scripts.scale_artifacts import revision_payload
 from scripts.seed_bundles import operator_client, seed_bundle
 
@@ -132,51 +128,6 @@ def events_for_state(state: str) -> list[dict[str, Any]]:
     return events
 
 
-def select_published_document_family(
-    families: list[dict[str, Any]],
-    source_packs_by_id: dict[str, dict[str, Any]],
-    *,
-    preferred_title: str | None = None,
-    case_titles_by_id: dict[str, str] | None = None,
-    preferred_only: bool = False,
-) -> dict[str, Any] | None:
-    """Prefer the named case, then the first published Attempt 1 seed with a draft deliverable."""
-    fallback = None
-    for family in families:
-        if family.get("status") != "published":
-            continue
-        attempts = (family.get("flow_config") or {}).get("attempts") or []
-        attempt = next(
-            (item for item in attempts if isinstance(item, dict) and item.get("key") == "attempt_1"),
-            None,
-        )
-        pack = source_packs_by_id.get(str((attempt or {}).get("source_pack_id")))
-        materials = pack.get("materials") if isinstance(pack, dict) else None
-        if not isinstance(materials, list):
-            continue
-        deliverables = [material["metadata"] for material in materials
-                        if isinstance(material, dict) and isinstance(material.get("metadata"), dict)
-                        and material["metadata"].get("deliverable")]
-        if any(metadata.get("content_mode") == "document_v1" or (
-            metadata.get("presentation_type")
-            and metadata.get("content_mode") not in {"deck_html_v1", "output_html_v1", "source_html_v1"}
-        ) for metadata in deliverables):
-            continue
-        if any(
-            isinstance(material, dict)
-            and isinstance(material.get("metadata"), dict)
-            and material["metadata"].get("candidate_visible") is True
-            and bool(material["metadata"].get("deliverable"))
-            and material["metadata"].get("ai_draft") is True
-            for material in materials
-        ):
-            if preferred_title is not None and (case_titles_by_id or {}).get(str(family.get("case_id"))) == preferred_title:
-                return family
-            if fallback is None:
-                fallback = family
-    return None if preferred_only else fallback
-
-
 def load_local_runtime_env(api_root: Path = API_ROOT) -> Path | None:
     """Load the local API env without replacing explicit caller overrides."""
     for name in (".env.local", ".env"):
@@ -204,103 +155,6 @@ def extract_launch_token(start_url: str) -> str:
     if not token:
         raise RuntimeError("assessment participant start URL is missing token")
     return token
-
-
-def _items(payload: dict[str, Any], *, resource: str) -> list[dict[str, Any]]:
-    items = payload.get("items")
-    if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
-        raise RuntimeError(f"{resource} response is missing items")
-    return items
-
-
-def _document_family_catalog(client: PipelineClient):
-    families = _items(
-        client.get(
-            "/v1/task-families?limit=500",
-            step="list local task families",
-        ),
-        resource="task-family list",
-    )
-    packs = _items(
-        client.get("/v1/source-packs", step="list local source packs"),
-        resource="source-pack list",
-    )
-    cases = _items(client.get("/v1/cases", step="list local cases"), resource="case list")
-    return (
-        families,
-        {str(pack.get("id")): pack for pack in packs},
-        {str(case["id"]): str(case["title"]) for case in cases},
-    )
-
-
-def ensure_document_family(
-    client: PipelineClient,
-    *,
-    progress,
-    poll_deadline_seconds: float = DEFAULT_MINT_POLL_DEADLINE_SECONDS,
-    poll_interval: float = 1.0,
-    manifest_path: Path,
-    tenant_id: str,
-) -> dict[str, Any]:
-    from scripts.mint_variant import load_manifest
-    from scripts.seed_units import mint_family
-
-    families, packs, case_titles = _document_family_catalog(client)
-    existing = select_published_document_family(
-        families, packs, preferred_only=True)
-    manifest = None
-    if manifest_path.is_file():
-        manifest = load_manifest(manifest_path)
-        existing = select_published_document_family(
-            families, packs, preferred_title=str(manifest["name"]),
-            case_titles_by_id=case_titles, preferred_only=True,
-        )
-    if existing is not None:
-        progress(f"Published family exists: {existing['id']}")
-        return existing
-
-    if manifest is None:
-        raise ValueError(_missing_manifest_message(manifest_path))
-
-    worker_health = client.get(
-        "/v1/workers/health",
-        step="check worker health before family mint",
-    )
-    if worker_health.get("overall_status") != "ok":
-        raise RuntimeError(
-            "no reusable family exists and the local worker is not ready to process the authored mint job"
-        )
-
-    family_id, family = mint_family(
-        manifest_path=manifest_path,
-        client=client,
-        tenant_id=tenant_id,
-        poll_deadline_seconds=poll_deadline_seconds,
-        poll_interval=poll_interval,
-    )
-    if family.get("status") != "published":
-        curate_family(
-            family_id=family_id,
-            materials_dir=manifest_path.parent / str(manifest["materials_dir"]),
-            client=client,
-            review_note=(
-                "Local QA operator synchronized the public support materials without content changes."
-            ),
-        )
-        published = publish_family(
-            family_id=family_id,
-            manifest_path=manifest_path,
-            template_path=None,
-            client=client,
-        )
-        if published.get("publish_status") != "published":
-            raise RuntimeError(f"task family did not publish: {published}")
-        family = client.get(
-            f"/v1/task-families/{family_id}",
-            step="confirm published family",
-        )
-    progress(f"Created published family {family_id}: {manifest['name']}")
-    return family
 
 
 def _prepare_submitted_session(

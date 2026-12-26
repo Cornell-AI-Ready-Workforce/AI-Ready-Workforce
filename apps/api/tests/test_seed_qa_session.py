@@ -21,52 +21,26 @@ def test_post_tour_events_are_split_after_preflight_acknowledgement() -> None:
     ]
 
 
-def test_document_bootstrap_does_not_reuse_an_unrelated_family(monkeypatch, tmp_path):
-    monkeypatch.setenv("AIW_DATABASE_URL", "sqlite:///:memory:")
-    from scripts import mint_variant, seed_units
+@pytest.mark.parametrize("state", ["fresh", "post-tour", "submitted"])
+def test_bundle_seed_reaches_requested_session_state(client, admin_headers, operator_headers, monkeypatch, state):
+    from app.services.workers import touch_worker_heartbeat
+    from scenario_bundle_fixtures import SMOKE
+    from seed_test_client import connect_seed
 
-    manifest = tmp_path / "manifest.yaml"
-    manifest.touch()
-    monkeypatch.setattr(mint_variant, "load_manifest", lambda path: {"name": "Recovery day", "materials_dir": "materials"})
-    curate = Mock()
-    publish = Mock(return_value={"publish_status": "published"})
-    monkeypatch.setattr(seed, "curate_family", curate)
-    monkeypatch.setattr(seed, "publish_family", publish)
-    flow = {"attempts": [{"key": "attempt_1", "source_pack_id": "document"}]}
-    unrelated = {"id": "other", "case_id": "other-case", "status": "published", "flow_config": flow}
-    recovery = {"id": "recovery", "case_id": "recovery-case", "status": "published", "flow_config": flow}
-    mint = Mock(return_value=("recovery", {**recovery, "status": "generated"}))
-    monkeypatch.setattr(seed_units, "mint_family", mint)
-    client = Mock()
-    def get(path, *, step):
-        if path == "/v1/task-families?limit=500":
-            return {"items": [unrelated, recovery] if publish.called else [unrelated]}
-        if path == "/v1/source-packs":
-            return {"items": [{"id": "document", "materials": [{"metadata": {
-                "candidate_visible": True, "deliverable": "plan",
-                "ai_draft": True, "content_mode": "output_html_v1",
-            }}]}]}
-        if path == "/v1/cases":
-            return {"items": [{"id": "other-case", "title": "Other task"},
-                              {"id": "recovery-case", "title": "Recovery day"}]}
-        if path == "/v1/workers/health":
-            return {"overall_status": "ok"}
-        if path == "/v1/task-families/recovery" and publish.called:
-            return recovery
-        raise AssertionError(f"Unexpected GET {path}")
-
-    client.get.side_effect = get
-    messages = []
-    for _ in range(2):
-        assert seed.ensure_document_family(
-            client, manifest_path=manifest, tenant_id="tenant_a",
-            progress=messages.append, poll_deadline_seconds=10, poll_interval=0.1,
-        ) == recovery
-    assert mint.call_count == curate.call_count == publish.call_count == 1
-    assert (mint.call_args.kwargs["manifest_path"], mint.call_args.kwargs["tenant_id"]) == (manifest, "tenant_a")
-    assert publish.call_args.kwargs["manifest_path"] == manifest
-    assert len(messages) == 2
-    assert "Created" in messages[0] and "exists" in messages[1]
+    connect_seed(monkeypatch, seed, client, operator_headers)
+    if state == "submitted":
+        touch_worker_heartbeat("qa-test-worker")
+    args = seed._parser().parse_args([
+        "--tenant-id", "tenant_a",
+        "--manifest", str(SMOKE / "manifest.yaml"), "--state", state,
+    ])
+    result = seed.seed_qa_session(args, progress=Mock())
+    events = client.get(f"/v1/sessions/{result['session_id']}/events", headers=admin_headers)
+    types = {event["event_type"] for event in events.json()["items"]}
+    assert {"candidate_preflight_acknowledged", "preflight_completed"} <= types
+    assert ("cowork_tour_terminated" in types) == (state != "fresh")
+    assert ("session_submitted" in types) == (state == "submitted")
+    assert seed.extract_launch_token(result["url"])
 
 
 def test_a_passed_operator_token_replaces_the_operator_sign_in(monkeypatch):
@@ -122,33 +96,6 @@ def test_removed_format_option_is_rejected(capsys):
         seed._parser().parse_args(["--format", "output_html_v1"])
     assert error.value.code == 2
     assert "unrecognized arguments: --format" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("content_mode", [None, "deck_html_v1", "output_html_v1"])
-def test_family_selection_uses_the_pack_materials(content_mode):
-    pack = {"id": "pack", "materials": [{"metadata": {
-        "candidate_visible": True, "deliverable": "memo", "ai_draft": True, "content_mode": content_mode}}]}
-    family = {"id": "family", "status": "published", "flow_config": {
-        "attempts": [{"key": "attempt_1", "source_pack_id": "pack"}]}}
-    assert seed.select_published_document_family([family], {"pack": pack}) == family
-
-
-@pytest.mark.parametrize("retired_metadata", [
-    {"content_mode": "document_v1"},
-    {"presentation_type": "email"},
-    {"presentation_type": "document", "content_mode": "text"},
-])
-def test_family_selection_skips_a_retired_deliverable_even_with_a_live_draft(retired_metadata):
-    draft = {"candidate_visible": True, "deliverable": "plan", "ai_draft": True}
-    pack = {"id": "pack", "materials": [
-        {"metadata": {**draft, "content_mode": "output_html_v1"}},
-        {"metadata": {**draft, "deliverable": "email", **retired_metadata}},
-    ]}
-    family = {"id": "family", "case_id": "case", "status": "published", "flow_config": {
-        "attempts": [{"key": "attempt_1", "source_pack_id": "pack"}]}}
-    assert seed.select_published_document_family(
-        [family], {"pack": pack}, preferred_title="Recovery day", case_titles_by_id={"case": "Recovery day"},
-    ) is None
 
 
 @pytest.mark.parametrize("format_id", ["text", "output_html_v1"])
