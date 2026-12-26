@@ -130,3 +130,15 @@ def test_idempotency_match_selects_exact_pairs(client):
         rows = db.execute(select(IdempotencyCacheModel.scope, IdempotencyCacheModel.key).where(
             _idempotency_match({("a", "1"), ("b", "2")}))).all()
     assert sorted(map(tuple, rows)) == [("a", "1"), ("b", "2")]
+
+
+def test_tenant_admin_cannot_download_operator_candidate_data(
+    client,
+    admin_headers,
+) -> None:
+    response = client.get(
+        "/v1/operator/candidate-data.zip",
+        headers=admin_headers,
+    )
+
+    assert response.status_code == 403

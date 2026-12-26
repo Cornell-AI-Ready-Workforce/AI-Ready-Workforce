@@ -21,6 +21,7 @@ from app.models.memory import MemoryEntryModel
 from app.models.sessions import SessionModel
 from app.services import platform_operator_exports
 from app.services.export_serialization import column_names, records_jsonl, serialized_row
+from app.services.retired_score_exports import RetiredScoreRows
 
 MEMBER = "tables/feedback_chat_messages.jsonl"
 MARKER = "private-chat-text-5c1d"
@@ -142,14 +143,14 @@ def test_a_failed_chat_read_fails_the_whole_export_without_chat_text(
 ) -> None:
     _chat(str(create_frozen_session(status="submitted").id))
     _shared_tier(monkeypatch)
-    real_rows = platform_operator_exports._session_rows
+    real_table = RetiredScoreRows.table
 
-    def chat_read_fails(db, model, **kwargs):
-        if model is FeedbackChatMessageModel:
+    def chat_read_fails(self, model, rows, excluded):
+        if model is FeedbackChatMessageModel and rows:
             raise RuntimeError(f"chat read failed near {MARKER}")
-        return real_rows(db, model, **kwargs)
+        return real_table(self, model, rows, excluded)
 
-    monkeypatch.setattr(platform_operator_exports, "_session_rows", chat_read_fails)
+    monkeypatch.setattr(RetiredScoreRows, "table", chat_read_fails)
 
     with caplog.at_level(logging.DEBUG):
         response = client.get("/v1/operator/candidate-data.zip", headers=operator_headers)

@@ -78,7 +78,7 @@
  "apps/api/tests/test_participant_identity.py": 21151,
  "apps/api/tests/test_phase_2b_2_sso.py": 45531,
  "apps/api/tests/test_phase_2b_4_analytics.py": 20422,
- "apps/api/tests/test_platform_operator_export.py": 22552,
+ "apps/api/tests/test_platform_operator_export.py": 22469,
  "apps/api/tests/test_platform_operator_reads.py": 33591,
  "apps/api/tests/test_post_submit_polling.py": 21806,
  "apps/api/tests/test_prompt_lab_assistant.py": 29210,

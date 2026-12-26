@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from app.db.analytics_outbox import cohort_id_for
 from app.models.entities import (
     EmployerSessionViewModel,
     EvidencePacketModel,
@@ -90,24 +89,15 @@ def retired_payload_row(row: Any, *, retired: bool) -> dict[str, Any]:
     return {**record, "payload": None, "score_status": SCORING_PROTOCOL_RETIRED} if retired else {**record, "score_status": None}
 
 
-def retired_completion_files(
-    analytics: dict[str, bytes], tenant_archives: list[tuple[Any, dict[str, bytes]]]
-) -> dict[str, bytes]:
+def retired_completion_files(analytics: dict[str, bytes], live: set[tuple[str, str, str]]) -> dict[str, bytes]:
     """The analytics files with the score values of retired completions cut.
 
     A completion row names no session or protocol. It is live only when its cohort, scorer_version and
     rubric_version match an exported steps_v1 score_results row; every other completion row is retired and exports
     null overall_score and needs_human_review. The delivery event of a retired completion keeps its delivery
     metadata and exports the same nulls in its payload. Every completion and delivery event row carries score_status.
+    live holds the cohort, scorer_version and rubric_version of each exported steps_v1 score_results row.
     """
-    live: set[tuple[str, str, str]] = set()
-    for organization, files in tenant_archives:
-        candidates = {row["id"]: row["candidate_id"] for row in _jsonl_rows(files["tables/sessions.jsonl"])}
-        live.update(
-            (cohort_id_for(organization.organization_id, candidates[row["session_id"]]), row["scorer_version"],
-             row["rubric_version"])
-            for row in _jsonl_rows(files["tables/score_results.jsonl"]) if row["scoring_protocol"] == "steps_v1"
-        )
     completions, events = "analytics/analytics_score_completions.jsonl", "analytics/analytics_delivery_events.jsonl"
     rows = [
         {**row, "score_status": None} if (row["cohort_id"], row["scorer_version"], row["rubric_version"]) in live
