@@ -17,11 +17,18 @@ weekly schedules: they do not produce a check on every pull request.
 The `plan` job only plans, because every test job waits for it. `workflow-checks` lints the
 workflows and runs the file-size and repository rules beside the tests.
 
+GitHub runs at most 20 jobs at once for this account. More jobs wait for a free runner, and the last
+one to start sets the total time. A full run therefore has 19 jobs after the plan: 11 backend shards,
+two tenancy jobs, and one each for scoring, frontend tests, the frontend build, backend checks,
+workflow checks and release smoke. Count the jobs before you add one. On `main`, the secret scan,
+Release Please and the two dependency audits use the same limit.
+
 Frontend static checks stay in `frontend-build` so skipping tests cannot omit these gates.
 Frontend tests and the build remain independent; neither waits for the other.
 `CI` checks every job directly, so no intermediate gate job waits for a runner.
 
-Tenancy shards use separate PostgreSQL containers because their runtime role is
+Each tenancy job [runs four of the eight shards](scripts/run-tenancy-shards.sh) as separate
+processes. Each process has its own PostgreSQL container because the runtime role is
 cluster-wide. They run without xdist. A local [composite action](actions/start-postgres/action.yml)
 [starts the pinned image](scripts/start-postgres.sh) in the background while the job installs Python.
 It polls TCP readiness once per second, for up to 90 attempts.

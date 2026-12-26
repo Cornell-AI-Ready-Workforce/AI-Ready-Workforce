@@ -50,6 +50,11 @@ def normalize(command):
             result.append("pytest")
             index += 3
             continue
+        # The tenancy wrapper adds the shard and the database of each process to the command that follows it.
+        if words[index:index + 2] == ["bash", ".github/scripts/run-tenancy-shards.sh"]:
+            assert words[index + 2] == "MATRIX"
+            index += 3
+            continue
         if word in {"--ci-shard", "-p"}:
             if word == "-p":
                 assert words[index + 1] == "scripts.pytest_shard"
@@ -63,7 +68,7 @@ def normalize(command):
             ):
                 index += 2
                 continue
-        if word.startswith("--shard=") or word in CI_ONLY["pytest duration and verbosity reporting"]:
+        if word in CI_ONLY["pytest duration and verbosity reporting"]:
             index += 1
             continue
         result.append(word)

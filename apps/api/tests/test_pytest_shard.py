@@ -26,7 +26,7 @@ def _pytest(directory, *args):
     )
 
 
-@pytest.mark.parametrize("count", [2, 8])
+@pytest.mark.parametrize("count", [8, 11])
 def test_shards_partition_parametrized_cases_and_preserve_failures(tmp_path, count):
     (tmp_path / "test_examples.py").write_text(
         "import pytest\n"
@@ -54,7 +54,7 @@ def test_shards_partition_parametrized_cases_and_preserve_failures(tmp_path, cou
 
 def test_invalid_shard_cannot_report_a_passing_run(tmp_path):
     (tmp_path / "test_example.py").write_text("def test_example(): pass\n")
-    for shard in ("1/1", "0/2", "3/2", "1/3", "0/8", "9/8", "1/0", "invalid"):
+    for shard in ("1/1", "0/8", "9/8", "1/3", "0/11", "12/11", "1/0", "invalid"):
         result = _pytest(tmp_path, "--ci-shard", shard, "-q")
         assert result.returncode == 4, (shard, result.stdout, result.stderr)
         assert "--ci-shard" in result.stderr
@@ -71,9 +71,9 @@ def test_duration_update_merges_every_shard_record():
         return f"backend-tests ({shard})\tRun tests\t2026-11-02T06:31:07Z {LOG_MARKER}{json.dumps(record)}"
 
     log = "\n".join([line(1, {"b::slow": 3.0, "a::slow": 2.0}, 1.0, 4), "unrelated output",
-                     *(line(shard, {}, 1.0, 4) for shard in range(2, 19))])
+                     *(line(shard, {}, 1.0, 4) for shard in range(2, 20))])
     assert merge_records(log) == {"default": 0.25, "durations": {"a::slow": 2.0, "b::slow": 3.0}}
-    with pytest.raises(SystemExit, match="expected 18 shard duration records, found 17"):
+    with pytest.raises(SystemExit, match="expected 19 shard duration records, found 18"):
         merge_records(log.split("\n", 2)[2])
     committed = json.loads(DURATIONS.read_text())
     assert set(committed) == {"default", "durations"} and committed["default"] > 0

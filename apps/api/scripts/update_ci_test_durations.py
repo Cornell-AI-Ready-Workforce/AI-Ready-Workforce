@@ -16,8 +16,8 @@ if str(API_DIR) not in sys.path:
 
 from scripts.pytest_shard import DURATIONS, LOG_MARKER
 
-# Eight backend, eight tenancy and two scoring shards each print one record.
-EXPECTED_RECORDS = 18
+# Eleven backend and eight tenancy shards each print one record.
+EXPECTED_RECORDS = 19
 
 
 def merge_records(log: str) -> dict:

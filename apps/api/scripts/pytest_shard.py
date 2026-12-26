@@ -1,4 +1,4 @@
-"""Partition scoring, backend and tenancy cases across CI runners by recorded duration."""
+"""Partition backend and tenancy cases across CI runners by recorded duration."""
 
 import json
 from pathlib import Path
@@ -12,8 +12,8 @@ LOG_MARKER = "ci-durations "
 def pytest_addoption(parser):
     parser.addoption(
         "--ci-shard",
-        choices=tuple(f"{index}/{count}" for count in (2, 8) for index in range(1, count + 1)),
-        help="CI runner index/count: two scoring shards, or eight tenancy or backend shards",
+        choices=tuple(f"{index}/{count}" for count in (8, 11) for index in range(1, count + 1)),
+        help="CI runner index/count: eight tenancy shards or eleven backend shards",
     )
 
 

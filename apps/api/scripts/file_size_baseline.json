@@ -86,7 +86,7 @@
  "apps/api/tests/test_quick_retry.py": 33299,
  "apps/api/tests/test_report_summary.py": 29827,
  "apps/api/tests/test_research_export_jobs.py": 22152,
- "apps/api/tests/test_runtime_dev_paths.py": 23961,
+ "apps/api/tests/test_runtime_dev_paths.py": 22440,
  "apps/api/tests/test_score_replay.py": 41696,
  "apps/api/tests/test_scoring_observable_evidence.py": 21740,
  "apps/api/tests/test_self_reflection.py": 26744,

@@ -155,10 +155,6 @@ jobs:
     if: needs.plan.outputs.platform == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -175,7 +171,7 @@ jobs:
       - name: Remove private files before platform checks
         run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
       - name: Run tests
-        run: uv run pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/2 -n auto packages/aiw-scoring
+        run: uv run pytest -n auto packages/aiw-scoring
 
   backend-tests:
     needs: plan
@@ -185,7 +181,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
       # Admin URL the backend-suite conftest uses to CREATE/DROP its ephemeral
       # per-worker test databases on the Postgres container.
@@ -218,17 +214,13 @@ jobs:
         run: bash .github/scripts/wait-postgres.sh
       # No warnings tolerated; TestClient uses the supported HTTPX2 transport.
       - name: Run tests
-        run: uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 -n auto --max-warnings 0 --durations=25 --durations-min=0.5
+        run: uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/11 -n auto --max-warnings 0 --durations=25 --durations-min=0.5
 
   frontend-checks:
     needs: plan
     if: needs.plan.outputs.platform == 'true' && needs.plan.outputs.frontend_mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
     defaults:
       run:
         working-directory: apps/app
@@ -254,7 +246,7 @@ jobs:
         working-directory: .
         run: git clean -fdX -- docs output outputs examples apps/api/tests/private apps/app/private-tests
       - name: Run tests
-        run: npm run test -- --shard=${{ matrix.shard }}/3
+        run: npm run test
 
   frontend-build:
     needs: plan
@@ -311,7 +303,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        job: [1, 2]
     env:
       AIW_DATABASE_OWNER_URL: postgresql+psycopg://aiw:aiw@127.0.0.1:5432/aiw_ci
       AIW_DATABASE_URL: postgresql+psycopg://aiw_app:aiw_app@127.0.0.1:5432/aiw_ci
@@ -328,6 +320,7 @@ jobs:
         uses: ./.github/actions/start-postgres
         with:
           database: aiw_ci
+          count: "4"
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
           version: "0.13.5"
@@ -342,12 +335,11 @@ jobs:
       - name: RLS / tenant-isolation suite (Postgres)
         # Runtime-role RLS and cross-tenant negatives; see architecture/frontend-and-deployment.md.
         env:
-          AIW_TENANCY_TEST_ADMIN_URL: postgresql+psycopg://aiw:aiw@127.0.0.1:5432/aiw_ci
           # Fail loud rather than skip if Postgres is unreachable here: a
           # session-fixture skip would cascade to every RLS test and report a
           # false green, hiding a broken isolation gate.
           AIW_TENANCY_TEST_REQUIRE_DB: "1"
-        run: env -u AIW_DATABASE_URL -u AIW_DATABASE_OWNER_URL uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 --max-warnings 0 apps/api/tests_tenancy_postgres -q
+        run: env -u AIW_DATABASE_URL -u AIW_DATABASE_OWNER_URL bash .github/scripts/run-tenancy-shards.sh ${{ matrix.job }} uv run --extra dev pytest -p scripts.pytest_shard --max-warnings 0 apps/api/tests_tenancy_postgres -q
 
   release-smoke:
     needs: plan

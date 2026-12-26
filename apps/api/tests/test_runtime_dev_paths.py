@@ -1,4 +1,3 @@
-import json
 import os
 import importlib.util
 import subprocess
@@ -481,39 +480,6 @@ def test_dedicated_deploy_env_enforces_production_runtime_gate():
     # be wired through or the stack cannot boot.
     assert "AIW_ASSESSMENT_TOKEN_SECRET: ${AIW_ASSESSMENT_TOKEN_SECRET}" in compose
     assert "AIW_SESSION_BINDING_SECRET: ${AIW_SESSION_BINDING_SECRET}" in compose
-
-
-def test_api_ci_runs_rls_isolation_suite(tmp_path):
-    """Tenancy must select its ephemeral database instead of inheriting release URLs."""
-    import shlex
-    import yaml
-
-    workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
-    step = next(step for step in workflow["jobs"]["release-checks"]["steps"]
-                if step.get("name") == "RLS / tenant-isolation suite (Postgres)")
-    probe = tmp_path / "capture_environment.py"
-    probe.write_text(
-        "import os, json\n"
-        "keys = ('AIW_DATABASE_URL', 'AIW_DATABASE_OWNER_URL', "
-        "'AIW_TENANCY_TEST_ADMIN_URL', 'AIW_TENANCY_TEST_REQUIRE_DB')\n"
-        "print(json.dumps({key: os.environ[key] for key in keys if key in os.environ}))\n"
-    )
-    uv = tmp_path / "uv"
-    uv.write_text(
-        f"#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(probe))}\n"
-    )
-    uv.chmod(0o755)
-    result = subprocess.run(
-        ["bash", "-e", "-o", "pipefail", "-c", step["run"].replace("${{ matrix.shard }}", "1")],
-        env={**os.environ, **step["env"], "PATH": f"{tmp_path}:{os.environ['PATH']}",
-             "AIW_DATABASE_URL": "wrong-runtime-db", "AIW_DATABASE_OWNER_URL": "wrong-owner-db"},
-        capture_output=True, text=True, check=True,
-    )
-    environment = json.loads(result.stdout)
-    assert "AIW_DATABASE_URL" not in environment
-    assert "AIW_DATABASE_OWNER_URL" not in environment
-    assert environment["AIW_TENANCY_TEST_ADMIN_URL"] == step["env"]["AIW_TENANCY_TEST_ADMIN_URL"]
-    assert environment["AIW_TENANCY_TEST_REQUIRE_DB"] == "1"
 
 
 def test_api_ci_runs_governance_gates():

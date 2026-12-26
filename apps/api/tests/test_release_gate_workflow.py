@@ -178,7 +178,7 @@ esac
     cache_root = tmp_path / "cache-root"
     tarball = cache_root / ".cache/aiw/postgres-image.tar"
     for name, inputs in (("backend-tests", {"database": "aiw_test"}),
-                         ("release-checks", {"database": "aiw_ci"}),
+                         ("release-checks", {"database": "aiw_ci", "count": "4"}),
                          ("release-smoke", {"database": "aiw_ci"})):
         job = workflow["jobs"][name]
         assert "services" not in job
@@ -312,8 +312,8 @@ def test_selected_frontend_keeps_the_existing_frontend_checks():
         for step in jobs[name]["steps"] if "run" in step
     }
     assert {"npm run check:api-types", "npm run lint", "npm run typecheck", "npm run build",
-            "npm run test -- --shard=${{ matrix.shard }}/3"} <= commands
-    assert jobs["frontend-checks"]["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2, 3]}}
+            "npm run test"} <= commands
+    assert "strategy" not in jobs["frontend-checks"]
     build_steps = {step.get("name"): step for step in jobs["frontend-build"]["steps"]}
     for name in ("API types drift check", "Lint", "Native TypeScript check"):
         assert "if" not in build_steps[name]
@@ -331,13 +331,13 @@ def test_selected_frontend_keeps_the_existing_frontend_checks():
 def test_backend_shards_keep_the_existing_tests_and_checks():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     shards = jobs["backend-tests"]
-    assert shards["strategy"]["matrix"]["shard"] == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert shards["strategy"]["matrix"]["shard"] == list(range(1, 12))
     assert shards["if"] == "needs.plan.outputs.platform == 'true'"
     assert shards["strategy"]["fail-fast"] is False
     assert shards["needs"] == "plan"
     steps = {step.get("name"): step for step in shards["steps"]}
     assert steps["Run tests"]["run"] == (
-        "uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8 "
+        "uv run --extra dev pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/11 "
         "-n auto --max-warnings 0 --durations=25 --durations-min=0.5"
     )
     assert "if" not in steps["Run tests"]
@@ -350,17 +350,14 @@ def test_backend_shards_keep_the_existing_tests_and_checks():
     assert not any("pytest" in run and "packages/aiw-scoring" in run for run in runs if run)
 
 
-def test_scoring_shards_keep_the_package_suite_and_platform_plan():
+def test_scoring_job_keeps_the_package_suite_and_platform_plan():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     scoring = jobs["scoring-tests"]
     assert scoring["needs"] == "plan"
     assert scoring["if"] == "needs.plan.outputs.platform == 'true'"
-    assert scoring["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2]}}
+    assert "strategy" not in scoring
     steps = {step.get("name"): step for step in scoring["steps"]}
-    assert steps["Run tests"]["run"] == (
-        "uv run pytest -p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/2 "
-        "-n auto packages/aiw-scoring"
-    )
+    assert steps["Run tests"]["run"] == "uv run pytest -n auto packages/aiw-scoring"
     assert "if" not in steps["Run tests"]
     assert steps["Sync dependencies"]["run"] == "uv sync --frozen --extra dev"
     gate = next(step for step in jobs["ci"]["steps"] if step.get("name") == "Require every planned check")
@@ -370,12 +367,13 @@ def test_scoring_shards_keep_the_package_suite_and_platform_plan():
 def test_tenancy_shards_and_release_smoke_keep_the_release_checks():
     jobs = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())["jobs"]
     shards = jobs["release-checks"]
-    assert shards["strategy"] == {"fail-fast": False, "matrix": {"shard": [1, 2, 3, 4, 5, 6, 7, 8]}}
+    assert shards["strategy"] == {"fail-fast": False, "matrix": {"job": [1, 2]}}
     assert shards["needs"] == "plan"
     assert shards["if"] == "needs.plan.outputs.platform == 'true' && needs.plan.outputs.tenancy == 'true'"
     steps = {step.get("name"): step for step in shards["steps"]}
     tenancy = steps["RLS / tenant-isolation suite (Postgres)"]
-    assert "-p scripts.pytest_shard --ci-shard ${{ matrix.shard }}/8" in tenancy["run"]
+    assert "bash .github/scripts/run-tenancy-shards.sh ${{ matrix.job }} uv run" in tenancy["run"]
+    assert "-p scripts.pytest_shard" in tenancy["run"]
     assert "apps/api/tests_tenancy_postgres" in tenancy["run"]
     assert "--max-warnings 0" in tenancy["run"]
     assert " -n " not in tenancy["run"]
