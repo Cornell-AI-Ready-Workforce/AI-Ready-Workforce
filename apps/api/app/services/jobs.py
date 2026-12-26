@@ -9,9 +9,8 @@ from typing import Any, Callable
 from uuid import UUID, uuid4
 
 from psycopg.errors import QueryCanceled
-from sqlalchemy import Integer, and_, case, cast, exists, func, literal, select, update
+from sqlalchemy import Integer, and_, case, cast, func, literal, or_, select, update
 from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeoutError
-from sqlalchemy.orm import aliased
 
 from app.providers.llm_call_context import JobRuntimeExceeded, current_job_ownership_lost, current_job_deadline
 from app.core.config import get_settings
@@ -459,21 +458,18 @@ def get_queue_runtime_metrics(tenant_id: str) -> dict[str, int]:
         terminal_at >= completion_cutoff,
     )
 
-    later_success = aliased(JobRunModel)
-    later_success_terminal_at = func.coalesce(
-        later_success.completed_at,
-        later_success.updated_at,
-        later_success.created_at,
+    latest_success = (
+        select(JobRunModel.job_type, func.max(terminal_at).label("terminal_at"))
+        .where(JobRunModel.tenant_id == tenant_id)
+        .where(JobRunModel.status == JobRunStatus.COMPLETED)
+        .group_by(JobRunModel.job_type)
+        .subquery()
     )
     unrecovered_failure_clause = and_(
         recent_failure_clause,
-        ~exists(
-            select(1)
-            .select_from(later_success)
-            .where(later_success.tenant_id == JobRunModel.tenant_id)
-            .where(later_success.job_type == JobRunModel.job_type)
-            .where(later_success.status == JobRunStatus.COMPLETED)
-            .where(later_success_terminal_at >= terminal_at)
+        or_(
+            latest_success.c.terminal_at.is_(None),
+            latest_success.c.terminal_at < terminal_at,
         ),
     )
 
@@ -507,7 +503,9 @@ def get_queue_runtime_metrics(tenant_id: str) -> dict[str, int]:
                 func.count()
                 .filter(recent_completion_clause)
                 .label("recent_completion_count"),
-            ).where(JobRunModel.tenant_id == tenant_id)
+            )
+            .outerjoin(latest_success, latest_success.c.job_type == JobRunModel.job_type)
+            .where(JobRunModel.tenant_id == tenant_id)
         ).one()
 
         recent_completion_count = int(aggregate.recent_completion_count or 0)

@@ -26,7 +26,7 @@
  "apps/api/app/services/feedback_chat.py": 33533,
  "apps/api/app/services/generation.py": 59991,
  "apps/api/app/services/generator_conversation.py": 20468,
- "apps/api/app/services/jobs.py": 46865,
+ "apps/api/app/services/jobs.py": 46830,
  "apps/api/app/services/memory.py": 30278,
  "apps/api/app/services/org_directory.py": 26358,
  "apps/api/app/services/platform_templates.py": 64486,

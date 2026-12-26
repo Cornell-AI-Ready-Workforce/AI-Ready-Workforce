@@ -239,6 +239,41 @@ def test_queue_runtime_slo_recovers_after_later_successful_job(client, admin_hea
     assert queue_probe["detail"]["queue_failed_permanent_unrecovered_recent_count"] == 0
 
 
+def test_queue_runtime_metrics_match_recovery_to_the_failed_job_type(client):
+    # Two failures before their type's newest success, one after it, and one type without a success.
+    for minutes in (40, 30, 5):
+        _insert_job(completed_delta=timedelta(minutes=minutes), status="failed_permanent")
+    for minutes in (20, 10):
+        _insert_completed_job(completed_delta=timedelta(minutes=minutes))
+    _insert_job(completed_delta=timedelta(minutes=30), status="failed_permanent", job_type="generate")
+    _insert_job(tenant_id="tenant_b", completed_delta=timedelta(minutes=1), status="completed", job_type="generate")
+
+    metrics = get_queue_runtime_metrics("tenant_a")
+
+    assert metrics["queue_failed_permanent_recent_count"] == 4
+    assert metrics["queue_failed_permanent_unrecovered_recent_count"] == 2
+    assert metrics["queue_completed_recent_count"] == 2
+
+
+def test_queue_runtime_metrics_do_not_repeat_the_success_lookup_per_failure(client):
+    statements: list[tuple[str, object]] = []
+
+    def capture_sql(_conn, _cursor, statement, parameters, _context, _many):
+        if "backlog_count" in statement:
+            statements.append((statement, parameters))
+
+    event.listen(engine, "before_cursor_execute", capture_sql)
+    try:
+        get_queue_runtime_metrics("tenant_a")
+    finally:
+        event.remove(engine, "before_cursor_execute", capture_sql)
+
+    statement, parameters = statements[0]
+    with engine.connect() as connection:
+        plan = connection.exec_driver_sql(f"EXPLAIN {statement}", parameters).scalars().all()
+    assert not any("SubPlan" in line for line in plan)
+
+
 def test_queue_runtime_slo_reports_recent_completion_p95(client, admin_headers):
     _insert_completed_job(completed_delta=timedelta(minutes=12), duration_seconds=20)
     _insert_completed_job(completed_delta=timedelta(minutes=8), duration_seconds=60)
