@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
+import { WorkspacePreload } from "@/components/candidate/cowork/workspace-preload"
 import { LaunchFeedbackSkills, type ScoringDimensions } from "@/components/candidate/launch-feedback-skills"
 import { Button } from "@/components/ui/button"
 import {
@@ -317,6 +318,7 @@ export default async function CandidateSessionLaunchPage({
           </Button>
         </form>
       </div>
+      <WorkspacePreload />
     </main>
   )
 }

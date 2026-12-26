@@ -1,16 +1,20 @@
 import { render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-const { mockCookies, mockGetSession } = vi.hoisted(() => ({
+const { mockCookies, mockGetSession, mockListSessionEvents } = vi.hoisted(() => ({
   mockCookies: vi.fn(),
   mockGetSession: vi.fn(),
+  mockListSessionEvents: vi.fn(),
 }))
 
 vi.mock("next/cache", () => ({ io: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("next/headers", () => ({ cookies: mockCookies }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
 vi.mock("@/lib/aiw/client", () => ({
-  createAiwClientFromEnv: () => ({ getSession: mockGetSession, listSessionEvents: vi.fn() }),
+  createAiwClientFromEnv: () => ({ getSession: mockGetSession, listSessionEvents: mockListSessionEvents }),
+}))
+vi.mock("@/components/candidate/cowork/workspace-preload", () => ({
+  WorkspacePreload: () => <span data-testid="workspace-preload" />,
 }))
 
 import CandidateSessionLaunchPage from "@/app/(candidate)/session/[id]/launch/page"
@@ -120,6 +124,25 @@ describe("launch page facts", () => {
     expect(container.textContent).not.toContain("You have up to")
     expect(container.textContent).not.toContain("Then, you receive another similar task")
     expect(screen.queryAllByText(/The clock starts once you begin\./)).toHaveLength(clockSentence ? 1 : 0)
+  })
+
+  it("preloads the workspace beside Begin the task and not on the Welcome back page", async () => {
+    mockGetSession.mockResolvedValue({ id: "session-1", policy: { attempt_role: "single" } })
+    const { unmount } = await renderLaunchPage()
+    expect(screen.getByRole("button", { name: "Begin the task" })).toBeInTheDocument()
+    expect(screen.getByTestId("workspace-preload")).toBeInTheDocument()
+    unmount()
+
+    mockGetSession.mockResolvedValue({ id: "session-1", policy: { preflight_acknowledged: true } })
+    mockListSessionEvents.mockResolvedValue({
+      items: [{ event_type: "assistant_turn_started", payload: {}, timestamp: "2026-08-25T00:01:00Z" }],
+      next_cursor: null,
+      limit: 500,
+      total: 1,
+    })
+    await renderLaunchPage()
+    expect(screen.getByRole("heading", { level: 1, name: "Welcome back" })).toBeInTheDocument()
+    expect(screen.queryByTestId("workspace-preload")).toBeNull()
   })
 
   it("bolds and underlines the four key facts and leaves labels and skill names bold only", async () => {
