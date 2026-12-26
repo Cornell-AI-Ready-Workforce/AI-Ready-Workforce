@@ -29,6 +29,17 @@ def bootstrap_connection(url: str):
         engine.dispose()
 
 
+def wipe_tables(engine, metadata) -> None:
+    """Delete children before parents, in one transaction to preserve foreign-key integrity.
+
+    One round trip carries every delete, because each round trip to a busy server
+    costs more than its delete.
+    """
+    deletes = (str(table.delete().compile(engine)) for table in reversed(metadata.sorted_tables))
+    with engine.begin() as connection:
+        connection.exec_driver_sql(";".join(deletes))
+
+
 def _pid_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)

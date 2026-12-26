@@ -75,7 +75,7 @@ os.environ.setdefault("AIW_SESSION_EXECUTOR_BACKEND", "local_subprocess")
 os.environ.setdefault("AIW_EMAIL_PROVIDER", "resend")
 os.environ.setdefault("AIW_APP_BASE_URL", "http://localhost:3024")
 
-from database_bootstrap import admin_engine, bootstrap_connection, reclaim_stale_databases
+from database_bootstrap import admin_engine, bootstrap_connection, reclaim_stale_databases, wipe_tables
 from fastapi.testclient import TestClient
 import pytest
 
@@ -195,15 +195,10 @@ def client() -> TestClient:
     from app.db.tenant_config import clear_tenant_isolation_cache
 
     clear_tenant_isolation_cache()
-    # Reverse sorted_tables to delete children before parents. Wipe all tables
-    # in one transaction to preserve foreign-key integrity.
-    from app.db.session import SessionLocal as _SL
+    from app.db.session import engine as _engine
     from app.db.base import Base as _Base
 
-    with _SL() as _db:
-        for _table in reversed(_Base.metadata.sorted_tables):
-            _db.execute(_table.delete())
-        _db.commit()
+    wipe_tables(_engine, _Base.metadata)
     from app.services.org_directory import ensure_organization as _ensure_organization
 
     _ensure_organization("tenant_a", slug="tenant-a", name="Tenant A")
