@@ -208,7 +208,7 @@ type DeckPreviewProps = {
   onAddContext?: AddWorkspaceContext
   // The editor on the Preview: an editable Output in a running session.
   editable?: boolean
-  // History has no tab row, so its revisions carry their own Notes control.
+  // The title row has no Notes switch in History; its revisions carry one.
   inlineNotesToggle?: boolean
   // The Save and Cancel row, shown under the filmstrip while the draft is dirty.
   footer?: ReactNode

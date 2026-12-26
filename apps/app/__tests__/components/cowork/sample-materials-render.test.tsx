@@ -209,7 +209,7 @@ describe("public sample material render parity", () => {
     open(file, "active", true)
     // document_v1 takes no writes (L697): an editable session opens it read-only.
     const retired = artifact(file, "active").format === "document_v1"
-    expect(screen.getByRole("tab", { name: retired ? "Preview" : "Work" })).toHaveAttribute("data-active")
+    expect(screen.getByText(retired ? "Source · read only" : "Saved · revision 1")).toBeInTheDocument()
     if (retired) expect(screen.queryByRole("textbox")).toBeNull()
     await assertRendered(file)
   })

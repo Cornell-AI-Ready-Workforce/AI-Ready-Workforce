@@ -11,9 +11,9 @@ export type NotesView = {
   toggleNotes: () => void
 }
 
-// In the Output tab row, as in the approved mock-up (or under a History
-// revision's filmstrip); the notes text shows under the filmstrip. Absent
-// when the current slide has no notes. Shared by the deck_html_v1 deck and
+// In the title row, left of the file's status (or under a History revision's
+// filmstrip); the notes text shows under the filmstrip. Absent when the
+// current slide has no notes. Shared by the deck_html_v1 deck and
 // the output_html_v1 deck profile.
 export function NotesToggle({ view }: { view: NotesView }) {
   if (view.notes === null) return null

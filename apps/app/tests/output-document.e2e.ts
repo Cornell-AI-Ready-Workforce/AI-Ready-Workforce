@@ -14,7 +14,7 @@ const ACTION = "Confirm the West forecast"
 test("a candidate edits the memo on the page, saves it, and reads the revision back after a reload", { tags: ["html-formats"], timeout: 240_000 }, async ({ app, screen, browser }) => {
   await openHtmlSession(app, browser)
   let { viewer, page } = await openFile(screen, MEMO)
-  await expect(viewer.getByRole("tab", "Work")).toHaveAttribute("aria-selected", "true")
+  await expect(viewer.getByRole("button", "History")).toHaveAttribute("aria-pressed", "false")
   await expect(viewer.getByText("Saved · revision 1")).toBeVisible()
   const bubble = screen.getByRole("toolbar", "Selection")
 
@@ -74,8 +74,8 @@ test("a candidate edits the memo on the page, saves it, and reads the revision b
   await expect(page.getByRole("cell", "Meet the two paused wholesale accounts")).toHaveCount(0)
   await expect.poll(() => chartLabels(browser)).toContain("1.42")
 
-  await viewer.getByRole("tab", "History").click()
-  const revision2 = viewer.getByRole("tabpanel", "History").getByRole("listitem").filter({ hasText: "Revision 2" })
+  await viewer.getByRole("button", "History").click()
+  const revision2 = viewer.getByRole("region", "History").getByRole("listitem").filter({ hasText: "Revision 2" })
   await revision2.getByRole("button", "Revision details").click()
   await expect(revision2.getByText("Manual save")).toBeVisible()
   await app.screenshot("output-memo-history")

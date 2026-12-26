@@ -14,13 +14,13 @@ const shownDrawn = (header: EmailHeaderNode[]) => header.filter((node) => node.d
 test("the email shows the mail look and the date, with empty Cc and Bcc rows shown while editing and hidden read-only", { tags: ["html-formats"], timeout: 180_000 }, async ({ app, screen, browser }) => {
   const { sessionId } = await openHtmlSession(app, browser)
   const { viewer, artifactId } = await openFile(screen, EMAIL)
-  await expect(viewer.getByRole("tab", "Work")).toHaveAttribute("aria-selected", "true")
+  await expect(viewer.getByRole("button", "History")).toHaveAttribute("aria-pressed", "false")
   const saved = await latestRevision(app, browser, sessionId, artifactId)
   // The stored email holds only the field values (H19).
   expect(saved.content).not.toContain("data-aiw-render")
   expect(saved.content).not.toMatch(/>(From|To|Cc|Bcc|Subject|Date)</)
 
-  const [work] = await emailHeaders(browser, '[role="tabpanel"]')
+  const [work] = await emailHeaders(browser, "[data-file-view]")
   // The drawn words are CSS generated content, never DOM text.
   expect(shownDrawn(work)).toEqual(["avatar", "label-to", "label-cc", "label-bcc", "date"])
   expect(work.filter((node) => node.drawn !== null).map((node) => node.text)).toEqual(["", "", "", "", ""])
@@ -43,8 +43,8 @@ test("the email shows the mail look and the date, with empty Cc and Bcc rows sho
   await expect(viewer.getByText("Saved · revision 2")).toBeVisible()
 
   // History is read-only: the filled Cc row shows, the empty Bcc row and its label do not.
-  await viewer.getByRole("tab", "History").click()
-  const revision2 = viewer.getByRole("tabpanel", "History").getByRole("listitem").filter({ hasText: "Revision 2" })
+  await viewer.getByRole("button", "History").click()
+  const revision2 = viewer.getByRole("region", "History").getByRole("listitem").filter({ hasText: "Revision 2" })
   await revision2.getByRole("button", "View changes").click()
   await expect(revision2.getByRole("region", "Revision 2 changes")).toBeVisible()
   const [before, after] = await emailHeaders(browser, '[aria-label="Revision 2 changes"]')
@@ -60,7 +60,7 @@ test("the email shows the mail look and the date, with empty Cc and Bcc rows sho
 test("the deck profile: the filmstrip, notes edited under it, a chart slide, and the overflow warning after a save", { tags: ["html-formats"], timeout: 180_000 }, async ({ app, screen, browser }) => {
   const { sessionId } = await openHtmlSession(app, browser)
   const { viewer, artifactId } = await openFile(screen, DECK)
-  const preview = viewer.getByRole("tabpanel", "Preview")
+  const preview = viewer.getByRole("group", DECK)
   const filmstrip = preview.getByRole("group", "Slides")
   await expect(filmstrip.getByRole("button", /^Slide \d$/)).toHaveCount(3)
   await expect(preview.getByRole("group", "Slide 1 of 3").getByRole("heading", "Q3 regional review")).toBeVisible()

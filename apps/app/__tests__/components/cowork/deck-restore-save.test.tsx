@@ -53,7 +53,7 @@ describe("deck save during a History restore", () => {
     )
     fireEvent.click(screen.getByRole("button", { name: "Slide 3" }))
     editBackfills()
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     fireEvent.click(within(screen.getByText("Revision 1").closest("li")!).getByRole("button", { name: "Restore this version" }))
     fireEvent.click(await screen.findByRole("button", { name: "Restore and discard my draft" }))
     await vi.waitFor(() => expect(onRestore).toHaveBeenCalledTimes(1))

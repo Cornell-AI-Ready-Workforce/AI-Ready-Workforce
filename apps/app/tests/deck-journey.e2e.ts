@@ -24,7 +24,7 @@ async function openCandidateDeck(app: App, screen: Screen, browser: Browser) {
   await deckFile.click()
 
   const viewer = screen.getByTestId("cowork-file-viewer")
-  const preview = viewer.getByRole("tabpanel", "Preview")
+  const preview = viewer.getByRole("group", "workforce_plan.html")
   await expect(viewer.getByRole("heading", "workforce_plan.html")).toBeVisible()
   await expect(viewer.getByText("Saved · revision 1")).toBeVisible()
   await expect(preview.getByRole("group", "Slide 1 of 6").getByRole("heading", "Q3 workforce plan")).toBeVisible()
@@ -132,11 +132,11 @@ test(
     await expect(viewer.getByText("Saved · revision 3")).toBeVisible()
     await expect(contractors).toHaveText("Contractors: 84 FTE, down 12 from Q2 (agency staff)")
 
-    await viewer.getByRole("tab", "History").click()
-    const revision3 = viewer.getByRole("tabpanel", "History").getByRole("listitem").filter({ hasText: "Revision 3" })
+    await viewer.getByRole("button", "History").click()
+    const revision3 = viewer.getByRole("region", "History").getByRole("listitem").filter({ hasText: "Revision 3" })
     await revision3.getByRole("button", "Revision details").click()
     await expect(revision3.getByText("Manual save")).toBeVisible()
-    await viewer.getByRole("tab", "Preview").click()
+    await viewer.getByRole("button", "History").click()
 
     // A draft edited during the Assistant's turn keeps its text when the turn's
     // revision lands, and Load latest is offered.
@@ -164,15 +164,15 @@ test(
     )
 
     // History expands the final content and its preceding revision. Returning
-    // to Preview records the final-read view admitted by the scorer.
-    await viewer.getByRole("tab", "History").click()
-    const finalDeck = viewer.getByRole("tabpanel", "History").getByRole("listitem").filter({ hasText: "Revision 4" })
+    // to the deck records the final-read view admitted by the scorer.
+    await viewer.getByRole("button", "History").click()
+    const finalDeck = viewer.getByRole("region", "History").getByRole("listitem").filter({ hasText: "Revision 4" })
     const deckViewed = browser.waitForResponse(/\/workspace\/artifacts\/[^/]+\/views$/)
     await finalDeck.getByRole("button", "View changes").click()
     expect((await deckViewed).status).toBe(204)
     await expect(finalDeck.getByRole("region", "Revision 4 changes").getByRole("group", "Slide 1 of 6").getByText(EDITED_SUBTITLE)).toBeVisible()
     const deckPreviewed = browser.waitForResponse(/\/workspace\/artifacts\/[^/]+\/views$/)
-    await viewer.getByRole("tab", "Preview").click()
+    await viewer.getByRole("button", "History").click()
     expect((await deckPreviewed).status).toBe(204)
     await preview.getByRole("group", "Slides").getByRole("button", "Slide 1").click()
     await expect(preview.getByRole("group", "Slide 1 of 6").getByText(EDITED_SUBTITLE)).toBeVisible()
@@ -186,18 +186,18 @@ test(
     await expect(emailFile).toBeEnabled()
     await emailFile.click()
     await expect(viewer.getByRole("heading", "decision_email.md")).toBeVisible()
-    await viewer.getByRole("tab", "History").click()
-    const finalEmail = viewer.getByRole("tabpanel", "History").getByRole("listitem").first()
+    await viewer.getByRole("button", "History").click()
+    const finalEmail = viewer.getByRole("region", "History").getByRole("listitem").first()
     const emailViewed = browser.waitForResponse(/\/workspace\/artifacts\/[^/]+\/views$/)
     await finalEmail.getByRole("button", "View revision").click()
     expect((await emailViewed).status).toBe(204)
     await expect(finalEmail.getByRole("region", "Revision 1 changes")).toBeVisible()
     const emailPreviewed = browser.waitForResponse(/\/workspace\/artifacts\/[^/]+\/views$/)
-    // An editable email names its preview tab Work; its API view mode is preview.
-    await viewer.getByRole("tab", "Work").click()
+    // A second press on History shows the email again; its API view mode is preview.
+    await viewer.getByRole("button", "History").click()
     expect((await emailPreviewed).status).toBe(204)
     // The email is an output_html_v1 page (document_v1 retired, L697); its text draws in the page's shadow root.
-    const emailWork = viewer.getByRole("tabpanel", "Work")
+    const emailWork = viewer.getByRole("group", "decision_email.md")
     await expect(emailWork.getByText("Q3 workforce decisions")).toBeVisible()
     await expect(emailWork.getByText(/Dispatch turnover is twice the company rate\./)).toBeVisible()
     await expect(viewer.getByText("Saved · revision 1")).toBeVisible()

@@ -53,7 +53,7 @@ test("a new .html file the Assistant creates is output HTML from the document te
   expect((await turn).status).toBe(201)
 
   const { viewer, page, artifactId } = await openFile(screen, "summary.html")
-  await expect(viewer.getByRole("tab", "Work")).toHaveAttribute("aria-selected", "true")
+  await expect(viewer.getByRole("button", "History")).toHaveAttribute("aria-pressed", "false")
   await expect(page).toBeVisible()
   const created = await latestRevision(app, browser, sessionId, artifactId)
   expect(created.metadata?.content_mode).toBe("output_html_v1")

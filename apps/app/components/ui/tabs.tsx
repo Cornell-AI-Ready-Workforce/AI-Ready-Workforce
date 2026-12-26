@@ -56,23 +56,6 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   )
 }
 
-// One shared selected background that moves to the active tab (DESIGN.md §3).
-// Opt-in: a list that renders it gives it its look and keeps its tabs'
-// active background transparent. The list needs `relative isolate` so the
-// indicator paints above the list's background and below the tabs.
-function TabsIndicator({ className, ...props }: TabsPrimitive.Indicator.Props) {
-  return (
-    <TabsPrimitive.Indicator
-      data-slot="tabs-indicator"
-      className={cn(
-        "absolute top-0 left-0 -z-1 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) transition-[translate,width] duration-(--transition-duration-quick) ease-(--ease-standard) motion-reduce:transition-none",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
 function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
@@ -83,4 +66,4 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   )
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsIndicator, TabsContent }
+export { Tabs, TabsList, TabsTrigger, TabsContent }

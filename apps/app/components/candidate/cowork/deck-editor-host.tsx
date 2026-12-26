@@ -4,7 +4,7 @@
 // was made on, the identity its selections carry to chat, the check before
 // Save, the save itself, and the conflict view with Return to editor. The
 // state lives in useDeckEditorHost, which the pane calls, so the draft
-// survives the Preview tab leaving (History) and coming back.
+// survives a switch to History and back.
 
 import { useRef, useState } from "react"
 

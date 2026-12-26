@@ -321,12 +321,12 @@ describe("Cowork Workspace — tab switch measurement", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Open plan.md" }))
     const viewer = screen.getByTestId("cowork-file-viewer")
-    fireEvent.click(within(viewer).getByRole("tab", { name: "History" }))
+    fireEvent.click(within(viewer).getByRole("button", { name: "History" }))
     expect(await within(viewer).findByText(/Revision 1/)).toBeInTheDocument()
     await afterNextPaint()
     // Preview commits, then History replaces it before the next paint.
-    fireEvent.click(within(viewer).getByRole("tab", { name: "Preview" }))
-    fireEvent.click(within(viewer).getByRole("tab", { name: "History" }))
+    fireEvent.click(within(viewer).getByRole("button", { name: "History" }))
+    fireEvent.click(within(viewer).getByRole("button", { name: "History" }))
     await afterNextPaint()
 
     expect(sentMeasurements("workspace.tab")).toEqual([
@@ -340,9 +340,9 @@ describe("Cowork Workspace — tab switch measurement", () => {
     renderFiles([polledFile("artifact-plan", "plan.md"), polledFile("artifact-notes", "notes.md")])
 
     fireEvent.click(await screen.findByRole("button", { name: "Open plan.md" }))
-    fireEvent.click(within(screen.getByTestId("cowork-file-viewer")).getByRole("tab", { name: "History" }))
+    fireEvent.click(within(screen.getByTestId("cowork-file-viewer")).getByRole("button", { name: "History" }))
     fireEvent.click(screen.getByRole("button", { name: "Open notes.md" }))
-    fireEvent.click(within(screen.getByTestId("cowork-file-viewer")).getByRole("tab", { name: "History" }))
+    fireEvent.click(within(screen.getByTestId("cowork-file-viewer")).getByRole("button", { name: "History" }))
     fireEvent.click(screen.getByRole("button", { name: "Close file" }))
     await afterNextPaint()
 

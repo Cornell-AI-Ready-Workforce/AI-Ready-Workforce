@@ -34,7 +34,7 @@ function memo(): CandidateWorkspaceArtifact {
 // The Tab stops in document order. The output page's host stands in for the
 // element being edited inside its shadow root.
 function tabStops(surface: Element): Element[] {
-  const scope = surface.closest('[role="tabpanel"]')!
+  const scope = surface.closest('[data-file-view]')!
   // A disabled button is no stop, though Base UI gives it tabindex="0".
   const stops = Array.from(scope.querySelectorAll('button,textarea,input,[tabindex]:not([tabindex="-1"]),[data-testid="output-page"]'))
     .filter((stop) => !stop.matches(":disabled"))

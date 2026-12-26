@@ -70,7 +70,7 @@ function select(start: [Node, number], end: [Node, number]) {
   vi.spyOn(document, "getSelection").mockReturnValue(selection)
   vi.spyOn(window, "getSelection").mockReturnValue(selection)
   const pane = { left: 0, right: 1000, top: 0, bottom: 700, width: 1000, height: 700, x: 0, y: 0 } as DOMRect
-  const panel = document.querySelector("[data-deck-preview]")!.closest('[role="tabpanel"]')!
+  const panel = document.querySelector("[data-deck-preview]")!.closest('[data-file-view]')!
   vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(pane)
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function slideBox(this: Element) {
     return this.matches("section[data-slide]") ? pane : ELEMENT_BOX.call(this)

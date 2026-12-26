@@ -25,8 +25,10 @@ function watchOpening(browser: Browser) {
 const openingSeen = (browser: Browser) =>
   browser.evaluate(() => (window as unknown as { e2eOpenWatch: { openingSeen: boolean } }).e2eOpenWatch.openingSeen)
 
+const FILE_VIEW = '[data-testid="cowork-file-viewer"] [data-file-view]'
+
 // The text the file shows: a source_html_v1 Source's text in its sandboxed
-// frame, else the viewer's visible tab panel, an output page's shadow tree
+// frame, else the viewer's shown view, an output page's shadow tree
 // included (the e2e text reader walks open shadow roots).
 async function shownText(browser: Browser, viewer: Locator, title: string) {
   // A Source frame's title is the file's path; its Files row drops the folder.
@@ -35,8 +37,8 @@ async function shownText(browser: Browser, viewer: Locator, title: string) {
   // An output page's text is in its shadow root, under its main element.
   const page = viewer.getByTestId("output-page").getByRole("main")
   if (await page.count()) return ((await page.textContent()) ?? "").trim()
-  const panels = viewer.getByRole("tabpanel", { visible: true })
-  return (await panels.count()) ? ((await panels.first().textContent()) ?? "").trim() : ""
+  const view = browser.locator(FILE_VIEW)
+  return (await view.count()) ? ((await view.first().textContent()) ?? "").trim() : ""
 }
 
 async function openSeededWorkspace(app: { open: (path?: string) => Promise<void>; baseUrl: string | undefined }, browser: Browser) {
@@ -119,7 +121,7 @@ test("a failed detail read shows an error over the open file", { timeout: 120_00
   await expect(viewer.getByRole("alert")).toContainText("Couldn't open this file")
   expect(failed).toEqual([expect.stringMatching(new RegExp(`/workspace/artifacts/${artifactId}$`))])
   await expect(viewer.getByRole("heading", title, { level: 2 })).toBeVisible()
-  await expect(viewer.getByRole("tabpanel", { visible: true }).first()).toBeVisible()
+  await expect(browser.locator(FILE_VIEW)).toBeVisible()
   await expect.poll(async () => (await shownText(browser, viewer, title)).length, { message: `${title}: content under the error` }).toBeGreaterThan(0)
   await app.screenshot("file-open-detail-read-failed")
 

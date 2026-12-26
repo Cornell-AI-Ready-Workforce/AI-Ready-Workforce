@@ -134,8 +134,8 @@ All page text is in `content.ts`.
 - No oversized radii on dense UI or shadows on buttons. Use token radii and
   named shadow levels (candidate radius tokens: `registers.candidate.radius`). The candidate report's
   wrapping section links are an approved pill exception; they have no false
-  active state. The workspace's change receipts and active Output tab segment
-  carry the soft shadow (L609).
+  active state. The workspace's change receipts carry the soft
+  shadow (L609).
 - No invented colors, abstract AI-generated hero shapes, or sections added just
   to fill space.
 
@@ -173,7 +173,7 @@ fallback. Do not hand-pad a pill control beyond that fallback: change its
 spacing through the inputs.
 
 Icon-only circles do not take the utility. Pill labels, such as the title-row
-Output and Source labels, do not take it yet.
+Source label, do not take it yet.
 
 Badges use the shared semantic tones: success, accent, ruby, warn, navy, and
 rare magenta for anchor cases. Use no more than three badges per row; additional
@@ -329,9 +329,17 @@ table wider than its pane scrolls sideways in its own box, with a drawn scroll
 bar and a tab stop, and the text around it stays in place. In a document Output, a wider
 table scrolls the page sideways, and the page shows its scroll bar.
 
-A deck Output has exactly **Preview · History**. Preview is the editor and
-exposes **Add to chat**. The file type label reads **Deck**.
-The **Notes** toggle sits at the right end of the Output tab row; the notes text shows under the filmstrip. There is no **Expand** control.
+An open file has one title row and no second bar: Close, the file name, then at
+the right the file's controls and its status (L787). An output shows its save
+status with the revision, then the **History** switch. History is the only other
+view of an output, so the document's own view has no label. A press opens
+History, the icon turns to a cross, and the next press goes back; an unsaved
+draft stays. A source shows **Source · read only** and has no History. When the
+pane is too narrow for the row, the name shortens first and then the controls
+take a second line.
+
+A deck's open view is its editor and exposes **Add to chat**. The file type label reads **Deck**.
+The **Notes** toggle sits in the title row, left of the status; the notes text shows under the filmstrip. There is no **Expand** control.
 A slide whose text is larger than its 960 × 540 frame scrolls inside the frame. This is interim; the owner decides the final shape.
 The **Add to chat** toolbar follows that scroll and hides when the selection leaves the slide.
 Cancel keeps the current slide.
@@ -413,7 +421,7 @@ and the stored From does not change. A From typed to `[You]` shows as typed,
 with its initials, until its edit ends (L742).
 
 While an `output_html_v1` email is edited, an empty Cc or Bcc row shows; its
-read-only views and History hide it. In Work, an empty field of an email, document or deck
+read-only views and History hide it. Outside History, an empty field of an email, document or deck
 output shows no mark. It keeps its row and one line of height (L586). Output
 text shows no box, neither under the pointer nor on the element in edit: the
 caret alone shows where the text goes. An edit begun from the keyboard (Tab

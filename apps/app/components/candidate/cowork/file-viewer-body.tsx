@@ -1,9 +1,9 @@
 "use client"
 
 import type { RefObject } from "react"
+import { HistoryIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { CandidateWorkspaceArtifactViewMode } from "@/lib/aiw/candidate-client"
 import type { CandidateWorkspaceArtifact } from "@/lib/aiw/types"
 
@@ -49,22 +49,13 @@ function artifactContextSource(artifact: CandidateWorkspaceArtifact, draft: File
   }
 }
 
-// The title-row badge: "Output" for an output, the read-only label for a source.
-// A pine-tint pill in the sans font (L609).
+// The title-row badge: the read-only label for a source. A pine-tint pill in
+// the sans font (L609).
 export const TITLE_BADGE_CLASS =
   "rounded-full bg-[var(--color-accent-tint)] px-2.5 py-[3px] text-[12px] font-medium text-[var(--color-accent)] shrink-0 whitespace-nowrap"
 
-// One selected background (the indicator) moves between the segments, so a
-// segment keeps its label color change and draws no active background itself.
-const SEGMENTED_LIST_CLASS =
-  "relative isolate rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] p-[3px] group-data-horizontal/tabs:h-auto"
-const SEGMENT_CLASS =
-  "h-[30px] rounded-[var(--radius-control)] px-3.5 text-[14px] data-active:bg-transparent dark:data-active:border-transparent dark:data-active:bg-transparent"
-const SEGMENT_INDICATOR_CLASS =
-  "rounded-[var(--radius-control)] border border-transparent bg-[var(--color-surface-card)] shadow-[var(--shadow-soft)] dark:border-[var(--color-border-strong)]"
-
 // Read-only markdown renders formatted; a "Source" toggle flips it to the raw
-// projection. Editable markdown renders its raw editor in Work, so the toggle
+// projection. Editable markdown renders its raw editor, so the toggle
 // appears only on read-only material. The tour's edit step asks the candidate
 // to type, so it shows the editor at once and hides the Edit switch.
 function markdownTogglesOffered(draft: FileDraft, tourDemo: boolean) {
@@ -81,38 +72,56 @@ function fileStatus(artifact: CandidateWorkspaceArtifact, draft: FileDraft, isSo
   return draft.host && !isSource ? saved : "Source · read only"
 }
 
-// The Source or Edit switch, the deck Notes switch and the file's status. An
-// output shows them at the right of its tab row. A source has no tab row, so
-// it shows them in the title row with the status as its badge (L585).
+// The right end of the title row: the Source or Edit switch, the deck Notes
+// switch, the file's status and the History switch. A source shows its status
+// as a badge (L585) and has no History.
 export function FileViewStatus({
   artifact,
   draft,
   activeMode,
+  setMode,
+  onModeChange,
   recordView,
   markdownSource,
   setMarkdownSource,
   isSource,
+  showHistory,
   submitted,
   tourDemo,
 }: {
   artifact: CandidateWorkspaceArtifact
   draft: FileDraft
   activeMode: "preview" | "source" | "history"
+  setMode: (mode: "preview" | "source" | "history") => void
+  onModeChange?: (mode: "preview" | "source" | "history") => void
   recordView: (viewMode: CandidateWorkspaceArtifactViewMode, revisionId?: string | null) => void
   markdownSource: boolean
   setMarkdownSource: (markdownSource: boolean) => void
   isSource: boolean
+  showHistory: boolean
   submitted: boolean
   tourDemo: boolean
 }) {
   // Not compiled; see FileViewerPane.
   "use no memo"
   const { host, deckHost } = draft
+  const historyOpen = activeMode === "history"
   const markdownToggles = markdownTogglesOffered(draft, tourDemo)
   const showMarkdownSourceToggle = activeMode === "preview" && markdownToggles.source
   const showMarkdownEditToggle = activeMode === "preview" && markdownToggles.edit
+  const toggleHistory = () => {
+    const nextMode = historyOpen ? "preview" : "history"
+    setMode(nextMode)
+    onModeChange?.(nextMode)
+    // History records the revision the candidate expands, not the switch.
+    // The Source or Edit switch keeps its state through a visit to
+    // History, so the file can come back showing the text.
+    if (nextMode === "preview") {
+      recordView(markdownSource && (markdownToggles.source || markdownToggles.edit) ? "source" : "preview")
+    }
+  }
   return (
-    <div className="ml-auto flex items-center gap-3">
+    <div className="ml-auto flex shrink-0 items-center gap-3">
       {showMarkdownSourceToggle || showMarkdownEditToggle ? (
         <Button
           type="button"
@@ -128,29 +137,40 @@ export function FileViewStatus({
         </Button>
       ) : null}
       {activeMode === "preview" ? <NotesToggle view={(host ?? deckHost).view} /> : null}
-      <span className={isSource ? TITLE_BADGE_CLASS : "text-[12px] text-[var(--color-body)]"}>
+      <span className={isSource ? TITLE_BADGE_CLASS : "whitespace-nowrap text-[12px] text-[var(--color-body)]"}>
         {fileStatus(artifact, draft, isSource, submitted)}
       </span>
+      {showHistory ? (
+        // Pressed, the icon turns to a cross: the same button closes History.
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-pressed={historyOpen}
+          onClick={toggleHistory}
+          className="aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[var(--color-accent-tint-hi)]"
+        >
+          {historyOpen ? <XIcon aria-hidden="true" /> : <HistoryIcon aria-hidden="true" />}
+          History
+        </Button>
+      ) : null}
     </div>
   )
 }
 
-// The open file's tabs: Work or Preview with its editor or rendering, and History.
-export function FileViewerTabs({
+const SCROLL_VIEW_CLASS =
+  "min-h-0 flex-1 overflow-auto px-4 pb-4 focus-visible:-outline-offset-2 ops-scroll-region scrollbar-thin scrollbar-thumb-[var(--ops-border-strong)] scrollbar-track-transparent"
+
+// The open file's two views: its editor or rendering, and History.
+export function FileViewerBody({
   artifact,
   title,
   draft,
   saves,
   activeMode,
-  setMode,
-  onModeChange,
   recordView,
   markdownSource,
-  setMarkdownSource,
-  isSource,
-  isEditableOutput,
   showHistory,
-  submitted,
   tourDemo,
   textEditorRef,
   onReadLatestArtifact,
@@ -162,15 +182,9 @@ export function FileViewerTabs({
   draft: FileDraft
   saves: FileDraftSaves
   activeMode: "preview" | "source" | "history"
-  setMode: (mode: "preview" | "source" | "history") => void
-  onModeChange?: (mode: "preview" | "source" | "history") => void
   recordView: (viewMode: CandidateWorkspaceArtifactViewMode, revisionId?: string | null) => void
   markdownSource: boolean
-  setMarkdownSource: (markdownSource: boolean) => void
-  isSource: boolean
-  isEditableOutput: boolean
   showHistory: boolean
-  submitted: boolean
   tourDemo: boolean
   textEditorRef: RefObject<HTMLTextAreaElement | null>
   onReadLatestArtifact?: () => Promise<CandidateWorkspaceArtifact>
@@ -188,74 +202,48 @@ export function FileViewerTabs({
     historyRestore,
   } = draft
   const { Work } = formatViews(artifact.format)
-  // A deck (deck_html_v1, or the output deck profile) has Preview, never Work.
   const deckLike = isDeckArtifact(artifact)
   // The editors that fill the pane and keep their Save row at its foot.
   const editorLayout = canEditLegacy || (draftKind === "output" && !deckLike)
-  const markdownToggles = markdownTogglesOffered(draft, tourDemo)
   const contextSource = onAddContext ? artifactContextSource(artifact, draft) : null
-  return (
-    <Tabs value={activeMode} onValueChange={(value) => {
-      const nextMode = String(value) as "preview" | "source" | "history"
-      setMode(nextMode)
-      onModeChange?.(nextMode)
-      // History records the revision the candidate expands, not the tab.
-      // The Source or Edit switch keeps its state through a visit to
-      // History, so Work or Preview can come back showing the text.
-      if (nextMode === "preview") {
-        recordView(markdownSource && (markdownToggles.source || markdownToggles.edit) ? "source" : "preview")
-      }
-    }} className="min-h-0 flex-1 gap-0">
-      {!isSource ? (
-        <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-1 pb-2">
-          {/* L609: a segmented control, scoped here; the shared primitive keeps its defaults. */}
-          <TabsList aria-label={`${title} modes`} className={SEGMENTED_LIST_CLASS}>
-            <TabsTrigger value="preview" className={SEGMENT_CLASS}>{isEditableOutput && !deckLike ? "Work" : "Preview"}</TabsTrigger>
-            {showHistory ? <TabsTrigger value="history" className={SEGMENT_CLASS}>History</TabsTrigger> : null}
-            <TabsIndicator className={SEGMENT_INDICATOR_CLASS} />
-          </TabsList>
-          <FileViewStatus
-            artifact={artifact}
-            draft={draft}
-            activeMode={activeMode}
-            recordView={recordView}
-            markdownSource={markdownSource}
-            setMarkdownSource={setMarkdownSource}
-            isSource={isSource}
-            submitted={submitted}
-            tourDemo={tourDemo}
-          />
-        </div>
-      ) : null}
-      <TabsContent value="preview" className={editorLayout ? "flex min-h-0 flex-col gap-3 px-4 pb-4" : "min-h-0 overflow-auto px-4 pb-4 ops-scroll-region scrollbar-thin scrollbar-thumb-[var(--ops-border-strong)] scrollbar-track-transparent"}>
-        {!canEditLegacy && savedDocument === null && isSourceSummaryArtifact(artifact, savedContent) ? (
-          <p className="mb-4 text-[14px] leading-[1.45] text-[var(--color-muted)]">Summary only — not the full file.</p>
-        ) : null}
-        <Work
-          artifact={artifact}
-          title={title}
-          draft={draft}
-          saves={saves}
-          contextSource={contextSource}
-          markdownSource={markdownSource}
-          tourDemo={tourDemo}
-          textEditorRef={textEditorRef}
-          onReadLatestArtifact={onReadLatestArtifact}
+  if (showHistory && activeMode === "history") {
+    return (
+      // A scroll region needs a tab stop, so that the keyboard can scroll it.
+      <section data-file-view aria-label="History" tabIndex={0} className={SCROLL_VIEW_CLASS}>
+        <RevisionHistory
+          artifactId={artifact.artifact_id}
+          revisions={visibleRevisions}
           onAddContext={onAddContext}
-          onDraftCancel={onDraftCancel}
+          restore={historyRestore}
+          onViewRevision={(revision) => recordView("history", revision.revision_id)}
         />
-      </TabsContent>
-      {showHistory ? (
-        <TabsContent value="history" className="min-h-0 overflow-auto px-4 pb-4 ops-scroll-region scrollbar-thin scrollbar-thumb-[var(--ops-border-strong)] scrollbar-track-transparent">
-          <RevisionHistory
-            artifactId={artifact.artifact_id}
-            revisions={visibleRevisions}
-            onAddContext={onAddContext}
-            restore={historyRestore}
-            onViewRevision={(revision) => recordView("history", revision.revision_id)}
-          />
-        </TabsContent>
+      </section>
+    )
+  }
+  return (
+    <div
+      role="group"
+      aria-label={title}
+      data-file-view
+      tabIndex={editorLayout ? undefined : 0}
+      className={editorLayout ? "flex min-h-0 flex-1 flex-col gap-3 px-4 pb-4" : SCROLL_VIEW_CLASS}
+    >
+      {!canEditLegacy && savedDocument === null && isSourceSummaryArtifact(artifact, savedContent) ? (
+        <p className="mb-4 text-[14px] leading-[1.45] text-[var(--color-muted)]">Summary only — not the full file.</p>
       ) : null}
-    </Tabs>
+      <Work
+        artifact={artifact}
+        title={title}
+        draft={draft}
+        saves={saves}
+        contextSource={contextSource}
+        markdownSource={markdownSource}
+        tourDemo={tourDemo}
+        textEditorRef={textEditorRef}
+        onReadLatestArtifact={onReadLatestArtifact}
+        onAddContext={onAddContext}
+        onDraftCancel={onDraftCancel}
+      />
+    </div>
   )
 }

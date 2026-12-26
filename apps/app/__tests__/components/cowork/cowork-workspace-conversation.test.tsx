@@ -1124,68 +1124,6 @@ describe("Cowork Workspace — conversational AI changes", () => {
 })
 
 describe("Cowork Workspace — files and activity rail", () => {
-  it("flattens the implicit source root while keeping real subfolders and unknown statuses", async () => {
-    const artifacts = [
-      artifact("artifact-output", "kickoff.txt", "active", "outputs/kickoff.txt", "cs-1"),
-      artifact("artifact-evidence", "chart.png", "generated_evidence", "outputs/chart.png"),
-      artifact("artifact-source", "routing.md", "source", "sources/ops/routing.md"),
-      artifact("artifact-read-only", "policy.md", "read_only", "sources/policy.md"),
-      artifact("artifact-generated", "legacy.txt", "generated", "legacy.txt"),
-      artifact("artifact-unknown", "mystery.bin", "archived", "mystery.bin"),
-    ]
-    const api = workspaceApi({
-      listWorkspaceArtifacts: vi.fn().mockResolvedValue({ items: artifacts }),
-      getWorkspaceProgress: vi.fn().mockResolvedValue({
-        steps: [],
-        time_remaining_minutes: null,
-        timebox_deadline_at: null,
-        deliverables: buildCoworkSnapshot("empty").task.deliverables.map((deliverable, index) => ({
-          key: deliverable.key,
-          label: deliverable.label,
-          selected_artifact_id: null,
-          selected_artifact_title: null,
-          eligible_artifact_ids: index === 0 ? ["artifact-evidence"] : [],
-          linked_elsewhere: [],
-        })),
-      }),
-    })
-    render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={buildCoworkSnapshot("empty")} sessionId="session-1" api={api} />)
-
-    expect(screen.getByTestId("resizable-panel-task")).toHaveAttribute("data-default-size", "18%")
-    expect(screen.getByTestId("resizable-panel-conversation")).toHaveAttribute("data-default-size", "60%")
-    expect(screen.getByTestId("resizable-panel-files")).toHaveAttribute("data-default-size", "22%")
-    expect(screen.getByLabelText("Resize task and conversation")).toBeInTheDocument()
-    expect(screen.getByLabelText("Resize conversation and files")).toBeInTheDocument()
-    const rail = screen.getByRole("complementary", { name: "Files & activity" })
-    expect(await within(rail).findByText("kickoff.txt")).toBeInTheDocument()
-    expect(within(rail).getByText("Outputs")).toBeInTheDocument()
-    expect(within(rail).getByText("Sources")).toBeInTheDocument()
-    expect(within(rail).getByText("Unclassified files")).toBeInTheDocument()
-    expect(within(rail).queryByText("AI-assisted")).toBeNull()
-    const outputs = within(rail).getByText("Outputs").closest("section") as HTMLElement
-    const sources = within(rail).getByText("Sources").closest("section") as HTMLElement
-    const unclassified = within(rail).getByText("Unclassified files").closest("section") as HTMLElement
-    expect(within(outputs).getByRole("button", { name: /open kickoff\.txt/i })).toBeInTheDocument()
-    expect(within(outputs).getByRole("button", { name: /open chart\.png/i })).toBeInTheDocument()
-    expect(within(outputs).queryByRole("button", { name: /outputs folder/i })).toBeNull()
-    expect(within(outputs).queryByRole("checkbox", {
-      name: /select chart\.png for ranked ad-set table/i,
-    })).toBeNull()
-    expect(within(outputs).queryByRole("button", { name: /open legacy\.txt/i })).toBeNull()
-    expect(within(sources).getByRole("button", { name: /open policy\.md/i })).toBeInTheDocument()
-    expect(within(sources).queryByRole("button", { name: /sources folder/i })).toBeNull()
-    expect(within(sources).queryByText(/Revision \d+/)).toBeNull()
-    // Any clock time, so the check holds in every local time zone.
-    expect(within(sources).queryByText(/\d:\d{2}\s[AP]M/)).toBeNull()
-    expect(within(sources).getByRole("button", { name: /open routing\.md/i })).toBeInTheDocument()
-    fireEvent.click(within(sources).getByRole("button", { name: /ops folder/i }))
-    expect(within(sources).queryByRole("button", { name: /open routing\.md/i })).toBeNull()
-    fireEvent.click(within(sources).getByRole("button", { name: /ops folder/i }))
-    expect(within(sources).getByRole("button", { name: /open routing\.md/i })).toBeInTheDocument()
-    expect(within(unclassified).getByRole("button", { name: /open legacy\.txt/i })).toBeInTheDocument()
-    expect(within(unclassified).getByRole("button", { name: /open mystery\.bin/i })).toBeInTheDocument()
-  })
-
   it("opens a changed file from the AI change card in the sidebar viewer", async () => {
     const output = artifact("artifact-output", "kickoff.txt", "active", "outputs/kickoff.txt", "cs-1")
     const getWorkspaceArtifact = vi.fn().mockResolvedValue(output)
@@ -1312,7 +1250,7 @@ describe("Cowork Workspace — files and activity rail", () => {
     render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={buildCoworkSnapshot("empty")} sessionId="session-1" api={api} />)
 
     fireEvent.click(await screen.findByRole("button", { name: "Open first.txt" }))
-    fireEvent.click(await screen.findByRole("tab", { name: "History" }))
+    fireEvent.click(await screen.findByRole("button", { name: "History" }))
     expect(recordWorkspaceArtifactView).not.toHaveBeenCalled()
 
     // History records the revision the candidate expands.
@@ -1322,7 +1260,7 @@ describe("Cowork Workspace — files and activity rail", () => {
       revision_id: "artifact-first-old",
     })
 
-    fireEvent.click(screen.getByRole("tab", { name: "Preview" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(recordWorkspaceArtifactView).toHaveBeenLastCalledWith("artifact-first", {
       view_mode: "preview",
       revision_id: "artifact-first-revision",
@@ -1338,7 +1276,7 @@ describe("Cowork Workspace — files and activity rail", () => {
     const api = firstWithHistory({ recordWorkspaceArtifactView })
     render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={buildCoworkSnapshot("empty")} sessionId="session-1" api={api} />)
     fireEvent.click(await screen.findByRole("button", { name: "Open first.txt" }))
-    fireEvent.click(await screen.findByRole("tab", { name: "History" }))
+    fireEvent.click(await screen.findByRole("button", { name: "History" }))
 
     // A retry that lands shows nothing.
     fireEvent.click(screen.getByText("View revision"))
@@ -1347,8 +1285,8 @@ describe("Cowork Workspace — files and activity rail", () => {
     expect(screen.queryByText("The view could not be recorded.")).toBeNull()
 
     // A retry that fails shows the strip; the switch itself already happened.
-    fireEvent.click(screen.getByRole("tab", { name: "Preview" }))
-    expect(screen.getByRole("tab", { name: "Preview" })).toHaveAttribute("data-active")
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
+    expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
     expect(await screen.findByText("The view could not be recorded.")).toHaveAttribute("role", "alert")
     expect(recordWorkspaceArtifactView).toHaveBeenCalledTimes(4)
   })
@@ -1556,7 +1494,7 @@ describe("Cowork Workspace — files and activity rail", () => {
     render(<CoworkWorkspace feedbackCondition="ai_feedback" snapshot={buildCoworkSnapshot("empty")} sessionId="session-1" api={api} />)
 
     fireEvent.click(await screen.findByRole("button", { name: "Open first.txt" }))
-    fireEvent.click(await screen.findByRole("tab", { name: "History" }))
+    fireEvent.click(await screen.findByRole("button", { name: "History" }))
     const fileReadsBefore = listWorkspaceArtifacts.mock.calls.length
     fireEvent.click(screen.getByRole("button", { name: "Restore this version" }))
 
@@ -1634,7 +1572,7 @@ describe("Cowork Workspace — files and activity rail", () => {
     )
 
     fireEvent.click(await screen.findByRole("button", { name: "Open first.txt" }))
-    fireEvent.click(await screen.findByRole("tab", { name: "History" }))
+    fireEvent.click(await screen.findByRole("button", { name: "History" }))
 
     expect(await screen.findByText("Revision 2")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Restore this version" })).toBeNull()
@@ -2243,7 +2181,7 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     )
     expect(assistantUpdateReads).toEqual([["artifact-output", { openTrigger: "assistant_update" }]])
     expect(screen.getByText("Saved · revision 5")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 4")).toBeInTheDocument()
     vi.useRealTimers()
   })
@@ -2275,7 +2213,7 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
 
     expect(within(pane).queryByText("The file couldn’t refresh.")).toBeNull()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("Deadline: August 12")
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 4")).toBeInTheDocument()
     vi.useRealTimers()
   })
@@ -2407,14 +2345,14 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     })
     await renderAndOpenKickoff(api)
 
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     fireEvent.click(within(screen.getByText("Revision 2").closest("li")!).getByRole("button", { name: "Restore this version" }))
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10)
     })
 
     expect(screen.getByText("Saved · revision 5")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("tab", { name: "Work" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("AI draft 5")
     // Revision 5 counts as shown: later polls read it no more.
     await advancePolls(2)
@@ -2466,7 +2404,7 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
       const pane = screen.getByTestId("cowork-file-viewer")
       expect(within(pane).queryByText("The file couldn’t refresh.")).toBeNull()
       expect(screen.getByText("Saved · revision 6")).toBeInTheDocument()
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(screen.getByText("Revision 5")).toBeInTheDocument()
       vi.useRealTimers()
     },
@@ -2544,7 +2482,7 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
 
     await advancePolls(1)
 
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 4")).toBeInTheDocument()
     vi.useRealTimers()
   })
@@ -2600,7 +2538,7 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     await advancePolls(2)
 
     expect(assistantUpdateReadCount(api)).toBe(1)
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 5")).toBeInTheDocument()
     vi.useRealTimers()
   })

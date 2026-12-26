@@ -76,11 +76,11 @@ describe("the format registry", () => {
   it("reads whether the candidate can save from the payload, not from the file's status or extension", () => {
     const notes = artifact("notes.txt", "Hello", null)
     const view = pane({ ...notes, read_only: true }, { onSave: vi.fn() })
-    expect(screen.getByRole("tab", { name: "Preview" })).toBeInTheDocument()
+    expect(screen.getByText("Source · read only")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument()
     view.unmount()
     pane(notes, { onSave: vi.fn() })
-    expect(screen.getByRole("tab", { name: "Work" })).toBeInTheDocument()
+    expect(screen.getByText("Saved · revision 1")).toBeInTheDocument()
   })
 
   // The backend accepts a document_v1 marker on a body without schema_version
@@ -117,7 +117,7 @@ describe("the format registry", () => {
     expect([rooms.format, rooms.read_only]).toEqual(["workbook", false])
     const onSave = vi.fn(() => new Promise<never>(() => {}))
     pane(rooms, { onSave })
-    expect(screen.getByRole("tab", { name: "Work" })).toBeInTheDocument()
+    expect(screen.getByText("Saved · revision 1")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Edit" }))
     fireEvent.change(screen.getByRole("textbox", { name: "Work for Rooms plan" }), { target: { value: "Room A: 12 seats" } })
     fireEvent.click(screen.getByRole("button", { name: /^Save/ }))

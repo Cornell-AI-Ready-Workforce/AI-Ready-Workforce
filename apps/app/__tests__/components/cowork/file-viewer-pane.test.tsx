@@ -238,7 +238,7 @@ describe("Candidate Workspace file viewer pane", () => {
       />,
     )
 
-    expect(screen.getByRole("tab", { name: "Work" })).toHaveAttribute("data-active")
+    expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
     const editor = screen.getByRole("textbox", { name: "Work for memo.txt" })
     fireEvent.change(editor, { target: { value: "# After" } })
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument()
@@ -252,7 +252,7 @@ describe("Candidate Workspace file viewer pane", () => {
     })))
     expect(await screen.findByText("Saved as revision 2")).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 2")).toBeInTheDocument()
     fireEvent.click(screen.getAllByText("Revision details")[0])
     expect(screen.getByText("You")).toBeInTheDocument()
@@ -296,7 +296,7 @@ describe("Candidate Workspace file viewer pane", () => {
     )
 
     // Formatted Work, with the editable status and no editor yet.
-    expect(screen.getByRole("tab", { name: "Work" })).toHaveAttribute("data-active")
+    expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
     expect(screen.getByRole("heading", { name: "Plan" })).toBeInTheDocument()
     expect(screen.getByText("Saved · revision 1")).toBeInTheDocument()
     expect(screen.queryByRole("textbox", { name: "Work for kickoff_plan" })).toBeNull()
@@ -531,7 +531,7 @@ describe("Candidate Workspace file viewer pane", () => {
       const onRestore = vi.fn().mockResolvedValue({ artifact: restored })
       renderPane(onRestore)
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(revisionCard(3).queryByRole("button", { name: "Restore this version" })).toBeNull()
       fireEvent.click(revisionCard(1).getByRole("button", { name: "Restore this version" }))
 
@@ -543,7 +543,7 @@ describe("Candidate Workspace file viewer pane", () => {
       expect(await screen.findByText("Revision 4")).toBeInTheDocument()
       fireEvent.click(revisionCard(4).getByText("Revision details"))
       expect(revisionCard(4).getByText("Restored")).toBeInTheDocument()
-      fireEvent.click(screen.getByRole("tab", { name: "Work" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(screen.getByRole("textbox", { name: "Work for memo.txt" })).toHaveValue("First")
     })
 
@@ -560,7 +560,7 @@ describe("Candidate Workspace file viewer pane", () => {
         revisions: [revisions[0], revisions[1], aiChange],
       })
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(3).getByText("Revision details"))
       expect(revisionCard(3).getByText("AI change")).toBeInTheDocument()
       expect(revisionCard(3).queryByText(/cs-a1b2c3/)).toBeNull()
@@ -574,7 +574,7 @@ describe("Candidate Workspace file viewer pane", () => {
       fireEvent.change(screen.getByRole("textbox", { name: "Work for memo.txt" }), {
         target: { value: "Your draft" },
       })
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(2).getByRole("button", { name: "Restore this version" }))
 
       const prompt = screen.getByRole("alertdialog", { name: "Discard unsaved changes?" })
@@ -593,7 +593,7 @@ describe("Candidate Workspace file viewer pane", () => {
       )
       renderPane(onRestore)
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(1).getByRole("button", { name: "Restore this version" }))
 
       const running = await revisionCard(1).findByRole("button", { name: "Restoring…" })
@@ -620,7 +620,7 @@ describe("Candidate Workspace file viewer pane", () => {
       )
       const { rerender } = renderPane(onRestore)
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(1).getByRole("button", { name: "Restore this version" }))
       await revisionCard(1).findByRole("button", { name: "Restoring…" })
 
@@ -628,7 +628,7 @@ describe("Candidate Workspace file viewer pane", () => {
       rerender({ artifact: restored })
       expect(revisionCard(1).getByRole("button", { name: "Restoring…" })).toBeDisabled()
 
-      fireEvent.click(screen.getByRole("tab", { name: "Work" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(screen.getByRole("textbox", { name: "Work for memo.txt" })).toBeDisabled()
 
       resolveRestore({ artifact: restored })
@@ -647,7 +647,7 @@ describe("Candidate Workspace file viewer pane", () => {
       fireEvent.change(screen.getByRole("textbox", { name: "Work for memo.txt" }), {
         target: { value: "Your draft" },
       })
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(1).getByRole("button", { name: "Restore this version" }))
       fireEvent.click(screen.getByRole("button", { name: "Restore and discard my draft" }))
 
@@ -657,10 +657,10 @@ describe("Candidate Workspace file viewer pane", () => {
       expect(screen.queryByText("Restore failed. Try again.")).toBeNull()
       expect(screen.getByText("Revision 4")).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole("tab", { name: "Work" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(screen.getByRole("textbox", { name: "Work for memo.txt" })).toHaveValue("Your draft")
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(1).getByRole("button", { name: "Restore this version" }))
       fireEvent.click(screen.getByRole("button", { name: "Restore and discard my draft" }))
       await waitFor(() => expect(onRestore).toHaveBeenCalledTimes(2))
@@ -679,7 +679,7 @@ describe("Candidate Workspace file viewer pane", () => {
       )
       renderPane(onRestore)
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       fireEvent.click(revisionCard(1).getByRole("button", { name: "Restore this version" }))
 
       expect(await revisionCard(1).findByRole("alert")).toHaveTextContent(
@@ -693,14 +693,14 @@ describe("Candidate Workspace file viewer pane", () => {
       const sameAsNewest = { ...revisions[0], content_hash: revisions[2].content_hash }
       renderPane(vi.fn(), { revisions: [sameAsNewest, revisions[1], revisions[2]] })
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(revisionCard(1).getByRole("button", { name: "Restore this version" })).toBeDisabled()
       expect(revisionCard(2).getByRole("button", { name: "Restore this version" })).toBeEnabled()
       expect(revisionCard(3).queryByRole("button", { name: "Restore this version" })).toBeNull()
       cleanup()
 
       renderPane(vi.fn(), { artifact: { ...output, status: "generated_evidence" } })
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(revisionCard(2).getByRole("button", { name: "Restore this version" })).toBeDisabled()
     })
   })
@@ -1338,9 +1338,9 @@ describe("Candidate Workspace file viewer pane", () => {
     fireEvent.click(screen.getByRole("button", { name: "Source" }))
     expect(onView).toHaveBeenLastCalledWith("artifact-guide.md", { view_mode: "source", revision_id: "revision-a" })
 
-    fireEvent.click(screen.getByRole("tab", { name: "History" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(onView).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole("tab", { name: "Preview" }))
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText(/# Guide/).closest("pre")).toHaveClass("font-mono")
     expect(onView).toHaveBeenLastCalledWith("artifact-guide.md", { view_mode: "source", revision_id: "revision-a" })
 
@@ -1361,8 +1361,7 @@ describe("Candidate Workspace file viewer pane", () => {
     )
 
     // Sources are unmodifiable, so there is no History (owner decision 2026-08-25).
-    expect(screen.queryByRole("tab", { name: "History" })).toBeNull()
-    expect(screen.queryByRole("tab", { name: "Preview" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "History" })).toBeNull()
     expect(screen.getByRole("heading", { name: "Guide" })).toBeInTheDocument()
     expect(screen.getByText("Source · read only")).toBeInTheDocument()
     expect(screen.queryByText("Revision 1")).toBeNull()
@@ -1642,8 +1641,8 @@ describe("Candidate Workspace file viewer pane", () => {
       })
       bringNewerRevision()
 
-      fireEvent.click(screen.getByRole("tab", { name: "History" }))
-      fireEvent.click(screen.getByRole("tab", { name: "Work" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
+      fireEvent.click(screen.getByRole("button", { name: "History" }))
 
       expect(onView).toHaveBeenCalledWith("artifact-memo.txt", { view_mode: "preview", revision_id: "revision-a" })
       expect(onView).toHaveBeenCalledTimes(1)
@@ -1730,7 +1729,7 @@ describe("Candidate Workspace file viewer pane", () => {
     function stubGeometry(pane: Box) {
       const selected: { current: Box | Box[] } = { current: { left: 0, right: 0, top: 0, bottom: 0 } }
       const slideBox = { current: pane }
-      const panel = document.querySelector("[data-deck-preview]")!.closest('[role="tabpanel"]')!
+      const panel = document.querySelector("[data-deck-preview]")!.closest('[data-file-view]')!
       vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(
         { ...pane, width: pane.right - pane.left, height: pane.bottom - pane.top, x: pane.left, y: pane.top } as DOMRect,
       )
@@ -1788,9 +1787,7 @@ describe("Candidate Workspace file viewer pane", () => {
 
       expect(document.querySelector("iframe")).toBeNull()
       expect(screen.queryByRole("textbox")).toBeNull()
-      expect(screen.getByRole("tab", { name: "Preview" })).toBeInTheDocument()
-      expect(screen.getByRole("tab", { name: "History" })).toBeInTheDocument()
-      expect(screen.queryByRole("tab", { name: "Work" })).toBeNull()
+      expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
       expect(screen.getByText("Saved · revision 1")).toBeInTheDocument()
       expect(canvasRoot().querySelectorAll("main[data-deck] > section[data-slide]")).toHaveLength(6)
       expect(canvasRoot().querySelector("style")!.textContent).toContain(":host{--deck-accent:#0b3d91;")
@@ -1920,7 +1917,7 @@ describe("Candidate Workspace file viewer pane", () => {
       }
     })
 
-    it("toggles the current slide's notes from the tab row, shows them under the filmstrip, and offers no toggle without notes", () => {
+    it("toggles the current slide's notes from the title row, shows them under the filmstrip, and offers no toggle without notes", () => {
       render(
         <FileViewerPane artifact={deckArtifact()} requestedTitle="q3-workforce-plan.html" loading={false} error={null} onClose={vi.fn()} />,
       )
@@ -1929,8 +1926,7 @@ describe("Candidate Workspace file viewer pane", () => {
       fireEvent.click(screen.getByRole("button", { name: "Slide 3" }))
       const toggle = screen.getByRole("button", { name: "Notes" })
       expect(toggle).toHaveAttribute("aria-pressed", "false")
-      // The tab row holds the tablist and, at its right end, Notes and the status.
-      expect(toggle.closest("div")!.parentElement!.contains(screen.getByRole("tablist"))).toBe(true)
+      expect(screen.getByTestId("cowork-file-viewer").querySelector("header")!.contains(toggle)).toBe(true)
       expect(document.querySelector("[data-deck-preview]")!.contains(toggle)).toBe(false)
       expect(screen.queryByRole("region", { name: "Notes" })).toBeNull()
 
@@ -2231,7 +2227,6 @@ describe("Candidate Workspace file viewer pane", () => {
       it("shows Save and Cancel only while the deck draft is dirty", () => {
         renderEditable(vi.fn())
 
-        expect(screen.getByRole("tab", { name: "Preview" })).toBeInTheDocument()
         expect(screen.queryByRole("button", { name: /^Save/ })).toBeNull()
         expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
         editBullet()
