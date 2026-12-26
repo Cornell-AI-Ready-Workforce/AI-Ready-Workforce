@@ -1,6 +1,6 @@
 # Schema one-shots
 
-Last verified: 2026-12-18
+Last verified: 2026-12-25
 
 Apply reviewed SQL with the [release migrations task](../README.md#day-two-service-releases):
 `deploy/aws/release_fast_lane.sh schema-one-shot-<name> <sha>`.
@@ -18,6 +18,29 @@ Then apply [score promotions](score-promotions.md)
 [One result per run](score-result-unique.md) follows tryout keys.
 
 [Job lifecycle rules](job-lifecycle-rules.md)
+
+## Queue metrics indexes
+
+Start at `20261218_0001_result_per_run` after the unique score result index.
+Run each build separately outside a transaction on the shared database.
+Both builds allow writes and can wait for open transactions.
+
+1. `queue-indexes-failures.sql` indexes running jobs and permanent failures.
+2. `queue-indexes-completed.sql` indexes completed jobs by tenant, completion
+   time and update time.
+3. `queue-indexes.sql` checks both indexes and advances to
+   `20261225_0001_queue_indexes`.
+
+After an interruption, stop new builds. Run `queue-indexes-cancel.sql` and wait
+for active builds to stop. Run `queue-indexes-drop-invalid.sql`, rebuild only
+missing indexes and repeat the check. At the new revision, `queue-indexes-reverse.sql`
+drops the two indexes concurrently and restores the previous revision. Use
+the release runner or psql for these scripts. Each drop commits separately.
+If a drop stops, rerun the same script before starting another release.
+
+Drain writes before migrating an isolated database with `migrate_all_isolated.py`.
+Alembic builds both indexes in one transaction and blocks writes to `job_runs`
+until commit.
 
 ## Hot JSON columns (`20261104_0001_hot_json_columns`)
 
@@ -267,7 +290,7 @@ in order:
 6. The roll, or `deploy-staging.yml` with `schema_ack=job-idempotency.sql`
 7. `scale-worker-<n>`
 
-The lifecycle and diagnostic reads and the orphan repair accept `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, `20261209_0003_dispatch_summary`, `20261217_0001_tryout_keys` and `20261218_0001_result_per_run`. In this section, "a job database revision" means any of these five.
+The lifecycle and diagnostic reads and the orphan repair accept `20261209_0001_job_status_checks`, `20261209_0002_job_attempt_rules`, `20261209_0003_dispatch_summary`, `20261217_0001_tryout_keys`, `20261218_0001_result_per_run` and `20261225_0001_queue_indexes`. In this section, "a job database revision" means any of these six.
 
 `lifecycle-census-read.sql` is read only. Accepts
 `20261110_0002_job_idempotency`,

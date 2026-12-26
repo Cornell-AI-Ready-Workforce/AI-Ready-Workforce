@@ -2,16 +2,14 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta, timezone
-from math import ceil
 from threading import Event, Thread
 from time import monotonic, sleep
 from typing import Any, Callable
 from uuid import UUID, uuid4
 
 from psycopg.errors import QueryCanceled
-from sqlalchemy import Integer, and_, case, cast, exists, func, literal, select, update
+from sqlalchemy import func, literal, select, update
 from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeoutError
-from sqlalchemy.orm import aliased
 
 from app.providers.llm_call_context import JobRuntimeExceeded, current_job_ownership_lost, current_job_deadline
 from app.core.config import get_settings
@@ -33,6 +31,7 @@ from app.schemas.jobs import (
 )
 from app.services.idempotency import get_cached, set_cached
 from app.services.job_claim import claim_job
+from app.services.job_metric_reads import queue_metrics_statement
 from app.services.job_idempotency import insert_job_once
 from app.services.job_lifecycle import ERROR_CODE_LEASE_EXPIRED, interrupt_lost_attempts, return_job_to_pending
 from app.services.job_catalog import build_job_catalog, build_scope_error_classifiers
@@ -441,105 +440,10 @@ def get_queue_runtime_metrics(tenant_id: str) -> dict[str, int]:
     completion_cutoff = now - timedelta(
         seconds=QUEUE_COMPLETION_RECENT_WINDOW_SECONDS
     )
-    terminal_at = func.coalesce(
-        JobRunModel.completed_at,
-        JobRunModel.updated_at,
-        JobRunModel.created_at,
-    )
-    pending_clause = and_(
-        JobRunModel.status.in_((JobRunStatus.PENDING, JobRunStatus.RETRYING)),
-        JobRunModel.job_type.in_(SUPPORTED_JOB_TYPES),
-    )
-    recent_failure_clause = and_(
-        JobRunModel.status == JobRunStatus.FAILED_PERMANENT,
-        terminal_at >= failure_cutoff,
-    )
-    recent_completion_clause = and_(
-        JobRunModel.status == JobRunStatus.COMPLETED,
-        terminal_at >= completion_cutoff,
-    )
-
-    later_success = aliased(JobRunModel)
-    later_success_terminal_at = func.coalesce(
-        later_success.completed_at,
-        later_success.updated_at,
-        later_success.created_at,
-    )
-    unrecovered_failure_clause = and_(
-        recent_failure_clause,
-        ~exists(
-            select(1)
-            .select_from(later_success)
-            .where(later_success.tenant_id == JobRunModel.tenant_id)
-            .where(later_success.job_type == JobRunModel.job_type)
-            .where(later_success.status == JobRunStatus.COMPLETED)
-            .where(later_success_terminal_at >= terminal_at)
-        ),
-    )
-
     with get_session_for_tenant(tenant_id) as db:
-        aggregate = db.execute(
-            select(
-                func.count().filter(pending_clause).label("backlog_count"),
-                func.min(
-                    case((pending_clause, func.coalesce(JobRunModel.next_attempt_at, JobRunModel.created_at)), else_=None)
-                ).label("oldest_pending_at"),
-                func.count()
-                .filter(JobRunModel.status == JobRunStatus.RETRYING)
-                .label("retrying_count"),
-                func.count()
-                .filter(JobRunModel.status == JobRunStatus.FAILED_PERMANENT)
-                .label("failed_permanent_count"),
-                func.count()
-                .filter(recent_failure_clause)
-                .label("recent_failure_count"),
-                func.count()
-                .filter(unrecovered_failure_clause)
-                .label("unrecovered_failure_count"),
-                func.count()
-                .filter(
-                    and_(
-                        JobRunModel.status == JobRunStatus.RUNNING,
-                        JobRunModel.lease_owner.is_not(None),
-                    )
-                )
-                .label("inflight_count"),
-                func.count()
-                .filter(recent_completion_clause)
-                .label("recent_completion_count"),
-            ).where(JobRunModel.tenant_id == tenant_id)
-        ).one()
-
-        recent_completion_count = int(aggregate.recent_completion_count or 0)
-        recent_completion_p95_seconds = 0
-        if recent_completion_count:
-            if db.bind is not None and db.bind.dialect.name == "sqlite":
-                raw_duration = func.round(
-                    (
-                        func.julianday(terminal_at)
-                        - func.julianday(JobRunModel.created_at)
-                    )
-                    * 86400
-                )
-            else:
-                raw_duration = func.extract(
-                    "epoch", terminal_at - JobRunModel.created_at
-                )
-            duration_seconds = cast(
-                case((raw_duration > 0, raw_duration), else_=0),
-                Integer,
-            )
-            rank_offset = max(0, ceil(0.95 * recent_completion_count) - 1)
-            recent_completion_p95_seconds = int(
-                db.execute(
-                    select(duration_seconds)
-                    .where(JobRunModel.tenant_id == tenant_id)
-                    .where(recent_completion_clause)
-                    .order_by(duration_seconds.asc())
-                    .offset(rank_offset)
-                    .limit(1)
-                ).scalar_one()
-            )
+        aggregate = db.execute(queue_metrics_statement(
+            tenant_id, SUPPORTED_JOB_TYPES, failure_cutoff, completion_cutoff,
+        )).one()
 
     oldest_pending_age_seconds = 0
     if aggregate.oldest_pending_at is not None:
@@ -559,8 +463,8 @@ def get_queue_runtime_metrics(tenant_id: str) -> dict[str, int]:
         ),
         "queue_failed_permanent_recent_window_seconds": QUEUE_FAILURE_RECENT_WINDOW_SECONDS,
         "queue_inflight_leased_count": int(aggregate.inflight_count or 0),
-        "queue_completed_recent_count": recent_completion_count,
-        "queue_completed_recent_p95_seconds": recent_completion_p95_seconds,
+        "queue_completed_recent_count": int(aggregate.recent_completion_count),
+        "queue_completed_recent_p95_seconds": int(aggregate.recent_completion_p95_seconds or 0),
         "queue_completed_recent_window_seconds": QUEUE_COMPLETION_RECENT_WINDOW_SECONDS,
         "queue_completion_p95_target_seconds": QUEUE_COMPLETION_P95_TARGET_SECONDS,
     }

@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, model_validator
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.types import String
@@ -240,9 +240,9 @@ def list_sessions(factory, tenant_id: str, limit: int | None) -> list[Session]:
         return [Session.model_validate(row) for row in db.execute(statement).mappings()]
 
 
-def session_gates(db, tenant_id: str, session_ids: Iterable[str]) -> dict[str, SessionGate]:
-    keys = {str(session_id) for session_id in session_ids}
-    if not keys:
+def session_gates(db, tenant_id: str, session_ids: Iterable[str] | Select) -> dict[str, SessionGate]:
+    keys = session_ids if isinstance(session_ids, Select) else {str(session_id) for session_id in session_ids}
+    if not isinstance(keys, Select) and not keys:
         return {}
     return {row["id"]: SessionGate.model_validate(row) for row in db.execute(select(*_GATE_COLUMNS).where(
         SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys),

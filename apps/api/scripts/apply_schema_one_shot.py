@@ -112,6 +112,7 @@ def apply_schema_one_shot(
         # A reviewed file reports counts through RAISE NOTICE; the task log shows them.
         connection.add_notice_handler(_print_notice)
         if filename in {
+            "queue-indexes-drop-invalid.sql", "queue-indexes-reverse.sql",
             "query-indexes-drop-invalid.sql", "query-indexes-reverse.sql",
             "job-attempt-index-drop-invalid.sql", "job-attempt-rules-reverse.sql",
         }:

@@ -15,6 +15,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import scale_workload as workload
+from scripts.scale_dashboard import prepare_dashboard
+from scripts.scale_explain import explain_statement
 from scripts.scale_read_checks import capture_statement, check_read
 from scripts.scale_plan_nodes import (
     BOUNDED_SCANS, MAX_SELECT_ROWS, MAX_SHARED_BLOCKS, SCENARIO_CATALOGS, nodes, peak_node_work,
@@ -30,7 +32,7 @@ STATEMENT_BUDGETS = {
     "scoring_job_status": 16, "score_job": 335, "self_assessment_get": 22,
     "self_assessment_post": 24, "debrief": 46, "feedback_chat_get": 24,
     "feedback_chat_post": 46, "feedback_chat_worker": 60, "task_2_launch": 250,
-    "staff_run": 95, "staff_sessions": 35, "staff_cohorts": 130,
+    "staff_run": 95, "staff_sessions": 35, "staff_cohorts": 130, "staff_dashboard": 35,
 }
 BUFFER_GROWTH_FLOOR = 8
 # One non-HOT insert per index of assessment_participants (widest: 14 indexes),
@@ -139,68 +141,6 @@ def compare_counts(report, baseline):
                 add_failure(report, read, "node_work_growth", f"Peak node work grew: {small.get(mode)} -> {work}",
                             plan_mode=mode)
     report["invariance_checked"] = True
-
-
-def table_work(conn):
-    from sqlalchemy import text
-    # Tables without indexes report NULL for idx_tup_fetch.
-    return {row.relname: {metric: getattr(row, metric) or 0 for metric in ("seq_scan", "seq_tup_read", "idx_tup_fetch")}
-            for row in conn.execute(text("SELECT relname, seq_scan, seq_tup_read, idx_tup_fetch "
-                                         "FROM pg_stat_xact_user_tables"))}
-
-
-def explain_statement(engine, item, *, generic=False):
-    from sqlalchemy import text
-    with engine.connect() as conn:
-        transaction = conn.begin()
-        prepared = False
-        try:
-            for key, value in item["settings"].items():
-                conn.execute(text("SELECT set_config(:key, :value, true)"), {"key": key, "value": value})
-            conn.execute(text("SET LOCAL statement_timeout = '30s'"))
-            before = table_work(conn) if item["sql"].lstrip().upper().startswith(("WITH", "UPDATE", "DELETE")) else {}
-            if generic:
-                from psycopg import ClientCursor
-                parameters, values = item["parameters"], []
-
-                class Bindings(dict):
-                    def __missing__(self, key):
-                        values.append(parameters[key])
-                        self[key] = f"${len(values)}"
-                        return self[key]
-
-                # Captured SQLAlchemy SQL uses pyformat. Substitute parameter
-                # positions only; ClientCursor quotes the values in EXECUTE.
-                if isinstance(parameters, dict):
-                    sql = item["sql"] % Bindings()
-                else:
-                    values = list(parameters or ())
-                    sql = item["sql"] % tuple(f"${i + 1}" for i in range(len(values)))
-                conn.execute(text("SET LOCAL plan_cache_mode = force_generic_plan"))
-                with ClientCursor(conn.connection.driver_connection) as cursor:
-                    cursor.execute("PREPARE scale_gate_read AS " + sql)
-                    prepared = True
-                    arguments = "(" + ", ".join(["%s"] * len(values)) + ")" if values else ""
-                    cursor.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) EXECUTE scale_gate_read" + arguments,
-                                   values or None)
-                    plan = cursor.fetchone()[0][0]
-            else:
-                plan = conn.exec_driver_sql("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + item["sql"],
-                                           item["parameters"]).scalar_one()[0]
-            if any(node["Node Type"] == "ModifyTable" for node in nodes(plan["Plan"])):
-                # Transaction-local counters include AFTER-trigger reads absent from EXPLAIN nodes.
-                plan["table_work"] = {}
-                for table, metrics in table_work(conn).items():
-                    delta = {metric: value - before.get(table, {}).get(metric, 0) for metric, value in metrics.items()}
-                    if any(delta.values()):
-                        plan["table_work"][table] = delta
-            return plan
-        finally:
-            transaction.rollback()
-            # psycopg's rollback sends DEALLOCATE ALL when it holds auto-prepared statements.
-            if prepared and conn.exec_driver_sql(
-                    "SELECT 1 FROM pg_prepared_statements WHERE name = 'scale_gate_read'").first():
-                conn.exec_driver_sql("DEALLOCATE scale_gate_read")
 
 
 def check_runtime_role(conn):
@@ -424,6 +364,13 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
                                ("staff_sessions", "/v1/employer/candidates"), ("staff_cohorts", "/v1/employer/cohorts")):
                 with measure(name):
                     workload.request(client, "GET", path, headers=staff)
+            # One invitation at both sizes checks growth with unrelated history.
+            # test_org_dashboard_scale covers growth in the invited population.
+            portal = prepare_dashboard(arrival["tenant_id"], row["session_id"])
+            with measure("staff_dashboard"):
+                dashboard = workload.request(client, "GET", "/v1/org-portal/dashboard", headers=portal)
+                if dashboard["totals"]["invited"] != 1:
+                    raise RuntimeError("Dashboard did not include the linked arrival")
     except Exception as exc:
         evidence = {}
         if isinstance(exc, workload.HTTPStatusMismatch):

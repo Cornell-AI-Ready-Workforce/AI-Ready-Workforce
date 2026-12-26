@@ -16,7 +16,8 @@ DO $$ BEGIN
                 '20261209_0002_job_attempt_rules',
                 '20261209_0003_dispatch_summary',
                 '20261217_0001_tryout_keys',
-                '20261218_0001_result_per_run'
+                '20261218_0001_result_per_run',
+                '20261225_0001_queue_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION USING ERRCODE = 'UPC01',
             MESSAGE = 'alembic_version was not one of 20261113_0001_call_metrics, '
@@ -25,7 +26,8 @@ DO $$ BEGIN
                 || '20261209_0002_job_attempt_rules, '
                 || '20261209_0003_dispatch_summary, '
                 || '20261217_0001_tryout_keys, '
-                || '20261218_0001_result_per_run before this one-shot';
+                || '20261218_0001_result_per_run, '
+                || '20261225_0001_queue_indexes before this one-shot';
     END IF;
 EXCEPTION
     WHEN SQLSTATE 'UPC01' THEN

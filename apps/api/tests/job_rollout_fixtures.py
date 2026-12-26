@@ -33,6 +33,7 @@ def revision_refusal(predecessors):
         *predecessors, *JOB_DATABASE_REVISIONS,
         "20261217_0001_tryout_keys",
         "20261218_0001_result_per_run",
+        "20261225_0001_queue_indexes",
     )
     return "alembic_version was not one of " + ", ".join(accepted) + " before this one-shot"
 

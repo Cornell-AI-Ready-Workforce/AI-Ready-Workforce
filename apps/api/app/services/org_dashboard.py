@@ -23,14 +23,20 @@ from app.schemas.org_portal import (
 from app.schemas.score_protocols import STEPS_KEYS, is_retired_protocol
 from app.services.cohort_report import display_dimension_score
 from fastapi import HTTPException
-from sqlalchemy import literal
+from sqlalchemy import String, func, literal, select
+from sqlalchemy.dialects.postgresql import ARRAY
 
 # Generic plans need the literal event type to match ix_event_logs_session_started.
 SESSION_STARTED = literal("session_started", literal_execute=True)
 
 
+def _id_rows(ids: list[str]):
+    # One bind per set avoids the PostgreSQL parameter limit. Materializing each
+    # set also prevents repeated invitation joins when tenant statistics are stale.
+    return select(func.unnest(literal(ids, ARRAY(String))))
+
+
 def employee_population(db, tenant_id):
-    from sqlalchemy import select, func, or_
     from app.models.assessments import (
         EmployeeLinkModel,
         EmployeeUploadBatchModel,
@@ -44,24 +50,41 @@ def employee_population(db, tenant_id):
         EventLogModel,
     )
 
-    roots = list(db.execute(select(AssessmentParticipantModel, EmployeeUploadBatchModel, AssessmentRunModel)
-        .join(EmployeeLinkModel, (EmployeeLinkModel.tenant_id == AssessmentParticipantModel.organization_id) &
-              (EmployeeLinkModel.participant_id == AssessmentParticipantModel.id))
-        .join(EmployeeUploadBatchModel, (EmployeeUploadBatchModel.tenant_id == EmployeeLinkModel.tenant_id) &
-              (EmployeeUploadBatchModel.id == EmployeeLinkModel.batch_id))
-        .join(AssessmentRunModel, (AssessmentRunModel.organization_id == AssessmentParticipantModel.organization_id) &
-              (AssessmentRunModel.id == AssessmentParticipantModel.run_id))
-        .where(EmployeeLinkModel.tenant_id == tenant_id, AssessmentParticipantModel.is_preview.is_(False),
-               AssessmentParticipantModel.revoked_at.is_(None))
-        .order_by(EmployeeUploadBatchModel.created_at, EmployeeUploadBatchModel.id, EmployeeLinkModel.row_number)))
+    participant = AssessmentParticipantModel
+    invitations = (
+        select(participant.id, participant.attempt_group_id, participant.run_id,
+               participant.session_id, EmployeeLinkModel.batch_id, EmployeeLinkModel.row_number)
+        .join(EmployeeLinkModel, (EmployeeLinkModel.tenant_id == participant.organization_id) &
+              (EmployeeLinkModel.participant_id == participant.id))
+        .where(EmployeeLinkModel.tenant_id == tenant_id, participant.is_preview.is_(False),
+               participant.revoked_at.is_(None), participant.run_id.is_not(None))
+        .cte("invitations")
+    )
+    roots = db.execute(
+        select(invitations, EmployeeUploadBatchModel, AssessmentRunModel)
+        .join(EmployeeUploadBatchModel, (EmployeeUploadBatchModel.tenant_id == tenant_id) &
+              (EmployeeUploadBatchModel.id == invitations.c.batch_id))
+        .join(AssessmentRunModel, (AssessmentRunModel.organization_id == tenant_id) &
+              (AssessmentRunModel.id == invitations.c.run_id))
+        .order_by(EmployeeUploadBatchModel.created_at, EmployeeUploadBatchModel.id, invitations.c.row_number)
+    ).all()
     if not roots:
         return []
-    root_ids = [root.id for root, _, _ in roots]
-    group_ids = {root.attempt_group_id for root, _, _ in roots if root.attempt_group_id}
-    attempts = list(db.scalars(select(AssessmentParticipantModel).where(
-        AssessmentParticipantModel.organization_id == tenant_id,
-        or_(AssessmentParticipantModel.id.in_(root_ids), AssessmentParticipantModel.attempt_group_id.in_(group_ids)))))
-    session_ids = [row.session_id for row in attempts if row.session_id]
+    root_ids = _id_rows([root.id for root in roots])
+    group_ids = _id_rows(list({root.attempt_group_id for root in roots if root.attempt_group_id}))
+    attempt_query = (
+        select(participant.id, participant.attempt_group_id, participant.attempt_index,
+               participant.run_id, participant.revoked_at, participant.is_preview,
+               participant.session_id, participant.submitted_at)
+        .where(participant.organization_id == tenant_id, participant.session_id.is_not(None))
+    )
+    # Keep both lookups indexable and count a root in its own group only once.
+    attempts = db.execute(
+        attempt_query.where(participant.id.in_(root_ids)).union(
+            attempt_query.where(participant.attempt_group_id.in_(group_ids))
+        )
+    ).all()
+    session_ids = _id_rows([attempt.session_id for attempt in attempts])
     sessions = session_gates(db, tenant_id, session_ids)
     entries = dict(db.execute(select(EventLogModel.session_id, func.min(EventLogModel.created_at)).where(
         EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids), EventLogModel.event_type == SESSION_STARTED,
@@ -78,11 +101,12 @@ def employee_population(db, tenant_id):
     for attempt in attempts:
         grouped.setdefault(attempt.attempt_group_id or attempt.id, []).append(attempt)
     outcomes = []
-    for root, batch, run in roots:
+    for root in roots:
+        batch, run = root.EmployeeUploadBatchModel, root.AssessmentRunModel
         root_session = sessions.get(root.session_id)
         if root_session and (root_session.status == 'void' or root_session.is_preview):
             continue
-        eligible = [a for a in grouped[root.attempt_group_id or root.id]
+        eligible = [a for a in grouped.get(root.attempt_group_id or root.id, ())
             if a.run_id == run.id and not a.revoked_at and not a.is_preview and a.session_id in sessions
             and sessions[a.session_id].status != 'void' and not sessions[a.session_id].is_preview]
         by_index = {a.attempt_index or 1: a for a in eligible}
@@ -103,7 +127,6 @@ def employee_population(db, tenant_id):
 
 def _assigned_skills(db, tenant_id, assigned, group, rows):
     """Use the local assignment when the selected window has no current scores."""
-    from sqlalchemy import select
     from app.models.instruments import TaskFamilyModel
 
     scenarios = {row.scenario_id for row in rows}
@@ -123,7 +146,6 @@ def _assigned_skills(db, tenant_id, assigned, group, rows):
 
 
 def read_dashboard(db, tenant_id, *, range_days, group=None):
-    from sqlalchemy import select
     from app.models.assessments import EmployeeUploadBatchModel
     from app.services.org_portal import require_feature
     from app.services.scenarios import list_assignments

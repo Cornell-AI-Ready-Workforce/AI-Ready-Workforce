@@ -94,6 +94,15 @@ class JobRunModel(Base):
             postgresql_where=text("idempotency_key IS NOT NULL"),
         ),
         Index(
+            "ix_job_runs_queue_failures", "tenant_id", "status",
+            postgresql_where=text(f"status IN ('{JobRunStatus.RUNNING}', '{JobRunStatus.FAILED_PERMANENT}')"),
+        ),
+        Index(
+            "ix_job_runs_queue_completed", "tenant_id", "completed_at", "updated_at",
+            postgresql_include=["job_type", "created_at"],
+            postgresql_where=text(f"status = '{JobRunStatus.COMPLETED}'"),
+        ),
+        Index(
             "ix_job_runs_dispatch_pending_updated",
             "tenant_id",
             "updated_at",

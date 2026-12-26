@@ -21,7 +21,8 @@ BEGIN
                 '20261209_0002_job_attempt_rules',
                 '20261209_0003_dispatch_summary',
                 '20261217_0001_tryout_keys',
-                '20261218_0001_result_per_run'
+                '20261218_0001_result_per_run',
+                '20261225_0001_queue_indexes'
             )) <> 1 FROM alembic_version) THEN
         RAISE EXCEPTION 'score_switch_census_head_mismatch';
     END IF;
