@@ -1,12 +1,13 @@
 """Import seed folders into the scenario library and assign them to an organization.
 
-A seed's slug and idempotency keys are fixed, so a rerun changes nothing. The
+A seed keeps its slug across revisions. Only changed content creates a revision. The
 platform operator signs in with the stack's AIW_PLATFORM_OPERATOR_EMAILS and
 AIW_PLATFORM_OPERATOR_PASSWORD.
 """
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,7 @@ for root in (API_ROOT, SCRIPT_ROOT):
         sys.path.insert(0, str(root))
 
 from aiw_ops_lib.core import OpsError
-from aiw_ops_lib.scenario_bundles import BASE, read_folder
+from aiw_ops_lib.scenario_bundles import BASE, digest, read_folder
 from scripts.generation_tooling import PipelineClient
 from scripts.seed_units import require_folder_unit
 
@@ -82,28 +83,90 @@ def operator_client(base_url: str, email: str | None = None) -> PipelineClient:
     return PipelineClient(base_url=base_url, token=mint_operator_token(base_url, email, password))
 
 
-def import_seed(client: PipelineClient, folder: Path, *, slug: str, name: str | None = None) -> dict[str, Any]:
-    """Ensure the library, then import, publish and register the folder under slug for all organizations.
+def _update_seed(client: PipelineClient, scenario: dict, bundle: dict, headers: dict) -> dict:
+    scenario_id, slug = scenario["id"], scenario["slug"]
+    path = f"{BASE}/{scenario_id}"
+    latest = client.get(f"{path}/revisions", step=f"read {slug} revisions")["items"][-1]
+    wanted = digest(bundle)
+    if latest["digest"] != wanted:
+        # A matching slug alone does not authorize overwriting an unrelated library scenario.
+        original = client.get(f"{path}/bundle?version=1", step=f"read the original {slug} import")
+        replay = client.post(
+            f"{BASE}/import", expected_status=200, step=f"verify the original {slug} seed", headers=headers,
+            json_payload={"slug": slug, "availability": "all", "bundle": original["bundle"], "dry_run": True},
+        )
+        if replay["scenario_id"] != scenario_id:
+            raise RuntimeError(f"{slug} is not the original seed scenario")
+        result = client.post(
+            f"{path}/push", expected_status=(200, 409), step=f"push {slug}",
+            json_payload={"expected_version": latest["version"], "bundle": bundle, "dry_run": False},
+        )
+        if result.get("error_code") == "stale_version":
+            # Only accept a racing push if it installed this exact folder.
+            latest = client.get(f"{path}/revisions", step=f"verify concurrent {slug} push")["items"][-1]
+            if latest["digest"] != wanted:
+                raise RuntimeError(f"{slug} changed to different content during seeding")
+        elif "error_code" in result:
+            raise RuntimeError(f"push {slug} failed: {result['error_code']}")
+        else:
+            latest = result
+    return {
+        "scenario_id": scenario_id, "slug": slug, "version": latest["version"], "digest": latest["digest"],
+        "status": "published" if bundle["publish"] is not None else "draft", "dry_run": False,
+    }
 
-    name replaces the manifest name. The dry run returns the scenario of an earlier import with the same key. A
-    folder without scoring/ is refused before any call (require_folder_unit)."""
+
+def import_seed(client: PipelineClient, folder: Path, *, slug: str, name: str | None = None) -> dict[str, Any]:
+    """Import a new seed or push a changed folder to its registered scenario. Name overrides the manifest."""
     try:
         bundle = read_folder(folder)
     except OpsError as exc:
         raise ValueError(f"seed folder {folder}: {exc}") from None
     require_folder_unit(folder, bundle)
-    client.post("/v1/operator/scenario-library", expected_status=200, step="ensure the scenario library")
     if name is not None:
         bundle["manifest"]["name"] = name
-    body = {"slug": slug, "availability": "all", "bundle": bundle}
+    library = "/v1/operator/scenario-library"
+    created = client.post(library, expected_status=(200, 409), step="ensure the scenario library")
+    if "organization_id" not in created:
+        # Concurrent library creation can lose the unique insert. Confirm the winner exists.
+        client.post(library, expected_status=200, step="confirm the scenario library")
     headers = {"Idempotency-Key": f"seed-import-{slug}"}
-    imported = client.post(f"{BASE}/import", expected_status=200, step=f"check the {slug} import",
-                           json_payload={**body, "dry_run": True}, headers=headers)
-    if imported["scenario_id"] is None:
-        # 200 is the replay of a concurrent seeder's first import with the same key: the same success.
-        imported = client.post(f"{BASE}/import", expected_status=(200, 201), step=f"import {slug}",
-                               json_payload=body, headers=headers)
-    return imported
+    catalog = client.get("/v1/operator/scenarios", step=f"find {slug}")
+    for scenario in catalog["items"]:
+        if scenario["slug"] == slug:
+            return _update_seed(client, scenario, bundle, headers)
+    return client.post(
+        f"{BASE}/import", expected_status=(200, 201), step=f"import {slug}", headers=headers,
+        json_payload={"slug": slug, "availability": "all", "bundle": bundle},
+    )
+
+
+def _assign_revision(client: PipelineClient, organization_id: str, seed: dict, arm: dict) -> dict:
+    path = f"/v1/operator/organizations/{organization_id}/scenarios"
+    scenario_id, version = seed["scenario_id"], seed["version"]
+
+    def assign(source_version: int) -> dict:
+        # The first pin uses the original seed key. A later revision needs its own tenant copy.
+        key = f"seed-assign-{scenario_id}"
+        if source_version != 1:
+            key += f"-v{source_version}"
+        return client.post(
+            path, expected_status=201, step=f"assign {seed['slug']} to {organization_id}",
+            json_payload={"scenario_id": scenario_id, **arm}, headers={"Idempotency-Key": key},
+        )
+
+    if version > 1:
+        active = client.get(path, step="read current seed assignments")["items"]
+        for item in active:
+            if item["scenario_id"] == scenario_id and item["source_version"] < version:
+                # Replay the seed key before removing a pin. Never replace a manual assignment.
+                if assign(item["source_version"])["id"] != item["id"]:
+                    raise RuntimeError(f"{seed['slug']} has a different active assignment")
+                client.request("DELETE", f"{path}/{scenario_id}", expected_status=200, step="remove older seed pin")
+    assigned = assign(version)
+    if assigned["source_version"] != version or assigned["removed_at"] is not None:
+        raise RuntimeError(f"{seed['slug']} has no active assignment for version {version}")
+    return assigned
 
 
 def seed_bundle(
@@ -119,15 +182,12 @@ def seed_bundle(
     if manifest.name != "manifest.yaml":
         raise ValueError(f"a seed folder holds its manifest as manifest.yaml: {manifest}")
     folder = manifest.parent
-    scenario_id = import_seed(client, folder, slug=f"seed-{folder.name}")["scenario_id"]
+    seed = import_seed(client, folder, slug=f"seed-{folder.name}")
     arm = {"condition_assignment": "fixed", "feedback_condition": feedback_condition}
-    # The library is rebuilt when the local stack restarts, so the key names the library scenario.
-    assigned = client.post(
-        f"/v1/operator/organizations/{organization_id}/scenarios", expected_status=201,
-        step=f"assign seed-{folder.name} to {organization_id}",
-        json_payload={"scenario_id": scenario_id, **arm},
-        headers={"Idempotency-Key": f"seed-assign-{scenario_id}"},
-    )
+    # Unpin and assign are separate requests. Serialize local seeders so neither removes the other's new pin.
+    with manifest.open("rb") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        assigned = _assign_revision(client, organization_id, seed, arm)
     run_path = f"/v1/assessment-runs/{assigned['run_id']}"
     policy = admin.get(run_path, step=f"read the seed-{folder.name} run")["run"]["policy"]
     desired = {**arm, **SEED_POLICY}

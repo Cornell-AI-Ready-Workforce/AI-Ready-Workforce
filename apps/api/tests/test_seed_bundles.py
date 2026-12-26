@@ -1,8 +1,14 @@
 """seed_bundles imports a seed folder into the scenario library and assigns it; a rerun changes nothing (L538)."""
 from __future__ import annotations
 
+import shutil
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from unittest.mock import Mock
+
 import pytest
-from scenario_bundle_fixtures import SMOKE
+import yaml
+from scenario_bundle_fixtures import SMOKE, family_row, imported, revisions
 from scripts.seed_bundles import import_seed, seed_bundle
 from test_authored_manifest_generation import _TestPipelineClient
 
@@ -27,6 +33,7 @@ def test_seed_bundle_imports_and_assigns_once_with_the_old_seed_policy(client, o
 
     assert seed_bundle(operator, SMOKE / 'manifest.yaml', 'tenant_a', admin=admin) == first
     assert _counts(client, operator_headers) == (1, 1)
+    assert [row.version for row in revisions(first['scenario_id'])] == [1]
     # The assignment creates the run without the improvement bonus; only the first seed patches it.
     assert patches == [{'policy': {'improvement_bonus': True}}]
     with SessionLocal() as db:
@@ -45,19 +52,98 @@ def test_import_seed_names_a_copy_and_reuses_its_import(client, operator_headers
                                                               'E2E library fixture B')
 
 
-def test_import_seed_takes_the_replay_of_a_concurrent_first_import(client, operator_headers):
+def _changed_folder(tmp_path):
+    folder = tmp_path / SMOKE.name
+    shutil.copytree(SMOKE, folder)
+    path = folder / 'publish.yaml'
+    publish = yaml.safe_load(path.read_text(encoding='utf-8'))
+    publish['governance_policy']['duration_minutes'] = 45
+    path.write_text(yaml.safe_dump(publish, sort_keys=False), encoding='utf-8')
+    return folder
+
+
+def test_changed_seed_pushes_once_and_can_return_to_the_original_content(client, operator_headers, tmp_path):
     operator = _TestPipelineClient(client, operator_headers)
-    first = import_seed(operator, SMOKE, slug='seed-generator-smoke')
+    slug = 'seed-generator-smoke'
+    first = import_seed(operator, SMOKE, slug=slug)
+    changed = _changed_folder(tmp_path)
+    for folder, version in [(changed, 2), (changed, 2), (SMOKE, 3)]:
+        result = import_seed(operator, folder, slug=slug)
+        assert (result['scenario_id'], result['slug'], result['version']) == (first['scenario_id'], slug, version)
+        assert [row.version for row in revisions(first['scenario_id'])] == list(range(1, version + 1))
+    assert result['digest'] == first['digest']
+
+
+def test_changed_seed_cannot_replace_an_unrelated_scenario(client, operator_headers, tmp_path):
+    operator = _TestPipelineClient(client, operator_headers)
+    operator.post('/v1/operator/scenario-library', expected_status=200, step='create library')
+    slug = 'seed-generator-smoke'
+    scenario_id = imported(client, operator_headers, slug=slug, key='manual-import')
+    with pytest.raises(RuntimeError, match='scenario_slug_taken'):
+        import_seed(operator, _changed_folder(tmp_path), slug=slug)
+    assert [row.version for row in revisions(scenario_id)] == [1]
+
+
+def test_changed_seed_preserves_a_manual_pin(client, operator_headers, admin_headers, tmp_path):
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    seed = import_seed(operator, SMOKE, slug='seed-generator-smoke')
+    path = '/v1/operator/organizations/tenant_a/scenarios'
+    manual = operator.post(path, expected_status=201, step='pin manually',
+                           json_payload={'scenario_id': seed['scenario_id']}, headers={'Idempotency-Key': 'manual-pin'})
+    with pytest.raises(RuntimeError, match='scenario_already_assigned'):
+        seed_bundle(operator, _changed_folder(tmp_path) / 'manifest.yaml', 'tenant_a', admin=admin)
+    assert operator.get(path, step='check manual pin')['items'] == [manual]
+
+
+def test_qa_session_uses_the_changed_assignment(client, admin_headers, operator_headers, monkeypatch, tmp_path):
+    from app.db.session import SessionLocal
+    from app.models.sessions import SessionModel
+    from scripts import seed_qa_session
+    from seed_test_client import connect_seed
+
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    first = seed_bundle(operator, SMOKE / 'manifest.yaml', 'tenant_a', admin=admin)
+    manifest = _changed_folder(tmp_path) / 'manifest.yaml'
+    connect_seed(monkeypatch, seed_qa_session, client, operator_headers)
+    args = seed_qa_session._parser().parse_args(['--tenant-id', 'tenant_a', '--manifest', str(manifest)])
+    session = seed_qa_session.seed_qa_session(args, progress=Mock())
+    [current] = operator.get('/v1/operator/organizations/tenant_a/scenarios', step='check assignment')['items']
+    assert (current['scenario_id'], current['source_version']) == (first['scenario_id'], 2)
+    assert current['task_family_id'] != first['task_family_id']
+    assert family_row(first['task_family_id']).governance_policy['duration_minutes'] == 30
+    with SessionLocal() as db:
+        family_id = db.get(SessionModel, session['session_id']).task_family_id
+    assert family_id == current['task_family_id']
+    assert family_row(family_id).governance_policy['duration_minutes'] == 45
+    assert seed_bundle(operator, manifest, 'tenant_a', admin=admin) == current
+
+
+@pytest.mark.parametrize('changed', [False, True])
+def test_concurrent_seeders_share_one_revision_and_assignment(
+    client, operator_headers, admin_headers, tmp_path, changed,
+):
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    folder = _changed_folder(tmp_path)
+    if changed:
+        seed_bundle(operator, SMOKE / 'manifest.yaml', 'tenant_a', admin=admin)
+    ready = Barrier(2, timeout=10)
     post = operator.post
 
-    def dry_run_before_the_other_import(path, **kwargs):
-        # The other seeder's import committed after this seeder's dry run, so the import replays it (200).
-        answer = post(path, **kwargs)
-        return {**answer, 'scenario_id': None} if (kwargs.get('json_payload') or {}).get('dry_run') else answer
+    def post_together(path, **kwargs):
+        if path.endswith('/push' if changed else '/import') and not kwargs['json_payload'].get('dry_run'):
+            ready.wait()
+        return post(path, **kwargs)
 
-    operator.post = dry_run_before_the_other_import
-    assert import_seed(operator, SMOKE, slug='seed-generator-smoke')['scenario_id'] == first['scenario_id']
-    assert len(client.get('/v1/operator/scenarios', headers=operator_headers).json()['items']) == 1
+    operator.post = post_together
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        calls = [
+            pool.submit(seed_bundle, operator, folder / 'manifest.yaml', 'tenant_a', admin=admin)
+            for _ in range(2)
+        ]
+        first, second = [call.result() for call in calls]
+    assert first == second
+    assert _counts(client, operator_headers) == (1, 1)
+    assert len(revisions(first['scenario_id'])) == first['source_version'] == (2 if changed else 1)
 
 
 def test_the_script_client_takes_any_listed_status(monkeypatch):
