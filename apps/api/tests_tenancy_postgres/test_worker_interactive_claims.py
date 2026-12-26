@@ -140,12 +140,13 @@ def test_reserved_slot_claims_chat_while_general_slots_run_scores(
             shared_engine.dispose()
 
 
-def test_general_claim_prefers_chat_over_older_score(enqueue_job, runtime_engine, monkeypatch):
+def test_general_claim_order_is_chat_then_export_then_older_score(enqueue_job, runtime_engine, monkeypatch):
     tenant_id = str(uuid4())
-    enqueue_job(tenant_id, "score", age=10)
+    score = enqueue_job(tenant_id, "score", age=20)
+    export = enqueue_job(tenant_id, "research_export", age=10)
     chat = enqueue_job(tenant_id, "feedback_chat_reply")
     monkeypatch.setattr(session, "engine", runtime_engine)
     monkeypatch.setattr(router, "_is_isolated", lambda _tenant: False)
     with with_principal(job_dispatch.worker_principal_for_tenant(tenant_id)):
-        claimed = jobs._claim_next_job(worker_id="general", now=datetime.now(timezone.utc))
-    assert claimed is not None and claimed[:2] == (tenant_id, chat)
+        claimed = [jobs._claim_next_job(worker_id="general", now=datetime.now(timezone.utc)) for _ in range(3)]
+    assert [claim[1] for claim in claimed if claim] == [chat, export, score]

@@ -1,12 +1,13 @@
 # Durable jobs
 
-Status: canonical | Last verified: 2026-12-09
+Status: canonical | Last verified: 2026-12-26
 
 ## Claims, leases, and retries
 
 Claims:
 
 - Claim transactions finish before external work; finalization uses a short transaction.
+- In one tenant, a claim takes chat replies first, then research exports, then all other work, oldest first in each group.
 
 The [job catalog](../apps/api/app/services/job_catalog.py) registers seventeen
 [JobType records](../apps/api/app/services/job_types.py). Each record owns its

@@ -12,6 +12,7 @@ from app.services.job_lifecycle import interrupt_lost_attempts
 
 
 INTERACTIVE_JOB_TYPE = "feedback_chat_reply"
+EXPORT_JOB_TYPE = "research_export"
 
 
 def _ready_job_clause(now: datetime):
@@ -64,7 +65,15 @@ def claim_job(
                 )
             )
             # A chat reply is interactive: claim it before queued score and classify work (L139 queue wait).
-            .order_by(case((JobRunModel.job_type == INTERACTIVE_JOB_TYPE, 0), else_=1), JobRunModel.created_at.asc())
+            # Staff wait for an export file, and an export calls no model: claim it before that work too.
+            .order_by(
+                case(
+                    (JobRunModel.job_type == INTERACTIVE_JOB_TYPE, 0),
+                    (JobRunModel.job_type == EXPORT_JOB_TYPE, 1),
+                    else_=2,
+                ),
+                JobRunModel.created_at.asc(),
+            )
             .limit(1)
             .with_for_update(skip_locked=True)
         )
