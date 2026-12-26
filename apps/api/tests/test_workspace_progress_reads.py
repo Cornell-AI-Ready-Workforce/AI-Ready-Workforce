@@ -12,6 +12,7 @@ from app.db.session import engine
 from app.repositories.runtime import session_repository
 from app.repositories.store import store
 from app.services.candidate_workspace import workspace_service
+from app.services.cowork_brief import select_cowork_submission_snapshot
 from session_fixture_writes import save_session_in_status
 from test_candidate_workspace_api import _append_tool_step, _operation
 from test_candidate_workspace_submission import _active_deliverables, _create_session
@@ -140,6 +141,20 @@ def test_changed_progress_statement_count_is_independent_of_history(client, cand
     record_property("small_statements", len(small_reads))
     record_property("large_statements", len(large_reads))
     assert len(large_reads) == len(small_reads)
+
+
+def test_submission_snapshot_statement_count_is_independent_of_saves(workspace):
+    def select_snapshot(links):
+        session_id, *_ = workspace(links=links)
+        snapshot = session_repository.get_session(session_id).instrument_snapshot
+        events = session_repository.list_events(session_id)
+        with _capture_reads() as statements:
+            selected = select_cowork_submission_snapshot(
+                snapshot, session_id=session_id, tenant_id="tenant_a", events=events)
+        assert selected
+        return len(statements)
+
+    assert select_snapshot(links=9) == select_snapshot(links=1)
 
 
 @pytest.mark.parametrize("state, expected_reads", [

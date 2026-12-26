@@ -19,7 +19,7 @@
  "apps/api/app/services/candidate_workspace.py": 52788,
  "apps/api/app/services/case_blueprints.py": 32373,
  "apps/api/app/services/cohort_report.py": 25417,
- "apps/api/app/services/cowork_brief.py": 25085,
+ "apps/api/app/services/cowork_brief.py": 23687,
  "apps/api/app/services/demo_fixtures.py": 66953,
  "apps/api/app/services/employer_read_models.py": 63883,
  "apps/api/app/services/feedback_assistant.py": 20450,
