@@ -32,7 +32,7 @@ exporters:
       # Each published series is billed for every hour it has a sample.
       - dimensions: [[service.name, operation, outcome]]
         metric_name_selectors: ["^aiw.operation.duration$"]
-      # The scheduled jobs (assessment_autorevoke, session_timebox_sweep) run every hour, so they get no job.type series.
+      # The scheduled jobs (assessment_autorevoke, session_timebox_sweep) have samples in every hour, so they get no job.type series.
       - dimensions: [[service.name, operation, job.type, outcome]]
         metric_name_selectors: ["^aiw.operation.duration$"]
         label_matchers:
