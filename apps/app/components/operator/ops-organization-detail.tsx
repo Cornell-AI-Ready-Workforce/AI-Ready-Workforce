@@ -351,7 +351,7 @@ export function EmployeesSection({
   )
 }
 
-export type OrgStaffSectionProps = Omit<StaffTableProps, "readOnly" | "showRoleDecision"> & {
+export type OrgStaffSectionProps = Omit<StaffTableProps, "readOnly" | "showRoleDecision" | "sharedColumns"> & {
   onOpenAdd: () => void
 }
 
@@ -368,7 +368,7 @@ export function OrgStaffSection({ onOpenAdd, ...table }: OrgStaffSectionProps) {
           </Button>
         )}
       </SectionHead>
-      <StaffTable {...table} showRoleDecision />
+      <StaffTable {...table} showRoleDecision sharedColumns />
     </PortalSection>
   )
 }

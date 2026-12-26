@@ -60,6 +60,8 @@ export interface StaffTableProps {
   selfEmail?: string | null
   /** Show the Role `?` (ops org detail only). */
   showRoleDecision?: boolean
+  /** Use the column widths that the tables of ops org detail share. */
+  sharedColumns?: boolean
   /** Allowed email domain, for the email placeholder. */
   emailDomain: string
   /** Inline add form; null while closed. */
@@ -93,6 +95,7 @@ export function StaffTable({
   readOnly = false,
   selfEmail = null,
   showRoleDecision = false,
+  sharedColumns = false,
   emailDomain,
   addForm,
   onCancelAdd,
@@ -112,7 +115,14 @@ export function StaffTable({
       ) : null}
       {setupLink && !readOnly ? <SetupLinkPanel link={setupLink} onDone={onDismissSetupLink} /> : null}
       <RuledBlock>
-        <Table className={cn(portalTableClassName, portalFixedTableClassName, portalEvenRowsClassName)}>
+        {/* On its own, the table gives the row actions their room first; a long email wraps. */}
+        <Table
+          className={cn(
+            portalTableClassName,
+            sharedColumns ? portalFixedTableClassName : "min-w-[720px] [&_td]:[overflow-wrap:anywhere]",
+            portalEvenRowsClassName,
+          )}
+        >
           <TableHeader>
             <TableRow>
               <TableHead className="w-[36%]">Email</TableHead>
@@ -140,7 +150,7 @@ export function StaffTable({
                   <TableCell className="font-medium text-[var(--color-heading)]">
                     <EmailText email={member.email} />
                   </TableCell>
-                  <TableCell>{member.roleLabel}</TableCell>
+                  <TableCell className="whitespace-nowrap!">{member.roleLabel}</TableCell>
                   <TableCell>
                     <StatusBadge
                       display={describeStaffAccountStatus(member.status)}

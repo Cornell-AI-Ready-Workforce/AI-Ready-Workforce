@@ -7,7 +7,7 @@ import { PageHead, PageHeadGroup, PageTitle, PortalPage } from "@/components/por
 import { StaffTable, type StaffTableProps } from "@/components/portal/staff-table"
 import { Button } from "@/components/ui/button"
 
-export type EmployerTeamProps = Omit<StaffTableProps, "showRoleDecision"> & {
+export type EmployerTeamProps = Omit<StaffTableProps, "showRoleDecision" | "sharedColumns"> & {
   onOpenAdd: () => void
 }
 
