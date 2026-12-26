@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { axisTicks, formatCompact, formatSpendPerCall, formatUsd } from "@/components/operator/ops-usage-format"
+import { axisTicks, formatAxisUsd, formatCompact, formatSpendPerCall, formatUsd } from "@/components/operator/ops-usage-format"
 
 describe("axisTicks", () => {
   it("uses quarters when the axis can print each one exactly", () => {
@@ -12,6 +12,10 @@ describe("axisTicks", () => {
     expect(axisTicks(0.25, "spend")).toEqual([0, 0.125, 0.25])
     expect(axisTicks(10, "calls")).toEqual([0, 5, 10])
   })
+
+  it("draws only zero and the maximum when the spend maximum is below one cent", () => {
+    expect(axisTicks(0.008, "spend")).toEqual([0, 0.008])
+  })
 })
 
 describe("ops usage formatting", () => {
@@ -21,6 +25,15 @@ describe("ops usage formatting", () => {
     expect(formatUsd("0.005")).toBe("$0.01")
     // A float would drop 9540.315 to .31.
     expect(formatUsd("9540.3150000000")).toBe("$9,540.32")
+  })
+
+  it("never prints an axis value above or below what it is", () => {
+    expect(formatAxisUsd(0)).toBe("$0.00")
+    expect(formatAxisUsd(0.004)).toBe("<$0.01")
+    expect(formatAxisUsd(0.008)).toBe("<$0.01")
+    expect(formatAxisUsd(0.01)).toBe("$0.01")
+    expect(formatAxisUsd(0.025)).toBe("$0.025")
+    expect(formatAxisUsd(20)).toBe("$20.00")
   })
 
   it("compacts token counts", () => {

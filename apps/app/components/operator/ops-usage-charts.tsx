@@ -249,7 +249,8 @@ export function CategoryUsageChart({
 }) {
   const spec = USAGE_METRICS[metric]
   const rows = rowsFor(days, [category], metric)
-  const max = niceMax(Math.max(0, ...rows.map((row) => row.value)))
+  const peak = Math.max(0, ...rows.map((row) => row.value))
+  const max = niceMax(peak)
   const tone = categoryTone(category)
   const first = days[0]?.date
   const last = days[days.length - 1]?.date
@@ -266,8 +267,12 @@ export function CategoryUsageChart({
         <ReferenceLine
           y={max}
           {...DOTTED}
-          // The scale of this chart: each category has its own.
-          label={{ value: spec.axis(max), position: "insideBottomRight", offset: 0, dy: -7, fill: "var(--color-body)" }}
+          // The scale of this chart: each category has its own, and one without a value has none.
+          label={
+            peak > 0
+              ? { value: spec.axis(max), position: "insideBottomRight", offset: 0, dy: -7, fill: "var(--color-body)" }
+              : undefined
+          }
         />
         <XAxis
           dataKey="date"

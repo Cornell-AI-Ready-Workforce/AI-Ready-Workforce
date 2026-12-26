@@ -66,7 +66,9 @@ remains a label on two-task reports.
   marked with its value. The pointer shows both counts of a day.
 - Usage charts label their scale: gridlines are quarters of the maximum, or
   halves when a quarter would print rounded. Each category chart prints its
-  own maximum and its share of the selected metric.
+  own maximum and its share of the selected metric; a category without a value
+  prints no maximum. A spend maximum below one cent prints "<$0.01".
+- A share above zero but below 1 percent prints "<1%".
 - Tables that share a page have fixed column widths, so their columns line up.
   Long names wrap inside the column. An email breaks only before the "@".
 - Row actions use the neutral button. Accent text stays on the section action.

@@ -50,7 +50,9 @@ export function formatScore(value: number): string {
   return value.toFixed(1)
 }
 
+/** Whole percent; a share above zero but below 1 percent is "<1%". */
 export function formatPercent(part: number, whole: number): string {
+  if (part > 0 && part / whole < 0.01) return "<1%"
   return whole ? `${Math.round((part / whole) * 100)}%` : "—"
 }
 

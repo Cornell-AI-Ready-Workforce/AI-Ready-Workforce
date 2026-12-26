@@ -162,8 +162,8 @@ describe("OpsUsageScreen", () => {
     await hero()
 
     const categories = screen.getByRole("region", { name: "By category" })
-    const shares = () => within(categories).getAllByText(/^\d+%$/).map((share) => share.textContent)
-    expect(shares()).toEqual(["66%", "34%", "0%"])
+    const shares = () => within(categories).getAllByText(/^<?\d+%$/).map((share) => share.textContent)
+    expect(shares()).toEqual(["66%", "34%", "<1%"])
 
     await userEvent.click(screen.getByRole("button", { name: "Calls" }))
     expect(shares()).toEqual(["53%", "45%", "1%"])
