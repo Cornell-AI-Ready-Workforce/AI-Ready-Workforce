@@ -75,3 +75,10 @@ def test_save_bytes(client, name, envelope):
         # Assert the stored identity independently of the test serializer.
         actual["value"]["content_hash"] = saved["content_hash"]
     assert_golden("save", f"{name}-{envelope}", encoded(actual))
+
+
+def test_line_delta_pairs_a_common_line_inside_a_rewritten_block():
+    # In 200 lines or more the matcher skips the frequent blank line, so the block holds it on both sides.
+    before = "old\n\n"
+    after = "\n".join(f"new {number}\n" for number in range(150))
+    assert SQLWorkspaceRevisionsMixin._candidate_save_line_delta(before, after) == (298, 1)
