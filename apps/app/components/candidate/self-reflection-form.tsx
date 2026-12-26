@@ -186,7 +186,7 @@ export function SelfReflectionForm({
 
   return (
     <>
-      <div className="grid gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] p-8 sm:grid-cols-2">
+      <div className="grid gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-6 pt-5 pb-6 sm:grid-cols-2 sm:gap-10">
         {FIELDS.map((field) => {
           const id = fieldId(field.name)
           const value = valueOf(field.name)
@@ -195,12 +195,13 @@ export function SelfReflectionForm({
             <div key={field.name} className="flex flex-col gap-2">
               <Label
                 htmlFor={id}
-                className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--color-heading)]"
+                className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-heading)]"
               >
                 {field.label}
               </Label>
               <Textarea
                 id={id}
+                className="min-h-32 border-[var(--color-border-control)]"
                 ref={(node) => {
                   fieldRefs.current[field.name] = node
                 }}
@@ -217,12 +218,12 @@ export function SelfReflectionForm({
                 </p>
               ) : null}
               {!recorded && value.length >= COUNTER_THRESHOLD ? (
-                <span className="self-end text-[13px] tabular-nums text-[var(--color-muted)]">
+                <span className="self-end text-[13px] tabular-nums text-[var(--color-body)]">
                   {value.length} / {MAX_LENGTH}
                 </span>
               ) : null}
               {!recorded && value.trim().length < MIN_LENGTH ? (
-                <span className="self-end text-[13px] tabular-nums text-[var(--color-muted)]">
+                <span className="self-end text-[13px] tabular-nums text-[var(--color-body)]">
                   {value.trim().length} / {MIN_LENGTH} characters minimum
                 </span>
               ) : null}

@@ -10,6 +10,7 @@ import type { AssessmentDebriefSnapshot } from "@/actions/assessment-runs"
 import { AttemptComparisonChart } from "@/components/candidate/attempt-comparison-chart"
 import { beginTask2, nextTaskSentence } from "@/components/candidate/begin-task-2"
 import { BeginTask2Gaps, task2Gaps } from "@/components/candidate/begin-task-2-gaps"
+import { CompletionAction } from "@/components/candidate/completion-action"
 import { reportFeedbackDisplayOnce } from "@/components/candidate/feedback-display-report"
 import { FeedbackRetired, FeedbackUnavailable } from "@/components/candidate/feedback-unavailable"
 import { FeedbackUsefulnessQuestion } from "@/components/candidate/feedback-usefulness-question"
@@ -159,9 +160,9 @@ function BetweenTaskHandoff({
   }
 
   return (
-    <section id="report-reflection" className="flex scroll-mt-[22px] flex-col gap-4">
-      <h2 className="text-[25px] font-medium leading-[1.25] tracking-[-0.012em] text-heading">Reflect on Task 1</h2>
-      <p className="max-w-prose text-[17px] leading-[1.5] text-body">{REFLECTION_LEAD}</p>
+    <section id="report-reflection" className="mt-4 flex scroll-mt-[22px] flex-col gap-4 border-t border-[var(--color-border-strong)] pt-8">
+      <h2 className="text-[26px] font-medium leading-[1.25] tracking-[-0.012em] text-heading">Reflect on Task 1</h2>
+      <p className="max-w-[80ch] text-pretty text-[17px] leading-[1.5] text-label">{REFLECTION_LEAD}</p>
       <SelfReflectionForm
         sessionId={debrief.session_id}
         recorded={debrief.self_reflection_recorded}
@@ -179,26 +180,30 @@ function BetweenTaskHandoff({
           )}
           {debrief.next_attempt_start_url ? (
             // Task 2 is required: no optional / decline / skip framing.
-            <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
-              <p className="max-w-prose text-[16px] leading-[1.55] text-[var(--color-body)]">
-                {nextTaskSentence(timeLimitMinutes)}
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={nextAttemptState.status === "launching"}
-                  aria-busy={nextAttemptState.status === "launching"}
-                  onClick={() => pressBeginTask2(form)}
-                >
-                  {nextAttemptState.status === "launching" ? "Beginning Task 2" : "Begin Task 2"}
-                  <ArrowRightIcon aria-hidden="true" className="size-3.5" />
-                </Button>
-                {nextAttemptState.resumeUrl ? (
-                  <a href={nextAttemptState.resumeUrl} className={buttonVariants({ variant: "neutral" })}>
-                    Resume Task 2
-                  </a>
-                ) : null}
+            <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                <p className="text-pretty text-[16px] leading-[1.55] text-[var(--color-label)]">
+                  {nextTaskSentence(timeLimitMinutes)}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    className="px-6"
+                    disabled={nextAttemptState.status === "launching"}
+                    aria-busy={nextAttemptState.status === "launching"}
+                    onClick={() => pressBeginTask2(form)}
+                  >
+                    {nextAttemptState.status === "launching" ? "Beginning Task 2" : "Begin Task 2"}
+                    <ArrowRightIcon aria-hidden="true" className="size-3.5" />
+                  </Button>
+                  {nextAttemptState.resumeUrl ? (
+                    <a href={nextAttemptState.resumeUrl} className={buttonVariants({ variant: "neutral", size: "lg" })}>
+                      Resume Task 2
+                    </a>
+                  ) : null}
+                </div>
               </div>
               {gapsShown ? <BeginTask2Gaps gaps={gapsFor(form)} /> : null}
               {nextAttemptState.status === "launched" ? (
@@ -239,40 +244,6 @@ function AttemptComparison({ debrief }: { debrief: Debrief }) {
   const hasPriorAttemptScore = sections.some((section) => section.prior_attempt_score != null)
   if (!hasPriorAttemptScore || comparisonDimensions.length === 0) return null
   return <AttemptComparisonChart dimensions={comparisonDimensions} feedbackCondition={debrief.feedback_condition} />
-}
-
-// Completion / panel-return surface stays the LAST section on the page (owner
-// placement, 2026-08-25): the completion action follows the whole report and
-// the terminal confirmation. A valid redirect is the only completion action shown.
-function CompletionAction({ redirectUrl, code }: { redirectUrl: string | null; code: Debrief["completion_code"] }) {
-  if (redirectUrl) {
-    return (
-      <a href={redirectUrl} target="_self" className={`w-fit ${buttonVariants({ variant: "primary" })}`}>
-        Finish the survey
-      </a>
-    )
-  }
-  if (!code) return null
-  return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-4">
-      <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
-        Completion code
-      </span>
-      <p className="text-[15px] leading-[1.5] text-[var(--color-body)]">
-        Go back to the survey tab and answer the final questions. That&apos;s what confirms you
-        finished.
-      </p>
-      <code
-        aria-label="Completion code"
-        className="w-fit rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-2 font-mono text-[22px] font-semibold tracking-[0.12em] tabular-nums text-[var(--color-heading)]"
-      >
-        {code}
-      </code>
-      <p className="text-[14px] leading-[1.5] text-[var(--color-muted)]">
-        If the survey tab is gone, paste this code into the study page instead.
-      </p>
-    </div>
-  )
 }
 
 // What follows the report: the Task 2 hand-off on Task 1, else the required

@@ -197,7 +197,7 @@ function ReflectionForm({
                 firstOptionRef={firstOptionRef}
               />
             )}
-            <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
+            <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 py-5">
               <p className="max-w-prose text-[16px] leading-[1.55] text-[var(--color-body)]">
                 {nextTaskSentence(timeLimitMinutes)}
               </p>

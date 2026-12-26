@@ -42,7 +42,7 @@ export function FeedbackUsefulnessQuestion({
   firstOptionRef?: Ref<HTMLButtonElement>
 }) {
   return (
-    <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] p-8">
+    <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-6 pt-5 pb-6">
       <p className="max-w-prose text-[17px] font-medium leading-[1.4] text-[var(--color-heading)]">
         {question}
       </p>
@@ -59,7 +59,7 @@ export function FeedbackUsefulnessQuestion({
         aria-label={question}
         // aria-invalid is not supported on role="group", so only the description links the error.
         aria-describedby={unanswered ? UNANSWERED_ERROR_ID : undefined}
-        className="flex-wrap"
+        className="grid w-full grid-cols-2 sm:grid-cols-5"
       >
         {FEEDBACK_USEFULNESS_OPTIONS.map((option, index) => (
           <ToggleGroupItem
@@ -71,7 +71,7 @@ export function FeedbackUsefulnessQuestion({
             variant="outline"
             value={option.value}
             // Base UI marks the chosen item with aria-pressed (no Radix data-state).
-            className="h-9 px-4 text-[15px] aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[var(--color-accent)] aria-pressed:text-[var(--color-invert)] aria-pressed:hover:bg-[var(--color-accent)] aria-pressed:hover:text-[var(--color-invert)]"
+            className="h-10 w-full border-[var(--color-border-control)] bg-[var(--color-surface-card)] px-4 text-[15px] text-[var(--color-heading)] hover:bg-[var(--color-accent-tint)] aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[var(--color-accent)] aria-pressed:text-[var(--color-invert)] aria-pressed:hover:bg-[var(--color-accent)] aria-pressed:hover:text-[var(--color-invert)]"
           >
             {option.label}
           </ToggleGroupItem>

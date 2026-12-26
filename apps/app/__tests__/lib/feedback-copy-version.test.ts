@@ -37,6 +37,7 @@ const FRONTEND_COPY_SOURCES: Record<string, Record<string, string[] | null>> = {
     "TERMINAL_HEADING", "TERMINAL_BODY", "SURVEY_EXIT_HEADING", "SURVEY_EXIT_BODY", "LAUNCH_FAILED_ERROR",
     "OVERVIEW_LABEL", "PROCESS_GROUP_LABEL",
   ),
+  "apps/app/components/candidate/completion-action.tsx": {},
   "apps/app/components/candidate/terminal-reaction-step.tsx": {}, // REACTION_FAILED_ERROR is an exported string.
   "apps/app/components/candidate/feedback-wait-copy.ts": strings(
     "SCORING_STEPPER_FOOTER", "WAIT_HEADLINES", "WAIT_LINES", "WAIT_COPY",
