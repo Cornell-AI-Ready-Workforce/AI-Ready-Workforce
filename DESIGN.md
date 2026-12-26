@@ -72,7 +72,8 @@ remains a label on two-task reports.
 - A share above zero but below 1 percent prints "<1%".
 - Tables that share a page have fixed column widths, so their columns line up.
   A table alone on its page, such as Team, sizes its columns to its content.
-  Long names wrap inside the column. An email breaks only before the "@".
+  Long names wrap inside the column. An email can break before the "@" and
+  after a hyphen; a part that is still too long breaks inside.
 - Row actions use the neutral button. Accent text stays on the section action.
 - The Employees section accepts a dropped CSV anywhere. The dashed button in
   its heading row shows the drop target.
