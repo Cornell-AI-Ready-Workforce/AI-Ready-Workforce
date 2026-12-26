@@ -10,8 +10,8 @@ import { readWaitWatch, WAIT_HEADLINES, watchWaitCard } from "./support/feedback
 
 // Needs `make qa-stack`: the smoke provider scores a submitted session in
 // seconds, with no model call. The wait test submits through the UI; the
-// drawer test seeds a submitted session in the chat arm.
-// The drawer's history comes from a browser route, so no chat message reaches
+// chat test seeds a submitted session in the chat arm.
+// The chat's history comes from a browser route, so no chat message reaches
 // a model. The 90 s and 120 s wait headlines and the stage-to-step mapping are
 // covered in Vitest, not here.
 const REPORT_TIMEOUT = 180_000
@@ -49,7 +49,7 @@ test("the report opens on its own, and a wait card, when it shows, has the stepp
   expect(watch.duplicateDurationOnWaitCard, "duplicate duration estimates on the wait card").toBe(false)
 })
 
-// A synthetic, delivered history long enough to fill the drawer.
+// A synthetic, delivered history long enough to fill the chat window.
 function cannedChat() {
   const messages = Array.from({ length: 10 }, (_, index) => ({
     id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
@@ -58,26 +58,29 @@ function cannedChat() {
     status: "delivered",
     text: index % 2 === 0
       ? `E2E question ${index / 2 + 1}: what could I try next time?`
-      : `E2E reply ${(index + 1) / 2}. ${"This synthetic line fills the drawer so its height and scrolling can be measured. ".repeat(3)}`,
+      : `E2E reply ${(index + 1) / 2}. ${"This synthetic line fills the window so its height and scrolling can be measured. ".repeat(3)}`,
   }))
   return { available: true, opened: true, candidate_message_count: 5, candidate_message_limit: 40, messages, suggestion_chips: [] }
 }
 
-const drawerGeometry = (browser: Browser) =>
+const chatGeometry = (browser: Browser) =>
   browser.evaluate(() => {
     let card = document.querySelector<HTMLElement>('[data-testid="report-overview"]')!
     while (card.parentElement && getComputedStyle(card.parentElement).display !== "grid") card = card.parentElement
-    const drawer = document.querySelector<HTMLElement>('aside[aria-label="Chat about your feedback"]')
-    const list = drawer?.querySelector<HTMLElement>('[aria-live="polite"]') ?? null
+    const chat = document.querySelector<HTMLElement>('aside[aria-label="Chat about your feedback"]')
+    const list = chat?.querySelector<HTMLElement>('[aria-live="polite"]') ?? null
     const box = (element: HTMLElement) => {
-      const { left, top, width, height, right } = element.getBoundingClientRect()
-      return { left, top, width, height, right }
+      const { left, top, width, height, right, bottom } = element.getBoundingClientRect()
+      return { left, top, width, height, right, bottom }
     }
+    const cards = [...card.querySelectorAll<HTMLElement>('[data-slot="card"]')].map((element) => element.getBoundingClientRect().right)
     return {
       viewportWidth: document.documentElement.clientWidth,
+      viewportHeight: document.documentElement.clientHeight,
       card: box(card),
-      drawer: drawer && getComputedStyle(drawer).display !== "none" ? box(drawer) : null,
-      rightGap: drawer ? document.documentElement.clientWidth - drawer.getBoundingClientRect().right : null,
+      cardsRight: Math.max(...cards),
+      chat: chat ? box(chat) : null,
+      chatInReport: chat !== null && card.contains(chat),
       listOverflows: list ? list.scrollHeight > list.clientHeight : null,
     }
   })
@@ -88,7 +91,7 @@ const scrollPageTo = (browser: Browser, y: number) =>
     return window.scrollY
   }, y)
 
-test("the feedback chat drawer is open on load beside the centred report and sizes to the viewport", { timeout: 480_000 }, async ({ app, screen, browser }) => {
+test("the feedback chat is open on load in the corner, clears the report cards and minimizes to a button", { timeout: 480_000 }, async ({ app, screen, browser }) => {
   const seeded = await seedCandidateSession(app.baseUrl, "submitted", "ai_feedback_chat")
   // The history load the report's load makes answers with the canned transcript.
   const chat = cannedChat()
@@ -102,44 +105,47 @@ test("the feedback chat drawer is open on load beside the centred report and siz
   const report = screen.getByTestId("report-overview")
   await expect(report).toBeVisible({ timeout: REPORT_TIMEOUT })
 
-  // Owner pick 3A: the drawer is open with the report, with no control to hide it.
-  const drawer = screen.getByRole("complementary", "Chat about your feedback")
-  await expect(drawer).toBeVisible()
-  await expect(drawer.getByText(chat.messages[0].text)).toBeVisible()
+  // Owner pick 3A: the chat is open with the report.
+  const window = screen.getByRole("complementary", "Chat about your feedback")
+  await expect(window).toBeVisible()
+  await expect(window.getByText(chat.messages[0].text)).toBeVisible()
   await scrollPageTo(browser, 0)
 
-  // 1673 x 1000: the report stays centred; the drawer sits 32 px from the right
-  // edge, its top on the report card's top.
-  const open = await drawerGeometry(browser)
-  expect(open.drawer).not.toBeNull()
-  expect(open.card.left).toBeCloseTo((open.viewportWidth - open.card.width) / 2, 0)
-  expect(open.drawer!.width).toBeGreaterThanOrEqual(300)
-  expect(open.drawer!.width).toBeLessThanOrEqual(370)
-  expect(open.rightGap).toBeCloseTo(32, 0)
-  expect(open.drawer!.top).toBeCloseTo(open.card.top, 0)
-  expect(open.drawer!.height).toBeGreaterThanOrEqual(460)
-  expect(open.drawer!.height).toBeLessThanOrEqual(640)
-  expect(open.listOverflows, "the message list scrolls inside the drawer").toBe(true)
-  await app.screenshot("feedback-drawer-1673x1000")
-
-  // Scrolled, the drawer sticks 16 px below the viewport top.
-  expect(await scrollPageTo(browser, 700)).toBe(700)
-  await expect.poll(async () => (await drawerGeometry(browser)).drawer!.top).toBeCloseTo(16, 0)
-  await scrollPageTo(browser, 0)
-
-  // Short viewports: at most 640 px or the viewport less 32 px, at least 460 px.
-  for (const [height, expected] of [[700, 640], [600, 568], [480, 460]]) {
-    await browser.setViewport({ width: 1673, height })
-    await scrollPageTo(browser, 0)
-    await expect.poll(async () => Math.round((await drawerGeometry(browser)).drawer!.height), { message: `drawer height at 1673 x ${height}` }).toBe(expected)
+  // The report is centred. The chat sits 20 px from the right and bottom edges
+  // and stops before the report's cards. From 1366 px down it covers only the
+  // report frame's empty edge.
+  for (const [width, height, chatHeight] of [[1673, 1000, 640], [1440, 900, 640], [1280, 800, 640], [1200, 900, 640], [1673, 600, 560], [1673, 480, 440]]) {
+    await browser.setViewport({ width, height })
+    const at = `at ${width} x ${height}`
+    await expect.poll(async () => Math.round((await chatGeometry(browser)).chat!.height), { message: `chat height ${at}` }).toBe(chatHeight)
+    const open = await chatGeometry(browser)
+    expect(open.card.left, `centred ${at}`).toBeCloseTo((open.viewportWidth - open.card.width) / 2, 0)
+    expect(open.viewportWidth - open.chat!.right, `right edge ${at}`).toBeCloseTo(20, 0)
+    expect(open.viewportHeight - open.chat!.bottom, `bottom edge ${at}`).toBeCloseTo(20, 0)
+    expect(open.chat!.left, `the chat clears the cards ${at}`).toBeGreaterThanOrEqual(open.cardsRight - 1)
+    expect(open.listOverflows, `the message list scrolls ${at}`).toBe(true)
   }
 
-  // 1200 x 900: the report card moves to a 32 px left gutter at 744 px wide.
-  await browser.setViewport({ width: 1200, height: 900 })
+  // Minimized: a button takes the window's corner and the report does not move.
+  await browser.setViewport({ width: 1440, height: 900 })
   await scrollPageTo(browser, 0)
-  await expect.poll(async () => Math.round((await drawerGeometry(browser)).card.left)).toBe(32)
-  const narrow = await drawerGeometry(browser)
-  expect(narrow.card.width).toBeCloseTo(744, 0)
-  expect(narrow.rightGap).toBeCloseTo(32, 0)
-  await app.screenshot("feedback-drawer-1200x900")
+  const composer = window.getByRole("textbox", "Type a question")
+  await composer.fill("E2E draft question")
+  const before = await chatGeometry(browser)
+  await app.screenshot("feedback-chat-open-1440x900")
+  await window.getByRole("button", "Minimize chat").click()
+  await expect(window).toHaveCount(0)
+  const openChat = screen.getByRole("button", "Chat about your feedback")
+  await expect(openChat).toBeVisible()
+  expect((await chatGeometry(browser)).card).toEqual(before.card)
+  await app.screenshot("feedback-chat-minimized-1440x900")
+  await openChat.click()
+  await expect(window).toBeVisible()
+  await expect(composer).toHaveValue("E2E draft question")
+
+  // At 1160 px the chat sits in the report, with no minimize control.
+  await browser.setViewport({ width: 1160, height: 900 })
+  await expect.poll(async () => (await chatGeometry(browser)).chatInReport).toBe(true)
+  await expect(window.getByRole("button", "Minimize chat")).toHaveCount(0)
+  await app.screenshot("feedback-chat-1160x900")
 })

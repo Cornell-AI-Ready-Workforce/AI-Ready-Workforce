@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react"
 
 // The same pattern as use-mobile.ts, duplicated because that hook is
 // fixed at the shadcn sidebar's 768 px breakpoint.
-const NARROW_QUERY = "(width < 1041px)"
+const NARROW_QUERY = "(width < 1161px)"
 
 function subscribeToNarrow(onChange: () => void): () => void {
   const query = window.matchMedia(NARROW_QUERY)

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { fourDSections } from "@/components/candidate/card-report"
-import { FeedbackChatDrawer, FeedbackChatProvider } from "@/components/candidate/feedback-chat"
+import { FeedbackChatProvider, FeedbackChatWindow } from "@/components/candidate/feedback-chat"
 import { Card } from "@/components/ui/card"
 import type { FluencyDimensionSection } from "@/lib/aiw/types"
 
@@ -14,27 +14,28 @@ export interface StepsChat {
   oneTask: boolean
 }
 
-// The page: a report frame of at most 1040 px, or 760 px with the chat. With
-// the chat (owner pick 3A: open from the report's load) the drawer takes a
-// second 300–370 px column above 1040 px; at 1040 px and below, and without the
-// chat, there is one column.
-// Pilot feedback item 07 (Option A): the report stays centred, and the drawer
-// docks 32 px from the right edge. The report moves left only as far as it
-// must to clear the drawer and its 22 px gap (760 + 22 + 370 + 32 = 1184 px),
-// and below 1216 px the pair fills the width as one block. The chat sets each
-// side's padding: Tailwind emits `sm:` rules after the `min-[1041px]:` rules,
-// so a symmetric `sm:px-8` would override the computed left padding and pin
-// the report 32 px from the left edge. The arm 3 page keeps the chat provider
-// mounted while the chat is not available, so the report under it keeps its
-// state when the chat starts or ends.
+// The page: one centred report frame of at most 1040 px. With the chat above
+// 1160 px, the frame leaves a margin on each side for the corner window
+// (`--chat-w`), its 20 px edge and a 16 px gap. From 1366 px down the frame
+// stays 696 px wide, and the window covers only the frame's empty 32 px edge.
+// Below 1272 px the frame gets narrower, so that the window still stops at the
+// cards. The report keeps its place while the chat is open, minimized or ended
+// (L787). At 1160 px and below the chat sits in the report, which leaves one
+// column. The arm 3 page keeps the chat provider mounted while the chat is not
+// available, so the report under it keeps its state when the chat starts or ends.
+const CHAT_COLUMNS =
+  "sm:max-[1161px]:px-8 min-[1161px]:max-w-none min-[1161px]:px-0 min-[1161px]:[--chat-w:clamp(300px,21.67vw,400px)] min-[1161px]:grid-cols-[max(min(696px,calc(100%_-_576px)),min(1040px,calc(100%_-_2_*_var(--chat-w)_-_72px)))] min-[1161px]:justify-center"
+
 export function StepsReportLayout({ chat = null, children }: { chat?: StepsChat | null; children: ReactNode }) {
-  const columns = chat?.available
-    ? "sm:pr-8 sm:max-[1041px]:pl-8 min-[1041px]:max-w-none min-[1041px]:grid-cols-[minmax(0,760px)_minmax(300px,370px)] min-[1041px]:justify-between min-[1041px]:pl-[max(32px,min(calc((100%_-_760px)_/_2),calc(100%_-_1184px)))]"
-    : "sm:max-w-[1104px] sm:px-8"
   const page = (
-    <div className={`mx-auto grid w-full max-w-[824px] items-start gap-[22px] px-4 py-12 ${columns}`}>
-      <Card className="min-w-0 gap-0 rounded-[var(--radius-card)] bg-canvas px-4 pt-8 pb-10 sm:px-10">{children}</Card>
-      <FeedbackChatDrawer placement="column" />
+    <div className={`mx-auto grid w-full max-w-[824px] items-start px-4 py-12 ${chat ? CHAT_COLUMNS : "sm:max-w-[1104px] sm:px-8"}`}>
+      <Card
+        data-chat={chat ? "" : undefined}
+        className="group/report min-w-0 gap-0 rounded-[var(--radius-card)] bg-canvas px-4 pt-8 pb-10 sm:px-10 min-[1161px]:data-chat:px-8"
+      >
+        {children}
+      </Card>
+      <FeedbackChatWindow placement="corner" />
     </div>
   )
   if (!chat) return page

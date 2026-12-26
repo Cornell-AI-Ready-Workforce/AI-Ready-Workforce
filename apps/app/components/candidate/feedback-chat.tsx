@@ -1,17 +1,17 @@
 "use client"
 
-import { createContext, Fragment, use, useRef, useState, type ReactNode } from "react"
+import { createContext, use, useRef, useState, type ReactNode } from "react"
+import { flushSync } from "react-dom"
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowUpIcon } from "lucide-react"
+import { ArrowUpIcon, MinusIcon } from "lucide-react"
 
-import { Prose } from "@/components/ui/prose"
 import { Button } from "@/components/ui/button"
 import { FeedbackChatChipRow } from "@/components/candidate/feedback-chat-chips"
 import { feedbackChatChips, lossChipLabel, type ChipDimension } from "@/components/candidate/feedback-chat-chip-list"
+import { MinimizedChat } from "@/components/candidate/feedback-chat-minimized"
+import { ChatTranscript, SEND_FAILED, type UnsentMessage } from "@/components/candidate/feedback-chat-transcript"
 import { Textarea } from "@/components/ui/textarea"
-import { useElapsedSeconds } from "@/hooks/use-elapsed-seconds"
 import { useNarrowPage } from "@/hooks/use-narrow-page"
-import { sanitizeQuotingText } from "@/lib/aiw/candidate-feedback-sanitize"
 import { CandidateApiClient, CandidateApiError } from "@/lib/aiw/candidate-client"
 import type {
   FeedbackChatClosedErrorCode,
@@ -19,30 +19,26 @@ import type {
   FeedbackChatState,
 } from "@/lib/aiw/types"
 
-// WS22 arm 3: the chat drawer beside the Task 1 report (owner mock
-// feedback-chat-design.html, section `mock`). Owner pick 3A (15 Oct 2026,
-// replaces L60): the drawer is open when the report loads, the person cannot
-// hide it, and the report's load loads the history from GET …/feedback-chat.
+// WS22 arm 3: the chat with the Task 1 report. The chat is open when the report
+// loads, and the report's load loads the history from GET …/feedback-chat
+// (owner pick 3A, 15 Oct 2026). Above 1160 px it is a window in the page's
+// bottom right corner, and the person can minimize it to a button (L787).
 // It starts with no messages and never blocks Begin Task 2. Each send is one
 // POST that answers 202 with the stored question and a pending reply (L139);
-// the drawer polls the history until no reply is pending. Owner pick 4B: each
+// the chat polls the history until no reply is pending. Owner pick 4B: each
 // dimension card has a button that sends a message about that card.
 
-// L139: the drawer polls the history this often while a reply is pending.
+// L139: the chat polls the history this often while a reply is pending.
 // L165: every second.
 const POLL_INTERVAL_MS = 1000
 
 const HEADING = "Chat about your feedback"
-const ASSISTANT_NAME = "Feedback assistant"
-const RESPONDING = "Thinking…"
-const STILL_WORKING = "Still writing. This can take a minute."
 const COMPOSER_LABEL = "Type a question"
 const LOADING = "Loading the chat"
 const LOAD_FAILED = "The chat couldn’t load."
-const SEND_FAILED = "Your message couldn’t be sent. Try again."
-const REPLY_FAILED = "The reply failed. Try again."
 const TOO_LONG = "Your message is over 8,000 characters. Shorten it and send again."
 const CLOSED = "The chat is closed."
+const MINIMIZE_LABEL = "Minimize chat"
 const TALK_LABEL = "Let’s talk about this"
 
 function talkMessage(dimensionLabel: string): string {
@@ -50,7 +46,7 @@ function talkMessage(dimensionLabel: string): string {
 }
 
 // L90: the backend refuses a longer message with a 422, which the proxy turns
-// into a generic error, so the drawer refuses it first. Counted in code points,
+// into a generic error, so the chat refuses it first. Counted in code points,
 // as the backend counts them.
 const MAX_MESSAGE_CHARACTERS = 8000
 
@@ -64,12 +60,12 @@ const CLOSED_ERROR_CODES: ReadonlySet<string> = new Set<FeedbackChatClosedErrorC
 ])
 
 // Spec §6a: a closed or ineligible chat answers 409 with one of these codes.
-// Retrying cannot help, so the drawer says the chat is closed instead.
+// Retrying cannot help, so the window says the chat is closed instead.
 function isChatClosedError(error: unknown): boolean {
   return error instanceof CandidateApiError && error.status === 409 && CLOSED_ERROR_CODES.has(error.errorCode)
 }
 
-// The backend refuses a message past the limit with this 409. The drawer then
+// The backend refuses a message past the limit with this 409. The window then
 // shows the limit line, as for a history load that reports the limit reached.
 function isTurnLimitError(error: unknown): boolean {
   return error instanceof CandidateApiError && error.status === 409 && error.errorCode === "feedback_chat_turn_limit"
@@ -102,7 +98,7 @@ function ChatEndStatus({ end, limit }: { end: ChatEnd; limit: number | undefined
 }
 
 // L139: a reply whose job has not finished. The server ends every pending row
-// as delivered or failed, so the drawer never times one out itself.
+// as delivered or failed, so the chat never times one out itself.
 function hasPendingReply(messages: FeedbackChatMessage[] | undefined): boolean {
   return messages?.some((message) => message.status === "pending") ?? false
 }
@@ -110,167 +106,6 @@ function hasPendingReply(messages: FeedbackChatMessage[] | undefined): boolean {
 // Nothing sends while a send waits for its answer or a stored reply is pending.
 function awaitingReply(messages: FeedbackChatMessage[], pendingText: string | null): boolean {
   return pendingText !== null || hasPendingReply(messages)
-}
-
-// At 1040 px and below the drawer sits in the report, before the reflection;
-// above it the drawer is a column beside the report. The server and hydration
-// renders take the column, and React then re-renders at the real width.
-// The drawer reads at the steps report's 14 px text scale (owner pick, 5 Oct
-// 2026). The composer stays 16 px: a smaller input makes iPhone Safari zoom in.
-function YouMessage({ text }: { text: string }) {
-  return (
-    <div className="ml-auto flex max-w-[92%] flex-col gap-1 rounded-[12px] rounded-tr-[4px] bg-[var(--color-accent)] px-3 py-2.5 text-[var(--color-invert)]">
-      <span className="text-[11px] font-medium uppercase tracking-[0.1em] opacity-80">You</span>
-      <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.5]">{text}</p>
-    </div>
-  )
-}
-
-function AssistantMessage({ text }: { text: string }) {
-  return (
-    <div className="mr-auto flex max-w-[92%] flex-col gap-1 rounded-[12px] rounded-tl-[4px] bg-[var(--color-surface-subtle)] px-3 py-2.5">
-      <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--color-muted)]">{ASSISTANT_NAME}</span>
-      <Prose body={text} variant="report" />
-    </div>
-  )
-}
-
-function ChatFailure({
-  text,
-  onRetry,
-  retryDisabled,
-}: {
-  text: string
-  onRetry: (() => void) | null
-  retryDisabled: boolean
-}) {
-  return (
-    <div
-      role="alert"
-      className="mr-auto flex max-w-[92%] flex-col items-start gap-2 rounded-[12px] rounded-tl-[4px] border border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-3 py-2.5"
-    >
-      <p className="text-[14px] leading-[1.5] text-[var(--color-heading)]">{text}</p>
-      {onRetry ? (
-        <Button type="button" variant="neutral" size="sm" disabled={retryDisabled} onClick={onRetry}>
-          Retry
-        </Button>
-      ) : null}
-    </div>
-  )
-}
-
-// Deterministic job-running row (DESIGN §8: named state and elapsed time, no
-// animated dots). The row for a send still on its way anchors the clock at
-// mount; a stored pending reply anchors it at its `created_at`, so the clock
-// survives a reload.
-function AssistantResponding({ startedAt }: { startedAt?: number }) {
-  const elapsedSeconds = useElapsedSeconds(startedAt)
-  return (
-    <div role="status" className="mr-auto flex items-center gap-2 text-[14px] text-[var(--color-body)]">
-      <span className="size-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
-      {elapsedSeconds >= 60 ? STILL_WORKING : RESPONDING}
-      <span className="tabular-nums text-[var(--color-muted)]" aria-hidden="true">
-        {elapsedSeconds}s
-      </span>
-    </div>
-  )
-}
-
-// Keeps the newest message in view. The sentinel is keyed by the item count and
-// the last reply's status, so it remounts (and this ref runs) exactly when the
-// list grows or a pending reply ends.
-function scrollParentToEnd(node: HTMLDivElement | null): void {
-  const body = node?.parentElement
-  if (body) body.scrollTop = body.scrollHeight
-}
-
-function lastCandidateText(messages: FeedbackChatMessage[]): string | null {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    const message = messages[index]
-    if (message.role === "candidate" && message.text) return message.text
-  }
-  return null
-}
-
-// A question that never reached the Feedback assistant while another draft sat
-// in the composer. It stays in the list with its own Retry until that Retry runs.
-interface UnsentMessage {
-  id: number
-  text: string
-}
-
-// The message list. A pending reply shows the running row in its place, and
-// nothing once the chat is closed, because it will not be answered here. Only
-// the last failed reply offers Retry, which resends the question before it. A
-// delivered reply with no text reads as failed. The send still on its way
-// sits right after the stored rows, where its stored rows land, so the handoff
-// does not move it.
-function ChatTranscript({
-  messages,
-  pendingText,
-  unsent,
-  canSend,
-  closed,
-  limitReached,
-  onSend,
-  onRetryUnsent,
-}: {
-  messages: FeedbackChatMessage[]
-  pendingText: string | null
-  unsent: UnsentMessage[]
-  canSend: boolean
-  closed: boolean
-  /** At the limit a Retry would only be refused, so no failed reply or unsent question offers one. */
-  limitReached: boolean
-  onSend: (text: string) => void
-  onRetryUnsent: (message: UnsentMessage) => void
-}) {
-  const last = messages.at(-1)
-  const retryText =
-    !limitReached && last?.role === "assistant" && (last.status === "failed" || !sanitizeQuotingText(last.text))
-      ? lastCandidateText(messages)
-      : null
-  return (
-    <>
-      {messages.map((message) => {
-        if (message.role === "candidate") return <YouMessage key={message.id} text={message.text ?? ""} />
-        if (message.status === "pending") {
-          return closed ? null : <AssistantResponding key={message.id} startedAt={Date.parse(message.created_at)} />
-        }
-        const text = message.status === "delivered" ? sanitizeQuotingText(message.text) : null
-        if (text) return <AssistantMessage key={message.id} text={text} />
-        return (
-          <ChatFailure
-            key={message.id}
-            text={REPLY_FAILED}
-            onRetry={message === last && retryText ? () => onSend(retryText) : null}
-            retryDisabled={!canSend}
-          />
-        )
-      })}
-      {pendingText === null ? null : (
-        <>
-          <YouMessage text={pendingText} />
-          <AssistantResponding />
-        </>
-      )}
-      {unsent.map((message) => (
-        <Fragment key={`unsent-${message.id}`}>
-          <YouMessage text={message.text} />
-          <ChatFailure
-            text={SEND_FAILED}
-            onRetry={limitReached ? null : () => onRetryUnsent(message)}
-            retryDisabled={!canSend}
-          />
-        </Fragment>
-      ))}
-      <div
-        key={`${messages.length}-${last?.status}-${pendingText === null ? 0 : 1}-${unsent.map((message) => message.id).join(".")}`}
-        ref={scrollParentToEnd}
-        aria-hidden="true"
-      />
-    </>
-  )
 }
 
 // The chips show only until the first message (pilot feedback item 09).
@@ -301,7 +136,7 @@ export interface FeedbackChatSource {
   oneTask: boolean
 }
 
-// The chat's one state owner, shared by the drawer and the cards' talk
+// The chat's one state owner, shared by the window and the cards' talk
 // buttons. It mounts with the report, so the history loads, and the backend
 // logs the chat as opened, when the report loads (owner pick 3A). With no
 // source (the chat is not available, or it ended at the Task 2 launch) it
@@ -335,7 +170,12 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
   // re-entry guard is a ref.
   const inFlightRef = useRef(false)
   const narrow = useNarrowPage()
-  const drawerRef = useRef<HTMLElement>(null)
+  const windowRef = useRef<HTMLElement>(null)
+  // The replies that had finished when the person minimized the chat; null while
+  // it is open. A later one marks the button.
+  const [repliesAtMinimize, setRepliesAtMinimize] = useState<number | null>(null)
+  const openButtonRef = useRef<HTMLButtonElement>(null)
+  const composerRef = useRef<HTMLTextAreaElement>(null)
 
   const messages = chat.data?.messages ?? []
   // A failed poll keeps the loaded history, so these read the data, not the
@@ -343,10 +183,27 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
   const end = chatEnd(chat.data, chat.error, refusedSend)
   const available = chat.data !== undefined && end === null
   const canSend = available && !awaitingReply(messages, pendingText)
+  const finishedReplies = messages.filter((message) => message.role === "assistant" && message.status !== "pending").length
+  // The window in the report has no minimize control, so it is never minimized.
+  const minimized = !narrow && repliesAtMinimize !== null
 
   function changeDraft(value: string): void {
     draftRef.current = value
     setDraft(value)
+  }
+
+  // The pressed control goes away, so focus moves to the control that replaces it.
+  function minimize(): void {
+    // Until the history loads, its replies are not counted, so none of them is new.
+    flushSync(() => setRepliesAtMinimize(chat.data === undefined ? Infinity : finishedReplies))
+    openButtonRef.current?.focus()
+  }
+
+  function reopen(): void {
+    flushSync(() => setRepliesAtMinimize(null))
+    // A chat that takes no messages has its composer off, so the window takes focus.
+    if (composerRef.current?.disabled) windowRef.current?.focus()
+    else composerRef.current?.focus()
   }
 
   // Only a composer send clears the composer; a chip, a talk button or a Retry
@@ -373,7 +230,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     } catch (error) {
       const refusal = sendRefusal(error)
       if (refusal) {
-        setRefusedSend(refusal)
+        flushSync(() => setRefusedSend(refusal))
       } else if (draftRef.current.trim()) {
         unsentIdRef.current += 1
         const id = unsentIdRef.current
@@ -382,18 +239,24 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
         setSendError(SEND_FAILED)
         changeDraft(body)
       }
+      // A failed send leaves no reply to mark, so a minimized chat opens to show
+      // it. Focus moves only from the button that goes away.
+      if (openButtonRef.current && document.activeElement === openButtonRef.current) reopen()
+      else setRepliesAtMinimize(null)
     }
     inFlightRef.current = false
     setPendingText(null)
   }
 
   // Owner pick 4B: a card's button sends a plain message by the chips' path.
-  // At 1040 px and below the drawer sits in the report; bring it into view.
+  // A minimized chat opens. At 1160 px and below the window sits in the report;
+  // bring it into view.
   function talkAbout(dimensionLabel: string): void {
+    if (minimized) reopen()
     void send(talkMessage(dimensionLabel), "button")
     if (!narrow) return
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    drawerRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
+    windowRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
   }
 
   if (source === null) return null
@@ -412,41 +275,66 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     send,
     talkAbout,
     narrow,
-    drawerRef,
+    windowRef,
+    minimized,
+    newReply: repliesAtMinimize !== null && finishedReplies > repliesAtMinimize,
+    minimize,
+    reopen,
+    openButtonRef,
+    composerRef,
   }
 }
 
 const FeedbackChatContext = createContext<ReturnType<typeof useFeedbackChat>>(null)
 
-// With a null source the drawer and the talk rows render nothing.
+// With a null source the window and the talk rows render nothing.
 export function FeedbackChatProvider({ source, children }: { source: FeedbackChatSource | null; children: ReactNode }) {
   const chat = useFeedbackChat(source)
   return <FeedbackChatContext value={chat}>{children}</FeedbackChatContext>
 }
 
-// The drawer shows in one place at a time: in the column beside the report
-// above 1040 px, and in the report, where the offer card was, at and below it.
-// Outside a FeedbackChatProvider it renders nothing.
-export function FeedbackChatDrawer({ placement }: { placement: "column" | "report" }) {
+// One height from the first paint, so the header stays in place when a message arrives.
+const CORNER =
+  "fixed right-5 bottom-5 z-40 h-[min(640px,calc(100dvh_-_40px))] w-(--chat-w) shadow-[var(--shadow-ambient)] ring-1 ring-[var(--color-border-strong)]"
+// At most the viewport height less 32 px, so a short screen keeps the composer in view (L188).
+const IN_REPORT =
+  "max-h-[min(640px,calc(100dvh_-_32px))] min-h-[460px] min-w-0 border border-border-default shadow-[var(--shadow-soft)]"
+
+// The window shows in one place at a time: in the page's bottom right corner
+// above 1160 px, and in the report, before the reflection, at and below it. The
+// server and hydration renders take the corner, and React then re-renders at
+// the real width. Outside a FeedbackChatProvider it renders nothing.
+export function FeedbackChatWindow({ placement }: { placement: "corner" | "report" }) {
   const state = use(FeedbackChatContext)
   if (state === null || state.narrow !== (placement === "report")) return null
-  const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingText, unsent, sendError, send, drawerRef } =
-    state
+  const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingText, unsent, sendError, send } = state
+  const { windowRef, minimized, newReply, minimize, reopen, openButtonRef, composerRef } = state
   const closed = end === "closed"
+  const corner = placement === "corner"
+
+  if (minimized) return <MinimizedChat label={HEADING} newReply={newReply} onOpen={reopen} ref={openButtonRef} />
 
   return (
     <aside
-      ref={drawerRef}
-      aria-label="Chat about your feedback"
-      // At every width the drawer is at least 460 px tall and at most 640 px or
-      // the viewport height less 32 px, whichever is smaller, so a short screen
-      // keeps the composer in view (L188). Above 1040 px it is a sticky column:
-      // on load its top lines up with the report card's top, and while the page
-      // scrolls it sticks 16 px below the viewport top.
-      className="flex max-h-[min(640px,calc(100dvh_-_32px))] min-h-[460px] min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-border-default bg-surface-card shadow-[var(--shadow-soft)] min-[1041px]:sticky min-[1041px]:top-4 min-[1041px]:self-start"
+      ref={windowRef}
+      aria-label={HEADING}
+      tabIndex={corner ? -1 : undefined}
+      className={`flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface-card outline-none ${corner ? CORNER : IN_REPORT}`}
     >
       <div className="flex items-center gap-2 border-b border-border-default px-4 py-3">
         <h2 className="flex-1 text-[15px] font-medium text-[var(--color-heading)]">{HEADING}</h2>
+        {corner ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={MINIMIZE_LABEL}
+            onClick={minimize}
+            className="-my-1 -mr-1.5 size-8 border-transparent p-0"
+          >
+            <MinusIcon className="size-4" aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
       <div aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
         {chat.isPending ? (
@@ -485,16 +373,18 @@ export function FeedbackChatDrawer({ placement }: { placement: "column" | "repor
       {/* The workspace composer's box and keys (chat-composer.tsx), kept
           separate because that one carries context chips, queueing and dictation.
           The draft grows to six lines, then scrolls (pilot feedback item 10). Its
-          32 px line box centres one line on the send button. */}
-      <div className="px-4 py-2">
+          32 px line box centres one line on the send button. The text is 16 px: a
+          smaller input makes iPhone Safari zoom in. */}
+      <div className="px-4 pt-2 pb-4">
         <form
-          className="flex items-end gap-2.5 rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-2.5 shadow-[var(--shadow-soft)] has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-[var(--color-accent)]"
+          className="flex items-end gap-2.5 rounded-[var(--radius-card)] border border-[var(--color-border-control)] bg-[var(--color-surface-card)] px-3 py-2.5 shadow-[var(--shadow-soft)] has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-[var(--color-accent)]"
           onSubmit={(event) => {
             event.preventDefault()
             void send(draft, "composer")
           }}
         >
           <Textarea
+            ref={composerRef}
             rows={1}
             value={draft}
             onChange={(event) => changeDraft(event.target.value)}
@@ -508,7 +398,7 @@ export function FeedbackChatDrawer({ placement }: { placement: "column" | "repor
             placeholder={COMPOSER_LABEL}
             aria-label={COMPOSER_LABEL}
             disabled={!available}
-            className="max-h-38 min-h-8 flex-1 resize-none border-0 bg-transparent px-0 py-1 text-[16px] leading-[1.5] text-[var(--color-label)] shadow-none outline-none placeholder:text-[var(--color-muted)] focus-visible:border-0 focus-visible:ring-0"
+            className="max-h-38 min-h-8 flex-1 resize-none border-0 bg-transparent px-0 py-1 text-[16px] leading-[1.5] text-[var(--color-label)] shadow-none outline-none placeholder:text-[var(--color-body)] focus-visible:border-0 focus-visible:ring-0"
           />
           <Button
             type="submit"

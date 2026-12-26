@@ -23,6 +23,7 @@ FEEDBACK_COPY_SOURCE_SHA256 = {
     "v0.1.16": "fdf2f8f73c206193b56a411405fca71088e368e5ff180ec0cfffbeaa242eb104",
     "v0.1.17": "06642ebc71b267122561509c82c0a299b6bccf08b4dc0664d5a028b55d63c6c2",
     "v0.1.18": "06642ebc71b267122561509c82c0a299b6bccf08b4dc0664d5a028b55d63c6c2",
+    "v0.1.19": "06642ebc71b267122561509c82c0a299b6bccf08b4dc0664d5a028b55d63c6c2",
 }
 
 # Constant values only: no dictionary keys, constructor metadata, or prompt text.

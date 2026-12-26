@@ -2,7 +2,7 @@ import type { Ref } from "react"
 import { ArrowRightIcon, CheckIcon } from "lucide-react"
 
 import { fourDSections, hasOverallScore } from "@/components/candidate/card-report"
-import { FeedbackChatDrawer, FeedbackChatTalkRow } from "@/components/candidate/feedback-chat"
+import { FeedbackChatTalkRow, FeedbackChatWindow } from "@/components/candidate/feedback-chat"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { DefinitionGloss } from "@/components/ui/definition-gloss"
@@ -365,7 +365,11 @@ function StepsDimensionCard({
           )}
         </div>
         {lines === "ready" ? (
-          <div className={`grid gap-6 ${improve.length > 0 ? "sm:grid-cols-2 sm:gap-10" : ""}`}>
+          // The report beside the corner chat is under 696 px wide below a 1272 px
+          // page, so there the two columns stack.
+          <div
+            className={`grid gap-6 ${improve.length > 0 ? "sm:grid-cols-2 sm:gap-10 min-[1161px]:group-data-chat/report:gap-8 min-[1161px]:max-[1272px]:group-data-chat/report:grid-cols-1 min-[1161px]:max-[1272px]:group-data-chat/report:gap-6" : ""}`}
+          >
             <LineColumn label={DID_WELL_LABEL} items={didWell} kind="did_well" topTipIndex={null} />
             {improve.length > 0 ? (
               <LineColumn label={WAYS_TO_IMPROVE_LABEL} items={improve} kind="improve" topTipIndex={topTipLineIndex} />
@@ -417,7 +421,7 @@ function findTopTip(sections: FluencyDimensionSection[]): TopTipPosition | null 
 }
 
 // Section links, the card groups, the Task 2 Adaptive Flexibility card, and,
-// at 1040 px and below, the arm 3 chat drawer.
+// at 1160 px and below, the arm 3 chat.
 export function StepsReportSections({
   debrief,
   groups,
@@ -468,7 +472,7 @@ export function StepsReportSections({
       {adaptive ? (
         <StepsAdaptiveFlexibilityCard anchorId={anchors.section(ADAPTIVE_FLEXIBILITY_KEY)} debrief={debrief} adaptive={adaptive} />
       ) : null}
-      <FeedbackChatDrawer placement="report" />
+      <FeedbackChatWindow placement="report" />
     </>
   )
 }

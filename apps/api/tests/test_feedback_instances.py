@@ -97,7 +97,7 @@ def test_serve_freezes_feedback_and_uptake_before_rescore(client, submitted_asse
     assert payload["instance_id"] == instance_id
     assert payload["score_run_id"] == str(scoring_repository.get_report(session_id).score_result.score_run_id)
     assert "report_id" not in payload  # Reports have a session key, no independent report ID.
-    assert payload["copy_version"] == "v0.1.18"
+    assert payload["copy_version"] == "v0.1.19"
     assert payload["feedback_condition"] == "ai_feedback"
     assert event["trust_class"] == "server_authoritative"
     session = session_repository.get_session(session_id)
@@ -112,7 +112,7 @@ def test_serve_freezes_feedback_and_uptake_before_rescore(client, submitted_asse
     assert refreshed.json()["feedback_instance_id"] == instance_id
     assert refreshed.json()["fluency_sections"] == served["fluency_sections"]
     assert len(_events(session_id, "feedback_instance_served")) == 1
-    assert _events(session_id, "feedback_instance_served")[0]["payload"]["copy_version"] == "v0.1.18"
+    assert _events(session_id, "feedback_instance_served")[0]["payload"]["copy_version"] == "v0.1.19"
 
 
 def test_unserved_score_has_no_served_instance(client, submitted_assessment_session):
@@ -214,7 +214,7 @@ def test_concurrent_serves_keep_one_instance_and_retained_body(client, submitted
     assert results[0] == results[1]
     assert len(_events(session_id, "feedback_instance_served")) == 1
     assert first_served_feedback(tenant_id="tenant_a", session_id=session_id)[1] == results[0][1]
-    assert _events(session_id, "feedback_instance_served")[0]["payload"]["copy_version"] == "v0.1.18"
+    assert _events(session_id, "feedback_instance_served")[0]["payload"]["copy_version"] == "v0.1.19"
 
 
 def test_display_rejects_wrong_candidate_and_other_session(client, submitted_assessment_session):

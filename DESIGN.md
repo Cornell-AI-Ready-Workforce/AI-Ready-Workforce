@@ -134,7 +134,7 @@ All page text is in `content.ts`.
 - No oversized radii on dense UI or shadows on buttons. Use token radii and
   named shadow levels (candidate radius tokens: `registers.candidate.radius`). The candidate report's
   wrapping section links are an approved pill exception; they have no false
-  active state. The workspace's change receipts carry the soft
+  active state. The minimized feedback chat is the other one (L787). The workspace's change receipts carry the soft
   shadow (L609).
 - No invented colors, abstract AI-generated hero shapes, or sections added just
   to fill space.
@@ -203,13 +203,23 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
 - Each dimension card shows its level as an `N/5` chip. The five drawn steps
   beside the chip repeat it and are hidden from screen readers.
 
-### Feedback chat drawer
+### Feedback chat window
 
-- Begin Task 2 never waits on the chat. The drawer and the talk buttons (the
+Rules: `apps/app/components/candidate/feedback-chat.tsx`, `apps/app/__tests__/components/candidate/feedback-chat-minimize.test.tsx`, `apps/app/tests/feedback-wait-and-drawer.e2e.ts`.
+
+- Above 1160 px the chat is a window in the page's bottom right corner, open
+  when the report loads. The report stays centred and keeps its place while the
+  chat is open, minimized or ended, and the window covers no card (L787).
+- The person can minimize the window to a pill with the chat's title. A red dot
+  marks a reply that ended while the chat was minimized. The draft stays. A
+  talk button or a failed send opens the window again.
+- At 1160 px and below the chat sits in the report, before the reflection, with
+  no minimize control.
+- Begin Task 2 never waits on the chat. The chat and the talk buttons (the
   **Let’s talk about this** button on each dimension card) go away once Task 2
   launches.
 - On a single sitting the usefulness question and its Submit stay under the
-  report. Submit closes the chat: the drawer and the talk buttons go away, and
+  report. Submit closes the chat: the chat and the talk buttons go away, and
   the end screen follows (L576).
 
 ## 5. Interaction conventions

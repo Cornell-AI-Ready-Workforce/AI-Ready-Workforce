@@ -1,10 +1,10 @@
 /**
- * WS22 arm 3 chat drawer on the Task 1 report (spec §6, C2; L90, L94, L137,
+ * WS22 arm 3 chat on the Task 1 report (spec §6, C2; L90, L94, L137,
  * L139; owner picks 3A and 4B): open with the history loaded when the report
  * loads, no offer card or close control, the three suggestion chips, the cards'
  * talk buttons, sends through the BFF route, the length limit, the pending
  * reply the POST answers with and the poll that ends it, the running and
- * failed-reply states, the drawer's place at each width, the reply's text scale
+ * failed-reply states, the chat's place at each width, the reply's text scale
  * and quote block, the message limit, and closing when Task 2 begins without
  * Begin Task 2 waiting on it.
  */
@@ -221,10 +221,10 @@ describe("feedback chat drawer", () => {
     [false, "smooth"],
     [true, "auto"],
   ] as const)(
-    "at 1040 px and below puts the drawer in the report before the reflection, and a talk press brings it into view (reduced motion %s)",
+    "at 1160 px and below puts the chat in the report before the reflection, and a talk press brings it into view (reduced motion %s)",
     async (reduceMotion, behavior) => {
       vi.stubGlobal("matchMedia", (query: string) => ({
-        matches: query === "(width < 1041px)" || (reduceMotion && query === "(prefers-reduced-motion: reduce)"),
+        matches: query === "(width < 1161px)" || (reduceMotion && query === "(prefers-reduced-motion: reduce)"),
         media: query,
         addEventListener: () => {},
         removeEventListener: () => {},
