@@ -30,17 +30,19 @@ def stored_exports(client, admin_headers):
             return ids[0], run["id"], {"derived": derived, "raw": raw.read()}
 
 
-def workspace_client(sid, run, aid, rev, job, message, slot):
+def workspace_client(sid, run, aid, rev, job, message, slot, source_id, saved_rev):
     artifact = {"artifact_id": aid, "status": "output", "format": "output_html_v1", "read_only": False,
                 "title": "synthetic", "latest_revision": {"revision_id": rev, "content": "old"}}
+    source = {"artifact_id": source_id, "status": "source", "format": "text", "read_only": True,
+              "title": "synthetic source"}
     conversation = {"items": []}
     policy = {"preflight_acknowledged": True, "feedback_condition": "ai_feedback_chat"}
     routes = {
         "assessment-launch": {"session_id": sid, "access_token": "private-token"},
         sid: {"id": sid, "status": "active", "policy": policy},
         "events": {},
-        "progress": {"deliverables": [slot]},
-        "artifacts": {"items": [artifact]},
+        "progress": {"deliverables": [slot], "timebox_state": "running", "timebox_remaining_seconds": 143},
+        "artifacts": {"items": [artifact, source]},
         "conversation": conversation,
         "messages": {"message_id": message},
         "turn": {},
@@ -60,6 +62,8 @@ def workspace_client(sid, run, aid, rev, job, message, slot):
     def respond(request):
         path = request.url.path
         key = path.split("/")[-1]
+        if path.endswith("/workspace/messages"):
+            assert json.loads(request.content)["attached_artifact_ids"] == [source_id]
         if key == "turn":
             conversation["items"].append({"kind": "assistant_turn", "request_message_id": message,
                                            "outcome": "completed"})
@@ -67,6 +71,7 @@ def workspace_client(sid, run, aid, rev, job, message, slot):
             assert request.url.params["open_trigger"] == "candidate"
         if key == "selection":
             assert request.method == "PUT" and path.endswith("/deliverables/memo/selection")
+            assert slot["selected_artifact_id"] != aid
             slot["selected_artifact_id"] = json.loads(request.content)["artifact_id"]
             return httpx.Response(200, json=slot)
         if key == "submit":
@@ -75,7 +80,8 @@ def workspace_client(sid, run, aid, rev, job, message, slot):
             payload = json.loads(request.content)
             assert payload["base_revision_id"] == rev and payload["schema_version"] == "output_transaction_v1"
             assert payload["ops"] == [{"id": "p1", "kind": "set_text", "html": "new", "expected_text": "old"}]
-            return httpx.Response(201, json={"artifact": {**artifact, "latest_revision": {"content": "new"}}})
+            artifact["latest_revision"] = {"content": "new", "revision_id": saved_rev}
+            return httpx.Response(201, json={"artifact": artifact})
         if path.endswith("/feedback-chat/messages"):
             return httpx.Response(202, json={"reply": {"id": "reply"}})
         return httpx.Response(200, json=routes[key])

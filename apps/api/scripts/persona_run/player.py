@@ -90,6 +90,8 @@ class Edit(Action):
 
 
 class Reflection(Action):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     did_well: str = Field(min_length=100, max_length=2500)
     improve_next: str = Field(min_length=100, max_length=2500)
 
@@ -101,6 +103,104 @@ class Submit(Action):
 
 
 DECISION = TypeAdapter(Annotated[Message | Choose | Open | Edit | Submit, Field(discriminator="kind")])
+
+
+class ActionError(ValueError):
+    """A fixed driver code safe to include in a failed receipt."""
+
+
+def message_payload(action: Message, conversation: dict) -> dict:
+    body = {"body": action.text, "attached_artifact_ids": action.attachments}
+    answered = set()
+    for item in reversed(conversation["items"]):
+        if item["kind"] != "message":
+            continue
+        message = item["message"]
+        metadata = message["metadata"]
+        if metadata.get("interaction_type") == "question_answer":
+            answered.add(metadata["question_message_id"])
+        if metadata.get("interaction_type") == "question" and message["message_id"] not in answered:
+            question = metadata["question"]
+            if action.option_id is not None:
+                labels = {option["id"]: option["label"] for option in question["options"]}
+                if action.option_id not in labels:
+                    raise ActionError("question_option_unknown")
+                body["body"] = labels[action.option_id]
+            elif not question["allow_free_text"]:
+                raise ActionError("question_option_required")
+            body["metadata"] = {
+                "interaction_type": "question_answer", "question_message_id": message["message_id"],
+                "selected_option_id": action.option_id, "free_text": action.text,
+            }
+            return body
+    if action.option_id is not None:
+        raise ActionError("question_missing")
+    return body
+
+
+def choice_slot(slots: list, action: Choose) -> dict:
+    slot = next((slot for slot in slots if slot["key"] == action.slot), None)
+    if slot is None:
+        raise ActionError("deliverable_unknown")
+    if action.artifact_id not in slot["eligible_artifact_ids"]:
+        raise ActionError("deliverable_not_eligible")
+    return slot
+
+
+def selections(slots: list, choices: dict) -> list[tuple[dict, str]]:
+    """Resolve the entire submission before making any automatic selection."""
+    if not slots:
+        raise ActionError("no_deliverables")
+    selected_files = []
+    for slot in slots:
+        eligible = slot["eligible_artifact_ids"]
+        if not eligible:
+            raise ActionError("deliverable_missing")
+        if len(eligible) == 1:
+            selected = eligible[0]
+        else:
+            # Losing an alternative to another slot is safe. Gaining one needs a new choice.
+            selected = slot.get("selected_artifact_id")
+            choice = choices.get(slot["key"])
+            if not choice or choice[0] != selected or selected not in eligible or set(eligible) - choice[1]:
+                raise ActionError("deliverable_selection_ambiguous")
+        selected_files.append((slot, selected))
+    if len({key for _, key in selected_files}) != len(slots):
+        raise ActionError("deliverable_duplicate")
+    return selected_files
+
+
+def validate_decision(reply, workspace: dict, opened: dict, choices: dict):
+    action = DECISION.validate_python(reply)
+    files = {file["artifact_id"]: file for file in workspace["files"]}
+    if isinstance(action, Message):
+        ids = action.attachments
+        if len(ids) > 50:
+            raise ActionError("attachment_limit")
+        if len(ids) != len(set(ids)):
+            raise ActionError("attachment_duplicate")
+        if any(key not in files or files[key]["status"] != "source" for key in ids):
+            raise ActionError("attachment_not_source")
+        message_payload(action, {"items": workspace["conversation"]})
+    elif isinstance(action, Choose):
+        choice_slot(workspace["deliverables"], action)
+    elif isinstance(action, Submit):
+        if workspace["reflection_required"] and action.reflection is None:
+            raise ActionError("reflection_missing")
+        selections(workspace["deliverables"], choices)
+    else:
+        file = files.get(action.artifact_id)
+        if file is None:
+            raise ActionError("artifact_unknown")
+        if isinstance(action, Edit):
+            if file["read_only"] or file["status"] == "source":
+                raise ActionError("read_only_artifact")
+            if action.artifact_id not in opened:
+                raise ActionError("edit_requires_open")
+            if file["format"] in {"output_html_v1", "deck_html_v1"}:
+                if not action.element_id or action.expected_text is None:
+                    raise ActionError("missing_edit_target")
+    return action
 
 
 def invoke(model: str, instructions: str, inputs: dict) -> dict:
@@ -119,6 +219,32 @@ def invoke(model: str, instructions: str, inputs: dict) -> dict:
         return json.loads(response.read_text())
 
 
+class AuthorFileError(ValueError):
+    """A receipt-safe reason that contains no authored text."""
+
+
+def load_summaries(bundle: Path, digest: str, units: list[Task]) -> dict[str, str]:
+    path = bundle.parent / "task-summary.json"
+    try:
+        summary = path.read_text().strip()
+    except FileNotFoundError as exc:
+        raise AuthorFileError(f"task_summary_missing at {path}") from exc
+    if not summary or "PLACEHOLDER" in summary:
+        raise AuthorFileError("author_text_required")
+    try:
+        data = json.loads(summary)
+    except json.JSONDecodeError as exc:
+        raise AuthorFileError("invalid_task_summary") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("tasks"), dict):
+        raise AuthorFileError("invalid_task_summary")
+    summaries = data["tasks"]
+    if data.get("bundle_digest") != digest or set(summaries) != {str(task.number) for task in units}:
+        raise AuthorFileError("summary_bundle_mismatch")
+    if not all(isinstance(text, str) and text.strip() for text in summaries.values()):
+        raise AuthorFileError("empty_task_summary")
+    return summaries
+
+
 @dataclass(frozen=True)
 class Player:
     model: str
@@ -127,37 +253,38 @@ class Player:
     summaries: dict[str, str]
 
     @classmethod
-    def load(cls, model: str, digest: str, units: list[Task]) -> Player:
+    def load(cls, model: str, digest: str, units: list[Task], bundle: Path) -> Player:
+        summaries = load_summaries(bundle, digest, units)
         folder = Path(__file__).parent
-        prompt, review, summary = [
-            (folder / name).read_text().strip() for name in ("persona.txt", "review.txt", "task-summary.json")
-        ]
-        if any(not text or "PLACEHOLDER" in text for text in (prompt, review, summary)):
-            raise ValueError("author_text_required")
-        data = json.loads(summary)
-        if data["bundle_digest"] != digest or set(data["tasks"]) != {str(task.number) for task in units}:
-            raise ValueError("summary_bundle_mismatch")
-        if not all(isinstance(text, str) and text.strip() for text in data["tasks"].values()):
-            raise ValueError("empty_task_summary")
-        return cls(model, prompt, review, data["tasks"])
+        prompt, review = [(folder / name).read_text().strip() for name in ("persona.txt", "review.txt")]
+        if any(not text or "PLACEHOLDER" in text for text in (prompt, review)):
+            raise AuthorFileError("author_text_required")
+        return cls(model, prompt, review, summaries)
 
     def _reply(self, prompt: str, inputs: dict, validate):
         for attempt in range(2):
             try:
                 return validate(invoke(self.model, prompt, inputs))
-            except (json.JSONDecodeError, ValidationError, InvalidReview):
+            except (json.JSONDecodeError, ValidationError, InvalidReview, ActionError) as exc:
                 if attempt:
                     raise
+                if "workspace" in inputs:
+                    code = str(exc) if isinstance(exc, ActionError) else "invalid_action"
+                    inputs = {**inputs, "refused": code}
 
-    def decide(self, task: Task, persona: Persona, workspace: dict):
+    def decide(self, task: Task, persona: Persona, workspace: dict, opened: dict, choices: dict):
+        planned = task.planned(persona)
         inputs = {
             "persona": asdict(persona), "task": task.number, "summary": self.summaries[str(task.number)],
-            "planned": task.planned(persona), "workspace": workspace,
+            "planned": planned,
+            "unplanned": {key: question for key, question in task.questions.items() if key not in planned},
+            "workspace": workspace,
         }
-        return self._reply(self.prompt, inputs, DECISION.validate_python)
+        return self._reply(self.prompt, inputs, lambda reply: validate_decision(reply, workspace, opened, choices))
 
-    def review(self, task: Task, trace: list) -> dict:
+    def review(self, task: Task, trace: list, files: list) -> dict:
         inputs = {
             "task": task.number, "facts": task.facts, "questions": task.questions, "trace": trace,
+            "files": [{key: file[key] for key in ("artifact_id", "title", "status")} for file in files],
         }
         return self._reply(self.review_prompt, inputs, lambda reply: validate_review(reply, task.questions))

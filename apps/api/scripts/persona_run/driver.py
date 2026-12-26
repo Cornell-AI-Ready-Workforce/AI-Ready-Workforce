@@ -9,7 +9,9 @@ from uuid import UUID, uuid4
 
 import httpx
 
-from scripts.persona_run.player import Choose, Edit, Message, Open, Player, Submit, Task
+from scripts.persona_run.player import (
+    ActionError, Choose, Edit, Message, Open, Player, Submit, Task, choice_slot, message_payload, selections,
+)
 from scripts.persona_run.report import Persona
 from scripts.scale_artifacts import revision_payload
 from scripts.scale_post_submit import debrief_state
@@ -42,46 +44,9 @@ def terminal_turn(conversation: dict, message_id: str) -> str | None:
     return None
 
 
-class ActionError(ValueError):
-    """A fixed driver code safe to include in a failed receipt."""
-
-
-def message_payload(action: Message, conversation: dict) -> dict:
-    body = {"body": action.text, "attached_artifact_ids": action.attachments}
-    answered = set()
-    for item in reversed(conversation["items"]):
-        if item["kind"] != "message":
-            continue
-        message = item["message"]
-        metadata = message["metadata"]
-        if metadata.get("interaction_type") == "question_answer":
-            answered.add(metadata["question_message_id"])
-        if metadata.get("interaction_type") == "question" and message["message_id"] not in answered:
-            question = metadata["question"]
-            if action.option_id is not None:
-                labels = {option["id"]: option["label"] for option in question["options"]}
-                if action.option_id not in labels:
-                    raise ActionError("question_option_unknown")
-                body["body"] = labels[action.option_id]
-            elif not question["allow_free_text"]:
-                raise ActionError("question_option_required")
-            body["metadata"] = {
-                "interaction_type": "question_answer", "question_message_id": message["message_id"],
-                "selected_option_id": action.option_id, "free_text": action.text,
-            }
-            return body
-    if action.option_id is not None:
-        raise ActionError("question_missing")
-    return body
-
-
 def edit_payload(artifact: dict, edit: Edit) -> dict:
-    if artifact["read_only"] or artifact["status"] == "source":
-        raise ValueError("read_only_artifact")
     if artifact["format"] not in {"output_html_v1", "deck_html_v1"}:
         return revision_payload(artifact, content=edit.text)
-    if not edit.element_id or edit.expected_text is None:
-        raise ValueError("missing_edit_target")
     payload = {
         "base_revision_id": artifact["latest_revision"]["revision_id"], "client_save_id": str(uuid4()),
         "ops": [{"kind": "set_text", "id": edit.element_id, "expected_text": edit.expected_text,
@@ -155,16 +120,18 @@ class Driver:
             raise RuntimeError("assistant_turn_failed")
         return conversation
 
-    def choose(self, slot: dict, artifact_id: str) -> None:
+    def choose(self, slot: dict, artifact_id: str) -> bool:
         if artifact_id not in slot["eligible_artifact_ids"]:
             raise ActionError("deliverable_not_eligible")
         key = slot["key"]
-        if artifact_id != slot.get("selected_artifact_id"):
+        changed = artifact_id != slot.get("selected_artifact_id")
+        if changed:
             path = self.workspace + "/deliverables/" + quote(key, safe="") + "/selection"
             self.request("select", "PUT", path, {"artifact_id": str(UUID(artifact_id))})
         self.choices[key] = (artifact_id, set(slot["eligible_artifact_ids"]))
+        return changed
 
-    def play(self, player: Player, task: Task, persona: Persona, more: bool) -> tuple[Submit, list]:
+    def play(self, player: Player, task: Task, persona: Persona, more: bool) -> tuple[Submit, list, list]:
         conversation = self.request("conversation", "GET", self.workspace + "/conversation")
         opened = {}
         trace = []
@@ -172,26 +139,26 @@ class Driver:
             files = self.request("artifacts", "GET", self.workspace + "/artifacts")["items"]
             inventory = [{key: file[key] for key in ("artifact_id", "title", "status", "format", "read_only")}
                          for file in files]
-            slots = self.request("progress", "GET", self.workspace + "/progress")["deliverables"]
+            progress = self.request("progress", "GET", self.workspace + "/progress")
+            slots = progress["deliverables"]
             self.step = "player"
             action = player.decide(task, persona, {
                 "files": inventory, "conversation": conversation["items"], "actions": trace,
                 "reflection_required": more, "deliverables": slots,
-            })
+                "clock": {
+                    "state": progress["timebox_state"],
+                    "remaining_seconds": progress["timebox_remaining_seconds"],
+                },
+            }, opened, self.choices)
             if isinstance(action, Submit):
-                if more and action.reflection is None:
-                    raise ActionError("reflection_missing")
-                return action, [*trace, {"conversation": conversation["items"]}]
+                return action, [*trace, {"conversation": conversation["items"]}], inventory
             event = action.model_dump()
             if isinstance(action, Message):
                 conversation = self.turn(action, conversation)
                 # A turn may have replaced any of the revisions the candidate saw.
                 opened.clear()
             elif isinstance(action, Choose):
-                slot = next((slot for slot in slots if slot["key"] == action.slot), None)
-                if slot is None:
-                    raise ActionError("deliverable_unknown")
-                self.choose(slot, action.artifact_id)
+                event["changed"] = self.choose(choice_slot(slots, action), action.artifact_id)
             else:
                 artifact_id = str(UUID(action.artifact_id))
                 path = self.workspace + "/artifacts/" + artifact_id
@@ -199,34 +166,22 @@ class Driver:
                     artifact = self.request("open", "GET", path + "?open_trigger=candidate")
                 else:
                     self.step = "edit"
-                    if artifact_id not in opened:
-                        raise ActionError("edit_requires_open")
                     payload = edit_payload(opened[artifact_id], action)
                     artifact = self.request("save", "POST", path + "/revisions", payload)["artifact"]
                 if artifact["artifact_id"] != artifact_id:
                     raise ValueError("artifact_mismatch")
                 opened[artifact_id] = artifact
-                event.update(title=artifact["title"], content=artifact["latest_revision"]["content"])
+                revision = artifact["latest_revision"]
+                event.update(title=artifact["title"], content=revision["content"], revision_id=revision["revision_id"])
             trace.append(event)
         raise RuntimeError("action_limit")
 
-    def submit(self, decision: Submit) -> dict:
+    def submit(self, decision: Submit) -> tuple[dict, list]:
         slots = self.request("deliverables", "GET", self.workspace + "/progress")["deliverables"]
-        if not slots:
-            raise ActionError("no_deliverables")
-        for slot in slots:
-            eligible = slot["eligible_artifact_ids"]
-            selected = slot.get("selected_artifact_id")
-            if not eligible:
-                raise ActionError("deliverable_missing")
-            if len(eligible) == 1:
-                self.choose(slot, eligible[0])
-            else:
-                # Choosing a file for another slot can remove an alternative here. A new
-                # alternative, unlike a removed one, requires a fresh decision.
-                choice = self.choices.get(slot["key"])
-                if not choice or choice[0] != selected or selected not in eligible or set(eligible) - choice[1]:
-                    raise ActionError("deliverable_selection_ambiguous")
+        selected = selections(slots, self.choices)
+        for slot, artifact_id in selected:
+            if len(slot["eligible_artifact_ids"]) == 1:
+                self.choose(slot, artifact_id)
         if self.request("preflight", "GET", self.root + "/score-preflight")["status"] != "ready":
             raise ValueError("submit_not_ready")
         job = self.request("submit", "POST", self.root + "/submit", {})
@@ -247,7 +202,7 @@ class Driver:
         if feedback.get("feedback_instance_id"):
             path = self.root + "/feedback-instance/" + str(UUID(feedback["feedback_instance_id"])) + "/displayed"
             self.request("displayed", "POST", path, {"outcome": "displayed"})
-        return feedback
+        return feedback, selected
 
     def chat(self) -> list:
         path = self.root + "/feedback-chat"
@@ -281,8 +236,16 @@ class Driver:
             self.task = task.number
             sid = self.launch(url, expected)
             more = task.number < len(tasks)
-            decision, trace = self.play(player, task, persona, more)
-            feedback = self.submit(decision)
+            decision, trace, files = self.play(player, task, persona, more)
+            feedback, selected = self.submit(decision)
+            titles = {file["artifact_id"]: file["title"] for file in files}
+            trace.insert(-1, {
+                "kind": "submit", "rating": decision.rating,
+                "deliverables": [
+                    {"slot": slot["key"], "label": slot["label"], "artifact_id": key, "title": titles[key]}
+                    for slot, key in selected
+                ],
+            })
             if (feedback["session_id"] != sid or feedback["run_id"] != seed["run_id"]
                     or bool(feedback.get("next_attempt_start_url")) != more
                     or results and feedback["source_session_id"] != results[-1]["session_id"]):
@@ -290,7 +253,7 @@ class Driver:
             chat = self.chat() if task.number == 1 else []
             self.finish(decision, more)
             self.step = "review"
-            observed = player.review(task, trace)
+            observed = player.review(task, trace, files)
             results.append({
                 "session_id": sid, "observed": observed, "cards": feedback["fluency_sections"], "chat": chat,
             })
