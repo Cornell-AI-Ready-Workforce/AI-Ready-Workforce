@@ -4,7 +4,7 @@ import json
 import logging
 from typing import Any
 
-from sqlalchemy import and_, inspect as sqlalchemy_inspect, or_, select
+from sqlalchemy import ARRAY, String, and_, any_, inspect as sqlalchemy_inspect, literal, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.principal_context import (
@@ -127,6 +127,12 @@ class OperatorCandidateDataExportUnavailableError(RuntimeError):
     """Raised when a complete cross-organization candidate export cannot be built."""
 
 
+def _any_id(ids: set[str]) -> Any:
+    # One array parameter: PostgreSQL accepts 65,535 parameters for each statement, and
+    # these ids grow with the sessions, jobs and events of the tenant.
+    return any_(literal(list(ids), ARRAY(String)))
+
+
 def _select_rows(db: Session, model: Any, *criteria: Any) -> list[Any]:
     statement: Any = select(model)
     if criteria:
@@ -150,7 +156,7 @@ def _session_rows(
         db,
         model,
         model.tenant_id == tenant_id,
-        model.session_id.in_(session_ids),
+        model.session_id == _any_id(session_ids),
     )
 
 
@@ -186,7 +192,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 db,
                 AssessmentRunModel,
                 AssessmentRunModel.organization_id == tenant_id,
-                AssessmentRunModel.id.in_(run_ids),
+                AssessmentRunModel.id == _any_id(run_ids),
             )
             if run_ids
             else []
@@ -207,9 +213,9 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
         )
         llm_criteria = []
         if session_ids:
-            llm_criteria.append(LLMCallRecordModel.session_id.in_(session_ids))
+            llm_criteria.append(LLMCallRecordModel.session_id == _any_id(session_ids))
         if score_run_ids:
-            llm_criteria.append(LLMCallRecordModel.score_run_id.in_(score_run_ids))
+            llm_criteria.append(LLMCallRecordModel.score_run_id == _any_id(score_run_ids))
         llm_calls = (
             _select_rows(
                 db,
@@ -277,7 +283,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 RedTeamRunModel,
                 RedTeamRunModel.tenant_id == tenant_id,
                 RedTeamRunModel.target_type == "session",
-                RedTeamRunModel.target_id.in_(session_ids),
+                RedTeamRunModel.target_id == _any_id(session_ids),
             )
             if session_ids
             else []
@@ -287,7 +293,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 db,
                 FairnessSmokeRunModel,
                 FairnessSmokeRunModel.tenant_id == tenant_id,
-                FairnessSmokeRunModel.target_session_id.in_(session_ids),
+                FairnessSmokeRunModel.target_session_id == _any_id(session_ids),
             )
             if session_ids
             else []
@@ -299,7 +305,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 EmailDeliveryModel,
                 EmailDeliveryModel.tenant_id == tenant_id,
                 EmailDeliveryModel.kind == "assessment_invite",
-                EmailDeliveryModel.assessment_participant_id.in_(participant_ids),
+                EmailDeliveryModel.assessment_participant_id == _any_id(participant_ids),
             )
             if participant_ids
             else []
@@ -310,7 +316,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 db,
                 EmailDeliveryEventModel,
                 EmailDeliveryEventModel.tenant_id == tenant_id,
-                EmailDeliveryEventModel.delivery_id.in_(delivery_ids),
+                EmailDeliveryEventModel.delivery_id == _any_id(delivery_ids),
             )
             if delivery_ids
             else []
@@ -323,7 +329,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 db,
                 CalibrationCohortModel,
                 CalibrationCohortModel.tenant_id == tenant_id,
-                CalibrationCohortModel.cohort_id.in_(cohort_ids),
+                CalibrationCohortModel.cohort_id == _any_id(cohort_ids),
             )
             if cohort_ids
             else []
@@ -343,7 +349,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
         }
         job_criteria = []
         if referenced_job_ids:
-            job_criteria.append(JobRunModel.id.in_(referenced_job_ids))
+            job_criteria.append(JobRunModel.id == _any_id(referenced_job_ids))
         for target_type, target_ids in (
             ("session", session_ids),
             ("assessment_participant", participant_ids),
@@ -353,7 +359,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 job_criteria.append(
                     and_(
                         JobRunModel.target_type == target_type,
-                        JobRunModel.target_id.in_(target_ids),
+                        JobRunModel.target_id == _any_id(target_ids),
                     )
                 )
         jobs = (
@@ -372,7 +378,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 db,
                 JobAttemptModel,
                 JobAttemptModel.tenant_id == tenant_id,
-                JobAttemptModel.job_id.in_(job_ids),
+                JobAttemptModel.job_id == _any_id(job_ids),
             )
             if job_ids
             else []
@@ -441,11 +447,11 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                     MemoryEntryModel.source_entity_type.in_(
                         CANDIDATE_MEMORY_SOURCE_TYPES
                     ),
-                    MemoryEntryModel.source_entity_id.in_(related_ids),
+                    MemoryEntryModel.source_entity_id == _any_id(related_ids),
                 )
             )
         if referenced_memory_ids:
-            memory_criteria.append(MemoryEntryModel.id.in_(referenced_memory_ids))
+            memory_criteria.append(MemoryEntryModel.id == _any_id(referenced_memory_ids))
         memory_entries = (
             _select_rows(
                 db,
@@ -459,9 +465,9 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
         memory_entry_ids = {row.id for row in memory_entries}
         chunk_criteria = []
         if memory_entry_ids:
-            chunk_criteria.append(MemoryChunkModel.memory_entry_id.in_(memory_entry_ids))
+            chunk_criteria.append(MemoryChunkModel.memory_entry_id == _any_id(memory_entry_ids))
         if referenced_chunk_ids:
-            chunk_criteria.append(MemoryChunkModel.id.in_(referenced_chunk_ids))
+            chunk_criteria.append(MemoryChunkModel.id == _any_id(referenced_chunk_ids))
         memory_chunks = (
             _select_rows(
                 db,
@@ -480,7 +486,7 @@ def read_tenant_candidate_data(tenant_id: str) -> dict[str, bytes]:
                 AuditLogModel,
                 AuditLogModel.tenant_id == tenant_id,
                 AuditLogModel.resource_type.in_(CANDIDATE_AUDIT_RESOURCE_TYPES),
-                AuditLogModel.resource_id.in_(related_ids),
+                AuditLogModel.resource_id == _any_id(related_ids),
             )
             if related_ids
             else []
