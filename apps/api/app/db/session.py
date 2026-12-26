@@ -38,6 +38,9 @@ def database_engine_kwargs(
                         f"-c lock_timeout={resolved.database_lock_timeout_ms}",
                         "-c idle_in_transaction_session_timeout="
                         f"{resolved.database_idle_transaction_timeout_ms}",
+                        # PostgreSQL compiles a statement again on each run, and a cost
+                        # estimate starts it. That adds about 0.7 s to reads of a few milliseconds.
+                        "-c jit=off",
                     )
                 ),
             },
