@@ -56,6 +56,30 @@ _EVENT_TEXT = {
 }
 
 
+def _new_sentences(line, block, removed_lines, removed_text):
+    """The sentences of a changed line that neither a removed line nor the closest line of its replaced block holds."""
+    old_text = None
+    kept = []
+    pieces = re.split(r"(?<=[.!?])(\s+)", line)
+    for sentence, gap in zip(pieces[::2], pieces[1::2] + [""]):
+        if not sentence.strip() or sentence in removed_text:
+            continue
+        # Finding the closest line compares characters for each line pair, so do it only when a block line has the sentence.
+        if any(sentence in old + "\n" for old in block):
+            if old_text is None:
+                matcher = SequenceMatcher(None, "", line.rstrip('\r\n'))
+
+                def ratio(old):
+                    matcher.set_seq1(old)
+                    return matcher.ratio()
+
+                old_text = "\n".join([max(block, key=ratio), *removed_lines])
+            if sentence in old_text:
+                continue
+        kept.append(sentence + gap)
+    return "".join(kept)
+
+
 def bounded_evidence(messages, events, revisions, change_sets, *, task_prompt, final_response, items):
     from app.services.scoring import ScoringEvidenceOverflow, _blind_task_events
 
@@ -108,19 +132,14 @@ def bounded_evidence(messages, events, revisions, change_sets, *, task_prompt, f
                             if removed[key]:
                                 removed[key] -= 1
                                 continue
-                            paired = ""
-                            if tag == "replace":
-                                if (old_end - old_start) * (end - start) > 10_000:
-                                    paired = before[old_start + offset] if old_start + offset < old_end else ""
-                                else:
-                                    paired = max(before[old_start:old_end], key=lambda old: SequenceMatcher(None, old, key).ratio(),
-                                                 default="")
-                            pending.append((line, paired))
-                for line, paired in pending:
-                    old_text = "\n".join([paired, *removed.elements()])
-                    pieces = re.split(r"(?<=[.!?])(\s+)", line)
-                    kept = "".join(sentence + gap for sentence, gap in zip(pieces[::2], pieces[1::2] + [""])
-                                   if sentence.strip() and sentence not in old_text)
+                            block = before[old_start:old_end] if tag == "replace" else []
+                            if (old_end - old_start) * (end - start) > 10_000:
+                                block = block[offset:offset + 1]
+                            pending.append((line, block))
+                removed_lines = list(removed.elements())
+                removed_text = "\n".join(removed_lines)
+                for line, block in pending:
+                    kept = _new_sentences(line, block, removed_lines, removed_text)
                     if kept:
                         added.append(kept if kept.endswith("\n") or not line.endswith("\n") else kept.rstrip() + "\n")
                 row["added_lines"] = "".join(added) if any(line.strip() for line in added) else ""

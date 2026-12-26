@@ -95,3 +95,17 @@ def test_frozen_text_mode_is_set_and_restored_explicitly_when_nested():
             assert plain_text(body) == 'a[]:\n- 1\n- "x"'
         assert plain_text(body) == "\nx"
     assert plain_text(body) == 'a[]:\n- 1\n- "x"'
+
+
+@pytest.mark.parametrize("closest, kept", [(["The price is ten dollars for alp."], "Keep it. "), ([], "")])
+def test_a_sentence_stays_unless_the_closest_replaced_line_has_it(closest, kept):
+    from app.services.session_evidence import bounded_evidence
+
+    tail = ["one", "two", "three"]
+    before, after = ["Keep it.", *closest, *tail], ["Keep it. The price is ten dollars for all.", *tail, "Keep it."]
+    revisions = [
+        dict(revision_id="r1", artifact_id="a", parent_revision_id=None, created_by_actor="system", content="\n".join(before)),
+        dict(revision_id="r2", artifact_id="a", parent_revision_id="r1", created_by_actor="candidate", content="\n".join(after)),
+    ]
+    evidence = bounded_evidence([], [], revisions, [], task_prompt="", final_response="", items=[])
+    assert f'"added_lines": {json.dumps(kept + "The price is ten dollars for all." + chr(10))}' in json.dumps(evidence)
