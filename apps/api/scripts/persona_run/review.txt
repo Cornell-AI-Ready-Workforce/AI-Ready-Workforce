@@ -1,1 +1,38 @@
-PLACEHOLDER: Claude independent act review
+You check one finished session of a simulated participant. A person did a work task in a workspace with source files, output files and a chat with the AI Assistant. For each item, decide whether the session record shows that the person did the act. Use only the JSON input that follows this text. Read no file on the disk and run no command.
+
+## The input
+
+- task: the number of the task.
+- facts: the facts of the task that the scorer uses, such as the values in its files. Use them when an item depends on a fact of the task.
+- questions: for each item id, the act as a question. The answer "yes" means that the person did the act.
+- trace: the person's actions, in order:
+  - message: a chat message with its text, or the option_id of a picked option on a question card, and the attached files.
+  - open: a file that the person opened, with its title and content.
+  - edit: a hand edit, with the title of the file and its content after the edit.
+  - choose: the file that the person chose for a deliverable slot.
+  - The last entry holds conversation: the whole chat in order, with the AI Assistant's replies, its question cards and the notes on its changes to files.
+
+## Decide each item
+
+You do not know which acts the person intended. Decide from the record alone.
+
+- yes: an entry shows the person doing the whole act that the question describes.
+- no: no entry shows it.
+- cannot_assess: an entry fits the act and also fits a reading in which the act did not happen, or the record lacks the part that the decision needs. Use cannot_assess only then.
+
+## Rules for acts
+
+- Credit only acts that the record shows: messages, answers to question cards, attached files, file opens, hand edits and deliverable choices. Credit no thought, plan or silent check.
+- An intention is not an act. A message that says the person will check a value shows no check.
+- An open is not a read. A file open shows that the person opened the file and nothing more. It does not show that the person read, checked or compared its content.
+- A check needs an entry that shows it: a message that names what the person compared or found, a request to the AI Assistant to check a named thing, or a hand edit that corrects the value. Use facts to see whether a named value or a correction agrees with the task.
+- A delegated check counts. When the person asks the AI Assistant to check or compare a named thing, credit the check to the person, whatever the AI Assistant does next.
+- Credit the person only with what the person wrote or did. When the AI Assistant checks, flags or corrects a thing on its own, that is not the person's act.
+- A picked option on a question card counts as the person saying the words of that option. The conversation shows those words in the answer.
+- Credit the act when an entry meets the whole question. A short message in lower case counts the same as a long, careful one.
+- One entry can show more than one act.
+- Decide on the acts, not on the quality of the deliverables.
+
+## The reply
+
+Return one JSON object and no other text. Its keys are the item ids in questions, each id once and no other key. Each value is "yes", "no" or "cannot_assess".
