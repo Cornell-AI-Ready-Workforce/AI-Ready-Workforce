@@ -25,7 +25,6 @@ from aiw_scoring.rubric import (
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "aiw_scoring"
-MARKER = Path("schemas") / "steps_v6" / "snap-d11-r1.sha256"
 SHEETS = [Path("rating") / f"facts-sheet-v1-task{task}.json" for task in (1, 2)]
 
 # Runs in a fresh interpreter. The package under argv[1] comes first on sys.path and
@@ -151,12 +150,10 @@ print(json.dumps(result))
 """
 
 
-def package_copy(destination, *, marker=True):
-    """A copy of the package source; the d11 marker can be left out."""
+def package_copy(destination):
+    """A copy of the package source."""
     target = destination / "aiw_scoring"
     shutil.copytree(PACKAGE, target, ignore=shutil.ignore_patterns("__pycache__"))
-    if not marker:
-        (target / MARKER).unlink()
     return destination
 
 

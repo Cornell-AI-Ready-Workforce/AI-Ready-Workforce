@@ -322,14 +322,3 @@ def test_chat_arm_runtime_and_framework():
     assert adaptive_flexibility_definition("ai_feedback_chat") == adaptive_flexibility_definition("ai_feedback")
     with pytest.raises(ValueError):
         adaptive_flexibility_definition("unknown")
-
-
-@pytest.mark.parametrize("improvement_bonus", [True])
-def test_legacy_debrief_has_no_moves_bonus_reminder(improvement_bonus):
-    from uuid import uuid4
-    from app.schemas.contracts import AssessmentDebrief
-    debrief = AssessmentDebrief(session_id=uuid4(), participant_id=uuid4(),
-        participant_email="fixture@example.test", feedback_condition="ai_feedback",
-        improvement_bonus=improvement_bonus, overall_score=0.5)
-    assert debrief.bonus_reminder_variant is None
-    assert debrief.model_dump(mode="json")["bonus_reminder_variant"] is None

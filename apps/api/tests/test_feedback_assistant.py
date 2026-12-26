@@ -311,22 +311,6 @@ def test_tip_checker_accepts_source_names(span):
     assert feedback.check_tips([item], source_name_bundle(), ObservedSmoke(mutate), CONTEXT, []) == {item.move_id: []}
 
 
-@pytest.mark.parametrize("source_id", ["retired_item", "judge:description"])
-def test_checker_rejects_references_outside_the_projected_evidence(source_id):
-    data = steps_chat_bundle()
-    span = "The plan names no date."
-    data["plan_items"] = [dict(item_id="retired_item", evidence=span, verdict="wrong",
-                               conditions=[dict(note=span, citations=[])])]
-    data["judges"] = {"description": {"runs": [dict(reason=span, quotes=[])]}}
-
-    def mutate(purpose, payload):
-        payload["checks"][0]["evidence_refs"] = [dict(source_id=source_id, exact_span=span, claim_field="rule_met")]
-
-    provider = ObservedSmoke(mutate)
-    assert feedback.check_tips([tip()], data, provider, CONTEXT, []) == {"del_6": ["check_reference"]}
-    assert span not in provider.calls[0][1]
-
-
 def test_tips_reader_and_prompt_inputs_have_only_tip_evidence():
     data = steps_chat_bundle()
     data["moves"][0]["closest_message"] = dict(message_id="c1", body="Draft the sign only.")

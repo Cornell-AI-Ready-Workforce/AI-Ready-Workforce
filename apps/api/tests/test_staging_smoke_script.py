@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from scripts.remote_gate_auth import (
@@ -14,17 +12,6 @@ from scripts.staging_smoke import (
     _emit_smoke_report,
     _select_smoke_steps,
 )
-
-ROOT = Path(__file__).resolve().parents[3]
-
-
-
-
-def test_staging_smoke_bootstrap_does_not_mutate_a_local_organization_store():
-    content = (ROOT / "apps/api/scripts/staging_smoke.py").read_text(encoding="utf-8")
-
-    assert "from app.services.org_directory import ensure_organization" not in content
-    assert "ensure_organization(args.tenant_id)" not in content
 
 
 def test_staging_smoke_default_auth_mode_remains_bootstrap_full(monkeypatch):

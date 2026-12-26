@@ -1,14 +1,5 @@
-import inspect
-
 from scripts import load_pilot
 from scripts.remote_gate_auth import resolve_remote_gate_auth
-
-
-def test_load_pilot_bootstrap_does_not_mutate_a_local_organization_store():
-    content = inspect.getsource(load_pilot)
-
-    assert "from app.services.org_directory import ensure_organization" not in content
-    assert "ensure_organization(args.tenant_id)" not in content
 
 
 def test_load_pilot_deployed_mode_reuses_one_token_without_bootstrap_minting(

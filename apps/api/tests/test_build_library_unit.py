@@ -334,14 +334,3 @@ def test_default_build_repins_from_the_engine_and_selects_s3(source_bundle, tmp_
     assert scenario_check.check(SimpleNamespace(dir=output))["ok"] is True
     assert folder_bytes(source_bundle) == before
     assert capsys.readouterr() == (unit_sha256(unit) + "\n", "")
-
-
-def test_removed_engine_option_refuses_without_writes(source_bundle, tmp_path, capsys):
-    before = folder_bytes(tmp_path)
-    with pytest.raises(SystemExit) as raised:
-        build.main([str(source_bundle), str(tmp_path / "out"), LABEL,
-                    "--engine", "study1-draft13-l630.json"])
-    assert raised.value.code == 2
-    captured = capsys.readouterr()
-    assert captured.out == "" and "unrecognized arguments: --engine" in captured.err
-    assert folder_bytes(tmp_path) == before

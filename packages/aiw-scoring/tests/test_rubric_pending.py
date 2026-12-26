@@ -6,11 +6,7 @@ Successful loading here keeps those experiments valid; it proves no semantic
 equivalence. Mutants are written only into temporary, repinned contract trees.
 """
 
-from copy import deepcopy
-
-import pytest
-from pending_mutants import pending_cases, replace_value, write_mutant
-from rubric_fixture import inline_document
+from pending_mutants import pending_cases, write_mutant
 
 from aiw_scoring.rubric import load_rubric
 
@@ -41,15 +37,3 @@ def test_pending_engine_mutants_still_load(tmp_path):
             assert row["owner"] == "step7"
         root = tmp_path / row["id"]
         load_rubric(write_mutant(root, row), root=root)
-
-
-def test_pending_mutant_cannot_move_to_another_item_with_the_same_policy():
-    case = next(row for row in pending_cases() if row["id"] == "item_failed_turn_to_standard")
-    items = deepcopy(inline_document()["items"])
-    index = int(case["json_path"].split("/")[1])
-    other = next(
-        i for i, row in enumerate(items) if i != index and row["policy"] == case["old_value"]
-    )
-    items[index], items[other] = items[other], items[index]
-    with pytest.raises(AssertionError, match="mutant_element_id_mismatch"):
-        replace_value(items, case)

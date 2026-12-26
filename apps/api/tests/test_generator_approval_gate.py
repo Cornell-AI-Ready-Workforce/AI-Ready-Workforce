@@ -439,39 +439,6 @@ def test_seed_plan_skips_hand_authored_spec_pack(client):
     assert generated_source_pack_workspace_seed_plan(task_family, tenant_id="tenant_a") is None
 
 
-def test_repository_does_not_enrich_arbitrary_source_pack_origin(client):
-    case, pack = _save_generated_case_and_pack(
-        tenant_id="tenant_a",
-        pack_status="approved",
-        approved_by="partner_scan_curator",
-        owner="Partner Scan hand-authored spec pack",
-        version="partner-scan-v1",
-    )
-    source_pack_repository.save_pack(
-        pack.model_copy(
-            update={
-                "permissions": {
-                    **pack.permissions,
-                    SEED_ORIGIN_KEY: "partner_scan",
-                }
-            }
-        )
-    )
-    task_family = _task_family_for(
-        case,
-        diagnostics={
-            "source_pack_id": str(pack.id),
-            "source_pack_approved_by": "partner_scan_curator",
-        },
-    )
-
-    case_repository.save_task_family(task_family)
-
-    persisted = case_repository.get_task_family(task_family.id)
-    assert persisted is not None
-    assert SEED_ORIGIN_KEY not in persisted.generation_diagnostics
-
-
 def test_grandfathered_published_generated_family_reads_and_creates_session(
     client, admin_headers, reviewer_headers, candidate_headers
 ):

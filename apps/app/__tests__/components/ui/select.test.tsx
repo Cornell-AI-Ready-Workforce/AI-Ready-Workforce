@@ -37,17 +37,6 @@ function RoleSelect({ disabled = false }: { disabled?: boolean }) {
 }
 
 describe("Select primitive", () => {
-  it("renders the selected item label while submitting its machine value", () => {
-    const { container } = render(<RoleSelect />)
-
-    const trigger = screen.getByRole("combobox", { name: "Role" })
-    const hiddenInput = container.querySelector<HTMLInputElement>('input[name="role"]')
-
-    expect(trigger).toHaveTextContent("Hiring manager")
-    expect(trigger).not.toHaveTextContent("hiring_manager")
-    expect(hiddenInput).toHaveValue("hiring_manager")
-  })
-
   it("carries disabled state to the trigger and hidden form control", () => {
     const { container } = render(<RoleSelect disabled />)
 

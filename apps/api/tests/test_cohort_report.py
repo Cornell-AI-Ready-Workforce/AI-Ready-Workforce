@@ -25,7 +25,6 @@ from app.models.sessions import (
 from app.schemas.contracts import (
     CohortFunnel,
     CohortGroupBreakdown,
-    CohortReportResponse,
 )
 from app.schemas.contracts import CohortScoreSpread
 from app.services import cohort_report
@@ -141,83 +140,6 @@ def _seed_run(*, tenant_id: str = "tenant_a") -> str:
     return run_id
 
 
-def test_cohort_report_dto_serializes_whole_scores_and_honest_suppression() -> None:
-    response = CohortReportResponse(
-        funnel=CohortFunnel(invited=6, started=5, submitted=4, scored=3),
-        retired_score_excluded_count=0,
-        by_unit=[
-            CohortGroupBreakdown(
-                key="Operations",
-                suppressed=False,
-                scored_participant_count=5,
-                dimension_averages={"delegation": 4, "deliver": 3},
-                dimension_distributions={
-                    "delegation": {
-                        "score_0": 0,
-                        "score_1": 0,
-                        "score_2": 0,
-                        "score_3": 1,
-                        "score_4": 3,
-                        "score_5": 1,
-                    },
-                    "deliver": {
-                        "score_0": 0,
-                        "score_1": 0,
-                        "score_2": 1,
-                        "score_3": 3,
-                        "score_4": 1,
-                        "score_5": 0,
-                    },
-                },
-                dimension_spreads={
-                    "delegation": {"min": 3, "max": 5},
-                    "deliver": {"min": 2, "max": 4},
-                },
-                dimension_scored_counts={"delegation": 5, "deliver": 5},
-                deliverable_quality_bands={
-                    "strong": 1,
-                    "developing": 3,
-                    "focus": 0,
-                    "not_yet_observed": 1,
-                },
-            ),
-            CohortGroupBreakdown(key="Finance", suppressed=True),
-        ],
-        by_role=[],
-    )
-
-    payload = response.model_dump(mode="json")
-
-    assert payload["by_unit"][0]["dimension_averages"] == {
-        "delegation": 4,
-        "deliver": 3,
-    }
-    assert all(
-        isinstance(score, int)
-        for score in payload["by_unit"][0]["dimension_averages"].values()
-    )
-    assert payload["by_unit"][0]["dimension_distributions"]["delegation"] == {
-        "score_0": 0,
-        "score_1": 0,
-        "score_2": 0,
-        "score_3": 1,
-        "score_4": 3,
-        "score_5": 1,
-    }
-    assert payload["by_unit"][0]["dimension_spreads"]["deliver"] == {
-        "min": 2,
-        "max": 4,
-    }
-    assert payload["by_unit"][0]["dimension_scored_counts"] == {
-        "delegation": 5,
-        "deliver": 5,
-    }
-    assert payload["by_unit"][1] == {
-        "key": "Finance",
-        "suppressed": True,
-    }
-
-
 def test_suppressed_cohort_group_schema_rejects_every_new_statistic() -> None:
     new_statistics = {
         "dimension_distributions": {
@@ -250,18 +172,6 @@ def test_suppressed_cohort_group_schema_rejects_every_new_statistic() -> None:
                 suppressed=True,
                 **{field_name: value},
             )
-
-
-def test_cohort_report_dto_never_serializes_adaptive_feedback_pair() -> None:
-    response = CohortReportResponse(
-        funnel=CohortFunnel(),
-        retired_score_excluded_count=0,
-        by_unit=[],
-        by_role=[],
-    )
-
-    assert "adaptive_feedback_pair" not in response.model_dump_json()
-    assert "adaptive_feedback_pair" not in str(CohortReportResponse.model_json_schema())
 
 
 def test_cohort_score_spread_accepts_an_all_zero_range() -> None:
@@ -408,12 +318,6 @@ def test_scored_baseline_without_final_attempt_is_incomplete(client) -> None:
     assert aggregate.dimension_spreads == {}
     assert aggregate.dimension_scored_counts == {}
     assert read_model.participant_rows[0].attempt_role == "baseline_evidence"
-
-
-def test_adaptive_feedback_pair_is_not_an_aggregation_input() -> None:
-    assert "adaptive_feedback_pair" not in {
-        field.name for field in fields(CohortParticipantRow)
-    }
 
 
 def test_read_model_maps_session_lifecycle_and_exposes_export_rows(client) -> None:

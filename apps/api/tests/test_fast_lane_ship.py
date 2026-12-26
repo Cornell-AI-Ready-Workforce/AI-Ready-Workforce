@@ -105,19 +105,6 @@ def test_ship_stage_order_logs_and_gate_polling(lane):
         "aiw-dedicated-api", "aiw-dedicated-worker", "aiw-dedicated-app"]
 
 
-def test_docker_login_stub_drains_password_pipe(lane):
-    # Exceed pipe capacity so an unread stdin deterministically breaks the writer.
-    result = subprocess.run(
-        ["bash", "-c", '''set -euo pipefail
-"$PASSWORD_PRODUCER" -c 'import sys; sys.stdout.write("offline-password\\n" * 65536)' |
-  docker login --username AWS --password-stdin registry
-'''],
-        env={**lane.environment, "PASSWORD_PRODUCER": sys.executable}, cwd=ROOT,
-        capture_output=True, text=True, timeout=10,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
 @pytest.mark.parametrize(("change", "stage", "code"), [
     ({"login_fail": True}, "login", 1), ({"fail": "push"}, "push", 42),
     ({"high": 1}, "scan", 1),

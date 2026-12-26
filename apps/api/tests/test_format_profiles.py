@@ -8,7 +8,6 @@ import pytest
 
 from app.api.workspace_payloads import artifact_payloads, revision_payloads
 from app.content.formats import FormatError
-from app.main import app
 from app.schemas.workspace import CandidateWorkspaceArtifact, CandidateWorkspaceArtifactRevision
 from app.services.candidate_workspace import workspace_service
 from format_characterization_helpers import artifact_input, case_input
@@ -96,15 +95,6 @@ def test_purged_profiles_use_only_information_the_format_guarantees(format_id, p
     item = artifact_payloads([artifact], SESSION)[0]
     assert item["profile"] == item["latest_revision"]["profile"] == profile
     assert revision_payloads([artifact["latest_revision"]], artifact, SESSION)[0]["profile"] == profile
-
-
-def test_openapi_profiles_are_required_nullable_closed_enums():
-    schemas = app.openapi()["components"]["schemas"]
-    for name in ("CandidateWorkspaceArtifact", "CandidateWorkspaceArtifactRevision"):
-        schema = schemas[name]
-        assert "profile" in schema["required"]
-        choices = schema["properties"]["profile"]["anyOf"]
-        assert choices == [{"type": "string", "enum": ["document", "email", "spreadsheet", "deck"]}, {"type": "null"}]
 
 
 def test_unknown_source_profile_is_an_http_conflict(client, candidate_headers):

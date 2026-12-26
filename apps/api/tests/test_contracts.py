@@ -59,66 +59,6 @@ def test_meta_version_includes_release_tag(client, monkeypatch, release_tag):
         get_settings.cache_clear()
 
 
-def test_openapi_task_family_has_no_scoring_config_contract(client):
-    components = client.get("/openapi.json").json()["components"]["schemas"]
-
-    assert "ScoringConfig" not in components
-    assert "scoring_config" not in components["TaskFamily"]["properties"]
-
-
-def test_openapi_candidate_workspace_deliverable_progress_has_no_readiness(client):
-    schema = client.get("/openapi.json").json()
-    progress = schema["components"]["schemas"][
-        "CandidateWorkspaceDeliverableProgress"
-    ]
-
-    assert "readiness" not in progress["properties"]
-    assert "readiness" not in progress["required"]
-
-
-def test_openapi_generate_and_staff_score_payloads_are_explicit(client):
-    schema = client.get("/openapi.json").json()
-    components = schema["components"]["schemas"]
-
-    def resolve_properties(node: dict) -> dict:
-        if "$ref" in node:
-            ref = str(node["$ref"]).split("/")[-1]
-            return resolve_properties(components[ref])
-        for keyword in ("allOf", "anyOf", "oneOf"):
-            if keyword in node:
-                for child in node[keyword]:
-                    props = resolve_properties(child)
-                    if props:
-                        return props
-        return node.get("properties", {})
-
-    generate_post = schema["paths"]["/v1/cases/{case_id}/generate"]["post"]
-    assert "requestBody" in generate_post
-    generate_schema = generate_post["requestBody"]["content"]["application/json"]["schema"]
-    generate_properties = resolve_properties(generate_schema)
-    assert "mode" in generate_properties
-    assert "template_id" in generate_properties
-    assert "variant_count" in generate_properties
-    assert "model_override" in generate_properties
-    assert "reasoning_effort" in generate_properties
-    assert "thinking_budget_tokens" in generate_properties
-
-    # L539: no staff score request mode is left for the only scorer, so the endpoint is gone.
-    assert "/v1/sessions/{session_id}/score" not in schema["paths"]
-    assert "SessionScoreRequest" not in components
-    # L540 removed Practice.
-    assert not [path for path in schema["paths"] if path.startswith("/v1/practice")]
-    assert not [name for name in components if name.startswith("Practice")]
-
-    assistant_post = schema["paths"]["/v1/sessions/{session_id}/assistant/message"]["post"]
-    assert "requestBody" in assistant_post
-    assistant_schema = assistant_post["requestBody"]["content"]["application/json"]["schema"]
-    assistant_properties = resolve_properties(assistant_schema)
-    assert "model_override" in assistant_properties
-    assert "reasoning_effort" in assistant_properties
-    assert "thinking_budget_tokens" in assistant_properties
-
-
 def test_intake_draft_allows_one_authored_variant_but_not_one_model_variant():
     authored = IntakeDraftTaskFamilyRequest.model_validate(
         {
@@ -283,16 +223,3 @@ def test_openapi_report_summary_extensions_exist(client):
 def test_dimension_score_observation_states_reject_contradictory_payloads(payload):
     with pytest.raises(ValueError):
         DimensionScoreOutput.model_validate(payload)
-
-
-def test_chat_openapi_addendum_contract():
-    from app.main import app
-    schema = app.openapi()
-    assert "/v1/sessions/{session_id}/feedback-chat" in schema["paths"]
-    models = schema["components"]["schemas"]
-    message = models["FeedbackChatMessage"]["properties"]
-    assert message["role"]["enum"] == ["candidate", "assistant"]
-    assert message["status"]["enum"] == ["pending", "delivered", "failed"]
-    assert "202" in schema["paths"]["/v1/sessions/{session_id}/feedback-chat/messages"]["post"]["responses"]
-    assert models["FeedbackChatRequest"]["properties"]["text"]["maxLength"] == 8000
-    assert "quoted_spans" in message

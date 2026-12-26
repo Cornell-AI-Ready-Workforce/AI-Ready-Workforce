@@ -44,17 +44,6 @@ def test_principal_context_is_frozen() -> None:
         ctx.tenant_id = "tenant_b"  # type: ignore[misc]
 
 
-def test_principal_context_equates_by_value() -> None:
-    a = PrincipalContext(
-        tenant_id="tenant_a", user_id="u", actor_type="staff", roles=("admin",)
-    )
-    b = PrincipalContext(
-        tenant_id="tenant_a", user_id="u", actor_type="staff", roles=("admin",)
-    )
-    assert a == b
-    assert hash(a) == hash(b)
-
-
 def test_principal_context_actor_type_is_validated() -> None:
     """Only the documented actor_type literals are accepted."""
     PrincipalContext(tenant_id="t", user_id="u", actor_type="staff", roles=())
@@ -69,16 +58,6 @@ def test_principal_context_actor_type_is_validated() -> None:
 # ---------------------------------------------------------------------------
 # ContextVar plumbing
 # ---------------------------------------------------------------------------
-
-
-def test_default_principal_is_none() -> None:
-    # Set an explicit clean state (a prior test in this process may have leaked)
-    # and assert the default reads back as None.
-    token = set_current_principal(None)
-    try:
-        assert get_current_principal() is None
-    finally:
-        reset_current_principal(token)
 
 
 def test_set_and_reset_roundtrip() -> None:

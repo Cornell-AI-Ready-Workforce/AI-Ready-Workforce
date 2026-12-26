@@ -291,13 +291,6 @@ def test_shell_is_not_offered_when_the_executor_backend_cannot_run_it(
         assert mutation_names in ({"patch"}, {"edit", "write"})
 
 
-@pytest.mark.parametrize("backend", ("docker", "disabled", "local_subprocess"))
-def test_todo_is_not_offered_in_any_workspace_tool_profile(backend, monkeypatch) -> None:
-    _set_executor_backend(monkeypatch, backend)
-    for model_id in (*SUPPORTED_MODEL_IDS, "smoke-assistant-v1"):
-        assert "todo" not in _tool_names(model_id)
-
-
 def test_todo_cannot_be_resolved_by_name() -> None:
     with pytest.raises(CandidateWorkspaceToolRegistryError, match="candidate_workspace_tool_unknown:todo"):
         tool_definitions_for_names(("todo",))

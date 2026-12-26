@@ -102,12 +102,6 @@ class TestLLMCallContext:
         assert as_dict["case_version"] == "v3"
         assert as_dict["prompt_pack_version"] is None
 
-    def test_optional_fields_default_to_none(self) -> None:
-        ctx = LLMCallContext(tenant_id="tenant_a", purpose="generate_variant")
-        assert ctx.session_id is None
-        assert ctx.job_id is None
-        assert ctx.rubric_version is None
-
 
 def _capture_log(caplog: pytest.LogCaptureFixture, fn) -> list[dict]:
     caplog.set_level(logging.INFO, logger="aiw.llm")

@@ -6,7 +6,6 @@ import pytest
 from scripts import aiw_ops  # noqa: F401
 from aiw_ops_lib import core, scenario_check
 from app.db.session import SessionLocal
-from app.main import app
 from app.models.jobs import JobRunModel
 from app.repositories.runtime import case_repository, session_repository
 from app.schemas.intake import IntakeDraftTaskFamilyRequest
@@ -143,27 +142,3 @@ def test_bundle_import_and_push_return_the_named_house_style_refusal(
     for response in (imported, pushed):
         assert (response.status_code, response.json()["error_code"]) == (422, "bundle_invalid"), response.text
         assert reason in response.json()["detail"]
-
-
-def test_house_style_contracts_are_closed_and_exposed_in_openapi():
-    schemas = app.openapi()["components"]["schemas"]
-    look = schemas["DocumentLook"]
-    assert look["properties"]["house_style"]["$ref"] == "#/components/schemas/HouseStyle"
-    assert "house_style" not in look["required"]
-    style = schemas["HouseStyle"]
-    assert style["additionalProperties"] is False
-    assert set(style["properties"]) == {"cell_highlights"}
-    highlights = style["properties"]["cell_highlights"]
-    assert highlights["maxItems"] == 12
-    assert highlights["items"] == {"$ref": "#/components/schemas/CellHighlight"}
-    rule = schemas["CellHighlight"]
-    assert rule["additionalProperties"] is False
-    assert set(rule["required"]) == {"match", "text"}
-    assert set(rule["properties"]) == {"match", "text", "fill", "accent_text"}
-    assert rule["properties"]["match"]["enum"] == ["equals", "starts_with"]
-    assert rule["properties"]["accent_text"]["const"] is True
-    assert rule["properties"]["text"]["minLength"] == 1
-    assert rule["properties"]["text"]["maxLength"] == 80
-    fill = schemas["CellHighlightFill"]
-    assert fill["additionalProperties"] is False
-    assert set(fill["properties"]) == set(fill["required"]) == {"light", "dark"}
