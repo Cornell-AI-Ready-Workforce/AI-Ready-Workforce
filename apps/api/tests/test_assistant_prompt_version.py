@@ -31,7 +31,8 @@ from app.services.candidate_workspace_turn.edit_conflict import participant_edit
 
 API_ROOT = Path(__file__).resolve().parents[1]
 # Append a new pair when the Assistant's fixed prompt text changes, and set the same label in
-# assistant_policy.yaml. Never replace a published label's hash: stored llm_call_records keep it.
+# assistant_policy.yaml. Never reuse a published label for different text: stored llm_call_records keep
+# the label. Replace its hash only when the fingerprint's coverage changes and the production text does not.
 # 0.3.6 and earlier predate this pin; 0.3.6 covered several prompt changes after 2026-10-10.
 # Reserve 0.3.13 through 0.3.45 for the experiments. Identify those runs
 # by commit and fingerprint because a lab label can name more than one text.
@@ -43,7 +44,7 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
     "0.3.46": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
     "0.3.47": "4b0bd2462ddf8c0ce31d77792c496bba120e080a9223c21568674a141f2f5f34",
-    # Recomputed when the fingerprint stopped covering the local-only shell tool. The production text is the same.
+    # 261004bd50249d11dc72972db876101b9c47b7b0e552c5c8cc7b03d38633e86b also covered the local-only shell variants.
     "0.3.48": "01c9c12c492fa48fafd863e6a942c2bde636a288d2a93031f99eb8cb5b15b1df",
 }
 
@@ -267,7 +268,8 @@ def test_prompt_pack_version_names_the_prompt_text():
     assert assistant_prompt_fingerprint() == ASSISTANT_PROMPT_SHA256.get(label), (
         "The Assistant prompt text changed. Set a new prompt_pack_version in assistant_policy.yaml and add "
         "the new label/hash pair to test_assistant_prompt_version.py in the same commit. "
-        "Never change a published label's hash."
+        "Never reuse a published label for different text. Replace its hash only when the fingerprint's "
+        "coverage changes and the production text does not."
     )
 
 

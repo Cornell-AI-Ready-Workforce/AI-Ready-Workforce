@@ -122,7 +122,7 @@ def test_an_unknown_block_type_still_raises():
 
 
 def test_a_shell_file_still_fails_loudly():
-    # Shell files (docker executor only) are not rendered in S11; they raise as before.
+    # Stored shell files are not rendered in S11; they raise as before.
     content = {"encoding": "base64", "data": "iVBORw0KGgo="}
     with pytest.raises(KeyError):
         content_lines(content, dict(path="out/chart.png", source_tool="shell"))
