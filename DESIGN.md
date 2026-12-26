@@ -63,7 +63,8 @@ remains a label on two-task reports.
   3 to 2 below it. Status rows stretch to at most two Breakdown rows.
 - The Daily chart has four or five gridlines at round whole numbers, evenly
   spaced date labels with the last day always labelled, and the highest day
-  marked with its value. The pointer shows both counts of a day.
+  marked with its value. On a narrow chart the label before the last one is
+  dropped. The pointer shows both counts of a day.
 - Usage charts label their scale: gridlines are quarters of the maximum, or
   halves when a quarter would print rounded. Each category chart prints its
   own maximum and its share of the selected metric; a category without a value

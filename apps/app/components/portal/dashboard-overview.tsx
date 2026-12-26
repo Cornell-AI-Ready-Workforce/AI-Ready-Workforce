@@ -80,11 +80,11 @@ function axisStep(peak: number): number {
 }
 
 /** Days that carry a date label: evenly spaced from the first day, plus the last day. */
-function labelledDays(count: number): Set<number> {
+function labelledDays(count: number): number[] {
   const step = count <= 7 ? 1 : count <= 30 ? 6 : 15
-  const indexes = new Set([count - 1])
-  for (let index = 0; index < count - 1; index += step) indexes.add(index)
-  return indexes
+  const indexes: number[] = []
+  for (let index = 0; index < count - 1; index += step) indexes.push(index)
+  return [...indexes, count - 1]
 }
 
 export interface DailyChartProps {
@@ -156,7 +156,8 @@ function DayMark({ index, count, value, max, hovered }: {
           x={x}
           y={y}
           dy="-12"
-          textAnchor="middle"
+          // Near the left edge a centred value would touch the axis number.
+          textAnchor={(index + 0.5) / count < 0.05 ? "start" : "middle"}
           className="fill-[var(--color-heading)] text-portal-small font-medium tabular-nums"
         >
           {value}
@@ -180,7 +181,8 @@ export function DailyChart({ days }: DailyChartProps) {
   const total = values.reduce((sum, value) => sum + value, 0)
   const first = days[0]?.label ?? ""
   const last = days[days.length - 1]?.label ?? ""
-  const labelled = labelledDays(days.length)
+  const labelledIndexes = labelledDays(days.length)
+  const labelled = new Set(labelledIndexes)
   // A shorter range can load while the pointer is still on a later day.
   const hoveredDay = hovered !== null && hovered < days.length ? hovered : null
   // The marked day: the day under the pointer, else the highest day.
@@ -247,10 +249,17 @@ export function DailyChart({ days }: DailyChartProps) {
         {/* One cell per day, so each label sits under its own point. */}
         <div
           aria-hidden="true"
-          className="ml-9 flex h-7 text-portal-micro tracking-[0.06em] whitespace-nowrap text-[var(--color-body)] uppercase"
+          className="@container ml-9 flex h-7 text-portal-micro tracking-[0.06em] whitespace-nowrap text-[var(--color-body)] uppercase"
         >
           {days.map((day, index) => (
-            <div key={day.label} className="flex min-w-0 flex-1 flex-col items-center">
+            <div
+              key={day.label}
+              className={cn(
+                "flex min-w-0 flex-1 flex-col items-center",
+                // The last label is right-aligned, so on a narrow chart it reaches the one before it.
+                days.length > 7 && index === labelledIndexes.at(-2) && "@max-[500px]:invisible",
+              )}
+            >
               {labelled.has(index) ? (
                 <>
                   <span className="h-1.5 w-px shrink-0 bg-[var(--color-border-strong)]" />

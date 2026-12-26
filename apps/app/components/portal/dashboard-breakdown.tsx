@@ -13,7 +13,6 @@ import type {
   WeekCell,
 } from "@/components/portal/dashboard-types"
 import {
-  dateCellClassName,
   formatCount,
   formatPercent,
   formatScore,
@@ -105,12 +104,14 @@ function OneTaskDimensionTable({ breakdown }: { breakdown: Extract<DimensionBrea
   )
 }
 
+// The widths keep the three value columns even; a value or header that needs more
+// room takes it from the dimension names, which wrap.
 function DimensionTable({ breakdown }: { breakdown: Extract<DimensionBreakdown, { kind: "single" }> }) {
   const af = breakdown.adaptiveFlexibility
   const numeric = numericCellClassName
   const dash = cn(numeric, "text-[var(--color-body)]")
   return (
-    <Table className={cn(portalTableClassName, "table-fixed")}>
+    <Table className={portalTableClassName}>
       <TableHeader>
         <TableRow>
           <TableHead>Dimension</TableHead>
@@ -187,7 +188,7 @@ function WeekTable({
   const scores = !skillSubset
   const oneTask = kind === "one_task"
   return (
-    <Table className={cn(portalTableClassName, "min-w-[600px]")}>
+    <Table className={cn(portalTableClassName, "min-w-[526px] [&_td+td]:pl-3 [&_th+th]:pl-3")}>
       <TableHeader>
         <TableRow>
           <TableHead>Week</TableHead>
@@ -196,13 +197,13 @@ function WeekTable({
           {scores ? <TableHead className="text-right">{oneTask ? "Score" : "Task 1"}</TableHead> : null}
           {scores && !oneTask ? <TableHead className="text-right">Task 2</TableHead> : null}
           {scores && !oneTask ? <TableHead className="text-right">Change</TableHead> : null}
-          <TableHead className="text-right">Median time</TableHead>
+          <TableHead className="text-right whitespace-normal">Median time</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {weeks.map((week) => (
           <TableRow key={week.label}>
-            <TableCell className={dateCellClassName}>{week.label}</TableCell>
+            <TableCell className="tabular-nums">{week.label}</TableCell>
             <TableCell className={numeric}>{week.entered}</TableCell>
             <TableCell className={numeric}>{week.completed}</TableCell>
             {scores ? (

@@ -65,6 +65,24 @@ describe("DailyChart", () => {
     expect(within(chart()).queryByText("7")).toBeNull()
   })
 
+  it("drops the label before the last one on a narrow chart, except over a week", () => {
+    const { rerender } = render(<DailyChart days={days(30)} />)
+
+    expect(within(chart()).getByText("Day 25").parentElement).toHaveClass("@max-[500px]:invisible")
+    expect(within(chart()).getByText("Day 30").parentElement).not.toHaveClass("@max-[500px]:invisible")
+
+    rerender(<DailyChart days={days(7)} />)
+    expect(within(chart()).getByText("Day 6").parentElement).not.toHaveClass("@max-[500px]:invisible")
+  })
+
+  it("keeps the value of a first-day peak off the axis numbers", () => {
+    const { rerender } = render(<DailyChart days={days(90, { 1: { entered: 20, completed: 19 } })} />)
+    expect(within(chart()).getByText("19")).toHaveAttribute("text-anchor", "start")
+
+    rerender(<DailyChart days={days(90, { 40: { entered: 20, completed: 19 } })} />)
+    expect(within(chart()).getByText("19")).toHaveAttribute("text-anchor", "middle")
+  })
+
   it("marks no day when nobody is in the range", () => {
     const { container } = render(<DailyChart days={days(7)} />)
 
