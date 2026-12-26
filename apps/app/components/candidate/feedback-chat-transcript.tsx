@@ -1,4 +1,4 @@
-import { Fragment } from "react"
+import { Fragment, useState } from "react"
 
 import { Prose } from "@/components/ui/prose"
 import { Button } from "@/components/ui/button"
@@ -31,18 +31,22 @@ function AssistantMessage({ text }: { text: string }) {
   )
 }
 
+// Only a failure that happens while the chat is open is an alert. A screen reader
+// would announce an older one again each time the chat opens.
 function ChatFailure({
   text,
+  isNew,
   onRetry,
   retryDisabled,
 }: {
   text: string
+  isNew: boolean
   onRetry: (() => void) | null
   retryDisabled: boolean
 }) {
   return (
     <div
-      role="alert"
+      role={isNew ? "alert" : undefined}
       className="mr-auto flex max-w-[92%] flex-col items-start gap-2 rounded-[12px] rounded-tl-[4px] border border-[var(--color-ruby-bd)] bg-[var(--color-ruby-bg)] px-3 py-2.5"
     >
       <p className="text-[14px] leading-[1.5] text-[var(--color-heading)]">{text}</p>
@@ -91,6 +95,7 @@ function lastCandidateText(messages: FeedbackChatMessage[]): string | null {
 // A question that never reached the Feedback assistant while another draft sat
 // in the composer. It stays in the list with its own Retry until that Retry runs.
 export interface UnsentMessage {
+  /** Rises with each failed send. */
   id: number
   text: string
 }
@@ -121,6 +126,11 @@ export function ChatTranscript({
   onSend: (text: string) => void
   onRetryUnsent: (message: UnsentMessage) => void
 }) {
+  // The list mounts with the loaded history each time the chat opens.
+  const [atOpen] = useState(() => ({
+    finishedIds: new Set(messages.filter((message) => message.status !== "pending").map((message) => message.id)),
+    lastUnsentId: unsent.at(-1)?.id ?? 0,
+  }))
   const last = messages.at(-1)
   const retryText =
     !limitReached && last?.role === "assistant" && (last.status === "failed" || !sanitizeQuotingText(last.text))
@@ -139,6 +149,7 @@ export function ChatTranscript({
           <ChatFailure
             key={message.id}
             text={REPLY_FAILED}
+            isNew={!atOpen.finishedIds.has(message.id)}
             onRetry={message === last && retryText ? () => onSend(retryText) : null}
             retryDisabled={!canSend}
           />
@@ -155,6 +166,7 @@ export function ChatTranscript({
           <YouMessage text={message.text} />
           <ChatFailure
             text={SEND_FAILED}
+            isNew={message.id > atOpen.lastUnsentId}
             onRetry={limitReached ? null : () => onRetryUnsent(message)}
             retryDisabled={!canSend}
           />

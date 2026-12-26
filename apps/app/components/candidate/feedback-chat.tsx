@@ -6,8 +6,8 @@ import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowUpIcon, MinusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { FeedbackChatChipRow } from "@/components/candidate/feedback-chat-chips"
-import { feedbackChatChips, lossChipLabel, type ChipDimension } from "@/components/candidate/feedback-chat-chip-list"
+import { ChatChips } from "@/components/candidate/feedback-chat-chips"
+import type { ChipDimension } from "@/components/candidate/feedback-chat-chip-list"
 import { MinimizedChat } from "@/components/candidate/feedback-chat-minimized"
 import { ChatTranscript, SEND_FAILED, type UnsentMessage } from "@/components/candidate/feedback-chat-transcript"
 import { Textarea } from "@/components/ui/textarea"
@@ -108,27 +108,6 @@ function awaitingReply(messages: FeedbackChatMessage[], pendingText: string | nu
   return pendingText !== null || hasPendingReply(messages)
 }
 
-// The chips show only until the first message (pilot feedback item 09).
-function ChatChips({
-  source,
-  messages,
-  pendingText,
-  unsent,
-  disabled,
-  onSend,
-}: {
-  source: FeedbackChatSource
-  messages: FeedbackChatMessage[]
-  pendingText: string | null
-  unsent: UnsentMessage[]
-  disabled: boolean
-  onSend: (text: string) => void
-}) {
-  if (pendingText !== null || unsent.length > 0 || messages.some((message) => message.role === "candidate")) return null
-  const chips = feedbackChatChips(lossChipLabel(source.dimensions), source.oneTask)
-  return <FeedbackChatChipRow chips={chips} disabled={disabled} onSend={onSend} />
-}
-
 export interface FeedbackChatSource {
   sessionId: string
   /** The 4D sections; the middle chip names the lowest-scoring one. */
@@ -163,8 +142,8 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
   const draftRef = useRef("")
   const [pendingText, setPendingText] = useState<string | null>(null)
   const [unsent, setUnsent] = useState<UnsentMessage[]>([])
-  const unsentIdRef = useRef(0)
-  const [sendError, setSendError] = useState<string | null>(null)
+  const failureIdRef = useRef(0)
+  const [sendError, setSendError] = useState<{ id: number; text: string } | null>(null)
   const [refusedSend, setRefusedSend] = useState<ChatEnd>(null)
   // `pendingText` is a render behind a synchronous second press, so the
   // re-entry guard is a ref.
@@ -192,6 +171,11 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     setDraft(value)
   }
 
+  function nextFailureId(): number {
+    failureIdRef.current += 1
+    return failureIdRef.current
+  }
+
   // The pressed control goes away, so focus moves to the control that replaces it.
   function minimize(): void {
     // Until the history loads, its replies are not counted, so none of them is new.
@@ -213,7 +197,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     const body = text.trim()
     if (!body || !canSend || client === null || inFlightRef.current) return
     if (Array.from(body).length > MAX_MESSAGE_CHARACTERS) {
-      setSendError(TOO_LONG)
+      setSendError({ id: nextFailureId(), text: TOO_LONG })
       return
     }
     inFlightRef.current = true
@@ -229,20 +213,21 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
       )
     } catch (error) {
       const refusal = sendRefusal(error)
-      if (refusal) {
-        flushSync(() => setRefusedSend(refusal))
-      } else if (draftRef.current.trim()) {
-        unsentIdRef.current += 1
-        const id = unsentIdRef.current
-        setUnsent((current) => [...current, { id, text: body }])
-      } else {
-        setSendError(SEND_FAILED)
-        changeDraft(body)
-      }
+      if (refusal) flushSync(() => setRefusedSend(refusal))
       // A failed send leaves no reply to mark, so a minimized chat opens to show
-      // it. Focus moves only from the button that goes away.
+      // it. Focus moves only from the button that goes away. The chat opens
+      // before the failure is added, so that the failure is new to it.
       if (openButtonRef.current && document.activeElement === openButtonRef.current) reopen()
-      else setRepliesAtMinimize(null)
+      else flushSync(() => setRepliesAtMinimize(null))
+      if (!refusal) {
+        const id = nextFailureId()
+        if (draftRef.current.trim()) {
+          setUnsent((current) => [...current, { id, text: body }])
+        } else {
+          setSendError({ id, text: SEND_FAILED })
+          changeDraft(body)
+        }
+      }
     }
     inFlightRef.current = false
     setPendingText(null)
@@ -307,12 +292,18 @@ const IN_REPORT =
 export function FeedbackChatWindow({ placement }: { placement: "corner" | "report" }) {
   const state = use(FeedbackChatContext)
   if (state === null || state.narrow !== (placement === "report")) return null
-  const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingText, unsent, sendError, send } = state
-  const { windowRef, minimized, newReply, minimize, reopen, openButtonRef, composerRef } = state
-  const closed = end === "closed"
-  const corner = placement === "corner"
-
+  const { minimized, newReply, reopen, openButtonRef } = state
   if (minimized) return <MinimizedChat label={HEADING} newReply={newReply} onOpen={reopen} ref={openButtonRef} />
+  return <OpenChat state={state} corner={placement === "corner"} />
+}
+
+// It mounts each time the chat opens. A load or send error from before that
+// shows, but is not an alert.
+function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useFeedbackChat>>; corner: boolean }) {
+  const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingText, unsent, sendError, send } = state
+  const { windowRef, minimize, composerRef } = state
+  const [atOpen] = useState({ loadErrors: chat.errorUpdateCount, sendErrorId: sendError?.id })
+  const closed = end === "closed"
 
   return (
     <aside
@@ -341,31 +332,33 @@ export function FeedbackChatWindow({ placement }: { placement: "corner" | "repor
           <p role="status" className="text-[14px] text-[var(--color-body)]">{LOADING}</p>
         ) : null}
         {chat.isError && chat.data === undefined && !closed ? (
-          <div role="alert" className="flex flex-col items-start gap-2">
+          <div role={chat.errorUpdateCount > atOpen.loadErrors ? "alert" : undefined} className="flex flex-col items-start gap-2">
             <p className="text-[14px] text-[var(--color-ruby)]">{LOAD_FAILED}</p>
             <Button type="button" variant="neutral" size="sm" disabled={chat.isFetching} onClick={() => void chat.refetch()}>
               Retry
             </Button>
           </div>
         ) : null}
-        <ChatTranscript
-          messages={messages}
-          pendingText={pendingText}
-          unsent={unsent}
-          canSend={canSend}
-          closed={closed}
-          limitReached={end === "limit"}
-          onSend={(text) => void send(text, "button")}
-          onRetryUnsent={(message) => void send(message.text, message)}
-        />
+        {chat.data ? (
+          <ChatTranscript
+            messages={messages}
+            pendingText={pendingText}
+            unsent={unsent}
+            canSend={canSend}
+            closed={closed}
+            limitReached={end === "limit"}
+            onSend={(text) => void send(text, "button")}
+            onRetryUnsent={(message) => void send(message.text, message)}
+          />
+        ) : null}
         <ChatEndStatus end={end} limit={chat.data?.candidate_message_limit} />
       </div>
       {available ? (
         <ChatChips
-          source={source}
+          dimensions={source.dimensions}
+          oneTask={source.oneTask}
           messages={messages}
-          pendingText={pendingText}
-          unsent={unsent}
+          sending={pendingText !== null || unsent.length > 0}
           disabled={!canSend}
           onSend={(text) => void send(text, "button")}
         />
@@ -412,7 +405,13 @@ export function FeedbackChatWindow({ placement }: { placement: "corner" | "repor
         </form>
       </div>
       {sendError ? (
-        <p role="alert" className="px-4 pb-3 text-[14px] leading-[1.5] text-[var(--color-ruby)]">{sendError}</p>
+        <p
+          key={sendError.id}
+          role={sendError.id === atOpen.sendErrorId ? undefined : "alert"}
+          className="px-4 pb-3 text-[14px] leading-[1.5] text-[var(--color-ruby)]"
+        >
+          {sendError.text}
+        </p>
       ) : null}
     </aside>
   )

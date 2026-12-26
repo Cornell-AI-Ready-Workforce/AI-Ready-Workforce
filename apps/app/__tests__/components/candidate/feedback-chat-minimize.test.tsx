@@ -33,9 +33,12 @@ import { SessionFeedbackView } from "@/components/candidate/session-feedback-vie
 
 const CHAT = "Chat about your feedback"
 const NEXT_TIME = "What can I try to score better next time?"
+const REPLY_FAILED = "The reply failed. Try again."
+const SEND_FAILED = "Your message couldn’t be sent. Try again."
 
 let stored: FeedbackChatMessage[] = []
 let closed = false
+let historyStatus = 200
 /** Holds the first history load, or a send, until the test answers it. */
 let historyGate: Promise<void> | null = null
 let sendGate: Promise<void> | null = null
@@ -65,6 +68,7 @@ async function answer(url: string, init?: RequestInit): Promise<Response> {
   }
   if (url !== "/api/candidate/session-1/feedback-chat") throw new Error(`unexpected fetch ${url}`)
   await historyGate
+  if (historyStatus !== 200) return json({ detail: "unavailable" }, historyStatus)
   return json({
     available: !closed, opened: true, messages: stored, suggestion_chips: [], candidate_message_count: 0, candidate_message_limit: 40,
   })
@@ -96,6 +100,7 @@ describe("minimizing the feedback chat", () => {
   beforeEach(() => {
     stored = []
     closed = false
+    historyStatus = 200
     historyGate = null
     sendGate = null
     sendStatus = 202
@@ -193,6 +198,83 @@ describe("minimizing the feedback chat", () => {
       "Your message couldn’t be sent. Try again.",
     )
     expect(reflection).toHaveFocus()
+  })
+
+  const alerts = () => within(chatWindow()!).queryAllByRole("alert")
+
+  it("shows failed replies from the history without an alert, on load and each time the chat opens again", async () => {
+    stored = [
+      row("q1", "candidate", "Why a 3?"), row("a1", "assistant", "", "failed"),
+      row("q2", "candidate", "Why a 4?"), row("a2", "assistant", "", "failed"),
+    ]
+    const user = setupUser()
+    await openReport()
+    expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2)
+    expect(alerts()).toHaveLength(0)
+
+    await user.click(minimizeButton())
+    await user.click(openButton())
+    expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2)
+    expect(within(chatWindow()!).getByRole("button", { name: "Retry" })).toBeInTheDocument()
+    expect(alerts()).toHaveLength(0)
+  })
+
+  it("alerts when a reply fails in the open chat, next to an old failure, and not again after minimizing", async () => {
+    stored = [row("q1", "candidate", "Why a 3?"), row("a1", "assistant", "", "failed")]
+    const user = setupUser()
+    await openReport()
+    await user.type(composer(), "Why a 4?{Enter}")
+    finishReply({ status: "failed", text: null })
+    await nextPoll()
+    await waitFor(() => expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2))
+    expect(alerts()).toHaveLength(1)
+
+    await user.click(minimizeButton())
+    await user.click(openButton())
+    expect(within(chatWindow()!).getAllByText(REPLY_FAILED)).toHaveLength(2)
+    expect(alerts()).toHaveLength(0)
+  })
+
+  it.each([
+    ["with an empty composer", ""],
+    ["with a draft in the composer", "Half a question"],
+  ])("alerts once for each send that fails while the chat is minimized, %s", async (_kind, draft) => {
+    sendStatus = 502
+    const user = setupUser()
+    await openReport()
+    for (let failure = 1; failure <= 2; failure += 1) {
+      let answerSend = () => {}
+      sendGate = new Promise((resolve) => {
+        answerSend = resolve
+      })
+      await user.clear(composer())
+      if (draft) await user.type(composer(), draft)
+      await user.click(screen.getByRole("button", { name: "Let’s talk about this: Diligence" }))
+      await user.click(minimizeButton())
+      await act(async () => answerSend())
+      await waitFor(() => expect(chatWindow()).not.toBeNull())
+      expect(alerts()).toHaveLength(1)
+      expect(alerts()[0]).toHaveTextContent(SEND_FAILED)
+
+      await user.click(minimizeButton())
+      await user.click(openButton())
+      expect(within(chatWindow()!).getAllByText(SEND_FAILED)).toHaveLength(draft ? failure : 1)
+      expect(alerts()).toHaveLength(0)
+    }
+  })
+
+  it("alerts when the history load fails, and not again after minimizing", async () => {
+    historyStatus = 502
+    const user = setupUser()
+    renderReport()
+    expect(await within(chatWindow()!).findByRole("alert", {}, { timeout: 4000 })).toHaveTextContent("The chat couldn’t load.")
+    await user.click(minimizeButton())
+    await user.click(openButton())
+    expect(within(chatWindow()!).getByText("The chat couldn’t load.")).toBeInTheDocument()
+    expect(alerts()).toHaveLength(0)
+
+    await user.click(within(chatWindow()!).getByRole("button", { name: "Retry" }))
+    await waitFor(() => expect(alerts()).toHaveLength(1), { timeout: 4000 })
   })
 
   it("gives focus to the window when a send from the minimized chat finds the chat closed", async () => {
