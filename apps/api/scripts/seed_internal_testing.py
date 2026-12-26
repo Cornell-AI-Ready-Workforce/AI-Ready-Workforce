@@ -58,8 +58,8 @@ from app.services.assessment_runs_lifecycle import (
 from app.services.cohort_exports import assessment_run_event_export_csv
 from app.services.email_deliveries import (
     apply_delivery_status,
-    stage_email_delivery,
 )
+from app.services.email_staging import stage_email_delivery
 from app.db.llm_call_records import (
     record_llm_call,
     record_missing_llm_call_context,

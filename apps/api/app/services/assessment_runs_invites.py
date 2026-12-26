@@ -15,6 +15,9 @@ from app.models.assessments import (
 from app.models.email import (
     EmailDeliveryModel,
 )
+from app.models.jobs import (
+    JobRunModel,
+)
 
 from app.schemas.assessments import (
     AssessmentInviteBatchResponse,
@@ -42,8 +45,8 @@ from app.services.email_deliveries import (
     email_delivery_from_model,
     enqueue_email_delivery,
     log_email_delivery_submitted,
-    stage_email_delivery,
 )
+from app.services.email_staging import build_email_delivery, stage_email_deliveries
 from app.services.email_operator_errors import (
     PUBLIC_EMAIL_MESSAGE_RENDER_FAILURE_DETAIL,
     log_email_message_render_failure,
@@ -115,22 +118,17 @@ def send_assessment_run_invites(
                     detail="assessment run is closed",
                 ) from exc
 
-            participants = list(
-                db.scalars(
-                    select(AssessmentParticipantModel)
-                    .where(
-                        AssessmentParticipantModel.organization_id
-                        == tenant_id,
-                        AssessmentParticipantModel.run_id == str(run_id),
-                        AssessmentParticipantModel.is_preview.is_(False),
-                    )
-                    .order_by(
-                        AssessmentParticipantModel.created_at,
-                        AssessmentParticipantModel.id,
-                    )
-                    .with_for_update()
-                ).all()
+            in_run = select(AssessmentParticipantModel).where(
+                AssessmentParticipantModel.organization_id == tenant_id,
+                AssessmentParticipantModel.run_id == str(run_id),
+                AssessmentParticipantModel.is_preview.is_(False),
             )
+            # A submission locks the tenant's dispatch summary, then its launched participant. This send locks
+            # the summary last, so a lock on a launched row would deadlock with that submission. Keep this
+            # order: a participant who launches while the first read waits then appears in the second.
+            unlaunched = db.scalars(in_run.where(AssessmentParticipantModel.session_id.is_(None)).with_for_update()).all()
+            launched = db.scalars(in_run.where(AssessmentParticipantModel.session_id.is_not(None))).all()
+            participants = sorted([*unlaunched, *launched], key=lambda row: (row.created_at, row.id))
             participant_ids = [
                 participant.id for participant in participants
             ]
@@ -152,6 +150,7 @@ def send_assessment_run_invites(
                 else set()
             )
 
+            staged: list[tuple[JobRunModel, EmailDeliveryModel]] = []
             for participant in participants:
                 result_fields = {
                     "participant_id": UUID(participant.id),
@@ -251,8 +250,7 @@ def send_assessment_run_invites(
                     "expired_at": None,
                 }
                 participant.updated_at = now
-                delivery = stage_email_delivery(
-                    db=db,
+                job, delivery = build_email_delivery(
                     user=user,
                     kind="assessment_invite",
                     assessment_participant_id=UUID(participant.id),
@@ -265,6 +263,7 @@ def send_assessment_run_invites(
                     delivery_id=delivery_id,
                     job_id=uuid5(delivery_id, "send_email"),
                 )
+                staged.append((job, delivery))
                 delivery_view = email_delivery_from_model(delivery)
                 delivery_views.append(delivery_view)
                 results.append(
@@ -275,6 +274,7 @@ def send_assessment_run_invites(
                     )
                 )
 
+            stage_email_deliveries(db, staged)
             db.commit()
     # A retired family is a refusal (409 from the app handler), not a delivery failure to log, audit and retry.
     except (HTTPException, InviteDeliveryConfigError, ScoringProtocolRetiredError):

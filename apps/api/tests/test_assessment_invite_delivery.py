@@ -488,7 +488,7 @@ def test_batch_send_queue_failure_rolls_back_every_delivery_and_token(
         for participant in participants
     }
 
-    original_stage = invites.stage_email_delivery
+    original_build = invites.build_email_delivery
     stage_calls = 0
 
     def _fail_second_stage(**kwargs):
@@ -496,11 +496,11 @@ def test_batch_send_queue_failure_rolls_back_every_delivery_and_token(
         stage_calls += 1
         if stage_calls == 2:
             raise RuntimeError("job queue unavailable")
-        return original_stage(**kwargs)
+        return original_build(**kwargs)
 
     monkeypatch.setattr(
         invites,
-        "stage_email_delivery",
+        "build_email_delivery",
         _fail_second_stage,
     )
     previous = _configure_invites()

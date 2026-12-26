@@ -5,13 +5,11 @@ from datetime import datetime, timezone
 import hmac
 import json
 import logging
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.request_context import get_request_id
 from app.core.security import UserContext
 from app.db.router import get_session_for_tenant
 from app.db.session import SessionLocal
@@ -22,7 +20,6 @@ from app.models.email import (
     EmailDeliveryModel,
 )
 from app.models.jobs import (
-    JobRunModel,
     JobRunStatus,
 )
 from app.models.identity import (
@@ -44,6 +41,7 @@ from app.services.job_lifecycle import job_attempt_is_current
 from app.services.email_operator_errors import (
     operator_safe_email_error_detail,
 )
+from app.services.email_staging import stage_email_delivery
 from app.services.org_invite_tokens import (
     ORG_INVITE_TOKEN_PLACEHOLDER,
     derive_org_invite_token,
@@ -145,98 +143,6 @@ def apply_delivery_status(
     return True
 
 
-def stage_email_delivery(
-    *,
-    db: Session,
-    user: UserContext,
-    kind: EmailDeliveryKind,
-    recipient_email: str,
-    subject: str,
-    html_body: str,
-    text_body: str,
-    reserved_token_hash: str,
-    reserved_token_expires_at: datetime | None,
-    assessment_participant_id: UUID | None = None,
-    org_invite_id: UUID | None = None,
-    delivery_id: UUID | None = None,
-    job_id: UUID | None = None,
-) -> EmailDeliveryModel:
-    if kind == "assessment_invite":
-        if assessment_participant_id is None or org_invite_id is not None:
-            raise ValueError(
-                "assessment_invite delivery requires only assessment_participant_id"
-            )
-    elif org_invite_id is None or assessment_participant_id is not None:
-        raise ValueError("org_invite delivery requires only org_invite_id")
-
-    now = _now()
-    resolved_delivery_id = delivery_id or uuid4()
-    resolved_job_id = job_id or uuid4()
-    idempotency_key = f"{kind}/{resolved_delivery_id}"
-    delivery = EmailDeliveryModel(
-        id=str(resolved_delivery_id),
-        tenant_id=user.tenant_id,
-        kind=kind,
-        assessment_participant_id=(
-            str(assessment_participant_id)
-            if assessment_participant_id is not None
-            else None
-        ),
-        org_invite_id=str(org_invite_id) if org_invite_id is not None else None,
-        recipient_email=recipient_email.strip().lower(),
-        status="queued",
-        provider_message_id=None,
-        reserved_token_hash=reserved_token_hash,
-        reserved_token_expires_at=reserved_token_expires_at,
-        attempts=0,
-        subject=subject,
-        html_body=html_body,
-        text_body=text_body,
-        idempotency_key=idempotency_key,
-        job_id=str(resolved_job_id),
-        last_error_class=None,
-        last_error_detail=None,
-        queued_at=now,
-        sent_at=None,
-        delivered_at=None,
-        created_at=now,
-        updated_at=now,
-    )
-    request_payload = {"delivery_id": str(resolved_delivery_id)}
-    request_id = get_request_id()
-    if request_id:
-        request_payload["request_id"] = request_id
-    max_attempts = get_settings().worker_max_attempts_default
-    job = JobRunModel(
-        id=str(resolved_job_id),
-        tenant_id=user.tenant_id,
-        created_by=user.user_id,
-        job_type="send_email",
-        target_type="email_delivery",
-        target_id=str(resolved_delivery_id),
-        status=JobRunStatus.PENDING,
-        request_payload=request_payload,
-        result_payload=None,
-        error_code=None,
-        error_detail=None,
-        attempt_count=0,
-        max_attempts=max_attempts,
-        idempotency_scope=f"{user.tenant_id}:send_email",
-        idempotency_key=idempotency_key,
-        created_at=now,
-        updated_at=now,
-        started_at=None,
-        completed_at=None,
-        next_attempt_at=now,
-        lease_owner=None,
-        lease_expires_at=None,
-    )
-    db.add(job)
-    db.flush()
-    db.add(delivery)
-    return delivery
-
-
 def log_email_delivery_submitted(row: EmailDelivery) -> None:
     logger.info(
         json.dumps(
@@ -273,6 +179,13 @@ def enqueue_email_delivery(
     delivery_id: UUID | None = None,
 ) -> EmailDelivery:
     with get_session_for_tenant(user.tenant_id) as db:
+        if assessment_participant_id is not None:
+            # The delivery's foreign key locks this row. Lock it before the job insert locks the
+            # tenant's dispatch summary, in the order of the bulk send.
+            db.execute(select(AssessmentParticipantModel.id).where(
+                AssessmentParticipantModel.organization_id == user.tenant_id,
+                AssessmentParticipantModel.id == str(assessment_participant_id),
+            ).with_for_update(read=True, key_share=True))
         delivery = stage_email_delivery(
             db=db,
             user=user,
