@@ -51,13 +51,15 @@ globalThis.ResizeObserver ??= class ResizeObserver {
 // the shared worker; Base UI popups, which open in a frame, then never open.
 // Node's own timers are out of the fake clock's reach.
 const frames = new Map<number, ReturnType<typeof realSetTimeout>>()
-let lastFrame = 0
 globalThis.requestAnimationFrame = window.requestAnimationFrame = (callback) => {
-  const handle = ++lastFrame
-  frames.set(handle, realSetTimeout(() => {
+  const timer = realSetTimeout(() => {
     frames.delete(handle)
     callback(performance.now())
-  }, 1000 / 60))
+  }, 1000 / 60)
+  // Base UI keeps its last handle across files and cancels it later. A count that
+  // restarts per file would let it cancel a live frame, so use the timer's own id.
+  const handle = Number(timer)
+  frames.set(handle, timer)
   return handle
 }
 globalThis.cancelAnimationFrame = window.cancelAnimationFrame = (handle) => {
