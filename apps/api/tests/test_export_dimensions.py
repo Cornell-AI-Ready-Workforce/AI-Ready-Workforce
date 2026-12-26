@@ -6,8 +6,10 @@ from uuid import UUID
 
 import pytest
 
+from app.core.principal_context import PrincipalContext, with_principal
 from app.repositories.runtime import scoring_repository
 from app.services import assessment_runs, cohort_report
+from test_staff_read_queries import seed_staff_run, statements
 from test_steps_dimension_subset import library_named, reference, steps, _score
 
 __all__ = ["steps"]
@@ -40,3 +42,15 @@ def test_subset_export_checks_only_scored_skills_in_bulk(steps, monkeypatch):
     monkeypatch.setattr(cohort_report, "load_cohort_participant_rows", lambda _: records)
     with pytest.raises(cohort_report.CohortReportStateError, match="missing required cohort"):
         export()
+
+
+def test_run_export_statement_count_does_not_grow(client):
+    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
+        template, run = seed_staff_run(2)
+        assessment_runs.assessment_run_export_csv(run_id=run.id, tenant_id="tenant_a")
+        with statements() as small:
+            assessment_runs.assessment_run_export_csv(run_id=run.id, tenant_id="tenant_a")
+        seed_staff_run(18, template=template, run=run)
+        with statements() as large:
+            assessment_runs.assessment_run_export_csv(run_id=run.id, tenant_id="tenant_a")
+    assert len(small) == len(large), (len(small), len(large))

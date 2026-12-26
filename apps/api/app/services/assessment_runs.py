@@ -60,6 +60,7 @@ from app.services.fluency_framework import (
 from app.services.feedback_instances import first_served_feedback
 from app.services.score_publication import job_error_fields, score_publication, session_score_publication
 from app.services.retired_score_guard import refuse_retired_session
+from app.services.run_export_inputs import export_inputs
 from app.services.assessment_bonus import STEPS_LEVEL_COLUMNS, export_cells
 from app.services.steps_feedback import steps_reflection_fields
 from app.services.assessment_reflection_values import _event_timestamp, _reflection_answers
@@ -615,25 +616,13 @@ def _count_cell(value: int | None) -> str:
     return str(value) if value is not None else ""
 
 
-def _role_context_cells(participant: AssessmentParticipant) -> dict[str, str]:
-    if participant.session_id is None:
-        return {field: "" for field in ROLE_CONTEXT_EXPORT_FIELDS}
-    session = session_repository.get_session(participant.session_id)
-    role_context = session.policy.get("role_context") if session is not None else None
+def _role_context_cells(role_context: Any) -> dict[str, str]:
     if not isinstance(role_context, dict):
         role_context = {}
     return {
         field: str(role_context.get(field) or "")
         for field in ROLE_CONTEXT_EXPORT_FIELDS
     }
-
-
-def _submission_review_payloads(session_id: UUID, tenant_id: str) -> list[dict[str, Any]]:
-    return [
-        payload
-        for payload in store.submission_reviews.values_where(tenant_id=tenant_id, session_id=str(session_id))
-        if payload.get("tenant_id") == tenant_id and str(payload.get("session_id")) == str(session_id)
-    ]
 
 
 def _function_cell(row: cohort_report.CohortParticipantRow | None) -> str:
@@ -663,6 +652,8 @@ def _export_row(
     participant: AssessmentParticipant,
     cohort_row: cohort_report.CohortParticipantRow | None,
     score: ScoreResult | None,
+    role_context: Any,
+    session_reviews: list[dict[str, Any]],
 ) -> dict[str, str]:
     retired = participant.score_status == SCORING_PROTOCOL_RETIRED
     score_available = (
@@ -677,16 +668,13 @@ def _export_row(
         raise cohort_report.CohortReportStateError(
             "scored participant is missing required cohort dimension data"
         )
-    reviews = (
-        _submission_review_payloads(participant.session_id, run.tenant_id)
-        if participant.session_id is not None and score_available else []
-    )
+    reviews = session_reviews if score_available else []
     inter_rater_agreement = reviewer_agreement.inter_rater_agreement(reviews)
     human_vs_model_result = (
         reviewer_agreement.human_vs_model_agreement(reviews, score.dimension_scores)
         if reviews and score is not None else None
     )
-    role_context_cells = _role_context_cells(participant)
+    role_context_cells = _role_context_cells(role_context)
     return {
         "run_id": str(run.id),
         "run_title": run.title,
@@ -747,6 +735,7 @@ def assessment_run_export_csv(*, run_id: UUID, tenant_id: str) -> str:
     writer = csv.DictWriter(buffer, fieldnames=ASSESSMENT_EXPORT_CSV_HEADER, lineterminator="\n")
     writer.writeheader()
     cells, scores = export_cells(dashboard, tenant_id=tenant_id)
+    role_contexts, reviews = export_inputs(dashboard.participants, tenant_id)
     for participant in dashboard.participants:
         writer.writerow(
             {**_export_row(
@@ -754,6 +743,8 @@ def assessment_run_export_csv(*, run_id: UUID, tenant_id: str) -> str:
                 participant,
                 cohort_rows.get(str(participant.session_id)),
                 scores[participant.id],
+                role_contexts.get(str(participant.session_id)),
+                reviews.get(str(participant.session_id), []),
             ), **cells[participant.id]}
         )
     return buffer.getvalue()
