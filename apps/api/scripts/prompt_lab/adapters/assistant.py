@@ -46,7 +46,6 @@ def turn_clock(boundary):
             "app.repositories.sql_store_domains.workspace_context._now",
             "app.repositories.sql_store_domains.workspace_operations._now",
             "app.repositories.sql_store_domains.workspace_revisions._now",
-            "app.repositories.sql_store_domains.workspace_shell._now",
             "app.repositories.sql_store_domains.workspace_tools._now",
         ):
             module_name, attribute = target.rsplit(".", 1)

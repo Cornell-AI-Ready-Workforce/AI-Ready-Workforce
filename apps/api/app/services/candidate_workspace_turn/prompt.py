@@ -133,10 +133,7 @@ def _assistant_request_content(
     )
 
 
-LEGACY_BACKGROUND_WITH_SHELL = 'read, glob, grep and the isolated shell are background tools. Use them without asking; they cannot change documents or act outside the workspace. Use question only when the {actor} has to decide something, with two or three options and allow_free_text set; never fill in a default answer. A file made in the shell reaches a document only through a successful change call. '
-
-
-LEGACY_BACKGROUND_WITHOUT_SHELL = 'read, glob and grep are background tools. Use them without asking; they cannot change documents or act outside the workspace. Use question only when the {actor} has to decide something, with two or three options and allow_free_text set; never fill in a default answer. '
+LEGACY_BACKGROUND = 'read, glob and grep are background tools. Use them without asking; they cannot change documents or act outside the workspace. Use question only when the {actor} has to decide something, with two or three options and allow_free_text set; never fill in a default answer. '
 
 
 LEGACY_CHAT_BUDGET = 'Lead with the answer or the result; do not restate the task. This request counts as {request_class}: keep the chat reply at or below {max_words} words. Put the requested document work in the documents, not in a long chat reply. The limit is for the chat reply only; never cut document content or a tool operation short to meet it. Finish the document changes, then summarise them. '
@@ -152,7 +149,6 @@ def _render_prompt(
     *,
     governed_prompt: str,
     visible_workspace: dict[str, Any],
-    shell_available: bool,
     candidate_request: str | None = None,
     carried_file_reads: list[dict[str, Any]] | None = None,
     preloaded_source_pack_reads: list[dict[str, Any]] | None = None,
@@ -185,11 +181,10 @@ def _render_prompt(
         )
         return render_generic_v3_data(candidate_request, workspace_context, conversation, extra_context=data)
     response_budget = _assistant_chat_budget(candidate_request or governed_prompt, assistant_persona=assistant_persona)
-    background = LEGACY_BACKGROUND_WITH_SHELL if shell_available else LEGACY_BACKGROUND_WITHOUT_SHELL
     actions = LEGACY_WORKSPACE_ACTIONS.format(grounding=LEGACY_GROUNDING)
     contract = "".join([
         LEGACY_CHAT_BUDGET.format(request_class=response_budget.request_class, max_words=response_budget.max_words),
-        background.format(actor="candidate"),
+        LEGACY_BACKGROUND.format(actor="candidate"),
         actions,
     ])
     data = [governed_prompt, "Candidate Workspace native action contract:\n" + contract, *html_contracts]

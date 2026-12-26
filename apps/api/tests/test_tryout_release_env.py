@@ -1,4 +1,4 @@
-"""The first organization-routed Tryout release explicitly drops the retired settings."""
+"""A release drops the retired settings that a live task definition still holds."""
 import json
 import pytest
 from scripts.derive_aws_service_release_env import AwsServiceReleaseEnvError
@@ -22,3 +22,13 @@ def test_prior_tryout_environment_requires_both_declared_drops(tmp_path):
     deviations.write_text(json.dumps(declarations))
     values = _derive(paths, env_deviations=deviations)
     assert not any(name in values for name in retired)
+
+
+@pytest.mark.parametrize('service', ['api', 'worker'])
+def test_retired_executor_setting_needs_no_declared_drop(tmp_path, service):
+    paths = _task_definition_files(tmp_path)
+    document = _task_document(paths[service])
+    _primary_container(document, service)['environment'].append(
+        {'name': 'AIW_SESSION_EXECUTOR_BACKEND', 'value': 'disabled'})
+    _write_task_document(paths[service], document)
+    assert 'AIW_SESSION_EXECUTOR_BACKEND' not in _derive(paths)

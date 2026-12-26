@@ -85,7 +85,6 @@ def _production_runtime_env() -> dict[str, str]:
         "AIW_LITELLM_BASE_URL": "https://litellm.example/v1",
         "AIW_LITELLM_API_KEY": "sk-live",
         "AIW_REDIS_URL": "rediss://aiw-prod.cache.amazonaws.com:6379/0",
-        "AIW_SESSION_EXECUTOR_BACKEND": "disabled",
         "AIW_ALLOW_FIXTURE_TIMELINE": "false",
     }
 
@@ -478,7 +477,6 @@ def test_hardened_production_boot_allows_only_candidate_token_exchange():
         settings = get_settings()
         assert settings.runtime_env == "production"
         assert settings.bootstrap_auth_enabled is False
-        assert settings.session_executor_backend == "disabled"
 
         limiter = rate_limit.InMemoryRateLimitStore()
         rate_limit.get_rate_limit_store = lambda: limiter

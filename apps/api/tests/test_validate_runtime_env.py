@@ -53,7 +53,6 @@ def _clear_runtime_env(monkeypatch) -> None:
         "AIW_LITELLM_API_KEY",
         "AIW_ALLOW_FIXTURE_TIMELINE",
         "AIW_REDIS_URL",
-        "AIW_SESSION_EXECUTOR_BACKEND",
     ):
         monkeypatch.delenv(key, raising=False)
 
@@ -91,7 +90,6 @@ def _production_litellm_env(monkeypatch) -> None:
     monkeypatch.setenv("AIW_LITELLM_BASE_URL", "https://litellm.example/v1")
     monkeypatch.setenv("AIW_LITELLM_API_KEY", "sk-live")
     monkeypatch.setenv("AIW_REDIS_URL", "rediss://aiw-prod.cache.amazonaws.com:6379/0")
-    monkeypatch.setenv("AIW_SESSION_EXECUTOR_BACKEND", "disabled")
 
 
 def test_validate_runtime_env_rejects_unknown_model_provider(monkeypatch) -> None:
@@ -255,18 +253,6 @@ def test_validate_runtime_env_rejects_production_without_redis_url(monkeypatch) 
     _clear_runtime_env(monkeypatch)
     _production_litellm_env(monkeypatch)
     monkeypatch.delenv("AIW_REDIS_URL", raising=False)
-
-    assert main() == 1
-
-
-@pytest.mark.parametrize("backend", ["docker", "local_subprocess", ""])
-def test_validate_runtime_env_rejects_production_with_session_execution_enabled(
-    monkeypatch,
-    backend: str,
-) -> None:
-    _clear_runtime_env(monkeypatch)
-    _production_litellm_env(monkeypatch)
-    monkeypatch.setenv("AIW_SESSION_EXECUTOR_BACKEND", backend)
 
     assert main() == 1
 

@@ -167,7 +167,6 @@ def test_smoke_creates_an_output_file_at_a_slot_path(client):
     }, frozenset())
     prompt = _render_assistant_turn_prompt(
         governed_prompt='Candidate message:\nCreate outputs/update.html.', visible_workspace=manifest,
-        shell_available=False,
     )
     call = SmokeProvider(agent_type='assistant').workspace_turn(prompt, tools=tool_definitions_for_model('gemini/gemini-3.7-flash'))
     assert isinstance(call, AssistantTurnToolCallProviderOutput) and call.tool_name == 'write'

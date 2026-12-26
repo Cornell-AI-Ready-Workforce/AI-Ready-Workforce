@@ -1,12 +1,8 @@
 from __future__ import annotations
 
-import base64
-import binascii
-import hashlib
 import logging
 from copy import deepcopy
 from datetime import datetime, timezone
-from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, Callable
 from uuid import NAMESPACE_URL, uuid5
 
@@ -15,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.events.envelope import EventStreamConflict, StreamEvent
 from app.providers.contracts import AssistantToolExchange
 from app.repositories.sql_store_domains.workspace_errors import CandidateWorkspaceToolEffectError
-from app.content.candidate_workspace_identity import canonical_tool_result, tool_result_sha256
+from app.content.candidate_workspace_identity import tool_result_sha256
 from app.repositories.store import store
 
 if TYPE_CHECKING:
@@ -29,170 +25,6 @@ logger = logging.getLogger(__name__)
 
 class CandidateWorkspaceToolInvocationError(ValueError):
     pass
-
-
-MAX_PERSISTED_TOOL_RESULT_BYTES = 32_000
-MAX_COMPACT_STREAM_BYTES = 2_048
-MAX_COMPACT_ERROR_BYTES = 1_024
-
-
-def _compact_text(value: Any, *, max_bytes: int) -> tuple[str | None, bool]:
-    if value is None:
-        return None, False
-    text = value if isinstance(value, str) else str(value)
-    encoded = text.encode("utf-8")
-    if len(encoded) <= max_bytes:
-        return text, False
-    return encoded[:max_bytes].decode("utf-8", errors="ignore"), True
-
-
-def _shell_output_path(value: Any) -> str:
-    if not isinstance(value, str) or value != value.strip() or not value:
-        raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-    path = PurePosixPath(value)
-    if (
-        path.is_absolute()
-        or len(value) > 256
-        or "\\" in value
-        or any(part in {"", ".", ".."} for part in value.split("/"))
-    ):
-        raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-    return value
-
-
-def complete_shell_tool_invocation(
-    invocation_row: dict[str, Any],
-    raw_result: dict[str, Any],
-) -> dict[str, Any]:
-    """Atomically stage shell files and complete their invocation receipt."""
-    if not isinstance(invocation_row, dict) or not isinstance(raw_result, dict):
-        raise CandidateWorkspaceToolInvocationError("assistant_turn_state_malformed")
-    if invocation_row.get("tool_name") != "shell":
-        raise CandidateWorkspaceToolInvocationError("assistant_turn_state_malformed")
-    generated_files = raw_result.get("generated_files")
-    if not isinstance(generated_files, list):
-        raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-
-    normalized_files: list[dict[str, Any]] = []
-    seen_paths: set[str] = set()
-    for generated in generated_files:
-        if not isinstance(generated, dict):
-            raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-        path = _shell_output_path(generated.get("path"))
-        if path in seen_paths:
-            raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-        seen_paths.add(path)
-        encoded_content = generated.get("content_base64")
-        digest = generated.get("sha256")
-        size_bytes = generated.get("size_bytes")
-        if (
-            not isinstance(encoded_content, str)
-            or not isinstance(digest, str)
-            or len(digest) != 64
-            or any(character not in "0123456789abcdef" for character in digest)
-            or isinstance(size_bytes, bool)
-            or not isinstance(size_bytes, int)
-            or size_bytes < 0
-        ):
-            raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-        try:
-            decoded = base64.b64decode(encoded_content, validate=True)
-        except (binascii.Error, ValueError) as exc:
-            raise CandidateWorkspaceToolInvocationError(
-                "shell_executor_invalid_result"
-            ) from exc
-        if len(decoded) != size_bytes or hashlib.sha256(decoded).hexdigest() != digest:
-            raise CandidateWorkspaceToolInvocationError("shell_executor_invalid_result")
-        staged_output_id = str(
-            uuid5(
-                NAMESPACE_URL,
-                f"aiw:candidate-workspace-shell-output:{invocation_row.get('invocation_id')}:{path}",
-            )
-        )
-        normalized_files.append(
-            {
-                "staged_output_id": staged_output_id,
-                "path": path,
-                "sha256": digest,
-                "size_bytes": size_bytes,
-                "content_base64": encoded_content,
-            }
-        )
-    normalized_files.sort(key=lambda item: item["path"])
-
-    staged_outputs = [
-        {
-            "staged_output_id": item["staged_output_id"],
-            "tenant_id": invocation_row.get("tenant_id"),
-            "session_id": invocation_row.get("session_id"),
-            "output_type": "assistant_shell_file",
-            "content": {
-                "encoding": "base64",
-                "data": item["content_base64"],
-            },
-            "metadata": {
-                "path": item["path"],
-                "sha256": item["sha256"],
-                "size_bytes": item["size_bytes"],
-                "source_tool": "shell",
-            },
-            "created_by_actor": "assistant",
-        }
-        for item in normalized_files
-    ]
-    stdout, stdout_capped = _compact_text(
-        raw_result.get("stdout"),
-        max_bytes=MAX_COMPACT_STREAM_BYTES,
-    )
-    stderr, stderr_capped = _compact_text(
-        raw_result.get("stderr"),
-        max_bytes=MAX_COMPACT_STREAM_BYTES,
-    )
-    error, error_capped = _compact_text(
-        raw_result.get("error"),
-        max_bytes=MAX_COMPACT_ERROR_BYTES,
-    )
-    result = {
-        "ok": raw_result.get("ok"),
-        "exit_code": raw_result.get("exit_code"),
-        "stdout": stdout,
-        "stderr": stderr,
-        "stdout_truncated": bool(raw_result.get("stdout_truncated")) or stdout_capped,
-        "stderr_truncated": bool(raw_result.get("stderr_truncated")) or stderr_capped,
-        "error": error,
-        "error_truncated": error_capped,
-        "runtime_ms": raw_result.get("runtime_ms"),
-        "runtime_backend": raw_result.get("runtime_backend"),
-        "generated_file_count": len(normalized_files),
-        "staged_outputs": [
-            {
-                "staged_output_id": item["staged_output_id"],
-                "path": item["path"],
-                "sha256": item["sha256"],
-                "size_bytes": item["size_bytes"],
-            }
-            for item in normalized_files
-        ],
-    }
-    if (
-        len(canonical_tool_result(result).encode("utf-8"))
-        >= MAX_PERSISTED_TOOL_RESULT_BYTES
-    ):
-        raise CandidateWorkspaceToolInvocationError(
-            "assistant_workspace_tool_result_too_large"
-        )
-    try:
-        return store.complete_candidate_workspace_shell_tool_invocation(
-            invocation_row=deepcopy(invocation_row),
-            staged_outputs=staged_outputs,
-            result=result,
-        )
-    except CandidateWorkspaceToolEffectError as exc:
-        raise CandidateWorkspaceToolInvocationError(str(exc)) from exc
-    except EventStreamConflict as exc:
-        raise CandidateWorkspaceToolInvocationError(
-            "assistant_turn_state_malformed"
-        ) from exc
 
 
 def changeset_id_for_invocation(invocation_id: Any) -> str:

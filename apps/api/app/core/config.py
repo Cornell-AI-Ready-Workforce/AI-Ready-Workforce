@@ -244,15 +244,6 @@ class Settings(BaseSettings):
     managed_secrets_region: str | None = None
     jwt_signing_keys_secret_id: str | None = None
     session_artifacts_dir: str | None = None
-    session_executor_backend: str = "docker"
-    session_executor_runtime_profile: str = "candidate-python-data-v1"
-    session_runtime_profiles_dir: str = "deploy/session-runtime/profiles"
-    session_executor_docker_binary: str = "docker"
-    session_executor_docker_image: str = "aiw-session-runtime:latest"
-    session_executor_cpu_limit: str = "1"
-    session_executor_memory_limit: str = "512m"
-    session_executor_pids_limit: int = 64
-    session_executor_timeout_seconds: int = 20
     object_storage_backend: str = "disabled"
     object_storage_local_root: str = ".local/object-storage"
     object_storage_bucket: str = "aiw-operational"

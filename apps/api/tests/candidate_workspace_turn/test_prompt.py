@@ -21,7 +21,7 @@ def test_v3_prompt_assembles_data_and_request_in_order():
     prompt = _render_prompt(
         governed_prompt="", workspace_context=context, conversation=conversation, candidate_request="REQUEST_MARKER",
         visible_workspace=visible,
-        shell_available=False, assistant_persona="generic_v3",
+        assistant_persona="generic_v3",
         preloaded_source_pack_reads=sources, carried_file_reads=reads,
     )
     assert prompt == "\n\n".join([
@@ -61,7 +61,7 @@ def test_workspace_prompt_keeps_unicode_in_model_facing_json(persona, headings):
     prompt = _render_prompt(
         governed_prompt="", workspace_context="", conversation="", candidate_request="Revise the plan.",
         visible_workspace={"artifacts": [{"title": text}]},
-        shell_available=False, assistant_persona=persona,
+        assistant_persona=persona,
         preloaded_source_pack_reads=[{"path": "sources/brief.md", "content": text}],
         carried_file_reads=[read],
     )

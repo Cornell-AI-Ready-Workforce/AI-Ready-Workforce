@@ -195,8 +195,8 @@ def stream_completion(
     state.first_chunk_ms = state.first_output_ms = None
     state.reported_usage = None
     # Use the provider-passed attempt timeout, including remaining turn time on retries.
-    # Workspace limits use assistant_turn_request_timeout_seconds; the stale window also includes
-    # session_executor_timeout_seconds and the lifecycle margin (_assistant_turn_stale_after).
+    # Workspace limits use assistant_turn_request_timeout_seconds; the stale window adds
+    # the lifecycle margin (_assistant_turn_stale_after).
     deadline = monotonic() + float(kwargs["timeout"])
     # Each attempt owns its connection; no other turn can inherit a cancelled connection.
     pump = _Pump(completion, {**kwargs, "stream_options": {"include_usage": True},

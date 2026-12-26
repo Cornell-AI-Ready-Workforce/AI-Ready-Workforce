@@ -71,7 +71,6 @@ os.environ.setdefault("AIW_PLATFORM_OPERATOR_PASSWORD", "operator-password-test"
 os.environ.setdefault("AIW_MODEL_PROVIDER", "litellm")
 os.environ.setdefault("AIW_LITELLM_BASE_URL", "https://litellm.local/v1")
 os.environ.setdefault("AIW_LITELLM_API_KEY", "sk-test")
-os.environ.setdefault("AIW_SESSION_EXECUTOR_BACKEND", "local_subprocess")
 os.environ.setdefault("AIW_EMAIL_PROVIDER", "resend")
 os.environ.setdefault("AIW_APP_BASE_URL", "http://localhost:3024")
 

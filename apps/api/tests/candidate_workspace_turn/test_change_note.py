@@ -12,15 +12,11 @@ from .test_attached_sources import _model, _send, _turn
 PATH = "outputs/notes.md"
 
 
-@pytest.mark.parametrize(("tool", "shell"), [("edit", False), ("write", False), ("patch", False), ("patch", True)])
+@pytest.mark.parametrize("tool", ["edit", "write", "patch"])
 @pytest.mark.parametrize("opt_in", [True, False])
 def test_note_appears_once_on_an_applied_change_without_provider_text(
-    client, candidate_headers, monkeypatch, request, tool, shell, opt_in,
+    client, candidate_headers, monkeypatch, tool, opt_in,
 ):
-    if shell:
-        request.getfixturevalue("docker_executor_backend")
-    else:
-        monkeypatch.setattr(get_settings(), "session_executor_backend", "disabled")
     model = "gpt-5.3-codex" if tool == "patch" else "gemini/gemini-4-hydrogen"
     monkeypatch.setattr(get_settings(), "model_assistant", model)
     row = _v3_session()
@@ -45,7 +41,6 @@ def test_note_appears_once_on_an_applied_change_without_provider_text(
     reads = [("read", {"path": PATH})] if tool == "write" else []
     calls = _model(monkeypatch, *reads, (tool, args), "Done.")
     result = _turn(client, candidate_headers, session, message)
-    assert ("shell" in {entry["function"]["name"] for entry in calls[0]["tools"]}) == shell
     assert result["kind"] == "change_set"
     saved = store.candidate_workspace_change_sets[result["changeset"]["changeset_id"]]
     assert saved["note"] == expected

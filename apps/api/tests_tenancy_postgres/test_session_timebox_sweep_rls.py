@@ -78,7 +78,6 @@ def test_timebox_sweep_cannot_read_or_submit_another_tenant(
         "AIW_JWT_SIGNING_KEYS": '{"v1":"tenancy-test-signing-key-00000000"}',
         "AIW_ASSESSMENT_TOKEN_SECRET": "a" * 64,
         "AIW_MODEL_PROVIDER": "smoke",
-        "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
         "PYTHONPATH": os.pathsep.join(["apps/api", "apps/api/tests", os.environ.get("PYTHONPATH", "")]),
     }
     result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True)

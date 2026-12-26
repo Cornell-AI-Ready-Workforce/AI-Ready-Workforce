@@ -32,11 +32,8 @@ def _now_utc() -> datetime:
 
 
 def _assistant_turn_stale_after() -> timedelta:
-    settings = get_settings()
-    return timedelta(seconds=max(
-        90.0,
-        settings.assistant_turn_request_timeout_seconds + settings.session_executor_timeout_seconds + 15.0,
-    ))
+    # The 35 s margin covers the tool calls and the saves around the turn's model time.
+    return timedelta(seconds=max(90.0, get_settings().assistant_turn_request_timeout_seconds + 35.0))
 
 
 def _active_assistant_turn_starts(events: list[dict[str, Any]]) -> list[dict[str, Any]]:

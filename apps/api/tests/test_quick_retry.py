@@ -1,7 +1,5 @@
 """L241 faults exercise the provider retry owner with fakes and loopback HTTP."""
 import json
-import base64
-import hashlib
 from uuid import UUID
 
 import httpx
@@ -513,43 +511,22 @@ def test_assistant_later_step_checks_remaining_time(assistant_retry_turn):
     assert turn['calls'][2]['timeout'] == pytest.approx(min(turn['calls'][1]['timeout'], 480.0 - 0.5 - turn['waits'][0]))
 
 
-def test_assistant_later_step_retries_after_shell_write_once(assistant_retry_turn, monkeypatch):
-    from app.core.config import get_settings
+def test_assistant_later_step_retries_before_one_write(assistant_retry_turn):
     turn = assistant_retry_turn
     path = 'outputs/quick_retry.txt'
-    content = turn['artifact']['latest_revision']['content'].encode()
-    shell_runs = []
-
-    class Executor:
-        runtime_backend = 'docker'
-
-        def run_shell(self, request):
-            shell_runs.append(request.command)
-            return dict(ok=True, exit_code=0, stdout='', stderr='', stdout_truncated=False,
-                stderr_truncated=False, error=None, runtime_ms=1, runtime_backend='docker', generated_files=[dict(
-                    path=path, content_base64=base64.b64encode(content).decode(),
-                    sha256=hashlib.sha256(content).hexdigest(), size_bytes=len(content))])
-
-    monkeypatch.setattr(get_settings(), 'session_executor_backend', 'docker')
-    monkeypatch.setattr('app.services.ai_assistant_tools.get_session_executor', lambda: Executor())
-    command = f"cat {artifact_path(turn['artifact'])} > {path}"
-
-    def apply_written_file(kwargs):
-        staged = json.loads(kwargs['messages'][-1]['content'])['staged_outputs'][0]
-        return tool_response('write', dict(summary=reply()['answer'], rationale=reply()['answer'],
-            files=[dict(path=path, staged_output_id=staged['staged_output_id'], artifact_type='file',
-                        title=turn['artifact']['title'])]), call_id='step-2')
-
-    turn['outcomes'].extend([(0.25, tool_response('shell', {'command': command})),
-                             (0.25, transient(429)), (0.25, apply_written_file)])
+    read = tool_response('read', {'artifact_id': turn['artifact']['artifact_id']})
+    write = tool_response('write', dict(summary=reply()['answer'], rationale=reply()['answer'],
+        files=[dict(path=path, content=turn['artifact']['latest_revision']['content'], artifact_type='file',
+                    title=turn['artifact']['title'])]), call_id='step-2')
+    turn['outcomes'].extend([(0.25, read), (0.25, transient(429)), (0.25, write)])
     response = turn['run']()
     assert response.status_code == 201, response.text
     assert response.json()['changeset']['status'] == 'applied'
     assert_retry(turn['calls'][1:], turn['waits'])
-    assert shell_runs == [command]
+    assert turn['read_runs'] == [turn['artifact']['artifact_id']]
     rows, events = turn['receipts']()
     assert [(row['step_index'], row['tool_name'], row['status']) for row in rows] == [
-        (0, 'shell', 'completed'), (1, 'write', 'completed')]
+        (0, 'read', 'completed'), (1, 'write', 'completed')]
     artifacts = [artifact for artifact in turn['workspace'].list_artifacts(turn['artifact']['session_id'])
                  if artifact_path(artifact) == path]
     assert len(artifacts) == 1
@@ -560,7 +537,7 @@ def test_assistant_later_step_retries_after_shell_write_once(assistant_retry_tur
     replay = turn['run']()
     assert replay.status_code == 201, replay.text
     assert replay.json()['changeset']['changeset_id'] == response.json()['changeset']['changeset_id']
-    assert len(turn['calls']) == 3 and shell_runs == [command]
+    assert len(turn['calls']) == 3 and turn['read_runs'] == [turn['artifact']['artifact_id']]
     assert turn['receipts']()[0] == rows
     assert len(turn['workspace'].list_revisions(artifact['artifact_id'])) == 1
 

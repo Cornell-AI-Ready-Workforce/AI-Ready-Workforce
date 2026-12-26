@@ -13,7 +13,6 @@ from uuid import UUID
 import pytest
 import yaml
 
-from app.core.config import get_settings
 from app.providers.contracts import AssistantToolExchange
 from app.providers.workspace_turn_messages import _workspace_messages, _workspace_tool_wire
 from app.schemas.simulation import AssistantContextSnapshot, AssistantStageRef
@@ -44,7 +43,8 @@ ASSISTANT_PROMPT_SHA256 = {
     "0.3.12": "77c26b53ab43b4425e752bfab6c380a00acc7f985ad0f92398d5bda9a54209b1",
     "0.3.46": "a0deeea4a450fee6124f301882738212f7a8045620a4a1c190bb4916bda01fe9",
     "0.3.47": "4b0bd2462ddf8c0ce31d77792c496bba120e080a9223c21568674a141f2f5f34",
-    "0.3.48": "261004bd50249d11dc72972db876101b9c47b7b0e552c5c8cc7b03d38633e86b",
+    # Recomputed when the fingerprint stopped covering the local-only shell tool. The production text is the same.
+    "0.3.48": "01c9c12c492fa48fafd863e6a942c2bde636a288d2a93031f99eb8cb5b15b1df",
 }
 
 # Fixed fixture: every value below is test data, not prompt text.
@@ -150,14 +150,13 @@ def _workspace_manifest(persona):
         )
 
 
-def _generic_tool_variants(backend):
-    with mock.patch.object(get_settings(), "session_executor_backend", backend):
-        return {
-            tool.name: tool
-            for model in ("gemini/gemini-4-hydrogen", "gpt-5.3-codex")
-            for tool in tool_definitions_for_provider(mock.Mock(model=model), assistant_persona="generic_v3")
-            if tool != _DEFINITIONS_BY_NAME[tool.name]
-        }
+def _generic_tool_variants():
+    return {
+        tool.name: tool
+        for model in ("gemini/gemini-4-hydrogen", "gpt-5.3-codex")
+        for tool in tool_definitions_for_provider(mock.Mock(model=model), assistant_persona="generic_v3")
+        if tool != _DEFINITIONS_BY_NAME[tool.name]
+    }
 
 
 def assistant_prompt_fingerprint():
@@ -174,24 +173,23 @@ def assistant_prompt_fingerprint():
         *(_prepared_prompt(mode="assessment_ai_assisted", template_id=template) for template in _SURVEY_TEMPLATES),
     ]
     for slots in ([], _SLOTS, [*_SLOTS, {"content_mode": "output_html_v1", "profile": "deck"}]):
-        for shell in (True, False):
-            visible = {"deliverable_slots": slots, "artifacts": _HTML_FILES if slots else []}
-            parts.extend(
-                workspace_prompt._render_prompt(
-                    governed_prompt="GOVERNED", visible_workspace=visible, shell_available=shell,
-                    candidate_request=request, carried_file_reads=_READS, preloaded_source_pack_reads=_READS,
-                )
-                for request in _REQUESTS
+        visible = {"deliverable_slots": slots, "artifacts": _HTML_FILES if slots else []}
+        parts.extend(
+            workspace_prompt._render_prompt(
+                governed_prompt="GOVERNED", visible_workspace=visible,
+                candidate_request=request, carried_file_reads=_READS, preloaded_source_pack_reads=_READS,
             )
+            for request in _REQUESTS
+        )
         parts.append(workspace_prompt._render_prompt(
             governed_prompt="GOVERNED", visible_workspace={"deliverable_slots": slots, "artifacts": _HTML_FILES},
-            shell_available=True, candidate_request="Which day is it?", carried_file_reads=_READS,
+            candidate_request="Which day is it?", carried_file_reads=_READS,
             preloaded_source_pack_reads=_READS, assistant_persona="generic_v3", workspace_context=_CONTEXT,
             conversation="User: Hi.",
         ))
     for persona in (None, "generic_v3"):
         parts.append(workspace_prompt._render_prompt(
-            governed_prompt="GOVERNED", visible_workspace=_workspace_manifest(persona), shell_available=True,
+            governed_prompt="GOVERNED", visible_workspace=_workspace_manifest(persona),
             candidate_request="Which day is it?", assistant_persona=persona, workspace_context=_CONTEXT,
             conversation="User: Hi.",
         ))
@@ -211,9 +209,7 @@ def assistant_prompt_fingerprint():
     parts.append(assistant_interaction.HISTORY_TRUNCATED_NOTE)
     parts.extend(assistant_context.render_visible_workspace_context(artifacts) for artifacts in (_ARTIFACTS, [], _LONG_SOURCES))
     parts.append([_workspace_tool_wire(definition) for _, definition in sorted(_DEFINITIONS_BY_NAME.items())])
-    for backend in ("docker", "disabled"):
-        variants = _generic_tool_variants(backend)
-        parts.append([_workspace_tool_wire(definition) for _, definition in sorted(variants.items())])
+    parts.append([_workspace_tool_wire(definition) for _, definition in sorted(_generic_tool_variants().items())])
     edits = participant_edits([
         dict(revision_id="a", created_by_actor="system", content="Monday."),
         dict(revision_id="b", created_by_actor="candidate", content="Friday."),
@@ -236,13 +232,12 @@ def assistant_prompt_fingerprint():
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-@pytest.mark.parametrize(("backend", "tool", "field"), [
-    ("docker", "patch", "note"), ("docker", "read", "paths"), ("docker", "edit", "note"), ("docker", "write", "note"),
-    ("disabled", "patch", "files"), ("disabled", "edit", "note"), ("disabled", "write", "files"),
+@pytest.mark.parametrize(("tool", "field"), [
+    ("read", "paths"), ("edit", "note"), ("patch", "files"), ("patch", "note"), ("write", "files"), ("write", "note"),
 ])
-def test_fingerprint_tracks_generic_tool_fields(monkeypatch, backend, tool, field):
+def test_fingerprint_tracks_generic_tool_fields(monkeypatch, tool, field):
     baseline = assistant_prompt_fingerprint()
-    variant = _generic_tool_variants(backend)[tool]
+    variant = _generic_tool_variants()[tool]
     monkeypatch.delitem(variant.parameters["properties"], field)
     assert assistant_prompt_fingerprint() != baseline
 
@@ -281,9 +276,9 @@ def test_fingerprint_is_stable_across_processes():
     values = {
         subprocess.run(
             [sys.executable, "-c", script], cwd=API_ROOT, check=True, capture_output=True, text=True,
-            env={**os.environ, "PYTHONHASHSEED": seed, "AIW_SESSION_EXECUTOR_BACKEND": backend},
+            env={**os.environ, "PYTHONHASHSEED": seed},
         ).stdout.strip()
-        for seed, backend in (("1", "docker"), ("2", "disabled"))
+        for seed in ("1", "2")
     }
     assert values == {assistant_prompt_fingerprint()}
 

@@ -19,8 +19,7 @@ def test_configure_can_use_environment_without_reading_any_env_file(monkeypatch)
     import os
     import dotenv
 
-    for key in ("AIW_DATABASE_URL", "AIW_DATABASE_OWNER_URL", "AIW_MODEL_PROVIDER", "AIW_RUNTIME_ENV",
-                "AIW_SESSION_EXECUTOR_BACKEND"):
+    for key in ("AIW_DATABASE_URL", "AIW_DATABASE_OWNER_URL", "AIW_MODEL_PROVIDER", "AIW_RUNTIME_ENV"):
         monkeypatch.setenv(key, os.environ.get(key, ""))
     reads = []
     monkeypatch.setattr(dotenv, "load_dotenv", lambda *args, **kwargs: reads.append(args))

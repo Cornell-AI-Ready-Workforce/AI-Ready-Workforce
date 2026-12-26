@@ -78,9 +78,9 @@ API_SECRET_TO_RENDER_ENV = {
 APP_SECRET_TO_RENDER_ENV = {
     "AIW_SESSION_BINDING_SECRET": "AIW_SESSION_BINDING_SECRET_SECRET_ARN",
 }
-# Secrets the deployed api task may still reference after their contract was
-# retired; tolerated on the current task, never carried into the release env.
+# Retired names a deployed task may still hold; never carried into the release env.
 RETIRED_API_SECRET_NAMES = frozenset({"AIW_ROLE_CONTEXT_CONSENT_TEXT"})
+RETIRED_ENVIRONMENT_NAMES = frozenset({"AIW_SESSION_EXECUTOR_BACKEND"})
 SECRET_RESOURCE_BY_NAME = {
     "AIW_JWT_SIGNING_KEYS_SECRET_ID": "jwt-signing-keys",
     "AIW_DATABASE_URL": "database-url",
@@ -98,7 +98,6 @@ RUNTIME_FIXED_ENVIRONMENT = {
     "AIW_BOOTSTRAP_AUTH_ENABLED": "false",
     "AIW_MANAGED_SECRETS_ENABLED": "true",
     "AIW_MANAGED_SECRETS_REQUIRED": "true",
-    "AIW_SESSION_EXECUTOR_BACKEND": "disabled",
     "AIW_SESSION_ARTIFACTS_DIR": "/tmp/session_artifacts",
     "AIW_OBJECT_STORAGE_BACKEND": "s3",
     "AIW_ANALYTICS_DELIVERY_MODE": "disabled",
@@ -630,7 +629,7 @@ def _validate_environment_contracts(
         if service == "app":
             allowed_names.add("AIW_WAIT_FILM_ALIASES")
         if service in {"api", "worker"}:
-            allowed_names |= LITELLM_TEMPLATE_ENVIRONMENT_NAMES | {"AIW_LEGACY_DOCUMENT_ACCENT"}
+            allowed_names |= LITELLM_TEMPLATE_ENVIRONMENT_NAMES | {"AIW_LEGACY_DOCUMENT_ACCENT"} | RETIRED_ENVIRONMENT_NAMES
         for name in deviations.get(service, {}):
             if name in tasks[service].secrets or name in SECRET_RESOURCE_BY_NAME:
                 raise AwsServiceReleaseEnvError(f"{service} env deviation {name} is a secret")

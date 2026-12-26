@@ -148,10 +148,6 @@
           "value": "${AIW_LITELLM_BASE_URL}"
         },
         {
-          "name": "AIW_SESSION_EXECUTOR_BACKEND",
-          "value": "disabled"
-        },
-        {
           "name": "AIW_SESSION_ARTIFACTS_DIR",
           "value": "/tmp/session_artifacts"
         },

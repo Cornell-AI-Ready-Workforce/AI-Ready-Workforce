@@ -57,7 +57,6 @@ from app.schemas.workspace import (
     CandidateWorkspaceMessageListResponse,
     CandidateWorkspaceProgressResponse,
     CandidateWorkspaceProgressStep,
-    CandidateRuntimeProfile,
 )
 from app.repositories.audit import audit
 from app.core.workspace_errors import (
@@ -89,7 +88,6 @@ from app.repositories.session_clock import mutation_refusal, timebox_paused
 from app.api.workspace_errors import _assistant_turn_exception
 from app.api.workspace_access import record_artifact_open, record_artifact_view, visible_timebox_fields
 from app.services.candidate_session_access import refuse_paused_append
-from app.services.session_runtime_profiles import RuntimeProfileError, load_runtime_profile, runtime_profile_summary
 from app.services.workspace_source_attachments import post_candidate_message
 from app.services.workspace_dictation import (
     MAX_DICTATION_BYTES,
@@ -115,20 +113,6 @@ def _set_poll_etag(response: Response, etag: str, version: str, session_id: UUID
 
 
 
-
-
-@router.get("/{session_id}/workspace/runtime-profile", response_model=CandidateRuntimeProfile)
-def get_runtime_profile(
-    session_id: UUID,
-    user: UserContext = Depends(require_roles("candidate")),
-) -> CandidateRuntimeProfile:
-    session = get_session_for_access(session_id, user, allow_reviewer=False)
-    _require_workspace_readable(session, user)
-    try:
-        summary = runtime_profile_summary(load_runtime_profile())
-    except RuntimeProfileError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return CandidateRuntimeProfile.model_validate(summary)
 
 
 @router.get("/{session_id}/workspace/artifacts", response_model=CandidateWorkspaceArtifactListResponse)

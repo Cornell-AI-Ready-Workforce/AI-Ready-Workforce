@@ -126,7 +126,7 @@ def test_each_poll_transaction_has_short_timeout_without_changing_other_routes(r
             assert client.get(poll, headers=headers).status_code == 404
         assert observed == ['5s'] * 12, observed
         observed.clear()
-        assert client.get(f'/v1/sessions/{sid}/workspace/runtime-profile',
+        assert client.get(f'/v1/sessions/{sid}/workspace/messages',
                           headers=headers).status_code == 404
         assert observed == ['30s', '30s'], observed
     """)

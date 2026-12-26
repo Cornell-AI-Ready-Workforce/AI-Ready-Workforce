@@ -190,7 +190,7 @@ def test_failed_turn_closes_only_its_requested_invocations(owner_engine, runtime
         assert store.candidate_workspace_tool_invocations.values_where(session_id=session_id) == rows
 
 
-@pytest.mark.parametrize("finish_path", ["finish", "shell", "changeset", "failed_changeset"])
+@pytest.mark.parametrize("finish_path", ["finish", "changeset", "failed_changeset"])
 def test_tool_closeout_racing_failed_turn_is_tenant_scoped_and_deadlock_free(
     owner_engine, runtime_engine, finish_path,
 ):
@@ -206,7 +206,7 @@ def test_tool_closeout_racing_failed_turn_is_tenant_scoped_and_deadlock_free(
         "invocation_id": str(uuid4()), "tenant_id": tenant_id, "session_id": session_id,
         "assistant_turn_id": str(uuid4()), "request_message_id": "request", "step_index": 0,
         "provider_tool_call_id": "call_race",
-        "tool_name": {"finish": "read", "shell": "shell"}.get(finish_path, "write"),
+        "tool_name": "read" if finish_path == "finish" else "write",
         "arguments": {}, "status": "requested", "result": None, "result_sha256": None,
         "error_code": None, "created_at": now, "updated_at": now, "completed_at": None,
     }
@@ -215,10 +215,6 @@ def test_tool_closeout_racing_failed_turn_is_tenant_scoped_and_deadlock_free(
         if finish_path == "finish":
             return finisher.finish_candidate_workspace_tool_invocation(
                 invocation_id=request["invocation_id"], status="completed", result={"ok": True},
-            )
-        if finish_path == "shell":
-            return finisher.complete_candidate_workspace_shell_tool_invocation(
-                invocation_row=request, staged_outputs=[], result={"ok": True},
             )
         if finish_path == "changeset":
             return finisher.complete_candidate_workspace_changeset_tool_invocation(

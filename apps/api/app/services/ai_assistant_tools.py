@@ -24,14 +24,6 @@ from app.services.candidate_workspace import (
 )
 from app.services.instrument_snapshot import require_instrument_snapshot
 from app.repositories.runtime import session_repository
-from app.services.session_executor import (
-    SHELL_MAX_COMMAND_CHARS,
-    ExecutionActor,
-    SessionExecutorError,
-    ShellExecutionRequest,
-    ShellWorkspaceFile,
-    get_session_executor,
-)
 from app.repositories.store import store
 
 
@@ -47,7 +39,6 @@ ALLOWED_TOOL_NAMES = frozenset(
         "grep",
         "read",
         "read_visible_context",
-        "shell",
         "stage_output",
         "log_evidence",
     }
@@ -136,7 +127,7 @@ def _artifact_read_result(artifact: dict[str, Any]) -> dict[str, Any]:
 
 
 def _unattached(artifact: dict[str, Any], attached: frozenset[str]) -> bool:
-    """A source the participant has not attached is hidden from read, grep and shell (L346)."""
+    """A source the participant has not attached is hidden from read and grep (L346)."""
     return artifact["status"] == "source" and str(artifact["artifact_id"]) not in attached
 
 
@@ -197,7 +188,7 @@ class AIAssistantHost:
         arguments: dict[str, Any] | None = None,
         attached_source_ids: frozenset[str] | None = None,
     ) -> dict[str, Any]:
-        """Run one tool. Read, grep and shell need attached_source_ids and skip every source not in the set."""
+        """Run one tool. Read and grep need attached_source_ids and skip every source not in the set."""
         if tool_name not in ALLOWED_TOOL_NAMES:
             raise AssistantToolError(f"tool_not_allowed:{tool_name}")
         payload = _dict(arguments or {})
@@ -210,14 +201,12 @@ class AIAssistantHost:
         if tool_name == "log_evidence":
             return self._log_evidence(session_id, payload)
         if attached_source_ids is None:
-            # Read, grep and shell fail closed: without the attached set they could read every source (L346).
+            # Read and grep fail closed: without the attached set they could read every source (L346).
             raise AssistantToolError("attached_source_ids_required")
         if tool_name == "grep":
             return _truncate_grep_result(self._grep(session_id, payload, attached_source_ids))
         if tool_name == "read":
             return self._read(session_id, payload, attached_source_ids)
-        if tool_name == "shell":
-            return self._shell(session_id, payload, attached_source_ids)
         raise AssistantToolError(f"tool_not_allowed:{tool_name}")
 
     def _visible_artifacts(self, session_id: str) -> list[dict[str, Any]]:
@@ -408,72 +397,6 @@ class AIAssistantHost:
             ], producer="assistant_tools",
         )
         return staged
-
-    def _shell(self, session_id: str, arguments: dict[str, Any], attached: frozenset[str]) -> dict[str, Any]:
-        _session_payload(session_id)
-        command = arguments.get("command")
-        if (
-            not isinstance(command, str)
-            or not command.strip()
-            or "\x00" in command
-            or len(command.strip()) > SHELL_MAX_COMMAND_CHARS
-        ):
-            raise AssistantToolError("shell_command_invalid")
-        try:
-            executor = get_session_executor()
-        except SessionExecutorError as exc:
-            raise AssistantToolError(str(exc)) from exc
-        if executor.runtime_backend != "docker":
-            raise AssistantToolError("shell_executor_docker_required")
-
-        artifacts = sorted(
-            self._readable_artifacts(session_id, attached),
-            key=lambda item: (_artifact_path(item), str(item.get("artifact_id") or "")),
-        )
-        workspace_files = tuple(
-            ShellWorkspaceFile(
-                path=_artifact_path(artifact),
-                content=_artifact_content_text(artifact).encode("utf-8"),
-            )
-            for artifact in artifacts
-        )
-        self._record_context_read(
-            session_id,
-            tool="shell",
-            result_count=len(workspace_files),
-        )
-        try:
-            result = executor.run_shell(
-                ShellExecutionRequest(
-                    session_id=session_id,
-                    actor=ExecutionActor(
-                        actor_type="ai_assistant",
-                        actor_id="ai_assistant",
-                    ),
-                    command=command,
-                    workspace_files=workspace_files,
-                )
-            )
-        except SessionExecutorError as exc:
-            raise AssistantToolError(str(exc)) from exc
-
-        generated_files = result.get("generated_files")
-        if not isinstance(generated_files, list):
-            raise AssistantToolError("shell_executor_invalid_result")
-        return {
-            "ok": result.get("ok"),
-            "exit_code": result.get("exit_code"),
-            "stdout": result.get("stdout"),
-            "stderr": result.get("stderr"),
-            "stdout_truncated": result.get("stdout_truncated"),
-            "stderr_truncated": result.get("stderr_truncated"),
-            "error": result.get("error"),
-            "runtime_ms": result.get("runtime_ms"),
-            "runtime_backend": result.get("runtime_backend"),
-            "generated_file_count": len(generated_files),
-            "generated_files": deepcopy(generated_files),
-        }
-
 
     def _log_evidence(self, session_id: str, arguments: dict[str, Any]) -> dict[str, int]:
         _session_payload(session_id)

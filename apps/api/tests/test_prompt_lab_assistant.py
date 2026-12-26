@@ -24,17 +24,13 @@ from prompt_lab_fixtures import fixture_runtime, reorder_json_lines, write_runti
 
 
 @pytest.fixture
-def assistant_export(tmp_path, client, request, monkeypatch):
+def assistant_export(tmp_path, client, request):
     from test_assistant_persona_v3 import _v3_session
     from app.db.session import SessionLocal
     from app.services.candidate_workspace import workspace_service as workspace
     from app.services.export_serialization import serialized_row
     from app.services.research_exports import RAW_RECORD_CLASSES
     from app.repositories.runtime import session_repository
-    from app.core.config import get_settings
-
-    monkeypatch.setenv("AIW_SESSION_EXECUTOR_BACKEND", "disabled")
-    get_settings.cache_clear()
 
     session = _v3_session()
     session.candidate_id = f"assessment_{PARTICIPANT_ID.replace('-', '')}"
@@ -325,10 +321,6 @@ def assistant_export(tmp_path, client, request, monkeypatch):
         for index, (request, tool_names, body) in enumerate(zip(requests, tools, responses, strict=True))
     ]
     assert len(records["llm_calls"]) == 2
-    assert all(
-        "shell" not in [tool["function"]["name"] for tool in row["request_params"]["tools"]]
-        for row in records["llm_calls"]
-    )
     source = tmp_path / "assistant-export"
     source.mkdir()
     for name, rows in records.items():
@@ -536,7 +528,6 @@ def test_compare_dry_run_parity_and_cleanup(
 
         monkeypatch.setattr(runner.Worker, "close", fail_one)
     out = tmp_path / f"compare-{uuid4().hex}"
-    monkeypatch.setenv("AIW_SESSION_EXECUTOR_BACKEND", "docker")
     assert main(
         [
             "compare",

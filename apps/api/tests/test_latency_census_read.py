@@ -111,7 +111,6 @@ def test_compile_error_receipt_counts_as_failed_before_the_last_mutation(capsys,
         ("read", "source_not_attached"),
         ("glob", "glob_pattern_invalid"),
         ("grep", "grep_query_invalid"),
-        ("shell", "shell_command_invalid"),
     ],
 )
 def test_recoverable_tools_use_the_result_error_code(capsys, plane, monkeypatch, tool, error_code):
@@ -141,7 +140,7 @@ def test_recoverable_tools_use_the_result_error_code(capsys, plane, monkeypatch,
             assistant_persona=None,
             attached_source_ids=frozenset(),
             check_cancelled=lambda: None,
-            execute_mutation_row=lambda _: pytest.fail("a read or shell tool cannot execute a mutation"),
+            execute_mutation_row=lambda _: pytest.fail("a read tool cannot execute a mutation"),
             prepared=SimpleNamespace(),
             session_id=UUID(session),
         )

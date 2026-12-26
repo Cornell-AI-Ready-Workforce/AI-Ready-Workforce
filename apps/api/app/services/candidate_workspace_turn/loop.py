@@ -25,8 +25,8 @@ from app.services.candidate_workspace_tool_invocations import (
     request_tool_invocation,
 )
 from app.services.candidate_workspace_tool_registry import (
-    CONTINUATION_WORKSPACE_TOOL_NAMES,
     MUTATION_WORKSPACE_TOOL_NAMES,
+    READ_ONLY_WORKSPACE_TOOL_NAMES,
     UnsupportedCandidateWorkspaceToolModelError,
     tool_definitions_for_provider,
 )
@@ -128,7 +128,6 @@ def _run_tool_steps(
     prompt = _render_prompt(
         governed_prompt=prepared.reply.prompt,
         visible_workspace=visible_workspace_manifest,
-        shell_available="shell" in visible_tool_names,
         candidate_request=prepared.message if assistant_persona == "generic_v3" else str(request_message["body"]),
         workspace_context=workspace_context,
         conversation=prepared.reply.conversation,
@@ -346,7 +345,7 @@ def _run_tool_steps(
             continue
         if not isinstance(
             output, AssistantTurnToolCallProviderOutput
-        ) or output.tool_name not in CONTINUATION_WORKSPACE_TOOL_NAMES | {"question"}:
+        ) or output.tool_name not in READ_ONLY_WORKSPACE_TOOL_NAMES | {"question"}:
             break
         if output.tool_call_id in provider_tool_call_ids:
             raise CandidateWorkspaceAssistantTurnError("assistant_turn_repeated_tool_call")

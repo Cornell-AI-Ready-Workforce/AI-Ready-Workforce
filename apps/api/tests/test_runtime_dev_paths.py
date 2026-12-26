@@ -398,7 +398,6 @@ def test_dedicated_deploy_env_enforces_production_runtime_gate():
         "AIW_OBJECT_STORAGE_REGION",
         "AIW_ASSESSMENT_TOKEN_SECRET",
         "AIW_SESSION_BINDING_SECRET",
-        "AIW_SESSION_EXECUTOR_BACKEND",
     ):
         assert key in compose
         assert key in env_example
@@ -406,7 +405,6 @@ def test_dedicated_deploy_env_enforces_production_runtime_gate():
     assert "validate_runtime_env.py" in compose
     assert "AIW_BOOTSTRAP_AUTH_ENABLED: \"false\"" in compose
     assert "AIW_OBJECT_STORAGE_BACKEND=s3" in env_example
-    assert compose.count('AIW_SESSION_EXECUTOR_BACKEND: "disabled"') == 2
     # api + worker boot under AIW_RUNTIME_ENV=production, so validate_runtime_env.py
     # requires AIW_ASSESSMENT_TOKEN_SECRET; the Next app throws without
     # AIW_SESSION_BINDING_SECRET (apps/app/lib/aiw/session-binding.ts). Both must

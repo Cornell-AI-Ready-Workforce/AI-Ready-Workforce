@@ -232,7 +232,7 @@ def test_no_candidate_response_carries_the_scoring_unit(client, admin_headers, t
                  for path in _candidate_paths(client)}
     opened = {path for path, response in responses.items() if response.status_code == 200}
     assert {'/v1/sessions/{session_id}', '/v1/sessions/{session_id}/workspace/context',
-            '/v1/sessions/{session_id}/workspace/runtime-profile'} <= opened, sorted(opened)
+            '/v1/sessions/{session_id}/workspace/messages'} <= opened, sorted(opened)
     checked = [('/v1/assessment-launch', launch) for launch in launches] + [
         ('/v1/sessions/{session_id}/events', acknowledged), *responses.items()]
     for path, response in checked:

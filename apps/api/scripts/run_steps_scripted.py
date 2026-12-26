@@ -68,8 +68,6 @@ def configure(init_db, *, provider=None, env_file=None, database="aiw_ws22_scrip
     from app.core.config import get_settings
     get_settings.cache_clear()
     os.environ["AIW_RUNTIME_ENV"] = "development"
-    # Production runs with the executor disabled, so the shell tool is not offered to the assistant.
-    os.environ["AIW_SESSION_EXECUTOR_BACKEND"] = "disabled"
     if init_db:
         from alembic import command
         from alembic.config import Config

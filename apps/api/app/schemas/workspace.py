@@ -529,23 +529,6 @@ class CandidateWorkspaceProgressResponse(BaseModel):
     timebox_remaining_seconds: int | None
 
 
-class CandidateRuntimeProfileResourceLimits(BaseModel):
-    cpus: str
-    memory: str
-    pids: int
-    timeout_seconds: int
-    tmpfs: str
-
-
-class CandidateRuntimeProfile(BaseModel):
-    profile_id: str
-    display_name: str
-    network_egress: Literal["deny_by_default"]
-    python_packages: list[str] = Field(default_factory=list)
-    cli_tools: list[str] = Field(default_factory=list)
-    resource_limits: CandidateRuntimeProfileResourceLimits
-
-
 class OralResponse(BaseModel):
     id: UUID = Field(default_factory=uuid4)
     session_id: UUID

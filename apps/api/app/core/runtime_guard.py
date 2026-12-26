@@ -149,10 +149,6 @@ def collect_runtime_env_failures(*, production_only: bool = False) -> list[str]:
             failures.append("AIW_DEV_PORTAL_ENABLED=false must be set when AIW_RUNTIME_ENV=production")
         if not bootstrap_auth_disabled:
             failures.append("AIW_BOOTSTRAP_AUTH_ENABLED=false must be set when AIW_RUNTIME_ENV=production")
-        if os.getenv("AIW_SESSION_EXECUTOR_BACKEND", "").strip().lower() != "disabled":
-            failures.append(
-                "AIW_SESSION_EXECUTOR_BACKEND=disabled must be set when AIW_RUNTIME_ENV=production"
-            )
         if _bootstrap_token_configured():
             failures.append(
                 "AIW_AUTH_BOOTSTRAP_TOKEN and AIW_BOOTSTRAP_TOKEN must not be set when AIW_RUNTIME_ENV=production"

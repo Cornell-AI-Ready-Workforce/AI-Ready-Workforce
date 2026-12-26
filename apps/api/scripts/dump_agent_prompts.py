@@ -99,7 +99,6 @@ def offline_defaults():
 
     environment = {key: value for key, value in os.environ.items() if not key.startswith('AIW_') or key == 'AIW_GIT_SHA'}
     environment.update(AIW_DATABASE_URL='postgresql+psycopg://unused:unused@localhost/unused',
-        AIW_SESSION_EXECUTOR_BACKEND='disabled',
         AIW_MODEL_PROVIDER='smoke', AIW_LITELLM_BASE_URL='http://unused.invalid/v1',
         AIW_LITELLM_API_KEY='offline-capture', LITELLM_MODE='PRODUCTION', LITELLM_LOCAL_MODEL_COST_MAP='True')
     previous_logging = logging.root.manager.disable
@@ -169,7 +168,7 @@ def scratch_capture(pack, folder):
         for key in list(os.environ):
             if key.startswith('AIW_'):
                 del os.environ[key]
-        os.environ.update(database_environment, AIW_MODEL_PROVIDER='litellm', AIW_SESSION_EXECUTOR_BACKEND='disabled',
+        os.environ.update(database_environment, AIW_MODEL_PROVIDER='litellm',
             AIW_LITELLM_BASE_URL='http://unused.invalid/v1', AIW_LITELLM_API_KEY='offline-capture',
             AIW_ASSESSMENT_TOKEN_SECRET=secrets.token_hex(32))
         get_settings.cache_clear()

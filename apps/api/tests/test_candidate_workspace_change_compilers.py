@@ -1471,7 +1471,7 @@ def test_hidden_deck_deliverable_does_not_enable_deck_writes_or_prompt(client, a
     artifacts = workspace_service.list_artifacts(session_id)
     assert all(a['latest_revision']['metadata'].get('content_mode') != 'deck_html_v1' for a in artifacts)
     manifest = _visible_workspace_manifest({'session': {'session_id': session_id}, 'artifacts': artifacts}, frozenset())
-    prompt = _render_prompt(governed_prompt='', visible_workspace=manifest, shell_available=False)
+    prompt = _render_prompt(governed_prompt='', visible_workspace=manifest)
     assert '## HTML deck contract' not in prompt
 
     compiled = _compile_tool(session_id=session_id, tool_name='write', arguments={

@@ -103,7 +103,6 @@ from app.repositories.sql_store_domains.workspace_artifacts import SQLWorkspaceA
 from app.repositories.sql_store_domains.workspace_messages import SQLWorkspaceMessagesMixin
 from app.repositories.sql_store_domains.workspace_context import SQLWorkspaceContextMixin
 from app.repositories.sql_store_domains.workspace_tools import SQLWorkspaceToolsMixin
-from app.repositories.sql_store_domains.workspace_shell import SQLWorkspaceShellMixin
 from app.repositories.sql_store_domains.workspace_changesets import SQLWorkspaceChangesetsMixin
 from app.repositories.sql_store_domains.workspace_revisions import SQLWorkspaceRevisionsMixin
 from app.repositories.sql_store_domains.workspace_operations import SQLWorkspaceOperationsMixin
@@ -138,7 +137,6 @@ class SQLStore(
     SQLWorkspaceMessagesMixin,
     SQLWorkspaceContextMixin,
     SQLWorkspaceToolsMixin,
-    SQLWorkspaceShellMixin,
     SQLWorkspaceChangesetsMixin,
     SQLWorkspaceRevisionsMixin,
     SQLWorkspaceOperationsMixin,

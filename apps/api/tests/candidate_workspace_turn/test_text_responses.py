@@ -18,7 +18,6 @@ from workspace_turn_helpers import (
 
 
 def test_assistant_turn_persists_discussion_text_from_existing_candidate_message(
-    docker_executor_backend,
     client,
     candidate_headers,
     monkeypatch,
@@ -74,7 +73,6 @@ def test_assistant_turn_persists_discussion_text_from_existing_candidate_message
         "glob",
         "grep",
         "question",
-        "shell",
         "patch",
     ]
     assert "tool_choice" not in captured

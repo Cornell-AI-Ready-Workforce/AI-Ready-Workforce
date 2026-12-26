@@ -191,7 +191,6 @@ def test_open_entry_mints_into_configured_tenant_only(
             "AIW_MODEL_PROVIDER": "smoke",
             "AIW_LITELLM_BASE_URL": "https://litellm.local/v1",
             "AIW_LITELLM_API_KEY": "sk-tenancy-test",
-            "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
             "PYTHONPATH": os.pathsep.join(
                 part
                 for part in (

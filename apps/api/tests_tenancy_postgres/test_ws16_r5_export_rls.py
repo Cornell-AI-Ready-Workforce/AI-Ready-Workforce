@@ -170,7 +170,6 @@ def test_r5_exports_exclude_cross_tenant_sessions(runtime_role_url: str) -> None
             "AIW_MODEL_PROVIDER": "smoke",
             "AIW_LITELLM_BASE_URL": "https://litellm.local/v1",
             "AIW_LITELLM_API_KEY": "sk-tenancy-test",
-            "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
             "PYTHONPATH": os.pathsep.join(
                 part
                 for part in (

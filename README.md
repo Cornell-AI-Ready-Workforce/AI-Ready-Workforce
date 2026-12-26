@@ -77,7 +77,6 @@ flowchart LR
     Worker[Durable workers] <--> DB
     API --> Provider[Scoped model provider]
     Worker --> Provider
-    API --> Executor[Isolated session executor]
     Worker --> Storage[Artifact and export storage]
     Worker --> Email[Email provider]
 ```
@@ -101,7 +100,7 @@ flowchart LR
 | `packages/aiw-scoring/` | AI Fluency Scorer: the binary-rubric scoring engine package, its data, tools, and tests |
 | `contracts/api/` | OpenAPI contract, change policy, and changelog |
 | `examples/assessments/` | Three synthetic example assessments and the Recovery Day worked example with its answer keys |
-| `deploy/` | Deployment configuration and runtime images |
+| `deploy/` | Deployment configuration |
 
 [architecture.md](architecture.md) holds the code map and the index of topic documents. [spec.md](spec.md) holds the product requirements. [DESIGN.md](DESIGN.md) holds the UI contract.
 

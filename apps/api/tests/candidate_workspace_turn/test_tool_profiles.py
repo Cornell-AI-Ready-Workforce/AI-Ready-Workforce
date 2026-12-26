@@ -9,7 +9,6 @@ from workspace_turn_helpers import (
 
 
 def test_assistant_turn_exposes_edit_and_write_only_for_targeted_model_profile(
-    docker_executor_backend,
     client,
     candidate_headers,
     admin_headers,
@@ -88,7 +87,6 @@ def test_assistant_turn_exposes_edit_and_write_only_for_targeted_model_profile(
         "glob",
         "grep",
         "question",
-        "shell",
         "edit",
         "write",
     ]

@@ -20,7 +20,6 @@ def _run(script, runtime_role_url):
         "AIW_JWT_SIGNING_KEYS": '{"v1":"tenancy-test-signing-key-00000000"}',
         "AIW_MODEL_PROVIDER": "smoke",
         "LITELLM_MODE": "PRODUCTION",
-        "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
         "PYTHONPATH": os.pathsep.join(("apps/api", "apps/api/tests")),
     }
     result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120)

@@ -4,7 +4,7 @@ import base64
 import hashlib
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from uuid import NAMESPACE_URL, uuid4, uuid5
+from uuid import uuid4
 
 import pytest
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -15,11 +15,9 @@ from app.services.candidate_workspace import workspace_service
 from app.services.candidate_workspace_change_compilers import (
     CompiledCandidateWorkspaceChangeSet,
 )
-from app.content.candidate_workspace_identity import canonical_tool_result
 from app.services.candidate_workspace_tool_invocations import (
     CandidateWorkspaceToolInvocationError,
     complete_changeset_tool_invocation,
-    complete_shell_tool_invocation,
     fail_changeset_tool_invocation,
 )
 from app.repositories.runtime import session_repository
@@ -40,7 +38,7 @@ def _session() -> str:
 def _requested_invocation(
     session_id: str,
     *,
-    tool_name: str = "shell",
+    tool_name: str,
     step_index: int = 0,
     assistant_turn_id: str | None = None,
     request_message_id: str | None = None,
@@ -55,216 +53,8 @@ def _requested_invocation(
         step_index=step_index,
         provider_tool_call_id=f"call-{invocation_id}",
         tool_name=tool_name,
-        arguments=(
-            {"command": "printf report"}
-            if tool_name == "shell"
-            else {"summary": "Draft report"}
-        ),
+        arguments={"summary": "Draft report"},
     )
-
-
-def _generated_file(path: str, content: bytes) -> dict:
-    return {
-        "path": path,
-        "content_base64": base64.b64encode(content).decode("ascii"),
-        "size_bytes": len(content),
-        "sha256": hashlib.sha256(content).hexdigest(),
-    }
-
-
-def test_shell_completion_atomically_stages_outputs_and_exact_retry_is_noop(
-    client,
-) -> None:
-    session_id = _session()
-    invocation = _requested_invocation(session_id)
-    raw_result = {
-        "ok": True,
-        "exit_code": 0,
-        "stdout": "created two reports",
-        "stderr": "",
-        "stdout_truncated": False,
-        "stderr_truncated": False,
-        "error": None,
-        "runtime_ms": 17,
-        "runtime_backend": "docker",
-        "generated_files": [
-            _generated_file("reports/b.txt", b"second"),
-            _generated_file("reports/a.txt", b"first"),
-        ],
-    }
-
-    completed = complete_shell_tool_invocation(invocation, raw_result)
-
-    assert completed["status"] == "completed"
-    assert completed["result"]["generated_file_count"] == 2
-    assert "generated_files" not in completed["result"]
-    assert "content_base64" not in canonical_tool_result(completed["result"])
-    assert "raw_result_sha256" not in completed["result"]
-    assert len(canonical_tool_result(completed["result"]).encode("utf-8")) < 32_000
-    expected_ids = [
-        str(
-            uuid5(
-                NAMESPACE_URL,
-                f"aiw:candidate-workspace-shell-output:{invocation['invocation_id']}:{path}",
-            )
-        )
-        for path in ("reports/a.txt", "reports/b.txt")
-    ]
-    assert [
-        item["staged_output_id"] for item in completed["result"]["staged_outputs"]
-    ] == expected_ids
-    assert [item["path"] for item in completed["result"]["staged_outputs"]] == [
-        "reports/a.txt",
-        "reports/b.txt",
-    ]
-    persisted = [
-        store.candidate_workspace_staged_outputs[item_id] for item_id in expected_ids
-    ]
-    assert [row["content"]["data"] for row in persisted] == [
-        base64.b64encode(b"first").decode("ascii"),
-        base64.b64encode(b"second").decode("ascii"),
-    ]
-    events = session_repository.list_events(session_id)
-    assert [event["event_type"] for event in events] == [
-        "assistant_output_staged",
-        "assistant_output_staged",
-        "assistant_workspace_tool_completed",
-    ]
-
-    counts_before = (
-        len(store.candidate_workspace_staged_outputs.values()),
-        len(events),
-        completed["completed_at"],
-    )
-    promoted = store.candidate_workspace_staged_outputs[expected_ids[0]]
-    promoted["status"] = "promoted"
-    store.candidate_workspace_staged_outputs[expected_ids[0]] = promoted
-    retried = complete_shell_tool_invocation(invocation, raw_result)
-
-    assert retried == completed
-    assert (
-        len(store.candidate_workspace_staged_outputs.values()),
-        len(session_repository.list_events(session_id)),
-        retried["completed_at"],
-    ) == counts_before
-
-
-def test_shell_completion_isolated_by_turn_when_request_message_is_retried(
-    client,
-) -> None:
-    session_id = _session()
-    request_message_id = str(uuid4())
-    first_turn_id = str(uuid4())
-    second_turn_id = str(uuid4())
-    first = _requested_invocation(
-        session_id,
-        assistant_turn_id=first_turn_id,
-        request_message_id=request_message_id,
-    )
-    second = _requested_invocation(
-        session_id,
-        assistant_turn_id=second_turn_id,
-        request_message_id=request_message_id,
-    )
-    raw_result = {
-        "ok": True,
-        "exit_code": 0,
-        "stdout": "created report",
-        "stderr": "",
-        "generated_files": [_generated_file("report.txt", b"report")],
-    }
-
-    first_completed = complete_shell_tool_invocation(first, raw_result)
-    second_completed = complete_shell_tool_invocation(second, raw_result)
-
-    assert first_completed["status"] == "completed"
-    assert second_completed["status"] == "completed"
-    assert first_completed["invocation_id"] != second_completed["invocation_id"]
-    events = session_repository.list_events(session_id)
-    assert [event["event_type"] for event in events] == [
-        "assistant_output_staged",
-        "assistant_workspace_tool_completed",
-        "assistant_output_staged",
-        "assistant_workspace_tool_completed",
-    ]
-    assert len({event["producer_event_id"] for event in events}) == 4
-    assert {
-        event["payload"]["assistant_turn_id"]
-        for event in events
-        if event["event_type"] == "assistant_workspace_tool_completed"
-    } == {first_turn_id, second_turn_id}
-
-
-def test_shell_completion_rolls_back_every_effect_on_event_conflict(client) -> None:
-    session_id = _session()
-    invocation = _requested_invocation(session_id)
-    raw_result = {
-        "ok": True,
-        "exit_code": 0,
-        "stdout": "done",
-        "stderr": "",
-        "generated_files": [_generated_file("report.txt", b"report")],
-    }
-    conflict_id = f"assistant-turn-tool-completed:{invocation['assistant_turn_id']}:{invocation['step_index']}"
-    session_repository.append_events(
-        session_id,
-        [
-            {
-                "event_type": "assistant_workspace_tool_completed",
-                "payload": {"different": True},
-                "producer_event_id": conflict_id,
-            }
-        ],
-        producer="assistant",
-    )
-
-    with pytest.raises(
-        CandidateWorkspaceToolInvocationError,
-        match="assistant_turn_state_malformed",
-    ):
-        complete_shell_tool_invocation(invocation, raw_result)
-
-    assert (
-        store.candidate_workspace_tool_invocations[invocation["invocation_id"]][
-            "status"
-        ]
-        == "requested"
-    )
-    assert store.candidate_workspace_staged_outputs.values() == []
-    assert len(session_repository.list_events(session_id)) == 1
-
-
-def test_shell_completion_rejects_mismatched_retry_and_cross_session_receipt(
-    client,
-) -> None:
-    session_id = _session()
-    other_session_id = _session()
-    invocation = _requested_invocation(session_id)
-    raw_result = {
-        "ok": True,
-        "exit_code": 0,
-        "stdout": "done",
-        "stderr": "",
-        "generated_files": [_generated_file("report.txt", b"report")],
-    }
-    complete_shell_tool_invocation(invocation, raw_result)
-
-    with pytest.raises(
-        CandidateWorkspaceToolInvocationError,
-        match="assistant_turn_state_malformed",
-    ):
-        complete_shell_tool_invocation(
-            invocation,
-            {**raw_result, "stdout": "different"},
-        )
-    with pytest.raises(
-        CandidateWorkspaceToolInvocationError,
-        match="assistant_turn_state_malformed",
-    ):
-        complete_shell_tool_invocation(
-            {**invocation, "session_id": other_session_id},
-            raw_result,
-        )
 
 
 def _compiled_changeset(

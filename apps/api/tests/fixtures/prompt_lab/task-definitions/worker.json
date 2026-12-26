@@ -151,6 +151,10 @@
           "value": "disabled"
         },
         {
+          "name": "AIW_PROVIDER_NUM_RETRIES",
+          "value": "2"
+        },
+        {
           "name": "AIW_SESSION_ARTIFACTS_DIR",
           "value": "/tmp/session_artifacts"
         },

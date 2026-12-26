@@ -179,7 +179,7 @@ def extract_source_text(content: str) -> dict[str, Any]:
 
 
 def render_source_text(projection: Mapping[str, Any]) -> str:
-    """The plain projection for `read`, grep, shell snapshots and scoring evidence.
+    """The plain projection for `read`, grep and scoring evidence.
 
     The structure of `render_source_markdown` without escaping, so a search
     for literal source text (`R&D`, `[draft]`, `x_y`, `<tag>`) matches.

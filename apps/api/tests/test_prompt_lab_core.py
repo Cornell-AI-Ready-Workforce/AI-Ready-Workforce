@@ -372,7 +372,6 @@ def test_failed_case_records_only_deadlock_module(export, tmp_path, monkeypatch,
     ("variable", "code"),
     [
         ("AIW_PROVIDER_REQUEST_TIMEOUT_SECONDS", "runtime_env_unresolved"),
-        ("AIW_SESSION_EXECUTOR_BACKEND", "runtime_env_unresolved"),
         ("AIW_UNKNOWN_BEHAVIOR", "runtime_env_unclassified"),
     ],
 )
@@ -397,7 +396,6 @@ def test_production_task_definitions_build_safe_worker_environments(tmp_path, mo
     import os
     import socket
     from app.core.config import get_settings
-    from app.services.candidate_workspace_tool_registry import tool_definitions_for_model
     from prompt_lab_fixtures import fixture_runtime
     from scripts.prompt_lab import worker
     from scripts.prompt_lab.adapters.assistant_state import ScratchDatabase
@@ -427,7 +425,6 @@ def test_production_task_definitions_build_safe_worker_environments(tmp_path, mo
             artifact_modes = [path.stat().st_mode & 0o777 for path in (directory, results.parent, results, result)]
         return dict(
             environment={key: value for key, value in os.environ.items() if key.startswith("AIW_")},
-            tools=[tool.name for tool in tool_definitions_for_model("gemini/gemini-3.8-flash")],
             artifact_modes=artifact_modes,
         )
 
@@ -435,15 +432,15 @@ def test_production_task_definitions_build_safe_worker_environments(tmp_path, mo
     try:
         for service, environment in snapshot["environment"].items():
             assert set(environment) == {"apply", "lab", "ignored"}
-            assert environment["apply"]["AIW_SESSION_EXECUTOR_BACKEND"] == dict(
-                value="disabled",
+            assert environment["apply"]["AIW_PROVIDER_NUM_RETRIES"] == dict(
+                value="2",
                 source=f"{snapshot['production_sha']}:deploy/aws/ecs/task-definitions/{service}.json#environment",
             )
             assert environment["lab"]["AIW_RUNTIME_ENV"]["production"] == "production"
             assert environment["lab"]["AIW_SESSION_ARTIFACTS_DIR"]["production"] == "/tmp/session_artifacts"
             assert environment["lab"]["AIW_LITELLM_BASE_URL"]["production"] == "placeholder"
             assert environment["lab"]["AIW_LITELLM_API_KEY"]["production"] == "secret"
-            assert "AIW_GIT_SHA" in environment["ignored"]
+            assert {"AIW_GIT_SHA", "AIW_SESSION_EXECUTOR_BACKEND"} <= set(environment["ignored"])
             assert isinstance(environment["ignored"], list)
             assert all(isinstance(name, str) for name in environment["ignored"])
             assert "${" not in json.dumps(environment)
@@ -496,7 +493,6 @@ def test_production_task_definitions_build_safe_worker_environments(tmp_path, mo
             )
             assert values["AIW_LITELLM_API_KEY"] == ("lab-transport-secret" if service == "api" else "prompt-lab-dry")
             assert "lab-transport-secret" not in json.dumps(snapshot)
-            assert "shell" not in observed["tools"]
     finally:
         get_settings.cache_clear()
 

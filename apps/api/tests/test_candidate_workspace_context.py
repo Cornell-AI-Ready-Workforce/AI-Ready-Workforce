@@ -95,8 +95,7 @@ def test_deck_smoke_selection_add_bind_and_rendered_prompt(client, candidate_hea
         bound_context_prompt=resolved["prompt_text"], assistant_persona="generic_v3",
     )
     rendered = _render_prompt(
-        governed_prompt="", visible_workspace={}, shell_available=False,
-        candidate_request=request, assistant_persona="generic_v3",
+        governed_prompt="", visible_workspace={}, candidate_request=request, assistant_persona="generic_v3",
         workspace_context="", conversation="",
     )
     element_line = next(line for line in rendered.splitlines() if "s3-b1" in line)

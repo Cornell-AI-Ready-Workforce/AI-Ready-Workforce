@@ -93,9 +93,6 @@ def _active_assistant_activity_label(
     elif tool_name in {"glob", "grep"}:
         fallback = "Searching workspace"
         label = fallback
-    elif tool_name == "shell":
-        fallback = "Checking workspace"
-        label = fallback
     elif tool_name == "question":
         fallback = "Preparing a question"
         label = fallback

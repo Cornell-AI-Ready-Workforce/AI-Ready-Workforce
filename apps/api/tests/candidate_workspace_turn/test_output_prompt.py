@@ -17,7 +17,7 @@ def _rendered(session_id, persona="legacy"):
     manifest = _visible_workspace_manifest({"session": {"session_id": session_id},
                                             "artifacts": workspace_service.list_artifacts(session_id)}, frozenset())
     prompt = _render_prompt(governed_prompt="Candidate message:\nRevise the plan.", visible_workspace=manifest,
-                            shell_available=False, candidate_request="Revise the plan.", assistant_persona=persona,
+                            candidate_request="Revise the plan.", assistant_persona=persona,
                             workspace_context="Shared workspace", conversation="")
     return manifest, prompt
 

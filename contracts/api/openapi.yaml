@@ -6793,35 +6793,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /v1/sessions/{session_id}/workspace/runtime-profile:
-    get:
-      tags:
-      - candidate-workspace
-      summary: Get Runtime Profile
-      operationId: get_runtime_profile_v1_sessions__session_id__workspace_runtime_profile_get
-      security:
-      - HTTPBearer: []
-      parameters:
-      - name: session_id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-          title: Session Id
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CandidateRuntimeProfile'
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
   /v1/sessions/{session_id}/workspace/artifacts:
     get:
       tags:
@@ -12808,62 +12779,6 @@ components:
       additionalProperties: false
       type: object
       title: CandidatePreflightCompletedPayload
-    CandidateRuntimeProfile:
-      properties:
-        profile_id:
-          type: string
-          title: Profile Id
-        display_name:
-          type: string
-          title: Display Name
-        network_egress:
-          type: string
-          const: deny_by_default
-          title: Network Egress
-        python_packages:
-          items:
-            type: string
-          type: array
-          title: Python Packages
-        cli_tools:
-          items:
-            type: string
-          type: array
-          title: Cli Tools
-        resource_limits:
-          $ref: '#/components/schemas/CandidateRuntimeProfileResourceLimits'
-      type: object
-      required:
-      - profile_id
-      - display_name
-      - network_egress
-      - resource_limits
-      title: CandidateRuntimeProfile
-    CandidateRuntimeProfileResourceLimits:
-      properties:
-        cpus:
-          type: string
-          title: Cpus
-        memory:
-          type: string
-          title: Memory
-        pids:
-          type: integer
-          title: Pids
-        timeout_seconds:
-          type: integer
-          title: Timeout Seconds
-        tmpfs:
-          type: string
-          title: Tmpfs
-      type: object
-      required:
-      - cpus
-      - memory
-      - pids
-      - timeout_seconds
-      - tmpfs
-      title: CandidateRuntimeProfileResourceLimits
     CandidateScoringPreflightResponse:
       properties:
         status:

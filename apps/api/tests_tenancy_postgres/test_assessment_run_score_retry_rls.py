@@ -148,7 +148,6 @@ def test_assessment_run_score_retry_hides_cross_tenant_run_with_positive_control
             "AIW_MODEL_PROVIDER": "smoke",
             "AIW_LITELLM_BASE_URL": "https://litellm.local/v1",
             "AIW_LITELLM_API_KEY": "sk-tenancy-test",
-            "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
             "PYTHONPATH": os.pathsep.join(
                 part
                 for part in ("apps/api", "apps/api/tests", env.get("PYTHONPATH", ""))

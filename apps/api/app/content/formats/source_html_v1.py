@@ -1,7 +1,7 @@
 """`source_html_v1`: read-only source material (architecture/source-html-v1.md).
 
 Every write runs the static checks and stores the body as authored. `read`,
-grep, shell snapshots, feedback evidence, scoring evidence and sources, segments
+grep, feedback evidence, scoring evidence and sources, segments
 and previews use the plain `render_source_text`; only surfaces that render Markdown
 (submission display, employer `content_markdown`) use `render_source_markdown`.
 Nobody saves a source.

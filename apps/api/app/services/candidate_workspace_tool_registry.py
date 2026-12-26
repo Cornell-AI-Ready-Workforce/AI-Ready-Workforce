@@ -4,7 +4,6 @@ from copy import deepcopy
 from dataclasses import replace
 from typing import Protocol
 
-from app.core.config import get_settings
 from app.providers.contracts import AssistantToolDefinition
 from app.providers.model_catalog import MODEL_CAPABILITIES
 from app.services.candidate_workspace_read_tool import GROUPED_READ_TOOL_DEFINITION, READ_TOOL_DEFINITION
@@ -24,12 +23,11 @@ class UnsupportedCandidateWorkspaceToolModelError(
 
 
 READ_ONLY_WORKSPACE_TOOL_NAMES = frozenset({"read", "glob", "grep"})
-CONTINUATION_WORKSPACE_TOOL_NAMES = READ_ONLY_WORKSPACE_TOOL_NAMES | {"shell"}
 MUTATION_WORKSPACE_TOOL_NAMES = frozenset({"patch", "edit", "write"})
 PERSISTED_WORKSPACE_TOOL_NAMES = (
-    CONTINUATION_WORKSPACE_TOOL_NAMES
+    READ_ONLY_WORKSPACE_TOOL_NAMES
     | MUTATION_WORKSPACE_TOOL_NAMES
-    | {"question", "todo"}  # Stored rows from before L700 need the todo name.
+    | {"question", "shell", "todo"}  # No session offers shell or todo; stored rows hold both names.
 )
 
 
@@ -98,25 +96,6 @@ _BASE_WORKSPACE_TOOL_DEFINITIONS = (
     ),
 )
 
-
-_SHELL_TOOL_DEFINITION = AssistantToolDefinition(
-    name="shell",
-        description=(
-        "Run a command in the isolated workspace sandbox to compute or build files. It has no network and no host files. A file it makes reaches a document only through a successful change call."
-    ),
-    parameters={
-        "type": "object",
-        "additionalProperties": False,
-        "required": ["command"],
-        "properties": {
-            "command": {"description": 'The command to run in the sandbox.',
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 16_384,
-            },
-        },
-    },
-)
 
 _PATCH_TOOL_DEFINITION = AssistantToolDefinition(
     name="patch",
@@ -264,7 +243,7 @@ def _with_note(tool: AssistantToolDefinition) -> AssistantToolDefinition:
 
 
 def _inline_mutation(tool: AssistantToolDefinition) -> AssistantToolDefinition:
-    """The model stages files through shell. The compiler already defaults supersede_pending to true."""
+    """Remove the staged-file and supersede_pending fields. The compiler already defaults supersede_pending to true."""
     parameters = deepcopy(tool.parameters)
     fields = parameters["properties"]
     del fields["supersede_pending"]
@@ -282,32 +261,24 @@ def _inline_mutation(tool: AssistantToolDefinition) -> AssistantToolDefinition:
     return replace(tool, parameters=parameters)
 
 
-_GENERIC_WITH_SHELL = {
+_GENERIC_DEFINITIONS = {
     "read": GROUPED_READ_TOOL_DEFINITION,
-    "edit": _with_note(_EDIT_TOOL_DEFINITION),
-    "write": _with_note(_WRITE_TOOL_DEFINITION),
-    "patch": _with_note(_PATCH_TOOL_DEFINITION),
-}
-
-_GENERIC_WITHOUT_SHELL = {
-    "read": GROUPED_READ_TOOL_DEFINITION,
-    "edit": _inline_mutation(_GENERIC_WITH_SHELL["edit"]),
-    "write": _inline_mutation(_GENERIC_WITH_SHELL["write"]),
-    "patch": _inline_mutation(_GENERIC_WITH_SHELL["patch"]),
+    "edit": _inline_mutation(_with_note(_EDIT_TOOL_DEFINITION)),
+    "write": _inline_mutation(_with_note(_WRITE_TOOL_DEFINITION)),
+    "patch": _inline_mutation(_with_note(_PATCH_TOOL_DEFINITION)),
 }
 
 _DEFINITIONS_BY_NAME = {
     definition.name: definition
     for definition in (
         *_BASE_WORKSPACE_TOOL_DEFINITIONS,
-        _SHELL_TOOL_DEFINITION,
         _PATCH_TOOL_DEFINITION,
         _EDIT_TOOL_DEFINITION,
         _WRITE_TOOL_DEFINITION,
     )
 }
 
-COMMON_WORKSPACE_TOOL_NAMES = ("read", "glob", "grep", "question", "shell")
+COMMON_WORKSPACE_TOOL_NAMES = ("read", "glob", "grep", "question")
 WORKSPACE_TOOL_DEFINITIONS = tuple(
     _DEFINITIONS_BY_NAME[name] for name in COMMON_WORKSPACE_TOOL_NAMES
 )
@@ -317,30 +288,17 @@ class CandidateWorkspaceToolProvider(Protocol):
     model: str
 
 
-def _offered_workspace_tool_definitions() -> tuple[AssistantToolDefinition, ...]:
-    # Only the docker executor can run shell; offering the tool on any other
-    # backend makes every shell invocation a terminal turn failure.
-    if get_settings().session_executor_backend.strip().lower() == "docker":
-        return WORKSPACE_TOOL_DEFINITIONS
-    return tuple(
-        definition
-        for definition in WORKSPACE_TOOL_DEFINITIONS
-        if definition.name != "shell"
-    )
-
-
 def tool_definitions_for_model(model_id: str) -> tuple[AssistantToolDefinition, ...]:
     capability = MODEL_CAPABILITIES.get(model_id)
     mutation_style = capability.mutation_style if capability else None
-    workspace_definitions = _offered_workspace_tool_definitions()
     if model_id == "smoke-assistant-v1":
         # The smoke model edits with patch and creates files with write, so a smoke stack reaches H30 creation.
-        return (*workspace_definitions, _PATCH_TOOL_DEFINITION, _WRITE_TOOL_DEFINITION)
+        return (*WORKSPACE_TOOL_DEFINITIONS, _PATCH_TOOL_DEFINITION, _WRITE_TOOL_DEFINITION)
     if mutation_style == "patch":
-        return (*workspace_definitions, _PATCH_TOOL_DEFINITION)
+        return (*WORKSPACE_TOOL_DEFINITIONS, _PATCH_TOOL_DEFINITION)
     if mutation_style == "edit_write":
         return (
-            *workspace_definitions,
+            *WORKSPACE_TOOL_DEFINITIONS,
             _EDIT_TOOL_DEFINITION,
             _WRITE_TOOL_DEFINITION,
         )
@@ -355,5 +313,4 @@ def tool_definitions_for_provider(
     definitions = tool_definitions_for_model(provider.model)
     if assistant_persona != "generic_v3":
         return definitions
-    variants = _GENERIC_WITH_SHELL if _SHELL_TOOL_DEFINITION in definitions else _GENERIC_WITHOUT_SHELL
-    return tuple(variants.get(tool.name, tool) for tool in definitions)
+    return tuple(_GENERIC_DEFINITIONS.get(tool.name, tool) for tool in definitions)

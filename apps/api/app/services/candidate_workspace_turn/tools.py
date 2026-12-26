@@ -21,7 +21,6 @@ from app.services.assistant_interaction import (
 from app.content.candidate_workspace_identity import canonical_tool_result
 from app.services.candidate_workspace_tool_invocations import (
     CandidateWorkspaceToolInvocationError,
-    complete_shell_tool_invocation,
     complete_tool_invocation,
     fail_tool_invocation,
 )
@@ -33,11 +32,6 @@ from app.services.candidate_workspace_turn.errors import CandidateWorkspaceAssis
 from app.services.candidate_workspace_turn.interaction_tools import (
     _interaction_tool_error_result,
     _normalize_question_arguments,
-)
-
-_SHELL_COMMAND_INVALID_MESSAGE = (
-    "Send a shell command of 1 to 16,384 characters with no NUL character. "
-    "Put a document into a workspace file with write or edit."
 )
 
 
@@ -95,16 +89,11 @@ def _requested_row_executor(
                 except AssistantToolError as exc:
                     error_code, _, detail = str(exc).partition(":")
                     message: str | None = None
-                    if tool_name == "shell" and error_code == "shell_command_invalid":
-                        message = _SHELL_COMMAND_INVALID_MESSAGE
-                    elif tool_name in {"read", "glob", "grep"}:
+                    if tool_name in {"read", "glob", "grep"}:
                         message = recoverable_read_message(error_code, detail)
                     if message is None:
                         raise
                     result = {"ok": False, "error_code": error_code, "message": message}
-                else:
-                    if tool_name == "shell":
-                        return complete_shell_tool_invocation(row, result)
             result_json = canonical_tool_result(result)
             result_limit = MAX_ASSISTANT_READ_RESULT_BYTES if tool_name == "read" else MAX_ASSISTANT_TOOL_RESULT_BYTES
             if len(result_json.encode("utf-8")) > result_limit:

@@ -1,12 +1,8 @@
-import base64
-from copy import deepcopy
-import hashlib
 from pathlib import Path
 
 import pytest
 
 from helpers import create_frozen_session
-from app.services import ai_assistant_tools
 from app.services.assistant_read_truncation import _truncate_read_result
 from app.services.ai_assistant_tools import AssistantToolError, ai_assistant_host
 from app.services.candidate_workspace import workspace_service
@@ -17,11 +13,6 @@ from app.services.assistant_read_truncation import (
 from app.content.document_compilation import compile_document_v1
 from app.content.candidate_workspace_identity import canonical_tool_result
 from app.repositories.runtime import session_repository
-from app.services.session_executor import (
-    ExecutionActor,
-    ShellExecutionError,
-)
-from app.repositories.store import store
 
 
 def _session() -> str:
@@ -35,7 +26,7 @@ def _session() -> str:
     return str(session.id)
 
 
-def test_deck_grep_and_shell_use_markdown_but_read_keeps_html(client, monkeypatch):
+def test_deck_grep_uses_markdown_but_read_keeps_html(client):
     session_id = _session()
     raw = (Path(__file__).resolve().parents[1] / 'fixtures/deck_v1/sample.html').read_text()
     artifact = workspace_service.create_artifact(
@@ -56,26 +47,6 @@ def test_deck_grep_and_shell_use_markdown_but_read_keeps_html(client, monkeypatc
         '- Net change: +21 FTE since 30 June (58 hires, 37 exits)',
     ]
 
-    captured = {}
-
-    class FakeDockerExecutor:
-        runtime_backend = 'docker'
-
-        def run_shell(self, request):
-            captured['files'] = request.workspace_files
-            return {'ok': True, 'exit_code': 0, 'generated_files': []}
-
-    monkeypatch.setattr(ai_assistant_tools, 'get_session_executor', lambda: FakeDockerExecutor())
-    ai_assistant_host.handle_tool_call(
-        session_id=session_id, tool_name='shell', arguments={'command': 'cat workforce.html'},
-        attached_source_ids=frozenset(),
-    )
-    assert len(captured['files']) == 1
-    snapshot = captured['files'][0]
-    assert snapshot.path == 'workforce.html'
-    assert b'## Slide 1: Q3 workforce plan' in snapshot.content
-    assert b'<' not in snapshot.content
-
 
 def test_ai_assistant_host_exposes_only_aiw_workspace_tools(client):
     tool_names = ai_assistant_host.allowed_tool_names()
@@ -85,7 +56,6 @@ def test_ai_assistant_host_exposes_only_aiw_workspace_tools(client):
         "grep",
         "read",
         "read_visible_context",
-        "shell",
         "stage_output",
         "log_evidence",
     }
@@ -383,119 +353,6 @@ def test_stage_output_is_isolated_until_changeset_promotion(client):
     assert [event["event_type"] for event in session_repository.list_events(session_id)] == [
         "assistant_output_staged",
     ]
-
-
-def test_shell_returns_validated_generated_files_without_persisting_them(
-    client,
-    monkeypatch,
-):
-    session_id = _session()
-    source = workspace_service.create_artifact(
-        session_id=session_id,
-        artifact_type="source_material",
-        title="Input.txt",
-        content="source material\n",
-        created_by_actor="system",
-        status="source",
-        metadata={"path": "sources/input.txt"},
-    )
-    before = deepcopy(workspace_service.list_artifacts(session_id))
-    generated = b"draft report\n"
-    generated_digest = hashlib.sha256(generated).hexdigest()
-    captured = {}
-
-    class FakeDockerExecutor:
-        runtime_backend = "docker"
-
-        def run_shell(self, request):
-            captured["request"] = request
-            return {
-                "ok": True,
-                "exit_code": 0,
-                "stdout": "done\n",
-                "stderr": "",
-                "stdout_truncated": False,
-                "stderr_truncated": False,
-                "generated_files": [
-                    {
-                        "path": "reports/draft.txt",
-                        "content_base64": base64.b64encode(generated).decode("ascii"),
-                        "size_bytes": len(generated),
-                        "sha256": generated_digest,
-                    }
-                ],
-                "error": None,
-                "runtime_ms": 12,
-                "runtime_backend": "docker",
-            }
-
-    monkeypatch.setattr(ai_assistant_tools, "get_session_executor", lambda: FakeDockerExecutor())
-
-    result = ai_assistant_host.handle_tool_call(
-        session_id=session_id,
-        tool_name="shell",
-        arguments={"command": "cat /workspace/sources/input.txt > reports/draft.txt"},
-        attached_source_ids=frozenset({source["artifact_id"]}),
-    )
-
-    request = captured["request"]
-    assert request.actor == ExecutionActor(actor_type="ai_assistant", actor_id="ai_assistant")
-    assert [(item.path, item.content) for item in request.workspace_files] == [
-        ("sources/input.txt", b"source material\n")
-    ]
-    assert result["runtime_backend"] == "docker"
-    assert result["generated_file_count"] == 1
-    assert result["generated_files"] == [
-        {
-            "path": "reports/draft.txt",
-            "content_base64": base64.b64encode(generated).decode("ascii"),
-            "size_bytes": len(generated),
-            "sha256": generated_digest,
-        }
-    ]
-    assert list(store.candidate_workspace_staged_outputs.values()) == []
-    assert workspace_service.list_artifacts(session_id) == before
-    assert workspace_service.get_artifact(source["artifact_id"])["latest_revision"]["content"] == "source material\n"
-
-
-def test_shell_fails_closed_when_configured_executor_is_not_docker(client, monkeypatch):
-    session_id = _session()
-
-    class FakeLocalExecutor:
-        runtime_backend = "local_subprocess"
-
-        def run_shell(self, request):
-            pytest.fail("shell must not fall back to a host subprocess")
-
-    monkeypatch.setattr(ai_assistant_tools, "get_session_executor", lambda: FakeLocalExecutor())
-
-    with pytest.raises(AssistantToolError, match="^shell_executor_docker_required$"):
-        ai_assistant_host.handle_tool_call(
-            session_id=session_id,
-            tool_name="shell",
-            arguments={"command": "printf forbidden"},
-            attached_source_ids=frozenset(),
-        )
-
-
-def test_shell_normalizes_executor_failures(client, monkeypatch):
-    session_id = _session()
-
-    class MissingDockerExecutor:
-        runtime_backend = "docker"
-
-        def run_shell(self, request):
-            raise ShellExecutionError("shell_executor_docker_unavailable")
-
-    monkeypatch.setattr(ai_assistant_tools, "get_session_executor", lambda: MissingDockerExecutor())
-
-    with pytest.raises(AssistantToolError, match="^shell_executor_docker_unavailable$"):
-        ai_assistant_host.handle_tool_call(
-            session_id=session_id,
-            tool_name="shell",
-            arguments={"command": "printf unavailable"},
-            attached_source_ids=frozenset(),
-        )
 
 
 def test_log_evidence_accepts_only_structured_assistant_events(client):

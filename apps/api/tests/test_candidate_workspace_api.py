@@ -419,24 +419,6 @@ def _seed_linked_changeset(
     return changeset
 
 
-def test_candidate_reads_session_runtime_profile(client, candidate_headers):
-    session_id = _session()
-
-    response = client.get(
-        f"/v1/sessions/{session_id}/workspace/runtime-profile",
-        headers=candidate_headers,
-    )
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["profile_id"] == "candidate-python-data-v1"
-    assert payload["display_name"] == "Candidate Python data runtime"
-    assert payload["network_egress"] == "deny_by_default"
-    assert {"pandas", "numpy", "duckdb"} <= set(payload["python_packages"])
-    assert {"python", "uv"} <= set(payload["cli_tools"])
-    assert payload["resource_limits"]["memory"] == "512m"
-
-
 def test_candidate_reads_artifact_after_submission_without_extending_evidence_stream(
     client,
     candidate_headers,
@@ -1506,8 +1488,8 @@ def test_conversation_projects_requested_tool_step_before_completion_on_active_t
         request_message_id=request_message_id,
         step_index=0,
         provider_tool_call_id=provider_tool_call_id,
-        tool_name="shell",
-        arguments={"command": "python -c 'print(1)'"},
+        tool_name="grep",
+        arguments={"query": "budget"},
     )
     session_repository.append_events(
         session_id,
@@ -1520,7 +1502,7 @@ def test_conversation_projects_requested_tool_step_before_completion_on_active_t
                     "assistant_tool_invocation_id": invocation_id,
                     "provider_tool_call_id": provider_tool_call_id,
                     "step_index": 0,
-                    "tool_name": "shell",
+                    "tool_name": "grep",
                 },
             }
         ],
@@ -1534,7 +1516,7 @@ def test_conversation_projects_requested_tool_step_before_completion_on_active_t
 
     assert response.status_code == 200, response.text
     steps = response.json()["active_turn"]["progress"]["steps"]
-    assert [(step["label"], step["ended_at"]) for step in steps] == [("Checking workspace", None)]
+    assert [(step["label"], step["ended_at"]) for step in steps] == [("Searching workspace", None)]
 
 
 def test_active_turn_progress_never_exposes_reviewer_scoring_policy_text(

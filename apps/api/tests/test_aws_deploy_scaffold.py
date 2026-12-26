@@ -608,11 +608,10 @@ def test_aws_task_definition_preflight_rejects_sender_identity_mismatch(
         )
 
 
-def test_api_and_worker_disable_session_execution_with_writable_artifact_root():
+def test_api_and_worker_have_a_writable_artifact_root():
     for task_name in ("api", "worker"):
         environment = _env(_container(task_name))
 
-        assert environment.get("AIW_SESSION_EXECUTOR_BACKEND") == "disabled"
         assert environment.get("AIW_SESSION_ARTIFACTS_DIR") == "/tmp/session_artifacts"
 
 

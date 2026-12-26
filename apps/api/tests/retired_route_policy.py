@@ -280,7 +280,6 @@ PENDING = frozenset({
     "GET /v1/sessions/{session_id}/workspace/conversation",
     "GET /v1/sessions/{session_id}/workspace/messages",
     "GET /v1/sessions/{session_id}/workspace/progress",
-    "GET /v1/sessions/{session_id}/workspace/runtime-profile",
     "GET /v1/sessions/{session_id}/workspace/thread-history",
     "GET /v1/source-packs",
     "POST /v1/source-packs",
@@ -316,4 +315,4 @@ DISPOSITIONS = {
     "not_applicable": NOT_APPLICABLE,
     "switches_score": SWITCHES_SCORE,
 }
-PENDING_CEILING = 174
+PENDING_CEILING = 173

@@ -71,7 +71,6 @@ def _runtime_environment(application_name: str) -> dict[str, str]:
         "AIW_JWT_SIGNING_KEYS_SECRET_ID": _secret("jwt-signing-keys"),
         "AIW_MODEL_PROVIDER": "litellm",
         "AIW_LITELLM_BASE_URL": "https://litellm.aiw.test/v1",
-        "AIW_SESSION_EXECUTOR_BACKEND": "disabled",
         "AIW_SESSION_ARTIFACTS_DIR": "/tmp/session_artifacts",
         "AIW_OBJECT_STORAGE_BACKEND": "s3",
         "AIW_OBJECT_STORAGE_BUCKET": "aiw-staging-operations-210987654321",

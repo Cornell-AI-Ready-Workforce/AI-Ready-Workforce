@@ -5,29 +5,12 @@ from dataclasses import dataclass
 
 import pytest
 
-from app.core.config import get_settings
 from app.providers.model_catalog import SUPPORTED_MODEL_IDS
 from app.providers.workspace_turn_messages import _workspace_tool_wire
 from app.services.candidate_workspace_tool_registry import (
     UnsupportedCandidateWorkspaceToolModelError,
     tool_definitions_for_provider,
 )
-
-
-def _set_executor_backend(monkeypatch: pytest.MonkeyPatch, backend: str) -> None:
-    # Patch the cached Settings instance in place: rebuilding it via
-    # cache_clear would re-read the litellm-contaminated process env and
-    # flip unrelated defaults (see litellm dotenv gotcha).
-    monkeypatch.setenv("AIW_SESSION_EXECUTOR_BACKEND", backend)
-    monkeypatch.setattr(get_settings(), "session_executor_backend", backend)
-
-
-@pytest.fixture(autouse=True)
-def _docker_executor_backend(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The full registry contract (shell included) is the docker-backend
-    # contract; suite-wide conftest runs local_subprocess, which cannot
-    # execute shell and therefore must not offer it.
-    _set_executor_backend(monkeypatch, "docker")
 
 
 @dataclass(frozen=True)
@@ -142,29 +125,24 @@ def test_generic_edits_and_writes_request_the_same_note() -> None:
     assert "note" not in _tool_definition(provider.model, "write").parameters["required"]
 
 
-@pytest.mark.parametrize("backend", ("disabled", "local_subprocess", "docker"))
 @pytest.mark.parametrize(("model", "name"), [
     ("gemini/gemini-4-hydrogen", "write"),
     ("gemini/gemini-4-hydrogen", "edit"),
     ("gpt-5.3-codex", "patch"),
 ])
-def test_generic_mutations_offer_staged_files_only_with_shell(backend, model, name, monkeypatch):
-    _set_executor_backend(monkeypatch, backend)
+def test_generic_mutations_take_inline_content_only(model, name):
     tools = tool_definitions_for_provider(_Provider(model), assistant_persona="generic_v3")
     wire = _workspace_tool_wire(next(tool for tool in tools if tool.name == name))
     params = wire["function"]["parameters"]
     legacy = _tool_definition(model, name).parameters
     assert "supersede_pending" in legacy["properties"]
     assert "note" in params["required"]
-    assert ("supersede_pending" in json.dumps(wire)) == (backend == "docker")
+    assert "supersede_pending" not in json.dumps(wire)
     if name == "edit":
         assert params["properties"]["changes"] == legacy["properties"]["changes"]
         return
     files = params["properties"]["files"]
     assert "staged_output_id" in legacy["properties"]["files"]["items"]["properties"]
-    if backend == "docker":
-        assert files == legacy["properties"]["files"]
-        return
     assert "staged_output_id" not in json.dumps(wire)
     item = files["items"]
     assert "oneOf" not in item and item["additionalProperties"] is False
@@ -237,17 +215,6 @@ def test_mutation_tools_batch_multiple_artifacts_into_one_immediate_change(
     assert "Apply" not in definition.description
 
 
-def test_shell_schema_matches_the_bounded_executor_command_contract() -> None:
-    parameters = _schema_contract(_tool_definition("gpt-5.3-codex", "shell").parameters)
-
-    assert parameters["required"] == ["command"]
-    assert parameters["properties"]["command"] == {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 16_384,
-    }
-
-
 def test_patch_schema_can_promote_a_staged_shell_output() -> None:
     parameters = _schema_contract(_tool_definition("gpt-5.3-codex", "patch").parameters)
     file_schema = parameters["properties"]["files"]["items"]
@@ -262,38 +229,15 @@ def test_every_current_canonical_model_has_one_visible_mutation_interface() -> N
         names = _tool_names(model_id)
         mutation_names = set(names) & {"patch", "edit", "write"}
 
-        assert names[:5] == (
-            "read",
-            "glob",
-            "grep",
-            "question",
-            "shell",
-        )
+        assert names[:4] == ("read", "glob", "grep", "question")
         assert mutation_names in ({"patch"}, {"edit", "write"})
         assert "prepare_changeset" not in names
         assert len(names) == len(set(names))
 
 
-@pytest.mark.parametrize("backend", ("disabled", "local_subprocess"))
-def test_shell_is_not_offered_when_the_executor_backend_cannot_run_it(
-    backend: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _set_executor_backend(monkeypatch, backend)
-
-    for model_id in SUPPORTED_MODEL_IDS:
-        names = _tool_names(model_id)
-
-        assert "shell" not in names
-        assert names[:4] == ("read", "glob", "grep", "question")
-        mutation_names = set(names) & {"patch", "edit", "write"}
-        assert mutation_names in ({"patch"}, {"edit", "write"})
-
-
-@pytest.mark.parametrize("backend", ("docker", "disabled", "local_subprocess"))
-def test_todo_is_not_offered_in_any_workspace_tool_profile(backend, monkeypatch) -> None:
-    _set_executor_backend(monkeypatch, backend)
+def test_shell_and_todo_are_not_offered_in_any_workspace_tool_profile() -> None:
     for model_id in (*SUPPORTED_MODEL_IDS, "smoke-assistant-v1"):
-        assert "todo" not in _tool_names(model_id)
+        assert {"shell", "todo"}.isdisjoint(_tool_names(model_id))
 
 
 def test_all_workspace_tool_schemas_use_plain_object_roots() -> None:

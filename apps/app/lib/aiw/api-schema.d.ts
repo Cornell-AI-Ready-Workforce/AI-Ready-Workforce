@@ -3307,23 +3307,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/sessions/{session_id}/workspace/runtime-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Runtime Profile */
-        get: operations["get_runtime_profile_v1_sessions__session_id__workspace_runtime_profile_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/sessions/{session_id}/workspace/thread-history": {
         parameters: {
             query?: never;
@@ -5578,36 +5561,6 @@ export interface components {
         CandidatePreflightCompletedPayload: {
             /** Source */
             source?: string | null;
-        };
-        /** CandidateRuntimeProfile */
-        CandidateRuntimeProfile: {
-            /** Cli Tools */
-            cli_tools?: string[];
-            /** Display Name */
-            display_name: string;
-            /**
-             * Network Egress
-             * @constant
-             */
-            network_egress: "deny_by_default";
-            /** Profile Id */
-            profile_id: string;
-            /** Python Packages */
-            python_packages?: string[];
-            resource_limits: components["schemas"]["CandidateRuntimeProfileResourceLimits"];
-        };
-        /** CandidateRuntimeProfileResourceLimits */
-        CandidateRuntimeProfileResourceLimits: {
-            /** Cpus */
-            cpus: string;
-            /** Memory */
-            memory: string;
-            /** Pids */
-            pids: number;
-            /** Timeout Seconds */
-            timeout_seconds: number;
-            /** Tmpfs */
-            tmpfs: string;
         };
         /** CandidateScoringPreflightResponse */
         CandidateScoringPreflightResponse: {
@@ -22573,37 +22526,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CandidateWorkspaceProgressResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_runtime_profile_v1_sessions__session_id__workspace_runtime_profile_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CandidateRuntimeProfile"];
                 };
             };
             /** @description Validation Error */

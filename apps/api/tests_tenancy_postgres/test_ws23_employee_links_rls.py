@@ -68,7 +68,6 @@ def test_twelve_employee_launches_share_production_pool(runtime_role_url):
         "AIW_ASSESSMENT_TOKEN_SECRET": "a" * 64,
         "AIW_MODEL_PROVIDER": "smoke",
         "AIW_APP_BASE_URL": "http://localhost:3024",
-        "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
         "PYTHONPATH": os.pathsep.join(("apps/api", "apps/api/tests")),
     }
     result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=90)
@@ -151,7 +150,6 @@ def test_employee_token_scope_and_wrong_host_never_create_sessions(runtime_role_
         "AIW_ASSESSMENT_TOKEN_SECRET": "a" * 64,
         "AIW_MODEL_PROVIDER": "smoke",
         "AIW_APP_BASE_URL": "http://localhost:3024",
-        "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
         "PYTHONPATH": os.pathsep.join(("apps/api", "apps/api/tests")),
     }
     result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=90)
@@ -393,7 +391,6 @@ def test_library_assign_upload_download_and_concurrent_first_batch_isolation(run
         'AIW_AUTH_BOOTSTRAP_TOKEN': 'bootstrap-rls-test', 'AIW_BOOTSTRAP_AUTH_ENABLED': 'true',
         'AIW_ASSESSMENT_TOKEN_SECRET': 'a' * 64, 'AIW_MODEL_PROVIDER': 'smoke',
         'AIW_APP_BASE_URL': 'http://localhost:3024',
-        'AIW_SESSION_EXECUTOR_BACKEND': 'local_subprocess',
         'PYTHONPATH': os.pathsep.join(('apps/api', 'apps/api/tests')),
     }
     result = subprocess.run([sys.executable, '-c', script], env=env, capture_output=True, text=True, timeout=120)

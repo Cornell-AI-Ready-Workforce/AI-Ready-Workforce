@@ -26,7 +26,6 @@ from app.repositories.sql_store_domains import (
     workspace_context,
     workspace_operations,
     workspace_revisions,
-    workspace_shell,
     workspace_tools,
 )
 
@@ -61,7 +60,6 @@ def freeze_clocks(monkeypatch, fixture_datetime, now):
         workspace_context,
         workspace_operations,
         workspace_revisions,
-        workspace_shell,
         workspace_tools,
     ):
         monkeypatch.setattr(module, "_now", lambda: now)

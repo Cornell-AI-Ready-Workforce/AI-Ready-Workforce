@@ -118,7 +118,7 @@ def test_feedback_chat_table_and_endpoints_isolate_tenants(migrated_database_url
         script = script.replace('"attempt_index": 1', '"attempt_role": "single"')
     env = {**os.environ, "AIW_DATABASE_URL": runtime_role_url, "AIW_DATABASE_OWNER_URL": "",
            "AIW_SKIP_STARTUP_PROBE": "false", "AIW_JWT_SIGNING_KEYS": '{"v1":"tenancy-test-signing-key-00000000"}',
-           "AIW_MODEL_PROVIDER": "smoke", "LITELLM_MODE": "PRODUCTION", "AIW_SESSION_EXECUTOR_BACKEND": "local_subprocess",
+           "AIW_MODEL_PROVIDER": "smoke", "LITELLM_MODE": "PRODUCTION",
            "PYTHONPATH": os.pathsep.join(("apps/api", "apps/api/tests", "packages/aiw-scoring/src"))}
     result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr

@@ -21,7 +21,6 @@ APPLY_ENV = {
     "AIW_MODEL_EVALUATOR",  # providers/model_catalog.py: default_model_for_agent.
     "AIW_PROVIDER_NUM_RETRIES",  # providers/litellm_provider.py: LiteLLMProvider.__init__.
     "AIW_PROVIDER_REQUEST_TIMEOUT_SECONDS",  # providers/litellm_provider.py: LiteLLMProvider.__init__.
-    "AIW_SESSION_EXECUTOR_BACKEND",  # services/candidate_workspace_tool_registry.py: _offered_workspace_tool_definitions.
 }
 LAB_ENV = {
     "AIW_ANALYTICS_DELIVERY_MODE",  # Lab owns analytics delivery; no external writes.
@@ -42,7 +41,7 @@ LAB_ENV = {
     "AIW_OBJECT_STORAGE_BUCKET",  # Lab owns artifact delivery; no external bucket.
     "AIW_OBJECT_STORAGE_REGION",  # Lab owns artifact delivery; no AWS region.
     "AIW_REDIS_URL",  # Lab owns rate-limit transport; conservatively prevent outside Redis access.
-    "AIW_RUNTIME_ENV",  # Lab owns process safety, including portable Python sandbox resource caps.
+    "AIW_RUNTIME_ENV",  # Lab owns process safety; the production startup guards stay off.
     "AIW_SESSION_ARTIFACTS_DIR",  # Lab owns private worker files; assistant context reads names and columns, not paths.
     "AIW_TELEMETRY_ENABLED",  # Lab owns telemetry delivery; no exporter.
     "AIW_TELEMETRY_OTLP_ENDPOINT",  # Lab owns telemetry delivery; no collector target.
@@ -69,6 +68,7 @@ IGNORED_ENV = {
     "AIW_PLATFORM_OPERATOR_PASSWORD",  # No agent path reads it; operator authentication.
     "AIW_RAW_CONTENT_RETENTION_FLOOR",  # No agent path reads it; administrative purge guard.
     "AIW_RELEASE_TAG",  # No agent path reads it; feedback instance delivery metadata.
+    "AIW_SESSION_EXECUTOR_BACKEND",  # Retired; older production task definitions still set it.
     "AIW_SES_REGION",  # No agent path reads it; invitation delivery.
     "AIW_STUDY_COMPLETION_CODE",  # No agent path reads it; study debrief routing.
     "AIW_STUDY_COMPLETION_REDIRECT_URL",  # No agent path reads it; study debrief routing.

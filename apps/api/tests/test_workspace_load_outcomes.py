@@ -71,7 +71,6 @@ def test_synthetic_deadline_outcome_matches_real_app(
     settings = get_settings()
     monkeypatch.setattr(settings, "model_provider", "smoke")
     monkeypatch.setattr(settings, "assistant_turn_request_timeout_seconds", 1)
-    monkeypatch.setattr(settings, "session_executor_timeout_seconds", 1)
     assert lifecycle._assistant_turn_stale_after().total_seconds() == 90
     # Synthetic sleeps advance the turn clock; completed work advances the batch clock.
     clock = [0.0]

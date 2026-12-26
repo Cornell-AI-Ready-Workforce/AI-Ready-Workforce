@@ -1,6 +1,6 @@
 # Architecture
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-25
 
 ## System overview
 
@@ -17,7 +17,6 @@ flowchart LR
     Worker[Durable workers] <--> DB
     API --> Provider[Scoped model provider]
     Worker --> Provider
-    API --> Executor[Isolated session executor]
     Worker --> Storage[Artifact and export storage]
     Worker --> Email[Email provider]
 ```

@@ -1,8 +1,5 @@
-.PHONY: create-scenario-library register-scenario run dump-openapi db-up db-down db-reset migrate migrate-all provision-runtime-role runtime-role-check migrate-check-postgres audit-prev-hash-uniqueness-check migration-head-check managed-provider-smoke audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check assistant-mode-gate rebrand-contract-check session-runtime-image session-runtime-smoke runtime-profile-smoke candidate-workspace-demo-gate candidate-workspace-live-qa candidate-workspace-permission-live-qa qa-db-up qa-stack qa-stack-down qa-library-fixture aws-template-check aws-task-definition-preflight aws-deploy-preflight aws-first-boot aws-first-boot-dry-run staging-destroy api-run worker-run dev-stack demo-stack demo-stack-check demo-org-cleanup demo-org-cleanup-check frontend-smoke import-authored-assessment publish-authored-assessment mint-variant curate-sync publish-family batch-participants seed-internal-testing generator-e2e-smoke console-retirement-check demo-gate production-pilot-gate production-pilot-remote-gate analytics-delivery-check tenancy-gate two-tenant-smoke
+.PHONY: create-scenario-library register-scenario run dump-openapi db-up db-down db-reset migrate migrate-all provision-runtime-role runtime-role-check migrate-check-postgres audit-prev-hash-uniqueness-check migration-head-check managed-provider-smoke audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check assistant-mode-gate rebrand-contract-check candidate-workspace-demo-gate candidate-workspace-live-qa candidate-workspace-permission-live-qa qa-db-up qa-stack qa-stack-down qa-library-fixture aws-template-check aws-task-definition-preflight aws-deploy-preflight aws-first-boot aws-first-boot-dry-run staging-destroy api-run worker-run dev-stack demo-stack demo-stack-check demo-org-cleanup demo-org-cleanup-check frontend-smoke import-authored-assessment publish-authored-assessment mint-variant curate-sync publish-family batch-participants seed-internal-testing generator-e2e-smoke console-retirement-check demo-gate production-pilot-gate production-pilot-remote-gate analytics-delivery-check tenancy-gate two-tenant-smoke
 
-SESSION_RUNTIME_DOCKER_CONFIG ?= $(CURDIR)/deploy/session-runtime/docker-config
-SESSION_RUNTIME_DOCKER_IMAGE ?= aiw-session-runtime:latest
-SESSION_RUNTIME_PROFILE ?= candidate-python-data-v1
 QA_DATABASE_CONTAINER ?= aiw-qa-postgres
 QA_DATABASE_PORT ?= 55433
 QA_DATABASE_OWNER_URL ?= postgresql+psycopg://aiw:aiw@127.0.0.1:$(QA_DATABASE_PORT)/aiw
@@ -83,15 +80,6 @@ rebrand-contract-check:
 .PHONY: import-contracts
 import-contracts:
 	uv run lint-imports
-
-session-runtime-image:
-	DOCKER_CONFIG="$(SESSION_RUNTIME_DOCKER_CONFIG)" docker build -f deploy/session-runtime/Dockerfile -t $${AIW_SESSION_EXECUTOR_DOCKER_IMAGE:-$(SESSION_RUNTIME_DOCKER_IMAGE)} .
-
-session-runtime-smoke: session-runtime-image
-	DOCKER_CONFIG="$(SESSION_RUNTIME_DOCKER_CONFIG)" uv run python apps/api/scripts/check_session_runtime.py --profile $${AIW_SESSION_EXECUTOR_RUNTIME_PROFILE:-candidate-python-data-v1} --image $${AIW_SESSION_EXECUTOR_DOCKER_IMAGE:-$(SESSION_RUNTIME_DOCKER_IMAGE)}
-
-runtime-profile-smoke: session-runtime-image
-	DOCKER_CONFIG="$(SESSION_RUNTIME_DOCKER_CONFIG)" uv run python apps/api/scripts/check_session_runtime.py --profile $${AIW_SESSION_EXECUTOR_RUNTIME_PROFILE:-$(SESSION_RUNTIME_PROFILE)} --image $${AIW_SESSION_EXECUTOR_DOCKER_IMAGE:-$(SESSION_RUNTIME_DOCKER_IMAGE)}
 
 .PHONY: aws-auth-check
 aws-auth-check:
@@ -276,7 +264,7 @@ demo-gate: demo-org-cleanup-check tenancy-gate tenancy-postgres-test frontend-sm
 	uv run python apps/api/scripts/check_memory_eval.py
 
 candidate-workspace-demo-gate:
-	uv run --extra dev pytest apps/api/tests/test_candidate_workspace_live_qa.py apps/api/tests/test_session_runtime_profiles.py -q
+	uv run --extra dev pytest apps/api/tests/test_candidate_workspace_live_qa.py -q
 	cd apps/app && npm run test -- __tests__/app/candidate-proxy-auth.test.ts __tests__/app/session-start-route-handler.test.ts __tests__/app/session-page.test.tsx
 
 qa-db-up:

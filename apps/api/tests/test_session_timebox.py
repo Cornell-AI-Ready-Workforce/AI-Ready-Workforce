@@ -1107,7 +1107,6 @@ def test_workspace_seal_covers_all_candidate_reads(
         "workspace/messages",
         "workspace/progress",
         "workspace/conversation",
-        "workspace/runtime-profile",
     )
     for path in sealed_paths:
         sealed = client.get(f"/v1/sessions/{session_id}/{path}", headers=headers)

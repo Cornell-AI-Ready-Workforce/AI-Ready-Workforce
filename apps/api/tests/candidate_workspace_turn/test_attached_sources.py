@@ -86,37 +86,25 @@ def test_read_of_an_unattached_source_returns_an_error_the_model_can_act_on(clie
     assert all(BETA not in json.dumps(call["messages"]) for call in calls)
 
 
-def test_grep_and_shell_skip_unattached_sources_and_glob_lists_them(monkeypatch):
+def test_grep_skips_unattached_sources_and_glob_lists_them():
     session_id, seeded = _source_pack_session([ALPHA, BETA])
     alpha, beta = _sources(seeded)
     attached = frozenset({alpha["artifact_id"]})
-    staged: list = []
-
-    class Executor:
-        runtime_backend = "docker"
-
-        def run_shell(self, request):
-            staged.extend(file.path for file in request.workspace_files)
-            return {"ok": True, "exit_code": 0, "generated_files": []}
-
-    monkeypatch.setattr("app.services.ai_assistant_tools.get_session_executor", Executor)
 
     def call(tool, arguments):
         return ai_assistant_host.handle_tool_call(
             session_id=session_id, tool_name=tool, arguments=arguments, attached_source_ids=attached)
 
     grep = call("grep", {"query": "marker"})
-    call("shell", {"command": "ls"})
     glob = call("glob", {"pattern": "sources/*"})
 
     assert [match["artifact_id"] for match in grep["matches"]] == [alpha["artifact_id"]]
-    assert "sources/latency-source-1.md" in staged and "sources/latency-source-2.md" not in staged
     assert {match["artifact_id"] for match in glob["matches"]} >= {alpha["artifact_id"], beta["artifact_id"]}
 
 
 @pytest.mark.parametrize("tool, arguments", [("read", {"path": "sources/latency-source-1.md"}),
-                                             ("grep", {"query": "marker"}), ("shell", {"command": "ls"})])
-def test_read_grep_and_shell_refuse_a_call_without_the_attached_set(tool, arguments):
+                                             ("grep", {"query": "marker"})])
+def test_read_and_grep_refuse_a_call_without_the_attached_set(tool, arguments):
     session_id, _seeded = _source_pack_session([ALPHA, BETA])
 
     with pytest.raises(AssistantToolError, match="^attached_source_ids_required$"):

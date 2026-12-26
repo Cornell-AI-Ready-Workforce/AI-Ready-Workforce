@@ -32,7 +32,7 @@ def test_legacy_deck_prompt_includes_the_deliverable_contract(client, admin_head
     expected_contract = yaml.safe_load(POLICY_PATH.read_text())['deck_contract']
     prompt = _render_prompt(
         governed_prompt='Candidate message:\nRevise the deliverable.', visible_workspace=manifest,
-        shell_available=False, candidate_request='Revise the deliverable.', assistant_persona='legacy',
+        candidate_request='Revise the deliverable.', assistant_persona='legacy',
         workspace_context='Shared workspace', conversation='',
     )
     assert prompt.count(expected_contract) == 1

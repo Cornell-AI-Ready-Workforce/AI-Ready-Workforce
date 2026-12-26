@@ -366,7 +366,7 @@ def extract_deck_text(root: html.HtmlElement) -> dict:
 
 
 def deck_html_to_markdown(source: str | bytes) -> str:
-    """Project every text element for search, shell snapshots, and evidence."""
+    """Project every text element for search and evidence."""
     root = parse_deck(source)
     return render_deck_text(root, extract_deck_text(root))
 
