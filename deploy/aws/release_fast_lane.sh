@@ -272,7 +272,7 @@ roll-api-worker|roll-app)
     roll_services aiw-dedicated-app
   fi
   echo "$STAGE OK";;
-restore|reissue|schema-one-shot-*|scale-batch|scale-rest|scale-worker-[1-9])
+restore|reissue|schema-one-shot-*|scale-batch|scale-rest|scale-api-[1-9]|scale-app-[1-9]|scale-worker-[1-9])
   source deploy/aws/release_manual_stages.sh;;
 verify)
   verify_release "$SHA" "$WORK/plan.json";;

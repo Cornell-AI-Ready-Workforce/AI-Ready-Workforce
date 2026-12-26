@@ -58,6 +58,47 @@ Missing data counts as nonbreaching. A long batch can trigger the alert.
 Check for active work before scaling down. The alarm sends a recovery notice
 and never changes capacity.
 
+### Service autoscaling
+
+`service_autoscaling_enabled` (default `false`) gives the desired count of the
+three ECS services to Application Auto Scaling. Enable it after first boot has
+created the services. The minimum is the resting count and the maximum is `max`
+in [capacity.json](capacity.json).
+
+| Service | Minimum | Maximum | Adds a copy | Removes a copy |
+|---|---|---|---|---|
+| API | 1 | 6 | average CPU above 50% | CPU below the target, at most once in 10 minutes |
+| app | 1 | 4 | average CPU above 60% | CPU below the target, at most once in 10 minutes |
+| worker | 2 | 4 | oldest waiting job at 60 seconds: one; at 180 seconds: two | no job waited 10 seconds for 15 minutes |
+
+The worker signal is the existing `OldestPendingAge` metric. Missing data does
+not change the count; the `job-queue-pending-age` alarm pages for it.
+
+Each owner changes one thing:
+
+- Autoscaling sets the desired count within the limits.
+- The release scale stages move the limits and never write the count of an
+  autoscaled service. Terraform sets the limits only when it creates the target
+  and ignores them after that.
+- A deploy changes only the task definition. ECS pauses scale-in during a
+  deploy and lets scale-out continue.
+
+Run `scale-api-2` and `scale-app-2` before a study or a demo, and
+`scale-api-1` and `scale-app-1` after it. The numbers set the minimum. A new
+copy takes minutes to start, so one resting copy cannot absorb a sudden start.
+Copies added under load stay until autoscaling removes them. A number below the
+resting count, such as `scale-worker-1` for a one-shot, holds the service at
+exactly that number until you run the stage with the resting count.
+A minimum that stays raised for 12 hours triggers the alert above.
+
+At the maximum counts the services can hold 154 database connections, and 308
+while a deploy runs old and new tasks together. The alarm is at 360 of 450.
+`terraform test` in the staging root checks this budget and the limits without
+AWS access.
+
+The target groups drain a stopping copy for 65 seconds, because a chat request
+waits up to 60 seconds for its reply.
+
 The Valkey authentication token is accepted in KMS-encrypted Terraform state as
 an explicit synthetic-staging exception. Rotate it before promotion.
 
@@ -158,8 +199,9 @@ The API task uses 1024 CPU units and 2048 MiB of memory: it runs a single
 uvicorn process, so one full vCPU per task is the ceiling that process can use
 (the 2026-09-07 pilot pegged 512-unit tasks at 100% with ten concurrent users).
 The app task uses 512 CPU units and 1024 MiB; the worker uses 512 CPU units
-and 2048 MiB. API and app run one task each in synthetic staging; scale the
-API by task count for a batch. The api, worker, and app containers set
+and 2048 MiB. API and app rest at one task each; [service
+autoscaling](#service-autoscaling) and the release scale stages change the task
+count. The api, worker, and app containers set
 `stopTimeout` (120, 120, and 60 seconds) so in-flight requests and jobs drain
 before ECS sends SIGKILL. All task definitions retain
 read-only root filesystems, dropped Linux capabilities, task-scoped writable

@@ -125,7 +125,7 @@ staging-destroy:
 		for service in aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app; do \
 			status="$$(assumed_aws ecs describe-services --cluster "$(AWS_STAGING_ECS_CLUSTER)" --services "$$service" --query "services[0].status" --output text)"; \
 			if [[ "$$status" == "ACTIVE" ]]; then \
-				assumed_aws ecs update-service --cluster "$(AWS_STAGING_ECS_CLUSTER)" --service "$$service" --desired-count 0 >/dev/null; \
+				scale_service_to_zero "$(AWS_STAGING_ECS_CLUSTER)" "$$service"; \
 				active_services+=("$$service"); \
 			elif [[ "$$status" == "None" ]]; then \
 				reason="$$(assumed_aws ecs describe-services --cluster "$(AWS_STAGING_ECS_CLUSTER)" --services "$$service" --query "failures[0].reason" --output text)"; \

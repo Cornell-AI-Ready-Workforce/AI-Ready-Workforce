@@ -107,3 +107,25 @@ def test_deployment_role_can_create_and_tag_only_the_named_final_snapshot():
     assert set(re.findall(r'"([^"]+)"', resources[1])) == {
         prefix + "db:aiw-staging-postgres", prefix + "snapshot:" + SNAPSHOT,
     }
+
+
+@pytest.mark.parametrize(("registered", "code", "calls"), [
+    ("1", 0, ["describe-scalable-targets", "deregister-scalable-target", "update-service"]),
+    ("0", 0, ["describe-scalable-targets", "update-service"]),
+    ("error", 2, ["describe-scalable-targets"]),
+])
+def test_destroy_stops_autoscaling_before_the_count_goes_to_zero(tmp_path, registered, code, calls):
+    result = subprocess.run(["bash", "-c", r'''
+source deploy/aws/staging_destroy_checks.sh
+assumed_aws() {
+  echo "$2" >>"$CALLS"
+  case "$2" in
+    update-service) [[ "$*" == *"--cluster aiw-staging --service aiw-dedicated-api --desired-count 0" ]] || return 98 ;;
+    *) [[ "$*" == *"service/aiw-staging/aiw-dedicated-api"* ]] || return 98 ;;
+  esac
+  if [[ "$2" == describe-scalable-targets ]]; then [[ "$REGISTERED" != error ]] || return 254; echo "$REGISTERED"; fi
+}
+scale_service_to_zero aiw-staging aiw-dedicated-api
+'''], cwd=ROOT, env={**os.environ, "CALLS": str(tmp_path / "calls"), "REGISTERED": registered}, timeout=10)
+    assert result.returncode == code
+    assert (tmp_path / "calls").read_text().split() == calls

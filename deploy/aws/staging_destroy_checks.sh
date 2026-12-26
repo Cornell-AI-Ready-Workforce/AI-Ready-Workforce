@@ -12,6 +12,18 @@ check_destroy_inputs() {
   [[ -f "$variables" ]] || { echo "Missing $variables." >&2; return 2; }
 }
 
+# Without this, autoscaling can start tasks again while the services go to zero.
+scale_service_to_zero() {
+  local cluster="$1" service="$2" registered
+  registered="$(assumed_aws application-autoscaling describe-scalable-targets --service-namespace ecs \
+    --resource-ids "service/$cluster/$service" --query 'length(ScalableTargets)' --output text)" || return 2
+  if [[ "$registered" != 0 ]]; then
+    assumed_aws application-autoscaling deregister-scalable-target --service-namespace ecs \
+      --scalable-dimension ecs:service:DesiredCount --resource-id "service/$cluster/$service" || return 2
+  fi
+  assumed_aws ecs update-service --cluster "$cluster" --service "$service" --desired-count 0 >/dev/null
+}
+
 check_database_deletion_protection() {
   local protected
   if protected="$(assumed_aws rds describe-db-instances --db-instance-identifier aiw-staging-postgres \

@@ -143,7 +143,7 @@ circuit-breaker rollback, or after 15 minutes.
 INACTIVE deployment entries do not delay completion.
 Workflow success requires the exact PRIMARY revision,
 the actual positive desired count running, zero pending tasks, and HEALTHY
-tasks. Failure restores or verifies only services in the attempted-update
+tasks, within 10 minutes. Failure restores or verifies only services in the attempted-update
 mutation ledger.
 
 This lane deliberately cannot run migrations or first-boot tasks, create or
@@ -166,8 +166,9 @@ for completed successful push runs on the gate SHA. Without a revision argument,
 `plan` names a schema change runs `schema-one-shot-<name>` (a reviewed
 `deploy/aws/one-shots/<name>.sql`, applied by the migrations one-shot on the
 new image) between `register` and `roll`. `roll-api-worker` and `roll-app` remain
-available as separate stages and use the same PRIMARY poll. `scale-worker-<n>`
-(1–9) changes only workers for one-shots. Rolls preserve counts.
+available as separate stages and use the same PRIMARY poll. `scale-api-<n>`,
+`scale-app-<n>` and `scale-worker-<n>` (1–9) change one service; see
+[service autoscaling](infrastructure.md#service-autoscaling). Rolls preserve counts.
 Read the [batch capacity checks](terraform/staging/README.md#batch-capacity)
 before `scale-batch`. A deploy at batch size can double the possible database
 connections from 396 to 792. Before `scale-rest`, close entry and push the API

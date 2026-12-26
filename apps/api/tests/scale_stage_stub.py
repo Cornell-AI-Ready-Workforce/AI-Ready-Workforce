@@ -11,6 +11,7 @@ authmux() {
   esac
   "$FIXTURES/aws" "$@"
 }
+sleep() { SECONDS=$((SECONDS + 1000)); }
 uv() { printf '{"gate_sha":"%s","reason":"fixture"}\n' "$SHA"; }
 gh() { echo '[{"status":"completed","conclusion":"success"}]'; }
 '''
@@ -24,6 +25,9 @@ import sys
 root = Path(os.environ["FIXTURES"])
 scenario = os.environ["SCENARIO"]
 args = sys.argv[1:]
+autoscaled = scenario.startswith("autoscaled")
+all_services = ["aiw-dedicated-" + name for name in ("worker", "api", "app")]
+single = "aiw-dedicated-" + os.environ["STAGE_NAME"].split("-")[1]
 
 
 def value(flag):
@@ -64,6 +68,22 @@ match args[:2]:
         log("open-work")
         container = {"name": "migrations", "exitCode": int(scenario == "busy")}
         print(json.dumps({"tasks": [{"lastStatus": "STOPPED", "containers": [container]}]}))
+    case ["application-autoscaling", "describe-scalable-targets"]:
+        if scenario == "limits-unreadable":
+            sys.exit(254)
+        if scenario == "limits-malformed":
+            print('{"Unexpected": []}')
+            sys.exit(0)
+        ids = args[args.index("--resource-ids") + 1:args.index("--output")]
+        assert all(name.startswith("service/aiw-staging/aiw-dedicated-") for name in ids)
+        print(json.dumps({"ScalableTargets": [{"ResourceId": name} for name in ids] if autoscaled else []}))
+    case ["application-autoscaling", "register-scalable-target"]:
+        assert autoscaled
+        name = value("--resource-id").rsplit("/", 1)[1]
+        low, high = int(value("--min-capacity")), int(value("--max-capacity"))
+        log(f"{name} limits {low}-{high}")
+        if scenario != "autoscaled-stuck":
+            (root / name).write_text(str(max(low, min(high, 4 if scenario == "autoscaled-busy" else 1))))
     case ["ecs", "update-service"]:
         service = value("--service")
         count = value("--desired-count")
@@ -73,17 +93,17 @@ match args[:2]:
         (root / service).write_text(count)
     case ["ecs", "wait"] if args[2] == "services-stable":
         services = args[args.index("--services") + 1:]
-        assert services == ["aiw-dedicated-" + name for name in ("worker", "api", "app")]
+        assert services == all_services or services == [single]
         log("wait")
         sys.exit(42 if scenario == "unstable" else 0)
     case ["ecs", "describe-services"]:
         names = args[args.index("--services") + 1:args.index("--output")]
-        assert names == ["aiw-dedicated-" + name for name in ("worker", "api", "app")]
+        assert names == all_services or (len(names) == 1 and (autoscaled or names == [single]))
         log("counts" if (root / names[0]).exists() else "stability")
         services = []
         for name in names:
             path = root / name
-            count = int(path.read_text()) if path.exists() else 1
+            count = int(path.read_text()) if path.exists() else (4 if scenario == "autoscaled-busy" else 1)
             services.append({"serviceName": path.name, "desiredCount": count,
                              "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
         if scenario == "rolling":
@@ -98,17 +118,18 @@ match args[:2]:
 '''
 
 
-def run_scale(run_lane, tmp_path, stage, scenario):
+def run_scale(run_lane, tmp_path, stage, scenario, *, require_actions=True):
     aws = tmp_path / "aws"
     aws.write_text(f"#!/bin/sh\nexec \"$TEST_PYTHON\" - \"$@\" <<'PYTHON'\n{AWS}\nPYTHON\n")
     aws.chmod(0o755)
     result = run_lane(tmp_path, stage, STUBS, {
         "TEST_PYTHON": sys.executable,
         "SCENARIO": scenario,
+        "STAGE_NAME": stage,
         "AIW_PRIVATE_SUBNET_ID_1": "subnet-1",
         "AIW_PRIVATE_SUBNET_ID_2": "subnet-2",
         "AIW_API_SECURITY_GROUP_ID": "sg-test",
     })
     actions = tmp_path / "actions"
-    assert actions.exists(), result.stdout + result.stderr
-    return result, actions.read_text().splitlines()
+    assert actions.exists() or not require_actions, result.stdout + result.stderr
+    return result, actions.read_text().splitlines() if actions.exists() else []
