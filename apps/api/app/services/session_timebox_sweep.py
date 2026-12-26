@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import logging
 from uuid import NAMESPACE_URL, uuid5
 
-from sqlalchemy import or_, select, text
+from sqlalchemy import Interval, literal, literal_column, or_, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
@@ -58,6 +58,13 @@ def sweep_current_tenant() -> dict[str, int]:
                     seconds=session_clock.TIMEBOX_TOUR_HARD_CAP_SECONDS,
                 )).exists(),
             ),
+            # A pause or the tour only moves the deadline later, so before start + limit nothing can expire.
+            # A limit of ten digits or more counts as due: SQL cannot hold its date, and one bad row must not stop the tenant.
+            or_(text("sessions.status = 'submitted'"), started.where(
+                EventLogModel.occurred_at <= literal(session_clock._now()) - literal_column(
+                    "CASE WHEN (sessions.policy ->> 'time_limit_minutes') ~ '^[1-9][0-9]{0,8}$'"
+                    " THEN (sessions.policy ->> 'time_limit_minutes')::int ELSE 0 END * interval '1 minute'", Interval),
+            ).exists()),
         ).order_by(SessionModel.id)))
     count = failures = 0
     for session_id in session_ids:

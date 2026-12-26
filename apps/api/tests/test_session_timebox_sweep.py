@@ -188,23 +188,26 @@ def test_sweep_filters_previews_missing_deadlines_and_existing_score_jobs_in_sql
         "event_type": "session_timebox_started", "occurred_at": now, "payload": {},
     }], producer="session_lifecycle")
 
-    def session(*, limit=45, started=True, preview=False, deferred=False, status="active", source=None, mode="assessment"):
+    def session(*, limit=1, started=True, preview=False, deferred=False, status="active", source=None, mode="assessment"):
         row = template.model_copy(update={
             "id": uuid4(), "policy": {"time_limit_minutes": limit, "assessment_mode": mode}, "is_preview": preview,
             "status": status, "submit_source": source,
         })
         session_repository.save_session(row)
-        events = [{"event_type": "session_started", "occurred_at": now, "payload": {}}] if started else []
+        # Past the one-minute limit, before the tour hard cap.
+        events = [{"event_type": "session_started", "occurred_at": now - timedelta(minutes=2), "payload": {}}] if started else []
         if deferred:
             events.append({"event_type": "session_timebox_tour_deferred", "payload": {}})
         if events:
             session_repository.append_events(row.id, events, producer="session_lifecycle")
         return str(row.id)
 
-    expected = {session(), session(mode=None), session(status="submitted", source="timebox"), session(status="submitted", source="autorevoke")}
+    expected = {session(), session(mode=None), session(status="submitted", source="timebox"), session(status="submitted", source="autorevoke", limit=45),
+                session(limit=3_600_000_000), session(limit=10**15)}
     for mode in (None, "practice"):
         for source in ("timebox", "autorevoke"):
             session(status="submitted", source=source, mode=mode)
+    session(limit=3)
     for limit in (None, 0, -1, "45", True, 1.5):
         session(limit=limit)
     session(started=False)
