@@ -1,5 +1,6 @@
 """Select serving versions for derived exports and present live provenance."""
 
+from collections import defaultdict
 from copy import deepcopy
 
 from sqlalchemy import select
@@ -26,10 +27,16 @@ def _stored_records(db, tenant_id, session_ids):
     reports = dict(db.execute(select(ReportModel.session_id, ReportModel.score_result_id).where(
         ReportModel.tenant_id == tenant_id, ReportModel.session_id.in_([row.session_id for row in saved]))).all())
     by_run = {row.id: row for row in stored_runs}
+    current_by_session, scores_by_run = defaultdict(list), defaultdict(list)
+    for row in stored_runs:
+        if row.is_current:
+            current_by_session[row.session_id].append(row)
+    for row in stored_scores:
+        scores_by_run[row.score_run_id].append(row)
     for promotion in saved:
-        current = [row for row in stored_runs if row.session_id == promotion.session_id and row.is_current]
-        results = [row for row in stored_scores if row.score_run_id == promotion.promoted_run_id]
-        original = [row for row in stored_scores if row.score_run_id == promotion.prior_run_id]
+        current = current_by_session[promotion.session_id]
+        results = scores_by_run[promotion.promoted_run_id]
+        original = scores_by_run[promotion.prior_run_id]
         prior = by_run.get(promotion.prior_run_id)
         if (len(current) != 1 or current[0].id != promotion.promoted_run_id or current[0].status != "completed"
                 or len(results) != 1 or results[0].session_id != promotion.session_id

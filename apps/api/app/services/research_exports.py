@@ -10,7 +10,7 @@ import shutil
 from contextlib import ExitStack
 from tempfile import NamedTemporaryFile, TemporaryFile
 from datetime import datetime, timezone
-from typing import Any, BinaryIO, get_args
+from typing import Any, BinaryIO
 from uuid import UUID
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -64,7 +64,7 @@ from app.models.jobs import (
     JobRunModel,
 )
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, is_retired_protocol, stored_scoring_protocol
-from app.schemas.segment_annotations import SegmentFunction
+from app.services.segment_export import segment_count_rows
 from app.services.cohort_report import CohortReportStateError, display_dimension_score
 from app.services.export_serialization import json_value, model_columns as _model_columns, records_jsonl, serialized_row
 from app.services.export_serialization import normalized_key as _normalized_key, steps_record_exportable
@@ -857,9 +857,6 @@ def _derived_records(
         for row in participants
         if row.session_id is not None
     ]
-    segment_counts = {session_id: dict.fromkeys(get_args(SegmentFunction), 0) for session_id in session_by_id}
-    for segment in segments:
-        segment_counts[segment.session_id][segment.function] += 1
     feedback_instances = _feedback_instance_rows(events)
     feedback_by_session = {row["session_id"]: row for row in reversed(feedback_instances)}
     attempt_by_session = {row["session_id"]: row.get("attempt_index") or 1 for row in participant_records}
@@ -871,13 +868,7 @@ def _derived_records(
         **report_records,
         "feedback_instances": feedback_instances,
         "feedback_chat_events": [serialized_row(row) for row in events if row.event_type.startswith("feedback_chat_")],
-        "segment_counts": [
-            {"session_id": session_id, "function_counts": counts,
-             "annotation_result": annotation_results.get(session_id),
-             "classifier_versions": sorted({row.classifier_version for row in segments if row.session_id == session_id}),
-             "evaluate_correct_count": counts["Evaluate"] + counts["Correct"]}
-            for session_id, counts in segment_counts.items()
-        ],
+        "segment_counts": segment_count_rows(session_by_id, segments, annotation_results),
         "assistant_feedback": [serialized_row(row) for row in assistant_feedback],
         "cross_attempt_links": [
             {
