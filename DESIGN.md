@@ -205,7 +205,7 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
 
 ### Feedback chat window
 
-Rules: `apps/app/components/candidate/feedback-chat.tsx`, `apps/app/__tests__/components/candidate/feedback-chat-minimize.test.tsx`, `apps/app/tests/feedback-wait-and-drawer.e2e.ts`.
+Rules: `apps/app/components/candidate/feedback-chat.tsx`, `apps/app/__tests__/components/candidate/feedback-chat-minimize.test.tsx`, `apps/app/tests/feedback-wait-and-chat.e2e.ts`.
 
 - Above 1160 px the chat is a window in the page's bottom right corner, open
   when the report loads. The report stays centred and keeps its place while the

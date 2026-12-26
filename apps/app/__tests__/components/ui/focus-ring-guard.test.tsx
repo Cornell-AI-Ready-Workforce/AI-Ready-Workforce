@@ -96,8 +96,8 @@ describe("focus ring guard", () => {
     render(<Composer onSend={vi.fn()} />)
     const composer = screen.getByLabelText("Ask the AI Assistant").closest("form")!
     expect(composer).toHaveClass(...FIELD_RING)
-    const drawer = fs.readFileSync(path.join(appRoot, "components/candidate/feedback-chat.tsx"), "utf8")
-    const form = /<form\s+className="([^"]*)"/.exec(drawer)![1].split(/\s+/)
+    const chat = fs.readFileSync(path.join(appRoot, "components/candidate/feedback-chat.tsx"), "utf8")
+    const form = /<form\s+className="([^"]*)"/.exec(chat)![1].split(/\s+/)
     expect(form).toEqual(expect.arrayContaining(FIELD_RING))
   })
 

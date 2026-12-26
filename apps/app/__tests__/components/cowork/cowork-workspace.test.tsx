@@ -1483,7 +1483,7 @@ describe("Cowork Workspace — free panel resize", () => {
     await screen.findByTestId("cowork-file-viewer")
 
     // Regression: opening a file used to disable the toggle, stranding the panel
-    // open. It must stay a true open<->close toggle with a file open.
+    // open. It must stay an open<->close toggle with a file open.
     const hide = screen.getByRole("button", { name: "Hide Files" })
     expect(hide).toBeEnabled()
     panelRefs.controls.files.collapse.mockClear()
@@ -1497,7 +1497,8 @@ describe("Cowork Workspace — free panel resize", () => {
     expect(screen.getByTestId("cowork-file-viewer")).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Files" }))
-    expect(panelRefs.controls.files.expand).toHaveBeenCalledTimes(1)  })
+    expect(panelRefs.controls.files.expand).toHaveBeenCalledTimes(1)
+  })
 
   it("does not resurrect a preview closed with the X when the panel is collapsed then reopened", async () => {
     const sourceArtifact = {

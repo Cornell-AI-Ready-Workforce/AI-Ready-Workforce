@@ -3,7 +3,7 @@
  * (L501, L507), no bonus line on Task 2 (L506), the Adaptive Flexibility card
  * with the change line, each dimension's level change and the backend's
  * sentence on the steps that went from no to yes (L505, L533), and the chat
- * drawer in arm 3 (L532).
+ * in arm 3 (L532).
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"

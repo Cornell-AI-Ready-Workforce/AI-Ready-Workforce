@@ -10,7 +10,7 @@ import { Prose } from "@/components/ui/prose"
 // overflow-wrap: anywhere: a string breaks inside itself only when it cannot
 // fit on a line, and its full width no longer sets the bubble's minimum
 // width. The chat log's root sets the rule for every item in it; Prose sets it
-// for Assistant text outside the log (the feedback drawer). jsdom has no
+// for Assistant text outside the log (the feedback chat). jsdom has no
 // layout, so these tests pin the class that sets the rule. The width proof,
 // and the proof that normal words stay whole, is a real-browser check (fix C
 // report).
@@ -88,7 +88,7 @@ describe("ChatThread long unbroken strings", () => {
     expect(document.getElementById(messageDomId("msg-files"))).toHaveClass("max-w-[min(660px,100%)]")
   })
 
-  it("wraps a long link in Assistant text outside the chat log, as in the feedback drawer", () => {
+  it("wraps a long link in Assistant text outside the chat log, as in the feedback chat", () => {
     render(<Prose body={`See ${LINK}`} variant="report" />)
     expect(wrapClassOf(screen.getByText(`See ${LINK}`))).toBe("wrap-anywhere")
   })
