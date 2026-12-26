@@ -103,6 +103,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// The first render can take longer than the default 1 s on a busy machine.
+const findSmokeLink = () =>
+  screen.findByRole("link", { name: "Generator end-to-end smoke assessment" }, { timeout: 4_000 })
+
 describe("scenario library", () => {
   it("lists each scenario with its Scenario ID, length, status, availability and organizations", async () => {
     client.fetchOperatorScenarios.mockResolvedValue({
@@ -125,7 +129,7 @@ describe("scenario library", () => {
     })
     renderScreen(<OpsScenariosScreen />)
 
-    const smoke = (await screen.findByRole("link", { name: "Generator end-to-end smoke assessment" })).closest("tr")!
+    const smoke = (await findSmokeLink()).closest("tr")!
     expect(within(smoke).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
       "Generator end-to-end smoke assessmentgenerator-smoke",
       "1",
@@ -359,7 +363,7 @@ describe("org detail scenarios and employees", () => {
     fetchMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)))
     renderScreen(<OpsOrganizationScreen organizationId="org-acme" orgHostBase="localhost:3000" />)
 
-    const row = (await screen.findByRole("link", { name: "Generator end-to-end smoke assessment" })).closest("tr")!
+    const row = (await findSmokeLink()).closest("tr")!
     expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
       "Generator end-to-end smoke assessment",
       "Fixed · AI feedback",
@@ -424,7 +428,7 @@ describe("org detail scenarios and employees", () => {
     expect(JSON.parse(String(second[1]?.body))).toEqual({ scenario_id: "fam-smoke", condition_assignment: "randomized" })
     // A different arm is different content, so it gets its own retry key.
     expect(header(second[1], "Idempotency-Key")).not.toBe(header(first[1], "Idempotency-Key"))
-    const row = (await screen.findByRole("link", { name: "Generator end-to-end smoke assessment" })).closest("tr")!
+    const row = (await findSmokeLink()).closest("tr")!
     expect(within(row).getAllByRole("cell")[1]).toHaveTextContent("Randomized")
   })
 
@@ -456,7 +460,7 @@ describe("org detail scenarios and employees", () => {
     fetchMock.mockImplementation(() => new Promise((resolve) => finishes.push(resolve)))
     renderScreen(<OpsOrganizationScreen organizationId="org-acme" orgHostBase="localhost:3000" />)
 
-    const rowA = (await screen.findByRole("link", { name: "Generator end-to-end smoke assessment" })).closest("tr")!
+    const rowA = (await findSmokeLink()).closest("tr")!
     const rowB = screen.getByRole("link", { name: "Recovery Day" }).closest("tr")!
     await user.click(within(rowA).getByRole("button", { name: "Remove" }))
     await user.click(within(rowB).getByRole("button", { name: "Remove" }))
@@ -477,7 +481,7 @@ describe("org detail scenarios and employees", () => {
     fetchMock.mockResolvedValueOnce(json({ code: "scenario_assignment_not_found", detail: "Scenario is not assigned." }, 404))
     renderScreen(<OpsOrganizationScreen organizationId="org-acme" orgHostBase="localhost:3000" />)
 
-    const row = (await screen.findByRole("link", { name: "Generator end-to-end smoke assessment" })).closest("tr")!
+    const row = (await findSmokeLink()).closest("tr")!
     client.fetchOperatorAssignedScenarios.mockResolvedValue({ items: [] })
     await user.click(within(row).getByRole("button", { name: "Remove" }))
 
