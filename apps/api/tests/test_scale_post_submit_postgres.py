@@ -67,6 +67,9 @@ def test_real_v3_post_submit_reaches_chat_reflection_reaction_and_task2(client, 
     assert task2["session_id"] != row["session_id"] and task2["access_token"] and task2["candidate_id"]
     task2_root = f"/v1/sessions/{task2['session_id']}/workspace"
     headers = {"Authorization": "Bearer " + task2["access_token"]}
+    assert replies["task_2_pause"]["timebox_state"] == "paused"
+    resumed = client.post(f"/v1/sessions/{task2['session_id']}/timebox/resume", headers=headers)
+    assert resumed.status_code == 200
     progress = client.get(task2_root + "/progress", headers=headers)
     assert progress.status_code == 200
     slots = progress.json()["deliverables"]

@@ -244,3 +244,24 @@ def test_final_attempt_without_model_calls_uses_success_specific_code(tmp_path, 
     assert body["score_replay"]["incomplete_codes"] == [code]
     assert body["score_replay"]["jobs"][0]["incomplete_code"] == code
     assert f"| {TARGET} | {code} |" in path.with_suffix(".md").read_text()
+
+
+def test_claimed_score_without_submission_or_replay_fails_once_per_job(tmp_path):
+    from scripts.scale_gate import add_worker_report
+
+    path, log = tmp_path / "load.json", tmp_path / "containers.log"
+    path.write_text('{"passed": true, "failures": []}')
+    events = [dict(event="scale_worker_slots", worker="a", timestamp=1, slots_in_use=1),
+              dict(event="scale_queue_wait", job_type="score", queue_wait_ms=500), job_event(),
+              dict(event="job_claimed", job_type="score", job_id="job"),
+              dict(event="job_claimed", job_type="score", job_id="unfinished"),
+              dict(event="job_claimed", job_type="score", job_id="failed", attempt_count=1),
+              dict(event="job_claimed", job_type="score", job_id="failed", attempt_count=2),
+              dict(event="job_failed_permanent", job_type="score", job_id="failed"),
+              dict(event="job_claimed", job_type="session_timebox_sweep", job_id="sweep")]
+    log.write_text("\n".join(json.dumps(row) for row in events))
+    add_worker_report(path, log, dict(seed=406, replay_targets=[TARGET]), total_slots=16)
+    body = json.loads(path.read_text())
+    assert not body["passed"] and not body["score_replay"]["complete"]
+    assert body["failures"] == ["missing_worker_measurements"]
+    assert body["score_replay"]["submissions_without_replay"] == 2

@@ -21,19 +21,24 @@ AIW_SCALE_DB_PORT=56433 make load-test-local SCALE_ARGS='--family-manifest examp
 ```
 
 The stack has its own PostgreSQL database (`aiw_scale_gate`), network, and data volume under the Compose project `aiw-scale-<pid>`.
-In both tenants the seed scores Task 1 and submits Task 2 before copying the pair.
-Task 2 score jobs in the history have either failed permanently or have a retry scheduled a year ahead.
-This leaves the timebox sweep no historical sessions to submit.
+The load seed scores both tasks before copying each pair in `scale-0`.
+The one pair in `scale-1` has a scored Task 1 and an active Task 2 with a paused clock.
+The sweep checks the paused session without submitting it.
+Only the plan seed creates failed jobs and future retries to exercise the checkpoint indexes.
+A future retry keeps a tenant in the worker poll loop even when no work is due.
 The command binds PostgreSQL to `127.0.0.1:56433`. Omit `AIW_SCALE_DB_PORT` to select a free port.
 The gate rejects ports 5432, 5433, and 55433. Docker assigns a separate loopback port to each API (8000 inside Docker) and web app (3000 inside Docker). Workers publish no ports.
 PostgreSQL has 2 CPUs, 8 GiB and 901 connections. Each API has 1 CPU and 2 GiB. Each worker has 0.5 CPU and 2 GiB.
 `--app-containers` sets the number of replicas of the production web app build (default 1). Each replica has 0.5 CPU and 1 GiB.
+The default is three worker containers. A load run with 200 or more people requires at least three.
 The example has 15 GiB in service limits. Allow extra memory for Docker, builds and the driver.
 Budget about 30 to 40 minutes after startup for this example. Image builds and database seeding take additional time.
 
 The driver assigns participants to web replicas in round-robin order. It binds the access token from the launch response to a synthetic session with cookies and a CSRF token.
 Workspace reads, saves, messages, assistant turns, post-submit polls and feedback chat go through the web app's candidate proxy.
-The proxy calls the API at `http://api:8000`. The driver calls the API directly for readiness, study entry, launch, preflight, submission, self-assessment writes, reflection and reaction.
+The proxy calls the API at `http://api:8000`. The driver calls the API directly for readiness, study entry, launch, preflight, submission, self-assessment writes, reflection, reaction and the Task 2 pause.
+After each Task 2 launch the driver pauses its clock with that session's token.
+The run fails if the pause fails. This keeps the 30-minute limit from submitting early arrivals while later jobs finish.
 The local entry limit is 600 requests per minute per address per API process. Replicas do not share a rate counter.
 The batch launches over 60 seconds. The seed assigns evenly spaced work periods from `--active-seconds` (default 300) to 1,200 seconds above that minimum.
 Each participant finishes the current turn before submitting. `working_seconds` lists planned durations and `submission_spread_seconds` measures the time between the first and last submission attempts.
@@ -105,7 +110,7 @@ An arrival without a score job also fails the gate as `missing_worker_measuremen
 Each arrival must have exactly one score job. Extra jobs fail the gate as `unexpected_score_jobs`.
 In `load.json`, `score_replay.unexpected_score_jobs` counts extra jobs in the replay, including duplicate targets.
 Retries of the same job count once. A failed extra job can also lack measurements.
-`score_replay.submissions_without_replay` counts submitted score jobs with no replay record. These fail the gate as `missing_worker_measurements`.
+`score_replay.submissions_without_replay` counts distinct score jobs submitted or claimed without a replay record. These fail the gate as `missing_worker_measurements`.
 `score_replay.jobs[*].incomplete_code` names the code of each incomplete job, and `score_replay.incomplete_codes` lists the codes of the incomplete jobs.
 A missing arrival has no job row, so its code appears only in the report's `failures`.
 `container-stats.json` samples every web app, API, worker and database container. `app-stats.json` holds the web app samples. `launch.json` measures isolated launch CPU and rows.

@@ -31,14 +31,14 @@ def add_worker_report(report_path, log_path, assumptions, *, total_slots):
     from scripts.scale_replay_report import markdown_report, replay_report
     report = json.loads(report_path.read_text())
     events = []
-    submitted = set()
+    score_jobs = set()
     with log_path.open() as lines:
         for line in lines:
-            submission = line.find('{"event": "job_submitted"')
-            if submission >= 0:
-                job = json.loads(line[submission:])
+            start = line.find('{"event": "job_')
+            if start >= 0 and line.startswith(('{"event": "job_submitted"', '{"event": "job_claimed"'), start):
+                job = json.loads(line[start:])
                 if job["job_type"] == "score":
-                    submitted.add(job["job_id"])
+                    score_jobs.add(job["job_id"])
             start = line.find('{"event": "scale_')
             if start >= 0 and not line.startswith('{"event": "scale_pool_acquire"', start):
                 events.append(json.loads(line[start:]))
@@ -57,7 +57,7 @@ def add_worker_report(report_path, log_path, assumptions, *, total_slots):
     expected = Counter(set(assumptions.get("replay_targets", [])))
     observed = Counter(job["replay_target"] for job in replay["jobs"])
     replay["unexpected_score_jobs"] = (observed - expected).total()
-    replay["submissions_without_replay"] = len(submitted.difference(job["job_id"] for job in replay["jobs"]))
+    replay["submissions_without_replay"] = len(score_jobs.difference(job["job_id"] for job in replay["jobs"]))
     report["score_replay"] = replay
     failures = list(replay["incomplete_codes"])
     if replay["unexpected_score_jobs"]:
@@ -160,7 +160,7 @@ def main():
     parser.add_argument("--participants", type=int, default=200)
     parser.add_argument("--api-containers", type=int, default=3)
     parser.add_argument("--app-containers", type=int, default=1)
-    parser.add_argument("--worker-containers", type=int, default=2)
+    parser.add_argument("--worker-containers", type=int, default=3)
     parser.add_argument("--family-manifest", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--active-seconds", type=float, default=300)
@@ -172,6 +172,8 @@ def main():
     if min(args.sessions, args.tenants, args.participants, args.api_containers,
            args.app_containers, args.worker_containers) < 1 or args.active_seconds <= 0:
         parser.error("Counts and duration must be positive")
+    if args.mode == "load" and args.participants >= 200 and args.worker_containers < 3:
+        parser.error("For 200 or more participants, set --worker-containers to at least 3")
     try:
         distributions = delay_distributions(args)
     except ValueError as exc:
@@ -233,7 +235,7 @@ def main():
         revision = assumptions["revision"] if args.mode == "load" else git_revision()
         seed_env = {**os.environ, "AIW_SCALE_OWNER_URL": owner, "AIW_GIT_SHA": revision}
         run([sys.executable, "apps/api/scripts/seed_scale.py", "--family-manifest", str(args.family_manifest),
-             "--sessions", str(args.sessions), "--tenants", str(args.tenants), "--random-seed", str(args.random_seed),
+             "--mode", args.mode, "--sessions", str(args.sessions), "--tenants", str(args.tenants), "--random-seed", str(args.random_seed),
              "--participants", str(args.participants), "--output", str(args.output)],
             env=seed_env)
         password = (args.output / "runtime-password").read_text()

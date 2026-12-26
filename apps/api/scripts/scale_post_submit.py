@@ -103,4 +103,10 @@ async def post_submit(origin, root, headers, participant, *, request, lifecycle_
     if task2 is None or task2["session_id"] == participant["session_id"]:
         lifecycle_failures["task_2_not_launched"] += 1
         return False
+    # The driver stops at handoff. Keep early arrivals from timing out while later jobs finish.
+    clock = await request("POST", origin + f"/v1/sessions/{task2['session_id']}/timebox/pause",
+                          "task_2_pause", {"Authorization": f"Bearer {task2['access_token']}"})
+    if not clock or clock.get("timebox_state") != "paused":
+        lifecycle_failures["task_2_not_paused"] += 1
+        return False
     return True

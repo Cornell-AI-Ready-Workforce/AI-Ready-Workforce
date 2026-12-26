@@ -130,6 +130,7 @@ def test_plans_mode_requires_a_fresh_passing_report(tmp_path, monkeypatch, fresh
     def run(command, **kwargs):
         commands.append(command)
         if "apps/api/scripts/seed_scale.py" in command:
+            assert command[command.index("--mode") + 1] == "plans"
             (tmp_path / "runtime-password").write_text("secret")
         if "pytest" in command and fresh is not None:
             (tmp_path / "plans.json").write_text(json.dumps({"passed": fresh}))
@@ -160,6 +161,7 @@ def test_gate_cleans_up_and_reports_stage_failures(tmp_path, monkeypatch, failur
                 or (failure == "image" and "rm" in command)):
             raise RuntimeError(failure)
         if "apps/api/scripts/seed_scale.py" in command:
+            assert command[command.index("--mode") + 1] == "plans"
             (tmp_path / "runtime-password").write_text("secret")
         if "pytest" in command:
             (tmp_path / "plans.json").write_text('{"passed": true}')
@@ -298,6 +300,8 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     [seed] = [command for command in commands if "apps/api/scripts/seed_scale.py" in command]
     assert commands[0][-4:] == ["up", "-d", "--wait", "postgres"]
     assert 0 < commands.index(probe) < commands.index(seed)
+    assert seed[seed.index("--mode") + 1] == "load"
+    assert "worker=3" in next(command for command in commands if "--build" in command)
     [launch] = [command for command in commands if "apps/api/scripts/workspace_load.py" in command]
     output = output.resolve()
     assert launch == [
@@ -318,3 +322,21 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-api"])
     assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-app"])
     assert not (output / "runtime-password").exists()
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_load_requires_three_workers_for_200_people(tmp_path, monkeypatch, capsys, workers):
+    from scripts import scale_gate
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("started work before checking worker capacity")
+
+    monkeypatch.setattr(scale_gate, "run", unexpected)
+    monkeypatch.setattr(scale_gate, "load_identity", unexpected)
+    monkeypatch.setattr(sys, "argv", ["scale_gate", "load", "--participants", "200",
+                        "--worker-containers", str(workers), "--family-manifest", "unused.yaml",
+                        "--output", str(tmp_path)])
+    with pytest.raises(SystemExit) as error:
+        scale_gate.main()
+    assert error.value.code == 2
+    assert "--worker-containers" in capsys.readouterr().err

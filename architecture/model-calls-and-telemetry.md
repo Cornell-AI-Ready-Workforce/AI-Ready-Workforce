@@ -1,6 +1,6 @@
 # Model calls and telemetry
 
-Status: canonical | Last verified: 2026-12-24
+Status: canonical | Last verified: 2026-12-25
 
 ## Model calls
 
@@ -44,7 +44,9 @@ defines the load budgets;
 
 `make load-test-local` drives one-tenant arrivals, conditional workspace polling,
 tool turns, saves, scoring workers, feedback chat, self-assessment, and Task 2
-launch. It samples the web app, API, worker, and database containers.
+launch. The driver pauses Task 2 at handoff so the timebox sweep cannot submit
+it while other participants finish. Only the plan gate seeds future retries.
+The load gate samples the web app, API, worker, and database containers.
 
 - Both commands write aggregate reports and remove their disposable stacks and
   project API images on exit or signal. The load gate also removes the project's

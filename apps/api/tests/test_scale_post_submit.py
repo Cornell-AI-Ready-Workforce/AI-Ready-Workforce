@@ -49,6 +49,9 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
         elif route == "assessment-launch":
             token = json.loads(request.content)["token"]
             status, body = 201, {"session_id": token, "access_token": "synthetic"}
+        elif route == "pause":
+            assert path == "/v1/sessions/next/timebox/pause"
+            body = {"timebox_state": "paused"}
         elif route == "events":
             status = 202
         elif route == "progress":
@@ -126,6 +129,7 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
         assert seen["GET", "feedback-chat"] == 3
         assert seen["POST", "self-reflection"] == seen["POST", "feedback-reaction"] == 1
         assert seen["POST", "assessment-launch"] == 2
+        assert seen["POST", "pause"] == 1
     else:
         assert report["completed"] == 0 and report["lifecycle_failures"] == {expected: 1}
         if state in {"pending", "unavailable_until_deadline", "disconnected_until_deadline"}:

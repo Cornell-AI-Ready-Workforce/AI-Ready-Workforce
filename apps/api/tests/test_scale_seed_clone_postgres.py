@@ -15,11 +15,11 @@ from scale_seed_fixture import synthetic_manifest
 from scripts import scale_workload as workload
 from scripts.check_migration_head import repo_heads
 from scripts.scale_seed_clone import clone_history, clone_ids, identity_inputs, remap, snapshot_templates
-from scripts.seed_scale import seed_optional_history, submit_history_task_two, summarize_seed
+from scripts.seed_scale import seed_optional_history, seed_history_task_two, summarize_seed
 
 
 @pytest.fixture
-def cloned_history(client, monkeypatch, tmp_path):
+def cloned_history(client, monkeypatch, tmp_path, request):
     monkeypatch.setattr(get_settings(), "model_provider", "smoke")
     monkeypatch.setattr(get_settings(), "git_sha", "a" * 40)
     monkeypatch.setattr(registry, "SmokeProvider", registry.SmokeProvider)
@@ -52,7 +52,7 @@ def cloned_history(client, monkeypatch, tmp_path):
         workload.debrief(client, row)
         workload.feedback_chat(client, row)
         workload.score(row)
-        submit_history_task_two(client, row, engine)
+        seed_history_task_two(client, row, engine, mode=getattr(request, "param", "plans"))
         seed_optional_history(row)
         templates, catalog_ids = snapshot_templates(engine, tables, tenant)
         preview = clone_ids(identity_inputs(templates, tables, catalog_ids), tenant=tenant, number=1, rng=random.Random(0))
@@ -159,7 +159,7 @@ def test_cloned_score_and_chat_job_keys_keep_product_joins(cloned_history, clien
                 assert response.status_code == 200
 
 
-def assert_no_sweep_candidates(monkeypatch):
+def assert_only_paused_sweep_candidates(monkeypatch):
     from app.core.principal_context import with_principal
     from app.services import session_timebox_sweep
     from app.services.job_dispatch import worker_principal_for_tenant
@@ -169,7 +169,7 @@ def assert_no_sweep_candidates(monkeypatch):
     def record_selection(session_id, *, tenant_id):
         selected.append((tenant_id, session_id))
 
-    # The sweep checks expiry after selection. Even an unexpired match would wake up later.
+    # The opt-in test must never submit work in the seeded database. Inspect each selected clock.
     monkeypatch.setattr(session_timebox_sweep, "freeze_expired_session_if_due", record_selection)
     for tenant in ("scale-0", "scale-1"):
         with with_principal(worker_principal_for_tenant(tenant)):
@@ -179,14 +179,22 @@ def assert_no_sweep_candidates(monkeypatch):
                     AND attempt_index=2 AND session_id IS NOT NULL
                 """), dict(tenant=tenant)) > 0
             assert session_timebox_sweep.sweep_current_tenant() == {"submitted": 0, "failures": 0}
-    assert selected == []
+            with session_timebox_sweep.get_session_for_current_tenant() as db:
+                for owner, session_id in selected:
+                    if owner == tenant:
+                        assert db.scalar(text("""
+                            SELECT event_type FROM event_logs WHERE session_id=:session AND tenant_id=:tenant
+                            AND event_type IN ('session_timebox_paused', 'session_timebox_resumed')
+                            ORDER BY stream_position DESC LIMIT 1
+                        """), dict(session=session_id, tenant=tenant)) == "session_timebox_paused"
+    return selected
 
 
 @pytest.mark.postgres
-def test_sweep_selects_no_seed_history(cloned_history, monkeypatch):
+def test_sweep_selects_no_plan_history(cloned_history, monkeypatch):
     _histories, tables = cloned_history
-    summarize_seed(engine, tables)
-    assert_no_sweep_candidates(monkeypatch)
+    summarize_seed(engine, tables, mode="plans")
+    assert assert_only_paused_sweep_candidates(monkeypatch) == []
 
 
 @pytest.mark.postgres
@@ -207,7 +215,7 @@ def test_sweep_on_fresh_scale_database(monkeypatch):
             check_runtime_role(conn)
         monkeypatch.setattr(session_timebox_sweep, "get_session_for_current_tenant",
                             lambda: SessionLocal(bind=runtime))
-        assert_no_sweep_candidates(monkeypatch)
+        assert_only_paused_sweep_candidates(monkeypatch)
     finally:
         runtime.dispose()
 
@@ -231,7 +239,7 @@ def test_cloned_task_two_can_read_served_task_one_cards(cloned_history):
 
 def test_seed_history_mix_keeps_retries_in_the_future(cloned_history):
     _histories, tables = cloned_history
-    totals, _sizes, _feedback, _states, _jobs = summarize_seed(engine, tables)
+    totals, _sizes, _feedback, _states, _jobs = summarize_seed(engine, tables, mode="plans")
     assert totals["sessions"] == 12
     assert _states == {"submitted": 6, "scored": 6}
     assert totals["steps_judge_checkpoints"] == _jobs["retrying"] > 0
@@ -259,3 +267,45 @@ def test_seed_history_mix_keeps_retries_in_the_future(cloned_history):
             actual = conn.execute(text("SELECT pending_count, running_count FROM job_dispatch_summary WHERE tenant_id=:tenant"),
                                   dict(tenant=tenant)).one()
             assert tuple(actual) == (expected, 0)
+
+
+@pytest.mark.parametrize("cloned_history", ["load"], indirect=True)
+def test_load_seed_leaves_dispatch_idle(cloned_history):
+    _, tables = cloned_history
+    totals, _, _, _, jobs = summarize_seed(engine, tables, mode="load")
+    assert not set(jobs).intersection({"retrying", "pending", "running"})
+    assert totals["steps_judge_checkpoints"] == 0
+    with engine.connect() as conn:
+        assert conn.scalar(text("SELECT sum(pending_count + running_count) FROM job_dispatch_summary")) == 0
+
+
+@pytest.mark.parametrize("cloned_history", ["load"], indirect=True)
+def test_load_history_has_task_two_scores_and_open_clocks_that_cannot_expire(cloned_history, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from app.core.principal_context import with_principal
+    from app.repositories import session_clock
+    from app.services.job_dispatch import worker_principal_for_tenant
+    from app.services.session_timebox_sweep import sweep_current_tenant
+
+    histories, tables = cloned_history
+    _, _, _, states, _ = summarize_seed(engine, tables, mode="load")
+    assert states.get("active", 0) > 0
+    with engine.connect() as conn:
+        assert conn.scalar(text("""
+            SELECT count(*) FROM assessment_participants p
+            JOIN reports r ON r.tenant_id=p.tenant_id AND r.session_id=p.session_id
+            JOIN event_logs e ON e.tenant_id=p.tenant_id AND e.session_id=p.session_id
+            WHERE p.attempt_index=2 AND p.tenant_id='scale-0' AND e.event_type='feedback_instance_served'
+        """)) == 3
+        assert conn.scalar(text("""
+            SELECT count(*) FROM sessions s JOIN event_logs e ON e.session_id=s.id AND e.tenant_id=s.tenant_id
+            WHERE s.status='active' AND e.event_type='session_timebox_paused'
+        """)) == states["active"]
+    with monkeypatch.context() as patch:
+        assert len(assert_only_paused_sweep_candidates(patch)) == states["active"]
+    later = datetime.now(timezone.utc) + timedelta(hours=2)
+    monkeypatch.setattr(session_clock, "_now", lambda: later)
+    for tenant in histories:
+        with with_principal(worker_principal_for_tenant(tenant)):
+            assert sweep_current_tenant() == {"submitted": 0, "failures": 0}

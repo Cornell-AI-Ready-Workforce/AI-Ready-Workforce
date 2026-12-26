@@ -152,13 +152,24 @@ def seed_retry_checkpoints(conn):
     FROM interrupted"""), dict(version=VERSION, digest=checkpoint_digest(sample), sample=json.dumps(sample)))
 
 
-def submit_history_task_two(client, row, engine):
-    """Keep the real submission, participant link and score job in every copy."""
+def seed_history_task_two(client, row, engine, *, mode):
+    """Only the plan gate needs synthetic failed jobs and retry checkpoints."""
     from sqlalchemy import text
     from app.services.jobs import process_jobs_until_empty
 
-    task_two = workload.prepare(client, workload.next_task(client, row))
+    launched = workload.next_task(client, row)
+    if mode == "load" and row["tenant_id"] == "scale-1":
+        # This tenant has one pair. Leave its clock visible to the sweep, with no deadline to expire.
+        headers = workload.candidate_headers(launched["candidate_id"], launched["tenant_id"])
+        clock = workload.request(client, "POST", f"/v1/sessions/{launched['session_id']}/timebox/pause", headers=headers)
+        if clock["timebox_state"] != "paused":
+            raise RuntimeError("scale_history_pause_failed")
+        return
+    task_two = workload.prepare(client, launched)
     workload.submit(client, task_two)
+    if mode == "load":
+        workload.score(task_two)
+        return
     # COPY accepts only terminal jobs. Park the score before draining segment annotation.
     with engine.begin() as conn:
         conn.execute(text("""
@@ -169,20 +180,21 @@ def submit_history_task_two(client, row, engine):
     process_jobs_until_empty(worker_id="scale-worker")
 
 
-def summarize_seed(engine, tables):
+def summarize_seed(engine, tables, *, mode):
     """Set the history mix and measure the maintained seed database."""
     from sqlalchemy import func, select, text
 
     totals, relation_bytes = Counter(), {}
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-        # Preserve scored Task 1 evidence. Schedule alternate Task 2 retries beyond the rehearsal.
-        conn.execute(text("""WITH ranked AS (
-            SELECT score_job_id, row_number() OVER (ORDER BY session_id) AS n
-            FROM assessment_participants WHERE tenant_id='scale-0' AND attempt_index=2)
-            UPDATE job_runs SET status='retrying', attempt_count=max_attempts-1,
-                completed_at=NULL, next_attempt_at=now() + interval '365 days'
-            FROM ranked WHERE job_runs.id=ranked.score_job_id AND ranked.n % 2 = 1"""))
-        seed_retry_checkpoints(conn)
+        if mode == "plans":
+            # Preserve scored Task 1 evidence. Schedule alternate Task 2 retries beyond the rehearsal.
+            conn.execute(text("""WITH ranked AS (
+                SELECT score_job_id, row_number() OVER (ORDER BY session_id) AS n
+                FROM assessment_participants WHERE tenant_id='scale-0' AND attempt_index=2)
+                UPDATE job_runs SET status='retrying', attempt_count=max_attempts-1,
+                    completed_at=NULL, next_attempt_at=now() + interval '365 days'
+                FROM ranked WHERE job_runs.id=ranked.score_job_id AND ranked.n % 2 = 1"""))
+            seed_retry_checkpoints(conn)
         # Trigger updates leave live summary rows on tail pages; plain VACUUM cannot compact them.
         conn.execute(text("VACUUM (FULL, ANALYZE) job_dispatch_summary"))
         conn.execute(text("VACUUM (ANALYZE)"))
@@ -200,7 +212,7 @@ def summarize_seed(engine, tables):
 
 
 def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, output: Path,
-         participants: int = 200, family_manifest: Path | None = None):
+         participants: int = 200, family_manifest: Path | None = None, mode: str = "load"):
     from sqlalchemy import create_engine, text
     from alembic import command
     from alembic.config import Config
@@ -260,7 +272,7 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
             workload.debrief(client, row)
             workload.feedback_chat(client, row)
             workload.score(row)
-            submit_history_task_two(client, row, engine)
+            seed_history_task_two(client, row, engine, mode=mode)
             seed_optional_history(row)
             tenant = catalog["tenant_id"]
             templates, catalog_ids = snapshot_templates(engine, tables, tenant)
@@ -268,20 +280,19 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
             if tenant_index == 0:
                 manifest = [{**workload.arrival(tenant), "run_id": catalog["run_id"]} for _ in range(participants)]
             ratios[tenant] = {name: len(rows) for name, rows in templates.items()}
-            # Task 1 is scored and Task 2 is submitted. The foreign tenant has one pair
-            # solely for negative checks. All growing history shares one audit queue.
+            # All growing history shares one audit queue. Keep one pair for cross-tenant checks.
             count = (sessions - 2) // 2 if tenant_index == 0 else 1
             sessions_by_tenant[tenant] = count * len(templates["sessions"])
             clone_history(engine, tables, templates, catalog_ids, tenant=tenant, count=count, rng=rng)
             print(f"seeded tenant {tenant_index + 1}/{tenants}: {count * 2} sessions", flush=True)
-    totals, relation_bytes, feedback_instances, states, job_states = summarize_seed(engine, tables)
+    totals, relation_bytes, feedback_instances, states, job_states = summarize_seed(engine, tables, mode=mode)
     password = secrets.token_hex(32)
     provision_runtime_role(owner_url=owner_url, role_name="aiw_scale_runtime", password=password)
     engine.dispose()
     output.mkdir(parents=True, exist_ok=True)
     write_private(output / "runtime-password", password)
     write_private(output / "participants.json", json.dumps(manifest, indent=2) + "\n")
-    report = {"sessions": sessions, "sessions_by_tenant": sessions_by_tenant,
+    report = {"mode": mode, "sessions": sessions, "sessions_by_tenant": sessions_by_tenant,
               "tenants": tenants, "random_seed": random_seed,
               "elapsed_seconds": time.monotonic() - started, "per_lifecycle": ratios, "sessions_per_lifecycle": 2,
               "rows": dict(totals),
@@ -297,6 +308,7 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--owner-url", default=os.environ.get("AIW_SCALE_OWNER_URL"), required="AIW_SCALE_OWNER_URL" not in os.environ)
+    parser.add_argument("--mode", choices=("load", "plans"), default="load")
     parser.add_argument("--sessions", type=int, default=20_000)
     parser.add_argument("--tenants", type=int, default=2)
     parser.add_argument("--random-seed", type=int, default=406)
@@ -305,7 +317,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("output/db-scale"))
     args = parser.parse_args()
     seed(args.owner_url, sessions=args.sessions, tenants=args.tenants, random_seed=args.random_seed,
-         output=args.output, participants=args.participants, family_manifest=args.family_manifest)
+         output=args.output, participants=args.participants, family_manifest=args.family_manifest, mode=args.mode)
 
 
 if __name__ == "__main__":
