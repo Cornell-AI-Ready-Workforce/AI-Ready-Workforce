@@ -64,9 +64,16 @@ globalThis.cancelAnimationFrame = window.cancelAnimationFrame = (handle) => {
   realClearTimeout(frames.get(handle))
   frames.delete(handle)
 }
+// Iframes keep jsdom's own frames but share the page's timer, so each file starts
+// with a new scheduler in case the last one left that timer on a fake clock.
+type FrameScheduler = { constructor: new (root: unknown) => FrameScheduler }
+const { window: jsdomWindow } = (globalThis as unknown as {
+  jsdom: { window: { _document: unknown; _renderingScheduler: FrameScheduler } }
+}).jsdom
 afterAll(() => {
   for (const timer of frames.values()) realClearTimeout(timer)
   frames.clear()
+  jsdomWindow._renderingScheduler = new jsdomWindow._renderingScheduler.constructor(jsdomWindow._document)
 })
 
 // jsdom does not implement canvas rendering and logs a "Not implemented" error
