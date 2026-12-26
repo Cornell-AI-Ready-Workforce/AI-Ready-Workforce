@@ -92,13 +92,6 @@ def served_score_rows(
     return served
 
 
-def served_scores_by_session(
-    records: dict[str, list[dict[str, Any]]], manifest: dict[str, Any], error: type[Exception]
-) -> dict[str, dict[str, Any]]:
-    """One score row per session. Before schema 1.8 the last row wins, as the A/B harness always read it."""
-    return {str(row.get("session_id")): row for row in served_score_rows(records.get("scores", []), manifest, error)}
-
-
 def model_columns(model: Any) -> dict[str, str]:
     return {column.name: str(column.type) for column in sqlalchemy_inspect(model).columns
             if column.info.get("export", True)}

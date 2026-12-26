@@ -15,7 +15,6 @@ from helpers import create_frozen_session, persist_scored_result, steps_score
 from research_export_helpers import export_job, research_export_storage  # noqa: F401
 from retired_rows import RETIRED, column_value, detail, label, store_retired_score
 from sqlalchemy import select, update
-from test_agent_bundle_ab import _pair, _write_export
 from test_retired_reads_candidate_runs import retired_run as retired_run
 from test_ws19_research_exports import _archive, _jsonl
 from test_ws23_dashboard import seed_dashboard_attempt
@@ -30,9 +29,7 @@ from app.repositories.runtime import case_repository, scoring_repository, sessio
 from app.repositories.store import store
 from app.schemas.contracts import Interpretation, Report, ReviewQueueItem
 from app.schemas.fairness import FairnessSmokeRunCreate
-from app.schemas.score_protocols import ScoringProtocolRetiredError
 from app.services import fairness
-from app.services.agent_bundle_ab import qualify_export_pair, read_verified_export
 from app.services.calibration_sample import evaluate_calibration_sample
 from app.services.evaluator_conformance_artifacts import (
     _score_row_violation_reasons,
@@ -192,18 +189,3 @@ def test_conformance_scan_leaves_out_a_retired_row_and_its_report(client, protoc
 
     assert str(session.id) not in {violation.session_id for violation in scan.violations}
     assert (scan.score_result_count, scan.report_count) == (0, 0)
-
-
-@pytest.mark.parametrize("protocol", RETIRED)
-def test_agent_bundle_qualification_refuses_a_retired_score(tmp_path, protocol):
-    raw, derived, raw_sha, _ = _pair(tmp_path)
-    records = read_verified_export(derived, expected_kind="derived").records
-    records["scores"][0].pop("scoring_protocol")
-    # The None kind is a score record without the scoring_protocol key.
-    records["scores"][0] |= {} if protocol is None else {"scoring_protocol": protocol}
-    retired = tmp_path / "retired-derived.zip"
-    retired_sha = _write_export(retired, kind="derived", run_id="run-1", rows=records)
-
-    with pytest.raises(ScoringProtocolRetiredError, match=f"^{detail(protocol, dump=True)}$"):
-        qualify_export_pair(raw, retired, raw_archive_sha256=raw_sha, derived_archive_sha256=retired_sha,
-                            completed_at="2026-08-29T12:10:00+00:00")

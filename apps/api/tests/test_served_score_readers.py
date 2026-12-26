@@ -1,65 +1,15 @@
-"""Export readers use the served score row from schema 1.8 and keep their old rule on older exports."""
+"""Browser readback checks the served score row from schema 1.8 and the current run on older exports."""
 
 import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from test_agent_bundle_ab import _pair, _write_export
 from test_export_schema_script import _evidence_reader
-
-from app.services.agent_bundle_ab import build_ab_packets, qualify_export_pair, read_verified_export
-from app.services.agent_bundle_ab_errors import ExportValidationError
 
 SERVED = {"served": True, "run_mode": "live"}
 VERSION = {"served": False, "run_mode": "lab_import"}
 NOT_BOOL = {"served": "true", "run_mode": "live"}
-
-
-def _bundle_score(tmp_path, scores, schema_version):
-    raw, derived, raw_sha, _ = _pair(tmp_path)
-    records = read_verified_export(derived, expected_kind="derived").records
-    records["scores"] = [
-        {"session_id": "session-1", "scoring_protocol": "steps_v1", "overall_score": {"raw_0_1": value}, **flags}
-        for value, flags in scores
-    ]
-    derived_sha = _write_export(derived, kind="derived", run_id="run-1", rows=records, schema_version=schema_version)
-    pair = qualify_export_pair(
-        raw,
-        derived,
-        raw_archive_sha256=raw_sha,
-        derived_archive_sha256=derived_sha,
-        completed_at="2026-08-29T12:10:00+00:00",
-    )
-    references = build_ab_packets(pair, source_sha="a" * 40).historical_references
-    return next(item for item in references if item["case_id"].startswith("evaluator-"))["evaluator_result"]
-
-
-@pytest.mark.parametrize("version_first", [True, False])
-def test_agent_bundle_reads_the_served_row_beside_a_version_row(tmp_path, version_first):
-    scores = [(0.9, VERSION), (0.6, SERVED)] if version_first else [(0.6, SERVED), (0.9, VERSION)]
-    result = _bundle_score(tmp_path, scores, "1.8")
-    assert result["overall_score"] == {"raw_0_1": 0.6}
-    assert result["served"] is True
-
-
-@pytest.mark.parametrize(
-    "scores, code",
-    [
-        ([(0.9, VERSION)], "completed_score_missing:session-1"),
-        ([(0.6, SERVED), (0.9, SERVED)], "served_score_ambiguous"),
-        ([(0.6, NOT_BOOL)], "served_flag_invalid"),
-    ],
-    ids=["no_served_row", "two_served_rows", "served_not_bool"],
-)
-def test_agent_bundle_refuses_a_1_8_session_without_one_valid_served_row(tmp_path, scores, code):
-    with pytest.raises(ExportValidationError) as error:
-        _bundle_score(tmp_path, scores, "1.8")
-    assert str(error.value) == code
-
-
-def test_agent_bundle_keeps_the_last_row_before_schema_1_8(tmp_path):
-    assert _bundle_score(tmp_path, [(0.6, {}), (0.9, {})], "1.7")["overall_score"] == {"raw_0_1": 0.9}
 
 
 def _readback_failure(monkeypatch, scores, schema_version="1.8"):

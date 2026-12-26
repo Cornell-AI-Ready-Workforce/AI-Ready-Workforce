@@ -1,6 +1,6 @@
 # Frontend, validation, and deployment
 
-Status: canonical | Last verified: 2026-12-09
+Status: canonical | Last verified: 2026-12-25
 
 ## Frontend boundaries
 
@@ -17,8 +17,7 @@ simulation over the candidate API exercises candidate behavior; frozen-packet
 evaluator benchmarks exercise scoring. Neither establishes population validity
 or fairness alone.
 Simulation fleets require a supervised end-to-end pass and owner sign-off before
-scaling. Offline agent-bundle experiments keep checksums, repeat identities,
-and budgets separately from production evidence.
+scaling.
 
 - The final `CI` result rejects failed, cancelled, or unexpectedly skipped gates.
 

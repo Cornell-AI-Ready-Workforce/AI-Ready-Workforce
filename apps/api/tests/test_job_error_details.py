@@ -80,18 +80,6 @@ def test_segment_diagnostics_keep_only_known_mismatch_and_span_fields(message, e
     assert stored_job_error_detail(message) == expected
 
 
-@pytest.mark.parametrize("code,markers", [
-    ("hard_cap_exceeded", ""), ("unpriced_provider_receipt", "; provider_"),
-])
-def test_budget_diagnostics_keep_reason_codes(code, markers):
-    from app.services.agent_bundle_ab import BudgetExceededError
-    from app.services.job_errors import job_error_detail, stored_job_error_detail
-
-    expected = f"{code}{markers}; error_class=BudgetExceededError"
-    assert job_error_detail(BudgetExceededError(code + ":" + MARKER)) == expected
-    assert stored_job_error_detail(expected) == expected
-
-
 @pytest.mark.parametrize("message", [
     "private_candidate_words:" + MARKER,
     "variant_skill_invalid_private_candidate_words:" + MARKER,

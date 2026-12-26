@@ -9,9 +9,7 @@ from app.core.config import get_settings
 from app.providers.model_catalog import SUPPORTED_MODEL_IDS
 from app.providers.workspace_turn_messages import _workspace_tool_wire
 from app.services.candidate_workspace_tool_registry import (
-    CandidateWorkspaceToolRegistryError,
     UnsupportedCandidateWorkspaceToolModelError,
-    tool_definitions_for_names,
     tool_definitions_for_provider,
 )
 
@@ -296,11 +294,6 @@ def test_todo_is_not_offered_in_any_workspace_tool_profile(backend, monkeypatch)
     _set_executor_backend(monkeypatch, backend)
     for model_id in (*SUPPORTED_MODEL_IDS, "smoke-assistant-v1"):
         assert "todo" not in _tool_names(model_id)
-
-
-def test_todo_cannot_be_resolved_by_name() -> None:
-    with pytest.raises(CandidateWorkspaceToolRegistryError, match="candidate_workspace_tool_unknown:todo"):
-        tool_definitions_for_names(("todo",))
 
 
 def test_all_workspace_tool_schemas_use_plain_object_roots() -> None:

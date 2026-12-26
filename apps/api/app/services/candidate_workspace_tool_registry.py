@@ -313,18 +313,6 @@ WORKSPACE_TOOL_DEFINITIONS = tuple(
 )
 
 
-def tool_definitions_for_names(
-    names: tuple[str, ...],
-) -> tuple[AssistantToolDefinition, ...]:
-    """Resolve an explicit ordered tool manifest without consulting runtime settings."""
-
-    unknown = [name for name in names if name not in _DEFINITIONS_BY_NAME]
-    if unknown:
-        raise CandidateWorkspaceToolRegistryError(
-            f"candidate_workspace_tool_unknown:{','.join(unknown)}"
-        )
-    return tuple(_DEFINITIONS_BY_NAME[name] for name in names)
-
 class CandidateWorkspaceToolProvider(Protocol):
     model: str
 

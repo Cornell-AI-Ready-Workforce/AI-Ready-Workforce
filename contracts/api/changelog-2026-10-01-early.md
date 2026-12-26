@@ -115,9 +115,8 @@ Later changes: see [changelog-2026-10-01.md](changelog-2026-10-01.md).
   production prompt bytes without moving `0.9.1`. Existing
   `0.9.1` results can therefore represent either prompt state and are not
   comparable as one instrument. No score rows are relabeled or backfilled.
-  The `length_guard` evaluator arm and `voice_structure` assistant arm are
-  harness-only experiments; they do not ship in the production `0.9.2` prompt
-  bytes or change the default evaluator arm.
+  The `length_guard` evaluator arm ran only in the test harness. It did not
+  change the production `0.9.2` prompt bytes or the default evaluator arm.
 - Scorer `0.8.0` tightens evidence semantics for the behavioral Discernment
   and Diligence dimensions: `observed` now requires a cited affirmative session
   event or non-zero objective metric. Final-response or deliverable prose alone,

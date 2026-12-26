@@ -23,6 +23,6 @@ Later changes: see [changelog.md](changelog.md).
   New content uses `moves_content_v3`; readers accept v1, v2 and v3.
   Historical v1/v2 hashes exclude both new fields; v3 rebuilds use the reasons from raw content.
   Model prompts, response schemas, fingerprints and the scorer version remain unchanged.
-  The agent-bundle, pilot-reconstruction and moves-evidence rebuild readers accept research schemas `1.0`, `1.1` and `1.2`.
+  The pilot-reconstruction and moves-evidence rebuild readers accept research schemas `1.0`, `1.1` and `1.2`.
 - Tip-check ledger entries retain `original_kind` and, after a repair, `repaired_original_kind` (FB-20).
   Compare these fields with the normalized `kind` and `repaired_tip.kind` to measure the model's wrong-kind rate.

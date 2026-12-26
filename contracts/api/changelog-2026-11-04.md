@@ -21,7 +21,7 @@ Later changes: see [changelog.md](changelog.md).
 - Session creation refuses a `source_html_v1` pack material that fails the static checks or its stamp with 409 `source_pack_material_source_invalid:<attempt>:<material>:<rule>`.
 - `POST /v1/admin/policies/purge-expired` proof adds `context_quotes_purged`, the count of context items whose source quote text the purge cleared.
 - Research export schema `1.7`. Raw `artifact_revisions` rows add `format`. Raw `workspace_context_items.segments` can hold a source quote segment `{quote, quote_sha256, quote_verified}`, and the `context_added_to_chat` event carries `quote_verified`.
-  Schema 1.6 never shipped. The agent-bundle, pilot-reconstruction, Moves rebuild and WS27 corpus readers accept 1.0 to 1.7.
+  Schema 1.6 never shipped. The pilot-reconstruction, Moves rebuild and WS27 corpus readers accept 1.0 to 1.7.
   `output_html_v1` adds no export column. Its values appear in revision `format`, the save event `format`, context segments on output revisions and `instrument_snapshot.flow_config.material_formats`.
 - `POST /v1/operator/scenario-library/scenarios/import` takes `dry_run` (default false).
   A dry run runs every import check and the build and returns 200. It creates no scenario, revision, idempotency record or success audit row.

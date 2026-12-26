@@ -61,14 +61,6 @@ ALLOWED_ASSISTANT_EVIDENCE_EVENTS = frozenset(
 )
 
 
-def _read_page(result: dict[str, Any], arguments: dict[str, Any]) -> dict[str, Any]:
-    """Validate the read's offset and length, then return that part of the result."""
-    window = _read_range(arguments)
-    if window is None:
-        raise AssistantToolError("read_range_invalid")
-    return _truncate_read_result(result, offset=window[0], length=window[1])
-
-
 def _session_payload(session_id: str) -> dict[str, Any]:
     session = session_repository.get_session(session_id)
     if session is None:

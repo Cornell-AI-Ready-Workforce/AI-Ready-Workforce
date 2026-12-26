@@ -78,12 +78,11 @@ def test_pause_totals_include_open_pause_only_through_submission(submitted, expe
     assert summary["hidden_seconds_total"] == (11.5 if submitted else 0)
 
 
-def test_pause_schema_and_readers(tmp_path):
+def test_pause_schema_and_pilot_reader(tmp_path):
     import json
     from uuid import uuid4
     from zipfile import ZipFile
 
-    from app.services.agent_bundle_ab import read_verified_export
     from app.services.pilot_reconstruction import _read_archive
     from app.services.research_exports import _build_research_export
     from research_export_readme import EXPORT_README
@@ -100,5 +99,4 @@ def test_pause_schema_and_readers(tmp_path):
         events = json.loads(archive.read("schema/events.json"))["events"]
         for name in ("session_timebox_paused", "session_timebox_resumed"):
             assert events[name]["allowed_producers"] == ["session_lifecycle"]
-    assert read_verified_export(path, expected_kind="derived").manifest["export_schema_version"] == "1.12"
     assert _read_archive(path, "derived").manifest["export_schema_version"] == "1.12"
