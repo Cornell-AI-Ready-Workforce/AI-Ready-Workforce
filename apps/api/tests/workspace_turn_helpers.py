@@ -346,3 +346,14 @@ def _run_mocked_write_turn(
         headers=candidate_headers,
     )
     return session_id, arguments, response, conversation
+
+
+class WorkerCrash(BaseException):
+    """Ends a turn where no handler can record its failure, as a killed process does."""
+
+
+def forget_leases():
+    """Age the lease of a crash that one test process simulates; it would still be fresh."""
+    from app.services.candidate_workspace_turn import turn_lease
+
+    turn_lease._lease_store.cache_clear()

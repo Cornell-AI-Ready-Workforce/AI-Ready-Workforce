@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
@@ -29,6 +29,7 @@ from app.services.candidate_workspace_turn.replay_validation import recoverable_
 from app.services.candidate_workspace_turn.lifecycle import (
     TURN_ACTIVITY, _assistant_tool_invocation_id, _assistant_turn_stale_after, _coerce_datetime, _event_occurred_at,
 )
+from app.services.candidate_workspace_turn.turn_lease import lease_remaining
 
 
 @dataclass(frozen=True)
@@ -283,6 +284,9 @@ def _claim_stale_resume(
 
     def still_stale(current: list[dict[str, Any]]) -> None:
         _reject_if_terminal(turn_id=turn_id)(current)
+        remaining = lease_remaining(turn_id)
+        if remaining is not None and remaining > timedelta(0):
+            raise CandidateWorkspaceAssistantTurnError("assistant_turn_in_progress")
         # The worker may have continued between the event snapshot and the claim.
         for event in reversed(current):
             if _event_position(event) <= last_position:

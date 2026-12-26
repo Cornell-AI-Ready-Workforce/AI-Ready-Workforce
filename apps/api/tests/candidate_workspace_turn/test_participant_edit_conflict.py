@@ -420,6 +420,8 @@ def test_resume_after_conflict(turn, monkeypatch):
     assert row["result"] == turn.results[-1]
     turn.conflict("16")
     monkeypatch.setattr("app.services.candidate_workspace_turn.resume._assistant_turn_stale_after", timedelta)
+    # The first worker's lease is seconds old here, but a real restart leaves it to go stale.
+    monkeypatch.setattr("app.services.candidate_workspace_turn.resume.lease_remaining", lambda _turn_id: None)
     resumed = turn.run(turn.write("16\nC", call_id="retry"))
     assert resumed["message"]["body"] == "Done."
     assert turn.results == [row["result"]] * 3

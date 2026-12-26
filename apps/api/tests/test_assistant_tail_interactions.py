@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from workspace_turn_helpers import _post_message, _session
+from workspace_turn_helpers import _post_message, _session, forget_leases
 from app.providers.registry import invalidate_tenant_provider_cache
 from app.services.candidate_workspace_turn.loop import MAX_ASSISTANT_TOOL_STEPS
 from app.repositories.store import store
@@ -72,6 +72,7 @@ def test_turn_resumes_a_persisted_interaction_error_after_a_process_crash(client
 
     # Past the resume lease, but still inside the 15-minute orphan window.
     stale = datetime.now(timezone.utc) - timedelta(minutes=9)
+    forget_leases()
     with SessionLocal() as db:
         db.execute(update(EventLogModel).where(EventLogModel.session_id == session_id).values(occurred_at=stale))
         db.execute(update(CandidateWorkspaceToolInvocationModel).where(CandidateWorkspaceToolInvocationModel.session_id == session_id).values(updated_at=stale))

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
 from datetime import datetime, timedelta, timezone
 from math import ceil
 from typing import Any, Callable
@@ -21,9 +20,10 @@ from app.services.candidate_workspace_turn.errors import (
 from app.services.candidate_workspace_turn.events import (
     _append_event, _event_position, _reject_append_if_cancelled, _reject_if_terminal,
 )
+from app.services.candidate_workspace_turn.turn_lease import RELEASE_AFTER_SECONDS, TURN_LEASE_LOST, lease_remaining
 
-# A crashed API process cannot finish its turns; after
-# this window, a conversation read or the next start terminalizes the orphan.
+# A crashed API process cannot finish its turns. Without lease proof of the crash
+# (turn_lease), a conversation read or the next start settles the orphan after this window.
 ASSISTANT_TURN_ORPHAN_TTL = timedelta(minutes=15)
 
 
@@ -113,6 +113,20 @@ TURN_ACTIVITY = {
 }
 
 
+def record_turn_lease_lost(session_id: UUID | str, *, turn_id: str, request_message_id: str) -> None:
+    """Keep the 15-minute rule for a live turn whose process cannot renew its lease."""
+    try:
+        _append_event(
+            UUID(str(session_id)),
+            TURN_LEASE_LOST,
+            {"actor_type": "assistant", "assistant_turn_id": turn_id, "request_message_id": request_message_id},
+            producer_event_id=f"turn-lease-lost:{turn_id}",
+            guard=_reject_if_terminal(turn_id=turn_id),
+        )
+    except (_AssistantTurnAlreadyCancelled, _AssistantTurnAlreadyFinished):
+        pass
+
+
 class _TurnAdvanced(Exception):
     """Work committed after the reader loaded an apparently abandoned turn."""
 
@@ -162,9 +176,9 @@ def _reject_start_if_other_turn_active(
 def settle_orphaned_assistant_turn(
     session_id: UUID,
     active_start: dict[str, Any],
-    events: Iterable[dict[str, Any]],
+    events: list[dict[str, Any]],
 ) -> datetime | None:
-    """Return the active deadline. On settlement or a concurrent advance, reload the turn."""
+    """Return when to check an active turn again. On settlement or a concurrent advance, reload the turn."""
     earliest = assistant_turn_orphan_expires_at(_assistant_turn_started_at(active_start))
     payload = active_start["payload"]
     assistant_turn_id = str(payload["assistant_turn_id"])
@@ -174,7 +188,8 @@ def settle_orphaned_assistant_turn(
             "assistant_turn_state_malformed"
         )
 
-    def deadline(rows: Iterable[dict[str, Any]]) -> datetime:
+    def deadline(rows: list[dict[str, Any]]) -> tuple[datetime, bool]:
+        """When the turn can be released, and whether a lease can still bring that forward."""
         latest = max((
             _event_occurred_at(row) for row in rows
             if row["event_type"] in TURN_ACTIVITY
@@ -182,15 +197,26 @@ def settle_orphaned_assistant_turn(
             and data.get("assistant_turn_id") == assistant_turn_id
             and data.get("request_message_id") == request_message_id
         ), default=None)
-        return max(earliest, latest + _assistant_turn_stale_after()) if latest else earliest
+        limit = max(earliest, latest + _assistant_turn_stale_after()) if latest else earliest
+        if any(
+            row["event_type"] == TURN_LEASE_LOST
+            and isinstance(data := row.get("payload"), dict)
+            and data.get("assistant_turn_id") == assistant_turn_id
+            for row in rows
+        ):
+            return limit, False
+        remaining = lease_remaining(assistant_turn_id)
+        return (limit, True) if remaining is None else (min(limit, _now_utc() + remaining), False)
 
-    expiry = deadline(events)
+    expiry, recheck = deadline(events)
     if _now_utc() < expiry:
-        return expiry
+        # The key can appear after an unreadable moment. A longer validator would hide a later crash.
+        return min(expiry, _now_utc() + timedelta(seconds=RELEASE_AFTER_SECONDS)) if recheck else expiry
 
     def still_idle(current: list[dict[str, Any]]) -> None:
         _reject_if_terminal(turn_id=assistant_turn_id)(current)
-        if _now_utc() < deadline(current):
+        # Read the clock last: a lease deadline of "now" must not look like the future.
+        if deadline(current)[0] > _now_utc():
             raise _TurnAdvanced
 
     try:

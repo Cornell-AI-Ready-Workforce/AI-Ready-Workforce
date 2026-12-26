@@ -42,6 +42,7 @@ from app.services.candidate_workspace_turn.lifecycle import (
     _reject_start_if_other_turn_active,
     _require_failed_turn_for_retry,
     _require_request_message,
+    record_turn_lease_lost,
 )
 from app.services.candidate_workspace_turn.loop import _run_tool_steps
 from app.services.candidate_workspace_turn.prompt import _assistant_request_content
@@ -49,6 +50,7 @@ from app.services.candidate_workspace_turn.replay import _existing_outcome
 from app.services.candidate_workspace_turn.replies import _finalize_text_reply
 from app.services.candidate_workspace_turn.resume import _AssistantTurnResumeState
 from app.services.candidate_workspace_turn.start_signal import notify_turn_started
+from app.services.candidate_workspace_turn.turn_lease import TurnLease
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +62,26 @@ def run_candidate_workspace_assistant_turn(
     request_message_id: str,
     retry_of_assistant_turn_id: str | None = None,
     request_received_at: float | None = None,
+) -> dict[str, Any]:
+    with TurnLease() as lease:
+        return _run_turn(
+            session_id=session_id,
+            user=user,
+            request_message_id=request_message_id,
+            retry_of_assistant_turn_id=retry_of_assistant_turn_id,
+            request_received_at=request_received_at,
+            lease=lease,
+        )
+
+
+def _run_turn(
+    *,
+    session_id: UUID,
+    user: UserContext,
+    request_message_id: str,
+    retry_of_assistant_turn_id: str | None,
+    request_received_at: float | None,
+    lease: TurnLease,
 ) -> dict[str, Any]:
     turn_started = monotonic() if request_received_at is None else request_received_at
     # Retries end by the request timeout after the start; the stale window adds executor + 15 s after that.
@@ -106,18 +128,27 @@ def run_candidate_workspace_assistant_turn(
             raise
         # A transport retry still posts the original message ID. Claim the
         # normal failed-turn retry, with its own start and single retry slot.
-        return run_candidate_workspace_assistant_turn(
+        return _run_turn(
             session_id=session_id,
             user=user,
             request_message_id=request_message_id,
             retry_of_assistant_turn_id=turn_id,
             request_received_at=turn_started,
+            lease=lease,
         )
     resume_state = (
         existing if isinstance(existing, _AssistantTurnResumeState) else None
     )
     if isinstance(existing, dict):
         return existing
+
+    def hold_lease() -> None:
+        lease.hold(turn_id, record_loss=lambda: record_turn_lease_lost(
+            session_id, turn_id=turn_id, request_message_id=request_message_id,
+        ))
+
+    if resume_state is not None:
+        hold_lease()
 
     positions = event_positions(start_events)
     del start_events
@@ -193,6 +224,7 @@ def run_candidate_workspace_assistant_turn(
 
     def claim_started_turn() -> dict[str, Any] | None:
         _guard_assistant_turn_start(session_id)
+        hold_lease()
         retry_events = [] if retry_event_payload is None else [{
             "event_type": "assistant_turn_retry_requested",
             "payload": {**base_event_payload, **retry_event_payload},

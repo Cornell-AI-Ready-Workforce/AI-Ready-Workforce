@@ -577,9 +577,7 @@ def test_assistant_stale_resume_retries_without_repeating_read(assistant_retry_t
     from app.models.events import EventLogModel
     from app.models.workspace import CandidateWorkspaceToolInvocationModel
     from app.services import candidate_workspace_assistant_turn as turns
-
-    class WorkerCrash(BaseException):
-        pass
+    from workspace_turn_helpers import WorkerCrash, forget_leases
 
     turn = assistant_retry_turn
     turn['outcomes'].extend([
@@ -595,6 +593,7 @@ def test_assistant_stale_resume_retries_without_repeating_read(assistant_retry_t
     assert not any(event['event_type'] in {'assistant_turn_completed', 'assistant_turn_failed'} for event in events)
 
     stale = datetime.now(timezone.utc) - timedelta(minutes=9)
+    forget_leases()
     with SessionLocal() as db:
         for event in db.scalars(select(EventLogModel).where(EventLogModel.session_id == turn['session_id'])):
             event.occurred_at = stale

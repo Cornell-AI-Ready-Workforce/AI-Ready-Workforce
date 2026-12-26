@@ -15,6 +15,7 @@ from app.services.candidate_workspace_turn.errors import (
 from app.services.candidate_workspace_turn.events import _append_event, _event_position
 from app.services.candidate_workspace_turn.interaction_tools import _successful_question
 from app.services.candidate_workspace_turn.lifecycle import TURN_ACTIVITY, settle_orphaned_assistant_turn
+from app.services.candidate_workspace_turn.turn_lease import TURN_LEASE_LOST
 from app.services.candidate_workspace_turn.replay_validation import (
     _prepare_chain_validators,
     interrupted_prepare,
@@ -43,6 +44,7 @@ def _existing_outcome(
         "assistant_turn_cancelled",
         "assistant_turn_completed",
         "assistant_turn_failed",
+        TURN_LEASE_LOST,
         *TURN_ACTIVITY,
     }
     linked = [
