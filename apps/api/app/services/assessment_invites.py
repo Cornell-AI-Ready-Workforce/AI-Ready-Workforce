@@ -333,7 +333,7 @@ def _ses_client(config: InviteDeliveryConfig) -> Any:
 
     # The default waits 60 s three times in a worker slot. SES has no idempotency token, so each
     # botocore retry after a read timeout can send the message again. The job owns that retry.
-    client_config = Config(connect_timeout=3, read_timeout=10, retries={"total_max_attempts": 1})
+    client_config = Config(connect_timeout=3, read_timeout=60, retries={"total_max_attempts": 1})
     return boto3.client("sesv2", region_name=config.ses_region, config=client_config)
 
 

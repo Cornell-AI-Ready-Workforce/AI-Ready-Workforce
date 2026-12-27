@@ -13,12 +13,12 @@ def aws_environment(monkeypatch):
         monkeypatch.setenv(name, value)
 
 
-def test_ses_client_has_short_deadlines_and_sends_once() -> None:
+def test_ses_client_waits_for_acceptance_and_sends_once() -> None:
     client = _ses_client(InviteDeliveryConfig(
         provider="ses", from_email="a@example.test", api_key=None,
         app_base_url="https://example.test", ses_region="us-east-1"))
     config = client.meta.config
-    assert (config.connect_timeout, config.read_timeout, config.retries["total_max_attempts"]) == (3, 10, 1)
+    assert (config.connect_timeout, config.read_timeout, config.retries["total_max_attempts"]) == (3, 60, 1)
     assert client.meta.region_name == "us-east-1"
 
 
