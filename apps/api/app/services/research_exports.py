@@ -455,6 +455,8 @@ def _run_scope(
     run_id: UUID,
     tenant_id: str,
 ) -> tuple[Any, list[Any], list[Any], list[dict[str, Any]]]:
+    # All batches must describe the same run.
+    db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     try:
         run = db.execute(
             select(AssessmentRunModel)
@@ -1014,16 +1016,9 @@ def _stream_research_export(
     write_run: Callable[[Session, _RecordWriter], list[dict[str, Any]]],
 ) -> BinaryIO:
     """Build one archive on disk. write_run writes the records and returns the manifest sessions."""
+    archive_file = None
     try:
-        archive_file = NamedTemporaryFile(mode="w+b", suffix=".zip", buffering=0)
-    except OSError as exc:
-        logger.warning(
-            "research export record fetch failed record_class=%s error_type=%s",
-            "archive",
-            type(exc).__name__,
-        )
-        raise ResearchExportUnavailableError("archive") from exc
-    try:
+        archive_file = NamedTemporaryFile(mode="w+b", suffix=".zip")
         with ExitStack() as stack:
             files: dict[str, BinaryIO] = {}
             counts: dict[str, int] = {}
@@ -1038,7 +1033,8 @@ def _stream_research_export(
                     for row in rows:
                         _assert_token_free(row, location=f"records.{record_class}[{counts[record_class]}]")
                         body = records_jsonl([row])
-                        files[record_class].write(body)
+                        if files[record_class].write(body) != len(body):
+                            raise OSError("short record write")
                         checksums[record_class].update(body)
                         counts[record_class] += 1
 
@@ -1078,7 +1074,8 @@ def _stream_research_export(
         archive_file.seek(0)
         return archive_file
     except BaseException as exc:
-        archive_file.close()
+        if archive_file is not None:
+            archive_file.close()
         if isinstance(exc, (SQLAlchemyError, TenantRoutingError)):
             logger.warning(
                 "research export record fetch failed record_class=%s error_type=%s",
@@ -1127,8 +1124,6 @@ def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
 
 
 def _write_derived_run(db: Session, write_records: _RecordWriter, *, run_id: UUID, tenant_id: str) -> list[dict[str, Any]]:
-    # One snapshot for every read, so each exported score row has its run in score_runs.
-    db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     run, participants, sessions, session_manifest = _run_scope(db, run_id=run_id, tenant_id=tenant_id)
     _assert_token_free(session_manifest, location="manifest.sessions")
     participants_by_session: dict[str, list[Any]] = defaultdict(list)

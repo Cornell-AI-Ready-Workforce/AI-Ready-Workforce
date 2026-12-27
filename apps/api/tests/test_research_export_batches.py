@@ -25,3 +25,38 @@ def test_export_reads_one_batch_of_sessions(client, admin_headers, monkeypatch, 
     monkeypatch.setattr(research_exports, "_SESSION_BATCH", 1)
     assert export_job(client, path, headers=admin_headers).content == expected
     assert max(batches) == 1
+
+
+def test_raw_batches_share_the_run_snapshot(client, admin_headers, monkeypatch):
+    from uuid import UUID
+
+    from app.db.session import SessionLocal
+    from app.models.sessions import SessionModel
+    from app.services import research_exports
+
+    run, ids = _seed_attempt_pair(client, admin_headers)
+    monkeypatch.setattr(research_exports, "_SESSION_BATCH", 1)
+    first, second = sorted(ids)
+    with SessionLocal.begin() as db:
+        for key in ids:
+            session = db.get(SessionModel, key)
+            session.status = "active"
+            session.final_response = None
+
+    submissions = []
+
+    def collect(records):
+        if not records.get("submissions"):
+            return
+        submissions.extend(records["submissions"])
+        if len(submissions) == 1:
+            # Seeing only the second submission would describe a state that never existed.
+            for key in (first, second):
+                with SessionLocal.begin() as writer:
+                    session = writer.get(SessionModel, key)
+                    session.status = "submitted"
+                    session.final_response = "submitted"
+
+    with SessionLocal() as db:
+        research_exports._write_raw_run(db, collect, run_id=UUID(run["id"]), tenant_id="tenant_a")
+    assert [(row["session_id"], row["status"]) for row in submissions] == [(first, "active"), (second, "active")]
