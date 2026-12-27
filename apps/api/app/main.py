@@ -208,7 +208,7 @@ def _request_id_for(request: Request) -> str:
     if isinstance(request_id, str) and request_id:
         return request_id
     header_id = request.headers.get("x-request-id")
-    if isinstance(header_id, str) and header_id:
+    if header_id and len(header_id) <= 255 and header_id.isascii() and header_id.isprintable():
         return header_id
     return str(uuid4())
 
@@ -303,7 +303,7 @@ async def auth_middleware(request: Request, call_next):
 
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
-    request_id = request.headers.get("x-request-id") or str(uuid4())
+    request_id = _request_id_for(request)
     request.state.request_id = request_id
     token = set_request_id(request_id)
     poll_token = poll_database_work.set(
