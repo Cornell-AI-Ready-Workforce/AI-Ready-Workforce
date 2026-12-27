@@ -8,7 +8,7 @@ import re
 import shutil
 from collections import defaultdict
 from collections.abc import Callable
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from functools import partial
 from itertools import batched
 from tempfile import NamedTemporaryFile, TemporaryFile
@@ -1015,7 +1015,7 @@ def _stream_research_export(
     *, run_id: UUID, tenant_id: str, export_kind: str, record_class_notes: dict[str, str],
     write_run: Callable[[Session, _RecordWriter], list[dict[str, Any]]],
 ) -> BinaryIO:
-    """Build one archive on disk. write_run writes the records and returns the manifest sessions."""
+    """Stream records into a ZIP file on disk."""
     archive_file = None
     try:
         archive_file = NamedTemporaryFile(mode="w+b", suffix=".zip")
@@ -1075,7 +1075,8 @@ def _stream_research_export(
         return archive_file
     except BaseException as exc:
         if archive_file is not None:
-            archive_file.close()
+            with suppress(OSError):
+                archive_file.close()
         if isinstance(exc, (SQLAlchemyError, TenantRoutingError)):
             logger.warning(
                 "research export record fetch failed record_class=%s error_type=%s",
