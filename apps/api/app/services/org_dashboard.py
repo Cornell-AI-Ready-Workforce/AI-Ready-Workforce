@@ -4,6 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
 from statistics import mean, median
 
+from app.db.id_array import any_id
 from app.schemas.org_portal import (
     OrgDashboardChangeStatistic,
     OrgDashboardDaily,
@@ -60,11 +61,13 @@ def employee_population(db, tenant_id):
     group_ids = {root.attempt_group_id for root, _, _ in roots if root.attempt_group_id}
     attempts = list(db.scalars(select(AssessmentParticipantModel).where(
         AssessmentParticipantModel.organization_id == tenant_id,
-        or_(AssessmentParticipantModel.id.in_(root_ids), AssessmentParticipantModel.attempt_group_id.in_(group_ids)))))
+        or_(AssessmentParticipantModel.id == any_id(root_ids),
+            AssessmentParticipantModel.attempt_group_id == any_id(group_ids)))))
     session_ids = [row.session_id for row in attempts if row.session_id]
     sessions = session_gates(db, tenant_id, session_ids)
     entries = dict(db.execute(select(EventLogModel.session_id, func.min(EventLogModel.created_at)).where(
-        EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids), EventLogModel.event_type == SESSION_STARTED,
+        EventLogModel.tenant_id == tenant_id, EventLogModel.session_id == any_id(session_ids),
+        EventLogModel.event_type == SESSION_STARTED,
         EventLogModel.producer == 'session_lifecycle', EventLogModel.actor == 'system',
         EventLogModel.trust_class == 'server_authoritative').group_by(EventLogModel.session_id)).all())
     results = db.execute(serving_dimensions(tenant_id, session_ids=session_ids)).all()
