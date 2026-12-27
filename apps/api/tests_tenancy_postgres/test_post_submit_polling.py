@@ -1,4 +1,7 @@
 """Post-submit version reads remain invisible under another tenant's RLS."""
+from datetime import datetime, timezone
+from functools import partial
+
 import pytest
 from sqlalchemy import delete, update
 from uuid import uuid4
@@ -8,6 +11,7 @@ from app.models.assessments import AssessmentParticipantModel, AssessmentRunMode
 from app.models.organizations import OrganizationModel
 from app.models.entities import ReportModel, ScoreRunModel
 from app.models.sessions import SessionModel
+from app.models.workspace import CandidateWorkspaceMessageModel
 from app.repositories import post_submit_poll
 from app.repositories.sql_store import SQLStore
 from tests_tenancy_postgres.test_event_stream_append_only import _factory, _seed_event, _seed_session
@@ -16,7 +20,7 @@ from tests_tenancy_postgres.test_score_history_append_only import _result_values
 pytestmark = [pytest.mark.tenancy, pytest.mark.postgres]
 
 
-@pytest.mark.parametrize("endpoint", ["debrief", "scoring-job", "self-assessment"])
+@pytest.mark.parametrize("endpoint", ["debrief", "scoring-job", "self-assessment", "feedback-chat"])
 def test_post_submit_versions_obey_principal_and_claimed_tenant(owner_engine, runtime_engine, monkeypatch, endpoint, request):
     from app.repositories import org_study_completion
 
@@ -49,8 +53,10 @@ def test_post_submit_versions_obey_principal_and_claimed_tenant(owner_engine, ru
         db.commit()
     monkeypatch.setattr(post_submit_poll, "get_session_for_tenant", lambda tenant_id: _factory(runtime_engine)())
     monkeypatch.setattr(org_study_completion, "SessionLocal", _factory(runtime_engine))
+    read_version = partial(post_submit_poll.post_submit_poll_version, session_id, endpoint=endpoint,
+                           pending_reply_cutoff=datetime.now(timezone.utc))
     with with_principal(PrincipalContext(tenant_id=target, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
-        version = post_submit_poll.post_submit_poll_version(session_id, tenant_id=target, candidate_id="cand", endpoint=endpoint)
+        version = read_version(tenant_id=target, candidate_id="cand")
         assert version is not None
         # Even a foreign source-session reference must not observe publication
         # or event changes in another tenant's operational rows.
@@ -58,6 +64,10 @@ def test_post_submit_versions_obey_principal_and_claimed_tenant(owner_engine, ru
         with _factory(owner_engine)() as db:
             db.execute(update(OrganizationModel).where(OrganizationModel.id == other).values(study_completion_code="changed"))
             db.execute(update(AssessmentRunModel).where(AssessmentRunModel.id == other_run).values(status="closed"))
+            db.add(CandidateWorkspaceMessageModel(
+                message_id=str(uuid4()), tenant_id=other, session_id=other_session_id,
+                role="candidate", body="fixture", seq=1, created_by_actor="candidate",
+            ))
             db.add(ScoreRunModel(id=run_id, tenant_id=other, session_id=other_session_id,
                 scorer_version="0.2.0", rubric_record_id="r1", rubric_version="1.0", status="running", is_current=False))
             db.commit()
@@ -67,14 +77,14 @@ def test_post_submit_versions_obey_principal_and_claimed_tenant(owner_engine, ru
             result_values=values, report_payload={"session_id": other_session_id, "score_result": {"id": values["id"], "score_run_id": run_id}},
             scorer_version="0.2.0", model_id_served=None)
         _seed_event(owner_engine, other, other_session_id, 1)
-        assert post_submit_poll.post_submit_poll_version(session_id, tenant_id=target, candidate_id="cand", endpoint=endpoint) == version
+        assert read_version(tenant_id=target, candidate_id="cand") == version
         with _factory(owner_engine).begin() as db:
             db.execute(update(OrganizationModel).where(OrganizationModel.id == target).values(study_completion_code="changed"))
-        updated_version = post_submit_poll.post_submit_poll_version(session_id, tenant_id=target, candidate_id="cand", endpoint=endpoint)
+        updated_version = read_version(tenant_id=target, candidate_id="cand")
         assert updated_version is not None
         assert (updated_version != version) is (endpoint == "debrief")
-        assert post_submit_poll.post_submit_poll_version(session_id, tenant_id=other, candidate_id="cand", endpoint=endpoint) is None
-        assert post_submit_poll.post_submit_poll_version(session_id, tenant_id=target, candidate_id="another", endpoint=endpoint) is None
+        assert read_version(tenant_id=other, candidate_id="cand") is None
+        assert read_version(tenant_id=target, candidate_id="another") is None
     with with_principal(PrincipalContext(tenant_id=other, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
         for claimed_tenant in (other, target):
-            assert post_submit_poll.post_submit_poll_version(session_id, tenant_id=claimed_tenant, candidate_id="cand", endpoint=endpoint) is None
+            assert read_version(tenant_id=claimed_tenant, candidate_id="cand") is None

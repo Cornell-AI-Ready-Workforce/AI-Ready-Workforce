@@ -121,7 +121,7 @@ def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: s
                 _versions(AssessmentRunModel, AssessmentRunModel.id,
                           AssessmentRunModel.organization_id == tenant_id, AssessmentRunModel.id.in_(run_ids)),
             ])
-        if endpoint == "debrief":
+        if endpoint in {"debrief", "feedback-chat"}:
             versions.append(_versions(CandidateWorkspaceMessageModel, CandidateWorkspaceMessageModel.message_id,
                 CandidateWorkspaceMessageModel.tenant_id == tenant_id, CandidateWorkspaceMessageModel.session_id.in_(session_ids)))
         values = list(db.execute(select(epoch, *versions)).one())

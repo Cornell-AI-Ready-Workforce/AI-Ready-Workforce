@@ -34,3 +34,29 @@ def test_chat_poll_answers_304_until_the_reply_changes(client, admin_headers, mo
         db.commit()
     failed = poll(pending.headers["ETag"])
     assert failed.status_code == 200 and failed.json()["messages"][-1]["status"] == "failed"
+
+
+def test_chat_poll_invalidates_on_workspace_message_edit(client, admin_headers, monkeypatch):
+    from uuid import uuid4
+
+    from app.models.workspace import CandidateWorkspaceMessageModel
+
+    context = chat_context(client, admin_headers, monkeypatch)
+    url = f"/v1/sessions/{context['session_id']}/feedback-chat"
+    message_id = str(uuid4())
+    with get_session_for_tenant("tenant_a") as db:
+        db.add(CandidateWorkspaceMessageModel(
+            message_id=message_id, tenant_id="tenant_a", session_id=context["session_id"],
+            role="candidate", body="first", seq=100, created_by_actor="candidate",
+        ))
+        db.commit()
+    client.get(url, headers=context["headers"])
+    etag = client.get(url, headers=context["headers"]).headers["ETag"]
+    headers = {**context["headers"], "If-None-Match": etag}
+    assert client.get(url, headers=headers).status_code == 304
+    with get_session_for_tenant("tenant_a") as db:
+        db.get(CandidateWorkspaceMessageModel, message_id).body = "second"
+        db.commit()
+    changed = client.get(url, headers=headers)
+    assert changed.status_code == 200
+    assert changed.headers["ETag"] != etag
