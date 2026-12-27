@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Iterator, Literal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app.services.job_errors import job_error_detail
 from app.core.principal_context import (
@@ -468,18 +468,6 @@ def _invite_from_payload(payload: dict[str, object], *, org_slug: str) -> Pendin
     )
 
 
-def _created_invite_from_payload(
-    payload: dict[str, object],
-    *,
-    org_slug: str,
-    invite_token: str,
-) -> TeamInviteCreateResponse:
-    return TeamInviteCreateResponse(
-        **_invite_from_payload(payload, org_slug=org_slug).model_dump(),
-        invite_token=invite_token,
-    )
-
-
 def list_pending_invites(organization_id: str) -> list[PendingInvite]:
     org = get_organization(organization_id)
     rows = [
@@ -503,8 +491,12 @@ def create_invite(
     invite_token = uuid4().hex
     invite_token_hash = hash_org_invite_token(invite_token)
     with SessionLocal.begin() as db:
-        # Lock by ID so a concurrent accept or revoke cannot turn the pending
-        # lookup into a miss and cause a new invite to be created.
+        # Serialize creators even when there is no row to lock.
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"org_invite:{len(organization_id)}:{organization_id}:{normalized_email}"},
+        )
+        # Lock by ID so a concurrent accept or revoke cannot look like a missing row.
         invite_id = db.scalar(
             select(OrgInviteModel.id).where(
                 OrgInviteModel.organization_id == organization_id,
@@ -545,7 +537,10 @@ def create_invite(
             updated_at=now.isoformat(),
         )
         store.org_invites.set_in_session(db, invite_id, payload)
-        return _created_invite_from_payload(payload, org_slug=org.slug, invite_token=invite_token)
+        return TeamInviteCreateResponse(
+            **_invite_from_payload(payload, org_slug=org.slug).model_dump(),
+            invite_token=invite_token,
+        )
 
 
 def send_org_invite(

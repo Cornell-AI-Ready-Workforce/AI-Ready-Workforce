@@ -20,9 +20,9 @@ from app.services.org_invite_revoke import revoke_invite
 from app.services.org_invite_tokens import hash_org_invite_token
 
 
-def _create(role, tenant="tenant_a"):
+def _create(role, tenant="tenant_a", email="renew@example.test"):
     return create_invite(
-        organization_id=tenant, email="renew@example.test", role=role, invited_by_user_id="admin_1",
+        organization_id=tenant, email=email, role=role, invited_by_user_id="admin_1",
     )
 
 
@@ -43,14 +43,18 @@ def _wait_for_blocker(db, pid):
             return waiter
         db.rollback()
         time.sleep(0.02)
-    pytest.fail("invite writer did not wait for the row lock")
+    pytest.fail("invite writer did not wait for the expected blocker")
 
 
 def _race(invite, first, second):
-    # Queue both operations before releasing the row. The second waits behind the first.
+    # Queue both operations before releasing the first. The second waits behind the first.
     with ThreadPoolExecutor(max_workers=2) as pool:
         with SessionLocal.begin() as holder, SessionLocal() as probe:
-            holder.get(OrgInviteModel, invite.invite_id, with_for_update=True)
+            if invite is None:
+                # Let both lookups run but hold the first INSERT until the other creator waits.
+                holder.execute(text("LOCK TABLE org_invites IN SHARE MODE"))
+            else:
+                holder.get(OrgInviteModel, invite.invite_id, with_for_update=True)
             pid = holder.scalar(text("SELECT pg_backend_pid()"))
             winner = pool.submit(first)
             first_pid = _wait_for_blocker(probe, pid)
@@ -64,6 +68,17 @@ def _assert_conflict(error):
     assert isinstance(error, HTTPException)
     assert error.status_code == 409
     assert error.detail == PENDING_INVITE_EXISTS_DETAIL
+
+
+def test_only_one_initial_creation_wins(client):
+    winner, error = _race(
+        None, partial(_create, "hiring_specialist"), partial(_create, "admin", email=" Renew@Example.Test "),
+    )
+    _assert_conflict(error)
+    stored, = store.org_invites.values_where(organization_id="tenant_a", status="pending")
+    assert stored["id"] == winner.invite_id
+    assert stored["role"] == winner.role == "hiring_specialist"
+    assert stored["invite_token_hash"] == hash_org_invite_token(winner.invite_token)
 
 
 def test_only_one_renewal_wins(client):
