@@ -8,7 +8,13 @@ const WORKSPACE_QUERY = "(width >= 48rem)"
 // Safari has no requestIdleCallback.
 const IDLE_FALLBACK_MS = 200
 
+function isWideEnough(): boolean {
+  return window.matchMedia(WORKSPACE_QUERY).matches
+}
+
 function loadWorkspace(): void {
+  // The window can narrow between the schedule and this call.
+  if (!isWideEnough()) return
   // A deploy can remove the file while the page is open. The workspace route
   // then loads its own code, so a failure here needs no message.
   import("./cowork-workspace-session").catch(() => {})
@@ -26,7 +32,7 @@ function preloadWhenIdle(): () => void {
 /** Puts the workspace code in the browser cache while the participant reads the launch page. */
 export function WorkspacePreload() {
   useMountEffect(() => {
-    if (!window.matchMedia(WORKSPACE_QUERY).matches) return
+    if (!isWideEnough()) return
     if (document.readyState === "complete") return preloadWhenIdle()
 
     let cancelPreload: (() => void) | undefined

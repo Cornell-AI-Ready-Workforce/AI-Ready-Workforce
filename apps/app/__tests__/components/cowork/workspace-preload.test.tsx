@@ -8,6 +8,12 @@ const workspaceLoaded = vi.fn()
 let idle: (() => void) | null
 let wide: boolean
 
+// By default Vitest also installs its own requestIdleCallback, which hides the timer path.
+function stubBrowserWithoutIdleCallback() {
+  vi.stubGlobal("requestIdleCallback", undefined)
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+}
+
 function setReadyState(state: DocumentReadyState) {
   vi.spyOn(document, "readyState", "get").mockReturnValue(state)
 }
@@ -54,8 +60,7 @@ describe("workspace preload", () => {
   })
 
   it("loads the workspace code on a timer in a browser without requestIdleCallback", async () => {
-    vi.stubGlobal("requestIdleCallback", undefined)
-    vi.useFakeTimers()
+    stubBrowserWithoutIdleCallback()
     render(<WorkspacePreload />)
     expect(workspaceLoaded).not.toHaveBeenCalled()
 
@@ -70,6 +75,23 @@ describe("workspace preload", () => {
     render(<WorkspacePreload />)
 
     expect(idle).toBeNull()
+  })
+
+  it.each(["idle callback", "timer"])("does not load if the screen becomes too narrow before the %s runs", async (path) => {
+    if (path === "timer") stubBrowserWithoutIdleCallback()
+    render(<WorkspacePreload />)
+    wide = false
+
+    if (path === "timer") {
+      expect(vi.getTimerCount()).toBe(1)
+      vi.runAllTimers()
+      vi.useRealTimers()
+    } else {
+      idle!()
+    }
+    await vi.dynamicImportSettled()
+
+    expect(workspaceLoaded).not.toHaveBeenCalled()
   })
 
   it.each(["before the page has loaded", "before the browser is idle"])("stops when it unmounts %s", (moment) => {
