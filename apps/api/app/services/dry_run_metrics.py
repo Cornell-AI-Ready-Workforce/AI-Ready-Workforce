@@ -112,9 +112,9 @@ def compute_session_metrics(
         str(session.id): session for session in session_repository.list_session_rows(tenant_id)
         if session.status != "void" and not session.is_preview
     }
-    # None marks a retired score.
-    scores: dict[str, ScoreResult | None] = {
-        key: None if is_retired_protocol(stored_scoring_protocol(payload)) else ScoreResult.model_validate(payload)
+    scores = {
+        key: (None, SCORING_PROTOCOL_RETIRED) if is_retired_protocol(stored_scoring_protocol(payload))
+        else (ScoreResult.model_validate(payload).overall_score, None)
         for key, payload in store.current_score_results(set(sessions), tenant_id=tenant_id)
     }
     with get_session_for_tenant(tenant_id) as db:
@@ -128,7 +128,7 @@ def compute_session_metrics(
 
     rows: list[DryRunSessionMetrics] = []
     for key, session in sessions.items():
-        score = scores.get(key)
+        overall_score, score_status = scores.get(key, (None, None))
         rows.append(
             DryRunSessionMetrics(
                 session_id=session.id,
@@ -145,10 +145,10 @@ def compute_session_metrics(
                 ),
                 score_evidence_gap_count=gap_counts.get(key, 0),
                 has_score=key in scores,
-                overall_score=score.overall_score if score is not None else None,
+                overall_score=overall_score,
                 has_human_review=key in reviewed,
                 has_appeal=key in appealed,
-                score_status=SCORING_PROTOCOL_RETIRED if key in scores and score is None else None,
+                score_status=score_status,
             )
         )
     rows.sort(key=lambda row: row.created_at, reverse=True)
