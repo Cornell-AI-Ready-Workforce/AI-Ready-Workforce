@@ -6,6 +6,7 @@ needs no Redis server. Both implement the same fixed-window contract.
 """
 
 import fakeredis
+import pytest
 from fastapi import Request
 
 from app.core.config import get_settings
@@ -365,3 +366,44 @@ def test_staff_sign_in_ip_limit_applies_across_distinct_emails(client, operator_
         response = client.post("/v1/staff-auth/sign-in", headers={"x-aiw-org-slug": "acme"}, json={"email": f"missing{index}@acme.example", "password": "incorrect"})
         assert response.status_code == (401 if index < 20 else 429)
     assert response.headers["retry-after"] == "60"
+
+
+@pytest.mark.parametrize("failure", ["silent", "refused"])
+@pytest.mark.parametrize("operation", ["route", "staff", "count"])
+def test_redis_outage_refuses_request_without_retry(monkeypatch, failure, operation):
+    import socket
+
+    import redis
+    from fastapi import HTTPException
+
+    from app.core import rate_limit
+    from app.services import staff_auth
+
+    attempts = []
+
+    def connect(connection):
+        attempts.append((connection.socket_connect_timeout, connection.socket_timeout))
+        if failure == "refused":
+            raise ConnectionRefusedError("private endpoint")
+        client.settimeout(connection.socket_timeout)
+        return client
+
+    monkeypatch.setattr(redis.Connection, "_connect", connect)
+    monkeypatch.setattr(get_settings(), "redis_url", "redis://cache.invalid")
+    request = _request_with_client_and_forwarded_for(direct_client="192.0.2.10", forwarded_for="")
+    rate_limit.get_rate_limit_store.cache_clear()
+    client, peer = socket.socketpair()
+    try:
+        with client, peer, pytest.raises(HTTPException) as exc:
+            if operation == "route":
+                rate_limit.rate_limit("test", limit=1, window_seconds=60)(request)
+            elif operation == "staff":
+                staff_auth.throttle(request)
+            else:
+                rate_limit.get_rate_limit_store().count("test")
+        assert exc.value.status_code == 503
+        assert exc.value.detail == {"error_code": "rate_limiter_unavailable"}
+        assert len(attempts) == 1
+        assert all(0 < seconds <= 0.5 for seconds in attempts[0])
+    finally:
+        rate_limit.get_rate_limit_store.cache_clear()

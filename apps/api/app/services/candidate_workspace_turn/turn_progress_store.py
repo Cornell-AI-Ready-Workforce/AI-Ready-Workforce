@@ -25,7 +25,6 @@ from app.providers.llm_call_context import LLMCallContext
 from app.services.candidate_workspace_turn.thought_heading import latest_heading
 
 TTL_SECONDS = 600
-SOCKET_TIMEOUT_SECONDS = 0.25
 # After a lost connection, skip the store for this time: every step, heading and poll would wait for the timeout.
 UNREACHABLE_PAUSE_SECONDS = 10.0
 
@@ -78,12 +77,9 @@ class InMemoryTurnProgressStore:
 def get_turn_progress_store() -> TurnProgressStore:
     settings = get_settings()
     if settings.redis_url:
-        import redis
+        from app.core.redis_client import short_timeout_redis
 
-        return RedisTurnProgressStore(redis.Redis.from_url(
-            settings.redis_url, decode_responses=True,
-            socket_timeout=SOCKET_TIMEOUT_SECONDS, socket_connect_timeout=SOCKET_TIMEOUT_SECONDS,
-        ))
+        return RedisTurnProgressStore(short_timeout_redis(settings.redis_url))
     return InMemoryTurnProgressStore()
 
 
