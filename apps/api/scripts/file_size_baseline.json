@@ -112,7 +112,7 @@
  "apps/app/__tests__/app/session-start-route-handler.test.ts": 29894,
  "apps/app/__tests__/components/candidate/feedback-chat.test.tsx": 35941,
  "apps/app/__tests__/components/candidate/session-feedback-view.test.tsx": 76828,
- "apps/app/__tests__/components/candidate/session-reflection-view.test.tsx": 39501,
+ "apps/app/__tests__/components/candidate/session-reflection-view.test.tsx": 39492,
  "apps/app/__tests__/components/candidate/session-start-route.test.tsx": 22162,
  "apps/app/__tests__/components/cowork/chat-thread.test.tsx": 25170,
  "apps/app/__tests__/components/cowork/cowork-tour.test.tsx": 33789,

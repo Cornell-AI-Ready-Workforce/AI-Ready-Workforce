@@ -86,6 +86,7 @@ describe("the title row of a source (L585)", () => {
     const toggle = screen.getByRole("button", { name: "Source" })
     expect(titleRow().contains(toggle)).toBe(true)
     expect(before(toggle, screen.getByText("Source · read only"))).toBe(true)
+    expect(screen.getByTestId("cowork-file-viewer")).not.toHaveTextContent(/revision/i)
     expect(screen.getByRole("heading", { name: "Guide" })).toBeInTheDocument()
 
     fireEvent.click(toggle)
