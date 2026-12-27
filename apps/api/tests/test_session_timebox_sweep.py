@@ -367,3 +367,31 @@ def test_pause_wins_before_expired_submit_lock(client, launched_workspace_sessio
         assert session_timebox_sweep.sweep_current_tenant()["submitted"] == 0
     frozen = session_timebox.finalize_session_for_run_close(key, tenant_id="tenant_a")
     assert frozen.submit_source == "run_close"
+
+
+@pytest.mark.parametrize("hint", [True, False])
+def test_sweep_starts_deferred_timer_before_limit(client, launched_workspace_session, monkeypatch, hint):
+    template = session_repository.get_session(launched_workspace_session["session_id"])
+    row = template.model_copy(update={"id": uuid4(), "policy": {"time_limit_minutes": 45}})
+    session_repository.save_session(row)
+    start = datetime.now(timezone.utc)
+    now = start + timedelta(seconds=30 if hint else session_clock.TIMEBOX_TOUR_HARD_CAP_SECONDS)
+    monkeypatch.setattr(session_clock, "_now", lambda: now)
+    session_repository.append_events(row.id, [
+        {"event_type": "session_started", "occurred_at": start, "payload": {"source": "preflight_accepted"}},
+        {"event_type": "session_timebox_tour_deferred", "occurred_at": start, "payload": {}},
+    ], producer="session_lifecycle")
+    if hint:
+        session_repository.append_events(row.id, [{
+            "event_type": "cowork_tour_terminated", "occurred_at": now, "payload": {"reason": "skipped"},
+        }], producer="session_ingest")
+    with with_principal(worker_principal_for_tenant(row.tenant_id)):
+        assert session_timebox_sweep.sweep_current_tenant()["failures"] == 0
+        visited = []
+        monkeypatch.setattr(session_timebox_sweep, "freeze_expired_session_if_due",
+                            lambda key, **kwargs: visited.append(key))
+        session_timebox_sweep.sweep_current_tenant()
+        assert str(row.id) not in visited
+    anchors = [e for e in session_repository.list_events(row.id) if e["event_type"] == "session_timebox_started"]
+    assert len(anchors) == 1
+    assert session_clock.session_timebox_anchor(row, persist=False) == now
