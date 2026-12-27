@@ -1,5 +1,8 @@
+from unittest.mock import Mock, patch
+
 import pytest
 
+from scripts import staging_smoke
 from scripts.remote_gate_auth import (
     RemoteGateAuthError,
     resolve_remote_gate_auth,
@@ -12,6 +15,31 @@ from scripts.staging_smoke import (
     _emit_smoke_report,
     _select_smoke_steps,
 )
+
+
+def test_staging_smoke_bootstrap_uses_only_the_remote_api(monkeypatch):
+    base_url = "https://api.example.test"
+    monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
+    monkeypatch.setattr("sys.argv", ["staging_smoke", "--base-url", base_url])
+    token = Mock(status_code=201)
+    token.json.return_value = {"access_token": "remote-token"}
+    ok = Mock(status_code=200)
+    ok.json.return_value = {}
+    # Stop at the first request after both bootstrap tokens have been issued.
+    responses = [ok, ok, token, token, RuntimeError("bootstrap complete")]
+    with (
+        patch("app.services.org_directory.ensure_organization", side_effect=AssertionError("local provisioning")),
+        patch("sqlalchemy.orm.Session.__init__", side_effect=AssertionError("local database session")),
+        patch("requests.Session.request", side_effect=responses) as request,
+        pytest.raises(RuntimeError, match="bootstrap complete"),
+    ):
+        staging_smoke.main()
+
+    assert [
+        call.kwargs["json"]["role"]
+        for call in request.call_args_list
+        if call.kwargs.get("url") == f"{base_url}/v1/auth/token"
+    ] == ["admin", "hiring_specialist"]
 
 
 def test_staging_smoke_default_auth_mode_remains_bootstrap_full(monkeypatch):
