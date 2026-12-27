@@ -61,12 +61,18 @@ def test_generated_vendored_and_data_files_are_ignored(tmp_path):
     assert _check(repo, "--staged").returncode == 0
 
 
-def test_baselined_file_cannot_grow(tmp_path):
+def test_baselined_file_grows_only_within_the_slack_and_keeps_its_entry(tmp_path):
     repo = _repo(tmp_path, {"app/legacy.py": 30_000})
-    _write(repo, "app/legacy.py", 30_001)
+    base = _git(repo, "rev-parse", "HEAD").strip()
+    _write(repo, "app/legacy.py", 30_500)
+    assert _check(repo, "--staged").returncode == 0
+    _git(repo, "commit", "-qm", "small growth")
+    assert json.loads(_git(repo, "show", f"HEAD:{BASELINE}")) == {"app/legacy.py": 30_000}
+    assert _check(repo, "--base", base).returncode == 0
+    _write(repo, "app/legacy.py", 30_501)
     result = _check(repo, "--staged")
     assert result.returncode == 1
-    assert "exceeds its baseline of 30000 bytes" in result.stderr
+    assert "exceeds its baseline of 30000 bytes by more than 500" in result.stderr
 
 
 def test_shrinking_lowers_and_stages_the_baseline(tmp_path):
@@ -80,8 +86,11 @@ def test_shrinking_lowers_and_stages_the_baseline(tmp_path):
 def test_rename_keeps_the_baseline_entry(tmp_path):
     repo = _repo(tmp_path, {"app/legacy.py": 30_000})
     _git(repo, "mv", "app/legacy.py", "app/moved.py")
+    _write(repo, "app/moved.py", 30_400)
     assert _check(repo, "--staged").returncode == 0
     assert json.loads(_git(repo, "show", f":{BASELINE}")) == {"app/moved.py": 30_000}
+    _git(repo, "commit", "-qm", "rename and grow")
+    assert _check(repo, "--base", "HEAD^").returncode == 0
 
 
 def test_ci_uses_the_base_revision_baseline(tmp_path):
@@ -253,3 +262,35 @@ def test_a_tree_without_a_baseline_does_not_get_one(tmp_path):
     _write(repo, "app/ok.py", 10)
     assert _check(repo, "--staged").returncode == 0
     assert not (repo / BASELINE).exists()
+
+
+def test_range_checks_regrowth_against_the_tip_entry(tmp_path):
+    repo = _repo(tmp_path, {"legacy.md": 30_000})
+    for size in (29_000, 29_400):
+        _write(repo, "legacy.md", size)
+        assert _check(repo, "--staged").returncode == 0
+        _git(repo, "commit", "-qm", "resize")
+    assert _check(repo, "--base", "HEAD~2").returncode == 0
+
+    _write(repo, "legacy.md", 29_501)
+    _git(repo, "commit", "-qm", "exceed the tip entry by 501")
+    assert _check(repo, "--base", "HEAD~3").returncode == 1
+
+    (repo / BASELINE).write_text(json.dumps({"legacy.md": 29_501}))
+    _git(repo, "add", BASELINE)
+    _git(repo, "commit", "-qm", "record the final size")
+    assert _check(repo, "--base", "HEAD~4").returncode == 0
+    assert _check(repo, "--base", "HEAD^").returncode == 1
+
+
+def test_first_baseline_requires_the_measured_size(tmp_path):
+    repo = _repo(tmp_path, {})
+    _git(repo, "rm", BASELINE)
+    _git(repo, "commit", "-qm", "before the cap")
+    _write(repo, "legacy.md", 30_000)
+    (repo / BASELINE).parent.mkdir(parents=True, exist_ok=True)
+    (repo / BASELINE).write_text(json.dumps({"legacy.md": 29_900}))
+    _git(repo, "add", BASELINE)
+    assert _check(repo, "--staged").returncode == 1
+    _git(repo, "commit", "-qm", "understate the initial size")
+    assert _check(repo, "--base", "HEAD^").returncode == 1

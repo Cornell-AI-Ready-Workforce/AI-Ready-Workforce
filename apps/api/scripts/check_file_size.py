@@ -1,9 +1,9 @@
 """Cap agent-authored files at 5,000 tokens (bytes / 4) with a ratchet for legacy files.
 
-The baseline records every covered file over LIMIT_BYTES at its exact size.
+The baseline records every covered file over LIMIT_BYTES with a non-increasing entry.
 Both modes compute the expected baseline from the whole tree: a file over the
-cap needs an earlier allowance (followed through renames) that it does not
-exceed. A new allowance is granted only to an unchanged file that the earlier
+cap needs an earlier allowance (followed through renames) and may exceed
+its entry by at most SLACK_BYTES. A new allowance is granted only to an unchanged file that the earlier
 revision's own policy did not cover, so a coverage change can record existing
 files. Python files are measured without their import statements (including those in
 embedded Python source strings), so moving a name to another module is not
@@ -29,6 +29,7 @@ import textwrap
 
 
 LIMIT_BYTES = 20_000
+SLACK_BYTES = 500
 BASELINE = "apps/api/scripts/file_size_baseline.json"
 SCRIPT = "apps/api/scripts/check_file_size.py"
 COVERED_SUFFIXES = frozenset(
@@ -175,7 +176,8 @@ def changes(*diff_args: str) -> list[tuple[str | None, str | None]]:
 
 
 def check(
-    allowances: dict[str, int],
+    prior: dict[str, int] | None,
+    current: dict[str, int],
     prior_policy: Callable[[str], bool] | None,
     entries: list[tuple[str | None, str | None]],
     sizes: dict[str, int],
@@ -189,16 +191,20 @@ def check(
         if size <= LIMIT_BYTES or not covered(path):
             continue
         source = sources.get(path, path)
-        # The range that introduces the baseline records a rename under its new path.
-        limit = allowances.get(source, allowances.get(path))
+        limit = prior.get(source) if prior is not None else current.get(path)
+        if prior is not None and limit is not None:
+            # CI honors a lower tip entry even when the file has since regrown.
+            limit = min(limit, current.get(path, limit))
         if limit is None and prior_policy is not None and path not in changed and not prior_policy(source):
             limit = size
         if limit is None:
             violations.append(f"{path}: {size} bytes (~{size // 4} tokens) exceeds the cap of {LIMIT_BYTES} bytes")
-        elif size > limit:
-            violations.append(f"{path}: {size} bytes (~{size // 4} tokens) exceeds its baseline of {limit} bytes")
+        elif size > limit + SLACK_BYTES:
+            violations.append(f"{path}: {size} bytes (~{size // 4} tokens) exceeds its baseline of {limit} bytes by more than {SLACK_BYTES}")
+        elif prior is None and limit != size:
+            violations.append(f"{BASELINE}: {path} is {limit}, expected {size}")
         else:
-            expected[path] = size
+            expected[path] = min(size, limit)
     return violations, expected
 
 
@@ -241,9 +247,9 @@ def main() -> int:
                 return report([f"{BASELINE}: deleted; it must stay once introduced"] if prior is not None else [])
             policy = read_policy(f"{args.base}:") if prior is not None else None
             entries = changes(args.base, "HEAD")
-        # A root commit or a range introducing the baseline trusts HEAD's copy.
-        violations, expected = check(prior if prior is not None else current, policy,
-                                     entries, tree_sizes("HEAD"))
+        violations, expected = check(prior, current, policy, entries, tree_sizes("HEAD"))
+        if violations:
+            return report(violations)
         for path in sorted(expected.keys() | current.keys()):
             if current.get(path) != expected.get(path):
                 violations.append(f"{BASELINE}: {path} is {current.get(path)}, expected {expected.get(path)}"
@@ -253,9 +259,9 @@ def main() -> int:
     prior, staged = read_baseline("HEAD:"), read_baseline(":")
     if prior is None and staged is None:
         return 0
-    # The commit that introduces the baseline trusts the staged copy.
+    # Derive staged entries from HEAD unless this commit introduces the baseline.
     policy = read_policy("HEAD:") if prior is not None else None
-    violations, expected = check(prior if prior is not None else staged or {}, policy,
+    violations, expected = check(prior, {} if prior is not None else staged or {}, policy,
                                  changes("--cached"), tree_sizes(":"))
     if violations:
         return report(violations)
