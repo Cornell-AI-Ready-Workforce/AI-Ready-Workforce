@@ -6,14 +6,21 @@ from scripts import load_pilot
 from scripts.remote_gate_auth import resolve_remote_gate_auth
 
 
-def test_load_pilot_bootstrap_uses_only_the_remote_api(monkeypatch):
+@pytest.mark.parametrize("mode", ["bootstrap", "deployed-staff"])
+def test_load_pilot_bootstrap_uses_only_the_remote_api(monkeypatch, mode):
     base_url = "https://api.example.test"
-    monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
     monkeypatch.setattr("sys.argv", ["load_pilot", "--base-url", base_url])
-    token = Mock(status_code=201)
-    token.json.return_value = {"access_token": "remote-token"}
-    # Stop at the first request after both bootstrap tokens have been issued.
-    responses = [token, token, RuntimeError("bootstrap complete")]
+    if mode == "deployed-staff":
+        monkeypatch.setenv("AIW_SMOKE_STAFF_TOKEN", "staff.jwt.token")
+        session = Mock(status_code=200)
+        session.json.return_value = {"organization_id": "tenant_load", "role": "admin"}
+        auth = [session]
+    else:
+        monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
+        token = Mock(status_code=201)
+        token.json.return_value = {"access_token": "remote-token"}
+        auth = [token, token]
+    responses = [*auth, RuntimeError("bootstrap complete")]
     with (
         patch("app.services.org_directory.ensure_organization", side_effect=AssertionError("local provisioning")),
         patch("sqlalchemy.orm.Session.__init__", side_effect=AssertionError("local database session")),
@@ -22,6 +29,11 @@ def test_load_pilot_bootstrap_uses_only_the_remote_api(monkeypatch):
     ):
         load_pilot.main()
 
+    if mode == "deployed-staff":
+        validation = request.call_args_list[-2].kwargs
+        assert validation["url"] == f"{base_url}/v1/auth/session"
+        assert validation["headers"]["Authorization"] == "Bearer staff.jwt.token"
+        return
     assert [
         call.kwargs["json"]["role"]
         for call in request.call_args_list
