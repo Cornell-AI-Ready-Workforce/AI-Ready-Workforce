@@ -48,9 +48,11 @@ def test_run_export_statement_count_does_not_grow(client):
     with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
         template, run = seed_staff_run(2)
         assessment_runs.assessment_run_export_csv(run_id=run.id, tenant_id="tenant_a")
-        with statements() as small:
+        small_parameters, large_parameters = [], []
+        with statements(parameter_counts=small_parameters) as small:
             assessment_runs.assessment_run_export_csv(run_id=run.id, tenant_id="tenant_a")
         seed_staff_run(18, template=template, run=run)
-        with statements() as large:
+        with statements(parameter_counts=large_parameters) as large:
             assessment_runs.assessment_run_export_csv(run_id=run.id, tenant_id="tenant_a")
     assert len(small) == len(large), (len(small), len(large))
+    assert sum(small_parameters) == sum(large_parameters)

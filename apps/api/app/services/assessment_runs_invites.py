@@ -9,6 +9,7 @@ from app.core.security import UserContext
 from app.db.router import (
     get_session_for_tenant,
 )
+from app.db.id_array import any_id
 from app.models.assessments import (
     AssessmentParticipantModel,
 )
@@ -140,9 +141,7 @@ def send_assessment_run_invites(
                         ).where(
                             EmailDeliveryModel.tenant_id == tenant_id,
                             EmailDeliveryModel.kind == "assessment_invite",
-                            EmailDeliveryModel.assessment_participant_id.in_(
-                                participant_ids
-                            ),
+                            EmailDeliveryModel.assessment_participant_id == any_id(participant_ids),
                         )
                     ).all()
                 )

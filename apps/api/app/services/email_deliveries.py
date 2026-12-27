@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.security import UserContext
 from app.db.router import get_session_for_tenant
 from app.db.session import SessionLocal
+from app.db.id_array import any_id
 from app.models.assessments import (
     AssessmentParticipantModel,
 )
@@ -527,12 +528,7 @@ def list_assessment_email_deliveries_by_participant_ids(
                 select(EmailDeliveryModel)
                 .where(EmailDeliveryModel.tenant_id == tenant_id)
                 .where(
-                    EmailDeliveryModel.assessment_participant_id.in_(
-                        [
-                            str(participant_id)
-                            for participant_id in participant_ids
-                        ]
-                    )
+                    EmailDeliveryModel.assessment_participant_id == any_id(map(str, participant_ids))
                 )
                 .order_by(
                     EmailDeliveryModel.assessment_participant_id,

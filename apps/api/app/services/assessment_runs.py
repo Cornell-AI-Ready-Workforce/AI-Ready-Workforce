@@ -18,6 +18,7 @@ from app.db.router import (
     get_session_for_current_tenant,
     get_session_for_tenant,
 )
+from app.db.id_array import any_id
 from app.models.events import (
     AuditLogModel,
     EventLogModel,
@@ -759,23 +760,22 @@ def _dashboard_runtime(participants: list[dict], tenant_id: str) -> dict[str, di
     runtime = {sid: {"events": [], "report": reports.get(UUID(sid)), "score_job": None,
                      "failed_score_job_id": None} for sid in session_ids}
     preferred_ids = {str(row["score_job_id"]) for row in participants if row.get("score_job_id")}
-    # Keep timestamp ties for the legacy preferred-job fallback; the retry link
-    # uses the separately defined (created_at, id) ordering.
+    # Keep timestamp ties for preferred jobs. Retry orders by (created_at, id).
     latest = select(JobRunModel.id, func.rank().over(
         partition_by=JobRunModel.target_id, order_by=JobRunModel.created_at.desc(),
     ).label("rank")).where(
         JobRunModel.tenant_id == tenant_id, JobRunModel.job_type == "score",
-        JobRunModel.target_type == "session", JobRunModel.target_id.in_(session_ids),
+        JobRunModel.target_type == "session", JobRunModel.target_id == any_id(session_ids),
     ).subquery()
     with get_session_for_tenant(tenant_id) as db:
         for sid, event_type, created_at in db.execute(select(
             EventLogModel.session_id, EventLogModel.event_type, func.min(EventLogModel.created_at),
-        ).where(EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids))
+        ).where(EventLogModel.tenant_id == tenant_id, EventLogModel.session_id == any_id(session_ids))
             .group_by(EventLogModel.session_id, EventLogModel.event_type)):
             runtime[sid]["events"].append({"event_type": event_type, "created_at": created_at})
         jobs = [store.job_runs._serialize_row(row) for row in db.scalars(select(JobRunModel).where(
             JobRunModel.tenant_id == tenant_id,
-            or_(JobRunModel.id.in_(preferred_ids),
+            or_(JobRunModel.id == any_id(preferred_ids),
                 JobRunModel.id.in_(select(latest.c.id).where(latest.c.rank == 1))),
         ))]
     by_id = {job["id"]: job for job in jobs}

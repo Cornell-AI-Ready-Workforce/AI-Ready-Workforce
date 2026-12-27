@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 
 from app.db.router import get_session_for_tenant
+from app.db.id_array import any_id
 from app.models.entities import ScoreResultModel
 from app.models.score_promotions import ScorePromotionModel
 
@@ -36,7 +37,7 @@ def original_bonus_scores(tenant_id: str, session_ids: Iterable[UUID]) -> Origin
             (ScoreResultModel.score_run_id == ScorePromotionModel.prior_run_id),
         ).where(
             ScorePromotionModel.tenant_id == tenant_id,
-            ScorePromotionModel.session_id.in_([str(value) for value in session_ids]),
+            ScorePromotionModel.session_id == any_id(map(str, session_ids)),
         )).all()
     return {session_id: (protocol, _shown_value(payload)) for session_id, protocol, payload in rows}
 

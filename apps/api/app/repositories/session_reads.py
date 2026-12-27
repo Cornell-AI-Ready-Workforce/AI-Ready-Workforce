@@ -12,6 +12,7 @@ from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.types import String
 
 from app.db.router import get_session_for_current_tenant
+from app.db.id_array import any_id
 from app.models.assessments import AssessmentParticipantModel, ScenarioAssignmentModel, ScenarioCopyModel
 from app.models.sessions import SessionModel
 from app.schemas.score_protocols import (
@@ -241,7 +242,7 @@ def get_sessions(factory, session_ids: Iterable[UUID]) -> list[SessionState]:
         return []
     with factory() as db:
         return [SessionState.model_validate(row) for row in db.execute(
-            select(*_STATE_COLUMNS).where(SessionModel.id.in_(keys))
+            select(*_STATE_COLUMNS).where(SessionModel.id == any_id(keys))
         ).mappings()]
 
 
@@ -267,7 +268,7 @@ def session_gates(db, tenant_id: str, session_ids: Iterable[str]) -> dict[str, S
     if not keys:
         return {}
     return {row["id"]: SessionGate.model_validate(row) for row in db.execute(select(*_GATE_COLUMNS).where(
-        SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys),
+        SessionModel.tenant_id == tenant_id, SessionModel.id == any_id(keys),
     )).mappings()}
 
 

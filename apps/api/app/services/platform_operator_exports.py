@@ -7,7 +7,7 @@ from tempfile import TemporaryFile
 from typing import Any, BinaryIO
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from sqlalchemy import ARRAY, String, and_, any_, false, func, inspect as sqlalchemy_inspect, literal, or_, select, text, tuple_
+from sqlalchemy import ARRAY, String, and_, false, func, inspect as sqlalchemy_inspect, literal, or_, select, text, tuple_
 from sqlalchemy.orm import Session
 
 from app.core.principal_context import (
@@ -15,6 +15,7 @@ from app.core.principal_context import (
     PrincipalContext,
     with_principal,
 )
+from app.db.id_array import any_id as _any_id
 from app.db.router import get_session_for_tenant
 from app.models.entities import (
     AppealRequestModel,
@@ -136,12 +137,6 @@ CANDIDATE_MEMORY_SOURCE_TYPES = frozenset(
 
 class OperatorCandidateDataExportUnavailableError(RuntimeError):
     """Raised when a complete cross-organization candidate export cannot be built."""
-
-
-def _any_id(ids: set[str]) -> Any:
-    # One array parameter: PostgreSQL accepts 65,535 parameters for each statement, and
-    # these ids grow with the sessions, jobs and events of the tenant.
-    return any_(literal(list(ids), ARRAY(String)))
 
 
 def _idempotency_match(pairs: set[tuple[str, str]]) -> Any:

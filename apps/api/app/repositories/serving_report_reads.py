@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import Select, and_, case, func, select
 
+from app.db.id_array import any_id
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.models.score_promotions import ScorePromotionModel
@@ -38,7 +39,7 @@ def serving_result_keys(tenant_id: str, *, session_ids=None):
         ScoreResultModel.tenant_id, ScoreResultModel.session_id,
     ).where(ScoreResultModel.tenant_id == tenant_id)
     if session_ids is not None:
-        query = query.where(ScoreResultModel.session_id.in_(session_ids))
+        query = query.where(ScoreResultModel.session_id == any_id(session_ids))
     return query.group_by(ScoreResultModel.tenant_id, ScoreResultModel.session_id).subquery()
 
 
@@ -87,7 +88,8 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str, inc
     )).outerjoin(ScorePromotionModel, and_(
         ScorePromotionModel.tenant_id == tenant_id, ScorePromotionModel.session_id == SessionModel.id,
         ScorePromotionModel.promoted_run_id == ScoreResultModel.score_run_id,
-    )).where(SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys))
+    )).where(SessionModel.tenant_id == tenant_id,
+             SessionModel.id.in_(keys) if isinstance(keys, Select) else SessionModel.id == any_id(keys))
     if include_score:
         # CSV levels and the cohort integrity check must use the same serving result.
         query = query.add_columns(ReportModel.payload["score_result"].label("export_score"))
