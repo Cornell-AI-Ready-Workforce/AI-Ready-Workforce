@@ -149,7 +149,9 @@ def import_seed(
         bundle["manifest"]["name"] = name
     if smoke_org is not None:
         # One scenario for each organization and content. A push could reach an organization that an operator added.
-        slug += "-" + hashlib.sha256(f"{smoke_org}\n{digest(bundle)}".encode()).hexdigest()[:16]
+        # The digest also covers the full slug, because the server limits the slug and the import key.
+        content = hashlib.sha256(f"{slug}\n{smoke_org}\n{digest(bundle)}".encode()).hexdigest()[:16]
+        slug = f"{slug[:96].rstrip('-')}-{content}"
     (environment or SeedEnvironment()).verify(client)
     registration = {"slug": slug, "availability": "all"}
     if smoke_org is not None:

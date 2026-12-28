@@ -269,6 +269,17 @@ def test_smoke_refuses_a_scenario_that_an_operator_changed(client, operator_head
     assert len(revisions(first["scenario_id"])) == 2
 
 
+def test_smoke_accepts_long_folder_names_and_keeps_them_apart(client, operator_headers, admin_headers, tmp_path):
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    scenarios = set()
+    for name in ("a" * 94, "a" * 200, "a" * 199 + "b"):
+        folder = shutil.copytree(SMOKE, tmp_path / name)
+        first = seed_bundle(operator, folder / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+        assert seed_bundle(operator, folder / "manifest.yaml", "tenant_a", admin=admin, smoke=True) == first
+        scenarios.add(first["scenario_id"])
+    assert len(scenarios) == 3
+
+
 def test_smoke_accepts_a_long_organization_id(tmp_path):
     operator = Mock(base_url="http://local.test")
     operator.get.side_effect = [{"production": False}, {"items": []}]
