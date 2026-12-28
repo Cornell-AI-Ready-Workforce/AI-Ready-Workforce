@@ -225,7 +225,9 @@ def _classify_session_segments(job: JobRunModel, *, provider_factory: Callable[[
     provider = provider_factory()
     context = LLMCallContext(tenant_id=job.tenant_id, session_id=str(session_id), job_id=job.id,
                              purpose="research_segments")
-    rows = annotate_messages(messages, sources, provider=provider, context=context, revisions=document_revisions(stream, messages))
+    rows = [] if not messages else annotate_messages(
+        messages, sources, provider=provider, context=context, revisions=document_revisions(stream, messages),
+    )
     with get_session_for_tenant(job.tenant_id) as db:
         db.scalars(select(SessionModel).where(
             SessionModel.tenant_id == job.tenant_id, SessionModel.id == str(session_id),

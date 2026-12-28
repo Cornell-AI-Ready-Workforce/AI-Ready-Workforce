@@ -1,7 +1,10 @@
 import json
+import re
 
 import pytest
 import yaml
+
+from app.core.telemetry import _JOB_TYPES
 
 from deploy_test_env import fake_deploy_values as fake_deploy_values
 
@@ -41,6 +44,19 @@ def test_rendered_services_export_through_a_local_nonessential_collector():
         query_count = next(item for item in declarations if item["metric_name_selectors"] == ["^aiw.db.queries_per_request$"])
         assert query_count["dimensions"] == [["service.name", "http.route", "http.request.method", "outcome"]]
         assert collector["logConfiguration"]["options"]["awslogs-group"] == "/aiw/staging/telemetry"
+
+
+def test_collector_publishes_job_type_series_for_every_job_type_except_the_scheduled_ones():
+    config = yaml.safe_load((AWS_DEPLOY / "otel" / "collector.yaml").read_text())
+    [declaration] = [
+        item for item in config["exporters"]["awsemf"]["metric_declarations"]
+        if any("job.type" in dimensions for dimensions in item["dimensions"])
+    ]
+    assert declaration["dimensions"] == [["service.name", "operation", "job.type", "outcome"]]
+    [matcher] = declaration["label_matchers"]
+    assert matcher["label_names"] == ["job.type"]
+    published = {job_type for job_type in _JOB_TYPES | {"other"} if re.search(matcher["regex"], job_type)}
+    assert (_JOB_TYPES | {"other"}) - published == {"assessment_autorevoke", "session_timebox_sweep"}
 
 
 def test_aws_templates_render_with_example_env_contract(tmp_path):

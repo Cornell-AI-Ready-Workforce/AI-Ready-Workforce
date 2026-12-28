@@ -13,6 +13,8 @@ Deploy the matching ADOT configuration, including its request query-count declar
 Local code changes do not activate a new release or prove live CloudWatch ingestion.
 
 Filter `aiw.operation.duration` by `job.type=score` and `service.name=aiw-worker`.
+CloudWatch has no `job.type` series for the scheduled jobs `assessment_autorevoke` and `session_timebox_sweep`, and no `http.server.request.duration` series.
+Read request latency from the `request_completed` lines in the API log.
 Durations use seconds. Histograms export DELTA count, sum, and latency buckets through 600 seconds.
 
 | Operation | Measurement | Boundary |

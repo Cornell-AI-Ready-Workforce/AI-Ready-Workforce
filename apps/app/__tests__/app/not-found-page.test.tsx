@@ -7,6 +7,10 @@ vi.mock("next/headers", () => ({ headers: mockHeaders, cookies: mockCookies }))
 // The page streams the async action behind Suspense, which client React cannot
 // render; the action's own cases call the real component below.
 vi.mock("@/app/not-found-dashboard-action", () => ({ default: () => null }))
+// The image object that Next's bundler gives a static import; Vitest gives a plain path.
+vi.mock("@/public/brand/logo.png", () => ({
+  default: { src: "/_next/static/media/logo.0123456789abc.png", width: 172, height: 172 },
+}))
 
 import NotFound, { metadata } from "@/app/not-found"
 
@@ -41,12 +45,12 @@ describe("not-found page", () => {
     expect(screen.getByText("Error 404")).toBeInTheDocument()
   })
 
-  it("loads no asset from its own host", () => {
-    // An unknown or missing organization host answers /brand/* with a 404.
+  it("loads its logo from a path that every host serves", () => {
+    // An unknown or missing organization host answers /brand/* with a 404; proxy.ts skips /_next/static.
     const { container } = render(<NotFound />)
 
     expect(container.innerHTML).not.toContain("/brand/")
-    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^data:image\/png;base64,/)
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^\/_next\/static\//)
   })
 
   it("links to the dashboard on a verified organization host with a staff session", async () => {

@@ -1,6 +1,6 @@
 # Model calls and telemetry
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## Model calls
 
@@ -30,6 +30,7 @@ execution (`job.execute`), in seconds:
 
 - Provider and database operations inherit the bounded job type through copied contexts, including parallel scoring calls. Shared and isolated database engines use the same SQL-free timing hooks.
 - Scorer sends add samples to the worker's `provider.call` series from the release that adds this span. The staging panel "API and worker operation means" ([performance-dashboard.tf](../deploy/aws/terraform/staging/performance-dashboard.tf)) plots that series without `job.type`, so its mean shifts at that release without a latency change. A before/after comparison of `provider.call` must split by `job.type` or must not span that release.
+- The collector publishes `job.type` series for every job type except the two scheduled ones, `assessment_autorevoke` and `session_timebox_sweep`. It publishes no `http.server.request.duration` series.
 - Separate pool, transaction, commit, and request query-count metrics follow the [performance monitoring contract](performance-monitoring.md).
 - Parallel provider durations overlap and must not be summed into wall-clock latency.
 - The [scoring latency runbook](../deploy/aws/otel/README.md) defines comparison and validation steps.
