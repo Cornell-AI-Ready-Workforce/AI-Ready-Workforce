@@ -31,6 +31,7 @@ import type { AddWorkspaceContext } from "./context-selection"
 import { fileDraftSaves } from "./file-draft-saves"
 import { draftAdapter, type DraftAdapter } from "./formats/draft-adapter"
 import { FileViewerBody, FileViewStatus, TITLE_BADGE_CLASS } from "./file-viewer-body"
+import { useFailedSaveView } from "./use-failed-save-view"
 import { EDITABLE_ARTIFACT_STATUSES, type FileDraft, RESTORE_COPY, useFileDraft, type SaveInput } from "./use-file-draft"
 import { useViewSwitchTiming } from "./use-view-switch-timing"
 import { WorkspacePausedContext } from "./workspace-paused"
@@ -209,11 +210,12 @@ export function FileViewerPane({
   const [mode, setMode] = useState<FileViewerMode>(initialMode)
   const [markdownSource, setMarkdownSource] = useState(false)
   const textEditorRef = useRef<HTMLTextAreaElement | null>(null)
+  const { sendSave, showFailedSave, noteShownMode } = useFailedSaveView({ onSave, setMode, onModeChange })
   const draft = useFileDraft({
     initialArtifact,
     initialRevisions,
     editable,
-    onSave,
+    onSave: sendSave,
     onRestore,
     onReadLatestArtifact,
     onAddContext,
@@ -236,10 +238,8 @@ export function FileViewerPane({
   const title = artifactBasename(artifact?.title ?? requestedTitle)
   const { isSource, showHistory, isEditableOutput, activeMode } = fileViewerModes(artifact, mode, canEdit, canEditLegacy, tourDemo)
   const { switchView, endViewSwitch } = useViewSwitchTiming(activeMode, setMode)
-  // The view on screen, for a save that ends in a later render; null after the pane is gone.
-  const shownModeRef = useRef<FileViewerMode | null>(null)
   const titleId = "cowork-file-viewer-title"
-  const saves = fileDraftSaves(draft, { onSave, onReadLatestArtifact, onDirtyChange, onArtifactUpdated })
+  const saves = fileDraftSaves(draft, { onSave: sendSave, onReadLatestArtifact, onDirtyChange, onArtifactUpdated })
   const adapter = draftAdapter(draft, saves)
   const showUpdatedNotice = isEditableOutput && activeMode === "preview" && newerRevisionWaiting(adapter, artifact)
 
@@ -261,17 +261,6 @@ export function FileViewerPane({
     const shownRevisionId = revisionId ?? adapter.baseRevisionId ?? latestRevision?.revision_id
     if (!artifact || !shownRevisionId) return
     onView?.(artifact.artifact_id, { view_mode: viewMode, revision_id: shownRevisionId })
-  }
-
-  // The error and its Retry Save are in the editor, so a failed save leaves
-  // History, also one that opened while the save ran.
-  const showFailedSave = async (save: Promise<unknown>): Promise<boolean> => {
-    const saved = Boolean(await save)
-    if (!saved && shownModeRef.current === "history") {
-      setMode("preview")
-      onModeChange?.("preview")
-    }
-    return saved
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -312,7 +301,7 @@ export function FileViewerPane({
   return (
     <section
       ref={(node) => {
-        shownModeRef.current = node ? activeMode : null
+        noteShownMode(node ? activeMode : null)
         endViewSwitch(node)
       }}
       aria-labelledby={titleId}

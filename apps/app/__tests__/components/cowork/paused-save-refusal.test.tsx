@@ -189,30 +189,38 @@ describe("a draft save that fails while History is open", () => {
     expect(screen.getByTestId("output-page").shadowRoot!.querySelector('[data-id="b1"]')).toHaveTextContent("Hi Dana and team,")
   })
 
-  it.each([
+  const drafts = [
     ["text", artifact("memo.txt", "Before", "full"), () => typeInTextDraft("Typed before the pause")],
+    ["deck", artifact("plan.html", DECK_HTML, "deck_html_v1"), () => {
+      const title = screen.getByTestId("deck-canvas").firstElementChild!.shadowRoot!.querySelector('[data-id="s1-title"]') as HTMLElement
+      fireEvent.click(title)
+      ;(title.lastChild as Text).data = "Typed before the pause"
+      fireEvent.input(title)
+    }],
     ["output", artifact("reply.html", EMAIL, "output_html_v1"), () => {
       const greeting = screen.getByTestId("output-page").shadowRoot!.querySelector('[data-id="b1"]') as HTMLElement
       fireEvent.click(greeting)
       ;(greeting.firstChild as Text).data = "Hi Dana and team,"
       fireEvent.input(greeting)
     }],
-  ] as const)("goes back to the %s editor with the error when History opened while the save ran", async (_kind, file, typeInDraft) => {
+  ] as const
+  it.each(drafts.flatMap(([kind, file, typeInDraft]) => [
+    { kind, file, typeInDraft, trigger: "a pause" },
+    { kind, file, typeInDraft, trigger: "Save" },
+  ]))("goes back to the $kind editor with the error when History opened while the save of $trigger ran", async ({ file, typeInDraft, trigger }) => {
     let failSave = (_error: Error) => {}
     const ref = pane(file, vi.fn(() => new Promise<never>((_resolve, reject) => {
       failSave = reject
     })))
     typeInDraft()
-    let saving: Promise<boolean> | null = null
-    act(() => {
-      saving = ref.current!.saveDraft()
-    })
+    if (trigger === "Save") fireEvent.click(screen.getByRole("button", { name: /^Save/ }))
+    else act(() => void ref.current!.saveDraft())
     fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByRole("region", { name: "History" })).toBeInTheDocument()
     await act(async () => {
       failSave(new CandidateApiError("The workspace request could not be completed.", 500, "candidate_request_failed"))
-      await saving
     })
+    await settle()
 
     expect(screen.queryByRole("region", { name: "History" })).toBeNull()
     expect(screen.getByRole("alert")).toHaveTextContent("The workspace request could not be completed.")
