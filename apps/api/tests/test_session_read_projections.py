@@ -10,6 +10,7 @@ from sqlalchemy.orm import sessionmaker
 from app.models.events import EventLogModel
 from app.models.sessions import SessionModel
 from app.events.envelope import SCHEMA_VERSION, EVENT_PAYLOAD_SCHEMA_VERSION
+from sqlite_arrays import support_any_id
 
 HEAVY = ("instrument_snapshot", "feedback_instance_content", "config_snapshot")
 
@@ -67,6 +68,7 @@ def assert_projection_agrees(read_snapshot, set_snapshot, read_access, read_lock
 @pytest.fixture
 def rows():
     engine = create_engine("sqlite://")
+    support_any_id(engine)
     SessionModel.__table__.create(engine)
     EventLogModel.__table__.create(engine)
     factory = sessionmaker(bind=engine)

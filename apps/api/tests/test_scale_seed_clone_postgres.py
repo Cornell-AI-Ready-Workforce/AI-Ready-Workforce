@@ -302,10 +302,11 @@ def test_load_history_has_task_two_scores_and_open_clocks_that_cannot_expire(clo
             SELECT count(*) FROM sessions s JOIN event_logs e ON e.session_id=s.id AND e.tenant_id=s.tenant_id
             WHERE s.status='active' AND e.event_type='session_timebox_paused'
         """)) == states["active"]
-    with monkeypatch.context() as patch:
-        assert len(assert_only_paused_sweep_candidates(patch)) == states["active"]
+    # The sweep selects a session only after its time limit could have ended.
     later = datetime.now(timezone.utc) + timedelta(hours=2)
     monkeypatch.setattr(session_clock, "_now", lambda: later)
+    with monkeypatch.context() as patch:
+        assert len(assert_only_paused_sweep_candidates(patch)) == states["active"]
     for tenant in histories:
         with with_principal(worker_principal_for_tenant(tenant)):
             assert sweep_current_tenant() == {"submitted": 0, "failures": 0}

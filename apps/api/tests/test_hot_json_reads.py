@@ -15,6 +15,7 @@ from app.repositories.sql_store import SQLStore, ScoreServingIntegrityError
 from app.repositories.sql_store_domains.maps import SQLRowMap
 from app.services import employer_read_models
 from helpers import steps_score
+from sqlite_arrays import support_any_id
 
 RUN_INDEX = next(i for i in ScoreResultModel.__table__.indexes if i.name == "uq_score_results_tenant_run")
 
@@ -22,6 +23,7 @@ RUN_INDEX = next(i for i in ScoreResultModel.__table__.indexes if i.name == "uq_
 @pytest.fixture
 def projected_store():
     engine = create_engine('sqlite+pysqlite:///:memory:')
+    support_any_id(engine)
     for model in (SessionModel, ScoreRunModel, ScoreResultModel, ReportModel, AssessmentParticipantModel, ScorePromotionModel):
         model.__table__.create(engine)
     # The reader tests exercise snapshots created before the per-run index.
