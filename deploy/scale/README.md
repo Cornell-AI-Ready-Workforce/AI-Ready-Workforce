@@ -22,7 +22,10 @@ AIW_SCALE_DB_PORT=56433 make load-test-local SCALE_ARGS='--family-manifest examp
 
 The gate requires a local Docker Unix socket and pins it for the run. Batch API and web origins must use loopback.
 The stack has its own PostgreSQL database (`aiw_scale_gate`), network, and data volume under the Compose project `aiw-scale-<random-id>`.
-The gate refuses existing project resources. It checks ownership labels before teardown and removes the driver by container ID.
+The gate rejects `PGHOSTADDR`, `PGSERVICE` and `PGSERVICEFILE` before seeding or running plans.
+The gate refuses existing project resources and checks ownership labels before teardown.
+Before starting the driver, it requires one running PostgreSQL container and the requested counts of running worker, API and web app containers.
+The gate keeps the driver ID outside the shared output directory. It removes a remaining driver by ID only if its name and ownership label match this run.
 Only the load gate builds and removes the API and web images.
 The load seed uses `ai_feedback_chat` for `scale-0` and scores both tasks before copying each pair.
 The one pair in `scale-1` uses `ai_feedback` and has a scored Task 1 and an active Task 2 with a paused clock.

@@ -15,11 +15,13 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import scale_workload as workload
 
+from scripts.scale_local import reject_libpq_overrides
 from scripts.scale_seed_clone import clone_history, snapshot_templates
 
 
 def validate_target(database_url: str) -> None:
     from sqlalchemy.engine import make_url
+    reject_libpq_overrides()
     url = make_url(database_url)
     if (url.get_backend_name() != "postgresql" or not (url.database or "").startswith("aiw_scale_")
             or url.host not in {"localhost", "127.0.0.1", "::1"}

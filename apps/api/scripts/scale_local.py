@@ -8,16 +8,22 @@ import subprocess
 from uuid import uuid4
 
 
+def reject_libpq_overrides():
+    for key in ("PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE"):
+        if key in os.environ:
+            raise ValueError(f"Unset {key} before using the disposable scale database")
+
+
 def require_local(kind: str, target: str) -> None:
     if kind == "docker":
         if not re.fullmatch(r"unix:///[^/].*", target):
             raise ValueError("Scale gate requires a local Docker Unix socket")
     elif kind == "database":
         from sqlalchemy.engine import make_url
+        reject_libpq_overrides()
         url = make_url(target)
         if (url.drivername != "postgresql+psycopg" or url.username != "aiw_scale_runtime"
-                or url.host != "postgres" or url.port != 5432 or url.database != "aiw_scale_gate" or url.query
-                or os.environ.get("PGHOSTADDR") or os.environ.get("PGSERVICE")):
+                or url.host != "postgres" or url.port != 5432 or url.database != "aiw_scale_gate" or url.query):
             raise ValueError("Scale services require the disposable Compose database and runtime role")
     elif kind in {"primary", "replica"}:
         scheme = "https?" if kind == "primary" else "http"
@@ -29,6 +35,7 @@ def require_local(kind: str, target: str) -> None:
 
 @contextmanager
 def local_stack(output, parser):
+    reject_libpq_overrides()
     if output.exists() and not output.is_dir():
         parser.error(f"Use a new or empty --output directory. Existing output at {output}")
     output.mkdir(parents=True, exist_ok=True)
@@ -104,3 +111,22 @@ def remove_project_images(project, run):
                 first_error = exc
     if first_error is not None:
         raise first_error
+
+
+def remove_driver(cidfile, name):
+    cid = cidfile.read_text().strip()
+    if not re.fullmatch("[0-9a-f]{64}", cid):
+        raise RuntimeError("Invalid driver container ID")
+    identity = '{{.Name}} {{index .Config.Labels "aiw.scale.owner"}}'
+    result = subprocess.run(["docker", "container", "inspect", "--format", identity, cid],
+                            capture_output=True, text=True)
+    if result.returncode:
+        # Docker --rm can finish before inspection or between inspection and removal.
+        if f"No such container: {cid}" in result.stderr:
+            return
+        raise RuntimeError(f"Driver inspect failed ({result.returncode}): {result.stderr.strip()}")
+    if result.stdout.strip() != f"/{name} {os.environ['AIW_SCALE_OWNER']}":
+        raise RuntimeError("Refusing to remove a driver with the wrong name or owner")
+    removed = subprocess.run(["docker", "rm", "-f", "-v", cid], capture_output=True, text=True)
+    if removed.returncode and f"No such container: {cid}" not in removed.stderr:
+        raise RuntimeError(f"Driver cleanup failed ({removed.returncode}): {removed.stderr.strip()}")

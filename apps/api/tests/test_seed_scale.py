@@ -54,3 +54,12 @@ def test_seed_credentials_are_private_before_content_is_written(tmp_path, monkey
         with pytest.raises(FileExistsError):
             write_private(path, "replacement")
     assert modes == [0o600, 0o600]
+
+
+@pytest.mark.parametrize("key", ["PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE"])
+def test_seed_refuses_libpq_overrides_before_engine_creation(tmp_path, monkeypatch, key):
+    monkeypatch.setenv(key, "remote")
+    monkeypatch.setattr("sqlalchemy.create_engine", lambda url: pytest.fail("created engine"))
+    with pytest.raises(ValueError, match=key):
+        seed("postgresql+psycopg://127.0.0.1:56433/aiw_scale_gate", sessions=2000,
+             tenants=2, random_seed=406, participants=2, output=tmp_path)

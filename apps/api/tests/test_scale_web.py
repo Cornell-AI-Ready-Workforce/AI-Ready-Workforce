@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -236,3 +237,29 @@ def test_scale_runtime_refuses_other_databases(monkeypatch, target):
     monkeypatch.setattr(os, "environ", os.environ.copy())
     with pytest.raises(ValueError, match="Compose"):
         scale_workload.configure("postgresql+psycopg://" + target)
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_load_requires_three_workers_for_200_people(tmp_path, monkeypatch, capsys, workers):
+    from scripts import scale_gate
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("started work before checking worker capacity")
+
+    monkeypatch.setattr(scale_gate, "run", unexpected)
+    monkeypatch.setattr(scale_gate, "load_identity", unexpected)
+    monkeypatch.setattr(sys, "argv", ["scale_gate", "load", "--participants", "200",
+                        "--worker-containers", str(workers), "--family-manifest", "unused.yaml",
+                        "--output", str(tmp_path)])
+    with pytest.raises(SystemExit) as error:
+        scale_gate.main()
+    assert error.value.code == 2
+    assert "--worker-containers" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("key", ["PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE"])
+def test_plan_gate_rejects_inherited_database_overrides(monkeypatch, tmp_path, key):
+    from scripts.scale_plans import run_gate
+    monkeypatch.setenv(key, "remote")
+    with pytest.raises(ValueError, match=key):
+        run_gate("postgresql+psycopg://127.0.0.1:56433/aiw_scale_gate", tmp_path / "manifest", tmp_path)

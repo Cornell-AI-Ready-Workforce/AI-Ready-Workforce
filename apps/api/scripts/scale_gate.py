@@ -11,13 +11,14 @@ import socket
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "apps/api"))
 from scripts.scale_replay_inputs import add_delay_options, delay_distributions, prepare_arrivals, workload_contract
-from scripts.scale_local import check_project, local_stack, remove_project_images
+from scripts.scale_local import check_project, local_stack, remove_driver, remove_project_images
 from scripts.scale_latency import add_capacity_report, apply_server_latencies, latency_summary
 
 
@@ -159,11 +160,11 @@ def main():
         distributions = delay_distributions(args)
     except ValueError as exc:
         parser.error(str(exc))
-    with local_stack(args.output, parser) as project:
-        run_stack(args, parser, project, distributions)
+    with local_stack(args.output, parser) as project, TemporaryDirectory(dir=args.output.parent) as private:
+        run_stack(args, parser, project, distributions, private)
 
 
-def run_stack(args, parser, project, distributions):
+def run_stack(args, parser, project, distributions, private):
     assumptions = {"seed": args.seed, "distributions": distributions,
                    "workload": workload_contract(args) if args.mode == "load" else {},
                    "delay_assumption": "Capped lognormal; defaults: median 26 s, p95 109 s, cap 175 s.",
@@ -189,7 +190,7 @@ def run_stack(args, parser, project, distributions):
     owner = f"postgresql+psycopg://aiw:aiw@127.0.0.1:{port}/aiw_scale_gate"
     stop, stats, stats_errors = threading.Event(), [], []
     sampler = None
-    cidfile = args.output / "driver.cid"
+    cidfile = None
     building = False
     report_path = None
     services = {}
@@ -247,6 +248,13 @@ def run_stack(args, parser, project, distributions):
                 env={**compose_env, "AIW_SCALE_RUNTIME_PASSWORD": password, "AIW_SCALE_DB_PORT": str(port)})
             inventory = run([*compose, "ps", "--format", "json"], capture_output=True, text=True).stdout
             all_rows = json.loads(inventory) if inventory.lstrip().startswith("[") else [json.loads(line) for line in inventory.splitlines()]
+            all_rows = [row for row in all_rows if row["State"] == "running"]
+            expected = {"postgres": 1, "worker": args.worker_containers,
+                        "api": args.api_containers, "app": args.app_containers}
+            for service, count in expected.items():
+                running = {row["ID"] for row in all_rows if row["Service"] == service}
+                if len(running) != count:
+                    raise RuntimeError(f"Expected {count} running {service} containers, found {len(running)}")
             origins = service_origins(all_rows, "api", 8000, args.api_containers)
             apps = service_origins(all_rows, "app", 3000, args.app_containers)
             services = {row["Name"]: row["Service"] for row in all_rows}
@@ -260,10 +268,12 @@ def run_stack(args, parser, project, distributions):
             sampler = threading.Thread(target=sample, args=([row["ID"] for row in all_rows],), daemon=True)
             sampler.start()
             driver = f"{project}-driver"
+            cidfile = Path(private) / "driver.cid"
             # Use the VM's loopback to avoid Colima's SSH port forward.
             # The host UID and GID let the driver read the private manifest and share reports.
             command = [
                 "docker", "run", "--rm", "--init", "--name", driver, "--cidfile", str(cidfile), "--network", "host",
+                "--label", f"aiw.scale.owner={os.environ['AIW_SCALE_OWNER']}",
                 "--env", "AIW_SESSION_BINDING_SECRET",
                 "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
                 "-v", f"{args.output}:{args.output}", f"{project}-api",
@@ -282,14 +292,8 @@ def run_stack(args, parser, project, distributions):
             signal.signal(sig, signal.SIG_IGN)
         stop.set()
         try:
-            if cidfile.is_file():
-                driver = cidfile.read_text().strip()
-                cidfile.unlink()
-                if len(driver) != 64 or any(c not in "0123456789abcdef" for c in driver):
-                    raise RuntimeError("Invalid driver container ID")
-                removed = subprocess.run(["docker", "rm", "-f", "-v", driver], cwd=ROOT, capture_output=True, text=True)
-                if removed.returncode and f"No such container: {driver}" not in removed.stderr:
-                    raise RuntimeError(f"Driver cleanup failed ({removed.returncode}): {removed.stderr.strip()}")
+            if cidfile is not None and cidfile.is_file():
+                remove_driver(cidfile, driver)
             if sampler:
                 sampler.join(timeout=20)
                 if sampler.is_alive():

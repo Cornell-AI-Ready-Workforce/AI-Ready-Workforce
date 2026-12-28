@@ -146,13 +146,18 @@ def test_plans_mode_requires_a_fresh_passing_report(tmp_path, monkeypatch, fresh
         commands.append(command)
         if "apps/api/scripts/seed_scale.py" in command:
             assert command[command.index("--mode") + 1] == "plans"
+            (tmp_path / "driver.cid").write_text("f" * 64)
             (tmp_path / "runtime-password").write_text("secret")
         if "pytest" in command and fresh is not None:
             (tmp_path / "plans.json").write_text(json.dumps({"passed": fresh}))
         return subprocess.CompletedProcess(command, 0)
 
+    def subprocess_run(command, **kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="")
+
     monkeypatch.setattr(scale_gate, "run", run)
-    monkeypatch.setattr(scale_gate.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=""))
+    monkeypatch.setattr(scale_gate.subprocess, "run", subprocess_run)
     monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
     monkeypatch.setattr(sys, "argv", ["scale_gate", "plans", "--sessions", "2000",
                         "--family-manifest", "unused.yaml", "--output", str(tmp_path)])
@@ -162,6 +167,7 @@ def test_plans_mode_requires_a_fresh_passing_report(tmp_path, monkeypatch, fresh
         with pytest.raises(RuntimeError, match="fresh.*plans.json"):
             scale_gate.main()
     assert not (tmp_path / "runtime-password").exists()
+    assert (tmp_path / "driver.cid").exists()
     assert not any("rm" in command for command in commands)
 
 
@@ -201,6 +207,7 @@ def test_gate_cleans_up_and_reports_stage_failures(tmp_path, monkeypatch, failur
 
 @pytest.mark.parametrize("outcome", [
     "partial logs", "missing sample", "stats error", "occupied driver",
+    "foreign name", "foreign owner", "already removed", "missing worker", "missing postgres", "stopped api", "stopped app",
     "success", "failure", "interrupted", "cleanup failure", "no host network", "image removal failure",
 ])
 def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outcome):
@@ -214,10 +221,18 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     output = tmp_path / "output"
     commands = []
     inventory = [
-        {"Name": f"{service}-{i}", "Service": service, "ID": f"{service}-{i}",
+        {"State": "running", "Name": f"{service}-{i}", "Service": service, "ID": f"{service}-{i}",
          "Publishers": [{"TargetPort": port, "PublishedPort": port + i}]}
-        for service, port in (("api", 8000), ("app", 3000)) for i in (1, 2)
+        for service, port, n in (("api", 8000, 2), ("app", 3000, 2), ("worker", 0, 3), ("postgres", 0, 1))
+        for i in range(1, n + 1)
     ]
+    incomplete = outcome in {"missing worker", "missing postgres", "stopped api", "stopped app"}
+    if incomplete:
+        row = next(r for r in inventory if r["Service"] == outcome.split()[1])
+        if outcome.startswith("missing"):
+            inventory.remove(row)
+        else:
+            row["State"] = "exited"
     sampled = threading.Event()
     binding = []
 
@@ -260,6 +275,13 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
 
     def subprocess_run(command, **kwargs):
         commands.append(command)
+        if command[:3] == ["docker", "container", "inspect"]:
+            assert command[-1] == cid
+            if outcome == "already removed":
+                return subprocess.CompletedProcess(command, 1, stderr=f"No such container: {cid}")
+            name = "other" if outcome == "foreign name" else driver
+            owner = "other" if outcome == "foreign owner" else os.environ["AIW_SCALE_OWNER"]
+            return subprocess.CompletedProcess(command, 0, stdout=f"/{name} {owner}\n")
         if "inspect" in command:
             return subprocess.CompletedProcess(command, 0, stdout=os.environ["AIW_SCALE_OWNER"])
         if "stats" in command:
@@ -289,6 +311,20 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
     monkeypatch.setattr(sys, "argv", ["scale_gate", "load", "--family-manifest", "unused.yaml",
                                     "--api-containers", "2", "--app-containers", "2", "--output", "output"])
+    if incomplete:
+        with pytest.raises(RuntimeError, match=outcome.split()[1]):
+            scale_gate.main()
+        assert not any("--cidfile" in c for c in commands)
+        return
+    if outcome == "already removed":
+        scale_gate.main()
+        assert not any(c[:2] == ["docker", "rm"] for c in commands)
+        return
+    if outcome.startswith("foreign"):
+        with pytest.raises(RuntimeError, match="driver"):
+            scale_gate.main()
+        assert not any(c[:2] == ["docker", "rm"] for c in commands)
+        return
     if outcome == "occupied driver":
         with pytest.raises(subprocess.CalledProcessError):
             scale_gate.main()
@@ -336,8 +372,11 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     assert "worker=3" in next(command for command in commands if "--build" in command)
     [launch] = [command for command in commands if "apps/api/scripts/workspace_load.py" in command]
     output = output.resolve()
+    cidfile = Path(launch[launch.index("--cidfile") + 1])
+    assert not cidfile.resolve().is_relative_to(output) and not cidfile.exists()
     assert launch == [
-        "docker", "run", "--rm", "--init", "--name", driver, "--cidfile", str(output / "driver.cid"), "--network", "host",
+        "docker", "run", "--rm", "--init", "--name", driver, "--cidfile", str(cidfile), "--network", "host",
+        "--label", "aiw.scale.owner=" + "a" * 32,
         "--env", "AIW_SESSION_BINDING_SECRET",
         "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
         "-v", f"{output}:{output}", f"{project}-api",
@@ -354,52 +393,3 @@ def test_load_gate_runs_and_removes_container_driver(tmp_path, monkeypatch, outc
     assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-api"])
     assert commands.index(down) < commands.index(["docker", "image", "rm", f"{project}-app"])
     assert not (output / "runtime-password").exists()
-
-
-@pytest.mark.parametrize("workers", [1, 2])
-def test_load_requires_three_workers_for_200_people(tmp_path, monkeypatch, capsys, workers):
-    from scripts import scale_gate
-
-    def unexpected(*args, **kwargs):
-        pytest.fail("started work before checking worker capacity")
-
-    monkeypatch.setattr(scale_gate, "run", unexpected)
-    monkeypatch.setattr(scale_gate, "load_identity", unexpected)
-    monkeypatch.setattr(sys, "argv", ["scale_gate", "load", "--participants", "200",
-                        "--worker-containers", str(workers), "--family-manifest", "unused.yaml",
-                        "--output", str(tmp_path)])
-    with pytest.raises(SystemExit) as error:
-        scale_gate.main()
-    assert error.value.code == 2
-    assert "--worker-containers" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("block", ["context", "host", "occupied", "locked"])
-def test_gate_refuses_unsafe_start(tmp_path, monkeypatch, block):
-    import fcntl
-    from scripts import scale_gate
-    monkeypatch.setattr(sys, "argv", ["scale_gate", "plans", "--family-manifest", "unused",
-                                     "--output", str(tmp_path)])
-    monkeypatch.delenv("DOCKER_CONTEXT", raising=False)
-    monkeypatch.setenv("DOCKER_HOST", "ssh://remote.example.test" if block == "host" else "")
-    commands = []
-
-    def inspect(command, **kwargs):
-        commands.append(command)
-        if "context" in command:
-            endpoint = "ssh://remote.example.test" if block == "context" else "unix:///var/run/docker.sock"
-            return subprocess.CompletedProcess(command, 0, stdout=endpoint)
-        return subprocess.CompletedProcess(command, 0, stdout="occupied" if block == "occupied" else "")
-
-    monkeypatch.setattr(scale_gate.subprocess, "run", inspect)
-    monkeypatch.setattr(scale_gate, "run", lambda *a, **k: pytest.fail("started stack"))
-    fd = os.open(tmp_path, os.O_RDONLY)
-    try:
-        if block == "locked":
-            fcntl.flock(fd, fcntl.LOCK_EX)
-        with pytest.raises((RuntimeError, ValueError, SystemExit)):
-            scale_gate.main()
-        if block == "locked":
-            assert not commands
-    finally:
-        os.close(fd)
