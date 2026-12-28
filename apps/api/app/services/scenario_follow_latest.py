@@ -59,6 +59,10 @@ def sync_follow_latest(db, built, *, library_id, actor, dry_run):
             local_id = str(_copy_content(db, content, tenant_id))
             run.task_family_id = assignment.task_family_id = local_id
             assignment.source_version = built.family.version
+            # A run title that differs from the saved name was chosen on purpose, so it stays.
+            if run.title == assignment.scenario_name:
+                run.title = built.case.title
+            assignment.scenario_name = built.case.title
             minutes = built.family.governance_policy.get('duration_minutes')
             assignment.total_minutes = minutes * len(run.attempt_keys) if minutes is not None else None
             db.flush()

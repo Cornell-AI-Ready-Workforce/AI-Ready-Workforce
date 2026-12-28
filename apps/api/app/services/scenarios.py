@@ -261,6 +261,11 @@ def assign_scenario(operator, tenant_id, scenario_id, idempotency_key, arm, *, m
             if mode == 'follow_latest' and removed.source_version != content.family.version:
                 local_id = _copy_content(db, content, tenant_id)
                 run.task_family_id = str(local_id)
+            if mode == 'follow_latest':
+                run = db.scalar(select(AssessmentRunModel).where(AssessmentRunModel.organization_id == tenant_id,
+                    AssessmentRunModel.id == run_id).with_for_update())
+                if run.title == removed.scenario_name:
+                    run.title = description.name
                 db.flush()
         else:
             local_id = _copy_content(db, content, tenant_id)
@@ -271,7 +276,8 @@ def assign_scenario(operator, tenant_id, scenario_id, idempotency_key, arm, *, m
             run_id = str(run.id)
         assignment = ScenarioAssignmentModel(id=str(uuid4()), tenant_id=tenant_id, scenario_id=str(scenario_id),
             scenario_slug=removed.scenario_slug if removed else registration.slug,
-            scenario_name=removed.scenario_name if removed else description.name, source_version=content.family.version,
+            scenario_name=description.name if mode == 'follow_latest' or not removed else removed.scenario_name,
+            source_version=content.family.version,
             mode=mode,
             task_family_id=str(local_id), run_id=run_id, task_count=removed.task_count if removed else description.task_count,
             total_minutes=description.total_minutes if mode == 'follow_latest' or not removed else removed.total_minutes,

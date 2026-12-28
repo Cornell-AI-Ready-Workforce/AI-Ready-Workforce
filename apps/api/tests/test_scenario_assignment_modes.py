@@ -82,6 +82,50 @@ def test_push_moves_follow_latest_only_and_dry_run_writes_nothing(client, operat
     assert stored(ScenarioAssignmentModel, first['id'])['source_version'] == 3
 
 
+def _renamed(name='New name'):
+    bundle = _changed()
+    bundle['manifest']['name'] = name
+    return bundle
+
+
+@pytest.mark.parametrize('custom_title', [None, 'Spring cohort'])
+@pytest.mark.parametrize('reassign', [False, True])
+def test_library_rename_reaches_the_assignment_and_an_uncustomized_run(
+        client, operator_headers, bundle_library, custom_title, reassign):
+    scenario = imported(client, operator_headers)
+    org = create_org(client, operator_headers)
+    first = assign(client, operator_headers, org, scenario).json()
+    old_name = first['scenario_name']
+    if custom_title:
+        with SessionLocal.begin() as db:
+            db.get(AssessmentRunModel, first['run_id']).title = custom_title
+    path = f"/v1/operator/organizations/{org['organization_id']}/scenarios"
+    if reassign:
+        assert client.delete(f'{path}/{scenario}', headers=operator_headers).status_code == 200
+    response = push(client, operator_headers, scenario, _renamed())
+    assert response.status_code == 200, response.text
+    if reassign:
+        assert assign(client, operator_headers, org, scenario, key='reassign').status_code == 201
+        assert stored(ScenarioAssignmentModel, first['id'])['scenario_name'] == old_name
+    names = [item['scenario_name'] for item in client.get(path, headers=operator_headers).json()['items']]
+    assert old_name != 'New name' and names == ['New name']
+    assert stored(AssessmentRunModel, first['run_id'])['title'] == (custom_title or 'New name')
+
+
+def test_reassignment_at_the_same_version_corrects_a_stale_name_and_run_title(client, operator_headers, bundle_library):
+    scenario = imported(client, operator_headers)
+    org = create_org(client, operator_headers)
+    first = assign(client, operator_headers, org, scenario).json()
+    with SessionLocal.begin() as db:
+        db.get(ScenarioAssignmentModel, first['id']).scenario_name = 'Old name'
+        db.get(AssessmentRunModel, first['run_id']).title = 'Old name'
+    path = f"/v1/operator/organizations/{org['organization_id']}/scenarios/{scenario}"
+    assert client.delete(path, headers=operator_headers).status_code == 200
+    second = assign(client, operator_headers, org, scenario, key='reassign').json()
+    assert (second['run_id'], second['scenario_name']) == (first['run_id'], first['scenario_name'])
+    assert stored(AssessmentRunModel, first['run_id'])['title'] == first['scenario_name']
+
+
 def test_attempt_change_rolls_back_library_and_copy(client, operator_headers, bundle_library):
     scenario = imported(client, operator_headers)
     org = create_org(client, operator_headers)
