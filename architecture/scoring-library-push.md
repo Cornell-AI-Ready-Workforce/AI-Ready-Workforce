@@ -25,6 +25,85 @@ against their package pins. A reserved Recovery Day label requires the same
 compiled pins as the corresponding server unit. The command checks the proposed
 YAML before writing and restores replaced files if a later replacement fails.
 
+## Build a scenario offline
+
+`aiw_ops scenarios build SOURCE OUT` reads an authored library folder and
+checks a temporary copy with `scenarios check`. It needs no credentials or
+server. Structural and scoring errors stop the build. The command renames
+the checked copy to OUT only after success. OUT must be new and outside
+SOURCE. Build leaves SOURCE alone. Import and push remain separate actions.
+A SIGTERM during the build can leave a temporary `.aiw-build-*` directory beside OUT.
+Build copies unrecognized top-level entries and reports each one as a warning.
+
+SOURCE uses the pull layout. An up-to-date pull keeps its bytes, including
+`.aiw-scenario.json`. A pulled draft stays a draft. For new content, use
+`manifest.yaml`, `materials/attempt_1/` (and `attempt_2/` for two tasks),
+`scoring/unit.yaml` and the scoring files it names. The manifest names the
+materials directory and publish file. Keep the authored attempts, hints,
+artifact references, labels, roles, unit version and library selection.
+Build fills a missing five-dimension `authored_content.rubric` and a missing
+`publish.yaml` on a new scenario. The policy takes its duration from
+`constraints.timebox_minutes`. The builder stores fixed rubric text for
+scenarios whose scores come from the scoring unit. The generated governance
+text matches the library scenarios. Build calls `scenarios pin` for
+local overlay, approved and effective facts hashes and the manifest binding.
+The author can omit these generated values.
+
+Each material has a sibling `FILE.metadata.yaml` with `id`, `path`,
+`artifact_type`, `candidate_visible` and `deliverable`. Use null for a
+non-deliverable. A draft needs its deliverable key, `deliverable_label` and
+`ai_draft: true`. Mark the primary source with `primary_source: true` and
+`primary_source_label`. Filenames stay fixed through conversion.
+
+* A visible `.md` document uses `artifact_type: md`. Use Markdown tables
+  with a header, separator and equal-width rows. Optional `meta` adds a
+  line below the first level-one heading. Build warns about a possible
+  missing separator, an empty source or a leading byte-order mark.
+  A wrong cell count in a parsed table stops conversion.
+  In a pull, build keeps plain Markdown with no `presentation_type` or
+  `meta` and warns for each visible Markdown file it leaves unconverted,
+  except consent and the AI-use policy.
+  Set `presentation_type: document` to request conversion on a pull.
+* A `.csv` sheet uses `artifact_type: csv` and a CSV display path. Put
+  column names in the first row. Build keeps the CSV bytes. One warning per
+  file gives the count of uneven rows, the header width and the starting
+  lines and widths of the first three uneven rows.
+* For `artifact_type: xlsx` with a `.csv` display path, build converts one sheet to CSV and moves title rows below the data, padding them with empty cells. Uneven data rows stop conversion.
+* For `artifact_type: xlsx` with a `.xlsx` display path, source and draft workbooks keep their bytes. Start each sheet with `## Sheet: NAME`, use tabs between cells in the header and rows, and leave one blank line between sheets. Build warns if the first line lacks the sheet heading.
+* A `.email.json` file uses `artifact_type: json` and
+  `presentation_type: email`. The object needs single-line strings `from`,
+  `to`, `subject` and a Markdown `body` (optional in a draft). Optional
+  headers are `cc`, `bcc` and `date` (source only). Optional `signature`
+  lists lines with an empty line between paragraphs. Optional `attachments`
+  lists filenames. Table checks use body line numbers and skip mail headers.
+  Build warns if a code fence in the body has no closing line.
+* Omit `content_mode` for plain inputs. The converter writes
+  `source_html_v1` or `output_html_v1` under the same name. A finished HTML
+  body keeps its original stamp unless a recorded edit changes the body.
+  Scripted sources need their browser check stamp. Reviewer files and the
+  AI-use policy stay intact.
+
+Two optional files belong only to SOURCE. `look.yaml` holds the
+`flow_config.look` mapping directly and replaces the inline value. It needs
+the light and dark palettes and can include `font_family` and `house_style`.
+
+`edits.json` holds an ordered array of objects. Each has `files` (distinct
+exact paths relative to SOURCE), `old` (nonempty text), `new` (replacement
+text), `reason`, `cause` (`tool` or `decision`) and `decided_by`. Each edit
+replaces every literal match before conversion. A missing match in any
+listed file stops the build. Edits may change an authored `publish.yaml`.
+Consent and AI-use policy text are immutable.
+
+The report warns when a labelled line changes in only one of two corresponding
+material files under `attempt_1` and `attempt_2`. It pairs files by relative
+path or material ID. It excludes metadata, the manifest, scoring facts,
+other files outside the two tasks and materials with no counterpart.
+The one-task warning does not compare tables with more than two columns, sheets or unlabelled prose.
+The report includes the digest, files per edit, all changed output files,
+counts by cause and house-rule warnings.
+The count of edits that are not decisions equals the tool count.
+`--format json` writes the report to stdout.
+
 ## Package rubric upgrades
 
 The `aiw_scoring.library` commands `check`, `catalogue` and `export` default to snapshot `s3`.

@@ -42,7 +42,7 @@ def _compile(unit: ScoringUnit):
         if installed is None:
             overlay = _document(files, reference['file'], 'overlay')
             overlay_sha = hashlib.sha256(files[reference['file']].encode()).hexdigest()
-            changed = reference['sha256'] != overlay_sha
+            changed = reference.get('sha256') != overlay_sha
             reference['sha256'] = overlay_sha
         else:
             overlay = read_json(installed)
@@ -53,7 +53,7 @@ def _compile(unit: ScoringUnit):
             # The binding fills missing fields from the overlay. An approved field takes precedence.
             effective = effective_sha256({**overlay[str(row['task'])], **facts})
             sha = hashlib.sha256(files[name].encode()).hexdigest()
-            if (approved['sha256'], row['effective_sha256']) != (sha, effective):
+            if (approved.get('sha256'), row.get('effective_sha256')) != (sha, effective):
                 approved['sha256'], row['effective_sha256'] = sha, effective
                 changed = True
     except RubricError as exc:

@@ -7,6 +7,7 @@ SCENARIO takes a scenario id or registered slug, also inside -f fields.
 `scenarios pull|push|import|revisions|revert` keep a library scenario in a local folder;
 `scenarios check DIR` runs the import checks on a folder offline, without credentials.
 `scenarios pin DIR [--label NAME]` updates the local scoring hashes and optional version label.
+`scenarios build SOURCE OUT` converts and checks a scenario in a new folder offline.
 
 Credentials: the operator API key that the macOS Keychain holds for the API origin
 (`token create`), else the cached 24-hour login. --use-login skips the key. A refused
@@ -145,6 +146,10 @@ def run(ops: Ops, args, url: str):
 
 def offline(args):
     if args.command == 'scenarios':
+        if args.action == 'build':
+            from aiw_ops_lib.scenario_build import build
+
+            return build(Path(args.source), Path(args.out))
         if args.action == 'pin':
             from aiw_ops_lib.scenario_pins import pin
 
@@ -223,6 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
     scenarios.add_argument('--org', help='Only scenarios this ORG can be assigned')
     actions = scenarios.add_subparsers(dest='action', parser_class=Parser)
     scenario_bundles.add_commands(actions, command)
+    command(actions, 'build', 'source', 'out', help_text='Build and check a new scenario folder offline')
     pin = command(actions, 'pin', 'dir', help_text='Update the local scoring hashes offline')
     pin.add_argument('--label', metavar='NAME', help='Set the scoring version label')
     versions = command(sub, 'score-versions', help_text='Save and remove stored score versions that are not served')
@@ -282,7 +288,7 @@ def main(argv=None, client_factory=httpx.Client) -> int:
         if args.command == 'logout':
             token_path(args.env).unlink(missing_ok=True)
             return 0
-        if args.command in ('ops', 'schema') or (args.command == 'scenarios' and args.action in ('check', 'pin')):
+        if args.command in ('ops', 'schema') or (args.command == 'scenarios' and args.action in ('check', 'pin', 'build')):
             result = offline(args)
         else:
             url = base_url(args.env)
@@ -311,6 +317,12 @@ def main(argv=None, client_factory=httpx.Client) -> int:
     except httpx.RequestError as exc:
         return report_error(OpsError(f'{type(exc).__name__}: the API at {url} is unreachable.', GENERAL,
                                      'Check the network and the destination for --env.'), as_json)
+    if (args.command == 'scenarios' and args.action == 'build' and not as_json
+            and not args.fields and not args.query):
+        from aiw_ops_lib.scenario_build import printed
+
+        print(printed(result))
+        return 0
     result = shape(result, args.fields, args.query)
     if result is not None:
         print(render(result, as_json))
