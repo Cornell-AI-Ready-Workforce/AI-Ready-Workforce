@@ -72,6 +72,59 @@ restore_release() {
   echo "restore OK"
 }
 
+# Autoscaling owns the count of a registered service. A stage moves only the limits, and autoscaling moves
+# the count inside them, so a scaling activity and a stage cannot overwrite each other.
+read_scaling_limits() {
+  local service
+  local -a resources=()
+  for service in "$@"; do resources+=("service/$CLUSTER/$service"); done
+  if ! scaling_limits="$(aws application-autoscaling describe-scalable-targets --region "$AWS_REGION" \
+      --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
+      --resource-ids "${resources[@]}" --output json)" ||
+    ! jq -e '.ScalableTargets | type == "array" and all(.[]; .ResourceId | startswith("service/"))' \
+      <<<"$scaling_limits" >/dev/null; then
+    echo "$STAGE blocked: cannot read the autoscaling limits" >&2
+    return 1
+  fi
+}
+
+set_service_count() {
+  local service="$1" count="$2" maximum live deadline
+  if ! jq -e --arg id "service/$CLUSTER/$service" 'any(.ScalableTargets[]; .ResourceId == $id)' \
+      <<<"$scaling_limits" >/dev/null; then
+    aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" \
+      --service "$service" --desired-count "$count" --output json >/dev/null
+    return
+  fi
+  # A count below rest is a hold for maintenance, so nothing may add a copy.
+  maximum="$(jq -er --arg name "${service#aiw-dedicated-}" --argjson count "$count" '
+    if $count < .rest[$name] then $count else [$count, .max[$name]] | max end
+  ' deploy/aws/capacity.json)" || { echo "invalid limits for $service in capacity.json" >&2; return 1; }
+  aws application-autoscaling register-scalable-target --region "$AWS_REGION" --service-namespace ecs \
+    --scalable-dimension ecs:service:DesiredCount --resource-id "service/$CLUSTER/$service" \
+    --min-capacity "$count" --max-capacity "$maximum" --output json >/dev/null || return 1
+  echo "$service autoscaling limits: $count to $maximum"
+  deadline=$((SECONDS + 300))
+  until live="$(aws ecs describe-services --region "$AWS_REGION" --cluster "$CLUSTER" --services "$service" --output json)" &&
+    jq -e --argjson minimum "$count" --argjson maximum "$maximum" \
+      '.services[0].desiredCount | . >= $minimum and . <= $maximum' <<<"$live" >/dev/null; do
+    if (( SECONDS >= deadline )); then
+      echo "autoscaling did not move $service inside $count to $maximum in 5 minutes. The new limits stay set" >&2
+      return 1
+    fi
+    sleep 5
+  done
+}
+
+scale_one_service() {
+  read_scaling_limits "$1"
+  set_service_count "$1" "$2"
+  aws ecs wait services-stable --region "$AWS_REGION" --cluster "$CLUSTER" --services "$1"
+  aws ecs describe-services --region "$AWS_REGION" --cluster "$CLUSTER" --services "$1" --output json |
+    jq -r '.services[0] | "\(.serviceName) desired=\(.desiredCount) running=\(.runningCount)"'
+  echo "$STAGE OK"
+}
+
 scale_services() {
   local sizes database_class maximum connections component count live
   local updated="" status
@@ -85,9 +138,10 @@ scale_services() {
     (.deployments | length) == 1 and .pendingCount == 0
     and (.desiredCount | type) == "number" and .runningCount == .desiredCount
   )' <<<"$live" >/dev/null || {
-    echo "$STAGE blocked: ECS services are not stable. Wait for the deployment to finish." >&2
+    echo "$STAGE blocked: ECS services are not stable. Wait for the deployment or scaling activity to finish." >&2
     return 1
   }
+  read_scaling_limits "${services[@]}" || return 1
 
   if [[ "$STAGE" == scale-batch ]]; then
     database_class="$(aws rds describe-db-instances --region "$AWS_REGION" \
@@ -117,8 +171,7 @@ scale_services() {
 
   for component in "${services[@]}"; do
     count="$(jq -r --arg name "${component#aiw-dedicated-}" '.[$name]' <<<"$sizes")"
-    aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" \
-      --service "$component" --desired-count "$count" --output json >/dev/null || {
+    set_service_count "$component" "$count" || {
       status=$?
       echo "$STAGE failed to update $component. Services already updated: ${updated:-none}" >&2
       return "$status"
@@ -131,8 +184,15 @@ scale_services() {
   }
   live="$(read_release_services "${services[@]}")" || { echo "cannot verify ECS service counts" >&2; return 1; }
   jq -r '.services[] | "\(.serviceName) desired=\(.desiredCount) running=\(.runningCount)"' <<<"$live"
-  jq -e --argjson sizes "$sizes" 'all(.services[];
-    .desiredCount == $sizes[.serviceName | ltrimstr("aiw-dedicated-")] and .runningCount == .desiredCount
+  # An autoscaled service can rest anywhere inside its limits.
+  jq -e --argjson sizes "$sizes" --argjson limits "$scaling_limits" --slurpfile capacity deploy/aws/capacity.json \
+    --arg cluster "$CLUSTER" 'all(.services[];
+    (.serviceName | ltrimstr("aiw-dedicated-")) as $name
+    | "service/\($cluster)/\(.serviceName)" as $id
+    | (if any($limits.ScalableTargets[]; .ResourceId == $id)
+       then .desiredCount >= $sizes[$name] and .desiredCount <= ([$sizes[$name], $capacity[0].max[$name]] | max)
+       else .desiredCount == $sizes[$name] end)
+    and .runningCount == .desiredCount
   )' <<<"$live" >/dev/null || { echo "ECS counts differ from $STAGE" >&2; return 1; }
   echo "$STAGE OK"
 }
@@ -168,11 +228,8 @@ schema-one-shot-*)
   result="$(aws ecs describe-tasks --region "$AWS_REGION" --cluster "$CLUSTER" --tasks "$task" --output json | jq -r '.tasks[0] | [.lastStatus, .stopCode, ((.containers[] | select(.name=="migrations") | .exitCode)|tostring), (.stoppedReason // "")] | @tsv')"; echo "$result"
   [[ "$(cut -f3 <<<"$result")" == 0 ]] || { echo "one-shot $name failed" >&2; exit 1; }
   echo "$STAGE OK";;
-scale-worker-[1-9])
-  # One-shot runbooks adjust only the worker count. Later rolls keep that count.
-  n="${STAGE##scale-worker-}"
-  aws ecs update-service --region "$AWS_REGION" --cluster "$CLUSTER" --service aiw-dedicated-worker --desired-count "$n" --output json >/dev/null
-  aws ecs wait services-stable --region "$AWS_REGION" --cluster "$CLUSTER" --services aiw-dedicated-worker
-  aws ecs describe-services --region "$AWS_REGION" --cluster "$CLUSTER" --services aiw-dedicated-worker --output json | jq -r '.services[0] | "aiw-dedicated-worker desired=\(.desiredCount) running=\(.runningCount)"'
-  echo "$STAGE OK";;
+scale-api-[1-9]|scale-app-[1-9]|scale-worker-[1-9])
+  # Raise the minimum before a study, or lower one service for a one-shot. Later rolls keep the count.
+  component="${STAGE#scale-}"
+  scale_one_service "aiw-dedicated-${component%-*}" "${component##*-}";;
 esac

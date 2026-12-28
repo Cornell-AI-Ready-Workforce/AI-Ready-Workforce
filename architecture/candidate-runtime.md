@@ -1,6 +1,6 @@
 # Candidate runtime
 
-Status: canonical | Last verified: 2026-12-18
+Status: canonical | Last verified: 2026-12-26
 
 ## Conversation and permissioned writes
 
@@ -28,6 +28,29 @@ Polling, a new user message and other turns cannot extend it. The
 conversation validator expires at the later deadline. Settlement checks
 the same events again under the session lock. A resume claim also checks
 for newer work, completion or cancellation before it starts a second worker.
+
+Turn lease:
+
+The API process that runs a turn renews a Valkey key for it every 10 seconds.
+The first renewal precedes the start event. When the last renewal is 45 seconds
+old, the process counts as gone: the next conversation read or turn start settles
+the turn as `assistant_turn_orphaned`, with the normal single retry. The key's own
+countdown gives its age, so host clocks do not matter. The conversation
+validator expires at the earlier of this deadline and the 15-minute deadline.
+A resume claim is refused while the lease is fresh.
+
+A missing key or an unreachable store proves nothing, and the 15-minute rule
+stands; the validator then lasts at most 45 seconds, so that a key that appears
+later is seen. A process that cannot renew for 20 seconds records `turn_lease_lost` in
+the session events and stops renewing. That turn also keeps the 15-minute rule.
+Settlement reads the event and the key again under the session lock. One case
+remains: a live process that for 45 seconds is suspended, or reaches neither
+Valkey nor PostgreSQL, can lose its turn. The terminal check then rejects its
+late reply, so the conversation never gets two.
+
+On an ordered stop the API finishes its running turns for up to 120 seconds,
+the ECS `stopTimeout`. A turn that needs longer ends with the process and is
+settled 45 seconds after the last renewal.
 
 - The session row lock prevents duplicate terminals across polls, Stop, and completion. A completion that wins keeps its reply; an expiry that wins prevents late tool requests and replies. Tool requests recheck the terminal under the session lock before they write an invocation or event.
 

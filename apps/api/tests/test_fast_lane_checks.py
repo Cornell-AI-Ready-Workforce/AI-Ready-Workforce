@@ -235,7 +235,7 @@ def test_render_requires_the_ses_identity_domain_before_authentication(tmp_path)
 
 @pytest.mark.parametrize("stage", [
     "push", "scan", "render", "register", "roll", "roll-api-worker", "roll-app",
-    "reissue", "schema-one-shot-library-org-read", "scale-worker-1", "scale-worker-9",
+    "reissue", "schema-one-shot-library-org-read", "scale-worker-1", "scale-api-2",
     "scale-batch", "scale-rest",
     "schema-one-shot-job-attempt-duplicates-read",
     "schema-one-shot-job-attempt-duplicates-repair",

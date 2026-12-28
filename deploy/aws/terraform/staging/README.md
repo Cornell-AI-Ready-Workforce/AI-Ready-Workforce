@@ -88,7 +88,11 @@ to 792 while old and new tasks overlap. That exceeds the large class budget.
 Close entry before `scale-rest`. Its `open-work-read` migrations task needs
 green CI and `aiw-admin`. It blocks on outstanding work or session activity
 in the last 30 minutes. Both stages set [capacity](../../capacity.json) in worker,
-API, app order and verify stable counts.
+API, app order and verify stable counts. With service autoscaling on, they move
+only its limits: `scale-batch` raises them to the batch counts and `scale-rest`
+restores the resting limits. A count above the new maximum falls to it at once,
+then falls slowly. A scaling activity in progress stops the stage; run it again
+when the counts are stable.
 Push the API image for the chosen SHA with `deploy/aws/one-shots/open-work-read.sql`
 before the check. Inspect the task log for the number of registered tenants
 checked and the counted rows against PostgreSQL estimates for each table.

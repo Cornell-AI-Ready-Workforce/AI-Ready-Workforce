@@ -1071,7 +1071,7 @@ printf 'failed=%s\\n' "$failed_calls"
         text=True,
     )
 
-    assert result.stdout.splitlines() == ["transient=2", "failed=12"]
+    assert result.stdout.splitlines() == ["transient=2", "failed=60"]
 
 
 def test_release_rechecks_main_ancestry_immediately_before_service_mutation() -> None:

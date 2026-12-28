@@ -412,14 +412,14 @@ resource "aws_cloudwatch_metric_alarm" "ecs_above_rest" {
   for_each = local.ecs_service_names
 
   alarm_name          = "${local.name_prefix}-ecs-${each.key}-above-rest"
-  alarm_description   = "${each.value} desired task count stayed above rest for 12 hours. Check for an active batch before scaling down."
+  alarm_description   = "${each.value} desired task count stayed above rest for 12 hours. Check for active work and for an autoscaling minimum that was left raised."
   namespace           = "ECS/ContainerInsights"
   metric_name         = "DesiredTaskCount"
   statistic           = "Minimum"
   period              = 3600
   evaluation_periods  = 12
   datapoints_to_alarm = 12
-  threshold           = jsondecode(file("${path.module}/../../capacity.json")).rest[each.key]
+  threshold           = local.capacity.rest[each.key]
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alarm_actions
@@ -433,14 +433,15 @@ resource "aws_cloudwatch_metric_alarm" "ecs_above_rest" {
 
 # Pages when a service cannot keep its desired task count (a crash-looping or
 # stopped worker included). Silent when the operator sets desired count to 0,
-# because the shortfall is then 0.
+# because the shortfall is then 0. Two scale-out steps in a row can leave a
+# healthy service short for some minutes, so the alarm waits six.
 resource "aws_cloudwatch_metric_alarm" "ecs_task_shortfall" {
   for_each = local.ecs_service_names
 
   alarm_name          = "${local.name_prefix}-ecs-${each.key}-task-shortfall"
-  alarm_description   = "${each.value} running fewer tasks than desired for three consecutive minutes"
-  evaluation_periods  = 3
-  datapoints_to_alarm = 3
+  alarm_description   = "${each.value} running fewer tasks than desired for six consecutive minutes"
+  evaluation_periods  = 6
+  datapoints_to_alarm = 6
   threshold           = 0
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"

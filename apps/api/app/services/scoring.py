@@ -5,7 +5,7 @@ import json
 import re
 from collections.abc import Sequence
 from app.services.first_action import time_to_first_action_ms
-from app.events.timebox import PAUSE_EVENTS
+from app.events.definitions import RESEARCH_TELEMETRY_EVENT_TYPES as _RESEARCH_TELEMETRY_EVENT_TYPES
 from functools import lru_cache
 from typing import Any
 
@@ -529,9 +529,6 @@ _INTERVENTION_EVENT_TYPES = frozenset({
     "self_reflection_submitted", "self_assessment_submitted", "feedback_reaction_submitted",
     "ai_feedback_shown", "feedback_shown",
     "feedback_instance_served", "feedback_instance_displayed",
-})
-_RESEARCH_TELEMETRY_EVENT_TYPES = frozenset({
-    "candidate_paste", "tab_visibility_changed", "window_focus_changed", *PAUSE_EVENTS,
 })
 
 

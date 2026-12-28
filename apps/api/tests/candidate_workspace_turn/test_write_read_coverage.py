@@ -155,6 +155,8 @@ def test_pending_write_after_worker_restart_uses_the_pages_actually_returned(
                 )
     assert len(calls) == 2 + len(recover)
     monkeypatch.setattr("app.services.candidate_workspace_turn.resume._assistant_turn_stale_after", timedelta)
+    # The first worker's lease is seconds old here, but a real restart leaves it to go stale.
+    monkeypatch.setattr("app.services.candidate_workspace_turn.resume.lease_remaining", lambda _turn_id: None)
     result = _turn(client, candidate_headers, session, message)
     assert _turn(client, candidate_headers, session, message) == result
     whole = reading != "partial"

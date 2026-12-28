@@ -2046,7 +2046,7 @@ def test_staging_terraform_cost_edge_health_and_destroy_contract():
     ) in destroy_target
     assert "ACTIVE" in destroy_target
     assert "MISSING" in destroy_target
-    assert "ecs update-service" in destroy_target
+    assert "scale_service_to_zero" in destroy_target
     assert "ecs wait services-inactive" in destroy_target
     assert (
         'for service in "$${draining_services[@]}"'
@@ -2066,7 +2066,6 @@ def test_staging_terraform_cost_edge_health_and_destroy_contract():
     assert "ecs wait tasks-stopped" in destroy_target
     assert "AWS_STAGING_REGION" in makefile
     assert '--region "$(AWS_STAGING_REGION)"' in destroy_target
-    assert "--desired-count 0" in destroy_target
     assert "terraform -chdir=" in destroy_target
     assert "destroy" in destroy_target
     assert "aws_db_instance.main" in destroy_target

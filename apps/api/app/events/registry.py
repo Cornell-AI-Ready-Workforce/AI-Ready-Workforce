@@ -7,7 +7,7 @@ is authority-derived, never read from the (client-influenced) event payload.
 
 from __future__ import annotations
 
-from app.events.definitions import Producer, EventDefinition, _event_definition
+from app.events.definitions import PRODUCERS, Producer, EventDefinition, _event_definition
 from datetime import datetime
 from copy import deepcopy
 from typing import Any, Iterable
@@ -22,53 +22,6 @@ from app.events.envelope import (
     now,
 )
 from app.events.feedback_chat_payload import validate_feedback_chat_payload
-
-
-# Registered producers, keyed by the name each call site passes to append_events.
-PRODUCERS: dict[str, Producer] = {
-    "session_ingest": Producer(
-        "session_ingest", Actor.CANDIDATE, TrustClass.CLIENT_OBSERVED
-    ),
-    "session_lifecycle": Producer(
-        "session_lifecycle", Actor.SYSTEM, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "candidate_workspace": Producer(
-        "candidate_workspace", Actor.CANDIDATE, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "candidate_workspace_system": Producer(
-        "candidate_workspace_system", Actor.SYSTEM, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "assistant": Producer(
-        "assistant", Actor.ASSISTANT, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "assistant_tools": Producer(
-        "assistant_tools", Actor.ASSISTANT, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "assistant_changeset": Producer(
-        "assistant_changeset", Actor.ASSISTANT, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "assistant_feedback": Producer(
-        "assistant_feedback", Actor.CANDIDATE, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "deliverables": Producer(
-        "deliverables", Actor.CANDIDATE, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "oral_responses": Producer(
-        "oral_responses", Actor.CANDIDATE, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "execution_runtime": Producer(
-        "execution_runtime", Actor.SYSTEM, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    "scorer": Producer("scorer", Actor.SCORER, TrustClass.SERVER_AUTHORITATIVE),
-    "reviewer": Producer(
-        "reviewer", Actor.REVIEWER, TrustClass.SERVER_AUTHORITATIVE
-    ),
-    # WS10 A2: retention purge appends a `raw_content_purged` fact (append-only,
-    # never a row rewrite). Actor is the automated retention system.
-    "retention": Producer(
-        "retention", Actor.SYSTEM, TrustClass.SERVER_AUTHORITATIVE
-    ),
-}
 
 
 # Each event type must list every producer authorized to append it.
@@ -162,6 +115,7 @@ EVENT_DEFINITIONS: dict[str, EventDefinition] = {
     "assistant_turn_resume_claimed": _event_definition(
         "assistant_turn_resume_claimed", "assistant"
     ),
+    "turn_lease_lost": _event_definition("turn_lease_lost", "assistant"),
     "assistant_turn_retry_requested": _event_definition(
         "assistant_turn_retry_requested", "assistant", scoring_eligible=True
     ),

@@ -885,16 +885,15 @@ jobs:
             local service="$1"
             local expected="$2"
             local attempt
-            for ((attempt = 1; attempt <= 12; attempt++)); do
+            # Ten minutes: autoscaling can add copies.
+            for ((attempt = 1; attempt <= 60; attempt++)); do
               if verify_service "$service" "$expected"; then
                 return 0
               fi
-              if (( attempt < 12 )); then
-                echo "$service final health verification is not ready; retrying" >&2
-                sleep 5
-              fi
+              echo "$service final health verification is not ready; retrying" >&2
+              sleep 10
             done
-            echo "$service did not satisfy final health verification after 12 attempts" >&2
+            echo "$service did not satisfy final health verification after 60 attempts" >&2
             return 1
           }
 
