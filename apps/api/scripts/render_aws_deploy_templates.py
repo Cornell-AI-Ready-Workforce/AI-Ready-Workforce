@@ -20,6 +20,7 @@ from scripts.aws_deploy_env_file import (
     load_env_file as load_env_file,
     placeholder_value,
     read_render_env_deviations,
+    validate_sign_on,
     validate_wait_film_aliases,
 )
 from scripts.aws_deploy_url_checks import owner_url_error, validate_domain, validate_https_url
@@ -91,6 +92,7 @@ ARN_SERVICE_BY_KEY: dict[str, str] = {
     "AIW_ECS_FIRST_BOOT_EXECUTION_ROLE_ARN": "iam",
     "AIW_ECS_SYNTHETIC_STAFF_EXECUTION_ROLE_ARN": "iam",
     "AIW_ECS_TASK_ROLE_ARN": "iam",
+    "AIW_API_TASK_ROLE_ARN": "iam",
     "AIW_APP_TASK_ROLE_ARN": "iam",
     "AIW_ECS_FIRST_BOOT_TASK_ROLE_ARN": "iam",
     "AIW_ECS_SYNTHETIC_STAFF_TASK_ROLE_ARN": "iam",
@@ -175,9 +177,7 @@ def render_templates(
     service_components: tuple[str, ...] | None = None,
 ) -> list[RenderedTemplate]:
     if task_definitions_only and service_task_definitions_only:
-        raise AwsTemplateRenderError(
-            "task definition render modes are mutually exclusive"
-        )
+        raise AwsTemplateRenderError("task definition render modes are mutually exclusive")
     if service_components and not service_task_definitions_only:
         raise AwsTemplateRenderError(
             "service components require --service-task-definitions-only"
@@ -187,22 +187,17 @@ def render_templates(
     deviations = read_render_env_deviations(file_values.get("AIW_SERVICE_ENV_DEVIATIONS", "[]"))
     if deviations and not service_task_definitions_only:
         raise AwsTemplateRenderError("env deviations require --service-task-definitions-only")
-    email_provider = str(
-        env_values.get("AIW_EMAIL_PROVIDER", "")
-    ).strip().lower()
+    email_provider = str(env_values.get("AIW_EMAIL_PROVIDER", "")).strip().lower()
+    validate_sign_on(env_values)
     if email_provider != "ses":
-        raise AwsTemplateRenderError(
-            "AIW_EMAIL_PROVIDER=ses is required for AWS staging"
-        )
+        raise AwsTemplateRenderError("AIW_EMAIL_PROVIDER=ses is required for AWS staging")
     rendered: list[RenderedTemplate] = []
     failures: list[str] = []
     provider = str(env_values.get("AIW_MODEL_PROVIDER", "")).strip().lower()
     if not provider:
         raise AwsTemplateRenderError("AIW_MODEL_PROVIDER must be explicitly set")
     if provider not in AWS_MODEL_PROVIDERS:
-        raise AwsTemplateRenderError(
-            "AIW_MODEL_PROVIDER must be one of: litellm, smoke"
-        )
+        raise AwsTemplateRenderError("AIW_MODEL_PROVIDER must be one of: litellm, smoke")
     env_values["AIW_MODEL_PROVIDER"] = provider
     paths = _template_paths(
         deploy_dir,

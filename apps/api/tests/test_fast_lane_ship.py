@@ -292,6 +292,33 @@ def test_render_resume_requires_current_deviation_input(lane, tmp_path, initial_
     assert "ship: skipping plan" not in result.stdout
 
 
+def test_render_resume_requires_the_current_sign_on_setting(lane):
+    lane.update(gate_pending=True)
+    lane.environment["AIW_SSO_ENABLED"] = "true"
+    assert lane.run().returncode == 124
+    assert "ship: skipping render" in lane.run().stdout
+    lane.environment["AIW_SSO_ENABLED"] = "false"
+    result = lane.run()
+    assert result.returncode == 124
+    assert "ship: skipping render" not in result.stdout
+    assert "ship: skipping plan" not in result.stdout
+
+
+@pytest.mark.parametrize("stage", ["plan", "register", "roll", "roll-api-worker", "roll-app"])
+@pytest.mark.parametrize(("rendered", "requested"), [("true", "false"), ("false", "true")])
+def test_a_manual_stage_refuses_a_render_with_another_sign_on_setting(lane, stage, rendered, requested):
+    lane.environment["AIW_SSO_ENABLED"] = rendered
+    for ready in ("render", "plan", "register"):
+        assert lane.run(ready).returncode == 0
+    before = len(lane.calls())
+    lane.environment["AIW_SSO_ENABLED"] = requested
+    result = lane.run(stage)
+    assert result.returncode == 1
+    assert f"the render has AIW_SSO_ENABLED={rendered} but the setting is {requested}" in result.stderr
+    changes = {"register-task-definition", "update-service"}
+    assert not any(changes & set(call) for call in lane.calls()[before:])
+
+
 def test_shared_work_folder_cannot_reuse_another_release_render(lane):
     lane.update(gate_pending=True)
     assert lane.run().returncode == 124

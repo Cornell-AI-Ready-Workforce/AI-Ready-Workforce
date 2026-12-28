@@ -26,6 +26,7 @@ def config(monkeypatch):
     }
     monkeypatch.setattr(oidc, "_resolved_sso_config_for", lambda tenant_id: config)
     monkeypatch.setattr(get_settings(), "managed_secrets_enabled", True)
+    monkeypatch.setattr(get_settings(), "sso_enabled", True)
     monkeypatch.setattr(secrets, "fetch_secret_string", lambda _: pytest.fail("unexpected fetch"))
     monkeypatch.setattr(oidc, "_consume_state", Mock(return_value={"code_verifier": "pkce", "nonce": "expected"}))
     monkeypatch.setattr(oidc, "exchange_code_for_tokens", lambda **_: pytest.fail("unexpected token request"))

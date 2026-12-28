@@ -127,7 +127,8 @@ def test_redis_store_sets_a_ttl_that_does_not_extend_each_hit():
 # --- Route wiring (audit #9): the abuse-prone routes throttle per client IP. ---
 
 
-def test_sso_start_route_throttles_per_ip(client):
+def test_sso_start_route_throttles_per_ip(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "sso_enabled", True)
     headers = {"X-Forwarded-For": "203.0.113.10"}
     responses = [
         client.get("/v1/auth/sso/tenant_a/start", headers=headers)
@@ -346,11 +347,13 @@ def test_org_invite_accept_route_throttles_per_ip(client):
 
 def test_rate_limit_isolates_distinct_ips(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+    monkeypatch.setattr(get_settings(), "sso_enabled", True)
     for _ in range(SSO_START_RATE_LIMIT + 1):
-        client.get(
+        flooded = client.get(
             "/v1/auth/sso/tenant_a/start",
             headers={"X-Forwarded-For": "203.0.113.20"},
         )
+    assert flooded.status_code == 429
     # A flood from one IP must not throttle a different caller.
     resp = client.get(
         "/v1/auth/sso/tenant_a/start",

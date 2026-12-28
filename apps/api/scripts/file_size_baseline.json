@@ -35,7 +35,7 @@
  "apps/api/scripts/derive_aws_service_release_env.py": 27483,
  "apps/api/scripts/dump_agent_prompts.py": 21366,
  "apps/api/scripts/prompt_lab/report.py": 49841,
- "apps/api/scripts/render_aws_deploy_templates.py": 23371,
+ "apps/api/scripts/render_aws_deploy_templates.py": 23360,
  "apps/api/scripts/scale_plans.py": 23990,
  "apps/api/scripts/workspace_load.py": 29044,
  "apps/api/tests/test_assessment_invite_delivery.py": 41426,

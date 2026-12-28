@@ -722,7 +722,7 @@ def test_api_worker_and_app_tasks_are_production_fargate_tasks():
     assert api["image"] == "${AIW_API_IMAGE}"
     assert worker["image"] == "${AIW_API_IMAGE}"
     assert app["image"] == "${AIW_APP_IMAGE}"
-    assert _task("api")["taskRoleArn"] == "${AIW_ECS_TASK_ROLE_ARN}"
+    assert _task("api")["taskRoleArn"] == "${AIW_API_TASK_ROLE_ARN}"
     assert _task("worker")["taskRoleArn"] == "${AIW_ECS_TASK_ROLE_ARN}"
     assert _task("app")["taskRoleArn"] == "${AIW_APP_TASK_ROLE_ARN}"
 
@@ -1984,7 +1984,7 @@ def test_staging_terraform_cost_edge_health_and_destroy_contract():
     assert 'resource "aws_iam_role" "first_boot_task"' in iam
     assert 'resource "aws_iam_role" "synthetic_staff_execution"' in iam
     assert 'resource "aws_iam_role" "synthetic_staff_task"' in iam
-    assert iam.count("permissions_boundary = local.task_permissions_boundary_arn") == 7
+    assert iam.count("permissions_boundary = local.task_permissions_boundary_arn") == 8
     assert "database-owner-url" not in iam
     assert "database-owner-url" not in secrets
     for output_name in (

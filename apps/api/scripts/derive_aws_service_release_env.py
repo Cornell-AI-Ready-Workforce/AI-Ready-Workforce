@@ -17,6 +17,7 @@ if str(ROOT_DIR / "apps" / "api") not in sys.path:
 from scripts.aws_deploy_env_file import (
     API_TEMPLATE_ENVIRONMENT_NAMES,
     AwsServiceReleaseEnvError as AwsServiceReleaseEnvError,
+    api_sign_on_values,
     load_env_deviations,
     write_env_file as write_env_file,
 )
@@ -202,7 +203,8 @@ def derive_service_release_env(
         "AIW_RELEASE_TAG": release_tag,
         "AIW_SES_IDENTITY_ARN": ses_identity_arn,
         "AIW_ECS_EXECUTION_ROLE_ARN": api.execution_role_arn,
-        "AIW_ECS_TASK_ROLE_ARN": api.task_role_arn,
+        "AIW_ECS_TASK_ROLE_ARN": worker.task_role_arn,
+        **api_sign_on_values(api.task_role_arn, aws_account_id),
         "AIW_APP_TASK_ROLE_ARN": app.task_role_arn,
         "AIW_API_AWSLOGS_GROUP": api.log_group,
         "AIW_WORKER_AWSLOGS_GROUP": worker.log_group,
@@ -482,15 +484,10 @@ def _validate_current_tasks(
     api = tasks["api"]
     worker = tasks["worker"]
     app = tasks["app"]
-    expected_execution_role = (
-        f"arn:aws:iam::{account_id}:role/aiw-staging-runtime-execution"
-    )
-    expected_runtime_task_role = (
-        f"arn:aws:iam::{account_id}:role/aiw-staging-runtime-task"
-    )
-    expected_app_task_role = (
-        f"arn:aws:iam::{account_id}:role/aiw-staging-app-task"
-    )
+    role_prefix = f"arn:aws:iam::{account_id}:role/aiw-staging"
+    expected_execution_role = f"{role_prefix}-runtime-execution"
+    expected_runtime_task_role = f"{role_prefix}-runtime-task"
+    expected_app_task_role = f"{role_prefix}-app-task"
     if any(
         task.execution_role_arn != expected_execution_role
         for task in tasks.values()
@@ -498,11 +495,11 @@ def _validate_current_tasks(
         raise AwsServiceReleaseEnvError(
             "api, worker, and app execution roles must be the exact staging runtime execution role"
         )
-    if api.task_role_arn != expected_runtime_task_role or (
-        worker.task_role_arn != expected_runtime_task_role
+    if worker.task_role_arn != expected_runtime_task_role or (
+        api.task_role_arn not in (expected_runtime_task_role, f"{role_prefix}-api-task")
     ):
         raise AwsServiceReleaseEnvError(
-            "api and worker task roles must be the exact staging runtime task role"
+            "the worker must use the staging runtime task role; the api must use it or the api task role"
         )
     if app.task_role_arn != expected_app_task_role:
         raise AwsServiceReleaseEnvError(

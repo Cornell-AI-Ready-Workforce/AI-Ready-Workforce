@@ -60,9 +60,16 @@ id and `provider_identity` contain the address. Older rows keep `email`.
 After it consumes the login state, the OIDC callback resolves `client_secret_ref`
 through AWS Secrets Manager. A failed read ends that login; the user starts again. The name must be `aiw/sso/<tenant_id>/<name>`.
 The tenant ID must match the login tenant exactly. The name is one nonempty
-segment. ARNs, other prefixes and `..` are forbidden. Enable managed secrets
-and grant the API task role `secretsmanager:GetSecretValue` on `aiw/sso/*`,
-in its role policy and in its permissions boundary. Only an absent reference permits a literal `client_secret`.
+segment. ARNs, other prefixes and `..` are forbidden. Enable managed secrets.
+Only an absent reference permits a literal `client_secret`.
+
+`AIW_SSO_ENABLED` controls single sign-on for the deployment and is off by default.
+While it is off, the start and callback routes answer 403 before they read the
+tenant's configuration. Password sign-in does not read the setting. In AWS, only
+the API's own task role `aiw-staging-api-task` can read `aiw/sso/*`, and only while
+the Terraform variable `sso_enabled` is true in both roots. The workers use another role.
+A release moves the API to its own role when the setting is on. A release with the
+setting off keeps the role that the live API has.
 
 The callback consumes its SSO login state with one conditional update before the
 code exchange. Of two callbacks with one state, one passes and the other gets

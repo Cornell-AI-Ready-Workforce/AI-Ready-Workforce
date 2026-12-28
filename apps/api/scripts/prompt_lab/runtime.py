@@ -70,6 +70,7 @@ IGNORED_ENV = {
     "AIW_RELEASE_TAG",  # No agent path reads it; feedback instance delivery metadata.
     "AIW_SESSION_EXECUTOR_BACKEND",  # Retired; older production task definitions still set it.
     "AIW_SES_REGION",  # No agent path reads it; invitation delivery.
+    "AIW_SSO_ENABLED",  # No agent path reads it; staff sign-in.
     "AIW_STUDY_COMPLETION_CODE",  # No agent path reads it; study debrief routing.
     "AIW_STUDY_COMPLETION_REDIRECT_URL",  # No agent path reads it; study debrief routing.
     "AIW_STUDY_ENTRY_RUN_ID",  # No agent path reads it; study entry/debrief routing.

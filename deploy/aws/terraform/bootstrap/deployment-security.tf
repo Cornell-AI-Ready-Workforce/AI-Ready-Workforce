@@ -3,6 +3,7 @@ locals {
     "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-runtime-execution",
     "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-first-boot-execution",
     "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-runtime-task",
+    "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-api-task",
     "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-app-task",
     "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-first-boot-task",
     "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-synthetic-staff-execution",

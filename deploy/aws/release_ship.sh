@@ -159,7 +159,7 @@ ship_manifest() {
     if [[ -n "${AIW_FAST_LANE_ENV_DEVIATIONS:-}" ]]; then
       declaration="$(shasum "$AIW_FAST_LANE_ENV_DEVIATIONS" | awk '{print $1}')" || return 1
     fi
-    printf 'release %s\ndeviations %s\n' "$SHA" "$declaration"
+    printf 'release %s\ndeviations %s\nsso %s\n' "$SHA" "$declaration" "${AIW_SSO_ENABLED:-false}"
   fi
   # Recompute the fixed list inside WORK; never follow paths supplied by a marker.
   (

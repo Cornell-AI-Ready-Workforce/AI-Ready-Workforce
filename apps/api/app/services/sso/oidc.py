@@ -54,7 +54,7 @@ from app.services.org_directory import (
     get_active_membership,
 )
 from app.services.sso.client_secret import resolve_client_secret
-from app.services.sso.errors import INACTIVE_MEMBER_ERROR, SSOError
+from app.services.sso.errors import INACTIVE_MEMBER_ERROR, SSODisabledError, SSOError
 from app.services.sso.provisioning import provision_membership, require_active_user
 from app.repositories.organization_lookup import (
     slug_for_organization_id,
@@ -546,6 +546,11 @@ def _resolve_id_token_verification_key(
 # ---------------------------------------------------------------------------
 
 
+def require_sso_enabled() -> None:
+    if not get_settings().sso_enabled:
+        raise SSODisabledError("single sign-on is not enabled for this deployment")
+
+
 def _normalize_redirect_after_path(value: str) -> str:
     path = value.strip()
     if not path.startswith("/") or path.startswith("//"):
@@ -559,6 +564,7 @@ def start_login(
     redirect_after_path: str = "/dashboard",
     ttl_seconds: int = 600,
 ) -> SSOStartState:
+    require_sso_enabled()
     sso = _resolved_sso_config_for(tenant_id)
     auth_endpoint = sso.get("authorization_endpoint")
     client_id = sso.get("client_id")
@@ -644,6 +650,7 @@ def _consume_state(jti: str, expected_tenant_id: str) -> dict[str, Any]:
         return row
 
 def complete_login(*, jti: str, code: str, tenant_id: str) -> SSOLoginResult:
+    require_sso_enabled()
     sso = _resolved_sso_config_for(tenant_id)
 
     token_endpoint = sso.get("token_endpoint")

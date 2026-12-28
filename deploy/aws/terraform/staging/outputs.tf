@@ -103,8 +103,13 @@ output "synthetic_staff_execution_role_arn" {
   value       = aws_iam_role.synthetic_staff_execution.arn
 }
 
+output "api_task_role_arn" {
+  description = "Task role of the API when single sign-on is enabled."
+  value       = aws_iam_role.api_task.arn
+}
+
 output "runtime_task_role_arn" {
-  description = "Task role for long-running API/worker tasks."
+  description = "Task role for the workers, and for the API while single sign-on is off."
   value       = aws_iam_role.runtime_task.arn
 }
 

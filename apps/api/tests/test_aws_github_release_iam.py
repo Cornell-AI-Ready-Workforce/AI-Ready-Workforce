@@ -384,6 +384,7 @@ def test_github_release_policy_can_only_publish_and_roll_out_three_services():
     assert set(_list_assignment(pass_roles, "resources")) == {
         "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-runtime-execution",
         "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-runtime-task",
+        "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-api-task",
         "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-app-task",
     }
     assert 'variable = "iam:PassedToService"' in pass_roles

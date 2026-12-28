@@ -212,6 +212,12 @@ variable "analytics_delivery_task_definition_arn" {
   }
 }
 
+variable "sso_enabled" {
+  description = "Let the API task role read tenant single sign-on secrets. Set the same value as the AIW_SSO_ENABLED release setting."
+  type        = bool
+  default     = false
+}
+
 variable "service_autoscaling_enabled" {
   description = "Let Application Auto Scaling set the ECS service counts. Enable it after first boot has created the services."
   type        = bool

@@ -333,6 +333,7 @@ data "aws_iam_policy_document" "github_release_permissions" {
     resources = [
       "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-runtime-execution",
       "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-runtime-task",
+      "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-api-task",
       "arn:aws:iam::${var.aws_account_id}:role/aiw-staging-app-task",
     ]
 

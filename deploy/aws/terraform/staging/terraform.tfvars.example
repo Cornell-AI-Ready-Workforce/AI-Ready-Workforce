@@ -19,6 +19,9 @@ alb_ingress_cidrs = ["203.0.113.10/32"]
 # public mode. Protected application routes still require credentials.
 public_alb_ingress_enabled = false
 
+# Keep in step with AIW_SSO_ENABLED. See "Single sign-on" in deploy/aws/infrastructure.md.
+sso_enabled = false
+
 # Enable only after first boot has created the three ECS services.
 service_autoscaling_enabled = false
 

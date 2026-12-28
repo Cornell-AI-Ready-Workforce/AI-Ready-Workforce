@@ -10,6 +10,12 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
+# The staging workflow runs this file with bare Python.
+if str(ROOT_DIR / "apps" / "api") not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR / "apps" / "api"))
+
+from scripts.aws_deploy_env_file import AwsServiceReleaseEnvError, requested_sign_on
+
 SHARED_RELEASE_SCRIPTS = frozenset(
     {
         "apps/api/scripts/aws_deploy_env_file.py",
@@ -92,6 +98,22 @@ def _read_task_definition(path: Path, component: str) -> tuple[str, str]:
             f"captured {component} AIW_GIT_SHA does not match its image tag"
         )
     return image_tag, git_sha
+
+
+def _sign_on_change(api_task_definition: Path) -> str | None:
+    payload = json.loads(api_task_definition.read_text(encoding="utf-8"))
+    container = next(
+        item for item in payload["taskDefinition"]["containerDefinitions"] if item.get("name") == "api"
+    )
+    live = next(
+        (item.get("value") for item in container["environment"] if item.get("name") == "AIW_SSO_ENABLED"),
+        "false",
+    )
+    try:
+        requested = requested_sign_on()
+    except AwsServiceReleaseEnvError as exc:
+        raise ReleasePlanError(str(exc)) from exc
+    return None if requested == live else f"AIW_SSO_ENABLED changes from {live} to {requested}"
 
 
 def _git(repo_root: Path, *args: str) -> str:
@@ -306,6 +328,7 @@ def build_release_plan(
         or path == "apps/app/lib/aiw/api-schema.d.ts"
     }
     roll_app_after_api = bool(contract_paths or unclassified)
+    sign_on_change = _sign_on_change(api_task_definition)
 
     reasons: list[str] = []
     if force_full:
@@ -320,7 +343,7 @@ def build_release_plan(
             f"{_summarize_paths(unclassified)}"
         )
     else:
-        deploy_api_worker = bool(api_inputs)
+        deploy_api_worker = bool(api_inputs or sign_on_change)
         deploy_app = bool(app_inputs)
 
     if api_inputs:
@@ -328,6 +351,8 @@ def build_release_plan(
         if any(path.startswith("deploy/aws/one-shots/") for path in api_inputs):
             reason += " (one-shot image must be published and scanned)"
         reasons.append(f"{reason}: {_summarize_paths(api_inputs)}")
+    if sign_on_change:
+        reasons.append(sign_on_change)
     if app_inputs:
         reasons.append(f"app inputs changed: {_summarize_paths(app_inputs)}")
     if not deploy_api_worker:

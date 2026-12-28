@@ -29,12 +29,17 @@ def _fast_lane_plan(tmp_path: Path, repo: Path, deployed: str, release: str) -> 
         "deploy/aws/release_checks.sh",
         "deploy/aws/wait_for_rollout.sh",
         "apps/api/scripts/plan_aws_release_components.py",
+        "apps/api/scripts/aws_deploy_env_file.py",
     ):
         target = repo / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, target)
     work = tmp_path / "work"
-    (work / "rendered").mkdir(parents=True)
+    tasks = work / "rendered/ecs/task-definitions"
+    tasks.mkdir(parents=True)
+    (tasks / "api.json").write_text(json.dumps({"containerDefinitions": [
+        {"name": "api", "environment": [{"name": "AIW_SSO_ENABLED", "value": "false"}]},
+    ]}))
     (work / "rendered/.complete").touch()
     for component in ("api", "worker", "app"):
         _task_definition(work / f"prior-{component}-task-definition.json", component, deployed, deployed)

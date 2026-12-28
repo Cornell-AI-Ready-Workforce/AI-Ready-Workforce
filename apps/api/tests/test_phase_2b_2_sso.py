@@ -146,6 +146,7 @@ def _rs_id_token(
 @pytest.fixture(autouse=True)
 def _managed_oidc_secret(monkeypatch):
     monkeypatch.setattr(get_settings(), "managed_secrets_enabled", True)
+    monkeypatch.setattr(get_settings(), "sso_enabled", True)
     monkeypatch.setattr(secrets, "fetch_secret_string", lambda _: "synthetic-client-secret")
 
 

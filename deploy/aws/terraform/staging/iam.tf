@@ -148,6 +148,14 @@ resource "aws_iam_role" "runtime_task" {
   permissions_boundary = local.task_permissions_boundary_arn
 }
 
+# The API has its own role so that only the API can read tenant sign-on secrets.
+# A release moves the API to it when AIW_SSO_ENABLED is true.
+resource "aws_iam_role" "api_task" {
+  name                 = "${local.name_prefix}-api-task"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume_role.json
+  permissions_boundary = local.task_permissions_boundary_arn
+}
+
 resource "aws_iam_role" "app_task" {
   name                 = "${local.name_prefix}-app-task"
   assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume_role.json
@@ -223,7 +231,6 @@ data "aws_iam_policy_document" "runtime_task" {
     actions = ["secretsmanager:GetSecretValue"]
     resources = [
       aws_secretsmanager_secret.runtime["jwt-signing-keys"].arn,
-      "arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:aiw/sso/*",
     ]
   }
 
@@ -289,4 +296,26 @@ resource "aws_iam_role_policy" "runtime_task" {
   name   = "runtime-data-access"
   role   = aws_iam_role.runtime_task.id
   policy = data.aws_iam_policy_document.runtime_task.json
+}
+
+resource "aws_iam_role_policy" "api_task" {
+  name   = "runtime-data-access"
+  role   = aws_iam_role.api_task.id
+  policy = data.aws_iam_policy_document.runtime_task.json
+}
+
+data "aws_iam_policy_document" "api_task_sso" {
+  statement {
+    sid       = "ReadTenantSsoSecrets"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = ["arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:aiw/sso/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "api_task_sso" {
+  count = var.sso_enabled ? 1 : 0
+
+  name   = "tenant-sso-secrets"
+  role   = aws_iam_role.api_task.id
+  policy = data.aws_iam_policy_document.api_task_sso.json
 }

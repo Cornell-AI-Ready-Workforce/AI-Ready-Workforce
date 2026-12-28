@@ -7,6 +7,8 @@
   token, auto-provisions the user when the tenant config allows it, and
   returns a AI-Ready Workforce session JWT in the response body.
 
+Both routes answer 403 while ``AIW_SSO_ENABLED`` is off, which is the default.
+
 Returning the JWT in the body (rather than redirecting with a fragment)
 keeps the integration simple for the frontend — the SSO callback page on
 ``apps/app`` posts the JSON to its own session-storage handler.
@@ -25,7 +27,19 @@ from app.core.rate_limit import (
 from app.services import sso as sso_service
 
 
-router = APIRouter(prefix="/v1/auth/sso", tags=["sso"])
+def _refuse_while_disabled() -> None:
+    try:
+        sso_service.require_sso_enabled()
+    except sso_service.SSODisabledError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+        ) from exc
+
+
+# A router dependency runs before the rate limit and the parameter checks.
+router = APIRouter(
+    prefix="/v1/auth/sso", tags=["sso"], dependencies=[Depends(_refuse_while_disabled)]
+)
 
 
 @router.get(

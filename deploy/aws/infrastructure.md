@@ -231,3 +231,20 @@ export AIW_APP_IMAGE="$AIW_AWS_ACCOUNT_ID.dkr.ecr.$AIW_AWS_REGION.amazonaws.com/
 The staging Terraform root creates both repositories. Verify its outputs and
 repository immutability before pushing images.
 
+## Single sign-on
+
+Single sign-on is off by default. A normal release does not need the API task role.
+To turn it on:
+
+1. Set `sso_enabled = true` in both Terraform roots. Apply `terraform/bootstrap`, then `terraform/staging`.
+   The bootstrap root permits the new role and the release roles that pass it.
+2. Store each tenant's client secret as `aiw/sso/<tenant_id>/<name>`.
+3. Set `AIW_SSO_ENABLED=true` in the staging environment variables and in `deploy/aws/.env`.
+4. Release the API. The release moves the API to the role `aiw-staging-api-task`.
+
+To turn it off, release the API with `AIW_SSO_ENABLED=false` first. Then set `sso_enabled = false` and apply staging, then bootstrap.
+The release plan rolls the API and worker when this setting differs from the live API.
+The API keeps its own role. Do not remove that role while the live API uses it.
+After you change the setting, run `render` and `plan` again before a manual stage.
+A restore brings back the setting and the role of the earlier API revision.
+If you released the same commit again only to change the setting, do not use `restore`. Change the setting back and release again.

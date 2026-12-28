@@ -59,12 +59,14 @@ data "aws_iam_policy_document" "staging_task_boundary" {
     ]
   }
 
-  statement {
-    sid     = "ReadTenantSsoSecrets"
-    actions = ["secretsmanager:GetSecretValue"]
-    resources = [
-      "arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:aiw/sso/*",
-    ]
+  dynamic "statement" {
+    for_each = var.sso_enabled ? [1] : []
+
+    content {
+      sid       = "ReadTenantSsoSecrets"
+      actions   = ["secretsmanager:GetSecretValue"]
+      resources = ["arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:aiw/sso/*"]
+    }
   }
 
   statement {

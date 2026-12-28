@@ -78,6 +78,7 @@ Environment variables
 - `AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN` holds the domain of the configured platform operators.
 - `AIW_OPEN_ENTRY_ORG_SLUG` selects the public tryout organization.
 - `AIW_LEGACY_DOCUMENT_ACCENT` holds the retired accent name stored in older document looks.
+- `AIW_SSO_ENABLED` is off by default. See "Single sign-on" in `infrastructure.md`.
 - `AIW_WAIT_FILM_ALIASES` holds a JSON object from stored scenario slugs to wait film names. Each target must name an SVG in `apps/app/public/wait-films/` without the `.svg` extension. The app runs without aliases if it is missing.
 
 `deploy/aws/.env` keys for local releases

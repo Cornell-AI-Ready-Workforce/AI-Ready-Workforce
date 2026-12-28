@@ -1,8 +1,9 @@
 """Read, write, and validate input files for AWS deployment rendering."""
 
 import json
+import os
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from pathlib import Path
 
 WAIT_FILM_ALIASES = "AIW_WAIT_FILM_ALIASES"
@@ -17,6 +18,7 @@ API_TEMPLATE_ENVIRONMENT_NAMES = frozenset(
         "AIW_STUDY_ENTRY_RUN_ID",
         "AIW_OPEN_ENTRY_ORG_SLUG",
         "AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN",
+        "AIW_SSO_ENABLED",
         "AIW_STUDY_COMPLETION_REDIRECT_URL",
         "AIW_STUDY_COMPLETION_CODE",
     }
@@ -28,6 +30,38 @@ class AwsServiceReleaseEnvError(RuntimeError):
 
 class AwsTemplateRenderError(RuntimeError):
     pass
+
+
+def requested_sign_on() -> str:
+    enabled = os.environ.get("AIW_SSO_ENABLED", "").strip() or "false"
+    if enabled not in ("true", "false"):
+        raise AwsServiceReleaseEnvError("AIW_SSO_ENABLED must be exactly true or false")
+    return enabled
+
+
+def api_sign_on_values(live_task_role: str, account_id: str) -> dict[str, str]:
+    """The sign-on setting of this release and the task role that the API uses with it.
+
+    Only the API's own role can read tenant sign-on secrets. A release with the setting
+    off keeps the live role, so it does not need the new role to exist.
+    """
+    enabled = requested_sign_on()
+    own_role = f"arn:aws:iam::{account_id}:role/aiw-staging-api-task"
+    return {
+        "AIW_SSO_ENABLED": enabled,
+        "AIW_API_TASK_ROLE_ARN": own_role if enabled == "true" else live_task_role,
+    }
+
+
+def validate_sign_on(values: Mapping[str, str]) -> None:
+    enabled = values.get("AIW_SSO_ENABLED")
+    if enabled not in (None, "", "true", "false"):
+        raise AwsTemplateRenderError("AIW_SSO_ENABLED must be exactly true or false")
+    if enabled == "true" and not values.get("AIW_API_TASK_ROLE_ARN", "").endswith(":role/aiw-staging-api-task"):
+        raise AwsTemplateRenderError("AIW_SSO_ENABLED=true requires the API task role aiw-staging-api-task")
+    worker_role = values.get("AIW_ECS_TASK_ROLE_ARN", "")
+    if worker_role and not worker_role.endswith(":role/aiw-staging-runtime-task"):
+        raise AwsTemplateRenderError("AIW_ECS_TASK_ROLE_ARN must be the worker role aiw-staging-runtime-task")
 
 
 def load_env_file(path: Path) -> dict[str, str]:

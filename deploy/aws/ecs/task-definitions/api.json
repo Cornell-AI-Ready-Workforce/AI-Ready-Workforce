@@ -9,7 +9,7 @@
     "operatingSystemFamily": "LINUX"
   },
   "executionRoleArn": "${AIW_ECS_EXECUTION_ROLE_ARN}",
-  "taskRoleArn": "${AIW_ECS_TASK_ROLE_ARN}",
+  "taskRoleArn": "${AIW_API_TASK_ROLE_ARN}",
   "tags": [
     {"key": "project", "value": "aiw"},
     {"key": "environment", "value": "staging"}
@@ -141,6 +141,10 @@
         {
           "name": "AIW_BOOTSTRAP_AUTH_ENABLED",
           "value": "false"
+        },
+        {
+          "name": "AIW_SSO_ENABLED",
+          "value": "${AIW_SSO_ENABLED}"
         },
         {
           "name": "AIW_TRUSTED_PROXY_HOPS",

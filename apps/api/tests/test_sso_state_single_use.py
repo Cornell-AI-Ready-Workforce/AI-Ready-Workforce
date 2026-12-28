@@ -7,6 +7,7 @@ from threading import Barrier, BrokenBarrierError
 
 from app.services import sso as sso_module
 from app.services.sso import oidc as oidc_module
+from test_phase_2b_2_sso import _managed_oidc_secret as _managed_oidc_secret
 from test_phase_2b_2_sso import _set_sso_config
 
 

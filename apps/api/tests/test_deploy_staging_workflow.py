@@ -501,6 +501,13 @@ def test_retries_reuse_only_images_with_commit_stable_build_identity() -> None:
     assert "existing immutable tag has mismatched build provenance" in publish
 
 
+def _completed_render(work):
+    tasks = work / "rendered/ecs/task-definitions"
+    tasks.mkdir(parents=True)
+    (tasks / "api.json").write_text("{}")
+    (work / "rendered/.complete").touch()
+
+
 @pytest.mark.parametrize(
     ("release", "tag_type", "verify_status", "tag_name", "manifest", "error"),
     [
@@ -554,8 +561,7 @@ printf '{"deploy_api_worker":false,"deploy_app":false,"roll_app_after_api":false
     work = tmp_path / "work"
     work.mkdir()
     (work / "prior-task-definitions.tsv").touch()
-    (work / "rendered").mkdir()
-    (work / "rendered/.complete").touch()
+    _completed_render(work)
     for key, value in {
         "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
         "AIW_FAST_LANE_CAFFEINATED": "1",
@@ -641,7 +647,10 @@ def test_release_planner_runs_after_capture_and_drives_each_component_gate() -> 
     schema_index, schema = named["Reject schema changes from deployed API commit"]
     assert capture_index < plan_index < schema_index
     assert plan["id"] == "release_plan"
-    assert plan["env"] == {"FORCE_FULL": "${{ inputs.force_full_deploy }}"}
+    assert plan["env"] == {
+        "FORCE_FULL": "${{ inputs.force_full_deploy }}",
+        "AIW_SSO_ENABLED": "${{ vars.AIW_SSO_ENABLED }}",
+    }
     plan_script = plan["run"]
     assert "python apps/api/scripts/plan_aws_release_components.py" in plan_script
     for component in ("api", "worker", "app"):
@@ -916,8 +925,7 @@ append_timing_summary() { :; }
 
 def test_fast_lane_provenance_fallback_keeps_app_after_api(tmp_path) -> None:
     (tmp_path / "prior-task-definitions.tsv").touch()
-    (tmp_path / "rendered").mkdir()
-    (tmp_path / "rendered/.complete").touch()
+    _completed_render(tmp_path)
     sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
     result = subprocess.run(
         ["bash", str(ROOT / "deploy/aws/release_fast_lane.sh"), "plan", sha],

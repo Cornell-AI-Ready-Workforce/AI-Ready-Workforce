@@ -425,3 +425,38 @@ def test_deployed_commit_must_be_an_ancestor_of_release(tmp_path: Path) -> None:
 
     with pytest.raises(ReleasePlanError, match="not an ancestor"):
         _plan(tmp_path, repo, deployed, deployed, release_sha)
+
+
+@pytest.mark.parametrize(
+    ("live", "requested", "rolls"),
+    [
+        ("true", None, True), ("true", "false", True), ("true", "true", False),
+        ("false", "true", True), (None, "true", True), (None, "", False),
+    ],
+)
+def test_a_sign_on_change_rolls_the_api_without_a_source_change(
+    tmp_path, release_repo, monkeypatch, live, requested, rolls,
+):
+    repo, deployed = release_repo
+    release_sha = _commit(repo, "app only", {"apps/app/page.tsx": "page\n"})
+    monkeypatch.delenv("AIW_SSO_ENABLED", raising=False)
+    if requested is not None:
+        monkeypatch.setenv("AIW_SSO_ENABLED", requested)
+    api = _task_definition(tmp_path / "live.json", "api", deployed, deployed)
+    if live is not None:
+        document = json.loads(api.read_text())
+        document["taskDefinition"]["containerDefinitions"][0]["environment"].append(
+            {"name": "AIW_SSO_ENABLED", "value": live}
+        )
+        api.write_text(json.dumps(document))
+
+    plan = build_release_plan(
+        api_task_definition=api,
+        worker_task_definition=_task_definition(tmp_path / "worker.json", "worker", deployed, deployed),
+        app_task_definition=_task_definition(tmp_path / "app.json", "app", deployed, deployed),
+        release_sha=release_sha,
+        repo_root=repo,
+    )
+
+    assert (plan["deploy_api_worker"], plan["deploy_app"]) == (rolls, True)
+    assert any("AIW_SSO_ENABLED" in reason for reason in plan["reasons"]) is rolls

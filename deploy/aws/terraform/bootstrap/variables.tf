@@ -106,6 +106,12 @@ variable "trusted_deployer_principal_arn" {
   }
 }
 
+variable "sso_enabled" {
+  description = "Let the staging task boundary permit tenant single sign-on secrets. Set the same value as the AIW_SSO_ENABLED release setting."
+  type        = bool
+  default     = false
+}
+
 variable "deployment_role_name" {
   description = "Name of the least-purpose deployment role used by staging Terraform."
   type        = string

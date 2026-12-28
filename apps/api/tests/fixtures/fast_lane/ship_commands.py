@@ -170,6 +170,9 @@ elif name in {"uv", "python"}:
             rendered = definition(component, 2)
             del rendered["taskDefinitionArn"], rendered["status"]
             rendered["tags"] = [{"key": "project", "value": "aiw"}]
+            if component == "api":
+                rendered["containerDefinitions"][0]["environment"].append(
+                    {"name": "AIW_SSO_ENABLED", "value": os.environ.get("AIW_SSO_ENABLED") or "false"})
             (output / f"{component}.json").write_text(json.dumps(rendered))
     else:
         raise AssertionError(args)

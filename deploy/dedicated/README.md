@@ -128,8 +128,8 @@ The codebase is identical:
   RLS is a defense-in-depth no-op."
 - The dev portal is forced off (`AIW_DEV_PORTAL_ENABLED=false`).
 - Bootstrap-token auth is forced off (`AIW_BOOTSTRAP_AUTH_ENABLED=false`);
-  use SSO/session exchange for operator access after first boot.
-- SSO is the only auth path.
+  use staff sign-in for operator access after first boot.
+- Single sign-on is off unless `AIW_SSO_ENABLED=true` is set for the API.
 - The analytics outbox emits to the same tables; cross-tenant
   aggregates simply have one cohort.
 

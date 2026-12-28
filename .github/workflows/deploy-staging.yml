@@ -356,6 +356,7 @@ jobs:
         id: release_plan
         env:
           FORCE_FULL: ${{ inputs.force_full_deploy }}
+          AIW_SSO_ENABLED: ${{ vars.AIW_SSO_ENABLED }}
         run: |
           set -euo pipefail
           plan_file="$RUNNER_TEMP/release-component-plan.json"
@@ -613,6 +614,7 @@ jobs:
           AIW_STUDY_COMPLETION_REDIRECT_URL: ${{ secrets.AIW_STUDY_COMPLETION_REDIRECT_URL }}
           AIW_STUDY_COMPLETION_CODE: ${{ secrets.AIW_STUDY_COMPLETION_CODE }}
           AIW_LEGACY_DOCUMENT_ACCENT: ${{ vars.AIW_LEGACY_DOCUMENT_ACCENT }}
+          AIW_SSO_ENABLED: ${{ vars.AIW_SSO_ENABLED }}
           AIW_WAIT_FILM_ALIASES: ${{ vars.AIW_WAIT_FILM_ALIASES }}
           DEPLOY_API_WORKER: ${{ steps.release_plan.outputs.deploy_api_worker }}
           DEPLOY_APP: ${{ steps.release_plan.outputs.deploy_app }}

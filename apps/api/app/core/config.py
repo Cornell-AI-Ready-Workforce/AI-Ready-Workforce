@@ -89,6 +89,9 @@ class Settings(BaseSettings):
     # Defaults to True so local development still works; production deploys
     # must set AIW_DEV_PORTAL_ENABLED=false.
     dev_portal_enabled: bool = True
+    # Off by default: no route starts or completes single sign-on, whatever a
+    # tenant's sso_config holds.
+    sso_enabled: bool = False
     # Deployment runtime environment. ``production`` turns on the
     # boot-time safety guards (validate_runtime_env) and refuses dev-only
     # conveniences such as HS256 shared-secret id_token verification. Read from

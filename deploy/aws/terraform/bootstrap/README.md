@@ -14,7 +14,7 @@ bucket. The deployment role is split into
 concern-scoped policies: mutable actions use exact staging ARNs or staging tag
 conditions, unavoidable catalog/create calls are enumerated explicitly, and
 regional discovery is pinned to `aws_region`. Its IAM role-management policy
-can target only the five ECS task roles and cannot modify the deployment role
+can target only the named ECS task roles and cannot modify the deployment role
 itself. A separate policy permits the staging root to manage only the exact
 EventBridge Scheduler execution role, schedule names, DLQ names, and alarm
 names declared for synthetic staging.
