@@ -1,6 +1,6 @@
 # Identity and tenant isolation
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-28
 
 ## Identity and authorization
 
@@ -17,6 +17,8 @@ L174 (session-keyed candidate cookies):
 
 Production rate limits use a shared Redis fixed-window counter and require
 `AIW_REDIS_URL` at startup. Repeated requests cannot extend the counter's expiry.
+Redis connect and read timeouts are 250 ms each. If Redis fails, the API refuses
+the request with HTTP 503 and error code `rate_limiter_unavailable`.
 Development and tests can use the in-memory limiter. Implementation:
 [rate limits](../apps/api/app/core/rate_limit.py) and
 [runtime guard](../apps/api/app/core/runtime_guard.py).

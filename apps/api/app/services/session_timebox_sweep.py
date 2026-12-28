@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import logging
 from uuid import NAMESPACE_URL, uuid5
 
-from sqlalchemy import or_, select, text
+from sqlalchemy import Interval, and_, literal, literal_column, or_, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
@@ -33,6 +33,8 @@ def sweep_current_tenant() -> dict[str, int]:
         EventLogModel.session_id == SessionModel.id,
     ).correlate(SessionModel)
     started = events.where(EventLogModel.event_type == "session_started", EventLogModel.trust_class == "server_authoritative")
+    deferred = events.where(EventLogModel.event_type == "session_timebox_tour_deferred").exists()
+    anchored = events.where(EventLogModel.event_type == "session_timebox_started").exists()
     score_job = select(JobRunModel.id).where(
         JobRunModel.tenant_id == SessionModel.tenant_id, JobRunModel.target_id == SessionModel.id,
         JobRunModel.target_type == "session", JobRunModel.job_type == "score",
@@ -52,12 +54,19 @@ def sweep_current_tenant() -> dict[str, int]:
             text("json_typeof(sessions.policy -> 'time_limit_minutes') = 'number' AND (sessions.policy ->> 'time_limit_minutes') ~ '^[1-9][0-9]*$'"),
             started.exists(),
             or_(
-                ~events.where(EventLogModel.event_type == "session_timebox_tour_deferred").exists(),
-                events.where(EventLogModel.event_type.in_(("session_timebox_started", "cowork_tour_terminated"))).exists(),
+                ~deferred, anchored,
+                events.where(EventLogModel.event_type == "cowork_tour_terminated").exists(),
                 started.where(EventLogModel.occurred_at <= session_clock._now() - timedelta(
                     seconds=session_clock.TIMEBOX_TOUR_HARD_CAP_SECONDS,
                 )).exists(),
             ),
+            # A due tour needs its anchor even before the earliest possible expiry.
+            # A limit of ten digits or more counts as due: SQL cannot hold its date, and one bad row must not stop the tenant.
+            or_(text("sessions.status = 'submitted'"), and_(deferred, ~anchored), started.where(
+                EventLogModel.occurred_at <= literal(session_clock._now()) - literal_column(
+                    "CASE WHEN (sessions.policy ->> 'time_limit_minutes') ~ '^[1-9][0-9]{0,8}$'"
+                    " THEN (sessions.policy ->> 'time_limit_minutes')::int ELSE 0 END * interval '1 minute'", Interval),
+            ).exists()),
         ).order_by(SessionModel.id)))
     count = failures = 0
     for session_id in session_ids:

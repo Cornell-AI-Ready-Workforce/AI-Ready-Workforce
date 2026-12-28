@@ -1,6 +1,6 @@
 # Architecture
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## System overview
 
@@ -28,7 +28,8 @@ describes repository behavior, not the health or release state of a deployment.
 
 - Workspace conditional reads authorize with session identity, status, and policy. Unchanged reads skip snapshot validation; body reads retain it. Revocation and freeze guards still run.
 - Debrief reads without a report skip version aggregation and use the ordinary readiness path without an ETag.
-- Workspace projections select LLM record identity and timestamps only, never request parameters or raw response bodies. Artifact polls join each artifact to its latest revision in one tenant-scoped query.
+- The feedback chat poll uses the same conditional read. Its ETag also covers the chat messages, the reply job statuses, and whether a pending reply is past its lease.
+- Workspace projections select LLM record identity and timestamps only, never request parameters or raw response bodies. Artifact polls join each artifact to its latest revision in one tenant-scoped query. The artifact list ETag covers only the session, artifact, and revision rows, so messages, turns, and telemetry do not cause a new list download.
 - A changed progress poll loads only events and Change Sets from the stream. An authorized early 304 returns before this read; the late 304 check follows it. After a candidate poll runs finalization, it re-reads the version and reloads the session and stream only when the version changed. Cowork progress reads artifact fields and revision lineage in bulk without body columns, walks parent links in memory, and compares seed bodies inside PostgreSQL. The statement count of a changed progress poll does not grow with revisions, messages, or parent links.
 
 - Per-session, per-run, and per-target reads filter in SQL. Forced RLS already limits reads to the authenticated tenant, so a tenant-only filter does not bound a read.

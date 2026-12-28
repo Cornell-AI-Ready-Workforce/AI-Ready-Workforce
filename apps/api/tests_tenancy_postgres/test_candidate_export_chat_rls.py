@@ -48,15 +48,15 @@ def test_each_organization_section_holds_only_its_own_chat_rows(migrated_databas
         # The chat read itself, given the other tenant's id and its known session: only chat RLS stands between them.
         def chat_read(as_tenant):
             with principal(as_tenant), get_session_for_tenant(other) as db:
-                return platform_operator_exports._session_rows(
-                    db, FeedbackChatMessageModel, tenant_id=other, session_ids={sessions[other]})
+                return db.scalars(platform_operator_exports._session_select(
+                    FeedbackChatMessageModel, tenant_id=other, session_ids={sessions[other]})).all()
         assert [row.id for row in chat_read(other)] == [messages[other]]
         assert chat_read(home) == []
 
         real = list_organizations
         platform_operator_exports.list_organizations = lambda: [item for item in real() if item.organization_id in (home, other)]
         body = platform_operator_exports.build_operator_candidate_data_export(operator=PlatformOperatorContext(subject="operator@example.test"))
-        with ZipFile(io.BytesIO(body)) as archive:
+        with body, ZipFile(body) as archive:
             paths = {item["organization_id"]: item["archive_path"] for item in json.loads(archive.read("manifest.json"))["organizations"]}
             sections = {tenant: {name.removeprefix(path + "/"): archive.read(name) for name in archive.namelist() if name.startswith(path + "/")}
                         for tenant, path in paths.items()}

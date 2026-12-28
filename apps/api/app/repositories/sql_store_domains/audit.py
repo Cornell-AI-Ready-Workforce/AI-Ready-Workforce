@@ -18,6 +18,12 @@ from app.repositories.sql_store_domains.values import _now
 
 # The class id namespaces the audit-chain transaction-scoped advisory lock.
 _AUDIT_CHAIN_LOCK_CLASS = 17
+_READ_BATCH = 1000
+_READ_COLUMNS = (
+    AuditLogModel.id, AuditLogModel.tenant_id, AuditLogModel.actor_role, AuditLogModel.action,
+    AuditLogModel.resource_type, AuditLogModel.resource_id, AuditLogModel.metadata_json,
+    AuditLogModel.prev_hash, AuditLogModel.entry_hash, AuditLogModel.created_at,
+)
 
 
 class SQLAuditLogList:
@@ -129,31 +135,30 @@ class SQLAuditLogList:
         return self._read(filters)
 
     def _read(self, filters: dict[str, str]) -> list[dict[str, Any]]:
+        return list(self.iter_where(**filters))
+
+    def iter_where(self, **filters: str) -> Iterator[dict[str, Any]]:
+        """The rows in values_where order, read in batches so a long chain never sits in memory."""
         with self._session_factory() as db:
-            rows = (
-                db.execute(
-                    select(AuditLogModel)
-                    .where(*(getattr(AuditLogModel, key) == value for key, value in filters.items()))
-                    .order_by(AuditLogModel.created_at.asc(), AuditLogModel.id.asc())
-                )
-                .scalars()
-                .all()
+            rows = db.execute(
+                select(*_READ_COLUMNS)
+                .where(*(getattr(AuditLogModel, key) == value for key, value in filters.items()))
+                .order_by(AuditLogModel.created_at.asc(), AuditLogModel.id.asc())
+                .execution_options(yield_per=_READ_BATCH)
             )
-            return [
-                {
+            for row in rows:
+                yield {
                     "id": row.id,
                     "tenant_id": row.tenant_id,
                     "actor_role": row.actor_role,
                     "action": row.action,
                     "resource_type": row.resource_type,
                     "resource_id": row.resource_id,
-                    "metadata": deepcopy(row.metadata_json),
+                    "metadata": row.metadata_json,
                     "prev_hash": row.prev_hash,
                     "entry_hash": row.entry_hash,
                     "created_at": row.created_at.isoformat(),
                 }
-                for row in rows
-            ]
 
     def clear(self) -> None:
         with self._session_factory() as db:

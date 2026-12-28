@@ -64,7 +64,7 @@ def throttle(request, *, bucket="staff_auth"):
             f"ratelimit:{bucket}:{rate_limit.client_ip(request)}", limit=20, window_seconds=60
         )
     except Exception:
-        raise HTTPException(503, "Authentication rate limiter is unavailable") from None
+        raise rate_limit.limiter_unavailable() from None
     if not allowed:
         raise HTTPException(429, "Rate limit exceeded", headers={"Retry-After": "60"})
 
@@ -84,7 +84,7 @@ def sign_in(payload, slug, request):
         except HTTPException:
             raise
         except Exception:
-            raise HTTPException(503, "Authentication rate limiter is unavailable") from None
+            raise rate_limit.limiter_unavailable() from None
         row = db.execute(
             select(MembershipModel, UserModel)
             .join(UserModel, UserModel.id == MembershipModel.user_id)
@@ -106,7 +106,7 @@ def sign_in(payload, slug, request):
             try:
                 rate_limit.get_rate_limit_store().hit(key, limit=5, window_seconds=900)
             except Exception:
-                raise HTTPException(503, "Authentication rate limiter is unavailable") from None
+                raise rate_limit.limiter_unavailable() from None
             raise HTTPException(401, "Invalid staff credentials")
         member_id, version, tenant_id = row[0].id, row[0].auth_version, org.id
         principal = _principal(row[0])

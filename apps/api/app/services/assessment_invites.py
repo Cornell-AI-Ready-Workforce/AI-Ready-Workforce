@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+import time
 from dataclasses import dataclass
 from datetime import datetime
 from email.utils import parseaddr
@@ -266,7 +268,8 @@ class SesInviteTransport:
         del idempotency_key  # SESv2 SendEmail has no provider idempotency token.
         try:
             client = self._client or _ses_client(config)
-            response = client.send_email(
+            response = _send_past_throttle(
+                client.send_email,
                 FromEmailAddress=config.from_email,
                 Destination={"ToAddresses": [message.recipient_email]},
                 Content={
@@ -309,10 +312,29 @@ class SesInviteTransport:
         return InviteDeliveryResult(provider_message_id=provider_message_id.strip())
 
 
+_SES_THROTTLE_CODES = frozenset({"TooManyRequestsException", "ThrottlingException", "Throttling"})
+
+
+def _send_past_throttle(send: Callable[..., Any], **request: Any) -> Any:
+    # SES refused a throttled request, so a second send cannot duplicate the message.
+    for attempt in range(2):
+        try:
+            return send(**request)
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] not in _SES_THROTTLE_CODES:
+                raise
+        time.sleep(random.uniform(0, 2 ** attempt))
+    return send(**request)
+
+
 def _ses_client(config: InviteDeliveryConfig) -> Any:
     import boto3
+    from botocore.config import Config
 
-    return boto3.client("sesv2", region_name=config.ses_region)
+    # The default waits 60 s three times in a worker slot. SES has no idempotency token, so each
+    # botocore retry after a read timeout can send the message again. The job owns that retry.
+    client_config = Config(connect_timeout=3, read_timeout=60, retries={"total_max_attempts": 1})
+    return boto3.client("sesv2", region_name=config.ses_region, config=client_config)
 
 
 def _classify_ses_error(exc: ClientError) -> InviteDeliveryError:
@@ -341,7 +363,7 @@ def _classify_ses_error(exc: ClientError) -> InviteDeliveryError:
             provider_status=provider_status,
             provider_error_type=provider_error_type,
         )
-    if provider_status == 429 or (
+    if provider_status == 429 or provider_error_type in _SES_THROTTLE_CODES or (
         provider_status is not None and provider_status >= 500
     ):
         return InviteDeliveryRetryableError(

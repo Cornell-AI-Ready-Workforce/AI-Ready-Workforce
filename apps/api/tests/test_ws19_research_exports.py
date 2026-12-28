@@ -57,29 +57,8 @@ from helpers import STEPS_LEVELS, create_frozen_session, persist_scored_result, 
 pytestmark = pytest.mark.usefixtures("research_export_storage")
 
 
+from in_memory_research_export import in_memory_research_export
 from research_export_readme import EXPORT_README
-
-
-def test_empty_archive_has_schema_and_canonical_event_digest():
-    from app.services import research_exports
-
-    body = research_exports._build_research_export(
-        run_id=uuid4(), export_kind="derived", sessions=[], records={"scores": []},
-    )
-    with ZipFile(io.BytesIO(body)) as archive:
-        assert archive.read("README.md").decode() == EXPORT_README
-        schema = json.loads(archive.read("schema/records.json"))
-        assert "dimension_evidence" not in schema["scores"]["columns"]
-        assert schema["scores"]["columns"]["score_status"] == "VARCHAR"
-        assert schema["scores"]["join_keys"] == ["session_id", "score_run_id", "score_result_id"]
-    assert research_exports._event_digest([]) == hashlib.sha256(b"").hexdigest()
-    events = [
-        {"stream_position": 2, "event_type": "b", "occurred_at": "2026-10-12T00:00:00+00:00", "payload": {"z": "é", "a": 1}},
-        {"stream_position": 1, "event_type": "a", "occurred_at": "2026-10-12T00:00:00+00:00", "payload": {}},
-    ]
-    expected = b''.join(json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-                        for row in reversed(events))
-    assert research_exports._event_digest(events) == hashlib.sha256(expected).hexdigest()
 
 
 @pytest.mark.parametrize("occurred_at, expected_at", [
@@ -1079,9 +1058,10 @@ def test_raw_export_three_sessions_matches_archive_contract(client, admin_header
         records = research_exports._raw_records(
             db, tenant_id="tenant_a", session_ids=[str(row.id) for row in session_rows]
         )
-        records.update(research_exports._raw_scope_records(participants=participants, sessions=session_rows, provenance=db.info['scenario_provenance']))
+        full_sessions = research_exports._sessions(db, tenant_id="tenant_a", session_ids=[row.id for row in session_rows])
+        records.update(research_exports._raw_scope_records(participants=participants, sessions=full_sessions, provenance=db.info['scenario_provenance']))
     # Use the pre-existing in-memory archive contract as the independent writer.
-    expected = research_exports._build_research_export(
+    expected = in_memory_research_export(
         run_id=run_id,
         export_kind="raw",
         sessions=sessions,

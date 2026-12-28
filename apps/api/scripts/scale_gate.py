@@ -320,7 +320,8 @@ def main():
                     add_capacity_report(report, stats, services, lines)
                 report_path.write_text(json.dumps(report, indent=2) + "\n")
                 add_worker_report(args.output / "load.json", args.output / "containers.log", assumptions,
-                                  total_slots=args.worker_containers * 8)
+                                  # Eight slots from the concurrency, and one for jobs that call no model.
+                                  total_slots=args.worker_containers * 9)
         finally:
             try:
                 run([*compose, "down", "--volumes", "--remove-orphans"])

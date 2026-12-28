@@ -84,11 +84,11 @@ def test_pause_schema_and_pilot_reader(tmp_path):
     from zipfile import ZipFile
 
     from app.services.pilot_reconstruction import _read_archive
-    from app.services.research_exports import _build_research_export
+    from in_memory_research_export import in_memory_research_export
     from research_export_readme import EXPORT_README
 
     path = tmp_path / "derived.zip"
-    path.write_bytes(_build_research_export(
+    path.write_bytes(in_memory_research_export(
         run_id=uuid4(), export_kind="derived", sessions=[], records={"participant_context": []},
     ))
     with ZipFile(path) as archive:

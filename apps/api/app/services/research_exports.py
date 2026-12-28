@@ -2,15 +2,19 @@ from __future__ import annotations
 
 import gc
 import hashlib
-import io
 import json
 import logging
 import re
 import shutil
-from contextlib import ExitStack
+from collections import defaultdict
+from collections.abc import Callable
+from contextlib import ExitStack, suppress
+from functools import partial
+from itertools import batched
 from tempfile import NamedTemporaryFile, TemporaryFile
 from datetime import datetime, timezone
-from typing import Any, BinaryIO, get_args
+from types import SimpleNamespace
+from typing import Any, BinaryIO
 from uuid import UUID
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -64,7 +68,7 @@ from app.models.jobs import (
     JobRunModel,
 )
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, is_retired_protocol, stored_scoring_protocol
-from app.schemas.segment_annotations import SegmentFunction
+from app.services.segment_export import segment_count_rows
 from app.services.cohort_report import CohortReportStateError, display_dimension_score
 from app.services.export_serialization import json_value, model_columns as _model_columns, records_jsonl, serialized_row
 from app.services.export_serialization import normalized_key as _normalized_key, steps_record_exportable
@@ -78,10 +82,13 @@ from app.services.retired_score_exports import retired_feedback_content, retired
 from app.db.llm_call_records import PROMPT_MESSAGES_REQUEST_PARAM
 
 
-from app.services.research_export_provenance import (RESEARCH_EXPORT_SCHEMA_VERSION, RESEARCH_EXPORT_LAYOUT,
+from app.services.research_export_provenance import (FAMILY_VERSION_EXPORT_FIELDS, RESEARCH_EXPORT_SCHEMA_VERSION, RESEARCH_EXPORT_LAYOUT,
     RESEARCH_EXPORT_README, LIBRARY_COLUMNS, family_version_fields, load_provenance, packet_sessions)
 
 logger = logging.getLogger("aiw.research_exports")
+
+# Each session row carries its whole scenario snapshot, so an export holds one batch of sessions at a time.
+_SESSION_BATCH = 50
 
 _SCORE_STATUS_CLASSES = frozenset({"scores", "reports", "employer_analysis", "interpretations"})
 FEEDBACK_INSTANCE_EXPORT_FIELDS = ("instance_id", "content_sha256", "scorer_version", "copy_version", "displayed_at")
@@ -243,6 +250,21 @@ def _sessions(db: Session, *, tenant_id: str, session_ids: list[str]) -> list[An
     criteria = (SessionModel.tenant_id == tenant_id, SessionModel.id.in_(session_ids))
     return _query_rows(db, record_class="sessions", model=SessionModel, criteria=criteria,
                        order_by=(SessionModel.id,)) if session_ids else []
+
+
+def _session_scopes(db: Session, *, tenant_id: str, session_ids: list[str]) -> list[Any]:
+    """The session fields that the manifest and the derived records read, without the rest of the snapshot."""
+    return [
+        SimpleNamespace(
+            id=row.id, task_family_id=row.task_family_id, submit_source=row.submit_source, policy=row.policy,
+            instrument_snapshot={"task_family": {
+                key: (row.instrument_snapshot or {}).get("task_family", {}).get(key)
+                for key in FAMILY_VERSION_EXPORT_FIELDS
+            }},
+        )
+        for batch in batched(session_ids, _SESSION_BATCH)
+        for row in _sessions(db, tenant_id=tenant_id, session_ids=list(batch))
+    ]
 
 
 # Export order of the record classes that steps_records.py also reads: session_id, then these columns.
@@ -433,6 +455,8 @@ def _run_scope(
     run_id: UUID,
     tenant_id: str,
 ) -> tuple[Any, list[Any], list[Any], list[dict[str, Any]]]:
+    # All batches must describe the same run.
+    db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     try:
         run = db.execute(
             select(AssessmentRunModel)
@@ -463,7 +487,7 @@ def _run_scope(
         ),
     )
     session_ids = sorted(str(row.session_id) for row in participants if row.session_id is not None)
-    sessions = _sessions(db, tenant_id=tenant_id, session_ids=session_ids)
+    sessions = _session_scopes(db, tenant_id=tenant_id, session_ids=session_ids)
     if {str(row.id) for row in sessions} != set(session_ids):
         logger.warning(
             "research export record fetch failed record_class=%s error_type=%s "
@@ -722,144 +746,122 @@ def packet_session_records(
 
 
 def _derived_records(
-    *,
-    run_id: UUID,
-    tenant_id: str,
-) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
-    try:
-        with get_session_for_tenant(tenant_id) as db:
-            # One snapshot for every read, so each exported score row has its run in score_runs.
-            db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            run, participants, sessions, session_manifest = _run_scope(
-                db,
-                run_id=run_id,
-                tenant_id=tenant_id,
-            )
-            provenance = db.info["scenario_provenance"]
-            session_ids = [item["session_id"] for item in session_manifest]
-            provenance_records = {}
-            for name in ("calibration_scores", "calibration_adjudications"):
-                model, _join_keys = DERIVED_RECORD_CLASSES[name]
-                provenance_records[name] = [serialized_row(row) for row in _session_rows(
-                    db, record_class=name, model=model, tenant_id=tenant_id, session_ids=session_ids,
-                    order_by=(model.session_id, model.created_at, model.id),
-                )]
-            segments = _session_rows(
-                db, record_class="segment_counts", model=SessionSegmentModel,
-                tenant_id=tenant_id, session_ids=session_ids,
-                order_by=(SessionSegmentModel.session_id, SessionSegmentModel.segment_index),
-            )
-            annotation_results = {row.target_id: row.result_payload for row in db.scalars(select(JobRunModel).where(
-                JobRunModel.tenant_id == tenant_id, JobRunModel.target_id.in_(session_ids),
-                JobRunModel.job_type == 'annotate_segments', JobRunModel.result_payload.is_not(None),
-            ).order_by(JobRunModel.created_at, JobRunModel.id)).all() if row.result_payload.get('annotated') is True}
-            report_records = _report_records(db, tenant_id=tenant_id, session_ids=session_ids)
-            stored_scores = load_stored_scores(db, tenant_id, session_ids, [])
-            events = _session_rows(
-                db,
-                record_class="reaction_responses",
-                model=EventLogModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(
-                    EventLogModel.session_id,
-                    EventLogModel.stream_position,
-                    EventLogModel.occurred_at,
-                    EventLogModel.id,
-                ),
-            )
-            employer_views = _session_rows(
-                db,
-                record_class="employer_analysis",
-                model=EmployerSessionViewModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(EmployerSessionViewModel.session_id,),
-            )
-            reports = _session_rows(
-                db,
-                record_class="reports",
-                model=ReportModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(ReportModel.session_id,),
-            )
-            interpretations = _session_rows(
-                db,
-                record_class="interpretations",
-                model=InterpretationViewModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(
-                    InterpretationViewModel.session_id,
-                    InterpretationViewModel.created_at,
-                    InterpretationViewModel.view_id,
-                ),
-            )
-            human_reviews = _session_rows(
-                db,
-                record_class="human_reviews",
-                model=HumanReviewModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(HumanReviewModel.session_id,),
-            )
-            review_queue = _session_rows(
-                db,
-                record_class="review_queue",
-                model=ReviewQueueModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(ReviewQueueModel.session_id,),
-            )
-            submission_reviews = _session_rows(
-                db,
-                record_class="submission_reviews",
-                model=SubmissionReviewModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(
-                    SubmissionReviewModel.session_id,
-                    SubmissionReviewModel.created_at,
-                    SubmissionReviewModel.id,
-                ),
-            )
-            assistant_feedback = _session_rows(
-                db,
-                record_class="assistant_feedback",
-                model=AssistantFeedbackModel,
-                tenant_id=tenant_id,
-                session_ids=session_ids,
-                order_by=(
-                    AssistantFeedbackModel.session_id,
-                    AssistantFeedbackModel.created_at,
-                    AssistantFeedbackModel.id,
-                ),
-            )
-    except (ResearchExportNotFoundError, ResearchExportUnavailableError):
-        raise
-    except (SQLAlchemyError, TenantRoutingError) as exc:
-        logger.warning(
-            "research export record fetch failed record_class=%s error_type=%s",
-            "assessment_run",
-            type(exc).__name__,
-        )
-        raise ResearchExportUnavailableError("assessment_run") from exc
+    db: Session, *, run: Any, participants: list[Any], sessions: list[Any], tenant_id: str,
+) -> tuple[dict[str, str], dict[str, list[dict[str, Any]]]]:
+    """The event digests and the records of one batch of sessions. Every record class is in session order."""
+    provenance = db.info["scenario_provenance"]
+    session_ids = [str(row.id) for row in sessions]
+    provenance_records = {}
+    for name in ("calibration_scores", "calibration_adjudications"):
+        model, _join_keys = DERIVED_RECORD_CLASSES[name]
+        provenance_records[name] = [serialized_row(row) for row in _session_rows(
+            db, record_class=name, model=model, tenant_id=tenant_id, session_ids=session_ids,
+            order_by=(model.session_id, model.created_at, model.id),
+        )]
+    segments = _session_rows(
+        db, record_class="segment_counts", model=SessionSegmentModel,
+        tenant_id=tenant_id, session_ids=session_ids,
+        order_by=(SessionSegmentModel.session_id, SessionSegmentModel.segment_index),
+    )
+    annotation_results = {row.target_id: row.result_payload for row in db.scalars(select(JobRunModel).where(
+        JobRunModel.tenant_id == tenant_id, JobRunModel.target_id.in_(session_ids),
+        JobRunModel.job_type == 'annotate_segments', JobRunModel.result_payload.is_not(None),
+    ).order_by(JobRunModel.created_at, JobRunModel.id)).all() if row.result_payload.get('annotated') is True}
+    report_records = _report_records(db, tenant_id=tenant_id, session_ids=session_ids)
+    stored_scores = load_stored_scores(db, tenant_id, session_ids, [])
+    events = _session_rows(
+        db,
+        record_class="reaction_responses",
+        model=EventLogModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(
+            EventLogModel.session_id,
+            EventLogModel.stream_position,
+            EventLogModel.occurred_at,
+            EventLogModel.id,
+        ),
+    )
+    employer_views = _session_rows(
+        db,
+        record_class="employer_analysis",
+        model=EmployerSessionViewModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(EmployerSessionViewModel.session_id,),
+    )
+    reports = _session_rows(
+        db,
+        record_class="reports",
+        model=ReportModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(ReportModel.session_id,),
+    )
+    interpretations = _session_rows(
+        db,
+        record_class="interpretations",
+        model=InterpretationViewModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(
+            InterpretationViewModel.session_id,
+            InterpretationViewModel.created_at,
+            InterpretationViewModel.view_id,
+        ),
+    )
+    human_reviews = _session_rows(
+        db,
+        record_class="human_reviews",
+        model=HumanReviewModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(HumanReviewModel.session_id,),
+    )
+    review_queue = _session_rows(
+        db,
+        record_class="review_queue",
+        model=ReviewQueueModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(ReviewQueueModel.session_id,),
+    )
+    submission_reviews = _session_rows(
+        db,
+        record_class="submission_reviews",
+        model=SubmissionReviewModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(
+            SubmissionReviewModel.session_id,
+            SubmissionReviewModel.created_at,
+            SubmissionReviewModel.id,
+        ),
+    )
+    assistant_feedback = _session_rows(
+        db,
+        record_class="assistant_feedback",
+        model=AssistantFeedbackModel,
+        tenant_id=tenant_id,
+        session_ids=session_ids,
+        order_by=(
+            AssistantFeedbackModel.session_id,
+            AssistantFeedbackModel.created_at,
+            AssistantFeedbackModel.id,
+        ),
+    )
 
     session_by_id = {str(row.id): row for row in sessions}
     events_by_session: dict[str, list[EventLogModel]] = {session_id: [] for session_id in session_by_id}
     for event in events:
         events_by_session[event.session_id].append(event)
-    for item in session_manifest:
-        item["event_digest"] = _event_digest([serialized_row(row) for row in events_by_session[item["session_id"]]])
+    event_digests = {session_id: _event_digest([serialized_row(row) for row in rows])
+                     for session_id, rows in events_by_session.items()}
     participant_records = [
         serialized_row(row, excluded_columns=_PARTICIPANT_CREDENTIAL_COLUMNS)
         for row in participants
         if row.session_id is not None
     ]
-    segment_counts = {session_id: dict.fromkeys(get_args(SegmentFunction), 0) for session_id in session_by_id}
-    for segment in segments:
-        segment_counts[segment.session_id][segment.function] += 1
     feedback_instances = _feedback_instance_rows(events)
     feedback_by_session = {row["session_id"]: row for row in reversed(feedback_instances)}
     attempt_by_session = {row["session_id"]: row.get("attempt_index") or 1 for row in participant_records}
@@ -871,13 +873,7 @@ def _derived_records(
         **report_records,
         "feedback_instances": feedback_instances,
         "feedback_chat_events": [serialized_row(row) for row in events if row.event_type.startswith("feedback_chat_")],
-        "segment_counts": [
-            {"session_id": session_id, "function_counts": counts,
-             "annotation_result": annotation_results.get(session_id),
-             "classifier_versions": sorted({row.classifier_version for row in segments if row.session_id == session_id}),
-             "evaluate_correct_count": counts["Evaluate"] + counts["Correct"]}
-            for session_id, counts in segment_counts.items()
-        ],
+        "segment_counts": segment_count_rows(session_by_id, segments, annotation_results),
         "assistant_feedback": [serialized_row(row) for row in assistant_feedback],
         "cross_attempt_links": [
             {
@@ -957,60 +953,9 @@ def _derived_records(
         "review_queue": [serialized_row(row) for row in review_queue],
         "submission_reviews": [serialized_row(row) for row in submission_reviews],
     }
-    return session_manifest, {
+    return event_digests, {
         record_class: [_without_confidence_fields(row) for row in rows] for record_class, rows in records.items()
     }
-
-
-def _archive_bytes(files: dict[str, bytes]) -> bytes:
-    buffer = io.BytesIO()
-    with ZipFile(buffer, mode="w", compression=ZIP_DEFLATED) as archive:
-        for path, body in sorted(files.items()):
-            info = ZipInfo(filename=path, date_time=_FIXED_ZIP_TIMESTAMP)
-            info.compress_type = ZIP_DEFLATED
-            info.external_attr = 0o600 << 16
-            archive.writestr(info, body)
-    return buffer.getvalue()
-
-
-def _build_research_export(
-    *,
-    run_id: UUID,
-    export_kind: str,
-    sessions: list[dict[str, Any]],
-    records: dict[str, list[dict[str, Any]]],
-    record_class_notes: dict[str, str] | None = None,
-) -> bytes:
-    if export_kind == "raw":
-        events_by_session = {item["session_id"]: [] for item in sessions}
-        for event in records["events"]:
-            events_by_session[event["session_id"]].append(event)
-        sessions = [{**item, "event_digest": _event_digest(events_by_session[item["session_id"]])} for item in sessions]
-    _assert_token_free(sessions, location="manifest.sessions")
-    for record_class, rows in records.items():
-        _assert_token_free(rows, location=f"records.{record_class}")
-
-    data_files = {
-        f"records/{record_class}.jsonl": records_jsonl(rows) for record_class, rows in sorted(records.items())
-    }
-    schema_files = _schema_files(export_kind, records)
-    manifest_body = _manifest_body(
-        run_id=run_id,
-        export_kind=export_kind,
-        sessions=sessions,
-        files={
-            **{path: {"sha256": hashlib.sha256(body).hexdigest()} for path, body in schema_files.items()},
-            **{
-            path: {
-                "row_count": len(records[path.removeprefix("records/").removesuffix(".jsonl")]),
-                "sha256": hashlib.sha256(body).hexdigest(),
-            }
-            for path, body in data_files.items()
-            },
-        },
-        record_class_notes=record_class_notes,
-    )
-    return _archive_bytes({"manifest.json": manifest_body, **data_files, **schema_files})
 
 
 def _manifest_body(
@@ -1063,17 +1008,17 @@ _RAW_RECORD_CLASS_NOTES = {
 }
 
 
-def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
+_RecordWriter = Callable[[dict[str, list[dict[str, Any]]]], None]
+
+
+def _stream_research_export(
+    *, run_id: UUID, tenant_id: str, export_kind: str, record_class_notes: dict[str, str],
+    write_run: Callable[[Session, _RecordWriter], list[dict[str, Any]]],
+) -> BinaryIO:
+    """Stream records into a ZIP file on disk."""
+    archive_file = None
     try:
-        archive_file = NamedTemporaryFile(mode="w+b", suffix=".zip", buffering=0)
-    except OSError as exc:
-        logger.warning(
-            "research export record fetch failed record_class=%s error_type=%s",
-            "archive",
-            type(exc).__name__,
-        )
-        raise ResearchExportUnavailableError("archive") from exc
-    try:
+        archive_file = NamedTemporaryFile(mode="w+b", suffix=".zip")
         with ExitStack() as stack:
             files: dict[str, BinaryIO] = {}
             counts: dict[str, int] = {}
@@ -1088,44 +1033,17 @@ def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
                     for row in rows:
                         _assert_token_free(row, location=f"records.{record_class}[{counts[record_class]}]")
                         body = records_jsonl([row])
-                        files[record_class].write(body)
+                        if files[record_class].write(body) != len(body):
+                            raise OSError("short record write")
                         checksums[record_class].update(body)
                         counts[record_class] += 1
 
             with get_session_for_tenant(tenant_id) as db:
-                _run, participants, sessions, session_manifest = _run_scope(
-                    db,
-                    run_id=run_id,
-                    tenant_id=tenant_id,
-                )
-                _assert_token_free(session_manifest, location="manifest.sessions")
-                # Preserve participant order, including participants with no session.
-                write_records(_raw_scope_records(participants=participants, sessions=[], provenance={}))
-                session_ids = [str(session.id) for session in sessions]
-                for session in sessions:
-                    write_records(_raw_scope_records(participants=[], sessions=[session], provenance=db.info["scenario_provenance"]))
-                # The run scope is validated; release full session snapshots before reading raw rows.
-                sessions.clear()
-                participants.clear()
-                del _run
-                if session_ids:
-                    del session
-                write_records(_raw_records(db, tenant_id=tenant_id, session_ids=[]))
-                event_digests = {}
-                for session_id in session_ids:
-                    records = _raw_records(db, tenant_id=tenant_id, session_ids=[session_id])
-                    event_digests[session_id] = _event_digest(records["events"])
-                    write_records(records)
-                    del records
-                    # SQLAlchemy query expression cycles otherwise accumulate between batches.
-                    gc.collect(0)
-
-            for item in session_manifest:
-                item["event_digest"] = event_digests[item["session_id"]]
-            schema_files = _schema_files("raw", files)
+                session_manifest = write_run(db, write_records)
+            schema_files = _schema_files(export_kind, files)
             manifest = _manifest_body(
                 run_id=run_id,
-                export_kind="raw",
+                export_kind=export_kind,
                 sessions=session_manifest,
                 files={
                     **{path: {"sha256": hashlib.sha256(body).hexdigest()} for path, body in schema_files.items()},
@@ -1137,7 +1055,7 @@ def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
                     for name in sorted(files)
                     },
                 },
-                record_class_notes=_RAW_RECORD_CLASS_NOTES,
+                record_class_notes=record_class_notes,
             )
             with ZipFile(archive_file, mode="w", compression=ZIP_DEFLATED) as archive:
                 members = {"manifest.json": manifest, **schema_files,
@@ -1156,7 +1074,9 @@ def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
         archive_file.seek(0)
         return archive_file
     except BaseException as exc:
-        archive_file.close()
+        if archive_file is not None:
+            with suppress(OSError):
+                archive_file.close()
         if isinstance(exc, (SQLAlchemyError, TenantRoutingError)):
             logger.warning(
                 "research export record fetch failed record_class=%s error_type=%s",
@@ -1174,17 +1094,68 @@ def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
         raise
 
 
+def _write_raw_run(db: Session, write_records: _RecordWriter, *, run_id: UUID, tenant_id: str) -> list[dict[str, Any]]:
+    _run, participants, sessions, session_manifest = _run_scope(db, run_id=run_id, tenant_id=tenant_id)
+    _assert_token_free(session_manifest, location="manifest.sessions")
+    # Preserve participant order, including participants with no session.
+    write_records(_raw_scope_records(participants=participants, sessions=[], provenance={}))
+    session_ids = [str(session.id) for session in sessions]
+    for batch in batched(session_ids, _SESSION_BATCH):
+        for session in _sessions(db, tenant_id=tenant_id, session_ids=list(batch)):
+            write_records(_raw_scope_records(participants=[], sessions=[session], provenance=db.info["scenario_provenance"]))
+    write_records(_raw_records(db, tenant_id=tenant_id, session_ids=[]))
+    event_digests = {}
+    for session_id in session_ids:
+        records = _raw_records(db, tenant_id=tenant_id, session_ids=[session_id])
+        event_digests[session_id] = _event_digest(records["events"])
+        write_records(records)
+        del records
+        # SQLAlchemy query expression cycles otherwise accumulate between batches.
+        gc.collect(0)
+    for item in session_manifest:
+        item["event_digest"] = event_digests[item["session_id"]]
+    return session_manifest
+
+
+def build_raw_research_export(*, run_id: UUID, tenant_id: str) -> BinaryIO:
+    return _stream_research_export(
+        run_id=run_id, tenant_id=tenant_id, export_kind="raw", record_class_notes=_RAW_RECORD_CLASS_NOTES,
+        write_run=partial(_write_raw_run, run_id=run_id, tenant_id=tenant_id),
+    )
+
+
+def _write_derived_run(db: Session, write_records: _RecordWriter, *, run_id: UUID, tenant_id: str) -> list[dict[str, Any]]:
+    run, participants, sessions, session_manifest = _run_scope(db, run_id=run_id, tenant_id=tenant_id)
+    _assert_token_free(session_manifest, location="manifest.sessions")
+    participants_by_session: dict[str, list[Any]] = defaultdict(list)
+    for row in participants:
+        participants_by_session[row.session_id].append(row)
+    event_digests: dict[str, str] = {}
+    # An empty run still writes every record class.
+    for batch in batched(sessions, _SESSION_BATCH) if sessions else [()]:
+        digests, records = _derived_records(
+            db, run=run, participants=[row for session in batch for row in participants_by_session[session.id]],
+            sessions=list(batch), tenant_id=tenant_id,
+        )
+        event_digests.update(digests)
+        write_records(dict(sorted(records.items())))
+        del records
+        # SQLAlchemy query expression cycles otherwise accumulate between batches.
+        gc.collect(0)
+    for item in session_manifest:
+        item["event_digest"] = event_digests[item["session_id"]]
+    return session_manifest
+
+
 def build_derived_research_export(*, run_id: UUID, tenant_id: str) -> bytes:
-    sessions, records = _derived_records(run_id=run_id, tenant_id=tenant_id)
-    return _build_research_export(
-        run_id=run_id,
-        export_kind="derived",
-        sessions=sessions,
-        records=records,
+    with _stream_research_export(
+        run_id=run_id, tenant_id=tenant_id, export_kind="derived",
         record_class_notes={
             "debrief_answers": (
                 "Reserved for D89 debrief answers. The current runtime has no "
                 "durable debrief-answer store, so this record class is empty."
             )
         },
-    )
+        write_run=partial(_write_derived_run, run_id=run_id, tenant_id=tenant_id),
+    ) as archive:
+        return archive.read()

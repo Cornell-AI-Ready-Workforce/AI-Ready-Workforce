@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from fastapi import Request, Response
@@ -7,9 +8,11 @@ from app.core.security import UserContext
 from app.repositories.post_submit_poll import post_submit_poll_version
 
 
-def read_poll_version(session_id: UUID, user: UserContext, endpoint: str) -> str | None:
+def read_poll_version(session_id: UUID, user: UserContext, endpoint: str, *,
+                      pending_reply_cutoff: datetime | None = None) -> str | None:
     return post_submit_poll_version(str(session_id), tenant_id=user.tenant_id,
-        candidate_id=user.user_id if user.role == "candidate" else None, endpoint=endpoint)
+        candidate_id=user.user_id if user.role == "candidate" else None, endpoint=endpoint,
+        pending_reply_cutoff=pending_reply_cutoff)
 
 
 def poll_not_modified(request: Request, version: str | None, session_id: UUID, user: UserContext, endpoint: str) -> Response | None:

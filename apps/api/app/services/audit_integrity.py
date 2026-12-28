@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
 from app.core.audit_hash import compute_audit_entry_hash
+from app.repositories.store import store
 
 
 @dataclass(frozen=True)
@@ -14,6 +16,41 @@ class AuditVerificationResult:
     error_code: str | None = None
     error_detail: str | None = None
     failed_index: int | None = None
+
+
+def _intact_length(entries: Iterable[dict[str, Any]]) -> int | None:
+    """The length of an intact chain, or None. It holds only the rows that arrive before their predecessor."""
+    waiting: dict[str, dict[str, Any]] = {}
+    expected_prev_hash = "GENESIS"
+    length = 0
+    for entry in entries:
+        if entry["prev_hash"] in waiting:
+            return None
+        waiting[entry["prev_hash"]] = entry
+        while (row := waiting.pop(expected_prev_hash, None)) is not None:
+            if row["entry_hash"] != compute_audit_entry_hash(
+                prev_hash=expected_prev_hash,
+                entry_id=row["id"],
+                tenant_id=row["tenant_id"],
+                actor_role=row["actor_role"],
+                action=row["action"],
+                resource_type=row["resource_type"],
+                resource_id=row["resource_id"],
+                metadata=row["metadata"] or {},
+                created_at=datetime.fromisoformat(row["created_at"]),
+            ):
+                return None
+            expected_prev_hash = row["entry_hash"]
+            length += 1
+    return None if waiting else length
+
+
+def verify_tenant_audit_logs(tenant_id: str) -> AuditVerificationResult:
+    length = _intact_length(store.audit_logs.iter_where(tenant_id=tenant_id))
+    if length is not None:
+        return AuditVerificationResult(valid=True, checked_entries=length)
+    # Only a broken chain needs every row at once, to name the failed entry.
+    return verify_audit_chain(store.audit_logs.values_where(tenant_id=tenant_id))
 
 
 def verify_audit_chain(entries: list[dict[str, Any]]) -> AuditVerificationResult:

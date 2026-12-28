@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 from app.models.entities import (
     AnalyticsAICallSummaryModel,
     AnalyticsDeliveryEventModel,
@@ -20,24 +18,6 @@ from app.repositories.store import store
 from app.services.export_serialization import (
     mapping_jsonl as _mapping_jsonl,
 )
-
-
-def candidate_ids_from_files(files: dict[str, bytes]) -> set[str]:
-    candidate_ids: set[str] = set()
-    for line in files.get("tables/sessions.jsonl", b"").decode("utf-8").splitlines():
-        row = json.loads(line)
-        candidate_id = row.get("candidate_id")
-        if isinstance(candidate_id, str) and candidate_id:
-            candidate_ids.add(candidate_id)
-    manifest_body = files.get("manifest.json")
-    if manifest_body:
-        manifest = json.loads(manifest_body)
-        candidate_ids.update(
-            candidate_id
-            for candidate_id in manifest.get("candidate_ids", [])
-            if isinstance(candidate_id, str) and candidate_id
-        )
-    return candidate_ids
 
 
 def candidate_identity_files(candidate_ids: set[str]) -> dict[str, bytes]:

@@ -1,6 +1,10 @@
-"""Serving report identity checks, score summaries and optional export scores."""
+"""Serving score and report identity checks, score summaries and optional export scores."""
+from collections.abc import Iterator
+from typing import Any
+
 from sqlalchemy import Select, and_, case, func, select
 
+from app.db.id_array import any_id
 from app.models.entities import ReportModel, ScoreResultModel, ScoreRunModel
 from app.models.sessions import SessionModel
 from app.models.score_promotions import ScorePromotionModel
@@ -35,7 +39,8 @@ def serving_result_keys(tenant_id: str, *, session_ids=None):
         ScoreResultModel.tenant_id, ScoreResultModel.session_id,
     ).where(ScoreResultModel.tenant_id == tenant_id)
     if session_ids is not None:
-        query = query.where(ScoreResultModel.session_id.in_(session_ids))
+        query = query.where(ScoreResultModel.session_id.in_(session_ids) if isinstance(session_ids, Select)
+                            else ScoreResultModel.session_id == any_id(session_ids))
     return query.group_by(ScoreResultModel.tenant_id, ScoreResultModel.session_id).subquery()
 
 
@@ -84,7 +89,8 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str, inc
     )).outerjoin(ScorePromotionModel, and_(
         ScorePromotionModel.tenant_id == tenant_id, ScorePromotionModel.session_id == SessionModel.id,
         ScorePromotionModel.promoted_run_id == ScoreResultModel.score_run_id,
-    )).where(SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys))
+    )).where(SessionModel.tenant_id == tenant_id,
+             SessionModel.id.in_(keys) if isinstance(keys, Select) else SessionModel.id == any_id(keys))
     if include_score:
         # CSV levels and the cohort integrity check must use the same serving result.
         query = query.add_columns(ReportModel.payload["score_result"].label("export_score"))
@@ -119,3 +125,50 @@ def current_serving_reports(session_factory, session_ids, *, tenant_id: str, inc
             elif row.report_session_id is not None:
                 raise ScoreServingIntegrityError(f"session {row.id} has a report but no backing score result")
     return summaries
+
+
+def _snapshot(db) -> None:
+    # A promotion reversal between two reads must not look like a broken score.
+    if db.get_bind().dialect.name == "postgresql" and not db.in_transaction():
+        db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+
+
+def _score_payload(db, serialize, session_id: str, serving_count: int, result) -> dict[str, Any]:
+    from app.repositories.score_promotion_reads import serving_score_payload
+
+    if serving_count > 1:
+        raise AmbiguousScoreResult()
+    if result is None:
+        raise ScoreServingIntegrityError(f"session {session_id} has score results but no completed current run")
+    return serving_score_payload(db, result, serialize(result))
+
+
+def current_score_result(session_factory, serialize, session_id: str) -> dict[str, Any] | None:
+    identity = session_result_key(session_id)
+    with session_factory() as db:
+        _snapshot(db)
+        result, serving_count, total = db.execute(
+            select(ScoreResultModel, identity.c.serving_count, identity.c.result_count)
+            .select_from(identity).outerjoin(ScoreResultModel, and_(
+                ScoreResultModel.session_id == session_id, ScoreResultModel.id == identity.c.serving_id,
+            ))
+        ).one()
+        return _score_payload(db, serialize, session_id, serving_count, result) if total else None
+
+
+def current_score_results(
+    session_factory, serialize, session_ids: set[str], *, tenant_id: str,
+) -> Iterator[tuple[str, dict[str, Any]]]:
+    # The ids filter the rows here, not in SQL: a tenant can have more sessions
+    # than a statement can have parameters.
+    identity = serving_result_keys(tenant_id)
+    with session_factory() as db:
+        _snapshot(db)
+        for session_id, serving_count, result in db.execute(
+            select(identity.c.session_id, identity.c.serving_count, ScoreResultModel)
+            .select_from(identity).outerjoin(ScoreResultModel, and_(
+                ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.id == identity.c.serving_id,
+            )).execution_options(yield_per=500)
+        ):
+            if session_id in session_ids:
+                yield session_id, _score_payload(db, serialize, session_id, serving_count, result)

@@ -166,6 +166,45 @@ def test_second_close_is_a_no_op(
     assert events.count("session_submitted") == 1
 
 
+@pytest.mark.parametrize("status, swept", [("scored", False), ("void", False), ("submitted", True)])
+def test_close_sweeps_only_sessions_that_can_still_change(
+    client, admin_headers, run_with_participant, monkeypatch, status, swept
+) -> None:
+    from sqlalchemy import update
+
+    from app.db.session import SessionLocal
+    from app.models.sessions import SessionModel
+    from app.services import session_timebox
+
+    session = _launch(client, run_with_participant["token"])
+    with SessionLocal() as db:
+        db.execute(update(SessionModel).where(SessionModel.id == session["session_id"]).values(status=status))
+        db.commit()
+    calls: list[str] = []
+    monkeypatch.setattr(
+        session_timebox, "finalize_session_for_run_close",
+        lambda session_id, *, tenant_id: calls.append(session_id),
+    )
+
+    _close(client, admin_headers, run_with_participant["run_id"])
+
+    assert calls == ([session["session_id"]] if swept else [])
+
+
+def test_close_sweeps_a_session_that_the_status_read_misses(
+    client, admin_headers, run_with_participant, monkeypatch
+) -> None:
+    from app.services import assessment_runs_lifecycle
+
+    session = _launch(client, run_with_participant["token"])
+    _start_clock(client, session)
+    monkeypatch.setattr(assessment_runs_lifecycle, "session_gates", lambda *_: {})
+
+    _close(client, admin_headers, run_with_participant["run_id"])
+
+    assert session_repository.get_session(session["session_id"]).status == "submitted"
+
+
 def test_failed_sweep_heals_on_repeat_close(
     client, admin_headers, run_with_participant, monkeypatch, error_logs
 ) -> None:

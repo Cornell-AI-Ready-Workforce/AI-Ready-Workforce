@@ -96,7 +96,6 @@ def test_schema_reads_leave_raw_content_to_the_row_map(rows):
     repository = SQLAlchemySessionRepository(store)
     for read in (
         lambda: [repository.get_session(UUID(session_id))],
-        lambda: repository.get_sessions([UUID(session_id)]),
         lambda: repository.list_sessions("tenant_a", limit=1),
     ):
         statements.clear()
@@ -105,6 +104,11 @@ def test_schema_reads_leave_raw_content_to_the_row_map(rows):
         assert sessions[0].instrument_snapshot == {"text": "nul\x00content"}
         assert len(statements) == 1
         assert _heavy_columns(statements) == {"instrument_snapshot"}
+    # The run dashboard and the staff session list do not read the snapshot.
+    for read in (lambda: repository.get_sessions([UUID(session_id)]), lambda: repository.list_session_rows("tenant_a")):
+        statements.clear()
+        assert [(str(session.id), session.status) for session in read()] == [(session_id, "active")]
+        assert len(statements) == 1 and _heavy_columns(statements) == set()
     # Staff/retention/export users of SQLRowMap keep the complete raw payload.
     raw = store.sessions.get(UUID(session_id))
     assert raw["feedback_instance_content"] == {"feedback": "unused"}

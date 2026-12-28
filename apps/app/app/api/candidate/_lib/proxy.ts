@@ -200,7 +200,7 @@ async function proxyCandidateSessionRequest(args: {
   const backendPath = `/v1/${resource}/${encodeURIComponent(sessionId)}/${subPath.replace(/^\/+/, "")}`
   const isConditionalPoll = request.method === "GET" && [
     "workspace/progress", "workspace/conversation", "workspace/artifacts",
-    "debrief", "scoring-job", "self-assessment",
+    "debrief", "scoring-job", "self-assessment", "feedback-chat",
   ].includes(subPath)
   const headers: Record<string, string> = {
     Authorization: `Bearer ${jwt}`,

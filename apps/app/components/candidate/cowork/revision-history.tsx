@@ -69,6 +69,24 @@ function lineDelta(
   return `+${added} / −${removed} lines`
 }
 
+// Mounted only while its panel is open: the line delta parses both revisions'
+// bodies, and each poll renders every revision of an open History again.
+function RevisionDetails({
+  revision,
+  previous,
+}: {
+  revision: CandidateWorkspaceArtifactRevision
+  previous: CandidateWorkspaceArtifactRevision | undefined
+}) {
+  return (
+    <>
+      <span>{revisionActor(revision)}</span>
+      <span>{revisionOrigin(revision)}</span>
+      <span>{lineDelta(revision, previous)}</span>
+    </>
+  )
+}
+
 function revisionContextSource(
   artifactId: string,
   revision: CandidateWorkspaceArtifactRevision,
@@ -185,9 +203,7 @@ export function RevisionHistory({
               <CollapsibleContent>
                 {/* The margin and layout sit on this child so the panel's height animates to 0. */}
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                  <span>{revisionActor(revision)}</span>
-                  <span>{revisionOrigin(revision)}</span>
-                  <span>{lineDelta(revision, previous)}</span>
+                  <RevisionDetails revision={revision} previous={previous} />
                 </div>
               </CollapsibleContent>
             </Collapsible>

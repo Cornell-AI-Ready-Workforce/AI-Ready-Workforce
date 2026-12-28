@@ -170,6 +170,26 @@ def test_append_assigns_contiguous_per_session_positions(client) -> None:
     assert events[0]["trust_class"] == "client_observed"
 
 
+def test_append_guard_reads_only_the_event_types_it_declares(client) -> None:
+    session_id = _new_session()
+    session_repository.append_events(session_id, [
+        {"event_type": "preflight_completed", "payload": {"step": 1}},
+        {"event_type": "notice_acknowledged", "payload": {"source": "test"}},
+    ], producer="session_ingest")
+    seen = []
+
+    def append(step, **kwargs):
+        session_repository.append_events(
+            session_id, [{"event_type": "preflight_completed", "payload": {"step": step}}], producer="session_ingest",
+            guard=lambda events: seen.append([event["event_type"] for event in events]), **kwargs,
+        )
+
+    append(2, guard_event_types=("notice_acknowledged",))
+    append(3)
+
+    assert seen == [["notice_acknowledged"], ["preflight_completed", "notice_acknowledged", "preflight_completed"]]
+
+
 def test_positions_are_isolated_per_session(client) -> None:
     first = _new_session("candidate_one")
     second = _new_session("candidate_two")

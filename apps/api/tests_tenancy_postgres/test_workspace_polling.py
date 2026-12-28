@@ -93,9 +93,14 @@ def test_stale_read_obeys_tenant_and_session_visibility(owner_engine, runtime_en
             assert refresh(session_id) == history
 
 
-def test_poll_reads_cannot_see_other_tenant_versions_or_artifacts(owner_engine, runtime_engine, monkeypatch):
-    target = "tenant_poll_target"
+@pytest.mark.parametrize("files_only", [False, True])
+def test_poll_reads_cannot_see_other_tenant_versions_or_artifacts(owner_engine, runtime_engine, monkeypatch, files_only):
+    target = f"tenant_poll_target_{files_only}".lower()
     other = "tenant_poll_other"
+
+    def poll_version(tenant_id):
+        return workspace_poll.workspace_poll_version(session_id, tenant_id=tenant_id, files_only=files_only)
+
     session_id = _seed_session(owner_engine, target)
     revision = _seed_revision(owner_engine, tenant_id=target, session_id=session_id)
     invocation_id = str(uuid4())
@@ -110,34 +115,35 @@ def test_poll_reads_cannot_see_other_tenant_versions_or_artifacts(owner_engine, 
     runtime_factory = _factory(runtime_engine)
     monkeypatch.setattr(workspace_poll, "get_session_for_tenant", lambda tenant_id: runtime_factory())
     with with_principal(PrincipalContext(tenant_id=target, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
-        version = workspace_poll.workspace_poll_version(session_id, tenant_id=target)
+        version = poll_version(target)
         artifacts = workspace_poll.list_workspace_artifacts(session_id, tenant_id=target)
         assert artifacts[0]["latest_revision"]["revision_id"] == revision["revision_id"]
 
     with with_principal(PrincipalContext(tenant_id=other, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
         for claimed_tenant in (other, target):
             assert workspace_poll.list_workspace_artifacts(session_id, tenant_id=claimed_tenant) == []
-            assert workspace_poll.workspace_poll_version(session_id, tenant_id=claimed_tenant) != version
-        invisible_version = workspace_poll.workspace_poll_version(session_id, tenant_id=target)
+            assert poll_version(claimed_tenant) != version
+        invisible_version = poll_version(target)
 
     with _factory(owner_engine)() as db:
         db.execute(text("UPDATE candidate_workspace_artifacts SET title = 'Changed' WHERE artifact_id = :id"),
                    {"id": revision["artifact_id"]})
         db.commit()
     with with_principal(PrincipalContext(tenant_id=other, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
-        assert workspace_poll.workspace_poll_version(session_id, tenant_id=target) == invisible_version
+        assert poll_version(target) == invisible_version
     with with_principal(PrincipalContext(tenant_id=target, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
-        assert workspace_poll.workspace_poll_version(session_id, tenant_id=target) != version
-        version = workspace_poll.workspace_poll_version(session_id, tenant_id=target)
+        assert poll_version(target) != version
+        version = poll_version(target)
     with _factory(owner_engine)() as db:
         db.execute(update(CandidateWorkspaceToolInvocationModel).where(
             CandidateWorkspaceToolInvocationModel.invocation_id == invocation_id,
         ).values(arguments={"path": "after"}))
         db.commit()
     with with_principal(PrincipalContext(tenant_id=other, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
-        assert workspace_poll.workspace_poll_version(session_id, tenant_id=target) == invisible_version
+        assert poll_version(target) == invisible_version
     with with_principal(PrincipalContext(tenant_id=target, user_id="cand", actor_type="candidate_session", roles=("candidate",))):
-        assert workspace_poll.workspace_poll_version(session_id, tenant_id=target) != version
+        # A tool invocation is not a file input.
+        assert (poll_version(target) != version) is not files_only
 
 
 def test_preflight_exists_is_scoped_to_tenant_and_session(owner_engine, runtime_engine, monkeypatch):

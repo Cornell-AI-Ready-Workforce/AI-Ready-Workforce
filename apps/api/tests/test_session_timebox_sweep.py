@@ -188,23 +188,26 @@ def test_sweep_filters_previews_missing_deadlines_and_existing_score_jobs_in_sql
         "event_type": "session_timebox_started", "occurred_at": now, "payload": {},
     }], producer="session_lifecycle")
 
-    def session(*, limit=45, started=True, preview=False, deferred=False, status="active", source=None, mode="assessment"):
+    def session(*, limit=1, started=True, preview=False, deferred=False, status="active", source=None, mode="assessment"):
         row = template.model_copy(update={
             "id": uuid4(), "policy": {"time_limit_minutes": limit, "assessment_mode": mode}, "is_preview": preview,
             "status": status, "submit_source": source,
         })
         session_repository.save_session(row)
-        events = [{"event_type": "session_started", "occurred_at": now, "payload": {}}] if started else []
+        # Past the one-minute limit, before the tour hard cap.
+        events = [{"event_type": "session_started", "occurred_at": now - timedelta(minutes=2), "payload": {}}] if started else []
         if deferred:
             events.append({"event_type": "session_timebox_tour_deferred", "payload": {}})
         if events:
             session_repository.append_events(row.id, events, producer="session_lifecycle")
         return str(row.id)
 
-    expected = {session(), session(mode=None), session(status="submitted", source="timebox"), session(status="submitted", source="autorevoke")}
+    expected = {session(), session(mode=None), session(status="submitted", source="timebox"), session(status="submitted", source="autorevoke", limit=45),
+                session(limit=3_600_000_000), session(limit=10**15)}
     for mode in (None, "practice"):
         for source in ("timebox", "autorevoke"):
             session(status="submitted", source=source, mode=mode)
+    session(limit=3)
     for limit in (None, 0, -1, "45", True, 1.5):
         session(limit=limit)
     session(started=False)
@@ -364,3 +367,31 @@ def test_pause_wins_before_expired_submit_lock(client, launched_workspace_sessio
         assert session_timebox_sweep.sweep_current_tenant()["submitted"] == 0
     frozen = session_timebox.finalize_session_for_run_close(key, tenant_id="tenant_a")
     assert frozen.submit_source == "run_close"
+
+
+@pytest.mark.parametrize("hint", [True, False])
+def test_sweep_starts_deferred_timer_before_limit(client, launched_workspace_session, monkeypatch, hint):
+    template = session_repository.get_session(launched_workspace_session["session_id"])
+    row = template.model_copy(update={"id": uuid4(), "policy": {"time_limit_minutes": 45}})
+    session_repository.save_session(row)
+    start = datetime.now(timezone.utc)
+    now = start + timedelta(seconds=30 if hint else session_clock.TIMEBOX_TOUR_HARD_CAP_SECONDS)
+    monkeypatch.setattr(session_clock, "_now", lambda: now)
+    session_repository.append_events(row.id, [
+        {"event_type": "session_started", "occurred_at": start, "payload": {"source": "preflight_accepted"}},
+        {"event_type": "session_timebox_tour_deferred", "occurred_at": start, "payload": {}},
+    ], producer="session_lifecycle")
+    if hint:
+        session_repository.append_events(row.id, [{
+            "event_type": "cowork_tour_terminated", "occurred_at": now, "payload": {"reason": "skipped"},
+        }], producer="session_ingest")
+    with with_principal(worker_principal_for_tenant(row.tenant_id)):
+        assert session_timebox_sweep.sweep_current_tenant()["failures"] == 0
+        visited = []
+        monkeypatch.setattr(session_timebox_sweep, "freeze_expired_session_if_due",
+                            lambda key, **kwargs: visited.append(key))
+        session_timebox_sweep.sweep_current_tenant()
+        assert str(row.id) not in visited
+    anchors = [e for e in session_repository.list_events(row.id) if e["event_type"] == "session_timebox_started"]
+    assert len(anchors) == 1
+    assert session_clock.session_timebox_anchor(row, persist=False) == now

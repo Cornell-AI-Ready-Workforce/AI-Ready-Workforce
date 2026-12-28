@@ -7,6 +7,7 @@ import { served, servedRevision } from "@/__tests__/factories/server-format"
 import { FileViewerPane, type FileViewerPaneHandle } from "@/components/candidate/cowork/file-viewer-pane"
 import { focusOutputBodyEnd } from "@/components/candidate/cowork/output-body"
 import { grownSlides } from "@/components/candidate/cowork/formats/output/output-view-state"
+import { formatViews } from "@/components/candidate/cowork/formats/registry"
 import { CandidateApiError } from "@/lib/aiw/candidate-client"
 import type { CandidateWorkspaceArtifact } from "@/lib/aiw/types"
 
@@ -184,6 +185,23 @@ describe("the tour's edit step", () => {
     act(() => ref.current!.discardTourDraft())
     expect(bullet().textContent).toBe(saved)
     expect(onSave).not.toHaveBeenCalled()
+  })
+})
+
+describe("an output's History", () => {
+  // Each count parses both files, and each poll renders the open History again.
+  it("counts a revision's changed lines only while its details are open", () => {
+    const lineText = vi.spyOn(formatViews("output_html_v1"), "lineText")
+    const shorter = DOCUMENT.replace('<li data-id="b2">Second</li>', "")
+    const history = (error: string | null) => (
+      <FileViewerPane artifact={artifact(DOCUMENT, 2)} revisions={[servedRevision(revision(shorter, 1)), servedRevision(revision(DOCUMENT, 2))]} initialMode="history" requestedTitle="out.html" loading={false} error={error} onClose={vi.fn()} />
+    )
+    const { rerender } = render(history(null))
+    rerender(history("Refresh failed"))
+    expect(lineText).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getAllByText("Revision details")[0])
+    expect(screen.getByText("+1 / −0 lines")).toBeInTheDocument()
   })
 })
 

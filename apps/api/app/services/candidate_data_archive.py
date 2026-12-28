@@ -1,68 +1,69 @@
-"""Build the existing operator candidate-data archive from selected tenant files."""
+"""Write the operator candidate-data archive: the manifest, one section for each organization, the shared files."""
 
-import io
-from sqlalchemy import inspect as sqlalchemy_inspect
+from collections.abc import Callable, Iterable
 from typing import Any
 from app.models.assessments import AssessmentParticipantModel
 from app.models.email import EmailDeliveryModel
 from app.services.retired_score_exports import RetiredScoreRows
 import json
-from zipfile import ZIP_DEFLATED, ZipFile
+import time
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from app.services.export_serialization import validate_relative_archive_path as _validate_relative_archive_path
 
+ArchiveWriter = Callable[[str, Iterable[bytes]], None]
 
-def build_candidate_archive(tenant_archives, identity_files, analytics_files, *, format_version):
-    manifest_organizations = [
-        {
-            "archive_path": f"organizations/{index:04d}",
-            "organization_id": organization.organization_id,
-            "organization_name": organization.name,
-            "organization_slug": organization.slug,
-        }
-        for index, (organization, _files) in enumerate(tenant_archives, start=1)
-    ]
-    buffer = io.BytesIO()
-    with ZipFile(buffer, mode="w", compression=ZIP_DEFLATED) as archive:
-        archive.writestr(
-            "manifest.json",
-            json.dumps(
-                {
-                    "credential_fields_excluded": [
-                        "assessment_participants.launch_token_hash",
-                        "email_deliveries.reserved_token_hash",
-                    ],
-                    "format_version": format_version,
-                    "organizations": manifest_organizations,
-                    "scope": "all candidate-related raw data across registered organizations",
-                },
-                ensure_ascii=False,
-                indent=2,
-                sort_keys=True,
-            ),
-        )
-        for path, body in {**identity_files, **analytics_files}.items():
-            _validate_relative_archive_path(path)
-            archive.writestr(path, body)
-        for index, (organization, files) in enumerate(tenant_archives, start=1):
-            prefix = f"organizations/{index:04d}"
-            archive.writestr(
-                f"{prefix}/organization.json",
-                json.dumps(
-                    {
-                        "organization_id": organization.organization_id,
-                        "organization_name": organization.name,
-                        "organization_slug": organization.slug,
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                    sort_keys=True,
-                ),
-            )
-            for path, body in files.items():
-                _validate_relative_archive_path(path)
-                archive.writestr(f"{prefix}/{path}", body)
-    return buffer.getvalue()
+
+def archive_writer(archive: ZipFile, prefix: str = "") -> ArchiveWriter:
+    """Write each member chunk by chunk, so the archive never holds a whole table in memory."""
+
+    def write(path: str, chunks: Iterable[bytes]) -> None:
+        _validate_relative_archive_path(path)
+        info = ZipInfo(prefix + path, date_time=time.localtime()[:6])
+        info.compress_type = ZIP_DEFLATED
+        with archive.open(info, mode="w", force_zip64=True) as member:
+            for chunk in chunks:
+                member.write(chunk)
+
+    return write
+
+
+def _json_body(value: dict[str, Any]) -> bytes:
+    return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8")
+
+
+def _section(index: int) -> str:
+    return f"organizations/{index:04d}"
+
+
+def write_archive_manifest(archive: ZipFile, organizations: list[Any], *, format_version: str) -> None:
+    archive_writer(archive)("manifest.json", [_json_body({
+        "credential_fields_excluded": [
+            "assessment_participants.launch_token_hash",
+            "email_deliveries.reserved_token_hash",
+        ],
+        "format_version": format_version,
+        "organizations": [
+            {
+                "archive_path": _section(index),
+                "organization_id": organization.organization_id,
+                "organization_name": organization.name,
+                "organization_slug": organization.slug,
+            }
+            for index, organization in enumerate(organizations, start=1)
+        ],
+        "scope": "all candidate-related raw data across registered organizations",
+    })])
+
+
+def organization_writer(archive: ZipFile, index: int, organization: Any) -> ArchiveWriter:
+    write = archive_writer(archive, f"{_section(index)}/")
+    write("organization.json", [_json_body({
+        "organization_id": organization.organization_id,
+        "organization_name": organization.name,
+        "organization_slug": organization.slug,
+    })])
+    return write
 
 
 CREDENTIAL_COLUMNS = {
@@ -71,27 +72,19 @@ CREDENTIAL_COLUMNS = {
 }
 
 
-def add_candidate_table(
-    files: dict[str, bytes],
-    table_manifest: dict[str, dict[str, Any]],
-    model: Any,
-    rows: list[Any],
-    retired: RetiredScoreRows,
-) -> None:
-    name = model.__tablename__
+def write_candidate_table(
+    write: ArchiveWriter, model: Any, batches: Iterable[Iterable[Any]], retired: RetiredScoreRows,
+) -> dict[str, Any]:
+    """Write the jsonl body of one table and return its manifest entry."""
     excluded = CREDENTIAL_COLUMNS.get(model, frozenset())
-    # L539 retirement.
-    files[f"tables/{name}.jsonl"], table_manifest[name] = retired.table(model, rows, excluded)
+    # L539 retirement. An empty table still has its columns in the manifest.
+    _body, entry = retired.table(model, [], excluded)
 
+    def chunks() -> Iterable[bytes]:
+        for batch in batches:
+            body, part = retired.table(model, list(batch), excluded)
+            entry["row_count"] += part["row_count"]
+            yield body
 
-def row_primary_values(rows: list[Any]) -> set[str]:
-    values: set[str] = set()
-    for row in rows:
-        mapper = sqlalchemy_inspect(type(row))
-        for column in mapper.primary_key:
-            attribute = mapper.get_property_by_column(column)
-            value = getattr(row, attribute.key)
-            if value is not None:
-                values.add(str(value))
-    return values
-
+    write(f"tables/{model.__tablename__}.jsonl", chunks())
+    return entry

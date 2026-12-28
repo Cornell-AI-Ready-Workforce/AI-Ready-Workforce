@@ -19,8 +19,10 @@ from functools import lru_cache
 from typing import Protocol
 
 from fastapi import HTTPException, Request, status
+from redis.exceptions import RedisError
 
 from app.core.config import get_settings
+from app.core.redis_client import short_timeout_redis
 
 # Per-IP fixed-window limits for the abuse-prone unauthenticated / bootstrap
 # routes (audit #9). A real browser login or a single test makes only a handful
@@ -42,6 +44,10 @@ class RateLimitStore(Protocol):
         ...
 
 
+def limiter_unavailable() -> HTTPException:
+    return HTTPException(503, {"error_code": "rate_limiter_unavailable"})
+
+
 class RedisRateLimitStore:
     """Fixed-window counter on Redis (shared across API tasks).
 
@@ -56,11 +62,17 @@ class RedisRateLimitStore:
         pipe = self._client.pipeline()
         pipe.incr(key)
         pipe.expire(key, window_seconds, nx=True)
-        count = int(pipe.execute()[0])
+        try:
+            count = int(pipe.execute()[0])
+        except RedisError:
+            raise limiter_unavailable() from None
         return count <= limit, count
 
     def count(self, key: str) -> int:
-        return int(self._client.get(key) or 0)
+        try:
+            return int(self._client.get(key) or 0)
+        except RedisError:
+            raise limiter_unavailable() from None
 
 
 class InMemoryRateLimitStore:
@@ -94,11 +106,7 @@ class InMemoryRateLimitStore:
 def get_rate_limit_store() -> RateLimitStore:
     settings = get_settings()
     if settings.redis_url:
-        import redis  # imported lazily so dev/test never need the client
-
-        return RedisRateLimitStore(
-            redis.Redis.from_url(settings.redis_url, decode_responses=True)
-        )
+        return RedisRateLimitStore(short_timeout_redis(settings.redis_url))
     return InMemoryRateLimitStore()
 
 

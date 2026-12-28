@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BeforeValidator
 
 from app.api.deps import require_platform_operator
-from app.api.research_export_response import download_research_export
+from app.api.research_export_response import download_research_export, download_temporary_file
 from app.api.v1.endpoints.scenario_library_bundles import BundleRoute
 from app.core.principal_context import PlatformOperatorContext
 from app.core.security import get_platform_operator_context
@@ -317,11 +317,4 @@ def export_operator_candidate_data(
         action="operator_candidate_data_export",
         outcome="success",
     )
-    return Response(
-        content=body,
-        media_type="application/zip",
-        headers={
-            "Content-Disposition": 'attachment; filename="aiw-candidate-data.zip"',
-            "Cache-Control": "private, no-store, max-age=0",
-        },
-    )
+    return download_temporary_file(body, filename="aiw-candidate-data.zip", media_type="application/zip")

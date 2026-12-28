@@ -18,6 +18,7 @@ from app.db.router import (
     get_session_for_current_tenant,
     get_session_for_tenant,
 )
+from app.db.id_array import any_id
 from app.models.events import (
     AuditLogModel,
     EventLogModel,
@@ -60,6 +61,7 @@ from app.services.fluency_framework import (
 from app.services.feedback_instances import first_served_feedback
 from app.services.score_publication import job_error_fields, score_publication, session_score_publication
 from app.services.retired_score_guard import refuse_retired_session
+from app.services.run_export_inputs import export_inputs
 from app.services.assessment_bonus import STEPS_LEVEL_COLUMNS, export_cells
 from app.services.steps_feedback import steps_reflection_fields
 from app.services.assessment_reflection_values import _event_timestamp, _reflection_answers
@@ -83,6 +85,7 @@ from app.services.jobs import (
     score_job_stage,
 )
 from app.services.job_lifecycle import requeue_permanently_failed_job
+from app.services.job_reads import permanently_failed_jobs
 from app.services.score_job_lifecycle import ScoringInputUnavailableError
 from app.services.email_deliveries import (
     list_assessment_email_deliveries_by_participant_ids,
@@ -616,25 +619,13 @@ def _count_cell(value: int | None) -> str:
     return str(value) if value is not None else ""
 
 
-def _role_context_cells(participant: AssessmentParticipant) -> dict[str, str]:
-    if participant.session_id is None:
-        return {field: "" for field in ROLE_CONTEXT_EXPORT_FIELDS}
-    session = session_repository.get_session(participant.session_id)
-    role_context = session.policy.get("role_context") if session is not None else None
+def _role_context_cells(role_context: Any) -> dict[str, str]:
     if not isinstance(role_context, dict):
         role_context = {}
     return {
         field: str(role_context.get(field) or "")
         for field in ROLE_CONTEXT_EXPORT_FIELDS
     }
-
-
-def _submission_review_payloads(session_id: UUID, tenant_id: str) -> list[dict[str, Any]]:
-    return [
-        payload
-        for payload in store.submission_reviews.values_where(tenant_id=tenant_id, session_id=str(session_id))
-        if payload.get("tenant_id") == tenant_id and str(payload.get("session_id")) == str(session_id)
-    ]
 
 
 def _function_cell(row: cohort_report.CohortParticipantRow | None) -> str:
@@ -664,6 +655,8 @@ def _export_row(
     participant: AssessmentParticipant,
     cohort_row: cohort_report.CohortParticipantRow | None,
     score: ScoreResult | None,
+    role_context: Any,
+    session_reviews: list[dict[str, Any]],
 ) -> dict[str, str]:
     retired = participant.score_status == SCORING_PROTOCOL_RETIRED
     score_available = (
@@ -678,16 +671,13 @@ def _export_row(
         raise cohort_report.CohortReportStateError(
             "scored participant is missing required cohort dimension data"
         )
-    reviews = (
-        _submission_review_payloads(participant.session_id, run.tenant_id)
-        if participant.session_id is not None and score_available else []
-    )
+    reviews = session_reviews if score_available else []
     inter_rater_agreement = reviewer_agreement.inter_rater_agreement(reviews)
     human_vs_model_result = (
         reviewer_agreement.human_vs_model_agreement(reviews, score.dimension_scores)
         if reviews and score is not None else None
     )
-    role_context_cells = _role_context_cells(participant)
+    role_context_cells = _role_context_cells(role_context)
     return {
         "run_id": str(run.id),
         "run_title": run.title,
@@ -748,6 +738,7 @@ def assessment_run_export_csv(*, run_id: UUID, tenant_id: str) -> str:
     writer = csv.DictWriter(buffer, fieldnames=ASSESSMENT_EXPORT_CSV_HEADER, lineterminator="\n")
     writer.writeheader()
     cells, scores = export_cells(dashboard, tenant_id=tenant_id)
+    role_contexts, reviews = export_inputs(dashboard.participants, tenant_id)
     for participant in dashboard.participants:
         writer.writerow(
             {**_export_row(
@@ -755,6 +746,8 @@ def assessment_run_export_csv(*, run_id: UUID, tenant_id: str) -> str:
                 participant,
                 cohort_rows.get(str(participant.session_id)),
                 scores[participant.id],
+                role_contexts.get(str(participant.session_id)),
+                reviews.get(str(participant.session_id), []),
             ), **cells[participant.id]}
         )
     return buffer.getvalue()
@@ -768,23 +761,22 @@ def _dashboard_runtime(participants: list[dict], tenant_id: str) -> dict[str, di
     runtime = {sid: {"events": [], "report": reports.get(UUID(sid)), "score_job": None,
                      "failed_score_job_id": None} for sid in session_ids}
     preferred_ids = {str(row["score_job_id"]) for row in participants if row.get("score_job_id")}
-    # Keep timestamp ties for the legacy preferred-job fallback; the retry link
-    # uses the separately defined (created_at, id) ordering.
+    # Keep timestamp ties for preferred jobs. Retry orders by (created_at, id).
     latest = select(JobRunModel.id, func.rank().over(
         partition_by=JobRunModel.target_id, order_by=JobRunModel.created_at.desc(),
     ).label("rank")).where(
         JobRunModel.tenant_id == tenant_id, JobRunModel.job_type == "score",
-        JobRunModel.target_type == "session", JobRunModel.target_id.in_(session_ids),
+        JobRunModel.target_type == "session", JobRunModel.target_id == any_id(session_ids),
     ).subquery()
     with get_session_for_tenant(tenant_id) as db:
         for sid, event_type, created_at in db.execute(select(
             EventLogModel.session_id, EventLogModel.event_type, func.min(EventLogModel.created_at),
-        ).where(EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids))
+        ).where(EventLogModel.tenant_id == tenant_id, EventLogModel.session_id == any_id(session_ids))
             .group_by(EventLogModel.session_id, EventLogModel.event_type)):
             runtime[sid]["events"].append({"event_type": event_type, "created_at": created_at})
         jobs = [store.job_runs._serialize_row(row) for row in db.scalars(select(JobRunModel).where(
             JobRunModel.tenant_id == tenant_id,
-            or_(JobRunModel.id.in_(preferred_ids),
+            or_(JobRunModel.id == any_id(preferred_ids),
                 JobRunModel.id.in_(select(latest.c.id).where(latest.c.rank == 1))),
         ))]
     by_id = {job["id"]: job for job in jobs}
@@ -878,18 +870,12 @@ def retry_failed_assessment_score_jobs(
     ]
     requeued: list[AssessmentRunScoreRetryItem] = []
     remaining_failed = 0
-    for session_id in launched_session_ids:
-        job = get_latest_job_for_target(
-            tenant_id,
-            target_type="session",
-            target_id=session_id,
-            job_type="score",
-        )
-        if job is None or job.status != "failed_permanent":
-            continue
+    for session_id, job_id in permanently_failed_jobs(
+        tenant_id, launched_session_ids, target_type="session", job_type="score",
+    ):
         try:
             updated = requeue_permanently_failed_job(
-                job.job_id,
+                job_id,
                 tenant_id,
                 request_id=request_id,
             )
@@ -903,7 +889,7 @@ def retry_failed_assessment_score_jobs(
             requeued.append(
                 AssessmentRunScoreRetryItem(
                     session_id=session_id,
-                    job_id=str(job.job_id),
+                    job_id=str(job_id),
                 )
             )
 

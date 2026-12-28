@@ -63,7 +63,8 @@ class TenantDiscovery:
 @dataclass
 class SlotDispatch:
     discovery: TenantDiscovery
-    interactive_only: bool
+    # None takes every job type.
+    job_types: frozenset[str] | None = None
     next_poll_at: float | None = None
 
     def list_tenants(self) -> tuple[str, ...]:

@@ -46,9 +46,22 @@ from app.repositories.sql_store_domains.workspace_transactions import (
 class SQLWorkspaceRevisionsMixin:
     @staticmethod
     def _candidate_save_line_delta(before: str, after: str) -> tuple[int, int]:
+        before_lines, after_lines = before.splitlines(), after.splitlines()
         added = 0
         removed = 0
-        for line in difflib.ndiff(before.splitlines(), after.splitlines()):
+        # ndiff also compares the characters of each replaced line pair, which takes seconds on a long rewrite.
+        for tag, old_start, old_end, start, end in difflib.SequenceMatcher(None, before_lines, after_lines).get_opcodes():
+            if tag == "equal":
+                continue
+            if not set(before_lines[old_start:old_end]).isdisjoint(after_lines[start:end]):
+                break  # The matcher skips lines that repeat often. Only ndiff pairs those.
+            added += end - start
+            removed += old_end - old_start
+        else:
+            return added, removed
+        added = 0
+        removed = 0
+        for line in difflib.ndiff(before_lines, after_lines):
             if line.startswith("+ "):
                 added += 1
             elif line.startswith("- "):

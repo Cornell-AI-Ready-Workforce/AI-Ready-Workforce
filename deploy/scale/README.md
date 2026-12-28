@@ -103,7 +103,7 @@ The stack passes its checkout revision as `AIW_GIT_SHA`, because steps scoring p
 It also records the seed, distributions, workload contract, job and attempt counts, and each job's drawn delays; prior attempts stay outside the percentiles.
 Each job has two floors from its drawn delays, after its stages are summed per dimension: `max(judge) + max(card)` (cards after all judges) and `max over dimensions of (judge + card)` (each card after its own judge).
 Model phase minus the floor that matches the schedule is non-model overhead; under a per-dimension schedule, the gap to the barrier floor can be negative.
-Each worker container has eight slots.
+Each worker container has nine slots: eight from its concurrency, and one that takes only jobs that call no model.
 A final attempt that succeeds without a model call, for example one that resumes a stored score report, fails the gate as `score_job_no_model_calls`.
 Another failed or partial score job, including a failed final attempt without a model call, fails the gate as `missing_worker_measurements`.
 An arrival without a score job also fails the gate as `missing_worker_measurements`.

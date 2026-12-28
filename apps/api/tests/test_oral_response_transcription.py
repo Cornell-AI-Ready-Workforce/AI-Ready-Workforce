@@ -12,7 +12,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app.api.v1.endpoints import candidate_workspace, oral_responses
+from app.api.v1.endpoints import candidate_workspace, oral_responses, workspace_dictation
 from app.core.security import UserContext
 from app.providers import model_catalog
 from app.providers.contracts import ProviderOutput
@@ -191,15 +191,15 @@ def upload_app(monkeypatch):
             for dependency in route.dependant.dependencies:
                 app.dependency_overrides[dependency.call] = lambda: user
     session = {"policy": {"raw_content_opt_in": True}}
-    for module in (oral_responses, candidate_workspace):
+    for module in (oral_responses, workspace_dictation):
         monkeypatch.setattr(module, "get_session_for_access", lambda *a, **kw: session)
     monkeypatch.setattr(oral_responses, "require_candidate_session_mutable", lambda *a: None)
     monkeypatch.setattr(oral_responses, "require_assessment_preflight_acknowledgement", lambda *a: None)
     monkeypatch.setattr(oral_responses.session_repository, "get_session", lambda *a: session)
     monkeypatch.setattr(oral_responses.session_repository, "append_events", lambda *a, **kw: None)
     monkeypatch.setattr(oral_responses, "audit", lambda *a: None)
-    monkeypatch.setattr(candidate_workspace, "_require_workspace_mutable", lambda *a: None)
-    monkeypatch.setattr(candidate_workspace, "effective_workspace_dictation_mode", lambda *a: "participant")
+    monkeypatch.setattr(workspace_dictation, "_require_workspace_mutable", lambda *a: None)
+    monkeypatch.setattr(workspace_dictation, "effective_workspace_dictation_mode", lambda *a: "participant")
     monkeypatch.setattr(
         oral_responses.oral_response_service, "create_oral_response",
         lambda **kw: OralResponse.model_validate(kw),
@@ -230,7 +230,7 @@ def test_transcription_does_not_block_concurrent_request(upload_app, monkeypatch
         monkeypatch.setattr(oral_responses.oral_response_service, "transcribe_oral_response", transcribe)
         path = "oral-responses"
     else:
-        monkeypatch.setattr(candidate_workspace, "transcribe_workspace_dictation", transcribe)
+        monkeypatch.setattr(workspace_dictation, "transcribe_workspace_dictation", transcribe)
         path = "workspace/dictation/transcribe"
 
     async def exercise():

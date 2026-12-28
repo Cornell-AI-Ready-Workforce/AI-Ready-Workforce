@@ -50,6 +50,32 @@ def test_promoted_summary_rejects_a_real_prior_run_from_another_session(promoted
             current_serving_reports(lambda: nullcontext(db), [first.id], tenant_id="tenant_a")
 
 
+def test_batch_score_read_keeps_one_snapshot_when_a_promotion_is_reversed(
+    client, promoted, operator_headers, monkeypatch,
+):
+    from app.repositories import score_promotion_reads
+    from app.repositories.store import store
+
+    first, second, _ = promoted
+    session_ids = {str(first.id), str(second.id)}
+    serving_score_payload = score_promotion_reads.serving_score_payload
+    reversed_once = []
+
+    def reverse_first(db, result, payload):
+        if not reversed_once:
+            response = client.post(
+                "/v1/operator/organizations/tenant_a/score-versions/reverse", params={"dry_run": False},
+                json={"session_ids": sorted(session_ids)}, headers=operator_headers,
+            )
+            assert response.status_code == 200, response.text
+            reversed_once.append(True)
+        return serving_score_payload(db, result, payload)
+
+    monkeypatch.setattr(score_promotion_reads, "serving_score_payload", reverse_first)
+    scores = [payload["overall_score"] for _, payload in store.current_score_results(session_ids, tenant_id="tenant_a")]
+    assert scores == [0.8, 0.8]
+
+
 def no_marker(value):
     body = json.dumps(value, default=str).lower()
     assert all(marker not in body for marker in ("lab_import", "lab-run-1", "refresh", "old score hidden"))

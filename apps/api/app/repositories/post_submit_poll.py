@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 
-from sqlalchemy import Numeric, String, cast, func, literal, literal_column, or_, select
+from sqlalchemy import Numeric, String, and_, cast, func, literal, literal_column, or_, select
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 
 from app.db.router import get_session_for_tenant
@@ -23,6 +23,7 @@ from app.models.jobs import (
     JobRunModel,
 )
 from app.models.entities import (
+    FeedbackChatMessageModel,
     ReportModel,
     ScoreResultModel,
     ScoreRunModel,
@@ -39,7 +40,8 @@ def _versions(model, key, *conditions, value=None):
         aggregate_order_by(literal(","), key)))).where(*conditions).scalar_subquery()
 
 
-def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: str | None, endpoint: str) -> str | None:
+def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: str | None, endpoint: str,
+                             pending_reply_cutoff: datetime | None = None) -> str | None:
     from app.core.assessment_runs_common import ASSESSMENT_JOURNEY_TTL_HOURS, _now
 
     session = SessionModel
@@ -93,7 +95,18 @@ def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: s
             _versions(EventLogModel, EventLogModel.id,
                       EventLogModel.tenant_id == tenant_id, EventLogModel.session_id.in_(session_ids)),
         ]
-        if endpoint in {"debrief", "scoring-job"}:
+        if endpoint == "feedback-chat":
+            message = FeedbackChatMessageModel
+            # A read settles a pending reply when its lease ends or its job fails, with no earlier write.
+            overdue = and_(message.status == "pending", message.created_at < pending_reply_cutoff)
+            versions.extend([
+                _versions(message, message.id, message.tenant_id == tenant_id, message.session_id == session_id,
+                          value=cast(literal_column("feedback_chat_messages.xmin"), String) + cast(overdue, String)),
+                _versions(JobRunModel, JobRunModel.id, JobRunModel.tenant_id == tenant_id,
+                          JobRunModel.target_id == session_id, JobRunModel.job_type == "feedback_chat_reply",
+                          value=JobRunModel.status),
+            ])
+        if endpoint in {"debrief", "scoring-job", "feedback-chat"}:
             # Pending pages refresh on scoring-job validators, even after the
             # job completes but before report publication or a self-rating save.
             for model, key in ((ReportModel, ReportModel.session_id), (ScoreResultModel, ScoreResultModel.id),
@@ -108,7 +121,7 @@ def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: s
                 _versions(AssessmentRunModel, AssessmentRunModel.id,
                           AssessmentRunModel.organization_id == tenant_id, AssessmentRunModel.id.in_(run_ids)),
             ])
-        if endpoint == "debrief":
+        if endpoint in {"debrief", "feedback-chat"}:
             versions.append(_versions(CandidateWorkspaceMessageModel, CandidateWorkspaceMessageModel.message_id,
                 CandidateWorkspaceMessageModel.tenant_id == tenant_id, CandidateWorkspaceMessageModel.session_id.in_(session_ids)))
         values = list(db.execute(select(epoch, *versions)).one())

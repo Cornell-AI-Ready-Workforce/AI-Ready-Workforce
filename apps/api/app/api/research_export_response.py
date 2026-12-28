@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from os import SEEK_END
 from typing import BinaryIO
 from uuid import UUID
 
@@ -44,18 +45,26 @@ def download_research_export(*, tenant_id: str, run_id: UUID, job_id: UUID) -> R
     )
 
 
+def download_temporary_file(file: BinaryIO, *, filename: str, media_type: str) -> ResearchExportStreamingResponse:
+    """Stream a local file and close it, which deletes it, when the response ends."""
+    size = file.seek(0, SEEK_END)
+    file.seek(0)
+    return ResearchExportStreamingResponse(file, filename=filename, size=size, media_type=media_type)
+
+
 class ResearchExportStreamingResponse(StreamingResponse):
-    def __init__(self, archive: BinaryIO, *, filename: str, size: int, sha256: str) -> None:
+    def __init__(self, archive: BinaryIO, *, filename: str, size: int, sha256: str | None = None,
+                 media_type: str = "application/zip") -> None:
         self.archive = archive
         try:
             super().__init__(
                 self._chunks(),
-                media_type="application/zip",
+                media_type=media_type,
                 headers={
                     "Cache-Control": "private, no-store, max-age=0",
                     "Content-Disposition": f'attachment; filename="{filename}"',
                     "Content-Length": str(size),
-                    "X-Export-Sha256": sha256,
+                    **({"X-Export-Sha256": sha256} if sha256 else {}),
                 },
             )
         except BaseException:

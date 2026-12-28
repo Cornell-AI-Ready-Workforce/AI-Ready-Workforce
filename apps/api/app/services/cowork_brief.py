@@ -19,11 +19,10 @@ from app.schemas.task_families import TaskFamily
 from app.schemas.cases import TaskVariant
 from app.core.workspace_errors import WorkspaceConflictError
 from app.services.candidate_workspace import workspace_service
+from app.services.workspace_deliverable_artifacts import WorkspaceDeliverableArtifact, read_deliverable_artifacts
 from app.services.cowork_look import CoworkBriefError, snapshot_brief_look
-from app.content.formats import format_spec, resolve_format
-from app.projections.workspace_artifact_progress import (
-    artifact_origin, deliverable_material, workspace_artifact_progress,
-)
+from app.content.formats import format_spec
+from app.projections.workspace_artifact_progress import workspace_artifact_progress
 from app.repositories.runtime import (
     case_repository,
     session_repository,
@@ -71,17 +70,6 @@ class _BriefDeliverable:
     key: str
     label: str
     material_ids: frozenset[str]
-
-
-@dataclass(frozen=True)
-class _WorkspaceDeliverableArtifact:
-    artifact_id: str
-    title: str
-    revision_id: str
-    content_hash: str
-    content: Any
-    material_id: str | None
-    format: str
 
 
 @dataclass(frozen=True)
@@ -296,35 +284,14 @@ def _lineage_error(exc: Exception) -> CoworkSubmissionGateError:
 def _workspace_deliverable_artifacts(
     session_id: str,
     *,
+    tenant_id: str,
     source_pack_id: str,
     required_materials: dict[str, SourcePackMaterial],
-) -> list[_WorkspaceDeliverableArtifact]:
-    artifacts: list[_WorkspaceDeliverableArtifact] = []
+) -> list[WorkspaceDeliverableArtifact]:
     try:
-        for artifact in workspace_service.list_artifacts(session_id):
-            if artifact.get("status") not in {"active", "candidate_owned"}:
-                continue
-            artifact_id = str(artifact["artifact_id"])
-            latest_revision_id = str(artifact["latest_revision_id"])
-            latest_revision = artifact["latest_revision"]
-            origin = artifact_origin(artifact, latest_revision, workspace_service.get_revision)
-            eligible, material_id = deliverable_material(origin, source_pack_id, required_materials)
-            if not eligible:
-                continue
-            if material_id is not None and origin.get("content") != workspace_content_for_material(required_materials[material_id]):
-                raise WorkspaceConflictError("artifact_seed_mismatch")
-            artifacts.append(
-                _WorkspaceDeliverableArtifact(
-                    artifact_id=artifact_id,
-                    title=str(artifact.get("title") or "Deliverable"),
-                    revision_id=latest_revision_id,
-                    content_hash=str(latest_revision.get("content_hash") or ""),
-                    content=latest_revision.get("content"),
-                    material_id=material_id,
-                    format=resolve_format(artifact, latest_revision).format_id,
-                )
-            )
-        return artifacts
+        return read_deliverable_artifacts(
+            session_id, tenant_id=tenant_id, source_pack_id=source_pack_id, required_materials=required_materials,
+        )
     except _LINEAGE_ERRORS as exc:
         raise _lineage_error(exc) from exc
 
@@ -353,7 +320,7 @@ def cowork_deliverable_progress(
             raise _lineage_error(exc) from exc
     else:
         artifacts = _workspace_deliverable_artifacts(
-            session_id, source_pack_id=source_pack_id, required_materials=required_materials,
+            session_id, tenant_id=tenant_id, source_pack_id=source_pack_id, required_materials=required_materials,
         )
         titles = {artifact.artifact_id: artifact.title for artifact in artifacts}
     try:
@@ -648,6 +615,7 @@ def select_cowork_submission_snapshot(
     )
     artifacts = _workspace_deliverable_artifacts(
         session_id,
+        tenant_id=tenant_id,
         source_pack_id=str(seed_plan.pack.id),
         required_materials=required_materials,
     )

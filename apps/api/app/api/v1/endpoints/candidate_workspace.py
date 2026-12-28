@@ -6,7 +6,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from anyio import CapacityLimiter
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from app.core.candidate_session import (
     CANDIDATE_MUTABLE_SESSION_STATUSES,
@@ -15,14 +15,16 @@ from app.api.deps import (
     require_roles,
 )
 from app.api.workspace_access import _require_workspace_mutable, _require_workspace_readable, refuse_retired_workspace
-from app.api.polling import poll_etag, poll_not_modified
+from app.api.polling import poll_etag, poll_not_modified, set_poll_etag
 from app.api.workspace_payloads import artifact_payloads, revision_payloads, save_body, stale_revision_conflict
 from app.api.workspace_progress_poll import progress_etag, progress_not_modified
 from app.api.workspace_conversation_poll import conversation_turn_etag, conversation_poll_etag
 from app.api.workspace_assistant_turn import _TURN_WAIT_SECONDS, TURN_RESPONSES, wait_turn
 from app.api.v1.endpoints.session_access import get_session_for_access
+from app.api.v1.endpoints.workspace_dictation import post_workspace_dictation
 from app.core.config import get_settings
 from app.core.security import UserContext
+from app.events.timebox import PAUSE_EVENTS
 from app.repositories.workspace_poll import list_workspace_artifacts as read_workspace_artifacts, workspace_poll_version
 from app.schemas.workspace import (
     CandidateWorkspaceArtifactRevisionRestore,
@@ -89,30 +91,10 @@ from app.api.workspace_errors import _assistant_turn_exception
 from app.api.workspace_access import record_artifact_open, record_artifact_view, visible_timebox_fields
 from app.services.candidate_session_access import refuse_paused_append
 from app.services.workspace_source_attachments import post_candidate_message
-from app.services.workspace_dictation import (
-    MAX_DICTATION_BYTES,
-    WorkspaceDictationError,
-    effective_workspace_dictation_mode,
-    transcribe_workspace_dictation,
-)
 
 router = APIRouter(prefix="/v1/sessions", tags=["candidate-workspace"])
 
 _ASSISTANT_TURN_LIMITER = CapacityLimiter(get_settings().assistant_turn_thread_limit)
-
-
-def _set_poll_etag(response: Response, etag: str, version: str, session_id: UUID, user: UserContext) -> None:
-    # Services read in several transactions. Never attach a reusable validator
-    # to a body assembled across a concurrent write (including lazy freeze).
-    # A unique validator is strong but deliberately cannot match the next poll.
-    if workspace_poll_version(str(session_id), tenant_id=user.tenant_id) != version:
-        etag = f'"{uuid4()}"'
-    response.headers["ETag"] = etag
-    response.headers["Cache-Control"] = "private, no-cache"
-
-
-
-
 
 
 @router.get("/{session_id}/workspace/artifacts", response_model=CandidateWorkspaceArtifactListResponse)
@@ -122,7 +104,8 @@ def list_workspace_artifacts(
     response: Response,
     user: UserContext = Depends(require_roles("candidate", "admin", "hiring_manager", "hiring_specialist")),
 ) -> CandidateWorkspaceArtifactListResponse:
-    version = workspace_poll_version(str(session_id), tenant_id=user.tenant_id)
+    # Messages and events must not resend the files.
+    version = workspace_poll_version(str(session_id), tenant_id=user.tenant_id, files_only=True)
     etag = poll_etag(version, session_id, user, "artifacts")
     unchanged = poll_not_modified(request, etag)
     session = get_session_for_access(session_id, user, access_only=unchanged is not None)
@@ -131,7 +114,7 @@ def list_workspace_artifacts(
         return unchanged
     body = CandidateWorkspaceArtifactListResponse(items=artifact_payloads(
         read_workspace_artifacts(str(session_id), tenant_id=user.tenant_id), session, staff=user.role != "candidate"))
-    _set_poll_etag(response, etag, version, session_id, user)
+    set_poll_etag(response, etag, version, workspace_poll_version(str(session_id), tenant_id=user.tenant_id, files_only=True))
     return body
 
 
@@ -198,7 +181,7 @@ def view_workspace_artifact(
                 "view_mode": payload.view_mode,
                 "content_hash": revision["content_hash"],
             },
-        }], producer="candidate_workspace", guard=refuse_paused_append)
+        }], producer="candidate_workspace", guard=refuse_paused_append, guard_event_types=PAUSE_EVENTS)
 
 
 @router.get(
@@ -385,51 +368,10 @@ def delete_workspace_context(
     return CandidateWorkspaceContextItem.model_validate(item)
 
 
-@router.post(
-    "/{session_id}/workspace/dictation/transcribe",
-    response_model=CandidateWorkspaceDictationTranscription,
-    status_code=201,
+router.add_api_route(
+    "/{session_id}/workspace/dictation/transcribe", post_workspace_dictation, methods=["POST"],
+    response_model=CandidateWorkspaceDictationTranscription, status_code=201,
 )
-def post_workspace_dictation(
-    session_id: UUID,
-    duration_ms: int = Form(...),
-    file: UploadFile = File(...),
-    user: UserContext = Depends(require_roles("candidate")),
-) -> CandidateWorkspaceDictationTranscription:
-    session = get_session_for_access(session_id, user, allow_reviewer=False)
-    _require_workspace_mutable(session, user)
-    if effective_workspace_dictation_mode(session) == "off":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="workspace_dictation_unavailable",
-        )
-    try:
-        audio_bytes = file.file.read(MAX_DICTATION_BYTES + 1)
-    finally:
-        file.file.close()
-    try:
-        policy = session.get("policy") if isinstance(session.get("policy"), dict) else {}
-        result = transcribe_workspace_dictation(
-            tenant_id=user.tenant_id,
-            session_id=str(session_id),
-            audio_bytes=audio_bytes,
-            media_type=file.content_type or "application/octet-stream",
-            duration_ms=duration_ms,
-            raw_content_retained=bool(policy.get("raw_content_opt_in")),
-        )
-    except WorkspaceDictationError as exc:
-        code = str(exc)
-        status_code = (
-            status.HTTP_502_BAD_GATEWAY
-            if code == "workspace_dictation_transcription_failed"
-            else (
-                status.HTTP_409_CONFLICT
-                if code == "workspace_dictation_recording_unavailable"
-                else status.HTTP_400_BAD_REQUEST
-            )
-        )
-        raise HTTPException(status_code=status_code, detail=code) from exc
-    return CandidateWorkspaceDictationTranscription.model_validate(result)
 
 
 @router.post(
@@ -494,7 +436,7 @@ def get_workspace_conversation(
     body = CandidateWorkspaceConversationResponse.model_validate(conversation)
     if expiry := conversation["expiry"]:
         etag = conversation_turn_etag(version, session_id, user, expiry, conversation["live_progress"])
-    _set_poll_etag(response, etag, version, session_id, user)
+    set_poll_etag(response, etag, version, workspace_poll_version(str(session_id), tenant_id=user.tenant_id))
     return body
 
 
@@ -661,7 +603,7 @@ def get_workspace_progress(
         time_remaining_minutes=time_remaining_minutes,
         **clock,
     )
-    _set_poll_etag(response, etag, version, session_id, user)
+    set_poll_etag(response, etag, version, workspace_poll_version(str(session_id), tenant_id=user.tenant_id))
     return body
 
 

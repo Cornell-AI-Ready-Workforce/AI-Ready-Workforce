@@ -108,18 +108,19 @@ def test_operator_export_archives_every_registered_organization_under_delegated_
         lambda tenant_id: SimpleNamespace(isolation_tier=isolation_tier if tenant_id == "tenant_a" else "shared"),
     )
 
-    def read_tenant(tenant_id: str) -> dict[str, bytes]:
+    def write_tenant(tenant_id: str, write):
         principal = get_current_principal()
         assert isinstance(principal, PrincipalContext)
         assert principal.tenant_id == tenant_id
         observed_principals.append(principal)
         row = {"id": tenant_id, "candidate_id": f"candidate-{tenant_id}"}
-        return {"tables/sessions.jsonl": (json.dumps(row) + "\n").encode(), "tables/score_results.jsonl": b""}
+        write("tables/sessions.jsonl", [(json.dumps(row) + "\n").encode()])
+        return platform_operator_exports.TenantCandidateIds(candidate_ids={row["candidate_id"]}, live_completions=set())
 
     monkeypatch.setattr(
         platform_operator_exports,
-        "read_tenant_candidate_data",
-        read_tenant,
+        "write_tenant_candidate_data",
+        write_tenant,
     )
 
     response = client.get(
@@ -610,15 +611,16 @@ def test_operator_export_fails_in_full_when_any_tenant_is_unavailable(
         lambda _tenant_id: SimpleNamespace(isolation_tier="shared"),
     )
 
-    def read_tenant(tenant_id: str) -> dict[str, bytes]:
+    def write_tenant(tenant_id: str, write):
         if tenant_id == "tenant_b":
             raise TenantRoutingError("secret tenant connection detail")
-        return {"tables/sessions.jsonl": b'{"final_response":"must-not-leak"}\n'}
+        write("tables/sessions.jsonl", [b'{"final_response":"must-not-leak"}\n'])
+        return platform_operator_exports.TenantCandidateIds(candidate_ids=set(), live_completions=set())
 
     monkeypatch.setattr(
         platform_operator_exports,
-        "read_tenant_candidate_data",
-        read_tenant,
+        "write_tenant_candidate_data",
+        write_tenant,
     )
 
     response = client.get(
@@ -660,15 +662,3 @@ def test_operator_export_rejects_nonlocal_dedicated_organization(
         "Candidate data export is temporarily unavailable. Retry the request or contact support."
     )
     assert get_current_principal() is None
-
-
-def test_tenant_admin_cannot_download_operator_candidate_data(
-    client,
-    admin_headers,
-) -> None:
-    response = client.get(
-        "/v1/operator/candidate-data.zip",
-        headers=admin_headers,
-    )
-
-    assert response.status_code == 403

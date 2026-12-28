@@ -32,12 +32,23 @@ def database_engine_kwargs(
             pool_recycle=resolved.database_pool_recycle_seconds,
             connect_args={
                 "application_name": resolved.database_application_name,
+                # Without these a silent network loss holds a request and its pool slot for many minutes.
+                # The limit is above statement_timeout: Linux also closes a connection when more
+                # rows wait to be sent and one slow statement keeps the server from reading them.
+                "connect_timeout": 5,
+                "keepalives_idle": 30,
+                "keepalives_interval": 10,
+                "keepalives_count": 3,
+                "tcp_user_timeout": resolved.database_statement_timeout_ms + 5_000,
                 "options": " ".join(
                     (
                         f"-c statement_timeout={resolved.database_statement_timeout_ms}",
                         f"-c lock_timeout={resolved.database_lock_timeout_ms}",
                         "-c idle_in_transaction_session_timeout="
                         f"{resolved.database_idle_transaction_timeout_ms}",
+                        # PostgreSQL compiles a statement again on each run, and a cost
+                        # estimate starts it. That adds about 0.7 s to reads of a few milliseconds.
+                        "-c jit=off",
                     )
                 ),
             },

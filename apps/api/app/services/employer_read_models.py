@@ -396,11 +396,11 @@ def _report_facts(tenant_id: str, *, session_ids=None, include_revoked: bool = F
         (facts.c.serving_id.is_not(None) & (facts.c.serving_id.is_distinct_from(facts.c.embedded_id)))
         | (facts.c.serving_id.is_(None) & (facts.c.has_report | facts.c.any_result))
     )
-    broken_query = select(facts.c.session_id, invalid.label("invalid_report"))
+    # LIMIT 1 selects a nested loop, quadratic when all reports are valid.
     with get_session_for_tenant(tenant_id) as db:
-        broken = db.execute(broken_query.where(invalid).order_by(facts.c.session_id).limit(1)).first()
-    if broken is not None:
-        scoring_repository.get_report(UUID(broken.session_id))
+        broken_id = db.scalar(select(func.min(facts.c.session_id).label("invalid_report")).where(invalid))
+    if broken_id is not None:
+        scoring_repository.get_report(UUID(broken_id))
         raise RuntimeError("session_report_facts_integrity_mismatch")
     return facts
 

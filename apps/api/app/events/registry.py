@@ -14,11 +14,9 @@ from typing import Any, Iterable
 from uuid import uuid4
 
 from app.events.envelope import (
-    Actor,
     EventValidationError,
     SCHEMA_VERSION,
     StreamEvent,
-    TrustClass,
     now,
 )
 from app.events.feedback_chat_payload import validate_feedback_chat_payload

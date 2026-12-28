@@ -17,9 +17,12 @@ from app.db import router, session
 from app.models.jobs import JobAttemptModel, JobDispatchSummaryModel, JobRunModel
 from app.repositories.store import store
 from app.services import job_dispatch, jobs
+from app.services.job_types import JobType
 from app.workers import main as worker
 
 pytestmark = [pytest.mark.tenancy, pytest.mark.postgres]
+
+MODEL_FREE_JOBS = ("send_email", "research_export", "session_timebox_sweep", "assessment_autorevoke")
 
 
 @pytest.fixture
@@ -108,6 +111,9 @@ def test_reserved_slot_claims_chat_while_general_slots_run_scores(
     monkeypatch.setattr(worker, "process_jobs_once", dispatch)
     for job_type in ("score", "feedback_chat_reply"):
         monkeypatch.setitem(jobs.JOB_TYPES, job_type, replace(jobs.JOB_TYPES[job_type], run=execute))
+    for job_type in MODEL_FREE_JOBS:
+        # Without the callbacks of the real job, which read its result.
+        monkeypatch.setitem(jobs.JOB_TYPES, job_type, JobType(job_type, execute))
 
     router.clear_engine_cache()
     try:
@@ -125,6 +131,9 @@ def test_reserved_slot_claims_chat_while_general_slots_run_scores(
                 job_id, kind, name, principal = started.get(timeout=2)
                 assert (job_id, kind, name) == (chat, "feedback_chat_reply", "worker-slot-1")
                 assert (principal.tenant_id, principal.actor_type) == (tenant_id, "worker")
+                for kind in MODEL_FREE_JOBS:
+                    job_id = enqueue_job(tenant_id, kind)
+                    assert started.get(timeout=2)[:3] == (job_id, kind, "worker-slot-4")
                 with sessionmaker(bind=owner_engine)() as db:
                     assert db.get(JobRunModel, other_chat).attempt_count == 0
                     assert all(db.get(JobRunModel, job_id).status == "running" for job_id, *_ in general)
@@ -140,12 +149,13 @@ def test_reserved_slot_claims_chat_while_general_slots_run_scores(
             shared_engine.dispose()
 
 
-def test_general_claim_prefers_chat_over_older_score(enqueue_job, runtime_engine, monkeypatch):
+def test_general_claim_order_is_chat_then_export_then_older_score(enqueue_job, runtime_engine, monkeypatch):
     tenant_id = str(uuid4())
-    enqueue_job(tenant_id, "score", age=10)
+    score = enqueue_job(tenant_id, "score", age=20)
+    export = enqueue_job(tenant_id, "research_export", age=10)
     chat = enqueue_job(tenant_id, "feedback_chat_reply")
     monkeypatch.setattr(session, "engine", runtime_engine)
     monkeypatch.setattr(router, "_is_isolated", lambda _tenant: False)
     with with_principal(job_dispatch.worker_principal_for_tenant(tenant_id)):
-        claimed = jobs._claim_next_job(worker_id="general", now=datetime.now(timezone.utc))
-    assert claimed is not None and claimed[:2] == (tenant_id, chat)
+        claimed = [jobs._claim_next_job(worker_id="general", now=datetime.now(timezone.utc)) for _ in range(3)]
+    assert [claim[1] for claim in claimed if claim] == [chat, export, score]

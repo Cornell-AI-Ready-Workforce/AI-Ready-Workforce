@@ -92,7 +92,7 @@ def test_attempt_rollout_blocks_stale_counter_then_real_claim_works_at_head(plan
     now = datetime.now(timezone.utc)
     with Session(plane.engine) as db:
         result = claim_job(db, worker_id="test", now=now, lease_expires_at=now + timedelta(minutes=5),
-                           supported_job_types=frozenset({"generate"}), interactive_only=False)
+                           supported_job_types=frozenset({"generate"}), slot_types=None)
         assert result is not None and result[0].id == job
         assert db.scalar(VERSION) == HEAD
         assert db.execute(text("""

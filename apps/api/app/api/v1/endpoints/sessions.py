@@ -22,6 +22,7 @@ from app.core.candidate_session import (
 )
 from app.core.security import UserContext
 from app.events import content_reference
+from app.events.timebox import PAUSE_EVENTS
 from app.repositories.audit import audit
 from app.repositories.runtime import session_repository
 from app.repositories.session_clock import (
@@ -157,7 +158,8 @@ def ingest_events(
         )
     else:
         accepted = session_repository.append_events(
-            session_id, sanitized_events, producer="session_ingest", guard=refuse_paused_append
+            session_id, sanitized_events, producer="session_ingest",
+            guard=refuse_paused_append, guard_event_types=PAUSE_EVENTS,
         )
     tour_termination = next(
         (

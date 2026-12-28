@@ -40,8 +40,12 @@ def collect_job_queue_slo_metrics(tenant_id: str) -> dict[str, int]:
 
 def _cloudwatch_client() -> Any:
     import boto3  # imported lazily so dev/test never need the client
+    from botocore.config import Config
 
-    return boto3.client("cloudwatch")
+    # The worker main loop waits for this call, and it also starts the timebox sweep.
+    # One retry keeps the datapoint, because the queue age alarm treats missing data as breaching.
+    client_config = Config(connect_timeout=2, read_timeout=5, retries={"total_max_attempts": 2})
+    return boto3.client("cloudwatch", config=client_config)
 
 
 def emit_job_queue_slo_metrics(

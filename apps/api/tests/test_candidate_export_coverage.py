@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import json
+from uuid import uuid4
+
+from sqlalchemy import event, select
 
 from app.db.base import Base
+from app.db.session import SessionLocal, engine
 from app.models import entities as _entities  # noqa: F401  (force registration)
+from app.models.jobs import IdempotencyCacheModel, JobRunModel
 from app.models.tenancy_classification import MODEL_TENANCY, TenancyKind
+from helpers import create_frozen_session, persist_scored_result, steps_score
 
 
 # Tenant-owned tables that `read_tenant_candidate_data` does not read today, with the reason.
@@ -72,3 +78,67 @@ def test_a_new_tenant_table_without_a_decision_names_the_table_and_both_choices(
         " app/services/platform_operator_exports.py, or add it to CANDIDATE_EXPORT_EXCLUSIONS"
         " in tests/test_candidate_export_coverage.py with a one-line reason."
     ]
+
+
+def test_candidate_export_parameter_count_ignores_tenant_size(client):
+    """PostgreSQL accepts 65,535 parameters for each statement."""
+    from app.repositories.runtime import session_repository
+    from app.services.platform_operator_exports import read_tenant_candidate_data
+
+    del client
+    session = create_frozen_session(status="scored")
+    persist_scored_result(session.id, steps_score(session.id))
+
+    def largest_statement() -> int:
+        counts: list[int] = []
+
+        def record(_conn, _cursor, _statement, parameters, _context, _many):
+            counts.append(len(parameters))
+
+        event.listen(engine, "before_cursor_execute", record)
+        try:
+            files = read_tenant_candidate_data("tenant_a")
+        finally:
+            event.remove(engine, "before_cursor_execute", record)
+        assert files
+        return max(counts)
+
+    before = largest_statement()
+    session_repository.append_events(session.id, [
+        {"event_type": "window_focus_changed", "payload": {"state": "focused"}} for _ in range(100)
+    ], producer="session_ingest")
+    for number in range(20):
+        added = create_frozen_session(status="scored")
+        persist_scored_result(added.id, steps_score(added.id))
+        with SessionLocal() as db:
+            db.add(JobRunModel(
+                id=str(uuid4()), tenant_id="tenant_a", created_by="test", job_type="score", target_type="session",
+                target_id=str(added.id), status="completed", request_payload={},
+                idempotency_scope="tenant_a:score", idempotency_key=f"job-{number}",
+            ))
+            db.commit()
+    assert largest_statement() == before
+
+
+def test_idempotency_match_selects_exact_pairs(client):
+    from app.services.platform_operator_exports import _idempotency_match
+
+    del client
+    with SessionLocal() as db:
+        db.add_all(IdempotencyCacheModel(scope=scope, key=key, payload={}) for scope in "ab" for key in "12")
+        db.flush()
+        rows = db.execute(select(IdempotencyCacheModel.scope, IdempotencyCacheModel.key).where(
+            _idempotency_match({("a", "1"), ("b", "2")}))).all()
+    assert sorted(map(tuple, rows)) == [("a", "1"), ("b", "2")]
+
+
+def test_tenant_admin_cannot_download_operator_candidate_data(
+    client,
+    admin_headers,
+) -> None:
+    response = client.get(
+        "/v1/operator/candidate-data.zip",
+        headers=admin_headers,
+    )
+
+    assert response.status_code == 403

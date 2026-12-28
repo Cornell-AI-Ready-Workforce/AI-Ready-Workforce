@@ -12,6 +12,7 @@ from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.types import String
 
 from app.db.router import get_session_for_current_tenant
+from app.db.id_array import any_id
 from app.models.assessments import AssessmentParticipantModel, ScenarioAssignmentModel, ScenarioCopyModel
 from app.models.sessions import SessionModel
 from app.schemas.score_protocols import (
@@ -83,6 +84,14 @@ class SessionGate(BaseModel):
     is_preview: bool
 
 
+class SessionState(BaseModel):
+    """What the run dashboard shows for a session."""
+
+    id: UUID
+    status: str
+    policy: dict[str, Any]
+
+
 class RecentSessionRead(BaseModel):
     id: UUID
     tenant_id: str
@@ -116,6 +125,10 @@ class SessionIndexRead(BaseModel):
 
 # Select schema fields as columns; the raw row map still serves retention and exports.
 _SESSION_COLUMNS = tuple(getattr(SessionModel, name) for name in Session.model_fields)
+# The staff session list never returns the snapshot (excluded from the response), so it does not read it.
+_LISTED_COLUMNS = tuple(getattr(SessionModel, name) for name in Session.model_fields if name != "instrument_snapshot")
+
+
 class _FlowConfigType(FunctionElement):
     """The JSON type of instrument_snapshot.flow_config.
 
@@ -164,6 +177,7 @@ _PROTOCOL = (_FlowConfigType(SessionModel.instrument_snapshot).label("flow_confi
 _ACCESS_COLUMNS = (*(getattr(SessionModel, name) for name in SessionAccess.model_fields if name != "scoring_protocol"), *_PROTOCOL)
 _LOCK_COLUMNS = (*(getattr(SessionModel, name) for name in LockedSession.model_fields if name != "scoring_protocol"), *_PROTOCOL)
 _GATE_COLUMNS = tuple(getattr(SessionModel, name) for name in SessionGate.model_fields)
+_STATE_COLUMNS = tuple(getattr(SessionModel, name) for name in SessionState.model_fields)
 _RECENT_COLUMNS = tuple(getattr(SessionModel, name) for name in RecentSessionRead.model_fields)
 _INDEX_COLUMNS = tuple(getattr(SessionModel, name) for name in SessionIndexRead.model_fields)
 
@@ -222,13 +236,13 @@ def get_session_scenario_slug(tenant_id: str, task_family_id: str) -> str | None
         return db.execute(statement).scalar_one_or_none()
 
 
-def get_sessions(factory, session_ids: Iterable[UUID]) -> list[Session]:
+def get_sessions(factory, session_ids: Iterable[UUID]) -> list[SessionState]:
     keys = {str(session_id) for session_id in session_ids}
     if not keys:
         return []
     with factory() as db:
-        return [Session.model_validate(row) for row in db.execute(
-            select(*_SESSION_COLUMNS).where(SessionModel.id.in_(keys))
+        return [SessionState.model_validate(row) for row in db.execute(
+            select(*_STATE_COLUMNS).where(SessionModel.id == any_id(keys))
         ).mappings()]
 
 
@@ -240,12 +254,22 @@ def list_sessions(factory, tenant_id: str, limit: int | None) -> list[Session]:
         return [Session.model_validate(row) for row in db.execute(statement).mappings()]
 
 
+def list_session_rows(factory, tenant_id: str, limit: int | None) -> list[Session]:
+    """The staff session list. instrument_snapshot stays unset; use list_sessions to read it."""
+    statement = select(*_LISTED_COLUMNS).where(SessionModel.tenant_id == tenant_id).order_by(SessionModel.updated_at.desc())
+    if limit is not None:
+        statement = statement.limit(limit)
+    with factory() as db:
+        return [Session.model_validate(row) for row in db.execute(statement).mappings()]
+
+
 def session_gates(db, tenant_id: str, session_ids: Iterable[str] | Select) -> dict[str, SessionGate]:
     keys = session_ids if isinstance(session_ids, Select) else {str(session_id) for session_id in session_ids}
     if not isinstance(keys, Select) and not keys:
         return {}
     return {row["id"]: SessionGate.model_validate(row) for row in db.execute(select(*_GATE_COLUMNS).where(
-        SessionModel.tenant_id == tenant_id, SessionModel.id.in_(keys),
+        SessionModel.tenant_id == tenant_id,
+        SessionModel.id.in_(keys) if isinstance(keys, Select) else SessionModel.id == any_id(keys),
     )).mappings()}
 
 

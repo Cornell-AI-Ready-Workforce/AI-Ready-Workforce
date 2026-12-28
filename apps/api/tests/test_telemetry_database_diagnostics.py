@@ -36,6 +36,11 @@ def engine(raw_engine):
     return raw_engine
 
 
+def test_runtime_connections_do_not_compile_queries(raw_engine):
+    with raw_engine.connect() as connection:
+        assert connection.scalar(text("SHOW jit")) == "off"
+
+
 @pytest.fixture
 def monitoring(monkeypatch):
     @contextmanager

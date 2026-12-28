@@ -205,11 +205,14 @@ class SQLAlchemySessionRepository:
     def get_session(self, session_id: str | UUID) -> Session | None:
         return session_reads.get_session(self._store.sessions._session_factory, session_id)
 
-    def get_sessions(self, session_ids: Iterable[UUID]) -> list[Session]:
+    def get_sessions(self, session_ids: Iterable[UUID]) -> list[session_reads.SessionState]:
         return session_reads.get_sessions(self._store.sessions._session_factory, session_ids)
 
     def list_sessions(self, tenant_id: str, limit: int | None = None) -> list[Session]:
         return session_reads.list_sessions(self._store.sessions._session_factory, tenant_id, limit)
+
+    def list_session_rows(self, tenant_id: str, limit: int | None = None) -> list[Session]:
+        return session_reads.list_session_rows(self._store.sessions._session_factory, tenant_id, limit)
 
     def append_events(
         self,
@@ -219,6 +222,7 @@ class SQLAlchemySessionRepository:
         producer: str,
         unique_event_types: frozenset[str] = frozenset(),
         guard: Callable[[list[dict[str, Any]]], None] | None = None,
+        guard_event_types: tuple[str, ...] | None = None,
         session_guard: Callable[[Any, list[dict[str, Any]]], None] | None = None,
         on_insert: Callable[[Any], None] | None = None,
     ) -> int:
@@ -228,6 +232,7 @@ class SQLAlchemySessionRepository:
             stream_events,
             unique_event_types=unique_event_types,
             guard=guard,
+            guard_event_types=guard_event_types,
             session_guard=session_guard,
             on_insert=on_insert,
         )
@@ -271,6 +276,9 @@ class SQLAlchemySessionRepository:
 
     def list_events(self, session_id: UUID) -> list[dict[str, Any]]:
         return self._store.session_events.get(session_id, [])
+
+    def count_events(self, session_id: UUID) -> int:
+        return self._store.session_events.count(session_id)
 
     def assistant_turn_stop_state(
         self, session_id: UUID, *, turn_id: str, request_message_id: str,

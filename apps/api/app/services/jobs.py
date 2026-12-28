@@ -599,13 +599,13 @@ def _execute_job_with_principal(
 
 
 def _claim_next_job(
-    *, worker_id: str, now: datetime, interactive_only: bool = False,
+    *, worker_id: str, now: datetime, slot_types: frozenset[str] | None = None,
 ) -> tuple[str, str, str] | None:
     lease_expires_at = now + timedelta(seconds=float(get_settings().worker_lease_seconds))
     with get_session_for_current_tenant() as db:
         claimed = claim_job(
             db, worker_id=worker_id, now=now, lease_expires_at=lease_expires_at,
-            supported_job_types=SUPPORTED_JOB_TYPES, interactive_only=interactive_only,
+            supported_job_types=SUPPORTED_JOB_TYPES, slot_types=slot_types,
         )
         if claimed is None:
             return None
@@ -842,14 +842,14 @@ def process_jobs_once(
 
     dispatch = current_slot_dispatch.get()
     tenants = dispatch.list_tenants() if dispatch is not None else list_tenants_with_pending_jobs()
-    interactive_only = dispatch is not None and dispatch.interactive_only
+    slot_types = dispatch.job_types if dispatch is not None else None
     now = _now()
     claim: tuple[str, str, str] | None = None
     for tenant_id in tenants:
         if before_claim is not None and not before_claim(tenant_id):
             return False
         with with_principal(worker_principal_for_tenant(tenant_id)):
-            claim = _claim_next_job(worker_id=worker_id, now=now, interactive_only=interactive_only)
+            claim = _claim_next_job(worker_id=worker_id, now=now, slot_types=slot_types)
         if claim is not None:
             if on_database_answered is not None:
                 on_database_answered()

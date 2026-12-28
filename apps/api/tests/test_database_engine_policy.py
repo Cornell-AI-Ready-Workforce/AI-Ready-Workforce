@@ -28,6 +28,10 @@ def test_postgres_engine_policy_bounds_pool_and_server_work() -> None:
     assert "lock_timeout=4000" in options
     assert "idle_in_transaction_session_timeout=30000" in options
     assert kwargs["connect_args"]["application_name"] == "aiw-test"
+    # A lost network must fail in seconds, but not before a slow statement can finish.
+    assert kwargs["connect_args"]["connect_timeout"] == 5
+    assert kwargs["connect_args"]["tcp_user_timeout"] == 50_000
+    assert kwargs["connect_args"]["keepalives_idle"] == 30
 
 
 def test_sqlite_engine_policy_does_not_apply_postgres_pool_or_timeouts() -> None:

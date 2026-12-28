@@ -289,30 +289,53 @@ def test_ses_transport_preserves_resend_message_header_and_content_parity() -> N
     assert result.provider_message_id == "ses-message-123"
 
 
-def test_ses_transport_classifies_throttling_without_recipient_pii() -> None:
+def _throttled(stubber, *, code="TooManyRequestsException", status=429) -> None:
+    stubber.add_client_error(
+        "send_email", service_error_code=code, http_status_code=status,
+        service_message="candidate.one@example.test exceeded a provider limit")
+
+
+@pytest.fixture
+def ses_stub(monkeypatch):
+    monkeypatch.setattr("app.services.assessment_invites.time.sleep", lambda _seconds: None)
     client = boto3.client(
-        "sesv2",
-        region_name="us-east-1",
-        aws_access_key_id="test-access-key",
-        aws_secret_access_key="test-secret-key",
-    )
+        "sesv2", region_name="us-east-1", aws_access_key_id="test-access-key",
+        aws_secret_access_key="test-secret-key")
     with Stubber(client) as stubber:
-        stubber.add_client_error(
-            "send_email",
-            service_error_code="TooManyRequestsException",
-            service_message="candidate.one@example.test exceeded a provider limit",
-            http_status_code=429,
-        )
-        with pytest.raises(InviteDeliveryRetryableError) as raised:
-            SesInviteTransport(client=client).send(
-                _ses_config(),
-                _message(),
-                idempotency_key=f"assessment_invite/{uuid4()}",
-            )
+        yield client, stubber
+        stubber.assert_no_pending_responses()
+
+
+def test_ses_transport_classifies_throttling_without_recipient_pii(ses_stub) -> None:
+    client, stubber = ses_stub
+    for _ in range(3):
+        _throttled(stubber)
+    with pytest.raises(InviteDeliveryRetryableError) as raised:
+        SesInviteTransport(client=client).send(
+            _ses_config(), _message(), idempotency_key=f"assessment_invite/{uuid4()}")
 
     assert raised.value.provider_status == 429
     assert raised.value.provider_error_type == "TooManyRequestsException"
     assert "candidate.one@example.test" not in str(raised.value)
+
+
+def test_ses_transport_sends_again_after_a_throttle(ses_stub) -> None:
+    client, stubber = ses_stub
+    _throttled(stubber)
+    _throttled(stubber, code="ThrottlingException", status=400)
+    stubber.add_response("send_email", {"MessageId": "ses-message-123"})
+    result = SesInviteTransport(client=client).send(
+        _ses_config(), _message(), idempotency_key=f"assessment_invite/{uuid4()}")
+    assert result.provider_message_id == "ses-message-123"
+
+
+def test_ses_transport_leaves_a_throttle_with_status_400_to_the_job_retry(ses_stub) -> None:
+    client, stubber = ses_stub
+    for _ in range(3):
+        _throttled(stubber, code="ThrottlingException", status=400)
+    with pytest.raises(InviteDeliveryRetryableError):
+        SesInviteTransport(client=client).send(
+            _ses_config(), _message(), idempotency_key=f"assessment_invite/{uuid4()}")
 
 
 @pytest.mark.parametrize(
