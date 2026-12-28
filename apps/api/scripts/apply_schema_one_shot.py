@@ -111,6 +111,22 @@ def apply_schema_one_shot(
     with connect(_psycopg_url(database_url), autocommit=True) as connection:
         # A reviewed file reports counts through RAISE NOTICE; the task log shows them.
         connection.add_notice_handler(_print_notice)
+        if filename.startswith("queue-indexes"):
+            # Resolve only the two reviewed psql includes. Concurrent builds
+            # require a separate autocommit command after the revision check.
+            statement = statement.removeprefix("\\set ON_ERROR_STOP on\n")
+            if filename in {"queue-indexes-failures.sql", "queue-indexes-completed.sql"}:
+                include, statement = statement.split("\n", 1)
+                if include != "\\ir queue-indexes-preflight.sql":
+                    raise SchemaOneShotError("queue index build requires the revision preflight")
+                preflight = _one_shot_path("queue-indexes-preflight.sql", one_shots_dir=one_shots_dir)
+                connection.execute(preflight.read_text(encoding="utf-8"), prepare=False)
+            else:
+                for guard in ("queue-indexes-preflight.sql", "queue-indexes-drop-check.sql"):
+                    include = f"\\ir {guard}\n"
+                    if include in statement:
+                        path = _one_shot_path(guard, one_shots_dir=one_shots_dir)
+                        statement = statement.replace(include, path.read_text(encoding="utf-8"))
         if filename in {
             "queue-indexes-drop-invalid.sql", "queue-indexes-reverse.sql",
             "query-indexes-drop-invalid.sql", "query-indexes-reverse.sql",

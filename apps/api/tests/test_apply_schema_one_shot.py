@@ -74,3 +74,16 @@ def test_apply_schema_one_shot_rejects_missing_file(tmp_path: Path) -> None:
             one_shots_dir=tmp_path,
             connect=lambda _url, **_options: _Connection(),
         )
+
+
+@pytest.mark.parametrize("index", ["failures", "completed"])
+def test_queue_build_checks_revision_in_separate_command(index):
+    connection = _Connection()
+    apply_schema_one_shot(
+        database_url="postgresql://owner:secret@db/aiw",
+        filename=f"queue-indexes-{index}.sql",
+        connect=lambda *_args, **_options: connection,
+    )
+    guard, build = (sql for sql, _ in connection.executed)
+    assert "20261218_0001_result_per_run" in guard and "alembic_version" in guard
+    assert build.startswith(f"CREATE INDEX CONCURRENTLY ix_job_runs_queue_{index}")
