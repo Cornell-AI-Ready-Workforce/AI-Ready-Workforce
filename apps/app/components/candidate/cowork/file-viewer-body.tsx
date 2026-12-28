@@ -65,11 +65,9 @@ function markdownTogglesOffered(draft: FileDraft, tourDemo: boolean) {
   }
 }
 
-function fileStatus(artifact: CandidateWorkspaceArtifact, draft: FileDraft, isSource: boolean, submitted: boolean): string {
-  const saved = `Saved · revision ${artifact.latest_revision?.revision_number ?? "—"}`
-  if (draft.canEdit) return draft.dirty ? "Unsaved changes" : saved
-  if (submitted) return "Submitted · read only"
-  return draft.host && !isSource ? saved : "Read only"
+function fileStatus(artifact: CandidateWorkspaceArtifact, draft: FileDraft, submitted: boolean): string {
+  if (!draft.canEdit) return submitted ? "Submitted · read only" : "Read only"
+  return draft.dirty ? "Unsaved changes" : `Saved · revision ${artifact.latest_revision?.revision_number ?? "—"}`
 }
 
 // The right end of the title row: the Source or Edit switch, the deck Notes
@@ -139,7 +137,7 @@ export function FileViewStatus({
       ) : null}
       {activeMode === "preview" ? <NotesToggle view={(host ?? deckHost).view} /> : null}
       <span className={isSource ? TITLE_BADGE_CLASS : "whitespace-nowrap text-[12px] text-[var(--color-body)]"}>
-        {fileStatus(artifact, draft, isSource, submitted)}
+        {fileStatus(artifact, draft, submitted)}
       </span>
       {showHistory ? (
         // Pressed, the icon turns to a cross: the same button closes History.

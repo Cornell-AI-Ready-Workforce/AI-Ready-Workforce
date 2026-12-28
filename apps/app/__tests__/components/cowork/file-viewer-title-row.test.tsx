@@ -1,7 +1,8 @@
 /**
  * A file has one title row and no second bar. A source shows its read-only
  * label and its Source or Notes switch there (L585); an output shows its save
- * status with the revision, and History (L787). L586: an empty output field
+ * status with the revision, or the read-only label when it cannot be edited,
+ * and History (L787). L586: an empty output field
  * shows no mark but keeps one line.
  */
 
@@ -122,6 +123,20 @@ describe("the title row of an output (L787)", () => {
     expect(screen.queryByText("Output")).toBeNull()
     expect(screen.queryByRole("tablist")).toBeNull()
     expect(titleRow().nextElementSibling).toHaveAttribute("data-file-view")
+  })
+
+  it.each([
+    ["text file", output],
+    ["deck", deckArtifact()],
+    ["HTML output", outputTemplateArtifact("email.html")],
+  ])("shows Read only, then History, for a %s when direct editing is off", (_kind, file) => {
+    const { unmount } = open({ ...file, status: "active" }, { onSave: vi.fn() })
+    expect(before(screen.getByText("Read only"), screen.getByRole("button", { name: "History" }))).toBe(true)
+    expect(titleRow()).not.toHaveTextContent(/Saved/)
+    unmount()
+
+    open({ ...file, status: "active" }, { submitted: true })
+    expect(titleRow().contains(screen.getByText("Submitted · read only"))).toBe(true)
   })
 
   it("opens History with one press and goes back to the kept draft with the next", () => {

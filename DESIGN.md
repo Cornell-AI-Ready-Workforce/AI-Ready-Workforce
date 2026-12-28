@@ -350,15 +350,17 @@ bar and a tab stop, and the text around it stays in place. In a document Output,
 table scrolls the page sideways, and the page shows its scroll bar.
 
 An open file has one title row and no second bar: Close, the file name, then at
-the right the file's controls and its status (L787). An output shows its save
-status with the revision, then the **History** switch. History is the only other
+the right the file's controls and its status (L787). An output that can be
+edited shows its save status with the revision. A source, and an output that
+cannot be edited, also a deck or HTML output, show **Read only**. After
+submission each file shows **Submitted · read only**. An output then has the
+**History** switch; a source has no History. History is the only other
 view of an output, so the document's own view has no label. A press opens
 History, the icon turns to a cross, and the next press goes back; an unsaved
 draft stays. A failed save, such as the one before a pause, leaves History,
-because its error and **Retry Save** are in the editor. A source, and an output
-that cannot be edited, show **Read only**; a source has no History. When the
-pane is too narrow for the row, the name shortens first and then the controls
-take a second line. In the Files list, the open file's row carries a tint.
+because its error and **Retry Save** are in the editor. When the pane is too
+narrow for the row, the name shortens first and then the controls take a second
+line. In the Files list, the open file's row carries a tint.
 
 A deck's open view is its editor and exposes **Add to chat**. The file type label reads **Deck**.
 The **Notes** toggle sits in the title row, left of the status; the notes text shows under the filmstrip. There is no **Expand** control.
