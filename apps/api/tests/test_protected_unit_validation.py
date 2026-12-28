@@ -142,7 +142,6 @@ def test_a_protected_source_needs_exactly_one_visible_workspace_match(copies):
     effective = {**json.loads(text("schemas/steps_v6/study1-facts-fields.json"))["1"], **facts}
     binding["facts"][0]["effective_sha256"] = sha(json.dumps(effective, sort_keys=True))
     unit["files"][unit["binding"]] = json.dumps(binding)
-    config["scoring_binding"]["binding_sha256"] = sha(unit["files"][unit["binding"]])
     from test_scoring_unit_checks import pins
 
     config["scoring_binding"] = pins(unit)
@@ -198,7 +197,6 @@ def check_protected_rows(boundary, rows, *, task=1, error=None):
     if boundary == "binding":
         assert str(caught.value) == error
     else:
-        assert isinstance(caught.value, HTTPException)
         assert caught.value.status_code == 422
         assert f"scoring_unit_invalid:{error}" in str(caught.value.detail)
 

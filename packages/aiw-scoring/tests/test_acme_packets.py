@@ -1,17 +1,4 @@
 """Synthetic Task 1 evidence in the form the production workspace records it.
-
-Production paths below are relative to apps/api/app/:
-- services/source_pack_workspace.py:181-198: deck HTML, email blocks, raw md sources.
-- services/source_pack_workspace.py:238-249: seeded deliverable selections.
-- services/cowork_brief.py:419-475: candidate selections, including cleared slots.
-- repositories/sql_store.py:3455-3516: saved revisions and artifact_revision_saved.
-- repositories/sql_store.py:2890-2894,3014-3033: changeset_applied revision references.
-- api/v1/endpoints/candidate_workspace.py:243,267-283: candidate/assistant_update opens.
-- api/v1/endpoints/sessions.py:869-895: candidate submission and workspace_deliverables.
-- services/session_timebox.py:594-620: freeze submission with the selected slots only.
-- models/entities.py:1555-1567: exported revision content and metadata column names.
-- services/deck_html.py:811-897: slide text, headings, cells, lists and notes.
-- services/candidate_workspace_documents.py:77-78,113-125,201-205: email headers/body.
 """
 
 from datetime import UTC, datetime, timedelta

@@ -48,6 +48,5 @@ export async function checkOperationalTelemetry(
     return receipt.privacyViolations.length > 0 ? [] : receipt.missing
   }, { timeout: 45_000, intervals: [500], message: "The real API and worker exported linked spans and duration metrics." }).toEqual([])
   expect(receipt?.privacyViolations, "Operational exports exclude candidate content and identifiers.").toEqual([])
-  expect(receipt?.missing, "Every required real-process trace and timing contract passed.").toEqual([])
   return receipt!
 }

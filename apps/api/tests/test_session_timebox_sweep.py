@@ -327,9 +327,7 @@ def test_sweep_session_list_failure_raises(client, monkeypatch):
 
 
 def test_timeboxed_dry_run_does_not_freeze_or_persist_tour_clock(client, launched_workspace_session, monkeypatch):
-    from app.repositories import session_clock
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
-    from app.models.jobs import JobRunModel
 
     session_id = UUID(launched_workspace_session["session_id"])
     before = session_repository.get_session(session_id)

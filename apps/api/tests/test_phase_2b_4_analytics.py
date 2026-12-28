@@ -121,20 +121,6 @@ def test_emit_score_completion_writes_row(client) -> None:
     assert row.cohort_id == outbox.cohort_id_for("tenant_a", "candidate_1")
     assert row.rubric_record_id == "rubric-facilitator-written-feedback"
     assert row.overall_score == pytest.approx(0.84)
-
-
-def test_emit_score_completion_creates_pending_delivery_event(client) -> None:
-    outbox.emit_score_completion(
-        tenant_id="tenant_a",
-        candidate_id="candidate_1",
-        scorer_version="0.2.0",
-        rubric_record_id="rubric-facilitator-written-feedback",
-        rubric_version="0.1.0",
-        rubric_owner_kind="global",
-        overall_score=0.84,
-        needs_human_review=False,
-    )
-
     with SessionLocal() as db:
         delivery = db.execute(select(AnalyticsDeliveryEventModel)).scalar_one()
 

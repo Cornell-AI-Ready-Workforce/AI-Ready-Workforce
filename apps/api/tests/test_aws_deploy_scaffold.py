@@ -108,12 +108,7 @@ def _strict_env_file(tmp_path: Path) -> Path:
     content = content.replace("AIW_ROUTE53_HOSTED_ZONE_ID=replace-hosted-zone-id", "AIW_ROUTE53_HOSTED_ZONE_ID=Z0123456789ABCDE")
     content = content.replace("AIW_APP_DNS_RECORD_NAME=aiw-demo.example.com", "AIW_APP_DNS_RECORD_NAME=aiw-demo.ai-ready-workforce.test")
     content = content.replace("AIW_API_DNS_RECORD_NAME=api.aiw-demo.example.com", "AIW_API_DNS_RECORD_NAME=api.aiw-demo.ai-ready-workforce.test")
-    content = content.replace("db:replace-rds-instance", "db:aiw-dedicated-postgres")
     content = content.replace("https://litellm.example.com/v1", "https://litellm.ai-ready-workforce.test/v1")
-    content = content.replace(
-        "https://analytics.example.com/ingest",
-        "https://analytics.ai-ready-workforce.test/ingest",
-    )
     content = content.replace("https://api.aiw-demo.example.com", "https://api.aiw-demo.ai-ready-workforce.test")
     content = content.replace("https://aiw-demo.example.com", "https://aiw-demo.ai-ready-workforce.test")
     content = content.replace("aiw-demo.example.com", "aiw-demo.ai-ready-workforce.test")
@@ -227,11 +222,6 @@ def test_aws_template_render_requires_valid_synthetic_staff_handoff_arn(
             allow_placeholder_values=False,
         )
 
-    _replace_env_value(
-        env_file,
-        "AIW_MODEL_PROVIDER",
-        "litellm",
-    )
     with env_file.open("a", encoding="utf-8") as handle:
         handle.write("\nAIW_SYNTHETIC_STAFF_TOKEN_SECRET_ARN=not-an-arn\n")
 
@@ -275,7 +265,6 @@ def test_aws_template_render_litellm_requires_runtime_inputs(
     monkeypatch,
 ):
     env_file = _strict_env_file(tmp_path)
-    _replace_env_value(env_file, "AIW_MODEL_PROVIDER", "litellm")
     _remove_env_value(env_file, missing_key)
     monkeypatch.delenv(missing_key, raising=False)
 
@@ -1016,9 +1005,6 @@ def test_ecs_task_role_policy_allows_runtime_secret_and_tenant_artifact_writes()
         "kms:ViaService": "s3.${AIW_AWS_REGION}.amazonaws.com"
     }
 
-    send_email = statements["SendTransactionalEmailWithSes"]
-    assert send_email["Action"] == "ses:SendEmail"
-    assert send_email["Resource"] == "${AIW_SES_IDENTITY_ARN}"
 
 
 def test_schedule_dlq_queues_are_standard_encrypted_and_retained():

@@ -165,8 +165,6 @@ export function installFetchRouter({
         if (url.endsWith("/workspace/conversation")) {
           return Response.json(resumed ? resumedConversation : { active_turn: null, items: [] })
         }
-        if (url.endsWith("/workspace/changesets/active")) return Response.json({ changeset: null })
-        if (url.endsWith("/workspace/messages")) return Response.json({ items: [] })
         if (url.endsWith("/workspace/progress")) {
           return Response.json({
             steps: [],
@@ -192,38 +190,6 @@ export function installFetchRouter({
         return Response.json({})
       }
       // Server-action boundary (submitCoworkSession raw HTTP).
-      if (url === `${BASE}/v1/sessions/${SESSION_ID}/workspace/artifacts` && method === "GET") {
-        return Response.json({
-          items: [
-            {
-              artifact_id: "art-1",
-              tenant_id: "org-1",
-              session_id: SESSION_ID,
-              artifact_type: "json",
-              title: "00_ai_assistant_drafts/ai_draft_proposal_summary.json",
-              status: "active",
-              latest_revision_id: "rev-1",
-              latest_revision: { content: '{"sponsor": "NSF"}' },
-              created_by_actor: "ai_assistant",
-              created_at: "2026-07-07T00:00:00Z",
-              updated_at: "2026-07-07T00:00:00Z",
-            },
-            {
-              artifact_id: "art-2",
-              tenant_id: "org-1",
-              session_id: SESSION_ID,
-              artifact_type: "md",
-              title: "00_ai_assistant_drafts/ai_draft_kickoff_email.md",
-              status: "active",
-              latest_revision_id: "rev-2",
-              latest_revision: { content: "Subject: Kickoff — verified facts and next steps." },
-              created_by_actor: "ai_assistant",
-              created_at: "2026-07-07T00:00:00Z",
-              updated_at: "2026-07-07T00:00:00Z",
-            },
-          ],
-        })
-      }
       if (url === `${BASE}/v1/sessions/${SESSION_ID}/submit` && method === "POST") {
         return Response.json({ status: "submitted", score_job_id: "job-1" })
       }

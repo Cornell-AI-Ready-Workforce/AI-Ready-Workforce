@@ -23,8 +23,6 @@ from app.db.session import SessionLocal
 from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import CalibrationCohortModel, CalibrationScoreModel, ScoreResultModel, SubmissionReviewModel
 from app.repositories.runtime import case_repository, session_repository
-from app.repositories.sql_store import SQLStore
-from app.repositories.store import store
 from app.schemas.contracts import Interpretation, Report
 from app.schemas.fairness import FairnessSmokeRunCreate
 from app.services import fairness
@@ -106,8 +104,6 @@ def test_every_statistic_of_a_mixed_tenant_counts_only_the_live_score(
 
 
 def test_the_calibration_comparison_of_a_mixed_sample_compares_only_the_live_score(client, admin_headers):
-    # The database-backed store reads the model scores from the stored reports.
-    assert isinstance(store, SQLStore)
     _, live, retired = _mixed_run(client, admin_headers)
     # Both raters give Discernment 2, the live level (0.4): agreement 1.0. A retired report (0.6, level 3) would give 0.75.
     rating = [{"name": "discernment", "weight": 100, "score": 2}]

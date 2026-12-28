@@ -75,7 +75,6 @@ def test_deliverable_create_rejects_post_submit_mutation(
     session_id = _setup_session(client, admin_headers)
     session_uuid = UUID(session_id)
     session = session_repository.get_session(session_uuid)
-    assert session is not None
     session_repository.save_session(session.model_copy(update={"status": "submitted"}))
     before_events = session_repository.list_events(session_uuid)
 

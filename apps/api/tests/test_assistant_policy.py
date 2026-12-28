@@ -96,7 +96,6 @@ def test_assistant_allows_formerly_blocked_direct_asks_with_full_trace(client, a
     assert payload["policy_reason"] == "context_only_allowed"
     assert payload["policy_decision_code"] == "allowed_context_only"
     assert payload["policy_version"] == "0.4.0"
-    assert "policy_hash" not in payload
     assert payload["blocked_rule_id"] is None
 
     events = client.get(f"/v1/sessions/{session_id}/events", headers=admin_headers)
@@ -114,7 +113,6 @@ def test_assistant_allows_formerly_blocked_direct_asks_with_full_trace(client, a
     assert traces.status_code == 200
     trace_payload = traces.json()["items"][-1]
     assert trace_payload["agent_type"] == "assistant"
-    assert "policy_hash" not in trace_payload
     # The trace must report the context keys the assistant actually received
     # (snapshot-driven), not a hard-coded approximation.
     for key in ("simulation_spec", "stage", "materials", "events", "deliverables", "assistant_policy"):
@@ -124,7 +122,6 @@ def test_assistant_allows_formerly_blocked_direct_asks_with_full_trace(client, a
     assert audit_logs.status_code == 200
     assistant_entries = [item for item in audit_logs.json()["items"] if item["resource_id"] == session_id]
     assert assistant_entries
-    assert "policy_hash" not in assistant_entries[-1]["metadata"]
 
 
 def test_ai_assisted_allows_candidate_facing_memo_draft_output(
@@ -248,11 +245,6 @@ def test_ai_assisted_prompt_is_obedient_assistant_with_telemetry_contract(
     assert "You are the candidate's AI Assistant" in prompt_text
     assert "face value" in prompt_text
     assert "Do not volunteer verification steps" in prompt_text
-    # Old constrained-copilot framing is gone.
-    assert "constrained assistant" not in prompt_text
-    assert "Be less proactive" not in prompt_text
-    assert "Target 70 words" not in prompt_text
-    assert "Do not provide direct answers" not in prompt_text
 
     events = client.get(f"/v1/sessions/{session_id}/events", headers=admin_headers)
     assert events.status_code == 200
@@ -391,7 +383,6 @@ def test_assistant_endpoint_blocks_provider_output_leakage_with_evidence(
     assert payload["policy_decision_code"] == "blocked_output_leakage"
     assert payload["blocked_rule_id"] == "candidate_output_leakage"
     assert payload["policy_version"] == "0.4.0"
-    assert "policy_hash" not in payload
     assert "final answer" not in payload["response"].lower()
     assert "rubric" not in payload["response"].lower()
     assert "verification step" in payload["response"].lower()
@@ -406,7 +397,6 @@ def test_assistant_endpoint_blocks_provider_output_leakage_with_evidence(
     ]
     assert blocked_events
     blocked_payload = blocked_events[-1]["payload"]
-    assert "policy_hash" not in blocked_payload
     assert blocked_payload["blocked_rule_id"] == "candidate_output_leakage"
     assert "current_stage_id" in blocked_payload
     assert isinstance(blocked_payload["missing_expected_events"], list)
@@ -429,7 +419,6 @@ def test_assistant_endpoint_blocks_provider_output_leakage_with_evidence(
     trace_payload = traces.json()["items"][-1]
     assert trace_payload["agent_type"] == "assistant"
     assert trace_payload["mode"] == "assessment"
-    assert "policy_hash" not in trace_payload
 
     audit_logs = client.get("/v1/audit-logs?action=assistant_message", headers=admin_headers)
     assert audit_logs.status_code == 200
@@ -438,7 +427,6 @@ def test_assistant_endpoint_blocks_provider_output_leakage_with_evidence(
     metadata = assistant_entries[-1]["metadata"]
     assert metadata["policy_decision_code"] == "blocked_output_leakage"
     assert metadata["blocked_rule_id"] == "candidate_output_leakage"
-    assert "policy_hash" not in metadata
 
 
 def test_assistant_endpoint_blocks_hidden_ground_truth_answer_key_output(

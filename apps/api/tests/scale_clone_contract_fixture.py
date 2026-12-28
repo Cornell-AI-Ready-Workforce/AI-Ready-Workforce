@@ -27,8 +27,6 @@ def populated_templates(tables):
                 foreign.column.table.name in CATALOG_TABLES for foreign in column.foreign_keys
             ):
                 value = "fixed-catalog"
-            elif name == "is_current":
-                value = True
             elif column.type.python_type is int:
                 value = 1
             else:

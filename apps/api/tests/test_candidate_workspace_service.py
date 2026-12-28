@@ -152,8 +152,6 @@ def test_candidate_save_is_atomic_attributed_and_idempotent(client, artifact_typ
         )
 
 
-
-
 def test_candidate_save_rejects_stale_base_without_writing(client):
     session_id = _session()
     artifact = workspace_service.create_artifact(

@@ -215,7 +215,6 @@ def test_provenance_defaults_and_silent_paste_capture_are_lossless(
     assert typed_context not in pack["job_description"]
     assert pasted_raw_text not in json.dumps(pack, ensure_ascii=False)
 
-
 def test_defaulted_slots_derive_job_description_with_honest_provenance(
     client,
     admin_headers,

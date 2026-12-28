@@ -225,10 +225,6 @@ def corrupt_instrument_snapshot(session, corruption):
     snapshot = deepcopy(session.instrument_snapshot)
     if corruption == "empty":
         snapshot = {}
-    elif corruption == "case_shape":
-        snapshot["case"] = []
-    elif corruption == "missing_key":
-        del snapshot["pack"]
     else:
         snapshot["case"]["tenant_id"] = "tenant_other"
     store.sessions[session.id] = {**store.sessions[session.id], "instrument_snapshot": snapshot}
@@ -320,8 +316,6 @@ def test_staff_reads_exclude_other_tenant_rows(client, monkeypatch, view):
 
 
 def test_staff_payloads_match_integrated_release(client, monkeypatch):
-    # Captured on this fixture in a disposable DB before L539 and L541, which
-    # changed only score fields and the family protocol.
     # Preserve time offsets and ID relationships across all views.
     from app.services import source_packs
 
@@ -554,7 +548,6 @@ def remaining_staff_payload(client, monkeypatch):
 
 
 def test_remaining_staff_payloads_match_before_425(client, monkeypatch):
-    # Captured before the staff read refactor with the same L539 seed values.
     actual = remaining_staff_payload(client, monkeypatch)
     expected = json.loads((Path(__file__).parent / "fixtures" / "staff_remaining_payloads.json").read_text())
     # Compare the serialized response, including score ties and float rendering.

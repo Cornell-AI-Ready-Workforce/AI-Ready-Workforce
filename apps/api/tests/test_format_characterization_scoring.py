@@ -99,7 +99,7 @@ def project(artifact):
 
 
 @pytest.mark.parametrize("name", CASES)
-def test_scoring_bytes(name):
+def test_scoring_bytes(client, name):
     assert_golden("scoring", name, projection_bytes(name, project))
 
 

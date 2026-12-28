@@ -6,7 +6,6 @@ from types import SimpleNamespace
 import pytest
 
 from app.services import feedback_chat, steps_chat
-from app.services.steps_chat_prompt import STEPS_CHAT_PROMPT
 from steps_chat_bundle import steps_chat_bundle, steps_chat_record
 
 
@@ -59,7 +58,6 @@ def test_steps_chat_times_messages_by_file_in_stream_order(monkeypatch, first, w
         ("c1", "setup", []), ("a1", None, None), ("c2", "setup", []), ("c3", window, files),
         ("c4", "later", ["email", "plan"]), ("late", None, None), ("unplaced", None, None),
     ]
-    assert "ai_changed_files" in STEPS_CHAT_PROMPT
     assert all("ai_changed_files" not in row for row in record["feedback_bundle"]["messages"])
 
 

@@ -94,11 +94,6 @@ def test_notice_acknowledged_event_flips_notice_delivered_at(
 ):
     session_id = _bootstrap_session(client, admin_headers)["id"]
 
-    # Pre-acknowledgement: notice timestamp is unset.
-    detail = client.get(f"/v1/sessions/{session_id}", headers=admin_headers)
-    assert detail.status_code == 200
-    assert detail.json()["notice_delivered_at"] is None
-
     ingest = client.post(
         f"/v1/sessions/{session_id}/events",
         headers=candidate_headers,

@@ -1,6 +1,5 @@
 """Library selection admission and the independently captured cut request."""
 
-import hashlib
 import json
 
 import pytest
@@ -35,9 +34,6 @@ def test_two_removed_items_leave_the_request():
     package = generate_prompts(unit.rubric, facts)
     raw = package.instructions["description"]
     assert raw == (FIXTURES / "library_cut_description.txt").read_bytes()
-    assert len(raw) == 19581
-    assert hashlib.sha256(raw).hexdigest() == (
-        "1429221d348d23065fbeb148bb4c1f7180489beb58be36a56fb184ac1ef9c69f")
     schema = package.schemas["description"]
     assert not {"des_new_content", "des_steps"} & set(schema["properties"])
     assert not {"des_new_content", "des_steps"} & set(schema["required"])

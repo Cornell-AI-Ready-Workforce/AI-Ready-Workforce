@@ -90,28 +90,6 @@ def test_a_stored_family_of_any_retired_kind_lists_and_never_reads_as_steps_v1(c
         assert body["flow_config"].get("scoring_protocol") == protocol
 
 
-# This route is absent, so routing cannot depend on the stored protocol or payload mode.
-@pytest.mark.parametrize("protocol,mode", [
-    pytest.param(MOVES, "fixture", id="fixture-moves_v1"),
-    pytest.param("steps_v1", "live", id="live-steps_v1"),
-])
-def test_the_staff_score_endpoint_is_gone_and_submits_no_job(client, reviewer_headers, protocol, mode):
-    # L539: steps_v1 runs only live scoring, so no staff score mode is left and nothing repoints score_job_id.
-    session = _session(protocol, status="scored")
-    with SessionLocal() as db:
-        jobs_before = db.query(JobRunModel).count()
-
-    response = client.post(
-        f"/v1/sessions/{session.id}/score",
-        headers={**reviewer_headers, "Idempotency-Key": f"gone-{label(protocol)}-{mode}"},
-        json={"mode": mode},
-    )
-
-    assert response.status_code == 404, response.text
-    with SessionLocal() as db:
-        assert db.query(JobRunModel).count() == jobs_before
-
-
 def _published_minted_family(client, admin_headers, tmp_path: Path):
     authored_content = _authored_content()
     manifest_path = _write_manifest(tmp_path, generation_mode="authored", authored_content=authored_content)

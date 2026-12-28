@@ -1,14 +1,6 @@
 """Saved-run CLIs use invented evidence, receipts, and an independent level oracle."""
 
 from aiw_scoring.engine_saved import encoded, persist
-from aiw_scoring.hashes import digest
-
-
-def save(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = encoded(value)
-    path.write_bytes(raw)
-    return digest(raw)
 
 
 def test_generated_cells_can_exceed_source_file_limit(tmp_path):

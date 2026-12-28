@@ -18,10 +18,6 @@ from aiw_scoring.step_prompts_v6 import BASELINE, study1_facts
 from aiw_scoring.step_schema import wire_schema
 
 RUBRIC = SCHEMAS / "study1-draft13.json"
-SESSIONS = {
-    "00000000-0000-4000-8000-0000000000a1": 1,
-    "00000000-0000-4000-8000-0000000000a2": 2,
-}
 # Placeholder tokens inside inputs prove the single substitution pass.
 PACKET = TEXT.replace(
     "Draft a synthetic flyer.", "Draft a synthetic flyer {{PACKET}} {{FACTS_SHEET}} café."
@@ -140,9 +136,3 @@ def test_wrong_dimension_raises_a_fixed_code(spec, dimension):
         build_messages(spec, dimension, effective(1), PACKET)
     with pytest.raises(RubricError, match="^unknown_dimension$"):
         build_request(spec, dimension, [], facts=effective(1), model="m", nonce="n")
-
-
-def printed(capsys):
-    out, err = capsys.readouterr()
-    assert SENTINEL not in out + err and "7f3a" not in out + err
-    return json.loads(out)

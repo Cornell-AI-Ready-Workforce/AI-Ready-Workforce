@@ -23,7 +23,6 @@ class FakeStream:
         self.chunks = chunks
         self.error = error
         self.block = block
-        self.completion_stream = self
         self.closed = False
         self.received_finish_reason: str | None = None
 
@@ -32,13 +31,6 @@ class FakeStream:
             for choice in item.choices:
                 self.received_finish_reason = choice.finish_reason or self.received_finish_reason
             yield item
-        if self.block is not None:
-            self.block.wait()
-        if self.error is not None:
-            raise self.error
-
-    def close(self) -> None:
-        self.closed = True
 
     async def __aiter__(self):
         for item in self.chunks:
@@ -89,10 +81,6 @@ class Endless(FakeStream):
     def __init__(self, stop: Event) -> None:
         super().__init__([])
         self.stop = stop
-
-    def __iter__(self):
-        while not self.stop.wait(0.01):
-            yield chunk(reasoning_content="More planning. ")
 
     async def __aiter__(self):
         while not self.stop.is_set():

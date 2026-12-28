@@ -58,11 +58,6 @@ def test_assistant_request_passes_model_override_fields_to_assistant_service(cli
         policy={"assistant_mode": "assessment"},
     )
     session_id = fake_session.id
-    # Phase 2A.3 prerequisite: persist the session so the assistant endpoint's
-    # event_log append can auto-resolve tenant_id from sessions. The
-    # monkeypatch on session_repository.get_session below still controls
-    # what the endpoint sees, but the persistence layer needs the real
-    # parent row.
     captured: dict = {}
 
     def _fake_prepare_assistant_interaction(**kwargs):
@@ -137,7 +132,6 @@ def test_assistant_prompt_stays_grounded_in_supplied_simulation(monkeypatch):
 
     assert response.allowed is True
     assert "Do not introduce unrelated domains" in captured["prompt"]
-    assert "Never imply access to additional exports" in captured["prompt"]
     assert "weekly growth review readout" in captured["prompt"]
 
 

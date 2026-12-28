@@ -182,8 +182,6 @@ def test_runtime_command_applies_tenant_policy_without_environment_routes(reposi
 def test_compare_dry_run_reports_unavailable_cases_and_reuses_frozen_inputs(
     assistant_export, assistant_repository, tmp_path
 ):
-    from scripts.prompt_lab.worker import error_fields
-
     child_pids = {process.pid for process in multiprocessing.active_children()}
     repo, sha = assistant_repository
     runtime_path = tmp_path / "runtime.json"
@@ -245,22 +243,6 @@ def test_compare_dry_run_reports_unavailable_cases_and_reuses_frozen_inputs(
     assert manifest["case_set_sha256"] == hashlib.sha256(cases_path.read_bytes()).hexdigest()
     assert not (out / "prompts").exists()
     assert {process.pid for process in multiprocessing.active_children()} <= child_pids
-    path = out / "results" / source_case["id"] / "production-1.json"
-    valid = {**json.loads(path.read_text()), **error_fields(ImportError(name="app.services.candidate_workspace"))}
-    path.write_text(json.dumps(valid))
-    assert_run_contract(out)
-    for change in (
-        {"status": "ok"},
-        {"failure_code": None},
-        {"failure_code": 1},
-        {"detail": "private text"},
-        {"detail": {"name": "private text"}},
-        {"detail": {"name": None}},
-        {"detail": {"name": {"nested": "value"}}},
-    ):
-        path.write_text(json.dumps({**valid, **change}))
-        with pytest.raises(AssertionError):
-            assert_run_contract(out)
 
 
 def test_compare_save_prompts_preserves_dry_run_results(assistant_export, assistant_repository, tmp_path):

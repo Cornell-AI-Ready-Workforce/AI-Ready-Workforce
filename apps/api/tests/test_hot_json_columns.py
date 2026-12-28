@@ -131,9 +131,6 @@ def test_session_first_write_populates_columns_and_later_writes_keep_frozen_valu
     row = SimpleNamespace(instrument_snapshot=value, instrument_case_id=value['case']['id'])
     session.instrument_snapshot = {}
     assert frozen_instrument_values(session, row) == {'instrument_snapshot': value}
-    # A row the previous image wrote during the roll gains its columns on the next write.
-    row.instrument_case_id = None
-    assert frozen_instrument_values(session, row) == values
     session.instrument_snapshot = {**value, 'task_prompt': 'Changed'}
     with pytest.raises(ValueError, match='session_instrument_snapshot_immutable'):
         frozen_instrument_values(session, row)

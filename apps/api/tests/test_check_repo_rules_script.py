@@ -115,7 +115,6 @@ def test_staged_mode_reads_the_index_not_the_work_tree(repo):
     (repo / "app/job.py").write_text("x = 1\n")
     assert "app/job.py:1: name an issue" in _check(repo, "--staged").stderr
     _write(repo, "app/job.py", "x = 1\n")
-    (repo / "app/other.py").parent.mkdir(exist_ok=True)
     _write(repo, "app/other.py", "y = 1\n")
     (repo / "app/other.py").write_text("# TODO: not staged\n")
     assert _check(repo, "--staged").returncode == 0

@@ -114,7 +114,6 @@ def test_validate_runtime_env_rejects_unknown_agent_model_override(monkeypatch, 
     assert "gemini/gemini-3.7-flash" in failure
     assert "anthropic/claude-opus-4-6" in failure
 
-
 @pytest.mark.parametrize(
     "signing_key",
     ["aiw-dev-signing-key-change-me-now", "too-short"],

@@ -227,7 +227,6 @@ def test_assessment_submit_checks_worker_readiness_before_mutation(
     monkeypatch.setattr(
         "app.api.v1.endpoints.sessions.require_candidate_scoring_worker_ready",
         reject_unready_worker,
-        raising=False,
     )
 
     submitted = client.post(

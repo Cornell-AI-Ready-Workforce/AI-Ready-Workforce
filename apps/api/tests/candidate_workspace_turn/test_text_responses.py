@@ -292,7 +292,6 @@ def test_assistant_turn_sanitizes_continuation_provider_failure(
         "app.providers.litellm_provider._default_completion_fn",
         assistant_completion,
     )
-    invalidate_tenant_provider_cache("tenant_a")
 
     first = client.post(
         f"/v1/sessions/{session_id}/workspace/assistant/turn",

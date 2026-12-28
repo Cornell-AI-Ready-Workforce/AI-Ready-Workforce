@@ -105,9 +105,7 @@ def test_durable_generate_job_uses_single_request_generation_timeout(
     admin_headers,
     monkeypatch,
 ):
-    from app.core.config import get_settings
     from app.providers import litellm_provider
-    from app.providers.registry import invalidate_tenant_provider_cache
     from app.services import generation
 
     provider_kwargs: list[dict] = []

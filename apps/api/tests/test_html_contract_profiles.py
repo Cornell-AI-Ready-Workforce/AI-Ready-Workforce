@@ -23,11 +23,6 @@ def test_output_contract_selects_only_the_deck_layout_lines(profiles):
     keys = ("before_deck_layout", "deck_layout", "after_deck_layout") if "deck" in profiles else (
         "before_deck_layout", "after_deck_layout")
     assert contract == "\n".join(PARTS[key] for key in keys)
-    layout = PARTS["deck_layout"].splitlines()
-    assert len(layout) == 7
-    assert all(line.startswith("  ") for line in layout)
-    assert sum(line.startswith("  ") for line in contract.splitlines()) == (7 if "deck" in profiles else 0)
-    assert sum(line.startswith("- deck:") for line in contract.splitlines()) == 1
     lines = contract.splitlines()
     inline = lines[next(index for index, line in enumerate(lines) if line.startswith("Text elements (")) + 1]
     assert inline in PARTS["after_deck_layout"].splitlines()

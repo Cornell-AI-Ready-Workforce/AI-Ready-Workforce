@@ -20,10 +20,6 @@ describe("StatusBadge", () => {
     render(<StatusBadge display={unknownStatus("weird_backend_value")} />)
     expect(screen.getByText("Unknown")).toBeInTheDocument()
     expect(screen.getByTitle("Unknown status (weird_backend_value)")).toBeInTheDocument()
-  })
-
-  it("discloses the raw unknown value in the accessible name, not just the title", () => {
-    render(<StatusBadge display={unknownStatus("weird_backend_value")} />)
     // Visually hidden text so assistive tech hears the raw value, not the bare
     // "? Unknown" chip.
     expect(screen.getByText("Unknown status: weird_backend_value")).toBeInTheDocument()

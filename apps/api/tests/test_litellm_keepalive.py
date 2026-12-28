@@ -245,12 +245,6 @@ def test_provider_requests_reach_keepalive_sockets(site, stream, url_key, start,
         def close(self):
             pass
 
-        def getpeername(self):
-            return ("127.0.0.1", 80)
-
-        def getsockname(self):
-            return ("127.0.0.1", 12345)
-
     def connect(*args, **kwargs):
         wire = Wire()
         sockets.append(wire)

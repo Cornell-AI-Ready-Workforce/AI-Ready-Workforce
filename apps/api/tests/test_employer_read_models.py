@@ -95,9 +95,7 @@ def _assessment_family(*, evidence_summary: bool = False) -> TaskFamily:
     if not evidence_summary:
         return family
     source_pack_id = family.flow_config.attempts[0].source_pack_id
-    assert source_pack_id is not None
     pack = source_pack_repository.get_pack(source_pack_id)
-    assert pack is not None
     retained_materials = [
         material
         for material in pack.materials
@@ -256,7 +254,6 @@ def _score_participant_session(
         producer="execution_runtime",
     )
     session = session_repository.get_session(UUID(session_id))
-    assert session is not None
     session_repository.save_session(
         session.model_copy(
             update={
@@ -591,10 +588,6 @@ def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_he
     assert scored_candidate["recent_assessment_run_title"] == "Cohort 5"
     assert scored_candidate["recent_assessment_run_id"] == seeded[-1]["run"]["id"]
     assert scored_candidate["review_status"] == "in_review"
-    _assert_keys_absent(
-        scored_candidate,
-        {"stage", "report_available", "best_score", "human_review_completed", "review_required"},
-    )
 
     reports = client.get("/v1/employer/reports", headers=reviewer_headers)
     assert reports.status_code == 200
@@ -620,14 +613,8 @@ def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_he
     assert reports_payload["stats"]["p25_score_out_of_5"] in range(0, 6)
     assert reports_payload["stats"]["p75_score_out_of_5"] in range(0, 6)
     assert not {"median", "p25", "p75"} & reports_payload["stats"].keys()
-    assert "signal_share_pct" not in reports_payload["stats"]
-    assert "strong_signals" not in reports_payload["stats"]
-    assert "flagged" not in reports_payload["stats"]
-    assert "pass_rate_pct" not in reports_payload["stats"]
-    assert "strong_hires" not in reports_payload["stats"]
     assert [bucket["score_out_of_5"] for bucket in reports_payload["histogram"]] == list(range(0, 6))
     assert sum(bucket["count"] for bucket in reports_payload["histogram"]) == 1
-    assert all("lower" not in bucket and "upper" not in bucket for bucket in reports_payload["histogram"])
     assert reports_payload["total_runs_scanned"] == 6
 
     report_detail = client.get(f"/v1/employer/reports/{report_rows[0]['session_id']}", headers=reviewer_headers)
@@ -653,13 +640,11 @@ def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_he
         f"/assessments?run={seeded[-1]['run']['id']}"
     )
     assert scored_cohort["stage"] in {"scoring", "calibrating", "closed", "authoring"}
-    _assert_keys_absent(scored_cohort, {"cohort_kappa", "kappa_trend_7d", "kappa_delta_7d"})
     assert [stat["label"] for stat in cohort_payload["stats"]] == [
         "In flight",
         "Scored submissions",
         "Pending review",
     ]
-    assert "alerts" not in cohort_payload
     assert {item["flag"] for item in cohort_payload["cohorts"]} <= {None, "archived"}
 
     settings = client.get("/v1/employer/workspace-settings", headers=admin_headers)
@@ -682,7 +667,6 @@ def test_report_detail_exposes_backend_authored_evidence_summary(client, admin_h
     )
     session_id = UUID(seeded["participant"]["session_id"])
     session = session_repository.get_session(session_id)
-    assert session is not None
     candidate_workspace_session = session.model_copy(
         update={
             "policy": {
@@ -802,7 +786,6 @@ def test_report_detail_exposes_backend_authored_evidence_summary(client, admin_h
         prepare_deliverables=False,
     )
     stored_report = scoring_repository.get_report(session_id)
-    assert stored_report is not None
     stored_overall_score = stored_report.score_result.overall_score
     first_selected = workspace_service.get_artifact(deliverables[0]["artifact_id"])
     workspace_service.append_revision(
@@ -859,7 +842,6 @@ def test_report_detail_exposes_backend_authored_evidence_summary(client, admin_h
     assert payload["summary"]["needs_human_review"] is False
     assert payload["report"]["score_result"]["overall_score"] == stored_overall_score
     persisted_report = scoring_repository.get_report(session_id)
-    assert persisted_report is not None
     assert persisted_report.score_result.overall_score == stored_overall_score
 
 

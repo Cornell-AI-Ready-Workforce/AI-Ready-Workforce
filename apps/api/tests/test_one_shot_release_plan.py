@@ -18,7 +18,6 @@ from test_plan_aws_release_components import (
 
 ROOT = Path(__file__).resolve().parents[3]
 ONE_SHOT = "deploy/aws/one-shots/example.sql"
-
 from tests.recovery_day_sql_scope import one_shot_test_path
 
 

@@ -34,8 +34,6 @@ def test_staging_deploy_is_dispatch_only_confirmed_and_serialized() -> None:
     triggers = _triggers(workflow)
     assert set(triggers) == {"workflow_dispatch"}
     inputs = triggers["workflow_dispatch"]["inputs"]
-    assert "git_sha" not in inputs
-    assert "release_tag" not in inputs
     assert inputs["revision"] == {
         "description": "A full 40-character commit sha on main, or a signed annotated release tag vMAJOR.MINOR.PATCH",
         "required": True,

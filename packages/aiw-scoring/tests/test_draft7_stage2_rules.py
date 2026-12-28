@@ -1,5 +1,4 @@
 """Stage-r2 code contracts, through validation and derived cells."""
-
 from copy import deepcopy
 
 import pytest

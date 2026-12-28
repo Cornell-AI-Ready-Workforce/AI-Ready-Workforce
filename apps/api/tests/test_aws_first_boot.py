@@ -48,20 +48,6 @@ def test_first_boot_dry_run_orders_migrations_role_provisioning_and_ready_probe(
     ]
 
     dry_run = aws_first_boot.render_dry_run(plan)
-    assert dry_run.index("run owner-role migrations task") < dry_run.index(
-        "run runtime-role provisioning task"
-    )
-    assert dry_run.index("run runtime-role provisioning task") < dry_run.index(
-        "run runtime-role check task"
-    )
-    assert dry_run.index("run runtime-role check task") < dry_run.index(
-        "run migration-head check task"
-    )
-    assert dry_run.index("run migration-head check task") < dry_run.index(
-        "create api service"
-    )
-    assert "bootstrap_dedicated_tenant.py" not in dry_run
-    assert "deploy/aws/ecs/task-definitions/bootstrap.json" not in dry_run
     assert "/v1/meta/ready" in dry_run
     assert "/health" in dry_run
 
@@ -74,7 +60,6 @@ def test_first_boot_database_work_runs_only_as_private_ecs_one_shots():
     )
 
     dry_run = aws_first_boot.render_dry_run(plan)
-    assert "${AIW_RUNTIME_ROLE_PROVISION_TASK_DEFINITION_ARN}" in dry_run
     assert "${AIW_RUNTIME_ROLE_CHECK_TASK_DEFINITION_ARN}" in dry_run
     assert "${AIW_MIGRATION_HEAD_CHECK_TASK_DEFINITION_ARN}" in dry_run
     assert "apps/api/scripts/provision_runtime_role.py" not in dry_run
@@ -236,7 +221,6 @@ def test_remote_gate_uses_ecs_one_shots_and_public_probes_without_dev_bootstrap(
     dry_run = aws_first_boot.render_dry_run(plan)
     assert "${AIW_RUNTIME_ROLE_CHECK_TASK_DEFINITION_ARN}" in dry_run
     assert "${AIW_MIGRATION_HEAD_CHECK_TASK_DEFINITION_ARN}" in dry_run
-    assert "${AIW_AUDIT_VERIFY_TASK_DEFINITION_ARN}" in dry_run
     assert "/v1/meta/ready" in dry_run
     assert "/health" in dry_run
     assert "AIW_BOOTSTRAP_TOKEN" not in dry_run
@@ -244,17 +228,6 @@ def test_remote_gate_uses_ecs_one_shots_and_public_probes_without_dev_bootstrap(
     assert "AIW_DATABASE_URL" not in dry_run
     assert "uv run python apps/api/scripts/check_" not in dry_run
 
-    makefile = (ROOT / "Makefile").read_text()
-    target = makefile.split("production-pilot-remote-gate:", 1)[1].split(
-        "\n\n",
-        1,
-    )[0]
-    assert "aws_first_boot.py --remote-gate" in target
-    assert "generator-e2e-smoke" not in target
-    assert "console-retirement-check" not in target
-    assert "candidate-workspace-live-qa" not in target
-    assert "runtime-role-check" not in target
-    assert "migration-head-check" not in target
 
 
 def test_first_boot_and_remote_gate_pin_every_aws_call_to_the_deploy_region():

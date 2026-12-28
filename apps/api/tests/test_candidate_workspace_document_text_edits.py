@@ -14,10 +14,6 @@ from app.services.candidate_workspace_change_compilers import (
 from app.services.candidate_workspace import workspace_service
 
 
-
-
-
-
 @pytest.fixture(autouse=True)
 def no_database(monkeypatch):
     def forbidden(*args, **kwargs):
@@ -61,32 +57,10 @@ def _content(compiled):
     return compiled.operations[0]["operation_payload"]["content"]
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @pytest.mark.parametrize("content", [{"sheets": []}, {"encoding": "base64", "data": "YQ=="}, None])
 def test_other_non_string_bodies_keep_artifact_content_not_text(monkeypatch, content):
     with pytest.raises(CandidateWorkspaceChangeCompilerError, match="^artifact_content_not_text$"):
         _compile(monkeypatch, content, [{"old_text": "a", "new_text": "b"}])
-
-
-
-
 
 
 @pytest.mark.parametrize("content_mode", ["text", "csv", "json", "html_text", "output_html_v1", "deck_html_v1"])

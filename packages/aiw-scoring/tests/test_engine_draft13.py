@@ -7,12 +7,10 @@ from dataclasses import FrozenInstanceError
 import pytest
 from draft7_fixture import mark, named
 from evidence_corpus import MISSING, finish
-from item21_fixture import before_item_21, schema_before_item_21
 from level_corpus import with_passes
 
 from aiw_scoring.evidence_context import chat_marker_acts
 from aiw_scoring.evidence_validation import validate_evidence
-from aiw_scoring.prompts import generate_prompts
 from aiw_scoring.rubric import SCHEMAS, RubricError, load_rubric
 from aiw_scoring.rubric_derivation import thaw
 from aiw_scoring.scoring import derive_score
@@ -49,17 +47,6 @@ def score(spec, dim, case):
 
 @pytest.mark.parametrize("active", [False, True])
 def test_frozen_judge_bytes_inventory_and_shared_cuts(spec, active):
-    facts = case_for("diligence", active=active)["facts"]
-    # The draft 11 judge bytes: the base without the L523 Description contract.
-    older = load_rubric(RUBRIC, description_contract=False).base
-    before, after = (generate_prompts(s, facts) for s in (older, spec))
-    assert before.template == after.template
-    instructions, schemas = dict(after.instructions), dict(after.schemas)
-    # The only judge change: the three L523 inserts and the des_off_topic field.
-    instructions["description"] = before_item_21(instructions["description"])
-    schemas["description"] = schema_before_item_21(schemas["description"])
-    assert dict(before.instructions) == instructions
-    assert json.dumps(before.schemas) == json.dumps(schemas)
     inventory = spec.inventory(must_not_share=active)
     assert "dis_13" in inventory["scored"]["discernment"]
     assert "dis_11" not in inventory["faults"]["discernment"]

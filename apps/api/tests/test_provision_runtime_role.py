@@ -6,7 +6,6 @@ from scripts.provision_runtime_role import (
     alter_runtime_role_sql,
     quote_pg_identifier,
     quote_pg_literal,
-    runtime_url_from_owner_url,
 )
 
 
@@ -29,16 +28,6 @@ def test_quote_pg_literal_escapes_password_text() -> None:
 def test_quote_pg_literal_rejects_nul_bytes() -> None:
     with pytest.raises(ValueError, match="NUL"):
         quote_pg_literal("bad\x00password")
-
-
-def test_runtime_url_from_owner_url_replaces_credentials() -> None:
-    runtime_url = runtime_url_from_owner_url(
-        "postgresql+psycopg://aiw:owner-secret@localhost:5433/aiw_demo",
-        role_name="aiw_app",
-        password="runtime-secret",
-    )
-
-    assert runtime_url == "postgresql+psycopg://aiw_app:runtime-secret@localhost:5433/aiw_demo"
 
 
 def test_existing_role_update_does_not_request_superuser_only_attribute_changes() -> None:

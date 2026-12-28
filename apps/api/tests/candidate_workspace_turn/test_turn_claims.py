@@ -113,7 +113,6 @@ def test_assistant_turn_applies_first_of_multiple_provider_tool_calls(
         "app.providers.litellm_provider._default_completion_fn",
         two_call_completion,
     )
-    invalidate_tenant_provider_cache("tenant_a")
 
     response = client.post(
         f"/v1/sessions/{session_id}/workspace/assistant/turn",
@@ -273,7 +272,6 @@ def test_assistant_turn_heals_old_orphan_before_starting_new_request(
         "app.providers.litellm_provider._default_completion_fn",
         blocking_completion,
     )
-    invalidate_tenant_provider_cache("tenant_a")
 
     with ThreadPoolExecutor(max_workers=1) as executor:
         turn_future = executor.submit(

@@ -492,8 +492,6 @@ def test_one_variant_per_authored_attempt_completes_without_a_provider(
     )
 
 
-
-
 @pytest.mark.parametrize(
     ("mutate", "expected_error"),
     [

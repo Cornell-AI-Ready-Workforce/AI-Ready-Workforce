@@ -12,7 +12,6 @@ const TOUR_TYPING = " E2E TOUR TYPING"
 
 // The output page's text, its shadow tree included: the tour's typing must
 // leave it unchanged.
-// An output page draws in a shadow root: its text is read from its main element.
 const pageText = async (page: Locator) => (await page.textContent()) ?? ""
 
 test(

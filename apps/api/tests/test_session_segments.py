@@ -342,7 +342,6 @@ def test_segment_prompt_uses_candidate_visible_sources_and_workspace_order(clien
 
     class Provider(SmokeProvider):
         def annotate_segments(self, prompt, **kwargs):
-            from json import loads
             assert "PRIVATE_REVIEWER_KEY" not in prompt
             assert "Capacity: 18." in prompt
             messages = loads(prompt.split("CANDIDATE_MESSAGES_JSON: ")[1].splitlines()[0])
@@ -386,7 +385,6 @@ def test_courtesy_only_message_can_have_no_segments():
 def test_segments_receive_only_preceding_visible_revision_text(nested_path):
     from app.projections.stream import StreamSlice
     from app.services.session_segments import candidate_messages, segment_prompt, document_revisions
-    from json import loads
 
     def time(n):
         return f'2026-10-04T10:00:0{n}+00:00'
@@ -443,7 +441,6 @@ def test_empty_segment_result_has_durable_version_and_is_not_recalled(client):
 
 @pytest.mark.usefixtures("research_export_storage")
 def test_zero_segment_export_keeps_annotation_version(client, admin_headers, monkeypatch):
-    from json import loads
     from test_ws19_research_exports import _seed_attempt_pair, _archive, _jsonl
     from app.services import session_segments
     run, session_ids = _seed_attempt_pair(client, admin_headers)

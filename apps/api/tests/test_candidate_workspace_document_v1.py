@@ -41,65 +41,6 @@ def _document(*, text: str = "Plan 😀") -> dict:
     }
 
 
-def _email() -> dict:
-    return {
-        "schema_version": "document_v1",
-        "presentation_type": "email",
-        "presentation": {},
-        "blocks": [
-            {
-                "block_id": "from",
-                "block_type": "email_header",
-                "text": "You <you@meridianhomesupply.com>",
-                "attributes": {"field": "from"},
-                "marks": [],
-            },
-            {
-                "block_id": "to",
-                "block_type": "email_header",
-                "text": "Dana Whitfield <dana.whitfield@meridianhomesupply.com>",
-                "attributes": {"field": "to"},
-                "marks": [],
-            },
-            {
-                "block_id": "cc",
-                "block_type": "email_header",
-                "text": "",
-                "attributes": {"field": "cc"},
-                "marks": [],
-            },
-            {
-                "block_id": "bcc",
-                "block_type": "email_header",
-                "text": "",
-                "attributes": {"field": "bcc"},
-                "marks": [],
-            },
-            {
-                "block_id": "subject",
-                "block_type": "email_header",
-                "text": "SwiftSeal Recovery Day",
-                "attributes": {"field": "subject"},
-                "marks": [],
-            },
-            {
-                "block_id": "date",
-                "block_type": "email_header",
-                "text": "Draft",
-                "attributes": {"field": "date"},
-                "marks": [],
-            },
-            {
-                "block_id": "body",
-                "block_type": "paragraph",
-                "text": "Hi Dana,\n\nHere is my recommendation.",
-                "attributes": {},
-                "marks": [],
-            },
-        ],
-    }
-
-
 def test_document_v1_validation_is_closed_and_hash_is_canonical() -> None:
     document = _document()
     reordered = {
@@ -143,24 +84,6 @@ def test_document_v1_rejects_duplicate_ids_types_attributes_and_invalid_utf16_ma
 
     with pytest.raises(CandidateWorkspaceDocumentError, match="document_invalid"):
         validate_document_v1(document)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def _block_shapes(document: dict) -> list[tuple]:
