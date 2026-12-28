@@ -1,6 +1,6 @@
 # Schema one-shots
 
-Last verified: 2026-12-25
+Last verified: 2026-12-28
 
 Apply reviewed SQL with the [release migrations task](../README.md#day-two-service-releases):
 `deploy/aws/release_fast_lane.sh schema-one-shot-<name> <sha>`.
@@ -19,28 +19,17 @@ Then apply [score promotions](score-promotions.md)
 
 [Job lifecycle rules](job-lifecycle-rules.md)
 
-## Queue metrics indexes
+[Queue metrics indexes](queue-indexes.md) (`20261225_0001_queue_indexes`) follow one result per run.
 
-Start at `20261218_0001_result_per_run` after the unique score result index.
-Run each build separately outside a transaction on the shared database.
-Both builds allow writes and can wait for open transactions.
+## Scale-down guard
 
-1. `queue-indexes-failures.sql` indexes running jobs and permanent failures.
-2. `queue-indexes-completed.sql` indexes completed jobs by tenant, completion
-   time and update time.
-3. `queue-indexes.sql` checks both indexes and advances to
-   `20261225_0001_queue_indexes`.
-
-After an interruption, stop new builds. Run `queue-indexes-cancel.sql` and wait
-for active builds to stop. Run `queue-indexes-drop-invalid.sql`, rebuild only
-missing indexes and repeat the check. At the new revision, `queue-indexes-reverse.sql`
-drops the two indexes concurrently and restores the previous revision. Use
-the release runner or psql for these scripts. Each drop commits separately.
-If a drop stops, rerun the same script before starting another release.
-
-Drain writes before migrating an isolated database with `migrate_all_isolated.py`.
-Alembic builds both indexes in one transaction and blocks writes to `job_runs`
-until commit.
+`scale-rest` runs `open-work-read.sql` as the migrations owner after entry closes.
+It checks work per tenant under forced row-level security. Row estimates are
+diagnostic only. To check every session, the owner validates a `CHECK` constraint
+against the tenants scanned. This takes an exclusive lock on `sessions` at the
+end of the transaction. The lock timeout is five seconds. The transaction
+rolls back the constraint. Missing coverage or a failed check blocks scaling.
+The task reports counts without tenant IDs.
 
 ## Hot JSON columns (`20261104_0001_hot_json_columns`)
 

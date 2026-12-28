@@ -5,8 +5,8 @@ import sys
 STUBS = r'''
 authmux() {
   case "$*" in
-    "exec -- aws "*) shift 3 ;;
-    "exec --context aiw-admin -- aws "*) shift 5 ;;
+    "exec -- aws "*) export CONTEXT=default; shift 3 ;;
+    "exec --context aiw-admin -- aws "*) export CONTEXT=admin; shift 5 ;;
     *) return 98 ;;
   esac
   "$FIXTURES/aws" "$@"
@@ -41,7 +41,11 @@ def log(line):
 
 match args[:2]:
     case ["sts", "get-caller-identity"]:
-        pass
+        account = os.environ["AIW_AWS_ACCOUNT_ID"]
+        context = os.environ["CONTEXT"]
+        if scenario == "wrong-" + context:
+            account = account[::-1]
+        print(json.dumps({} if scenario == "missing-" + context else {"Account": account}))
     case ["rds", "describe-db-instances"]:
         assert value("--db-instance-identifier") == "aiw-staging-postgres"
         log("budget")
@@ -66,6 +70,7 @@ match args[:2]:
         pass
     case ["ecs", "describe-tasks"]:
         log("open-work")
+        (root / "checked").touch()
         container = {"name": "migrations", "exitCode": int(scenario == "busy")}
         print(json.dumps({"tasks": [{"lastStatus": "STOPPED", "containers": [container]}]}))
     case ["application-autoscaling", "describe-scalable-targets"]:
@@ -106,7 +111,7 @@ match args[:2]:
             count = int(path.read_text()) if path.exists() else (4 if scenario == "autoscaled-busy" else 1)
             services.append({"serviceName": path.name, "desiredCount": count,
                              "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
-        if scenario == "rolling":
+        if scenario == "rolling" or (scenario.endswith("late-roll") and (root / "checked").exists()):
             services[-1]["deployments"].append({"status": "ACTIVE"})
         if scenario == "pending":
             services[1]["pendingCount"] = 1

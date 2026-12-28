@@ -152,6 +152,7 @@ staging-destroy:
 			running_tasks_text="$$(assumed_aws ecs list-tasks --cluster "$(AWS_STAGING_ECS_CLUSTER)" --desired-status RUNNING --query "taskArns[]" --output text)"; \
 			running_tasks=(); \
 			while read -r -a task_page; do \
+				(( $${#task_page[@]} )) || continue; \
 				running_tasks+=("$${task_page[@]}"); \
 			done <<< "$$running_tasks_text"; \
 			if (( $${#running_tasks[@]} )); then \
@@ -171,6 +172,7 @@ staging-destroy:
 			fi; \
 		done; \
 		(( empty_task_scans >= 3 )) || { echo "ECS tasks did not remain quiescent across the 45-second visibility window." >&2; exit 2; }; \
+		check_snapshot_settings "$(AWS_STAGING_TERRAFORM_DIR)"; \
 		terraform -chdir="$(AWS_STAGING_TERRAFORM_DIR)" destroy -var-file="$(abspath $(AWS_STAGING_TFVARS_FILE))" \
 			-target=aws_route53_record.app \
 			-target=aws_route53_record.api \

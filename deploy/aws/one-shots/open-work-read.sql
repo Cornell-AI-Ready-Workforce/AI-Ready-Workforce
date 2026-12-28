@@ -1,6 +1,6 @@
 -- A nonzero migrations task exit blocks every scale-rest service update.
 BEGIN;
-SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET LOCAL row_security = on;
@@ -9,7 +9,7 @@ DO $$
 DECLARE
     tenant text;
     cutoff timestamptz := now() - interval '30 minutes';
-    tenants_checked bigint := 0;
+    checked_tenants text[] := '{}';
     jobs bigint := 0;
     sessions_checked bigint := 0;
     outstanding bigint := 0;
@@ -24,7 +24,7 @@ BEGIN
             WHERE NULLIF(current_setting('aiw.migration_tenant_id', true), '') IS NOT NULL
     LOOP
         PERFORM set_config('app.current_tenant_id', tenant, true);
-        tenants_checked := tenants_checked + 1;
+        checked_tenants := array_append(checked_tenants, tenant);
         SELECT jobs + count(*), outstanding + count(*) FILTER (
             WHERE job_type NOT IN ('assessment_autorevoke', 'session_timebox_sweep')
               AND status IN ('pending', 'retrying', 'running'))
@@ -46,7 +46,7 @@ BEGIN
             recent := recent + 1;
         END IF;
     END LOOP;
-    RAISE NOTICE 'open-work: tenants checked=%', tenants_checked;
+    RAISE NOTICE 'open-work: tenants checked=%', cardinality(checked_tenants);
     FOR coverage IN
         SELECT source, counted,
                CASE WHEN reltuples < 0 THEN 'unknown' ELSE round(reltuples)::bigint::text END AS estimate
@@ -62,5 +62,14 @@ BEGIN
     IF recent > 0 THEN
         RAISE EXCEPTION 'open-work: session activity within 30 minutes';
     END IF;
+    -- A SELECT under forced RLS cannot see a missing tenant. PostgreSQL validates
+    -- a CHECK against every row. Take the exclusive lock last and roll it back.
+    PERFORM set_config('aiw.checked_tenants', checked_tenants::text, true);
+    BEGIN
+        ALTER TABLE public.sessions ADD CONSTRAINT open_work_session_coverage
+            CHECK ((tenant_id = ANY (current_setting('aiw.checked_tenants')::text[])) IS TRUE);
+    EXCEPTION WHEN check_violation THEN
+        RAISE EXCEPTION 'open-work: incomplete session coverage in tenant registry';
+    END;
 END $$;
 ROLLBACK;

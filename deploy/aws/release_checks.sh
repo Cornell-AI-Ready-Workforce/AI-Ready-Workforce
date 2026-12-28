@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
 # Local fast-lane checks; the caller supplies the authenticated aws wrapper.
 require_aws_login() {
+  local identity
   case "$1" in
     schema-one-shot-*)
-      aws sts get-caller-identity >/dev/null || {
+      identity="$(aws sts get-caller-identity)" || {
         echo "Schema one-shots require --context aiw-admin (cu-aiw). Run authmux aws --context aiw-admin in a separate terminal." >&2; exit 1;
       } ;;
     login|push|scan|render|register|roll|roll-api-worker|roll-app|restore|reissue|scale-batch|scale-rest|scale-api-[1-9]|scale-app-[1-9]|scale-worker-[1-9])
-      aws sts get-caller-identity >/dev/null || {
+      identity="$(aws sts get-caller-identity)" || {
         echo "AWS authentication failed: the AWS browser login is missing or expired. Run authmux aws in a separate terminal, then run this stage again." >&2; exit 1;
       } ;;
+  esac
+  case "$1" in
+    scale-*|schema-one-shot-open-work-read)
+      if ! jq -e -s --arg expected "$AIW_AWS_ACCOUNT_ID" 'length == 1 and .[0].Account == $expected' \
+          <<<"$identity" >/dev/null 2>&1; then
+        echo "$1 blocked: cannot confirm the AWS account matches AIW_AWS_ACCOUNT_ID. Check the login context." >&2
+        return 1
+      fi ;;
   esac
 }
 

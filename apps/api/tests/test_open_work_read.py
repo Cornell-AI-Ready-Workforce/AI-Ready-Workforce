@@ -15,6 +15,11 @@ from scripts.apply_schema_one_shot import apply_schema_one_shot
 
 __all__ = ["plane"]
 
+OWNER_TABLES = (
+    "sessions", "job_runs", "event_logs", "candidate_workspace_messages", "candidate_workspace_artifact_revisions",
+    "candidate_workspace_tool_invocations",
+)
+
 
 def test_open_work_refuses_jobs_and_recent_activity_under_rls(plane):
     command.upgrade(plane.cfg, "head")
@@ -24,15 +29,16 @@ def test_open_work_refuses_jobs_and_recent_activity_under_rls(plane):
         seed.now -= timedelta(hours=1)
         session = seed.session_for(tenant)
         job = seed.job(tenant, "pending", attempts=0, job_type="session_timebox_sweep")
-    tables = (
-        "job_runs", "event_logs", "candidate_workspace_messages", "candidate_workspace_artifact_revisions",
-        "candidate_workspace_tool_invocations",
-    )
-    with migration_owner(plane, tables) as url:
+    with migration_owner(plane, OWNER_TABLES) as url:
         def check():
             apply_schema_one_shot(database_url=url, filename="open-work-read.sql")
 
         check()
+        with plane.engine.connect() as conn:
+            assert not conn.scalar(text("""
+                SELECT EXISTS (SELECT FROM pg_constraint WHERE conrelid = 'public.sessions'::regclass
+                               AND conname = 'open_work_session_coverage')
+            """))
         for kind, status in (
             ("score", "pending"), ("annotate_segments", "running"), ("feedback_chat_reply", "pending"),
             ("research_export", "running"), ("export", "retrying"),
@@ -57,22 +63,26 @@ def test_open_work_refuses_jobs_and_recent_activity_under_rls(plane):
             check()
 
 
-def test_idle_read_reports_registry_coverage(plane, capsys):
+def test_open_work_refuses_unregistered_recent_session(plane, capsys):
     command.upgrade(plane.cfg, "head")
     with plane.engine.begin() as conn:
         seed = LatencySeed(conn)
         seed.now -= timedelta(hours=1)
         seed.session_for("registered")
-        seed.session_for("outside_registry", register=False)
         seed.job("registered", "running", job_type="assessment_autorevoke")
+        # A stale estimate agrees with the registry count even though a session is missing.
         conn.exec_driver_sql("ANALYZE sessions, job_runs")
+        seed.now += timedelta(hours=1)
+        seed.session_for("outside_registry", register=False)
     capsys.readouterr()
-    apply_schema_one_shot(database_url=plane.url, filename="open-work-read.sql")
+    with migration_owner(plane, OWNER_TABLES) as url:
+        with pytest.raises(psycopg.Error, match="session coverage") as error:
+            apply_schema_one_shot(database_url=url, filename="open-work-read.sql")
     output = capsys.readouterr().out
     assert "open-work: tenants checked=1" in output
-    assert "open-work: coverage table=sessions counted=1 estimate=2" in output
+    assert "open-work: coverage table=sessions counted=1 estimate=1" in output
     assert "open-work: coverage table=job_runs counted=1 estimate=1" in output
-    assert "outside_registry" not in output
+    assert "outside_registry" not in output + str(error.value)
 
 
 @pytest.mark.parametrize("activity", ["score", "tool", "message", "artifact-revision"])

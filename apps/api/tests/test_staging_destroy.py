@@ -25,6 +25,11 @@ case "$3 $4" in
         [[ "$*" == *"--query DBInstances[0].DeletionProtection --output text"* ]] || exit 98
         [[ "$PROTECTION" != lookup-error ]] || exit 254
         echo "$PROTECTION" ;;
+    "scheduler get-schedule") [[ "$STATE_CASE" != safe ]] || exit 99 ;;
+    "scheduler delete-schedule"|"ecs wait"|"ecs update-service"|"ecs list-tasks") ;;
+    "application-autoscaling describe-scalable-targets") echo 1 ;;
+    "application-autoscaling deregister-scalable-target") ;;
+    "ecs describe-services") echo ACTIVE ;;
     *) exit 99 ;;
 esac
 """)
@@ -49,11 +54,19 @@ case "$2" in
         [[ "$STATE_CASE" != init-error ]] || exit 1 ;;
     show)
         [[ "$3" == "-json" ]] || exit 98
+        if [[ "$STATE_CASE" == changed ]] && grep -q "ecs list-tasks" "$CALLS"; then
+            echo "$STATE_JSON" | jq '.values.root_module.resources[].values.skip_final_snapshot = true'
+            exit
+        fi
         echo "$STATE_JSON"
         [[ "$STATE_CASE" != read-error ]] || exit 1 ;;
+    destroy) ;;
     *) exit 99 ;;
 esac
 """)
+    sleep = tmp_path / "sleep"
+    sleep.write_text("#!/bin/sh\nexit 0\n")
+    sleep.chmod(0o755)
     terraform.chmod(0o755)
     result = subprocess.run(
         ["make", "staging-destroy", "AWS_STAGING_ACCOUNT_ID=123456789012",
@@ -66,8 +79,8 @@ esac
              "STATE_JSON": json.dumps({"values": {"root_module": {"resources": resources}},
                                        "sensitive_marker": "synthetic-private-value"})},
     )
-    # The stub refuses the first schedule read even when protection is off.
-    assert result.returncode != 0
+    if state != "complete":
+        assert result.returncode != 0
     assert "synthetic-private-value" not in result.stdout + result.stderr
     return result, log.read_text().splitlines()
 
@@ -94,6 +107,19 @@ def test_destroy_requires_snapshot_in_applied_state(tmp_path, state):
         assert "aws_db_instance.main" in result.stderr
         assert SNAPSHOT in result.stderr
     assert actions == expected, result.stderr
+
+
+@pytest.mark.parametrize("state", ["complete", "changed"])
+def test_destroy_rechecks_state_after_three_empty_scans(tmp_path, state):
+    result, actions = run_destroy(tmp_path, state=state)
+    assert actions.count("ecs update-service") == 3
+    assert actions.count("ecs list-tasks") == 3, result.stderr
+    if state == "changed":
+        assert "terraform destroy" not in actions
+        assert "final snapshot settings" in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert actions[-2:] == ["terraform show", "terraform destroy"]
 
 
 def test_deployment_role_can_create_and_tag_only_the_named_final_snapshot():

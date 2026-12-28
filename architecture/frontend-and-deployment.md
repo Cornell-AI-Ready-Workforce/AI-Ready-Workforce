@@ -1,6 +1,6 @@
 # Frontend, validation, and deployment
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## Frontend boundaries
 
@@ -47,6 +47,10 @@ Infrastructure is split into
 and [synthetic staging](../deploy/aws/terraform/staging) for the staging stack:
 
 - Budget alarms report spend; they are not a hard spending cap.
+
+- Staging capacity changes require the configured AWS account. Returning to
+  rest also requires an idle workload, registry coverage of all sessions and
+  stable services before and after the [owner check](../deploy/aws/one-shots/README.md#scale-down-guard).
 
 - Dedicated deployment configuration lives under [deploy](../deploy).
 

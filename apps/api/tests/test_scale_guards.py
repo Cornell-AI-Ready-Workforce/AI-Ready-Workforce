@@ -1,5 +1,8 @@
 """Check failure paths before, during and after a service count change."""
 
+from pathlib import Path
+import re
+
 import pytest
 
 from deploy_test_env import fake_fast_lane_account as fake_fast_lane_account
@@ -91,3 +94,33 @@ def test_a_count_that_stays_outside_the_limits_fails_the_stage(tmp_path, stage):
     assert "autoscaling did not move" in result.stderr
     assert "The new limits stay set" in result.stderr
     assert f"{stage} OK" not in result.stdout
+
+
+@pytest.mark.parametrize("scenario", ["late-roll", "autoscaled-late-roll"])
+def test_roll_during_open_work_blocks_capacity_changes(tmp_path, scenario):
+    result, actions = run_scale(_run_lane, tmp_path, "scale-rest", scenario)
+    assert result.returncode != 0
+    assert actions == ["stability", "open-work", "stability"]
+    assert "not stable" in result.stderr
+
+
+@pytest.mark.parametrize("context", ["default", "admin"])
+@pytest.mark.parametrize("problem", ["wrong", "missing"])
+def test_scale_rest_requires_both_accounts(tmp_path, context, problem):
+    result, actions = run_scale(_run_lane, tmp_path, "scale-rest", f"{problem}-{context}", require_actions=False)
+    assert result.returncode != 0
+    assert actions == ([] if context == "default" else ["stability"])
+    assert "AIW_AWS_ACCOUNT_ID" in result.stderr
+
+
+def test_above_rest_alarm_breaks_the_streak_on_a_missing_hour():
+    staging = Path(__file__).resolve().parents[3] / "deploy/aws/terraform/staging"
+    alarms = (staging / "alarms.tf").read_text()
+    alarm = alarms.split('"ecs_above_rest" {', 1)[1].split("\n}", 1)[0]
+    for key, value in {
+        "expression": '"FILL(desired, 0)"', "id": '"desired"', "metric_name": '"DesiredTaskCount"',
+        "stat": '"Minimum"', "period": "3600", "evaluation_periods": "12", "datapoints_to_alarm": "12",
+        "threshold": "local.capacity.rest[each.key]", "comparison_operator": '"GreaterThanThreshold"',
+        "return_data": "true",
+    }.items():
+        assert re.search(rf"(?m)^\s*{key}\s*=\s*{re.escape(value)}\s*$", alarm), key

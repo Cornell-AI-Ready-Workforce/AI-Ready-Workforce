@@ -87,7 +87,12 @@ to 792 while old and new tasks overlap. That exceeds the large class budget.
 
 Close entry before `scale-rest`. Its `open-work-read` migrations task needs
 green CI and `aiw-admin`. It blocks on outstanding work or session activity
-in the last 30 minutes. Both stages set [capacity](../../capacity.json) in worker,
+in the last 30 minutes. The migrations role must own `sessions`. The task
+validates registry coverage under an exclusive table lock and rolls back.
+A failed check or lock timeout blocks scaling. The stage checks ECS stability
+again after the task, before changing limits or counts. Every scale stage
+confirms that the login belongs to `AIW_AWS_ACCOUNT_ID`. Keep deployments
+paused until scaling finishes. Both stages set [capacity](../../capacity.json) in worker,
 API, app order and verify stable counts. With service autoscaling on, they move
 only its limits: `scale-batch` raises them to the batch counts and `scale-rest`
 restores the resting limits. A count above the new maximum falls to it at once,
@@ -124,8 +129,10 @@ has permission to create and tag the final snapshot. Use the staging account and
    deletion protection if you defer the teardown.
 4. Run the command below. Before changing schedules or services, the target
    confirms that deletion protection is off and checks the two snapshot
-   settings in state. It stops if either check fails or cannot run. The
-   snapshot name availability check is manual.
+   settings in state. It reads the settings again after the last empty task
+   scan, immediately before destroy. A failed second check leaves services
+   stopped. Keep other Terraform runs paused through destroy. The reads do
+   not hold the state lock. Check snapshot name availability manually.
 
 ```bash
 CONFIRM_STAGING_DESTROY=aiw-staging \

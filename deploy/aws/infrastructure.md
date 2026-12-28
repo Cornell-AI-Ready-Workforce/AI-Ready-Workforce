@@ -54,7 +54,7 @@ The staging root is one opinionated foundation. It creates:
 Each ECS service alerts the staging SNS topic when its hourly minimum
 `DesiredTaskCount` exceeds the resting count in [capacity.json](capacity.json)
 for 12 consecutive hours. Rest is one API task, two workers and one app task.
-Missing data counts as nonbreaching. A long batch can trigger the alert.
+The alarm fills missing hours with zero to break the streak. A long batch can trigger the alert.
 Check for active work before scaling down. The alarm sends a recovery notice
 and never changes capacity.
 

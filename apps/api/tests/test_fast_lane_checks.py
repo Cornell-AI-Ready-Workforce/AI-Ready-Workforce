@@ -440,6 +440,8 @@ source "$MANUAL_STAGES"
 def test_scale_stages(tmp_path, stage, scenario, counts):
     result, actions = run_scale(_run_lane, tmp_path, stage, scenario)
     expected = ["stability", "budget" if stage == "scale-batch" else "open-work"]
+    if stage == "scale-rest" and counts:
+        expected.append("stability")
     for name, count in zip(("worker", "api", "app"), counts, strict=False):
         expected.append(f"aiw-dedicated-{name} {count}")
         if scenario == "ok":

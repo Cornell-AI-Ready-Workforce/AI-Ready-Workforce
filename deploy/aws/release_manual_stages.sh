@@ -125,6 +125,18 @@ scale_one_service() {
   echo "$STAGE OK"
 }
 
+require_stable_services() {
+  local live
+  live="$(read_release_services "$@")" || { echo "cannot check ECS service stability" >&2; return 1; }
+  jq -e 'all(.services[];
+    (.deployments | length) == 1 and .pendingCount == 0
+    and (.desiredCount | type) == "number" and .runningCount == .desiredCount
+  )' <<<"$live" >/dev/null || {
+    echo "$STAGE blocked: ECS services are not stable. Wait for the deployment or scaling activity to finish." >&2
+    return 1
+  }
+}
+
 scale_services() {
   local sizes database_class maximum connections component count live
   local updated="" status
@@ -133,14 +145,7 @@ scale_services() {
     .[$size] | select(all(.worker, .api, .app; type == "number" and . > 0 and . == floor))
   ' deploy/aws/capacity.json)" || { echo "invalid $STAGE counts in capacity.json" >&2; return 1; }
 
-  live="$(read_release_services "${services[@]}")" || { echo "cannot check ECS service stability" >&2; return 1; }
-  jq -e 'all(.services[];
-    (.deployments | length) == 1 and .pendingCount == 0
-    and (.desiredCount | type) == "number" and .runningCount == .desiredCount
-  )' <<<"$live" >/dev/null || {
-    echo "$STAGE blocked: ECS services are not stable. Wait for the deployment or scaling activity to finish." >&2
-    return 1
-  }
+  require_stable_services "${services[@]}" || return 1
   read_scaling_limits "${services[@]}" || return 1
 
   if [[ "$STAGE" == scale-batch ]]; then
@@ -167,6 +172,7 @@ scale_services() {
         "Inspect the migrations task and its logs." >&2
       return 1
     }
+    require_stable_services "${services[@]}" || return 1
   fi
 
   for component in "${services[@]}"; do

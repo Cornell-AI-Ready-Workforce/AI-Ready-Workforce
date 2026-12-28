@@ -413,10 +413,6 @@ resource "aws_cloudwatch_metric_alarm" "ecs_above_rest" {
 
   alarm_name          = "${local.name_prefix}-ecs-${each.key}-above-rest"
   alarm_description   = "${each.value} desired task count stayed above rest for 12 hours. Check for active work and for an autoscaling minimum that was left raised."
-  namespace           = "ECS/ContainerInsights"
-  metric_name         = "DesiredTaskCount"
-  statistic           = "Minimum"
-  period              = 3600
   evaluation_periods  = 12
   datapoints_to_alarm = 12
   threshold           = local.capacity.rest[each.key]
@@ -425,9 +421,27 @@ resource "aws_cloudwatch_metric_alarm" "ecs_above_rest" {
   alarm_actions       = local.alarm_actions
   ok_actions          = local.alarm_actions
 
-  dimensions = {
-    ClusterName = aws_ecs_cluster.main.name
-    ServiceName = each.value
+  # Fill gaps before CloudWatch can count older samples in the evaluation range.
+  metric_query {
+    id          = "continuous"
+    expression  = "FILL(desired, 0)"
+    return_data = true
+  }
+
+  metric_query {
+    id = "desired"
+
+    metric {
+      namespace   = "ECS/ContainerInsights"
+      metric_name = "DesiredTaskCount"
+      stat        = "Minimum"
+      period      = 3600
+
+      dimensions = {
+        ClusterName = aws_ecs_cluster.main.name
+        ServiceName = each.value
+      }
+    }
   }
 }
 

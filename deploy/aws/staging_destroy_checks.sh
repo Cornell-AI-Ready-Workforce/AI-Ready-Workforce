@@ -41,9 +41,16 @@ check_database_destroy() {
   local directory="$1" backend="$2"
   check_database_deletion_protection || return 2
   # The S3 backend assumes the deployment role for both this read and the later destroy.
+  terraform -chdir="$directory" init -backend-config="$backend" -input=false || {
+    echo "Cannot initialize Terraform to check final snapshot settings for aws_db_instance.main (aiw-staging-postgres-final)." >&2
+    return 2
+  }
+  check_snapshot_settings "$directory"
+}
+
+check_snapshot_settings() {
   # Keep sensitive state in the pipe. The caller enables pipefail so a failed read stops the target.
-  if terraform -chdir="$directory" init -backend-config="$backend" -input=false &&
-    terraform -chdir="$directory" show -json | jq -e '
+  if terraform -chdir="$1" show -json | jq -e '
       [.values.root_module.resources[] | select(.address == "aws_db_instance.main") | .values]
       | length == 1 and .[0].skip_final_snapshot == false
         and .[0].final_snapshot_identifier == "aiw-staging-postgres-final"
