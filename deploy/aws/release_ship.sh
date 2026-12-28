@@ -199,6 +199,8 @@ ship_stage() {
   esac
   case "$stage" in
     register|roll)
+      # ship_log runs each stage in a subshell, so the lock covers the capture check through the rollout.
+      if [[ "$stage" == roll ]]; then take_rollout_lock; fi
       ship_assert_capture
       require_aws_login "$stage"
       echo "release ${SHA:0:12} ($stage)"

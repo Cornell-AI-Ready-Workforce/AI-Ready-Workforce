@@ -132,6 +132,7 @@ require_stable_services() {
   jq -e 'all(.services[];
     (.deployments | length) == 1 and .pendingCount == 0
     and (.desiredCount | type) == "number" and .runningCount == .desiredCount
+    and (.taskDefinition | type == "string" and length > 0)
   )' <<<"$live" >/dev/null || {
     echo "$STAGE blocked: ECS services are not stable. Wait for the deployment or scaling activity to finish." >&2
     return 1
@@ -195,7 +196,7 @@ scale_services() {
   jq -r '.services[] | "\(.serviceName) desired=\(.desiredCount) running=\(.runningCount)"' <<<"$live"
   # The lock covers this machine only. A roll from elsewhere shows here as a new revision.
   jq -e --argjson before "$before" 'all(.services[]; . as $now
-    | any($before.services[]; .serviceName == $now.serviceName and .taskDefinition == $now.taskDefinition))
+    | (.taskDefinition | type == "string" and length > 0) and any($before.services[]; .serviceName == $now.serviceName and .taskDefinition == $now.taskDefinition))
   ' <<<"$live" >/dev/null || {
     echo "$STAGE failed: a service revision changed during the stage. Check the rollout, then run the stage again" >&2
     return 1

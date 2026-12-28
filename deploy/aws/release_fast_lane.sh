@@ -189,15 +189,18 @@ roll_release() {
   echo "roll OK"
 }
 
-# One roll, restore or scale stage at a time on this machine. The kernel frees the lock when the stage ends.
-case "$STAGE" in
-roll|roll-*|restore|scale-*)
+# One roll, restore or scale stage at a time on this machine. The kernel frees the lock when the calling shell ends.
+take_rollout_lock() {
   mkdir -p "${CURRENT%/*}"
   exec 9>>"${CURRENT%/*}/rollout.lock"
   perl -e 'use Fcntl ":flock"; open(my $lock, ">>&=", 9) or die "cannot open the lock: $!\n"; flock($lock, LOCK_EX | LOCK_NB) or exit 1' || {
     echo "$STAGE blocked: cannot take the rollout lock. Wait until the other roll, restore or scale stage ends" >&2
     exit 1
-  };;
+  }
+}
+# ship takes the lock in its roll stage, so a long build or CI wait does not hold it.
+case "$STAGE" in
+roll|roll-*|restore|scale-*) take_rollout_lock;;
 esac
 
 case "$STAGE" in

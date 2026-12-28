@@ -104,6 +104,7 @@ match args[:2]:
         services = args[args.index("--services") + 1:]
         assert services == all_services or services == [single]
         log("wait")
+        (root / "waited").touch()
         if scenario == "remote-roll":
             (root / "rolled").touch()
         sys.exit(42 if scenario == "unstable" else 0)
@@ -118,6 +119,8 @@ match args[:2]:
             services.append({"serviceName": path.name, "desiredCount": count,
                              "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}],
                              "taskDefinition": "arn:2" if (root / "rolled").exists() else "arn:1"})
+        if scenario == "no-revision" or (scenario == "revision-lost" and (root / "waited").exists()):
+            del services[-1]["taskDefinition"]
         if scenario == "rolling" or (scenario.endswith("late-roll") and (root / "checked").exists()):
             services[-1]["deployments"].append({"status": "ACTIVE"})
         if scenario == "autoscaled-worker-wait":

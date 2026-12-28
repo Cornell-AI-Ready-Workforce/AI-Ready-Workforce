@@ -161,3 +161,15 @@ def test_a_roll_from_elsewhere_during_the_stage_fails_it(tmp_path):
     assert result.returncode != 0
     assert "a service revision changed during the stage" in result.stderr
     assert "scale-batch OK" not in result.stdout
+
+
+@pytest.mark.parametrize("scenario,error,updates", [
+    ("no-revision", "not stable", 0),
+    ("revision-lost", "a service revision changed during the stage", 3),
+])
+def test_a_service_without_a_revision_never_passes(tmp_path, scenario, error, updates):
+    result, actions = run_scale(_run_lane, tmp_path, "scale-batch", scenario)
+    assert result.returncode != 0
+    assert error in result.stderr
+    assert len(changes(actions)) == updates
+    assert "scale-batch OK" not in result.stdout

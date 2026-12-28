@@ -1,4 +1,5 @@
 """Offline command boundary for the fast-lane ship tests; unknown calls fail closed."""
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -26,6 +27,19 @@ def option(flag):
     return args[args.index(flag) + 1]
 
 
+def log_rollout_lock(operation):
+    path = root / ".cache/aiw-release/rollout.lock"
+    held = False
+    if path.exists():
+        with path.open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                held = True
+    with (root / "lock-states.jsonl").open("a") as log:
+        log.write(json.dumps([operation, held]) + "\n")
+
+
 def task(component, revision):
     return f"arn:aws:ecs:us-east-1:123456789012:task-definition/aiw-dedicated-{component}:{revision}"
 
@@ -47,6 +61,8 @@ def aws():
     operation = args[1]
     if operation == state.get("fail"):
         sys.exit(42)
+    if operation in {"describe-services", "update-service"}:
+        log_rollout_lock(operation)
     if args[0] == "ecr":
         repo = option("--repository-name") if "--repository-name" in args else ""
         if operation == "get-login-password":

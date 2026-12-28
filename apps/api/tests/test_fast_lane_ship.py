@@ -1,3 +1,4 @@
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -171,6 +172,33 @@ def test_ship_refuses_stale_render_before_each_mutation(lane, when):
     assert not any("update-service" in call for call in lane.calls())
     if when == "before-register":
         assert not any("register-task-definition" in call for call in lane.calls())
+
+
+def test_ship_roll_stops_while_another_stage_holds_the_rollout_lock(lane):
+    path = Path(lane.environment["HOME"]) / ".cache/aiw-release/rollout.lock"
+    path.parent.mkdir(parents=True)
+    with path.open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        result = lane.run()
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "cannot take the rollout lock" in result.stdout
+    assert "ship: roll failed (exit 1)" in result.stderr
+    assert not any("update-service" in call for call in lane.calls())
+    # The next run continues after the other stage ends.
+    result = lane.run()
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_ship_holds_the_rollout_lock_from_the_capture_check_through_the_rollout(lane):
+    result = lane.run()
+    assert result.returncode == 0, result.stdout + result.stderr
+    states = [json.loads(line) for line in
+              (Path(lane.environment["HOME"]) / "lock-states.jsonl").read_text().splitlines()]
+    updates = [index for index, (operation, _held) in enumerate(states) if operation == "update-service"]
+    during = states[updates[0] - 1:updates[-1] + 2]
+    assert during[0][0] == during[-1][0] == "describe-services"
+    assert all(held for _operation, held in during)
+    assert states[0] == ["describe-services", False]
 
 
 def test_ship_done_marker_without_local_confirmation_rebuilds(lane):
