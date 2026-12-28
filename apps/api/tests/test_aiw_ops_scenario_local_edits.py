@@ -6,6 +6,7 @@ import shutil
 import httpx
 import pytest
 
+from scripts import aiw_ops  # noqa: F401  (puts aiw_ops_lib on the import path)
 from aiw_ops_lib import core, scenario_bundles
 from scenario_bundle_fixtures import SMOKE, bundle_library, imported, material, revisions, smoke_bundle
 from test_aiw_ops_scenarios import edit_queue, export_handler, ops, state
