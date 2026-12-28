@@ -40,7 +40,7 @@ def test_managed_secrets_rejects_undersized_resolved_jwt_key(monkeypatch):
     monkeypatch.setattr(settings, "managed_secrets_required", True)
     monkeypatch.setattr(settings, "jwt_signing_keys_secret_id", "secret-id")
     monkeypatch.setattr(settings, "jwt_active_kid", "v1")
-    monkeypatch.setattr(secrets, "_fetch_secret_string", lambda _secret_id: '{"v1":"too-short"}')
+    monkeypatch.setattr(secrets, "fetch_secret_string", lambda _secret_id: '{"v1":"too-short"}')
 
     with pytest.raises(RuntimeError, match="jwt_signing_key_too_short"):
         load_managed_secrets()

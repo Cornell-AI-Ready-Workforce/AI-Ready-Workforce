@@ -60,6 +60,14 @@ data "aws_iam_policy_document" "staging_task_boundary" {
   }
 
   statement {
+    sid     = "ReadTenantSsoSecrets"
+    actions = ["secretsmanager:GetSecretValue"]
+    resources = [
+      "arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:aiw/sso/*",
+    ]
+  }
+
+  statement {
     sid       = "ReadRdsManagedMasterSecret"
     actions   = ["secretsmanager:GetSecretValue"]
     resources = ["arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:rds!db-*"]

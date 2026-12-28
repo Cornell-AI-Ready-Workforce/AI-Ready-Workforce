@@ -57,6 +57,13 @@ membership.
 The `sso_auto_provision` and `sso_account_link` audit rows hold no `email` key;
 they identify the user by user id. When an IdP uses the email as `sub`, the user
 id and `provider_identity` contain the address. Older rows keep `email`.
+After it consumes the login state, the OIDC callback resolves `client_secret_ref`
+through AWS Secrets Manager. A failed read ends that login; the user starts again. The name must be `aiw/sso/<tenant_id>/<name>`.
+The tenant ID must match the login tenant exactly. The name is one nonempty
+segment. ARNs, other prefixes and `..` are forbidden. Enable managed secrets
+and grant the API task role `secretsmanager:GetSecretValue` on `aiw/sso/*`,
+in its role policy and in its permissions boundary. Only an absent reference permits a literal `client_secret`.
+
 The callback consumes its SSO login state with one conditional update before the
 code exchange. Of two callbacks with one state, one passes and the other gets
 `SSO state has already been used`.

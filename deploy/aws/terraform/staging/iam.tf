@@ -223,6 +223,7 @@ data "aws_iam_policy_document" "runtime_task" {
     actions = ["secretsmanager:GetSecretValue"]
     resources = [
       aws_secretsmanager_secret.runtime["jwt-signing-keys"].arn,
+      "arn:aws:secretsmanager:${var.aws_region}:${var.aws_account_id}:secret:aiw/sso/*",
     ]
   }
 

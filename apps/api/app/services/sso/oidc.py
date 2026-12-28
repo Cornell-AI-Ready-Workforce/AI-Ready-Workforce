@@ -53,6 +53,7 @@ from app.core.principal_context import PrincipalContext, with_principal
 from app.services.org_directory import (
     get_active_membership,
 )
+from app.services.sso.client_secret import resolve_client_secret
 from app.services.sso.errors import INACTIVE_MEMBER_ERROR, SSOError
 from app.services.sso.provisioning import provision_membership, require_active_user
 from app.repositories.organization_lookup import (
@@ -458,16 +459,11 @@ def _configured_id_token_algorithms(
     return algorithms or default
 
 
-def _resolve_hs_id_token_signing_key(sso_config: dict[str, Any]) -> str:
+def _resolve_hs_id_token_signing_key(sso_config: dict[str, Any], client_secret: str) -> str:
     """Return the symmetric key used to verify demo/shared-secret ID tokens."""
     secret = sso_config.get("id_token_signing_secret")
     if not isinstance(secret, str) or not secret:
-        # Fall back to client_secret_ref's resolved value — many IdPs use
-        # the client_secret as the HS256 signing key for a "shared secret"
-        # demo flow, and our test harness uses that pattern.
-        secret = sso_config.get("client_secret_ref") or sso_config.get(
-            "client_secret"
-        )
+        secret = client_secret
     if not isinstance(secret, str) or not secret:
         raise SSOError(
             "tenant SSO config has no id_token_signing_secret or client_secret"
@@ -517,6 +513,7 @@ def _resolve_jwks_id_token_key(
 def _resolve_id_token_verification_key(
     *,
     sso_config: dict[str, Any],
+    client_secret: str,
     id_token: str,
 ) -> tuple[Any, list[str]]:
     jwks_uri = sso_config.get("jwks_uri")
@@ -537,7 +534,8 @@ def _resolve_id_token_verification_key(
             "verification is not permitted in production — configure an "
             "asymmetric IdP (jwks_uri)"
         )
-    return _resolve_hs_id_token_signing_key(sso_config), _configured_id_token_algorithms(
+    key = _resolve_hs_id_token_signing_key(sso_config, client_secret)
+    return key, _configured_id_token_algorithms(
         sso_config,
         default=["HS256"],
     )
@@ -662,7 +660,8 @@ def complete_login(*, jti: str, code: str, tenant_id: str) -> SSOLoginResult:
         )
 
     state_row = _consume_state(jti, expected_tenant_id=tenant_id)
-    client_secret = sso.get("client_secret_ref") or sso.get("client_secret") or ""
+    # After the state check, so that a request without a valid login cannot start a secret read.
+    client_secret = resolve_client_secret(sso, tenant_id)
 
     tokens = exchange_code_for_tokens(
         token_endpoint=token_endpoint,
@@ -678,6 +677,7 @@ def complete_login(*, jti: str, code: str, tenant_id: str) -> SSOLoginResult:
 
     signing_key, algorithms = _resolve_id_token_verification_key(
         sso_config=sso,
+        client_secret=client_secret,
         id_token=id_token,
     )
     try:

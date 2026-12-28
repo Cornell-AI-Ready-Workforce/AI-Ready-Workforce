@@ -6,7 +6,7 @@ from app.core.config import get_settings
 from app.core.token_secrets import validate_jwt_signing_keys
 
 
-def _fetch_secret_string(secret_id: str) -> str:
+def fetch_secret_string(secret_id: str) -> str:
     settings = get_settings()
     try:
         import boto3  # type: ignore[import-untyped]  # boto3 ships no type stubs
@@ -18,7 +18,7 @@ def _fetch_secret_string(secret_id: str) -> str:
     secret = response.get("SecretString")
     if not isinstance(secret, str) or not secret.strip():
         raise RuntimeError("secrets_manager_empty_secret")
-    return secret.strip()
+    return secret
 
 
 def load_managed_secrets() -> None:
@@ -28,7 +28,7 @@ def load_managed_secrets() -> None:
         settings.managed_secrets_enabled
         and settings.jwt_signing_keys_secret_id
     ):
-        raw = _fetch_secret_string(settings.jwt_signing_keys_secret_id)
+        raw = fetch_secret_string(settings.jwt_signing_keys_secret_id)
         payload = json.loads(raw)
         if not isinstance(payload, dict) or not payload:
             raise RuntimeError("jwt_signing_keys_secret_invalid")

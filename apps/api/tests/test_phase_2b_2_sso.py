@@ -31,6 +31,8 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import secrets
+from app.core.config import get_settings
 from app.core.security import issue_access_token
 from app.db.session import SessionLocal
 from app.models.identity import UserIdentityModel
@@ -141,12 +143,19 @@ def _rs_id_token(
     )
 
 
+@pytest.fixture(autouse=True)
+def _managed_oidc_secret(monkeypatch):
+    monkeypatch.setattr(get_settings(), "managed_secrets_enabled", True)
+    monkeypatch.setattr(secrets, "fetch_secret_string", lambda _: "synthetic-client-secret")
+
+
 def _set_sso_config(
     client,
     admin_headers,
     *,
     auto_provision: bool = True,
     default_role: str = "hiring_specialist",
+    tenant_id: str = "tenant_a",
 ) -> None:
     response = client.put(
         "/v1/admin/tenant/config",
@@ -158,7 +167,7 @@ def _set_sso_config(
                 "authorization_endpoint": _IDP_AUTHORIZATION_ENDPOINT,
                 "token_endpoint": _IDP_TOKEN_ENDPOINT,
                 "client_id": _IDP_AUDIENCE,
-                "client_secret_ref": "AIW_TEST_OIDC_CLIENT_SECRET",
+                "client_secret_ref": f"aiw/sso/{tenant_id}/oidc",
                 "id_token_signing_secret": _IDP_HS_KEY,
                 "redirect_uri": "http://localhost:3000/sso/callback",
                 "auto_provision": auto_provision,
@@ -182,7 +191,7 @@ def _set_rs256_sso_config(client, admin_headers) -> None:
                 "jwks_uri": _IDP_JWKS_URI,
                 "id_token_algorithms": ["RS256"],
                 "client_id": _IDP_AUDIENCE,
-                "client_secret_ref": "AIW_TEST_OIDC_CLIENT_SECRET",
+                "client_secret_ref": "aiw/sso/tenant_a/oidc",
                 "redirect_uri": "http://localhost:3000/sso/callback",
                 "auto_provision": True,
                 "default_role": "hiring_specialist",
@@ -202,7 +211,7 @@ def _set_discovery_sso_config(client, admin_headers) -> None:
                 "issuer": _IDP_ISSUER,
                 "discovery_url": _IDP_DISCOVERY_URL,
                 "client_id": _IDP_AUDIENCE,
-                "client_secret_ref": "AIW_TEST_OIDC_CLIENT_SECRET",
+                "client_secret_ref": "aiw/sso/tenant_a/oidc",
                 "redirect_uri": "http://localhost:3000/sso/callback",
                 "auto_provision": True,
                 "default_role": "hiring_specialist",
@@ -458,7 +467,7 @@ def test_callback_rejects_invite_identity_owned_only_by_another_tenant(
             ).access_token
         )
     }
-    _set_sso_config(client, tenant_b_headers, auto_provision=True)
+    _set_sso_config(client, tenant_b_headers, auto_provision=True, tenant_id="tenant_b")
     invited_user_id = "invite:" + "9" * 64
     ensure_user(
         invited_user_id,
@@ -1299,7 +1308,7 @@ def test_callback_endpoint_returns_org_slug_for_seeded_organization(
         organization_id="org_aiw-demo",
         org_slug="aiw-demo",
     ).access_token
-    _set_sso_config(client, {"Authorization": f"Bearer {admin_token}"})
+    _set_sso_config(client, {"Authorization": f"Bearer {admin_token}"}, tenant_id="org_aiw-demo")
     state = sso_module.start_login(tenant_id="org_aiw-demo")
     monkeypatch.setattr(
         oidc_module,
@@ -1322,7 +1331,6 @@ def test_dev_portal_disabled_blocks_dev_login(monkeypatch, client) -> None:
     """When AIW_DEV_PORTAL_ENABLED=False, /v1/dev/* returns 404."""
     monkeypatch.setenv("AIW_DEV_PORTAL_ENABLED", "false")
     # Re-import settings to apply the env override.
-    from app.core.config import get_settings
     get_settings.cache_clear()  # type: ignore[attr-defined]
 
     resp = client.post(

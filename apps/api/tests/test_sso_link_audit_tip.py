@@ -1,6 +1,7 @@
 """SSO account linking locks only the newest audit row of its tenant."""
 from app.services import sso as sso_module
 from app.services.org_directory import ensure_membership, ensure_user
+from test_phase_2b_2_sso import _managed_oidc_secret as _managed_oidc_secret
 from test_phase_2b_2_sso import _id_token, _set_sso_config, oidc_module
 from test_staff_list_batching import _reads_from
 

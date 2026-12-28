@@ -16,6 +16,7 @@ from app.repositories.store import store
 from app.services import sso as sso_module
 from app.services.org_directory import ensure_membership, ensure_user
 from app.services.sso import oidc as oidc_module
+from test_phase_2b_2_sso import _managed_oidc_secret as _managed_oidc_secret
 from test_phase_2b_2_sso import _IDP_ISSUER, _id_token, _set_sso_config
 
 SSO_USER = f"sso:{_IDP_ISSUER}:user-from-idp"
