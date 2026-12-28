@@ -1,5 +1,6 @@
 """A tracked scenario folder keeps its local bytes through pull, import and push."""
 import json
+import re
 import shutil
 
 import httpx
@@ -228,3 +229,20 @@ def test_pin_atomically_restores_read_only_binding(tmp_path, monkeypatch):
     assert snapshot(folder) == before
     assert installed == [binding, binding]
     assert binding.stat().st_mode & 0o777 == 0o444
+
+
+@pytest.mark.parametrize('name', ['manifest.yaml', 'publish.yaml'])
+def test_pull_keeps_a_file_with_reordered_keys(ops, client, operator_headers, tmp_path, name):
+    scenario_id = imported(client, operator_headers)
+    folder = tmp_path / 'pulled'
+    pull = ('scenarios', 'pull', scenario_id, '--dir', folder)
+    assert ops(*pull)[0] == 0
+    path = folder / name
+    entries = re.split(r'(?m)^(?=\w)', path.read_text(encoding='utf-8'))[1:]
+    reordered = ''.join(reversed(entries)).encode()
+    assert reordered != path.read_bytes()
+    path.write_bytes(reordered)
+    code, _, error = ops(*pull)
+    assert code == core.INPUT
+    assert 'local changes' in error['detail']
+    assert path.read_bytes() == reordered

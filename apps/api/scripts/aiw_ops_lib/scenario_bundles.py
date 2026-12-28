@@ -50,7 +50,8 @@ def _dump(value) -> str:
 
 
 def _render(bundle: dict) -> dict[PurePosixPath, str]:
-    """Every file of the folder, by relative path."""
+    """Every file of the folder, by relative path. The key order never depends on the source, so a compare sees a local reorder."""
+    bundle = json.loads(canonical(bundle))
     materials_dir, publish_name = _layout(bundle['manifest'])
     files = {PurePosixPath(MANIFEST): _dump(bundle['manifest'])}
     if bundle['publish'] is not None:
