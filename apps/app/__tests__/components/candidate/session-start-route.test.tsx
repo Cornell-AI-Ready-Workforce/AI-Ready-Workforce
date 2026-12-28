@@ -109,8 +109,8 @@ describe("candidate session start route", () => {
     )
     expect(container.querySelector("img")).toHaveAttribute("src", "/brand/logo.png")
     expect(container.querySelector("img")).toHaveAttribute("aria-hidden", "true")
-    expect(container.querySelector("img")).toHaveAttribute("width", "72")
-    expect(container.querySelector("img")).toHaveAttribute("height", "72")
+    expect(container.querySelector("img")).toHaveAttribute("width", "86")
+    expect(container.querySelector("img")).toHaveAttribute("height", "86")
     expect(Array.from(container.querySelectorAll("p"), (p) => p.textContent?.trim())).toEqual([
       "In the following simulation, you will step into a role and work through a realistic task inside a workspace that looks like a common AI tool (e.g., Claude, ChatGPT). You will receive a scenario, a set of source materials, and a deliverable or final work product to complete. Everything you need is provided here in the simulation center, so you should not consult outside sources and you do not need prior background.",
       "Carefully read the task description on the next page and use your best judgement on how to work through the task. You can read the source materials and produce the requested output directly in your workspace. You will have access to an AI assistant within the workspace which you should use to help you with the task.",

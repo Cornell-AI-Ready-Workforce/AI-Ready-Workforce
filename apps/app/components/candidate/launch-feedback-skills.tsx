@@ -5,7 +5,7 @@ import type { components } from "@/lib/aiw/api-schema"
 export type ScoringDimensions = components["schemas"]["SessionDetail"]["scoring_dimensions"]
 type ScoringDimension = NonNullable<ScoringDimensions>[number]
 
-const STRONG = "block text-[17px] font-semibold text-[var(--color-heading)]"
+const STRONG = "font-semibold text-[var(--color-heading)]"
 
 // The launch page's skill lines, in framework order.
 const SKILL_LINES: readonly { key: ScoringDimension; line: ReactNode }[] = [
@@ -30,11 +30,9 @@ export function LaunchFeedbackSkills({ scoringDimensions }: { scoringDimensions:
   const scored = new Set(scoringDimensions ?? [])
   const shown = SKILL_LINES.filter((skill) => scored.size === 0 || scored.has(skill.key))
   return (
-    <div className="flex flex-col gap-5 border-t border-[var(--color-border-default)] pt-7 text-[17px] leading-[1.6] text-[var(--color-label)] lg:col-span-2">
+    <div className="flex flex-col gap-3 border-t border-[var(--color-border-default)] pt-7 text-[17px] leading-[1.65] text-[var(--color-label)]">
       <p>{feedbackLead(scored.size === 0 ? 0 : shown.length)}</p>
-      <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
-        {shown.map((skill) => <p key={skill.key} className="text-[16px] leading-[1.55]">{skill.line}</p>)}
-      </div>
+      {shown.map((skill) => <p key={skill.key}>{skill.line}</p>)}
     </div>
   )
 }
