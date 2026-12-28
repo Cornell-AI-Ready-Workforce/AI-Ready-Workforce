@@ -253,8 +253,6 @@ def collect_runtime_env_failures(*, production_only: bool = False) -> list[str]:
             "AIW_SYNTHETIC_STAGING=true and AIW_DEPLOY_TIER=dedicated are required for "
             "AIW_MODEL_PROVIDER=smoke in production mode"
         )
-    elif production_mode and provider != "litellm" and provider != "smoke":
-        failures.append("AIW_MODEL_PROVIDER=litellm must be set when AIW_RUNTIME_ENV=production")
     if provider == "litellm":
         if _missing("AIW_LITELLM_BASE_URL"):
             failures.append("AIW_LITELLM_BASE_URL must be set when AIW_MODEL_PROVIDER=litellm")

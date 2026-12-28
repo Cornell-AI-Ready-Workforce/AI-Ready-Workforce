@@ -163,12 +163,10 @@ export class OperationalTelemetry {
 
 // Raw samples preserve CloudWatch percentiles; aggregated OTLP histograms do not.
 export function emitDuration(service: "aiw-app" | "aiw-browser", operation: string, seconds: number, outcome: string, timestamp = Date.now()): void {
-  try {
     console.log(JSON.stringify({
       _aws: { Timestamp: timestamp, CloudWatchMetrics: [{ Namespace: "AIW/Service", Dimensions: [["service.name", "operation", "outcome"]], Metrics: [{ Name: "aiw.operation.duration", Unit: "Seconds" }] }] },
       "service.name": service, operation, outcome, "aiw.operation.duration": seconds,
     }))
-  } catch { console.error("Operational metric export failed") }
 }
 
 let runtime: OperationalTelemetry | undefined

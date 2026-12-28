@@ -2,8 +2,6 @@
 
 QA_DATABASE_CONTAINER ?= aiw-qa-postgres
 QA_DATABASE_PORT ?= 55433
-QA_DATABASE_OWNER_URL ?= postgresql+psycopg://aiw:aiw@127.0.0.1:$(QA_DATABASE_PORT)/aiw
-QA_DATABASE_URL ?= postgresql+psycopg://aiw_app:aiw_app@127.0.0.1:$(QA_DATABASE_PORT)/aiw
 CANDIDATE_WORKSPACE_LIVE_QA_MODE ?= inline-cowork
 AWS_STAGING_TERRAFORM_DIR ?= deploy/aws/terraform/staging
 AWS_STAGING_BACKEND_CONFIG ?= $(AWS_STAGING_TERRAFORM_DIR)/backend.hcl

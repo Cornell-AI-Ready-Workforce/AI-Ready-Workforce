@@ -83,7 +83,6 @@ from app.models.organizations import (
 class SSOStartState:
     jti: str
     nonce: str
-    code_verifier: str
     authorize_url: str
     expires_at: datetime
 
@@ -610,7 +609,6 @@ def start_login(
     return SSOStartState(
         jti=jti,
         nonce=nonce,
-        code_verifier=verifier,
         authorize_url=authorize_url,
         expires_at=expires_at,
     )

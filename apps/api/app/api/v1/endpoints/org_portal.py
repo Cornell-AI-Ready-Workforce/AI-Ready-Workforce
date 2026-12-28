@@ -88,8 +88,6 @@ def replace_org_entry(organization_id: str, payload: OrgEntryConfig, operator: O
 
 
 def portal_staff(user: Annotated[UserContext, Depends(get_user_context)]):
-    from fastapi import HTTPException
-
     with get_session_for_current_tenant() as db:
         org_portal.require_feature(db, user.organization_id, "team")
     if user.role not in WS23_ROLES:
@@ -98,8 +96,6 @@ def portal_staff(user: Annotated[UserContext, Depends(get_user_context)]):
 
 
 def portal_admin(user: Annotated[UserContext, Depends(portal_staff)]):
-    from fastapi import HTTPException
-
     if user.role != "org_admin":
         raise HTTPException(403, "Forbidden")
     return user

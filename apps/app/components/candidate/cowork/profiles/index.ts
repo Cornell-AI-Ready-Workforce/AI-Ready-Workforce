@@ -10,8 +10,6 @@ import { DOCUMENT_CSS } from "./document"
 import { MAIL_CSS } from "./email"
 import { SPREADSHEET_CSS } from "./spreadsheet"
 
-export { PARTICIPANT_NAME } from "./email"
-
 const PROFILE_CSS: Partial<Record<NonNullable<WorkspaceProfile>, string>> = {
   document: DOCUMENT_CSS,
   email: MAIL_CSS,

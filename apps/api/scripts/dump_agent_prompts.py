@@ -346,8 +346,6 @@ def dump(*, pack, out):
         scratch = run_scratch_capture(pack)
         capture.calls.extend(scratch['calls'])
         capture.live_calls += scratch['live_calls']
-        for call in scratch['calls']:
-            capture.omissions.pop(call['purpose'], None)
     except NotReproduced as error:
         for purpose in ('candidate_workspace_assistant_turn', 'research_segments'):
             capture.omissions[purpose] = str(error)

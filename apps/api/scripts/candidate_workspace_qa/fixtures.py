@@ -37,19 +37,6 @@ from scripts.candidate_workspace_qa.common import (
 )
 
 
-# ─────────────────────────────────────────────────────────────────
-# WS10 B4 criterion-4 QA — fixture-free brief render + backend-unavailable block.
-# Scenario 1: seed a cowork session with a frozen `policy.cowork_brief` and assert
-# the brief renders on the real candidate route. Scenario 2: on a second such
-# session, fault-inject a workspace GET failure (patch window.fetch for workspace
-# requests) and assert the full-surface blocking state — identified by the
-# `cowork-workspace-blocked` marker (distinct from the right rail's transient
-# alert) with the composer gone (rule 6). Copy is not asserted, so the pending
-# rule-10 blocking copy pick does not invalidate this QA.
-#
-# DEFERRED: the live browser RUN belongs to the orchestrator (needs the demo
-# stack). The pure helpers below are unit-tested; the browser flow is not run here.
-# ─────────────────────────────────────────────────────────────────
 
 
 def _cowork_brief_snapshot() -> dict[str, Any]:

@@ -191,9 +191,6 @@ def stream_completion(
 ) -> ModelResponse:
     from litellm import Timeout, stream_chunk_builder
 
-    state.received = False
-    state.first_chunk_ms = state.first_output_ms = None
-    state.reported_usage = None
     # Use the provider-passed attempt timeout, including remaining turn time on retries.
     # Workspace limits use assistant_turn_request_timeout_seconds; the stale window adds
     # the lifecycle margin (_assistant_turn_stale_after).

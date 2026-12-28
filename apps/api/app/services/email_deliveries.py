@@ -540,8 +540,6 @@ def list_assessment_email_deliveries_by_participant_ids(
             .all()
         )
         for row in rows:
-            if row.assessment_participant_id is None:
-                continue
             deliveries_by_participant_id[
                 UUID(row.assessment_participant_id)
             ].append(email_delivery_from_model(row))

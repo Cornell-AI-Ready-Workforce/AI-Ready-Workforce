@@ -192,7 +192,6 @@ ERROR_CODE_BY_DETAIL_PREFIX: tuple[tuple[str, str], ...] = (
         "pending_invite_exists",
     ),
     ("Case blueprint validation failed:", "blueprint_validation_failed"),
-    ("workspace unavailable:", "workspace_unavailable"),
     ("unknown_template:", "blueprint_validation_failed"),
     ("unknown_block:", "blueprint_validation_failed"),
     ("unknown_tool:", "blueprint_validation_failed"),

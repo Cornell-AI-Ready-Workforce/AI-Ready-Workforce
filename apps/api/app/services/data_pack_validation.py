@@ -366,7 +366,6 @@ def _validate_variant_material_references(
             referenced_filenames.extend(
                 (Path(reference.strip()).name, None)
                 for reference in variant.artifact_refs
-                if isinstance(reference, str)
             )
             for filename, span in referenced_filenames:
                 if filename.lower() not in allowed_filenames:

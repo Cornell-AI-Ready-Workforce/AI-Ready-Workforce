@@ -4,7 +4,6 @@ import argparse
 import os
 import re
 import sys
-from urllib.parse import quote, urlparse, urlunparse
 
 from sqlalchemy import create_engine, text
 
@@ -31,19 +30,6 @@ def alter_runtime_role_sql(*, role_name: str, password: str) -> str:
         f"ALTER ROLE {quote_pg_identifier(role_name)} WITH LOGIN PASSWORD "
         f"{quote_pg_literal(password)}"
     )
-
-
-def runtime_url_from_owner_url(owner_url: str, *, role_name: str, password: str) -> str:
-    parsed = urlparse(owner_url)
-    if not parsed.scheme or not parsed.hostname:
-        raise ValueError("owner_url must be a complete SQLAlchemy/Postgres URL")
-    host = parsed.hostname
-    if ":" in host and not host.startswith("["):
-        host = f"[{host}]"
-    netloc = f"{quote(role_name, safe='')}:{quote(password, safe='')}@{host}"
-    if parsed.port is not None:
-        netloc = f"{netloc}:{parsed.port}"
-    return urlunparse(parsed._replace(netloc=netloc))
 
 
 def provision_runtime_role(*, owner_url: str, role_name: str, password: str) -> None:
@@ -159,7 +145,6 @@ def main() -> int:
     )
     parser.add_argument("--role-name", default=os.getenv("AIW_RUNTIME_ROLE", "aiw_app"))
     parser.add_argument("--password", default=os.getenv("AIW_RUNTIME_PASSWORD", "aiw_app"))
-    parser.add_argument("--print-runtime-url", action="store_true")
     args = parser.parse_args()
 
     provision_runtime_role(
@@ -168,8 +153,6 @@ def main() -> int:
         password=str(args.password),
     )
     print(f"runtime-role: OK role={args.role_name}")
-    if args.print_runtime_url:
-        print(runtime_url_from_owner_url(str(args.owner_url), role_name=str(args.role_name), password=str(args.password)))
     return 0
 
 

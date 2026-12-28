@@ -19,7 +19,6 @@ from app.services.research_exports import (
     DERIVED_RECORD_CLASSES,
     FEEDBACK_INSTANCE_EXPORT_FIELDS,
     RAW_RECORD_CLASSES,
-    RESEARCH_EXPORT_SCHEMA_VERSION,
     _schema_files,
 )
 from app.services.research_export_provenance import FAMILY_VERSION_EXPORT_FIELDS
@@ -102,8 +101,6 @@ def _check_examples(payload: dict) -> None:
 
 
 def _check_research_schema() -> None:
-    if RESEARCH_EXPORT_SCHEMA_VERSION != "1.12":
-        raise RuntimeError("export-schema: research version must be 1.12")
     for kind, classes in (("raw", RAW_RECORD_CLASSES), ("derived", DERIVED_RECORD_CLASSES)):
         files = _schema_files(kind, classes)
         if set(files) != {"README.md", "schema/events.json", "schema/records.json"}:

@@ -35,7 +35,6 @@ class TrustClass(str, Enum):
 
     CLIENT_OBSERVED = "client_observed"
     SERVER_AUTHORITATIVE = "server_authoritative"
-    LEGACY_UNKNOWN = "legacy_unknown"
 
 
 class EventValidationError(ValueError):

@@ -162,58 +162,6 @@ def _smoke_ai_assisted_assistant_hint(prompt: str) -> str:
     )
 
 
-def _smoke_changeset_json(prompt: str) -> str:
-    target = _smoke_workspace_target(prompt)
-    latest_revision = target.get("latest_revision")
-    latest = latest_revision if isinstance(latest_revision, dict) else {}
-    before_content: Any = latest.get("content")
-    after_content: Any
-    if isinstance(before_content, str) and (mode := html_mode(target)):
-        hunk = element_hunk(before_content, mode, target.get("element_id"))
-        after_content = before_content.replace(hunk["old_text"], hunk["new_text"], 1) if hunk else before_content
-    elif isinstance(before_content, str):
-        after_content = (
-            f"{before_content.rstrip()}\n\nSmoke-provider draft update."
-            if before_content.strip()
-            else "Smoke-provider draft update."
-        )
-    else:
-        after_content = before_content
-
-    title = str(target.get("title") or "writable workspace artifact").strip()
-    before_preview = (
-        before_content
-        if isinstance(before_content, str)
-        else json.dumps(before_content, sort_keys=True)
-    )
-    after_preview = (
-        after_content
-        if isinstance(after_content, str)
-        else json.dumps(after_content, sort_keys=True)
-    )
-    payload = {
-        "tool_name": "prepare_changeset",
-        "arguments": {
-            "summary": f"Update {title}",
-            "rationale": "Prepare a deterministic revision for the candidate permission gate.",
-            "operations": [
-                {
-                    "operation_type": "update_artifact",
-                    "target_artifact_id": str(target.get("artifact_id") or ""),
-                    "target_artifact_type": str(target.get("artifact_type") or ""),
-                    "base_revision_id": str(target.get("latest_revision_id") or ""),
-                    "operation_payload": {"content": after_content},
-                    "before_preview": before_preview,
-                    "after_preview": after_preview,
-                    "summary": f"Update {title}",
-                }
-            ],
-            "supersede_pending": False,
-        },
-    }
-    return json.dumps(payload, sort_keys=True)
-
-
 def _smoke_workspace_target(
     prompt: str,
     tool_history: tuple[AssistantToolExchange, ...] | None = None,
@@ -287,52 +235,6 @@ def _smoke_patch_arguments(
     if not path or not revision_id:
         return None
     title = str(read_output.get("title") or target.get("title") or path).strip()
-    if isinstance(content, dict):
-        latest_revision = target.get("latest_revision")
-        nested_content_hash = (
-            latest_revision.get("content_hash")
-            if isinstance(latest_revision, dict)
-            else None
-        )
-        content_hash = str(
-            target.get("content_hash") or nested_content_hash or ""
-        ).strip()
-        blocks = content.get("blocks")
-        editable = [
-            block
-            for block in (blocks if isinstance(blocks, list) else [])
-            if isinstance(block, dict)
-            and block.get("block_type") in {"heading", "paragraph", "list_item"}
-            and isinstance(block.get("block_id"), str)
-            and isinstance(block.get("text"), str)
-        ]
-        if len(content_hash) != 64 or not editable:
-            return None
-        block = editable[-1]
-        block_text = str(block["text"])
-        offset = len(block_text.encode("utf-16-le")) // 2
-        return {
-            "summary": f"Update {title}",
-            "rationale": "Prepare a deterministic revision for candidate review and approval.",
-            "files": [
-                {
-                    "path": path,
-                    "base_revision_id": revision_id,
-                    "base_content_hash": content_hash,
-                    "operations": [
-                        {
-                            "op": "replace_text",
-                            "block_id": str(block["block_id"]),
-                            "start_utf16": offset,
-                            "end_utf16": offset,
-                            "expected_text": "",
-                            "text": "\n\nSmoke-provider draft update.",
-                        }
-                    ],
-                }
-            ],
-            "supersede_pending": False,
-        }
     if not isinstance(content, str) or not content:
         return None
     if mode := html_mode(read_output):
@@ -354,12 +256,6 @@ def _json_line_value(prompt: str, label: str) -> Any:
     except json.JSONDecodeError:
         return None
 
-
-def _dimension_scores(prompt: str) -> list[float]:
-    raw = _json_line_value(prompt, "DIMENSION_SCORES_JSON")
-    if not isinstance(raw, dict):
-        return []
-    return [float(value) for value in raw.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
 
 
 # Candidate-brief templates for the structured variant request. Each template
@@ -665,8 +561,6 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
         return self._output(json.dumps(dict(card=card, tips=tips, review_conflicts=[])))
 
     def contextual_hint(self, prompt: str, *, context: LLMCallContext | None = None) -> ProviderOutput:
-        if context is not None and context.purpose == "assistant_changeset_prepare":
-            return self._output(_smoke_changeset_json(prompt))
         if "embedded in this assessment" in prompt:
             return self._output(_smoke_ai_assisted_assistant_hint(prompt))
         if "practice mode" in prompt:

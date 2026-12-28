@@ -122,9 +122,6 @@ export function fileDraftSaves(
     if (!artifact || !conflict || !onReadLatestArtifact || loadingLatest) return
     setLoadingLatest(true)
     setSaveError(null)
-    // The read is the only fallible step, and it is the only one inside the try:
-    // React Compiler cannot lower a `finally`, so a try/catch/finally around the
-    // whole body opts this component out of compilation.
     let updated: CandidateWorkspaceArtifact | null = null
     try {
       updated = await onReadLatestArtifact()

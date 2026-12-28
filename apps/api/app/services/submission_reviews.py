@@ -22,7 +22,6 @@ from app.schemas.contracts import (
     CalibrationSubmission,
     EmployerReviewQueueItem,
     HumanReviewRecord,
-    ReviewerAnchorRow,
     ReviewerDimensionScore,
     ReviewerEvidenceHighlightCreateRequest,
     ReviewerEvidenceHighlightRecord,
@@ -651,7 +650,6 @@ def get_submission_snapshot(
     # L539: every mode refuses a retired session; the blind page has no score, but its rating refuses.
     refuse_retired_score(session_id, tenant_id=user.tenant_id)
     cohort_median = _cohort_median(user.tenant_id)
-    anchors: list[ReviewerAnchorRow] = []
     blind_reviews = _blind_reviews(session_id, user.tenant_id)
     if review_mode == "blind_calibration":
         if _review_for_reviewer(session_id, user.tenant_id, user.user_id) is not None:
@@ -671,7 +669,6 @@ def get_submission_snapshot(
             cohort_median=None,
             ai_score=None,
             telemetry=[],
-            anchors=[],
             blindness_receipt=blindness_receipt_for(session, user.user_id),
             rater_scores=[],
         )
@@ -707,7 +704,6 @@ def get_submission_snapshot(
             cohort_median=cohort_median,
             ai_score=_score_to_five_point(report.score_result.overall_score) if report is not None else None,
             telemetry=_telemetry_for_session(session_id),
-            anchors=anchors,
             blindness_receipt=None,
             rater_scores=rater_scores,
         )
@@ -723,7 +719,6 @@ def get_submission_snapshot(
         cohort_median=cohort_median,
         ai_score=_score_to_five_point(report.score_result.overall_score) if report is not None else None,
         telemetry=_telemetry_for_session(session_id),
-        anchors=anchors,
     )
 
 

@@ -16,7 +16,6 @@ def _now() -> datetime:
 
 def ensure_default_cohort(tenant_id: str) -> dict[str, Any]:
     for payload in store.calibration_cohorts.values_where(tenant_id=tenant_id, cohort_id=DEFAULT_COHORT_ID):
-        if payload.get("tenant_id") == tenant_id and payload.get("cohort_id") == DEFAULT_COHORT_ID:
             return payload
     cohort_id = uuid4()
     payload = {
@@ -64,6 +63,5 @@ def record_submission_calibration(
 
 def get_calibration_record_for_session(session_id: UUID | str, *, tenant_id: str) -> dict[str, Any] | None:
     for payload in store.calibration_scores.values_where(tenant_id=tenant_id, session_id=str(session_id)):
-        if payload.get("tenant_id") == tenant_id and str(payload.get("session_id")) == str(session_id):
             return payload
     return None
