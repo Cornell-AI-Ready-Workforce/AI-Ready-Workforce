@@ -336,7 +336,7 @@ def test_lifecycle_failure_keeps_measured_route_and_only_safe_http_details(tmp_p
     manifest = tmp_path / "participants.json"
     manifest.write_text(json.dumps([{"tenant_id": "scale-1"}]))
     monkeypatch.setenv("AIW_SKIP_STARTUP_PROBE", "true")
-    monkeypatch.setattr(scale_workload, "configure", lambda _: None)
+    monkeypatch.setattr(scale_workload, "configure", lambda _, **kwargs: None)
     monkeypatch.setattr(scale_workload, "install_provider", lambda: None)
     monkeypatch.setattr(scale_plans, "check_runtime_role", lambda _: None)
     monkeypatch.setattr("sqlalchemy.create_engine", lambda *a, **k: MagicMock())
@@ -445,7 +445,7 @@ def test_gate_checks_generic_reads_and_after_trigger_work(tmp_path, monkeypatch,
     manifest = tmp_path / "participants.json"
     manifest.write_text('[{"tenant_id": "scale-0"}]')
     monkeypatch.setattr(seed_scale, "validate_target", lambda _: None)
-    monkeypatch.setattr(scale_workload, "configure", lambda _: None)
+    monkeypatch.setattr(scale_workload, "configure", lambda _, **kwargs: None)
     monkeypatch.setattr(scale_workload, "install_provider", lambda: None)
     monkeypatch.setattr(scale_plans, "check_runtime_role", lambda _: None)
     monkeypatch.setenv("AIW_SKIP_STARTUP_PROBE", "true")

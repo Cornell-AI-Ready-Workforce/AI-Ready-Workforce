@@ -30,7 +30,7 @@ def test_study_entry_limit_from_one_address(client, monkeypatch):
 
     with monkeypatch.context() as env:
         env.setattr(scale_workload.os, "environ", os.environ.copy())
-        scale_workload.configure("unused")
+        scale_workload.configure("postgresql+psycopg://aiw_scale_runtime:x@postgres:5432/aiw_scale_gate")
         limit = int(os.environ["AIW_ASSESSMENT_PUBLIC_RATE_LIMIT"])
     api = Path(__file__).resolve().parents[3] / "deploy/aws/ecs/task-definitions/api.json"
     settings = json.loads(api.read_text())["containerDefinitions"][0]["environment"]
@@ -204,6 +204,7 @@ def test_rig_keeps_turn_measurements_and_only_marks_known_pending_feedback(monke
     @api.post("/turn", status_code=201)
     def run_turn():
         import random
+        assert scale_workload.TURN_SEED.get() == 42
         assert scale_workload.MODEL_RNG.get().random() == random.Random(42).random()
         scale_workload.MODEL_DELAYS.get().extend([2.0, 3.0])
         return {"kind": "assistant_message"}
@@ -221,3 +222,17 @@ def test_rig_keeps_turn_measurements_and_only_marks_known_pending_feedback(monke
         timing = response.json()["_scale"]
         assert timing["X-Scale-Model-Calls"] == "2" and float(timing["X-Scale-Model-Delay-Ms"]) == 5000
         assert client.get("/debrief").json()["error_code"] == code
+
+
+@pytest.mark.parametrize("target", [
+    "aiw_scale_runtime:x@remote.example.test:5432/aiw_scale_gate",
+    "aiw_scale_runtime:x@postgres:5432/aiw_demo",
+    "aiw:x@postgres:5432/aiw_scale_gate",
+    "aiw_scale_runtime:x@postgres:5432/aiw_scale_gate?host=remote.example.test",
+    "aiw_scale_runtime:x@localhost:5433/aiw_scale_gate",
+])
+def test_scale_runtime_refuses_other_databases(monkeypatch, target):
+    from scripts import scale_workload
+    monkeypatch.setattr(os, "environ", os.environ.copy())
+    with pytest.raises(ValueError, match="Compose"):
+        scale_workload.configure("postgresql+psycopg://" + target)

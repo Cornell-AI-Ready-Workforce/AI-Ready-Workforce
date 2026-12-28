@@ -39,7 +39,7 @@
  "apps/api/scripts/render_aws_deploy_templates.py": 23371,
  "apps/api/scripts/scale_plans.py": 23990,
  "apps/api/scripts/seed_internal_testing.py": 30195,
- "apps/api/scripts/workspace_load.py": 30180,
+ "apps/api/scripts/workspace_load.py": 29044,
  "apps/api/tests/test_assessment_invite_delivery.py": 41426,
  "apps/api/tests/test_assessment_runs.py": 22406,
  "apps/api/tests/test_assistant_policy.py": 37184,

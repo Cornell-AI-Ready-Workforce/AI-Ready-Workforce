@@ -31,8 +31,13 @@ def log_events(lines):
 
 def apply_server_latencies(report, lines):
     samples, seen = defaultdict(list), set()
+    calls = defaultdict(list)
     requests = report["request_routes"]
     for _, event in log_events(lines):
+        if event.get("event") == "scale_model_call":
+            delay = event.get("delay_ms")
+            if isinstance(delay, (int, float)) and math.isfinite(delay) and delay >= 0:
+                calls[event.get("seed")].append(delay)
         if event.get("event") != "request_completed":
             continue
         request_id = event.get("request_id")
@@ -43,6 +48,16 @@ def apply_server_latencies(report, lines):
             continue
         seen.add(request_id)
         samples[requests[request_id]].append(latency)
+    if report.get("expected_outcomes", {}).get("completed_after_acceptance"):
+        for turn in report["turns"]:
+            if turn["outcome"] != "completed_after_acceptance":
+                continue
+            delays = calls[turn["seed"]]
+            if not delays:
+                report["failures"].append("missing_model_delay_measurement")
+                continue
+            turn.update(measurement_received=True, model_calls=len(delays), synthetic_delay_ms=sum(delays))
+        check_assistant_turns(report)
     report["server_routes"] = {route: latency_summary(values) for route, values in samples.items()}
     counts = Counter(requests.values())
     for route, budget in report["p95_budgets_ms"].items():
@@ -87,25 +102,40 @@ def add_capacity_report(report, stats, services, lines):
     report["passed"] = not report["failures"]
 
 
-def client_latency_checks(routes, web_routes, max_p95_ms, model_delays, completed_turn_ms,
-                          turn_overheads, turn_overhead_ms):
+def client_latency_checks(routes, web_routes, max_p95_ms):
     budgets = {route: max_p95_ms for route in ("progress", "conversation", "artifacts", "artifact_save")}
     budgets.update({route: 5000 for route in ("ready", "launch", "preflight", "study_entry", "task_2_launch")
                     if route in routes})
     budgets.update({route: max_p95_ms for route in ("debrief", "scoring_job", "self_assessment_get", "feedback_chat")
                     if route in routes})
     budgets.update({route: max_p95_ms for route in web_routes if route != "assistant_turn"})
-    if model_delays:
-        budgets["assistant_turn"] = latency_summary(model_delays)["p95_ms"] + turn_overhead_ms
-    budget_latencies = {route: values["p95_ms"] for route, values in routes.items()}
-    if completed_turn_ms:
-        budget_latencies["assistant_turn"] = latency_summary(completed_turn_ms)["p95_ms"]
-    failures = []
-    for route, budget in budgets.items():
-        if route in web_routes or route == "assistant_turn":
-            if budget_latencies.get(route, math.inf) > budget:
-                side = "client " if route in web_routes else ""
-                failures.append(f"{route}: {side}p95 exceeds {budget} ms")
-    if turn_overheads and latency_summary(turn_overheads)["p95_ms"] > turn_overhead_ms:
-        failures.append(f"assistant_turn: p95 overhead exceeds {turn_overhead_ms} ms")
+    failures = [f"{route}: client p95 exceeds {budget} ms" for route, budget in budgets.items()
+                if route in web_routes and routes.get(route, {}).get("p95_ms", math.inf) > budget]
     return budgets, failures
+
+
+def check_assistant_turns(report):
+    measured = [t for t in report["turns"] if t["measurement_received"]]
+    completed = [t for t in measured if "elapsed_ms" in t]
+    calls = Counter(str(t["model_calls"]) for t in measured)
+    report["model_calls_per_turn"] = dict(calls)
+    failures = report["failures"]
+    if len({t["participant"] for t in completed}) != report["participants"]:
+        failures.append("missing_measured_assistant_turn")
+    if any(count != "2" for count in calls):
+        failures.append("assistant_turn: expected one tool call and one answer")
+    delays = [t["synthetic_delay_ms"] for t in completed]
+    overheads = [max(0, t["elapsed_ms"] - t["synthetic_delay_ms"]) for t in completed]
+    report["model_delay_ms"] = latency_summary(delays) if delays else None
+    report["assistant_overhead_ms"] = latency_summary(overheads) if overheads else None
+    if completed:
+        limit = report["assistant_overhead_budget_ms"]
+        budget = report["model_delay_ms"]["p95_ms"] + limit
+        report["p95_budgets_ms"]["assistant_turn"] = budget
+        if latency_summary([t["elapsed_ms"] for t in completed])["p95_ms"] > budget:
+            side = "client " if "assistant_turn" in report["app_requests_by_route"] else ""
+            failures.append(f"assistant_turn: {side}p95 exceeds {budget} ms")
+        if report["assistant_overhead_ms"]["p95_ms"] > limit:
+            failures.append(f"assistant_turn: p95 overhead exceeds {limit} ms")
+    if failures:
+        report["passed"] = False

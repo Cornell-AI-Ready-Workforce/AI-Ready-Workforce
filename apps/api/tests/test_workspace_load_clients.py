@@ -59,3 +59,20 @@ def test_batch_closes_each_authorization_client(fail, monkeypatch):
     assert len(clients) == 3
     assert set(clients) == set().union(*by_authorization.values())
     assert all(client.is_closed for client in clients)
+
+
+def test_batch_rejects_remote_primary_before_entry(monkeypatch):
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: pytest.fail("created client"))
+    with pytest.raises(ValueError, match="loopback"):
+        asyncio.run(run_batch_load("https://remote.example.test", [{"study_entry": {}}]))
+
+
+def test_expired_work_window_fails_without_a_turn(monkeypatch):
+    client = httpx.AsyncClient
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={}))
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: client(transport=transport, **kwargs))
+    report = asyncio.run(run_batch_load("http://localhost", [{"session_id": "s", "token": "t"}],
+                                        active_seconds=1e-30, launch_seconds=0))
+    assert report["turns"] == []
+    assert report["passed"] is False
+    assert "missing_measured_assistant_turn" in report["failures"]

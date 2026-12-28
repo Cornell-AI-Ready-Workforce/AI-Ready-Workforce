@@ -27,6 +27,8 @@ def debrief_state(feedback):
     """
     if not isinstance(feedback, dict) or feedback.get("scoring_protocol") != "steps_v1":
         return "debrief_shape_unknown"
+    if feedback.get("feedback_condition") not in ("ai_feedback", "ai_feedback_chat"):
+        return "debrief_shape_unknown"
     check = feedback.get("card_check")
     if not isinstance(check, dict) or check.get("status") not in ("ok", "rewritten", "failed"):
         return "debrief_shape_unknown"
@@ -66,30 +68,31 @@ async def post_submit(origin, root, headers, participant, *, request, lifecycle_
     else:
         lifecycle_failures["score_deadline"] += 1
         return False
-    chat_root = root + "/feedback-chat"
-    chat = await request("GET", chat_root, "feedback_chat", headers, conditional=True)
-    if not chat or not chat.get("available") or not chat.get("suggestion_chips"):
-        lifecycle_failures["feedback_chat_unavailable"] += 1
-        return False
-    exchange = await request("POST", chat_root + "/messages", "feedback_chat_post", headers,
-                             expected=202, json={"text": chat["suggestion_chips"][0]})
-    if exchange is None:
-        return False
-    reply_id = exchange["reply"]["id"]
-    chat_deadline = time.monotonic() + score_deadline_seconds
-    while time.monotonic() < chat_deadline:
-        began = time.monotonic()
+    if feedback["feedback_condition"] == "ai_feedback_chat":
+        chat_root = root + "/feedback-chat"
         chat = await request("GET", chat_root, "feedback_chat", headers, conditional=True)
-        reply = next((m for m in chat["messages"] if m["id"] == reply_id), None) if chat else None
-        if reply and reply["status"] == "delivered":
-            break
-        if reply and reply["status"] == "failed":
-            lifecycle_failures["feedback_chat_failed"] += 1
+        if not chat or not chat.get("available") or not chat.get("suggestion_chips"):
+            lifecycle_failures["feedback_chat_unavailable"] += 1
             return False
-        await asyncio.sleep(max(0, min(chat_deadline, began + chat_poll_seconds) - time.monotonic()))
-    else:
-        lifecycle_failures["feedback_chat_deadline"] += 1
-        return False
+        exchange = await request("POST", chat_root + "/messages", "feedback_chat_post", headers,
+                                 expected=202, json={"text": chat["suggestion_chips"][0]})
+        if exchange is None:
+            return False
+        reply_id = exchange["reply"]["id"]
+        chat_deadline = time.monotonic() + score_deadline_seconds
+        while time.monotonic() < chat_deadline:
+            began = time.monotonic()
+            chat = await request("GET", chat_root, "feedback_chat", headers, conditional=True)
+            reply = next((m for m in chat["messages"] if m["id"] == reply_id), None) if chat else None
+            if reply and reply["status"] == "delivered":
+                break
+            if reply and reply["status"] == "failed":
+                lifecycle_failures["feedback_chat_failed"] += 1
+                return False
+            await asyncio.sleep(max(0, min(chat_deadline, began + chat_poll_seconds) - time.monotonic()))
+        else:
+            lifecycle_failures["feedback_chat_deadline"] += 1
+            return False
     reflection = " ".join([SYNTHETIC_QA_BODY] * 2)
     if await request("POST", assessment + "/self-reflection", "self_reflection", headers,
                      expected=201, json={"did_well": reflection, "improve_next": reflection}) is None:

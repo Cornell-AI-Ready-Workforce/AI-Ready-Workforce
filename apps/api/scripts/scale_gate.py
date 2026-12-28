@@ -16,6 +16,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "apps/api"))
+from scripts.scale_replay_inputs import add_delay_options, delay_distributions, prepare_arrivals, workload_contract
+from scripts.scale_local import check_project, local_stack, remove_project_images
 from scripts.scale_latency import add_capacity_report, apply_server_latencies, latency_summary
 
 
@@ -130,24 +132,6 @@ def check_host_network(compose, port):
         ) from exc
 
 
-def remove_project_images(project, mode):
-    first_error = None
-    for service in (("api", "app") if mode == "load" else ("api",)):
-        image = f"{project}-{service}"
-        try:
-            exists = subprocess.run(["docker", "image", "inspect", image], cwd=ROOT,
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-            if exists.returncode == 0:
-                run(["docker", "image", "rm", image])
-            elif f"No such image: {image}" not in exists.stderr:
-                raise RuntimeError(f"Image inspect failed ({exists.returncode}): {exists.stderr.strip()}")
-        except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
-            if first_error is None:
-                first_error = exc
-    if first_error is not None:
-        raise first_error
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("plans", "load"))
@@ -155,7 +139,6 @@ def main():
     parser.add_argument("--tenants", type=int, default=2)
     parser.add_argument("--random-seed", type=int, default=406)
     parser.add_argument("--seed", type=int, default=406)
-    from scripts.scale_replay_inputs import add_delay_options, delay_distributions, prepare_arrivals, workload_contract
     add_delay_options(parser)
     parser.add_argument("--participants", type=int, default=200)
     parser.add_argument("--api-containers", type=int, default=3)
@@ -167,8 +150,6 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "output/db-scale")
     args = parser.parse_args()
     args.output = args.output.resolve()
-    if args.output.exists() and (not args.output.is_dir() or any(args.output.iterdir())):
-        parser.error(f"Use a new or empty --output directory. Existing output at {args.output}")
     if min(args.sessions, args.tenants, args.participants, args.api_containers,
            args.app_containers, args.worker_containers) < 1 or args.active_seconds <= 0:
         parser.error("Counts and duration must be positive")
@@ -178,6 +159,11 @@ def main():
         distributions = delay_distributions(args)
     except ValueError as exc:
         parser.error(str(exc))
+    with local_stack(args.output, parser) as project:
+        run_stack(args, parser, project, distributions)
+
+
+def run_stack(args, parser, project, distributions):
     assumptions = {"seed": args.seed, "distributions": distributions,
                    "workload": workload_contract(args) if args.mode == "load" else {},
                    "delay_assumption": "Capped lognormal; defaults: median 26 s, p95 109 s, cap 175 s.",
@@ -199,13 +185,12 @@ def main():
     os.environ["AIW_SCALE_DB_PORT"] = str(port)
     if port in {5432, 5433, 55433}:
         parser.error("Scale stack may not use an existing shared database port")
-    args.output.mkdir(parents=True, exist_ok=True)
-    project = f"aiw-scale-{os.getpid()}"
     compose = ["docker", "compose", "-p", project, "-f", "deploy/scale/compose.yml"]
     owner = f"postgresql+psycopg://aiw:aiw@127.0.0.1:{port}/aiw_scale_gate"
     stop, stats, stats_errors = threading.Event(), [], []
     sampler = None
-    driver = None
+    cidfile = args.output / "driver.cid"
+    building = False
     report_path = None
     services = {}
     def interrupted(signum, _frame):
@@ -222,7 +207,7 @@ def main():
                                         check=True, capture_output=True, text=True, timeout=15)
                 stats.extend({"elapsed_seconds": time.monotonic() - stats_started, **json.loads(line)}
                              for line in result.stdout.splitlines())
-            except (subprocess.SubprocessError, ValueError) as exc:
+            except (OSError, subprocess.SubprocessError, ValueError) as exc:
                 stats_errors.append(type(exc).__name__)
             stop.wait(5)
 
@@ -255,6 +240,7 @@ def main():
                 raise RuntimeError("Plan gate requires a fresh passing plans.json from this run")
         else:
             assumptions["replay_targets"] = prepare_arrivals(args.output / "participants.json", seed=args.seed)
+            building = True
             run([*compose, "up", "-d", "--build", "--wait", "--scale", f"api={args.api_containers}",
                  "--scale", f"worker={args.worker_containers}", "--scale", f"app={args.app_containers}",
                  "api", "worker", "app"],
@@ -277,7 +263,7 @@ def main():
             # Use the VM's loopback to avoid Colima's SSH port forward.
             # The host UID and GID let the driver read the private manifest and share reports.
             command = [
-                "docker", "run", "--rm", "--init", "--name", driver, "--network", "host",
+                "docker", "run", "--rm", "--init", "--name", driver, "--cidfile", str(cidfile), "--network", "host",
                 "--env", "AIW_SESSION_BINDING_SECRET",
                 "--ulimit", "nofile=65536:65536", "--user", f"{os.getuid()}:{os.getgid()}",
                 "-v", f"{args.output}:{args.output}", f"{project}-api",
@@ -296,12 +282,18 @@ def main():
             signal.signal(sig, signal.SIG_IGN)
         stop.set()
         try:
-            if driver is not None:
+            if cidfile.is_file():
+                driver = cidfile.read_text().strip()
+                cidfile.unlink()
+                if len(driver) != 64 or any(c not in "0123456789abcdef" for c in driver):
+                    raise RuntimeError("Invalid driver container ID")
                 removed = subprocess.run(["docker", "rm", "-f", "-v", driver], cwd=ROOT, capture_output=True, text=True)
                 if removed.returncode and f"No such container: {driver}" not in removed.stderr:
                     raise RuntimeError(f"Driver cleanup failed ({removed.returncode}): {removed.stderr.strip()}")
             if sampler:
                 sampler.join(timeout=20)
+                if sampler.is_alive():
+                    stats_errors.append("sampler_timeout")
                 (args.output / "container-stats.json").write_text(json.dumps({
                     "samples": stats, "errors": stats_errors, "services": services,
                 }, indent=2) + "\n")
@@ -311,9 +303,15 @@ def main():
                         "errors": stats_errors,
                     }, indent=2) + "\n")
             with (args.output / "containers.log").open("w") as log:
-                subprocess.run([*compose, "logs", "--no-color"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+                logs = subprocess.run([*compose, "logs", "--no-color"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
             if report_path is not None and report_path.is_file():
                 report = json.loads(report_path.read_text())
+                if logs.returncode:
+                    report["failures"].append("incomplete_container_logs")
+                if stats_errors:
+                    report["failures"].append("resource_sampling_failed")
+                if set(services) - {sample["Name"] for sample in stats}:
+                    report["failures"].append("missing_container_samples")
                 with (args.output / "containers.log").open() as lines:
                     apply_server_latencies(report, lines)
                     lines.seek(0)
@@ -324,17 +322,19 @@ def main():
                                   total_slots=args.worker_containers * 9)
         finally:
             try:
+                check_project(project, starting=False)
                 run([*compose, "down", "--volumes", "--remove-orphans"])
             finally:
                 try:
-                    remove_project_images(project, args.mode)
+                    if building:
+                        remove_project_images(project, run)
                 finally:
                     (args.output / "runtime-password").unlink(missing_ok=True)
                     os.environ.pop("AIW_SCALE_RUNTIME_PASSWORD", None)
                     for sig, handler in previous_handlers.items():
                         signal.signal(sig, handler)
-    if args.mode == "load" and (stats_errors or set(services) - {sample["Name"] for sample in stats}):
-        raise RuntimeError("Container resource sampling failed; inspect container-stats.json")
+    if logs.returncode:
+        raise RuntimeError("Incomplete container logs")
     if args.mode == "load" and not json.loads((args.output / "load.json").read_text())["passed"]:
         raise RuntimeError("Load gate failed; inspect load.json")
 

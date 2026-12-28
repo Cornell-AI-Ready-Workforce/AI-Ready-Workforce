@@ -15,11 +15,13 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from scripts.scale_artifacts import revision_payload
+from scripts.scale_local import require_local
 
 API_ROOT = Path(__file__).resolve().parents[1]
 # This is a development gate. Reuse authored synthetic fixtures without copying prompts.
 sys.path.insert(0, str(API_ROOT / "tests"))
 MODEL_DELAYS = ContextVar("scale_model_delays", default=None)
+TURN_SEED = ContextVar("scale_turn_seed", default=None)
 MODEL_RNG = ContextVar("scale_model_rng", default=None)
 
 
@@ -59,7 +61,12 @@ def install_pool_timing(service):
     telemetry.database_operation = timed
 
 
-def configure(database_url: str) -> None:
+def configure(database_url: str, *, container: bool = True) -> None:
+    if container:
+        require_local("database", database_url)
+    else:
+        from scripts.seed_scale import validate_target
+        validate_target(database_url)
     os.environ.update({
         "AIW_DATABASE_URL": database_url, "LITELLM_MODE": "PRODUCTION",
         "AIW_MODEL_PROVIDER": "smoke",
@@ -89,6 +96,7 @@ def create_api():
         delay_token = MODEL_DELAYS.set(delays)
         web_seed = request.query_params.get("scale_seed")
         draw = web_seed if web_seed is not None else request.headers.get("X-Scale-Seed", seed)
+        seed_token = TURN_SEED.set(int(draw))
         rng_token = MODEL_RNG.set(random.Random(int(draw)))
         try:
             response = await call_next(request)
@@ -112,6 +120,7 @@ def create_api():
         finally:
             MODEL_DELAYS.reset(delay_token)
             MODEL_RNG.reset(rng_token)
+            TURN_SEED.reset(seed_token)
 
     return BaseHTTPMiddleware(app, dispatch=model_delay_header)
 
@@ -134,6 +143,10 @@ def install_provider(latency_seconds: float | None = 0, *, seed: int = 406,
             delay = model_delay(MODEL_RNG.get() or rng) if latency_seconds is None else latency_seconds
             if (delays := MODEL_DELAYS.get()) is not None:
                 delays.append(delay)
+                # The background task keeps the request context after the HTTP 202.
+                logging.getLogger("aiw.scale").info(json.dumps({
+                    "event": "scale_model_call", "seed": TURN_SEED.get(), "delay_ms": delay * 1000,
+                }))
             time.sleep(delay)
             if not kwargs.get("tool_history"):
                 artifact = _smoke_workspace_context(prompt)["artifacts"][0]
@@ -201,7 +214,7 @@ def candidate_headers(candidate_id: str, tenant_id: str) -> dict:
     ).access_token}
 
 
-def create_catalog(client, tenant_id: str, manifest: Path) -> dict:
+def create_catalog(client, tenant_id: str, manifest: Path, *, feedback_condition="ai_feedback_chat") -> dict:
     from app.core.config import get_settings
     from app.core.principal_context import PrincipalContext, with_principal
     from app.core.security import issue_access_token, issue_platform_operator_token
@@ -230,7 +243,7 @@ def create_catalog(client, tenant_id: str, manifest: Path) -> dict:
     operator_token = issue_platform_operator_token(subject=subject).access_token
     operator = LocalClient(base_url="http://testserver", token=operator_token)
     admin = LocalClient(base_url="http://testserver", token=admin_token)
-    assigned = seed_bundle(operator, manifest, tenant_id, admin=admin, feedback_condition="ai_feedback_chat")
+    assigned = seed_bundle(operator, manifest, tenant_id, admin=admin, feedback_condition=feedback_condition)
     with SessionLocal() as db:
         db.get(OrganizationModel, tenant_id).study_entry_run_id = assigned["run_id"]
         db.commit()

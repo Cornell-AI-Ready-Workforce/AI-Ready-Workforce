@@ -174,7 +174,7 @@ def run_gate(database_url: str, manifest: Path, output: Path, time_budget_ms: fl
         raise ValueError("Require --baseline 2k plans.json whenever sessions is not 2000")
     arrival = json.loads(manifest.read_text())[0]
     staff_tenant_sessions = seed["sessions_by_tenant"][arrival["tenant_id"]]
-    workload.configure(database_url)
+    workload.configure(database_url, container=False)
     os.environ["AIW_SKIP_STARTUP_PROBE"] = "false"
     from app.main import app
     from fastapi.testclient import TestClient

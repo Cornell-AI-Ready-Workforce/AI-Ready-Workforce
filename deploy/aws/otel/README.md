@@ -97,12 +97,14 @@ Store the token manifest under ignored `output/` with mode 600. From the reposit
 ```sh
 chmod 600 output/workspace-load/participants.json
 mise exec -- uv run python apps/api/scripts/workspace_load.py \
+  --mode score-burst --participants 100 \
   --base-url https://YOUR-SYNTHETIC-STAGING-API \
   --manifest output/workspace-load/participants.json \
   --output output/workspace-load/report.json
 ```
 
-The command defaults to 100 participants, five active minutes, and five-second activity and polling intervals.
+The score burst uses 100 participants, five active minutes and five-second activity and polling intervals.
+Batch mode accepts only loopback origins.
 Run a fresh one-participant manifest with `--participants 1` for the initial end-to-end check.
 Repository policy requires a supervised end-to-end pass and owner sign-off before scaling simulation fleets.
 This setup does not provision participants, deploy telemetry, or execute a live-provider fleet automatically.

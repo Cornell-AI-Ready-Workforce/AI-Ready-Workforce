@@ -131,7 +131,7 @@ def test_load_unknown_format_fails_without_posting_content(outputs, monkeypatch,
 
 
 @pytest.mark.parametrize("profile", ["document", "email"])
-def test_bench_tool_turn_reads_either_output_profile(outputs, monkeypatch, profile):
+def test_bench_tool_turn_reads_either_output_profile(outputs, monkeypatch, profile, caplog):
     monkeypatch.setenv("LITELLM_MODE", "PRODUCTION")
     monkeypatch.setenv("AIW_DATABASE_URL", os.environ.get(
         "AIW_DATABASE_URL", "postgresql+psycopg://synthetic:synthetic@localhost:1/synthetic"))
@@ -144,7 +144,18 @@ def test_bench_tool_turn_reads_either_output_profile(outputs, monkeypatch, profi
     monkeypatch.setattr("time.sleep", sleeps.append)
     scale_workload.install_provider(0)
     provider = registry.SmokeProvider(agent_type="assistant")
-    read = provider.workspace_turn("")
+    import json
+    caplog.set_level("INFO", logger="aiw.scale")
+    seed = scale_workload.TURN_SEED.set(42)
+    delays = scale_workload.MODEL_DELAYS.set([])
+    try:
+        read = provider.workspace_turn("")
+    finally:
+        scale_workload.TURN_SEED.reset(seed)
+        scale_workload.MODEL_DELAYS.reset(delays)
+    assert [json.loads(r.message) for r in caplog.records if r.name == "aiw.scale"] == [
+        {"event": "scale_model_call", "seed": 42, "delay_ms": 0},
+    ]
     assert read.tool_name == "read" and read.arguments == {"artifact_id": artifact["artifact_id"]}
     exchange = AssistantToolExchange(tool_call_id=read.tool_call_id, tool_name="read", arguments=read.arguments,
                                      output={"content": artifact["latest_revision"]["content"]})

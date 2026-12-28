@@ -152,6 +152,15 @@ def seed_retry_checkpoints(conn):
     FROM interrupted"""), dict(version=VERSION, digest=checkpoint_digest(sample), sample=json.dumps(sample)))
 
 
+def seed_feedback(client, row):
+    condition = workload.debrief(client, row)["feedback_condition"]
+    if condition == "ai_feedback_chat":
+        workload.feedback_chat(client, row)
+        workload.score(row)
+    elif condition != "ai_feedback":
+        raise RuntimeError("Unexpected scale feedback condition")
+
+
 def seed_history_task_two(client, row, engine, *, mode):
     """Only the plan gate needs synthetic failed jobs and retry checkpoints."""
     from sqlalchemy import text
@@ -229,7 +238,7 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
     if tenants != 2 or sessions < 4 or sessions % 2:
         raise ValueError("Require two tenants and an even session count >= 4")
     started = time.monotonic()
-    workload.configure(owner_url)
+    workload.configure(owner_url, container=False)
     os.environ["AIW_SKIP_STARTUP_PROBE"] = "true"
     api = Path(__file__).resolve().parents[1]
     cfg = Config(str(api / "alembic.ini"))
@@ -251,7 +260,9 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
     sessions_by_tenant = {}
     with TestClient(app) as client:
         for tenant_index in range(tenants):
-            catalog = workload.create_catalog(client, f"scale-{tenant_index}", family_manifest)
+            condition = "ai_feedback" if mode == "load" and tenant_index == 1 else "ai_feedback_chat"
+            catalog = workload.create_catalog(client, f"scale-{tenant_index}", family_manifest,
+                                              feedback_condition=condition)
             row = workload.prepare(client, workload.launch(client, workload.create_participant(client, catalog)))
             # Four exchanges and six saves model a short working session. Sizes use
             # the public synthetic sample's authored materials, not participant data.
@@ -269,9 +280,7 @@ def seed(owner_url: str, *, sessions: int, tenants: int, random_seed: int, outpu
             workload.submit(client, row)
             workload.score(row)
             workload.self_assessment(client, row)
-            workload.debrief(client, row)
-            workload.feedback_chat(client, row)
-            workload.score(row)
+            seed_feedback(client, row)
             seed_history_task_two(client, row, engine, mode=mode)
             seed_optional_history(row)
             tenant = catalog["tenant_id"]

@@ -44,14 +44,16 @@ defines the load budgets;
 - SQL, EXPLAIN execution, and trigger times are diagnostic on shared hosts; they do not establish production capacity.
 
 `make load-test-local` drives one-tenant arrivals, conditional workspace polling,
-tool turns, saves, scoring workers, feedback chat, self-assessment, and Task 2
+tool turns, saves, scoring workers, self-assessment, feedback chat for the chat group, and Task 2
 launch. The driver pauses Task 2 at handoff so the timebox sweep cannot submit
 it while other participants finish. Only the plan gate seeds future retries.
 The load gate samples the web app, API, worker, and database containers.
 
-- Both commands write aggregate reports and remove their disposable stacks and
-  project API images on exit or signal. The load gate also removes the project's
-  web app image.
+Both gates pin a local Docker socket and lock the output directory through cleanup.
+They verify resource ownership before removing the stack on exit or signal.
+Only the load gate builds and removes API and web images.
+For HTTP 202 turns, the gate joins synthetic provider calls to the matching
+conversation completion by turn seed. Every participant needs a measured turn.
 
 AWS API, app, and worker task definitions enable export to a pinned ADOT sidecar on
 task-local loopback:

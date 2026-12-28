@@ -9,7 +9,7 @@ After PostgreSQL becomes healthy, the load gate runs `pg_isready` from a contain
 If the probe cannot reach the published database port, the gate stops before seeding or building
 the API and web app images.
 Docker mounts the output directory at the same absolute path in the driver.
-Use a new or empty `--output` directory for each load or plan run. The gate checks it before starting Docker.
+Use a new or empty `--output` directory for each load or plan run. The gate holds an exclusive directory lock from the emptiness check through cleanup.
 For a second run of the example, change `--output output/scale-25` to `--output output/scale-25-rerun`.
 The output directory must be inside a directory that Docker shares with the VM. Colima shares the home directory by default.
 The driver uses the invoking user's UID and GID to read the manifest and write the reports.
@@ -20,9 +20,12 @@ For 25 people and 2,000 historical sessions, run this command from the repositor
 AIW_SCALE_DB_PORT=56433 make load-test-local SCALE_ARGS='--family-manifest examples/assessments/mint-manifests/ai-fluency-recovery-day-v3/manifest.yaml --sessions 2000 --participants 25 --api-containers 1 --worker-containers 2 --app-containers 1 --seed 406 --output output/scale-25'
 ```
 
-The stack has its own PostgreSQL database (`aiw_scale_gate`), network, and data volume under the Compose project `aiw-scale-<pid>`.
-The load seed scores both tasks before copying each pair in `scale-0`.
-The one pair in `scale-1` has a scored Task 1 and an active Task 2 with a paused clock.
+The gate requires a local Docker Unix socket and pins it for the run. Batch API and web origins must use loopback.
+The stack has its own PostgreSQL database (`aiw_scale_gate`), network, and data volume under the Compose project `aiw-scale-<random-id>`.
+The gate refuses existing project resources. It checks ownership labels before teardown and removes the driver by container ID.
+Only the load gate builds and removes the API and web images.
+The load seed uses `ai_feedback_chat` for `scale-0` and scores both tasks before copying each pair.
+The one pair in `scale-1` uses `ai_feedback` and has a scored Task 1 and an active Task 2 with a paused clock.
 The sweep checks the paused session without submitting it.
 Only the plan seed creates failed jobs and future retries to exercise the checkpoint indexes.
 A future retry keeps a tenant in the worker poll loop even when no work is due.
@@ -49,7 +52,7 @@ The example writes `output/scale-25/load.json`. A pass requires `passed: true`, 
 for `db.pool.acquire` timings. They include connection setup and checks during checkout.
 The gate counts checkouts recorded between `driver_started_at` and `driver_finished_at` (Unix seconds).
 Startup samples do not count.
-Missing CPU samples for any web replica or missing pool timings for either service fail the gate.
+Incomplete Compose logs, sampling errors, missing samples for any container or missing pool timings for either service fail the gate.
 Neither metric has a pass threshold.
 `api_requests_by_container` counts all `request_completed` events in the Compose log for each API replica,
 including readiness checks. Replicas with no completed requests appear with a count of zero.
@@ -63,6 +66,8 @@ Assistant turns use client time and the model delay and overhead checks below.
 Standalone batch runs exit nonzero until `passed` is true.
 `scale_gate.py` passes `--allow-pending` while server-log collection remains pending, then requires a passing final report.
 Expected feedback-pending responses are separate from failures; #410 conversation conflicts remain failures.
+The driver reads `feedback_condition` from the debrief. Only `ai_feedback_chat` runs chat.
+Both `ai_feedback` and `ai_feedback_chat` continue with reflection, reaction and Task 2.
 A `steps_v1` debrief with failed cards stops the participant as `feedback_failed`.
 A debrief of unknown shape stops the participant as `debrief_shape_unknown`.
 A non-pending 4xx debrief read stops the participant as `feedback_withheld`, `scoring_protocol_retired`, or `debrief_read_failed`.
@@ -71,7 +76,10 @@ Request errors, including other 409s and transport errors, lifecycle failures, i
 The p95 budget is 500 ms for workspace polls, artifact reads and saves, deliverable selection,
 messages, feedback reads and feedback chat posts.
 The p95 budget is 5 seconds for ready, entry, launch, preflight, and Task 2.
-Assistant p95 overhead above 5 seconds fails. Each turn requires exactly two model calls.
+Assistant p95 overhead above 5 seconds fails. Each participant needs at least one measured completion.
+Each measured turn requires exactly two model calls.
+For HTTP 202 the driver measures from POST start until the matching conversation reply or change set appears.
+The gate sums provider delays from API logs by turn seed. Missing measurements fail the gate.
 Model delays use a capped lognormal distribution: median 26 seconds, p95 109 seconds, and cap 175 seconds per call.
 Two calls run per assistant turn. `--seed` defaults to 406. Each turn's seed, synthetic delay and web app origin appear in `load.json`. Standalone API-only runs record the independently selected API origin.
 The turn deadline stops retries; it does not interrupt the synthetic provider's sleeping calls.

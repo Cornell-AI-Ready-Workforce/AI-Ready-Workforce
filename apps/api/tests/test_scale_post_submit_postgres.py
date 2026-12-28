@@ -17,12 +17,14 @@ from scripts.scale_post_submit import debrief_state, post_submit
 
 
 @pytest.mark.postgres
-def test_real_v3_post_submit_reaches_chat_reflection_reaction_and_task2(client, monkeypatch, tmp_path):
+@pytest.mark.parametrize("condition", ["ai_feedback", "ai_feedback_chat"])
+def test_real_v3_post_submit_reaches_reflection_reaction_and_task2(client, monkeypatch, tmp_path, condition):
     monkeypatch.setattr(get_settings(), "model_provider", "smoke")
     monkeypatch.setattr(get_settings(), "git_sha", "a" * 40)
     monkeypatch.setattr(registry, "SmokeProvider", registry.SmokeProvider)
     workload.install_provider(0)
-    catalog = workload.create_catalog(client, "scale-0", synthetic_manifest(tmp_path / "pack"))
+    catalog = workload.create_catalog(client, "scale-0", synthetic_manifest(tmp_path / "pack"),
+                                      feedback_condition=condition)
     row = workload.prepare(client, workload.launch(client, workload.create_participant(client, catalog)))
     failures, replies, order = Counter(), {}, []
 
@@ -54,11 +56,15 @@ def test_real_v3_post_submit_reaches_chat_reflection_reaction_and_task2(client, 
     assert replies["scoring_job"]["status"] == "completed"
     assert replies["self_assessment_get"]["recorded"]
     assert not replies["self_assessment_get"]["required"]
-    chat = replies["feedback_chat"]
-    assert chat["available"] and chat["suggestion_chips"]
-    reply = replies["feedback_chat_post"]["reply"]
-    assert reply["status"] == "pending"
-    assert next(message for message in chat["messages"] if message["id"] == reply["id"])["status"] == "delivered"
+    assert feedback["feedback_condition"] == condition
+    if condition == "ai_feedback_chat":
+        chat = replies["feedback_chat"]
+        assert chat["available"] and chat["suggestion_chips"]
+        reply = replies["feedback_chat_post"]["reply"]
+        assert reply["status"] == "pending"
+        assert next(message for message in chat["messages"] if message["id"] == reply["id"])["status"] == "delivered"
+    else:
+        assert "feedback_chat" not in replies and "feedback_chat_post" not in replies
     assert replies["self_reflection"]["recorded"] and replies["self_reflection"]["score_state"] == "ready"
     assert replies["feedback_reaction"]["recorded"]
     assert order.index("self_reflection") < order.index("feedback_reaction") < order.index("task_2_launch")

@@ -12,6 +12,8 @@ from scripts import workspace_load
 
 @pytest.mark.parametrize("state,expected", [
     ("ok", None),
+    ("no_chat", None),
+    ("unknown_arm", "debrief_shape_unknown"),
     ("rewritten", None),
     ("pending", "score_deadline"),
     ("failed", "feedback_failed"),
@@ -38,11 +40,14 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
 
     seen = Counter()
     submitted = []
+    writes = []
 
     def respond(request):
         path = request.url.path
         route = path.rsplit("/", 1)[-1]
         seen[request.method, route] += 1
+        if request.method == "POST":
+            writes.append(route)
         status, body = 200, {}
         if route == "assessment-study-entry":
             status, body = 201, {"start_url": "http://localhost/start?token=first"}
@@ -74,6 +79,8 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
                 raise httpx.RemoteProtocolError("synthetic transport failure")
             body = dict(scoring_protocol="steps_v1", summary_strip=None,
                         card_check={"status": state if state in {"ok", "rewritten", "failed"} else "ok"},
+                        feedback_condition={"no_chat": "ai_feedback", "unknown_arm": "unknown"}.get(
+                            state, "ai_feedback_chat"),
                         feedback_chat={"available": state != "chat_unavailable"},
                         next_attempt_start_url="http://localhost/start?token=next")
             if state == "unknown_protocol":
@@ -118,7 +125,11 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
         assert report["errors_by_route"] == {}
     if expected is None:
         assert report["completed"] == 1 and report["lifecycle_failures"] == {}
-        assert submitted == [SYNTHETIC_QA_BODY]
+        chat = state != "no_chat"
+        assert submitted == ([SYNTHETIC_QA_BODY] if chat else [])
+        assert writes == ["assessment-study-entry", "assessment-launch", "events", "submit", "self-assessment",
+                          *(["messages"] if chat else []), "self-reflection", "feedback-reaction",
+                          "assessment-launch", "pause"]
         transient = state in {"unavailable", "unavailable_invalid_json", "disconnected"}
         assert seen["GET", "debrief"] == (4 if transient else 3)
         if transient:
@@ -126,7 +137,7 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
             error = {"unavailable": "503:database_statement_timeout", "unavailable_invalid_json": "503:invalid_json",
                      "disconnected": "transport:RemoteProtocolError"}[state]
             assert report["errors_by_route"]["debrief"] == {error: 1}
-        assert seen["GET", "feedback-chat"] == 3
+        assert seen["GET", "feedback-chat"] == (3 if chat else 0)
         assert seen["POST", "self-reflection"] == seen["POST", "feedback-reaction"] == 1
         assert seen["POST", "assessment-launch"] == 2
         assert seen["POST", "pause"] == 1
@@ -138,3 +149,14 @@ def test_batch_finishes_steps_feedback_without_a_summary_strip(monkeypatch, stat
             assert seen["GET", "debrief"] == (1 if state == "score_failed" else 3)
         assert seen["POST", "self-reflection"] == seen["POST", "feedback-reaction"] == 0
         assert seen["POST", "assessment-launch"] == 1
+
+
+@pytest.mark.parametrize("condition", ["ai_feedback", "ai_feedback_chat"])
+def test_history_chat_follows_debrief(monkeypatch, condition):
+    from scripts import seed_scale
+    calls = []
+    monkeypatch.setattr(seed_scale.workload, "debrief", lambda *args: {"feedback_condition": condition})
+    monkeypatch.setattr(seed_scale.workload, "feedback_chat", lambda *args: calls.append("chat"))
+    monkeypatch.setattr(seed_scale.workload, "score", lambda *args: calls.append("drain"))
+    seed_scale.seed_feedback(None, {})
+    assert calls == (["chat", "drain"] if condition == "ai_feedback_chat" else [])

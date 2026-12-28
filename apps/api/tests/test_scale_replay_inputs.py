@@ -27,6 +27,8 @@ def scale_port(monkeypatch):
             return "127.0.0.1", 56439
 
     monkeypatch.setattr(scale_gate.socket, "socket", Socket)
+    monkeypatch.delenv("DOCKER_CONTEXT", raising=False)
+    monkeypatch.setenv("DOCKER_HOST", "unix:///var/run/docker.sock")
 
 
 def test_arrival_replay_is_stable_across_fresh_seed_manifests(tmp_path):
@@ -194,7 +196,7 @@ def test_seeder_receives_only_revision_from_the_added_compose_variables(tmp_path
     monkeypatch.setattr(scale_gate.subprocess, "check_output", check_output)
     monkeypatch.setattr(scale_gate, "run", run)
     monkeypatch.setattr(scale_gate.subprocess, "run", lambda command, **kwargs: subprocess.CompletedProcess(
-        command, 1, stderr=f"No such image: {command[-1]}"))
+        command, 0, stdout=""))
     monkeypatch.setenv("AIW_SCALE_SEED", "from-shell")
     monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
     monkeypatch.setenv("AIW_GIT_SHA", "old-shell-revision")
@@ -234,7 +236,7 @@ def test_plans_replay_receives_measured_revision_after_seeding(tmp_path, monkeyp
     monkeypatch.setattr(scale_gate, "run", run)
     monkeypatch.setattr(scale_gate, "git_revision", lambda: "a" * 40)
     monkeypatch.setattr(scale_gate.subprocess, "run", lambda command, **kwargs: subprocess.CompletedProcess(
-        command, 1, stderr=f"No such image: {command[-1]}"))
+        command, 0, stdout=""))
     monkeypatch.setenv("AIW_GIT_SHA", "old-shell-revision")
     monkeypatch.setenv("AIW_SCALE_DB_PORT", "0")
     monkeypatch.setattr(sys, "argv", ["scale_gate", "plans", "--family-manifest", "unused.yaml",

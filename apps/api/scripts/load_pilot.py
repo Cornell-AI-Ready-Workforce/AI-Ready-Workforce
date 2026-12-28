@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import statistics
 import sys
 import time
@@ -43,7 +44,7 @@ def _percentile(values: list[float], p: float) -> float:
     if not values:
         raise RuntimeError("load-pilot: cannot compute percentile of empty series")
     ordered = sorted(values)
-    rank = max(0, min(len(ordered) - 1, int((p / 100.0) * len(ordered)) - 1))
+    rank = max(0, min(len(ordered) - 1, math.ceil(p * len(ordered) / 100) - 1))
     return ordered[rank]
 
 
@@ -228,7 +229,7 @@ def main() -> int:
         series = latencies[endpoint.name]
         if not series:
             raise RuntimeError(f"load-pilot: no samples collected for {endpoint.name}")
-        p95_by_endpoint[endpoint.name] = round(_percentile(series, 95), 2)
+        p95_by_endpoint[endpoint.name] = _percentile(series, 95)
 
     all_samples = [value for values in latencies.values() for value in values]
     aggregate = {

@@ -74,3 +74,16 @@ def test_load_pilot_reads_assessment_runs_and_staff_sessions(client, hiring_spec
         assert endpoint.role == "hiring_specialist"
         response = client.request(endpoint.method, path, headers=hiring_specialist_headers)
         assert response.status_code == endpoint.expected_status == 200
+
+
+@pytest.mark.parametrize("slow", [900, 500.001])
+def test_pilot_rejects_two_slow_requests_in_24(monkeypatch, slow):
+    monkeypatch.setattr("sys.argv", ["load_pilot", "--samples", "24"])
+    endpoint = load_pilot._build_endpoints()[0]
+    monkeypatch.setattr(load_pilot, "_build_endpoints", lambda: [endpoint])
+    monkeypatch.setattr(load_pilot, "_resolve_load_tokens", lambda **kwargs: {})
+    monkeypatch.setattr(load_pilot, "_prewarm_cached_endpoints", lambda *args: None)
+    times = iter([100] * 22 + [slow] * 2)
+    monkeypatch.setattr(load_pilot, "_run_request", lambda *args: (endpoint.name, endpoint.expected_status, next(times)))
+    with pytest.raises(RuntimeError, match="p95 gate failed"):
+        load_pilot.main()

@@ -22,11 +22,12 @@ from uuid import uuid4
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.scale_local import require_local
 from scripts.workspace_load_turn import pending_turn, settled_outcome
 from scripts.scale_post_submit import DebriefReadFailure, post_submit
 from scripts.scale_artifacts import save_artifact
 from scripts.scale_score_burst import load_participants, requests as requests, run_load
-from scripts.scale_latency import client_latency_checks, latency_summary
+from scripts.scale_latency import check_assistant_turns, client_latency_checks, latency_summary
 
 
 def web_headers(session_id, token, secret):
@@ -76,19 +77,13 @@ async def run_batch_load(
     """Launch a batch while polls continue independently of model latency."""
     from scripts.scale_workload import model_delay, working_times
 
-    parsed = urlsplit(base_url)
-    if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password
-            or parsed.query or parsed.fragment or parsed.path not in {"", "/"}
-            or (parsed.scheme == "http" and parsed.hostname not in {"127.0.0.1", "localhost", "::1"})):
-        raise ValueError("Use HTTPS, or HTTP on loopback, without credentials or a path")
+    require_local("primary", base_url)
     if (not participants or min(idle_poll_seconds, active_poll_seconds, turn_interval_seconds,
                                 save_interval_seconds, request_timeout, max_p95_ms) <= 0
             or active_seconds < 0 or not 0 <= launch_seconds <= 60):
         raise ValueError("Positive intervals and budgets required; launch window must be within 0..60 seconds")
     for origin in (*additional_base_urls, *app_base_urls):
-        parsed_origin = urlsplit(origin)
-        if parsed_origin.scheme != "http" or parsed_origin.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed_origin.path not in {"", "/"} or parsed_origin.username or parsed_origin.password or parsed_origin.query or parsed_origin.fragment:
-            raise ValueError("Additional API replicas and web apps must use local loopback URLs")
+        require_local("replica", origin)
     origins = (base_url.rstrip('/'), *(url.rstrip('/') for url in additional_base_urls))
     apps = tuple(url.rstrip("/") for url in app_base_urls)
     binding_secret = os.environ["AIW_SESSION_BINDING_SECRET"] if apps else None
@@ -103,8 +98,6 @@ async def run_batch_load(
     completed, active_completed = 0, 0
     cache, poll_counts, not_modified = {}, Counter(), Counter()
     conflicts, pending = Counter(), Counter()
-    model_delays, turn_overheads, model_calls = [], [], Counter()
-    completed_turn_ms = []
     turn_records, expected_outcomes = [], Counter()
     lifecycle_failures = Counter()
     request_routes = {}
@@ -187,12 +180,8 @@ async def run_batch_load(
                     else:
                         turn.update(synthetic_delay_ms=delay, model_calls=calls, turn_deadline_ms=turn_deadline,
                                     measurement_received=True)
-                        model_calls[str(calls)] += 1
                         if response.status_code == expected:
-                            model_delays.append(delay)
-                            elapsed_ms = (time.monotonic() - began) * 1000
-                            completed_turn_ms.append(elapsed_ms)
-                            turn_overheads.append(max(0, elapsed_ms - delay))
+                            turn["elapsed_ms"] = (time.monotonic() - began) * 1000
                 try:
                     body = response.json()
                 except ValueError:
@@ -369,6 +358,9 @@ async def run_batch_load(
                                 turn["outcome"] = outcome
                                 turn["settled_elapsed_ms"] = (time.monotonic() - turn_started) * 1000
                                 turn["settle_poll_late_ms"] = max(0, turn["settled_elapsed_ms"] - planned_ms - turn_overhead_ms)
+                                if outcome == "completed_after_acceptance":
+                                    turn["elapsed_ms"] = turn["settled_elapsed_ms"]
+                                    metrics["assistant_turn"].append(turn["elapsed_ms"])
                                 if outcome in {"completed_after_transport_timeout", "completed_after_acceptance"}:
                                     expected_outcomes[outcome] += 1
                                 else:
@@ -412,11 +404,7 @@ async def run_batch_load(
     elapsed = time.monotonic() - started
     routes = {name: {**latency_summary(values), "requests_per_second": len(values) / elapsed} for name, values in metrics.items()}
     spread = max(launches) - min(launches) if launches else None
-    budgets, failures = client_latency_checks(
-        routes, web_routes, max_p95_ms, model_delays, completed_turn_ms, turn_overheads, turn_overhead_ms,
-    )
-    if any(int(calls) != 2 for calls in model_calls):
-        failures.append("assistant_turn: expected one tool call and one answer")
+    budgets, failures = client_latency_checks(routes, web_routes, max_p95_ms)
     if errors:
         failures.append("request_errors")
     if lifecycle_failures:
@@ -425,16 +413,14 @@ async def run_batch_load(
         failures.append("incomplete_workspaces")
     if spread is None or spread > 60:
         failures.append("launch_spread")
-    return {"participants": len(participants), "completed": completed, "active_completed": active_completed,
+    report = {"participants": len(participants), "completed": completed, "active_completed": active_completed,
             "seed": seed, "turns": turn_records, "expected_outcomes": dict(expected_outcomes),
             "passed": False if failures else None, "failures": failures, "p95_budgets_ms": budgets,
             "server_latency_checked": False,
             "request_routes": {key: route for key, route in request_routes.items()
                                if route in budgets and route != "assistant_turn"},
             "request_timeout_seconds": request_timeout,
-            "model_delay_ms": latency_summary(model_delays) if model_delays else None,
-            "assistant_overhead_ms": latency_summary(turn_overheads) if turn_overheads else None,
-            "assistant_overhead_budget_ms": turn_overhead_ms, "model_calls_per_turn": dict(model_calls),
+            "assistant_overhead_budget_ms": turn_overhead_ms,
             "post_poll_seconds": post_poll_seconds, "chat_poll_seconds": chat_poll_seconds,
             "conditional_polls": {route: {"count": count, "not_modified": not_modified[route],
                                          "share_304": not_modified[route] / count} for route, count in poll_counts.items()},
@@ -451,6 +437,9 @@ async def run_batch_load(
             "errors_by_route": {route: dict(counts) for route, counts in route_errors.items()},
             "transport_errors_by_type": dict(transport_errors),
             "error_details_by_route": {route: dict(counts) for route, counts in error_details.items()}}
+    if not expected_outcomes["completed_after_acceptance"]:
+        check_assistant_turns(report)
+    return report
 
 
 def main() -> int:

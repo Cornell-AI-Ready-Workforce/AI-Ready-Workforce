@@ -167,6 +167,7 @@ def test_batch_conditional_polling_reuses_each_urls_body_and_reports_304s(worksp
 
 
 @pytest.mark.parametrize("transport, kind, planned_seconds, elapsed_seconds, expected", [
+    (202, "message", 70, 60, "completed_after_acceptance"),
     (502, "message", 350, 300, "completed_after_transport_timeout"),
     (504, "change_set", 350, 300, "completed_after_transport_timeout"),
     ("ReadTimeout", "message", 295, 300, "completed_after_transport_timeout"),
@@ -253,8 +254,28 @@ def test_turn_transport_recovery_polls_to_settlement(
     assert turn["settle_poll_late_ms"] == max(0, turn["settled_elapsed_ms"] - planned_seconds * 1000 - 5000)
     assert turn["planned_call_delays_ms"] == [planned_seconds * 500] * 2
     assert not turn["measurement_received"]
+    if transport == 202:
+        from scripts.scale_latency import apply_server_latencies
+        from copy import deepcopy
+        events = [json.dumps(dict(event="request_completed", request_id=key, latency_ms=1))
+                  for key in report["request_routes"]]
+        for delays, passed in [([], False), ([65000], False), ([30000, 30000], False), ([31000, 34000], True)]:
+            result = deepcopy(report)
+            calls = [json.dumps(dict(event="scale_model_call", seed=turn["seed"], delay_ms=ms)) for ms in delays]
+            apply_server_latencies(result, events + calls)
+            assert result["passed"] is passed, result["failures"]
+            if len(delays) == 1:
+                assert "assistant_turn: expected one tool call and one answer" in result["failures"]
+            if delays == [30000, 30000]:
+                assert "assistant_turn: p95 overhead exceeds 5000 ms" in result["failures"]
+            if delays:
+                assert result["model_calls_per_turn"] == {str(len(delays)): 1}
+                assert result["assistant_overhead_ms"]["p95_ms"] == turn["settled_elapsed_ms"] - sum(delays)
+                assert result["routes"]["assistant_turn"]["count"] == 1
+        return
     success = expected == "completed_after_transport_timeout"
-    assert report["passed"] is (None if success else False), report["failures"]
+    assert report["passed"] is False
+    assert "missing_measured_assistant_turn" in report["failures"]
     assert report["expected_outcomes"] == ({expected: 1} if success else {})
     assert report["lifecycle_failures"] == ({} if success else {expected: 1})
     assert report["errors_by_route"] == {}
@@ -274,6 +295,8 @@ def test_turn_transport_recovery_polls_to_settlement(
                                         "--participants", "1", "--output", str(output)])
         assert workspace_load.main() == 1
         monkeypatch.setattr(sys, "argv", [*sys.argv, "--allow-pending"])
+        assert workspace_load.main() == 1
+        report.update(passed=None, failures=[])
         assert workspace_load.main() == 0
         report["passed"] = False
         report["failures"].append("incomplete")
