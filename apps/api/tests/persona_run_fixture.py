@@ -52,6 +52,7 @@ def workspace_client(sid, run, aid, rev, job, message, slot, source_id, saved_re
         "self-assessment": {"required": False},
         "scoring-job": {"status": "completed", "job_id": job},
         "debrief": {"session_id": sid, "run_id": run, "scoring_protocol": "steps_v1",
+                    "feedback_condition": "ai_feedback_chat",
                     "card_check": {"status": "ok"}, "fluency_sections": [{"line": "synthetic card"}],
                     "participant_email": "private@example.test"},
         "feedback-chat": {"suggestion_chips": ["synthetic"], "messages": [
