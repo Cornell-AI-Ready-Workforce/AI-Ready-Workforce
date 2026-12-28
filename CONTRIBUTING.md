@@ -33,7 +33,9 @@ mise exec -- npm run test
 mise exec -- npm run build
 ```
 
-`mise exec -- make prepush` runs the backend and frontend batches together.
+`mise exec -- make prepush` runs the backend and frontend batches together. Under the machine-wide lock, the backend, scoring, and tenancy checks share one private PostgreSQL container per run. It uses the pinned Compose image, 400 connections, a Docker-assigned loopback port, and temporary storage in memory. Prepush removes the container on exit. If startup fails, the database checks fail.
+
+Set `AIW_TEST_ADMIN_URL` or `AIW_TENANCY_TEST_ADMIN_URL` to use an existing server for all three checks. If you set both, each suite keeps its own URL. Neither case requires the Compose service.
 
 After an API schema change, run `mise exec -- make dump-openapi` from the repository root, then `mise exec -- npm run generate:api-types` from `apps/app`. Commit both generated files.
 

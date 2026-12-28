@@ -44,16 +44,6 @@ def _replace_database(url: str, database: str) -> str:
     return urlunparse(parsed._replace(path=f"/{database}"))
 
 
-def _redacted_admin_url() -> str:
-    parsed = urlparse(_ADMIN_URL)
-    if parsed.password is None:
-        return _ADMIN_URL
-    host = parsed.hostname or ""
-    port = f":{parsed.port}" if parsed.port else ""
-    user = f"{parsed.username}:***@" if parsed.username else "***@"
-    return urlunparse(parsed._replace(netloc=f"{user}{host}{port}"))
-
-
 _EPHEMERAL_DATABASE_URL = _replace_database(_ADMIN_URL, _DB_NAME)
 
 # Pin the ephemeral URL and skip the runtime-role probe before importing any app
@@ -137,7 +127,7 @@ def pytest_configure(config: pytest.Config) -> None:
         pytest.fail("xdist started before database setup. Run pytest -n 4 apps/api/tests", pytrace=False)
     if not _postgres_reachable(_ADMIN_URL):
         reason = (
-            f"Postgres unreachable at {_redacted_admin_url()!r}. Start the dev container "
+            f"Postgres unreachable at {urlparse(_ADMIN_URL).hostname}. Start the dev container "
             f"(aiw-demo-postgres on :5433) or override {_ADMIN_URL_ENV}."
         )
         if _db_required():

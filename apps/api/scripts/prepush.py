@@ -16,11 +16,13 @@ import sys
 import tempfile
 import time
 from typing import Iterator
+from uuid import uuid4
 
+import psycopg
 import yaml
 
 from prepush_ci import CI_ONLY, LOCAL_DATABASE_ENV, RECIPE_ENV
-from prepush_process import Result, Step, Stop, handle_signals, run_lane
+from prepush_process import Result, Step, Stop, finish_group, handle_signals, run_lane
 from plan_ci import tenancy_required
 
 
@@ -171,6 +173,117 @@ def heavy_lock(stop: Stop) -> Iterator[bool]:
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+def docker(*args: str, stop: Stop | None = None, password: str = "", deadline: float | None = None) -> str:
+    env = {key: value for key, value in os.environ.items() if not key.startswith(("AIW_", "PYTEST_"))}
+    if password:
+        env["POSTGRES_PASSWORD"] = password
+    if stop and stop.requested:
+        raise RuntimeError(stop.reason)
+    if deadline is None:
+        deadline = time.monotonic() + (60 if stop else 30)
+    with subprocess.Popen(["docker", *args], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, start_new_session=True) as process:
+        try:
+            while True:
+                if stop and stop.requested:
+                    raise RuntimeError(stop.reason)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError(f"docker {args[0]} timed out")
+                try:
+                    stdout, stderr = process.communicate(timeout=min(0.05, remaining))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            if process.returncode is None:
+                finish_group(process)
+        if process.returncode:
+            raise RuntimeError(f"docker {args[0]}: {stderr.strip() or process.returncode}")
+        return stdout.strip()
+
+
+def cleanup_container(name: str, container: str, owner: str, results: list[Result]) -> None:
+    started = time.monotonic()
+    deadline = started + 2
+    failures = 0
+    while True:
+        try:
+            identity = docker("inspect", "--type", "container", "--format",
+                              '{{.Id}} {{index .Config.Labels "aiw.prepush.owner"}}', container or name,
+                              deadline=None if container else deadline)
+            actual, _, label = identity.partition(" ")
+            if label != owner or not re.fullmatch("[0-9a-f]{64}", actual) or (container and actual != container):
+                raise RuntimeError("container ID or ownership label mismatch")
+            container = actual
+            docker("rm", "-f", container)
+            return
+        except (OSError, RuntimeError) as exc:
+            if "no such container" in str(exc).lower() or "no such object" in str(exc).lower():
+                # The daemon may still be creating the container after the CLI exited.
+                if not container and time.monotonic() + 0.2 < deadline:
+                    time.sleep(0.1)
+                    continue
+                return
+            failures += 1
+            if failures == 2 or (not container and time.monotonic() >= deadline):
+                results.append(Result("cleanup", "FAIL", time.monotonic() - started, f"{name}: {exc}"))
+                return
+
+
+@contextmanager
+def database(root: Path, lanes: dict[str, list[Step]], stop: Stop, results: list[Result]) -> Iterator[str]:
+    backend = os.environ.get("AIW_TEST_ADMIN_URL", "")
+    tenancy = os.environ.get("AIW_TENANCY_TEST_ADMIN_URL", "")
+    name = container = ""
+    try:
+        try:
+            if not (backend or tenancy or stop.requested):
+                compose = yaml.safe_load((root / "docker-compose.yml").read_text())
+                image = compose["services"]["postgres"]["image"]
+                name = f"aiw-prepush-{uuid4().hex}"
+                owner = uuid4().hex
+                password = uuid4().hex
+                container = docker(
+                    "create", "--name", name, "--label", f"aiw.prepush.owner={owner}",
+                    "--publish", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql",
+                    "-e", "POSTGRES_USER=aiw", "-e", "POSTGRES_PASSWORD",
+                    "-e", "POSTGRES_DB=aiw_demo", image, "-c", "max_connections=400",
+                    "-c", f"cluster_name={owner}", stop=stop, password=password,
+                )
+                if not re.fullmatch("[0-9a-f]{64}", container):
+                    container = ""
+                    raise RuntimeError("docker create returned no valid container ID")
+                docker("start", container, stop=stop)
+                address = docker("port", container, "5432/tcp", stop=stop)
+                if not re.fullmatch(r"127\.0\.0\.1:\d+", address):
+                    raise ValueError(f"unexpected PostgreSQL binding: {address}")
+                # The entrypoint's temporary initialization server accepts only Unix sockets.
+                docker("exec", container, "sh", "-ec",
+                       "until pg_isready -h 127.0.0.1 -U aiw -d aiw_demo; do sleep 0.2; done", stop=stop)
+                # A remote daemon publishes on its own loopback interface.
+                try:
+                    with psycopg.connect(host="127.0.0.1", port=int(address.split(":")[1]), user="aiw",
+                                         password=password, dbname="aiw_demo", connect_timeout=3,
+                                         options="-c statement_timeout=3000") as conn:
+                        if conn.execute("SHOW cluster_name").fetchone() != (owner,):
+                            raise RuntimeError("loopback PostgreSQL is not the private container")
+                except psycopg.Error:
+                    raise RuntimeError("Cannot verify loopback PostgreSQL. Check the Docker context.") from None
+                backend = f"postgresql+psycopg://aiw:{password}@{address}/aiw_demo"
+            for lane in ("backend", "scoring", "tenancy"):
+                for step in lanes[lane]:
+                    step.env.update(AIW_TEST_ADMIN_URL=backend or tenancy,
+                                    AIW_TENANCY_TEST_ADMIN_URL=tenancy or backend)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, yaml.YAMLError, subprocess.TimeoutExpired) as exc:
+            yield f"Private PostgreSQL startup failed: {exc}"
+        else:
+            yield ""
+    finally:
+        if name:
+            cleanup_container(name, container, owner, results)
+
+
 def print_results(results: list[Result], dirty: bool = False) -> None:
     if dirty:
         print("tree DIRTY: results describe the working tree, not HEAD; file-size gate checks HEAD.")
@@ -225,16 +338,17 @@ def run(stop: Stop) -> int:
         light_future = pool.submit(execute_lane, "light", light, folder, stop)
         frontend_future = pool.submit(execute_lane, "frontend", lanes["frontend"], folder, stop,
                                       failure=frontend_failure(root, paths))
-        with heavy_lock(stop):
-            backend = execute_lane("backend", lanes["backend"], folder, stop)
-            scoring = execute_lane("scoring", lanes["scoring"], folder, stop)
+        results = []
+        with heavy_lock(stop), database(root, lanes, stop, results) as failure:
+            backend = execute_lane("backend", lanes["backend"], folder, stop, failure=failure)
+            scoring = execute_lane("scoring", lanes["scoring"], folder, stop, failure=failure)
             tenancy_skip = tenancy_skip_reason(root, paths, allow_dirty)
             if not tenancy_skip:
                 (root / "output/prepush/tenancy-pass.json").unlink(missing_ok=True)
-            tenancy = execute_lane("tenancy", lanes["tenancy"], folder, stop, tenancy_skip)
+            tenancy = execute_lane("tenancy", lanes["tenancy"], folder, stop, tenancy_skip, failure)
             if tenancy.status == "PASS" and not status:
                 record_tenancy_pass(root, revision)
-            results = [light_future.result(), frontend_future.result(), backend, scoring, tenancy]
+            results.extend([light_future.result(), frontend_future.result(), backend, scoring, tenancy])
     print_results(results, bool(status))
     return (128 + stop.number) if stop.number else int(any(result.status == "FAIL" for result in results))
 

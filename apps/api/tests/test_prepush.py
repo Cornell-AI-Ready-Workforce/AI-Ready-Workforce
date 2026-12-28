@@ -13,6 +13,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
+HEAVY = ("make test", "uv run pytest -n auto packages/aiw-scoring", "make tenancy-postgres-test")
 
 
 @pytest.fixture
@@ -20,7 +21,7 @@ def checkout(tmp_path):
     repo = tmp_path / "checkout"
     repo.mkdir()
     for name in (
-        "Makefile", "apps/api/scripts/Makefile.prepush", "apps/api/scripts/Makefile.tests",
+        "docker-compose.yml", "Makefile", "apps/api/scripts/Makefile.prepush", "apps/api/scripts/Makefile.tests",
         "apps/api/scripts/prepush.py", ".github/workflows/api-ci.yml",
     ):
         target = repo / name
@@ -32,6 +33,23 @@ def checkout(tmp_path):
     (repo / "apps/app/node_modules").mkdir(parents=True)
     (repo / "apps/app/package-lock.json").write_text("{}")
     (repo / "apps/app/node_modules/.package-lock.json").write_text("{}")
+    (repo / "apps/api/scripts/psycopg.py").write_text("""
+import os
+from pathlib import Path
+from unittest.mock import MagicMock
+class Error(Exception):
+    pass
+def connect(**kwargs):
+    root = Path(os.environ["PROBE_ROOT"])
+    assert (kwargs["host"], kwargs["port"]) == ("127.0.0.1", 49161)
+    assert kwargs["password"] == (root / "password").read_text()
+    marker = (root / "owner").read_text()
+    if os.environ.get("PROBE_DOCKER_FAIL") == "remote":
+        marker = "unrelated"
+    db = MagicMock()
+    db.__enter__.return_value.execute.return_value.fetchone.return_value = (marker,)
+    return db
+""")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     probe = bin_dir / "probe"
@@ -80,6 +98,42 @@ def record(event):
         output.write(json.dumps({"event": event, "command": label, "cwd": os.getcwd(),
             "env": {k: v for k, v in os.environ.items() if k.startswith(("AIW_", "PYTEST_")) or k == "PROBE_STEP_ENV"}}) + "\n")
 record("start")
+if tool == "docker":
+    action = args[0]
+    owner = root / "owner"
+    failure = os.environ.get("PROBE_DOCKER_FAIL")
+    if action == failure:
+        sys.exit("daemon unavailable")
+    if action == "create":
+        owner.write_text(args[args.index("--label") + 1].split("=", 1)[1])
+        assert "cluster_name=" + owner.read_text() in args
+        (root / "password").write_text(os.environ["POSTGRES_PASSWORD"])
+        if failure in {"lost", "foreign", "delayed"}:
+            if failure == "foreign":
+                owner.write_text("other")
+            sys.exit("response lost")
+        print("c" * 64)
+    elif action == "inspect":
+        if failure == "delayed" and not (root / "miss").exists():
+            (root / "miss").touch()
+            sys.exit("No such container")
+        if not owner.exists():
+            sys.exit("Error: No such container: " + args[-1])
+        print(("c" * 64 + " " if "{{.Id}}" in label else "") + owner.read_text())
+    elif action == "rm" and failure == "once" and not (root / "retry").exists():
+        (root / "retry").touch()
+        sys.exit("busy")
+    elif action == "port":
+        print("127.0.0.1:49161")
+    elif action not in {"start", "exec", "rm"}:
+        sys.exit("unexpected docker command")
+    if action == os.environ.get("PROBE_STOP"):
+        import signal
+        (root / "docker.pid").write_text(str(os.getpid()))
+        os.kill(os.getppid(), signal.SIGTERM)
+        time.sleep(4)
+        (root / "docker-finished").touch()
+    sys.exit(0)
 print("stub output: " + label)
 if label == os.environ.get("PROBE_SLEEP"):
     import signal, subprocess
@@ -118,7 +172,7 @@ record("end")
 sys.exit(23 if os.environ.get("PROBE_FAIL") == label else 0)
 ''')
     probe.chmod(0o755)
-    for tool in ("uv", "npm", "make", "git"):
+    for tool in ("uv", "npm", "make", "git", "docker"):
         (bin_dir / tool).symlink_to(probe)
     (tmp_path / "events.jsonl").touch()
     env = {
@@ -147,16 +201,6 @@ def events(checkout):
     return [json.loads(line) for line in (Path(checkout[1]["PROBE_ROOT"]) / "events.jsonl").read_text().splitlines()]
 
 
-def test_heavy_targets_use_existing_recipes(checkout):
-    repo, env = checkout
-    for target in ("test", "tenancy-postgres-test"):
-        expected = subprocess.check_output(
-            ["/usr/bin/make", "-f", "apps/api/scripts/Makefile.tests", "-n", target], cwd=repo, env=env,
-        )
-        actual = subprocess.check_output(["/usr/bin/make", "-n", target], cwd=repo, env=env)
-        assert actual.endswith(expected)
-
-
 def test_parallel_lanes_serialize_heavy_gates_and_preserve_command_contracts(checkout):
     result = invoke(checkout, PREPUSH_TENANCY="1", PROBE_BARRIER="1")
     assert result.returncode == 0, result.stdout + result.stderr
@@ -167,10 +211,9 @@ def test_parallel_lanes_serialize_heavy_gates_and_preserve_command_contracts(che
         f"npm run {script}" for script in ("lint", "check:api-types", "check:output-rules", "typecheck", "test", "build")
     ]
     assert all(record["cwd"] == str(checkout[0] / "apps/app") for record in starts if record["command"].startswith("npm "))
-    heavy = {"make test", "uv run pytest -n auto packages/aiw-scoring", "make tenancy-postgres-test"}
-    assert [(record["event"], record["command"]) for record in records if record["command"] in heavy] == [
+    assert [(record["event"], record["command"]) for record in records if record["command"] in HEAVY] == [
         (event, command)
-        for command in ("make test", "uv run pytest -n auto packages/aiw-scoring", "make tenancy-postgres-test")
+        for command in HEAVY
         for event in ("start", "end")
     ]
     workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
@@ -253,9 +296,8 @@ def test_ci_environments_override_caller_without_leaking_model_credentials(check
                     AIW_TEST_ADMIN_URL="postgresql://local-backend-admin",
                     AIW_TENANCY_TEST_ADMIN_URL="postgresql://local-tenancy-admin")
     assert result.returncode == 0, result.stdout + result.stderr
-    heavy = {"make test", "uv run pytest -n auto packages/aiw-scoring", "make tenancy-postgres-test"}
     for record in events(checkout):
-        if record["command"] not in heavy:
+        if record["command"] not in HEAVY:
             continue
         env = record["env"]
         for name in ("AIW_DATABASE_URL", "AIW_DATABASE_OWNER_URL", "AIW_LITELLM_BASE_URL", "AIW_LITELLM_API_KEY",

@@ -3,7 +3,12 @@
 test:
 	AIW_TEST_REQUIRE_DB=1 uv run --extra dev python -m pytest -n auto --dist worksteal --max-warnings 0
 
+ifdef AIW_TEST_ADMIN_URL
+tenancy-postgres-test: export AIW_TENANCY_TEST_ADMIN_URL ?= $(AIW_TEST_ADMIN_URL)
+endif
 tenancy-postgres-test:
+ifeq ($(AIW_TENANCY_TEST_ADMIN_URL)$(AIW_TEST_ADMIN_URL),)
 	@docker compose ps postgres --status running --quiet | grep -q . \
 		|| { echo "Postgres is not running. Start it with 'make db-up'." >&2; exit 1; }
+endif
 	AIW_TENANCY_TEST_REQUIRE_DB=1 uv run --extra dev python -m pytest -n 8 --dist loadfile apps/api/tests_tenancy_postgres -v --max-warnings 0

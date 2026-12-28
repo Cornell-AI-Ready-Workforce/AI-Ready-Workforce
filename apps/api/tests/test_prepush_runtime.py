@@ -2,14 +2,27 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import secrets
 import signal
 import subprocess
 import sys
 import time
 
 import pytest
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
 
-from test_prepush import checkout as checkout, events, invoke
+from test_prepush import ROOT, checkout as checkout, events, invoke
+
+
+def test_heavy_targets_use_existing_recipes(checkout):
+    repo, env = checkout
+    for target in ("test", "tenancy-postgres-test"):
+        expected = subprocess.check_output(
+            ["/usr/bin/make", "-f", "apps/api/scripts/Makefile.tests", "-n", target], cwd=repo, env=env,
+        )
+        actual = subprocess.check_output(["/usr/bin/make", "-n", target], cwd=repo, env=env)
+        assert actual.endswith(expected)
 
 
 def command(override=""):
@@ -106,6 +119,7 @@ prepush_process.LANE_TIMEOUTS['backend'] = 5
                 backend = next(line for line in text.splitlines() if line.startswith("backend "))
                 assert "FAIL" in backend and "timeout" not in backend
             assert "Only CI:" in text
+            assert removals(checkout) == ["c" * 64]
             if (root / "frontend-child.pid").exists():
                 with pytest.raises(ProcessLookupError):
                     os.kill(int((root / "frontend-child.pid").read_text()), 0)
@@ -180,3 +194,161 @@ def test_denied_foreign_group_is_never_signalled_by_pid(monkeypatch):
     assert not group_exists(123)
     signal_group(123, signal.SIGTERM)
     signal_group(123, signal.SIGKILL)
+
+
+HEAVY = {"make test", "uv run pytest -n auto packages/aiw-scoring", "make tenancy-postgres-test"}
+
+
+def test_private_postgres_per_run(checkout):
+    image = "postgres:fixture@sha256:" + "a" * 64
+    (checkout[0] / "docker-compose.yml").write_text(f"services:\n  postgres:\n    image: {image}\n")
+    for failure in ("", "make test"):
+        result = invoke(checkout, PREPUSH_TENANCY="1", PROBE_FAIL=failure)
+        assert bool(result.returncode) == bool(failure), result.stdout
+    starts = [row for row in events(checkout) if row["event"] == "start"]
+    creates = [row["command"].split() for row in starts if row["command"].startswith("docker create ")]
+    assert len(creates) == 2
+    assert len({args[args.index("--name") + 1] for args in creates}) == 2
+    assert len({args[args.index("--label") + 1] for args in creates}) == 2
+    for args in creates:
+        assert image in args and "max_connections=400" in args
+        assert "127.0.0.1::5432" in args and args[args.index("--tmpfs") + 1] == "/var/lib/postgresql"
+    assert sum("pg_isready -h 127.0.0.1" in row["command"] for row in starts) == 2
+    heavy = [row for row in starts if row["command"] in HEAVY]
+    assert len(heavy) == 6
+    for row in heavy:
+        env = row["env"]
+        assert env["AIW_TEST_ADMIN_URL"] == env["AIW_TENANCY_TEST_ADMIN_URL"]
+        assert "@127.0.0.1:49161/" in env["AIW_TEST_ADMIN_URL"]
+    assert len({row["env"]["AIW_TEST_ADMIN_URL"] for row in heavy}) == 2
+    password = (Path(checkout[1]["PROBE_ROOT"]) / "password").read_text()
+    assert password and password in heavy[-1]["env"]["AIW_TEST_ADMIN_URL"]
+    assert password not in result.stdout + result.stderr
+    assert removals(checkout) == ["c" * 64] * 2
+
+
+@pytest.mark.parametrize("key", ["AIW_TEST_ADMIN_URL", "AIW_TENANCY_TEST_ADMIN_URL"])
+def test_one_admin_url_serves_all_suites_without_compose(checkout, key):
+    url = "postgresql+psycopg://local/test"
+    result = invoke(checkout, PREPUSH_TENANCY="1", **{key: url})
+    assert result.returncode == 0, result.stdout
+    for row in events(checkout):
+        if row["command"] in HEAVY:
+            assert row["env"]["AIW_TEST_ADMIN_URL"] == row["env"]["AIW_TENANCY_TEST_ADMIN_URL"] == url
+    recipe = invoke(checkout, ["/usr/bin/make", "-f", "apps/api/scripts/Makefile.tests", "tenancy-postgres-test"],
+                    **{key: url})
+    assert recipe.returncode == 0, recipe.stderr
+    assert events(checkout)[-1]["env"]["AIW_TENANCY_TEST_ADMIN_URL"] == url
+    assert not any(row["command"].startswith("docker ") for row in events(checkout))
+
+
+@pytest.mark.parametrize("failure", ["create", "start"])
+def test_postgres_failure_blocks_database_lanes(checkout, failure):
+    result = invoke(checkout, PROBE_DOCKER_FAIL=failure)
+    assert result.returncode != 0
+    for lane in ("backend", "scoring", "tenancy"):
+        row = next(line for line in result.stdout.splitlines() if line.startswith(lane + " "))
+        assert "FAIL" in row and "daemon unavailable" in row
+    commands = [row["command"] for row in events(checkout)]
+    assert HEAVY.isdisjoint(commands)
+    assert removals(checkout) == ([] if failure == "create" else ["c" * 64])
+    assert "cleanup " not in result.stdout
+
+
+def container_name(checkout):
+    args = next(row["command"].split() for row in events(checkout) if row["command"].startswith("docker create "))
+    return args[args.index("--name") + 1]
+
+
+def removals(checkout):
+    return [row["command"].split()[-1] for row in events(checkout) if row["command"].startswith("docker rm -f ")]
+
+
+@pytest.mark.parametrize("failure", ["once", "rm"])
+def test_cleanup_retries_and_preserves_results(checkout, failure):
+    result = invoke(checkout, PROBE_DOCKER_FAIL=failure)
+    name = container_name(checkout)
+    assert "Only CI:" in result.stdout
+    assert any(line.startswith("backend ") and "PASS" in line for line in result.stdout.splitlines())
+    assert removals(checkout) == ["c" * 64] * 2
+    if failure == "rm":
+        assert result.returncode != 0
+        assert any(line.startswith("cleanup ") and "FAIL" in line and name in line
+                   for line in result.stdout.splitlines())
+    else:
+        assert result.returncode == 0
+
+
+@pytest.mark.parametrize("action", ["create", "exec"])
+def test_stop_cancels_docker_startup(checkout, action):
+    result = invoke(checkout, command=command(), PROBE_STOP=action)
+    assert not (Path(checkout[1]["PROBE_ROOT"]) / "docker-finished").exists()
+    assert result.returncode == 128 + signal.SIGTERM
+    assert "Only CI:" in result.stdout
+    with pytest.raises(ProcessLookupError):
+        os.kill(int((Path(checkout[1]["PROBE_ROOT"]) / "docker.pid").read_text()), 0)
+    commands = [row["command"] for row in events(checkout)]
+    assert HEAVY.isdisjoint(commands)
+    if action == "create":
+        assert not any(cmd.startswith(("docker start ", "docker port ", "docker exec ")) for cmd in commands)
+    assert removals(checkout) == ["c" * 64]
+
+
+@pytest.mark.parametrize("failure", ["lost", "foreign", "delayed"])
+def test_lost_create_response_checks_ownership(checkout, failure):
+    result = invoke(checkout, PROBE_DOCKER_FAIL=failure)
+    assert result.returncode != 0 and "response lost" in result.stdout
+    name = container_name(checkout)
+    assert any(row["command"].startswith("docker inspect ") and name in row["command"] for row in events(checkout))
+    assert removals(checkout) == ([] if failure == "foreign" else ["c" * 64])
+
+
+def test_cleanup_never_targets_a_replacement_by_name(checkout):
+    result = invoke(checkout)
+    assert result.returncode == 0, result.stdout
+    # The name can belong to another container by the time rm runs.
+    assert removals(checkout) == ["c" * 64]
+    for row in events(checkout):
+        if row["command"].startswith(("docker start ", "docker port ", "docker exec ", "docker inspect ")):
+            assert "c" * 64 in row["command"]
+
+
+def test_remote_docker_with_unrelated_local_postgres_blocks_all_suites(checkout):
+    result = invoke(checkout, DOCKER_HOST="ssh://remote", PROBE_DOCKER_FAIL="remote", PREPUSH_TENANCY="1")
+    assert result.returncode != 0 and "loopback" in result.stdout
+    assert HEAVY.isdisjoint(row["command"] for row in events(checkout))
+    assert removals(checkout) == ["c" * 64]
+
+
+@pytest.fixture
+def role_without_createdb():
+    from app.db.session import engine
+
+    role = f"aiw_nocreatedb_{secrets.token_hex(4)}"
+    with engine.begin() as conn:
+        conn.execute(text(f"CREATE ROLE {role} LOGIN PASSWORD 'sentinel'"))
+    yield engine.url.set(username=role, password="sentinel").render_as_string(hide_password=False)
+    with engine.begin() as conn:
+        conn.execute(text(f"DROP ROLE {role}"))
+
+
+@pytest.mark.parametrize("suite,failure", [
+    ("tests/test_prepush.py", "unreachable"),
+    ("tests_tenancy_postgres", "unreachable"),
+    ("tests_tenancy_postgres", "Could not create"),
+])
+def test_admin_failure_hides_credentials_in_the_whole_log(suite, failure, role_without_createdb):
+    url = role_without_createdb
+    if failure == "unreachable":
+        url = make_url(url).set(host="127.0.0.1", port=1).render_as_string(hide_password=False)
+    # A separate process: importing either conftest here would change this worker's database URL.
+    env = {key: value for key, value in os.environ.items() if not key.startswith(("PYTEST_", "AIW_"))}
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-x", "-p", "no:xdist", "-p", "no:cacheprovider", f"apps/api/{suite}"],
+        cwd=ROOT, text=True, capture_output=True, timeout=120,
+        env={**env, "AIW_TEST_ADMIN_URL": url, "AIW_TENANCY_TEST_ADMIN_URL": url,
+             "AIW_TEST_REQUIRE_DB": "1", "AIW_TENANCY_TEST_REQUIRE_DB": "1"},
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode != 0 and failure in output, output
+    assert "sentinel" not in output

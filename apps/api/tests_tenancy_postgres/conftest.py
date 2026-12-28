@@ -33,7 +33,7 @@ from urllib.parse import urlparse, urlunparse
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import SQLAlchemyError
 
 
 # Collection imports app modules (which construct Settings) before the
@@ -78,7 +78,7 @@ def _db_unavailable(reason: str) -> NoReturn:
     if _db_required():
         pytest.fail(
             f"{reason} ({_REQUIRE_DB_ENV} is set, so an unavailable tenancy DB "
-            f"is a hard failure, not a skip)"
+            f"is a hard failure, not a skip)", pytrace=False
         )
     pytest.skip(reason)
 
@@ -124,7 +124,7 @@ def postgres_admin_url() -> str:
     url = _admin_url()
     if not _postgres_reachable(url):
         _db_unavailable(
-            f"Postgres unreachable at {url!r}. Start the dev container with "
+            f"Postgres unreachable at {urlparse(url).hostname}. Start the dev container with "
             f"`make db-up` or override {_ADMIN_URL_ENV}."
         )
     return url
@@ -143,11 +143,16 @@ def ephemeral_database_url(postgres_admin_url: str) -> Iterator[str]:
     try:
         with admin_engine.connect() as conn:
             conn.execute(text(f'CREATE DATABASE "{db_name}"'))
-    except OperationalError as exc:  # pragma: no cover — environment dependent
-        admin_engine.dispose()
-        _db_unavailable(f"Could not create ephemeral DB on {postgres_admin_url}: {exc}")
+    except SQLAlchemyError:
+        # Report outside the exception handler so pytest cannot include the original URL.
+        failed = True
+    else:
+        failed = False
     finally:
         admin_engine.dispose()
+    if failed:
+        _db_unavailable(f"Could not create ephemeral DB on {urlparse(postgres_admin_url).hostname}. "
+                        f"Check {_ADMIN_URL_ENV} and CREATE DATABASE privileges.")
 
     test_url = _replace_database(postgres_admin_url, db_name)
     try:
@@ -199,9 +204,7 @@ def migrated_database_url(ephemeral_database_url: str) -> str:
         # If a previous test session already pinned AIW_DATABASE_URL,
         # the test would silently run against the wrong DB. Refuse loudly.
         pytest.fail(
-            f"AIW_DATABASE_URL is pinned to "
-            f"{os.environ['AIW_DATABASE_URL']!r} but the harness needs "
-            f"{ephemeral_database_url!r}. Unset the variable before running."
+            "AIW_DATABASE_URL points to a different database. Unset the variable before running."
         )
 
     # Drop any cached settings that may have read a stale DB URL.
