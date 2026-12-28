@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -8,11 +7,8 @@ from pydantic import ValidationError
 from app.schemas.intake import BusinessContextPack, BusinessContextPackCreate, BusinessContextPackUpdate
 from app.services.generator_intake import (
     _candidate_artifacts,
-    _material_synthesis_context,
     _source_pack_materials,
 )
-from app.services.generate_job_materials import _generated_material_synthesis_context
-from app.services.source_packs import GENERATED_SOURCE_PACK_ORIGIN
 from app.schemas import intake
 
 
@@ -38,16 +34,6 @@ def _pack(*, materials_hints: list[dict[str, str]]) -> BusinessContextPack:
         core_task_description="Reconcile queue evidence against policy.",
         materials_hints=materials_hints,
     )
-
-
-def _synthesis_context(materials_hints: object) -> dict[str, object]:
-    return {
-        "role_focus": "support operations",
-        "role_context": {"business_unit": "Customer Operations"},
-        "job_description": "Review risky queues and prepare escalations.",
-        "core_task_description": "Reconcile queue evidence against policy.",
-        "materials_hints": materials_hints,
-    }
 
 
 def test_material_hint_requires_a_non_empty_basename_with_extension_and_hint() -> None:
@@ -136,39 +122,5 @@ def test_intake_uses_declared_material_names_and_hints_without_fallback_naming()
     assert declared_materials["refund_policy.md"].content == (
         "Refund policy with exception rules"
     )
-    assert _material_synthesis_context(pack)["materials_hints"] == VALID_MATERIAL_HINTS
 
     assert _candidate_artifacts(_pack(materials_hints=[])) == []
-
-
-def test_worker_preflight_accepts_only_non_empty_material_hint_mappings() -> None:
-    valid_context = _synthesis_context(VALID_MATERIAL_HINTS)
-    source_pack = SimpleNamespace(
-        permissions={
-            "source_pack_origin": GENERATED_SOURCE_PACK_ORIGIN,
-            "material_synthesis_context": valid_context,
-        }
-    )
-    job = SimpleNamespace(
-        request_payload={
-            "source_pack_origin": GENERATED_SOURCE_PACK_ORIGIN,
-            "material_synthesis_context": valid_context,
-        }
-    )
-
-    assert _generated_material_synthesis_context(job, source_pack) == valid_context
-
-    invalid_hints = (
-        ["queue_snapshot.csv"],
-        [{"name": "", "hint": "Queue evidence"}],
-        [{"name": "queue_snapshot.csv", "hint": ""}],
-        [{"name": "queue_snapshot.csv"}],
-        [{"hint": "Queue evidence"}],
-    )
-    for hints in invalid_hints:
-        job.request_payload["material_synthesis_context"] = _synthesis_context(hints)
-        with pytest.raises(
-            ValueError,
-            match="material_synthesis_context_invalid:materials_hints",
-        ):
-            _generated_material_synthesis_context(job, source_pack)

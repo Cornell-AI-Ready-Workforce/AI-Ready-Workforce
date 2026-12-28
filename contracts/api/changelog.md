@@ -4,6 +4,15 @@ Last verified: 2026-12-28 (workspace runtime profile removed; Task 2 launch refu
 
 ## Unreleased - 2026-12-28
 
+- Breaking: removes the model mode of assessment generation. A model no longer writes task variants,
+  rubrics or source materials.
+  - `POST /v1/business-context/packs/{pack_id}/draft-task-family` requires a body with
+    `generation_mode: authored` and `authored_content`. `variant_count` accepts 1 to 20.
+  - `POST /v1/cases/{case_id}/generate` requires a body with `mode: fixture` and `template_id`.
+  - Both request bodies refuse unknown fields, which include `model_override`, `reasoning_effort` and
+    `thinking_budget_tokens`, with HTTP 422.
+  - A model-mode job that is still in the queue fails on its next claim with `validation_error` and
+    `generation_model_mode_retired`. It does not retry.
 - `GET /v1/meta/version` includes the required boolean `production` from the API runtime mode.
 - `POST /v1/dev/organizations/cleanup` preserves the scenario library and returns HTTP 409 for an unsafe database target or a restricted scenario whose recipient would be removed.
 - `DELETE /v1/operator/organizations/{organization_id}/scenarios/{scenario_id}` accepts the optional query

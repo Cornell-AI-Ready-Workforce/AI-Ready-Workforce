@@ -1,6 +1,7 @@
 from uuid import UUID, uuid4
 
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_validated_case,
     valid_publish_payload,
@@ -41,6 +42,7 @@ def _create_published_task_family(client, admin_headers, reviewer_headers):
     generate = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "evidence-loops-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generate.status_code == 202
     generated = _job_result(client, generate.json()["job_id"], admin_headers)

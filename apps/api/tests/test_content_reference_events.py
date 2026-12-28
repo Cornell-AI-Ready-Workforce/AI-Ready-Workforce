@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 
 from app.events import content_reference
@@ -36,6 +36,7 @@ def _setup_session(client, admin_headers, *, raw_content_opt_in: bool = True) ->
     gen = client.post(
         f"/v1/cases/{case.json()['id']}/generate",
         headers={**admin_headers, "Idempotency-Key": str(uuid4())},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     family_id = _job_result(client, gen.json()["job_id"], admin_headers)["task_family"]["id"]

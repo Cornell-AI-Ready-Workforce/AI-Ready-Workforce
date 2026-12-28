@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 from app.providers import ProviderOutput
 from app.services.assistant import (
@@ -342,6 +342,7 @@ def _bootstrap_survey_session(client, admin_headers, *, raw_content_opt_in: bool
     gen_res = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "manifest-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     tf_id = _job_result(client, gen_res.json()["job_id"], admin_headers)["task_family"]["id"]
     review = client.post(

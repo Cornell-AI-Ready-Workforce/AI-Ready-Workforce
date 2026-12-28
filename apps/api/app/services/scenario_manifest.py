@@ -48,21 +48,12 @@ def build_intake_payload(manifest: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_draft_payload(manifest: dict[str, Any]) -> dict[str, Any]:
-    payload: dict[str, Any] = {
+    return {
         "variant_count": manifest["variant_intent"]["variant_count"],
         "flow_config": manifest["flow_config"],
+        "generation_mode": manifest["generation_mode"],
+        "authored_content": manifest["authored_content"],
     }
-    for key in (
-        "model_override",
-        "reasoning_effort",
-        "thinking_budget_tokens",
-    ):
-        if key in manifest:
-            payload[key] = manifest[key]
-    if manifest.get("generation_mode") == "authored":
-        payload["generation_mode"] = "authored"
-        payload["authored_content"] = manifest["authored_content"]
-    return payload
 
 
 def _authored_allowed_skills(payload: dict[str, Any]) -> list[str] | None:
@@ -88,35 +79,20 @@ def validate_manifest_mapping(payload: dict[str, Any], *, stored_flow: bool = Fa
     if not isinstance(variant_intent, dict):
         raise ValueError("manifest variant_intent must be a mapping")
     count = variant_intent.get("variant_count")
-    generation_mode = payload.get("generation_mode", "model")
-    if (
-        not isinstance(generation_mode, str)
-        or generation_mode not in {"model", "authored"}
-    ):
+    if payload.get("generation_mode") != "authored":
+        raise ValueError("manifest generation_mode must be 'authored'")
+    for key in ("model_override", "reasoning_effort", "thinking_budget_tokens"):
+        if payload.get(key) is not None:
+            raise ValueError(f"manifest {key} is not allowed: no model writes the content")
+    if not isinstance(count, int) or not 1 <= count <= 20:
         raise ValueError(
-            "manifest generation_mode must be 'model' or 'authored'"
-        )
-    minimum_variant_count = 1 if generation_mode == "authored" else 5
-    if (
-        not isinstance(count, int)
-        or not minimum_variant_count <= count <= 20
-    ):
-        raise ValueError(
-            "manifest variant_intent.variant_count must be an integer from "
-            f"{minimum_variant_count} to 20 for generation_mode {generation_mode}"
+            "manifest variant_intent.variant_count must be an integer from 1 to 20"
         )
     if not isinstance(payload.get("flow_config"), dict):
         raise ValueError("manifest flow_config must be a mapping")
     authored_content = payload.get("authored_content")
-    if generation_mode == "authored":
-        if authored_content is None:
-            raise ValueError(
-                "manifest authored_content is required when generation_mode is authored"
-            )
-    elif authored_content is not None:
-        raise ValueError(
-            "manifest authored_content requires generation_mode: authored"
-        )
+    if authored_content is None:
+        raise ValueError("manifest authored_content is required")
     materials_hints = payload.get("materials_hints")
     if not isinstance(materials_hints, list) or any(
         not isinstance(item, dict)
@@ -175,13 +151,12 @@ def validate_manifest_mapping(payload: dict[str, Any], *, stored_flow: bool = Fa
                 "manifest materials_hints attempt is not declared: "
                 f"{attempt_scope.strip()}"
             )
-    if generation_mode == "authored":
-        validate_authored_content_structure(
-            authored_content,
-            attempt_keys=attempt_keys,
-            variant_count=count,
-            allowed_skills=_authored_allowed_skills(payload),
-        )
+    validate_authored_content_structure(
+        authored_content,
+        attempt_keys=attempt_keys,
+        variant_count=count,
+        allowed_skills=_authored_allowed_skills(payload),
+    )
     materials_dir = payload.get("materials_dir")
     if not isinstance(materials_dir, str) or not materials_dir.strip():
         raise ValueError("manifest materials_dir must be a non-empty path")

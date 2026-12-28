@@ -5033,13 +5033,11 @@ paths:
           - type: 'null'
           title: Idempotency-Key
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              anyOf:
-              - $ref: '#/components/schemas/IntakeDraftTaskFamilyRequest'
-              - type: 'null'
-              title: Payload
+              $ref: '#/components/schemas/IntakeDraftTaskFamilyRequest'
       responses:
         '202':
           description: Successful Response
@@ -5772,13 +5770,11 @@ paths:
           - type: 'null'
           title: Idempotency-Key
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              anyOf:
-              - $ref: '#/components/schemas/CaseGenerateRequest'
-              - type: 'null'
-              title: Payload
+              $ref: '#/components/schemas/CaseGenerateRequest'
       responses:
         '202':
           description: Successful Response
@@ -14533,15 +14529,10 @@ components:
       properties:
         mode:
           type: string
-          enum:
-          - live
-          - fixture
+          const: fixture
           title: Mode
-          default: live
         template_id:
-          anyOf:
-          - type: string
-          - type: 'null'
+          type: string
           title: Template Id
         variant_count:
           anyOf:
@@ -14550,22 +14541,11 @@ components:
             minimum: 5.0
           - type: 'null'
           title: Variant Count
-        model_override:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Model Override
-        reasoning_effort:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Reasoning Effort
-        thinking_budget_tokens:
-          anyOf:
-          - type: integer
-          - type: 'null'
-          title: Thinking Budget Tokens
+      additionalProperties: false
       type: object
+      required:
+      - mode
+      - template_id
       title: CaseGenerateRequest
     CasePart:
       properties:
@@ -18401,41 +18381,24 @@ components:
             minimum: 1.0
           - type: 'null'
           title: Variant Count
-          description: "Authored generation accepts 1\u201320 variants per attempt;\
-            \ model generation accepts 5\u201320."
-        model_override:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Model Override
-        reasoning_effort:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Reasoning Effort
-        thinking_budget_tokens:
-          anyOf:
-          - type: integer
-          - type: 'null'
-          title: Thinking Budget Tokens
+          description: "Authored variants per attempt, 1\u201320."
         flow_config:
           anyOf:
           - $ref: '#/components/schemas/NewTaskFamilyFlowConfig'
           - type: 'null'
         generation_mode:
           type: string
-          enum:
-          - model
-          - authored
+          const: authored
           title: Generation Mode
-          default: model
         authored_content:
-          anyOf:
-          - additionalProperties: true
-            type: object
-          - type: 'null'
+          additionalProperties: true
+          type: object
           title: Authored Content
+      additionalProperties: false
       type: object
+      required:
+      - generation_mode
+      - authored_content
       title: IntakeDraftTaskFamilyRequest
     Interpretation:
       properties:

@@ -95,7 +95,7 @@ The two-deliverable design is adopted under ADR 0024. The package remains
 unpublished until named-human review and the supervised timed pass succeed.
 
 `variant_count: 1` is intentional. Authored assessment imports permit one fixed
-variant per attempt; model generation retains its five-variant minimum.
+variant per attempt.
 
 ## v3 (2026-09-29, ADR 0029, WS22 Track D)
 

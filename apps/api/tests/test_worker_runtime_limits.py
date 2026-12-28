@@ -47,7 +47,6 @@ def test_default_health_window_exceeds_each_provider_timeout():
     assert defaults["worker_heartbeat_file_stale_after_seconds"].default > max(
         LONG_REASONING_TIMEOUT_SECONDS,
         defaults["provider_request_timeout_seconds"].default,
-        defaults["generation_request_timeout_seconds"].default,
     )
 
 

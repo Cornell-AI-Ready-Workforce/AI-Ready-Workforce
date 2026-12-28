@@ -19,7 +19,7 @@ from sqlalchemy import event, update
 from app.db.session import SessionLocal, engine
 from app.models.entities import ScoreResultModel, ScoreRunModel
 from app.repositories.score_run_results import ScoreServingIntegrityError
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import create_frozen_session, ensure_task_family, persist_scored_result, steps_score, valid_publish_payload
 
 from app.services.dry_run_metrics import (
@@ -61,6 +61,7 @@ def _bootstrap_session(client, admin_headers):
     generate = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "dry-run-metrics-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generate.status_code == 202
     generated = _job_result(client, generate.json()["job_id"], admin_headers)

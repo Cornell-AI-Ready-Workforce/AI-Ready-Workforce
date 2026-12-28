@@ -48,7 +48,7 @@ def list_packs(
 @router.post("/{pack_id}/draft-task-family", response_model=JobAccepted, status_code=status.HTTP_202_ACCEPTED)
 def draft_task_family_from_pack(
     pack_id: UUID,
-    payload: IntakeDraftTaskFamilyRequest | None = Body(default=None),
+    payload: IntakeDraftTaskFamilyRequest,
     user: UserContext = Depends(require_roles("admin")),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> JobAccepted:
@@ -64,7 +64,7 @@ def draft_task_family_from_pack(
         accepted = submit_intake_draft_task_family(
             pack=existing,
             user=user,
-            payload=payload or IntakeDraftTaskFamilyRequest(),
+            payload=payload,
             idempotency_key=idempotency_key,
         )
     except ValueError as exc:

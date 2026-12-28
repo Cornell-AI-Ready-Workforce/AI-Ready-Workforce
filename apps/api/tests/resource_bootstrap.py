@@ -1,4 +1,4 @@
-from helpers import valid_publish_payload
+from helpers import FIXTURE_GENERATE, valid_publish_payload
 
 from app.services.jobs import process_jobs_until_empty
 from bound_family import publish_bound
@@ -64,6 +64,7 @@ def bootstrap_resources(client, admin_headers, reviewer_headers):
     generated = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "tenant-bootstrap-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 202
     task_family_id = _job_result(client, generated.json()["job_id"], admin_headers)[

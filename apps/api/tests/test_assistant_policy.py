@@ -1,7 +1,7 @@
 from uuid import UUID
 
 
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 from app.providers import ProviderOutput
 from app.services.assistant_context import render_visible_workspace_context
@@ -37,6 +37,7 @@ def _bootstrap_session(client, admin_headers, policy=None):
     gen_res = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "assistant-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     tf_id = _job_result(client, gen_res.json()["job_id"], admin_headers)["task_family"]["id"]
     review = client.post(

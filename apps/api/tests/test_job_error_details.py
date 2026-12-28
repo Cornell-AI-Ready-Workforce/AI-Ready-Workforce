@@ -344,10 +344,8 @@ def test_segment_validation_keeps_paths_and_kinds_without_values(client, admin_h
 @pytest.mark.parametrize(
     "prefix",
     [
-        "material_synthesis_ungrounded:",
-        "material_synthesis_persist_missing:",
-        "material_synthesis_persist_missing:ai_use_policy",
-        "material_synthesis_source_pack_",
+        "candidate_prompt_leakage_detected:",
+        "candidate_prompt_scaffolding_detected:",
     ],
 )
 def test_sanitized_generation_details_preserve_retry_and_step_rules(client, admin_headers, monkeypatch, prefix):

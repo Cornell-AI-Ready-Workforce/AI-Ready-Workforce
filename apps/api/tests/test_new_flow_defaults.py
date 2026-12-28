@@ -10,7 +10,7 @@ from app.schemas.intake import IntakeDraftTaskFamilyRequest
 from app.schemas.task_families import NewTaskFamilyFlowConfig, TaskFamilyActivationRequest
 from helpers import create_two_attempt_candidate_workspace_family
 from scenario_bundle_fixtures import BUNDLES, bundle_library, family_row, imported, push, two_attempt_bundle
-from generated_family import _intake_payload
+from generated_family import AUTHORED_DRAFT, _intake_payload
 
 __all__ = ['bundle_library']
 
@@ -45,7 +45,7 @@ def test_authoring_requests_use_the_new_flow_default(explicit):
     if explicit is not None:
         flow['allow_single_attempt'] = explicit
     assert NewTaskFamilyFlowConfig.model_validate(flow).allow_single_attempt is (explicit is True)
-    assert IntakeDraftTaskFamilyRequest(flow_config=flow).flow_config.allow_single_attempt is (explicit is True)
+    assert IntakeDraftTaskFamilyRequest(**AUTHORED_DRAFT, flow_config=flow).flow_config.allow_single_attempt is (explicit is True)
     activation = TaskFamilyActivationRequest(variant_count=1, authored_content={}, source_packs={},
                                             flow_config=flow, review_note='test')
     assert activation.flow_config.allow_single_attempt is (explicit is True)
@@ -55,7 +55,7 @@ def test_authoring_create_without_flow_records_false(client, admin_headers):
     pack = client.post('/v1/business-context/packs', headers=admin_headers, json=_intake_payload())
     assert pack.status_code == 201, pack.text
     accepted = client.post(f"/v1/business-context/packs/{pack.json()['id']}/draft-task-family",
-                          headers={**admin_headers, 'Idempotency-Key': 'default-flow'}, json={})
+                          headers={**admin_headers, 'Idempotency-Key': 'default-flow'}, json=AUTHORED_DRAFT)
     assert accepted.status_code == 202, accepted.text
     with SessionLocal() as db:
         job = db.get(JobRunModel, accepted.json()['job_id'])

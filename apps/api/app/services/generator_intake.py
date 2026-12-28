@@ -33,15 +33,11 @@ from app.services.case_blueprints import (
 )
 from app.services.source_packs import (
     AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN,
-    GENERATED_SOURCE_PACK_ORIGIN,
     GENERATED_SOURCE_PACK_PLACEHOLDER_KEY,
     require_authored_source_pack_for_generation,
-    require_source_pack_for_generation,
 )
 
 
-WS6_GENERATED_SOURCE_PACK_OWNER = "AI-Ready Workforce WS6 generator"
-WS6_GENERATED_SOURCE_PACK_VERSION = "ws10-worker-synthesis-v2"
 AUTHORED_MANIFEST_SOURCE_PACK_OWNER = "AI-Ready Workforce authored manifest"
 AUTHORED_MANIFEST_SOURCE_PACK_VERSION = "authored-manifest-v1"
 
@@ -181,46 +177,21 @@ def _source_pack_materials(pack: BusinessContextPack) -> list[SourcePackMaterial
     return materials
 
 
-def _material_synthesis_context(pack: BusinessContextPack) -> dict[str, Any]:
-    return {
-        "role_focus": pack.role_focus,
-        "role_context": pack.role_context,
-        "job_description": pack.job_description,
-        "core_task_description": pack.core_task_description,
-        "materials_hints": [
-            material.model_dump(mode="json")
-            for material in pack.materials_hints
-        ],
-    }
-
-
 def _build_source_pack(
     pack: BusinessContextPack,
     user: UserContext,
     *,
     pack_variant: str,
-    source_pack_origin: str = GENERATED_SOURCE_PACK_ORIGIN,
 ) -> SourcePack:
     now = _now()
-    authored = source_pack_origin == AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN
     permissions = {
         "allowed_for_generation": True,
         "synthetic_only": True,
-        "source_pack_owner": (
-            AUTHORED_MANIFEST_SOURCE_PACK_OWNER
-            if authored
-            else WS6_GENERATED_SOURCE_PACK_OWNER
-        ),
-        "source_pack_version": (
-            AUTHORED_MANIFEST_SOURCE_PACK_VERSION
-            if authored
-            else WS6_GENERATED_SOURCE_PACK_VERSION
-        ),
+        "source_pack_owner": AUTHORED_MANIFEST_SOURCE_PACK_OWNER,
+        "source_pack_version": AUTHORED_MANIFEST_SOURCE_PACK_VERSION,
         "generation_notes": (
             "Authored briefs, variants, and rubric supplied inline; source-pack "
             "materials remain placeholders until curate-sync."
-            if authored
-            else "Built from stored WS6 employer intake; no real employer records included."
         ),
         "allowed_ai_policy": "Built-in AI Assistant only; generated task drafts require curator approval.",
         "prohibited_assumptions": [
@@ -231,28 +202,15 @@ def _build_source_pack(
             "Synthesis did not complete; reviewer failure cases are pending.",
         ],
         "context_pack_id": str(pack.id),
-        "source_pack_origin": source_pack_origin,
+        "source_pack_origin": AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN,
         "source_pack_variant": pack_variant,
     }
-    if not authored:
-        permissions["material_synthesis_context"] = _material_synthesis_context(
-            pack
-        )
     return SourcePack(
         tenant_id=user.tenant_id,
-        title=(
-            f"{pack.name} authored source-pack scaffold"
-            if authored
-            else f"{pack.name} generated source pack"
-        ),
+        title=f"{pack.name} authored source-pack scaffold",
         description=(
             "Synthetic source-pack scaffold created for inline authored content. "
             "Placeholder materials require curate-sync before review and publish."
-            if authored
-            else (
-                "Synthetic source-pack plan created from the WS6 employer intake. "
-                "Generated drafts remain curator-only until review and publish gates pass."
-            )
         ),
         source_type="mock_assessment_data",
         materials=_source_pack_materials(pack),
@@ -265,8 +223,6 @@ def _build_source_pack(
         review_note=(
             "Authored-manifest source-pack scaffold awaiting curate-sync and "
             "review by a named curator."
-            if authored
-            else "Generated WS6 source-pack draft awaiting review by a named curator."
         ),
         approved_by=None,
         approved_at=None,
@@ -313,33 +269,20 @@ def submit_intake_draft_task_family(
     if flow_config.material_formats is None:
         # A new family stores its materials in the HTML formats unless the request opts out (H34).
         flow_config = flow_config.model_copy(update={"material_formats": NEW_FAMILY_MATERIAL_FORMATS})
-    source_pack_origin = (
-        AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN
-        if payload.generation_mode == "authored"
-        else GENERATED_SOURCE_PACK_ORIGIN
-    )
     source_pack = _build_source_pack(
         pack,
         user,
         pack_variant=flow_config.attempts[0].pack_variant,
-        source_pack_origin=source_pack_origin,
     )
     case = validate_case_blueprint(
         build_intake_case(pack, source_pack_id=source_pack.id)
     )
     source_pack_repository.save_pack(source_pack)
-    if payload.generation_mode == "authored":
-        require_authored_source_pack_for_generation(
-            case,
-            user.tenant_id,
-            source_pack.id,
-        )
-    else:
-        require_source_pack_for_generation(
-            case,
-            user.tenant_id,
-            source_pack.id,
-        )
+    require_authored_source_pack_for_generation(
+        case,
+        user.tenant_id,
+        source_pack.id,
+    )
     case_repository.save_case(case)
 
     request_payload = {
@@ -348,28 +291,12 @@ def submit_intake_draft_task_family(
         "mode": "live",
         "template_id": None,
         "variant_count": payload.variant_count,
-        "model_override": payload.model_override,
-        "reasoning_effort": payload.reasoning_effort,
-        "thinking_budget_tokens": payload.thinking_budget_tokens,
         "context_pack_id": str(pack.id),
-        "source_pack_origin": source_pack_origin,
-        "material_synthesis_context": _material_synthesis_context(pack),
+        "source_pack_origin": AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN,
         "flow_config": flow_config.model_dump(mode="json"),
+        "generation_mode": "authored",
+        "authored_content": payload.authored_content,
     }
-    if payload.generation_mode == "authored":
-        for model_key in (
-            "model_override",
-            "reasoning_effort",
-            "thinking_budget_tokens",
-            "material_synthesis_context",
-        ):
-            request_payload.pop(model_key)
-        request_payload.update(
-            {
-                "generation_mode": "authored",
-                "authored_content": payload.authored_content,
-            }
-        )
     return submit_job(
         job_type="generate",
         target_type="case",

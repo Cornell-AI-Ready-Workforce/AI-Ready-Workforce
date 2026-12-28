@@ -1,4 +1,4 @@
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 from app.core.security import issue_access_token
 from app.events import PRODUCERS, Actor
@@ -35,6 +35,7 @@ def _bootstrap_session(client, admin_headers):
     generate = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "session-mode-events-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generate.status_code == 202
     generated = _job_result(client, generate.json()["job_id"], admin_headers)

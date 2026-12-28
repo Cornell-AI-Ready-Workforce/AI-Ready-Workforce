@@ -60,7 +60,7 @@ def test_meta_version_includes_release_tag(client, monkeypatch, release_tag):
         get_settings.cache_clear()
 
 
-def test_intake_draft_allows_one_authored_variant_but_not_one_model_variant():
+def test_intake_draft_allows_one_authored_variant_and_refuses_model_mode():
     authored = IntakeDraftTaskFamilyRequest.model_validate(
         {
             "variant_count": 1,
@@ -71,15 +71,9 @@ def test_intake_draft_allows_one_authored_variant_but_not_one_model_variant():
 
     assert authored.variant_count == 1
 
-    with pytest.raises(
-        ValidationError,
-        match="model generation variant_count must be from 5 to 20",
-    ):
+    with pytest.raises(ValidationError, match="Input should be 'authored'"):
         IntakeDraftTaskFamilyRequest.model_validate(
-            {
-                "variant_count": 1,
-                "generation_mode": "model",
-            }
+            {"variant_count": 5, "generation_mode": "model", "authored_content": {}}
         )
 
 

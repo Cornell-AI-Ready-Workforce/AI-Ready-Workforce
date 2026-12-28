@@ -16,11 +16,11 @@ from app.repositories.runtime import case_repository, session_repository
 from app.services import jobs, score_job, steps_scoring
 from app.services.job_errors import job_error_code, job_error_detail, stored_job_error_detail
 from bound_family import STUDY1_BINDING
-from helpers import create_frozen_session, create_validated_case, ensure_job_run, valid_publish_payload
+from helpers import FIXTURE_GENERATE, create_frozen_session, create_validated_case, ensure_job_run, valid_publish_payload
 from retired_rows import MOVES, RETIRED, detail, label, plant_family_protocol
 from scenario_bundle_fixtures import bundle_library, family_row, import_bundle, imported, push, smoke_bundle  # noqa: F401
 from test_authored_manifest_generation import _authored_content, _load_script, _TestPipelineClient, _write_manifest
-from test_generator_intake_to_draft import _intake_payload
+from generated_family import AUTHORED_DRAFT, _intake_payload
 
 # The retired values that a request can name: every stored kind except the missing key.
 NAMED = [protocol for protocol in RETIRED if protocol is not None]
@@ -161,7 +161,7 @@ def _draft(client, admin_headers, protocol, key: str):
     return client.post(
         f"/v1/business-context/packs/{pack['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": key},
-        json={"variant_count": 5, "flow_config": {"scoring_protocol": protocol}},
+        json={**AUTHORED_DRAFT, "flow_config": {"scoring_protocol": protocol}},
     )
 
 
@@ -199,7 +199,8 @@ def test_a_case_generated_family_without_a_unit_is_refused_at_publish(client, ad
         },
     ).json()["id"]
     job_id = client.post(
-        f"/v1/cases/{case_id}/generate", headers={**admin_headers, "Idempotency-Key": "unbound"}
+        f"/v1/cases/{case_id}/generate", headers={**admin_headers, "Idempotency-Key": "unbound"},
+                                         json=FIXTURE_GENERATE
     ).json()["job_id"]
     jobs.process_jobs_until_empty()
     family_id = client.get(f"/v1/jobs/{job_id}/result", headers=admin_headers).json()["result"]["task_family"]["id"]

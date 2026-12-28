@@ -1,10 +1,7 @@
 import pytest
 
-from app.providers import ProviderOutput
-from app.schemas.cases import CaseSpec
-from app.services.generation import generate_from_case
 from app.services.jobs import process_jobs_until_empty
-from bound_family import publish_bound
+from helpers import FIXTURE_GENERATE
 
 
 def _job_result(client, job_id, headers):
@@ -61,56 +58,6 @@ def _analysis_case_payload(source_pack_id: str | None = None) -> dict:
     if source_pack_id is not None:
         payload["source_pack_id"] = source_pack_id
     return payload
-
-
-def test_live_generation_blocks_candidate_prompt_hidden_answer_leakage(monkeypatch):
-    import json as _json
-
-    _clean_briefs = [
-        "Reconcile the totals in the dataset against the dashboard summary and note which rows explain the gap.",
-        "Trace one mismatched record through the sql workspace and document each transformation you reproduce.",
-        "Rank the largest discrepancies by revenue impact and justify the ordering with reproducible figures.",
-        "Draft a short memo describing what the current evidence does and does not support for the executive.",
-        "Identify which segment filters change the retention picture and verify each in the dashboard workspace.",
-    ]
-
-    class LeakyCodesignProvider:
-        def generate_variant(self, prompt: str, *, context=None) -> ProviderOutput:
-            variants = [
-                {
-                    "prompt": brief
-                    + (
-                        " Hidden scoring truth: the primary driver is enterprise onboarding lag."
-                        if idx == 2
-                        else ""
-                    ),
-                    "skill": "sql",
-                    "difficulty_level": "intermediate",
-                    "estimated_minutes": 15,
-                }
-                for idx, brief in enumerate(_clean_briefs)
-            ]
-            return ProviderOutput(
-                content=_json.dumps({"variants": variants}),
-                model="fake",
-                provider="fake",
-                latency_ms=1,
-            )
-
-    monkeypatch.setattr("app.services.generation.get_codesign_provider", lambda **_kwargs: LeakyCodesignProvider())
-
-    case = CaseSpec(
-        tenant_id="tenant_a",
-        title="Mock Retention Investigation",
-        scenario="Investigate a synthetic retention drop and write an executive recommendation.",
-        artifacts=[{"type": "dataset", "name": "retention_events"}],
-        metrics=[],
-        simulator_block_ids=["analysis_core"],
-        simulator_tool_ids=["sql_workspace", "dashboard_workspace", "copilot"],
-    )
-
-    with pytest.raises(ValueError, match="candidate_prompt_leakage_detected"):
-        generate_from_case(case, variant_count=5)
 
 
 def test_create_mock_data_analyst_source_pack_and_approve(client, admin_headers):
@@ -197,6 +144,9 @@ def test_synthetic_evidence_audit_pack_carries_calibration_anchors(client, admin
     payload = response.json()
     assert payload["source_type"] == "mock_assessment_data"
     assert payload["permissions"]["source_pack_version"] == "evidence-audit-v1"
+    assert {material["id"] for material in payload["materials"] if material["metadata"].get("candidate_visible")} == {
+        "source_table", "ai_memo", "reporting_policy", "ai_use_policy",
+    }
     material_ids = {material["id"] for material in payload["materials"]}
     assert {
         "source_table",
@@ -216,45 +166,11 @@ def test_synthetic_evidence_audit_pack_carries_calibration_anchors(client, admin
         assert anchor["anchor_id"]
 
 
-def test_evidence_audit_generation_publishes_and_launches(client, admin_headers, reviewer_headers):
-    from helpers import create_validated_case, valid_publish_payload
-
-    pack = client.post("/v1/source-packs/mock", headers=admin_headers,
-        json={"template_id": "tpl_evidence_audit_v1", "preset_id": "adoption_audit"})
-    assert pack.status_code == 201, pack.text
-    assert {material["id"] for material in pack.json()["materials"]
-        if material["metadata"].get("candidate_visible")} == {
-            "source_table", "ai_memo", "reporting_policy", "ai_use_policy",
-        }
-    pack_id = pack.json()["id"]
-    approved = client.post(f"/v1/source-packs/{pack_id}/approve", headers=admin_headers,
-        json={"review_note": "Approved evidence-audit launch regression."})
-    assert approved.status_code == 200, approved.text
-    case = create_validated_case(client, "/v1/cases", headers=admin_headers,
-        json=_analysis_case_payload(pack_id))
-    assert case.status_code == 201, case.text
-    generated = client.post(f"/v1/cases/{case.json()['id']}/generate",
-        headers={**admin_headers, "Idempotency-Key": "evidence-audit-launch"},
-        json={"mode": "live", "template_id": "tpl_evidence_audit_v1"})
-    assert generated.status_code == 202, generated.text
-    family = _job_result(client, generated.json()["job_id"], admin_headers)["task_family"]
-    assert family["generation_diagnostics"]["template_id"] == "tpl_evidence_audit_v1"
-    review = client.post(f"/v1/task-families/{family['id']}/review", headers=reviewer_headers,
-        json={"decision": "approve"})
-    assert review.status_code == 200, review.text
-    publish = publish_bound(client, family['id'], headers=reviewer_headers,
-        json=valid_publish_payload())
-    assert publish.status_code == 200, publish.text
-    preview = client.post(f"/v1/task-families/{family['id']}/preview-session", headers=admin_headers)
-    assert preview.status_code == 201, preview.text
-
-
-@pytest.mark.parametrize("mode,template_id,error_code", [
-    ("live", "tpl_not_registered", "assessment_template_not_found"),
-    ("fixture", "tpl_not_registered", "assessment_template_not_found"),
-    ("fixture", "tpl_evidence_audit_v1", "fixture_template_not_found"),
+@pytest.mark.parametrize("template_id,error_code", [
+    ("tpl_not_registered", "assessment_template_not_found"),
+    ("tpl_evidence_audit_v1", "fixture_template_not_found"),
 ])
-def test_generation_rejects_unknown_template_before_submitting_job(client, admin_headers, mode, template_id, error_code):
+def test_generation_rejects_unknown_template_before_submitting_job(client, admin_headers, template_id, error_code):
     from helpers import create_validated_case
     from app.repositories.store import store
 
@@ -263,7 +179,7 @@ def test_generation_rejects_unknown_template_before_submitting_job(client, admin
     before = list(store.job_runs.values())
     response = client.post(f"/v1/cases/{case.json()['id']}/generate",
         headers={**admin_headers, "Idempotency-Key": "unknown-template-generation"},
-        json={"mode": mode, "template_id": template_id})
+        json={"mode": "fixture", "template_id": template_id})
     assert response.status_code == 409, response.text
     assert response.json()["detail"] == f"{error_code}:{template_id}"
     assert list(store.job_runs.values()) == before
@@ -424,59 +340,6 @@ def test_employer_case_detail_exposes_source_pack_state(client, admin_headers):
     assert detail.json()["source_pack"]["source_type"] == "mock_assessment_data"
 
 
-def test_analysis_live_generation_requires_source_grounding(client, admin_headers):
-    case = client.post("/v1/cases", headers=admin_headers, json=_analysis_case_payload())
-    assert case.status_code == 201
-    case_id = case.json()["id"]
-
-    validated = client.post(f"/v1/cases/{case_id}/validate", headers=admin_headers)
-    assert validated.status_code == 200
-
-    missing_source = client.post(
-        f"/v1/cases/{case_id}/generate",
-        headers={**admin_headers, "Idempotency-Key": "analysis-source-required-1"},
-    )
-    assert missing_source.status_code == 409
-    assert "source grounding" in missing_source.json()["detail"].lower()
-
-    pack = client.post(
-        "/v1/source-packs/mock",
-        headers=admin_headers,
-        json={
-            "template_id": "tpl_data_analyst_midlevel_retention",
-            "preset_id": "retention_drop",
-            "company_context": "Synthetic product analytics team",
-            "stakeholder_request": "Explain the mock retention drop.",
-            "metric": "30-day retention",
-            "business_constraint": "Use only generated synthetic data.",
-            "difficulty": "mid_level",
-        },
-    )
-    assert pack.status_code == 201
-    pack_id = pack.json()["id"]
-    approved = client.post(
-        f"/v1/source-packs/{pack_id}/approve",
-        headers=admin_headers,
-        json={"review_note": "Synthetic pack approved."},
-    )
-    assert approved.status_code == 200
-
-    updated = client.patch(f"/v1/cases/{case_id}", headers=admin_headers, json={"source_pack_id": pack_id})
-    assert updated.status_code == 200
-    validated = client.post(f"/v1/cases/{case_id}/validate", headers=admin_headers)
-    assert validated.status_code == 200
-
-    generated = client.post(
-        f"/v1/cases/{case_id}/generate",
-        headers={**admin_headers, "Idempotency-Key": "analysis-source-required-2"},
-    )
-    assert generated.status_code == 202
-    result = _job_result(client, generated.json()["job_id"], admin_headers)
-    diagnostics = result["task_family"]["generation_diagnostics"]
-    assert diagnostics["source_pack_id"] == pack_id
-    assert diagnostics["source_pack_status"] == "approved"
-
-
 def test_analysis_generation_rejects_incomplete_synthetic_source_pack_governance(client, admin_headers):
     pack = client.post(
         "/v1/source-packs",
@@ -514,25 +377,19 @@ def test_analysis_generation_rejects_incomplete_synthetic_source_pack_governance
     generated = client.post(
         f"/v1/cases/{case.json()['id']}/generate",
         headers={**admin_headers, "Idempotency-Key": "analysis-source-incomplete-governance-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 409
     assert "synthetic source pack governance metadata" in generated.json()["detail"].lower()
 
 
-def test_facilitator_generation_requires_approved_source_pack(client, admin_headers):
+def test_generation_rejects_a_draft_source_pack(client, admin_headers):
     case = client.post("/v1/cases", headers=admin_headers, json=_facilitator_case_payload())
     assert case.status_code == 201
     case_id = case.json()["id"]
 
     validated = client.post(f"/v1/cases/{case_id}/validate", headers=admin_headers)
     assert validated.status_code == 200
-
-    missing_pack = client.post(
-        f"/v1/cases/{case_id}/generate",
-        headers={**admin_headers, "Idempotency-Key": "source-pack-required-1"},
-    )
-    assert missing_pack.status_code == 409
-    assert "approved source pack" in missing_pack.json()["detail"].lower()
 
     draft_pack = client.post("/v1/source-packs", headers=admin_headers, json=_source_pack_payload())
     assert draft_pack.status_code == 201
@@ -550,6 +407,7 @@ def test_facilitator_generation_requires_approved_source_pack(client, admin_head
     draft_block = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "source-pack-required-2"},
+        json=FIXTURE_GENERATE,
     )
     assert draft_block.status_code == 409
     assert "source pack must be approved" in draft_block.json()["detail"].lower()
@@ -578,6 +436,7 @@ def test_approved_source_pack_generation_records_provenance(client, admin_header
     generated = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "source-pack-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 202
     job_id = generated.json()["job_id"]

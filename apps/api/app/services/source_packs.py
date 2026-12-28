@@ -772,15 +772,6 @@ def build_mock_source_pack(payload: MockSourcePackCreateRequest, tenant_id: str)
     return builder(payload, tenant_id)
 
 
-def source_pack_context(pack: SourcePack) -> str:
-    lines = [f"Source pack: {pack.title}", f"Type: {pack.source_type}"]
-    if pack.description:
-        lines.append(f"Description: {pack.description}")
-    for material in pack.materials:
-        lines.append(f"Source material {material.id} - {material.title}: {material.content}")
-    return "\n".join(lines)
-
-
 def _validate_synthetic_source_pack_contract(pack: SourcePack) -> None:
     required_permission_keys = {
         "source_pack_owner",
@@ -812,37 +803,6 @@ def _validate_source_pack_generation_contract(
     if pack.source_type == "mock_assessment_data":
         _validate_synthetic_source_pack_contract(pack)
     return pack
-
-
-def require_source_pack_for_generation(case: CaseSpec, tenant_id: str, source_pack_id: UUID | None = None) -> SourcePack | None:
-    pack_id = source_pack_id or case.source_pack_id
-    if pack_id is None:
-        if case.assessment_format == "facilitator_feedback":
-            raise SourcePackGateError("Approved source pack required before facilitator feedback generation")
-        if case.assessment_format in {"analysis_simulation", "sql_proficiency"}:
-            source_item_count = len(case.artifacts) + len(case.datasets)
-            if source_item_count <= 0:
-                raise SourcePackGateError("Approved source pack or synthetic source grounding required before live generation")
-        return None
-
-    pack = source_pack_repository.get_pack(pack_id)
-    if pack is None or pack.tenant_id != tenant_id:
-        raise SourcePackGateError("Source pack not found for this tenant")
-    if (
-        pack.permissions.get("source_pack_origin")
-        == AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN
-    ):
-        raise SourcePackGateError(
-            "authored_manifest source packs require generation_mode authored"
-        )
-    generated_intake_draft = (
-        pack.status == "draft"
-        and pack.permissions.get("source_pack_origin")
-        == GENERATED_SOURCE_PACK_ORIGIN
-    )
-    if pack.status != "approved" and not generated_intake_draft:
-        raise SourcePackGateError("Source pack must be approved before generation")
-    return _validate_source_pack_generation_contract(pack)
 
 
 def require_authored_source_pack_for_generation(
@@ -899,7 +859,19 @@ def require_source_pack_for_fixture_generation(
     if baseline_case and not has_pack:
         raise SourcePackGateError("Approved mock_assessment_data source pack required before customer support baseline fixture generation")
 
-    pack = require_source_pack_for_generation(case, tenant_id, source_pack_id)
-    if baseline_case and pack is not None and pack.source_type != "mock_assessment_data":
+    pack = source_pack_repository.get_pack(source_pack_id or case.source_pack_id)
+    if pack is None or pack.tenant_id != tenant_id:
+        raise SourcePackGateError("Source pack not found for this tenant")
+    if (
+        pack.permissions.get("source_pack_origin")
+        == AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN
+    ):
+        raise SourcePackGateError(
+            "authored_manifest source packs require generation_mode authored"
+        )
+    if pack.status != "approved":
+        raise SourcePackGateError("Source pack must be approved before generation")
+    _validate_source_pack_generation_contract(pack)
+    if baseline_case and pack.source_type != "mock_assessment_data":
         raise SourcePackGateError("Customer support baseline fixture requires source_type=mock_assessment_data")
     return pack

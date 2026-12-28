@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 from pydantic import (
     BaseModel,
+    ConfigDict,
     Field,
 )
 from app.schemas.common import MetricSpec, organization_id_field
@@ -98,16 +99,12 @@ class CaseUpdate(BaseModel):
     status: str | None = None
 
 
-GenerateMode = Literal["live", "fixture"]
-
-
 class CaseGenerateRequest(BaseModel):
-    mode: GenerateMode = "live"
-    template_id: str | None = None
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["fixture"]
+    template_id: str
     variant_count: int | None = Field(default=None, ge=5, le=20)
-    model_override: str | None = None
-    reasoning_effort: str | None = None
-    thinking_budget_tokens: int | None = None
 
 
 class CaseSpec(BaseModel):

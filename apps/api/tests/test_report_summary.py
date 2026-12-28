@@ -1,4 +1,5 @@
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_frozen_session,
     create_validated_case,
@@ -90,6 +91,7 @@ def _create_scored_session(client, admin_headers, reviewer_headers, candidate_he
     generate_response = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "report-summary-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generate_response.status_code == 202
     generate_payload = _job_result(client, generate_response.json()["job_id"], admin_headers)
@@ -563,6 +565,7 @@ def test_report_summary_for_active_session_without_report(client, admin_headers,
     generate_response = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "report-summary-generate-2"},
+        json=FIXTURE_GENERATE,
     )
     assert generate_response.status_code == 202
     generate_payload = _job_result(client, generate_response.json()["job_id"], admin_headers)

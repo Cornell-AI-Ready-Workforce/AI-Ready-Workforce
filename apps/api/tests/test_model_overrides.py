@@ -1,54 +1,9 @@
 from types import SimpleNamespace
-from uuid import uuid4
 
-from helpers import create_validated_case
 from helpers import create_frozen_session
 from app.providers import ProviderOutput
 from app.schemas.sessions import AssistantResponse
-from app.schemas.jobs import JobAccepted
 from app.services.assistant import AssistantReplyOutcome, assistant_reply
-
-
-def test_generate_request_passes_model_override_fields_to_job_payload(client, admin_headers, monkeypatch):
-    captured: dict = {}
-
-    def _fake_submit_job(**kwargs):
-        captured.update(kwargs)
-        return JobAccepted(job_id=uuid4(), status="pending")
-
-    monkeypatch.setattr("app.api.v1.endpoints.cases.submit_job", _fake_submit_job)
-
-    case = create_validated_case(
-        client,
-        "/v1/cases",
-        headers=admin_headers,
-        json={
-            "title": "Override Case",
-            "scenario": "Investigate anomaly.",
-            "artifacts": [],
-            "metrics": [],
-            "allowed_tools": [],
-            "simulator_block_ids": ["analysis_core"],
-            "simulator_tool_ids": ["copilot"],
-        },
-    )
-    assert case.status_code == 201
-    case_id = case.json()["id"]
-
-    response = client.post(
-        f"/v1/cases/{case_id}/generate",
-        headers={**admin_headers, "Idempotency-Key": "override-gen-1"},
-        json={
-            "mode": "live",
-            "model_override": "gemini/gemini-3.1-pro-preview",
-            "reasoning_effort": "high",
-            "thinking_budget_tokens": 2048,
-        },
-    )
-    assert response.status_code == 202
-    assert captured["request_payload"]["model_override"] == "gemini/gemini-3.1-pro-preview"
-    assert captured["request_payload"]["reasoning_effort"] == "high"
-    assert captured["request_payload"]["thinking_budget_tokens"] == 2048
 
 
 def test_assistant_request_passes_model_override_fields_to_assistant_service(client, candidate_headers, monkeypatch):

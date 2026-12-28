@@ -36,13 +36,11 @@ from app.models.sessions import (
 )
 from app.providers.litellm_provider import LiteLLMProvider
 from app.providers.llm_call_context import LLMCallContext
-from app.schemas.cases import CaseSpec
 from app.schemas.contracts import Interpretation, Report
 from app.services import analytics_delivery
 from app.core import analytics_events
 from app.db import analytics_outbox as outbox
 from app.services.assistant import assistant_reply
-from app.services.generation import generate_from_case
 from app.core.analytics_delivery_config import AnalyticsDeliveryConfig, AnalyticsDeliveryConfigError
 
 
@@ -446,33 +444,6 @@ def test_litellm_completed_call_with_context_emits_ai_summary(client) -> None:
     assert row.agent_type == "assistant"
     assert row.resolved_model == output.model
     assert row.latency_ms is not None and row.latency_ms >= 1
-
-
-def test_generation_with_case_context_emits_ai_summaries_for_both_codesign_calls(
-    client,
-) -> None:
-    case = CaseSpec(
-        tenant_id="tenant_a",
-        title="Analytics generation case",
-        scenario="Investigate a workflow bottleneck.",
-        artifacts=[],
-        metrics=[],
-        allowed_tools=["sql_workspace"],
-        simulator_block_ids=["analysis_core"],
-        simulator_tool_ids=["sql_workspace"],
-    )
-
-    result = generate_from_case(case, variant_count=5)
-
-    with SessionLocal() as db:
-        rows = db.execute(select(AnalyticsAICallSummaryModel)).scalars().all()
-    assert len(rows) == 2
-    assert result.model_trace is not None
-    assert {row.cohort_id for row in rows} == {
-        outbox.cohort_id_for("tenant_a", str(case.id))
-    }
-    assert {row.agent_type for row in rows} == {"codesign"}
-    assert {row.resolved_model for row in rows} == {result.model_trace.model}
 
 
 def test_assistant_reply_with_session_context_emits_ai_summary(client) -> None:

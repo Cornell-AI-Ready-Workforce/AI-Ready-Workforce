@@ -34,7 +34,7 @@ def build_job_catalog() -> dict[str, JobType]:
         JobType("generate", generate_job._handle_generate_case,
                 ("load_case", "generate_content", "persist_outputs"), (35, 20),
                 candidate_result_filter=generate_job._candidate_safe_generation_result,
-                permanent_error=generate_job._generation_permanent_error, failed_step=generate_job._generation_failed_step),
+                failed_step=generate_job._generation_failed_step),
         JobType("score", score_job._handle_score_session,
                 ("load_session", "evaluate_session", "persist_report"), (45, 25),
                 candidate_stages=("evaluating", "summarizing", "reviewing"), suppress_log_detail=True,

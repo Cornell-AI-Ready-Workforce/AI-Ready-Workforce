@@ -17,6 +17,7 @@ from app.repositories.runtime import (
 )
 from app.repositories.store import store
 from helpers import (
+    FIXTURE_GENERATE,
     STEPS_LEVELS,
     append_test_scoring_events,
     create_validated_case,
@@ -75,7 +76,7 @@ def _create_scored_review_session(client, admin_headers, reviewer_headers) -> st
     generated = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "submission-review-generate-1"},
-        json={},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 202
     task_family_id = _job_result(client, generated.json()["job_id"], admin_headers)["task_family"]["id"]
@@ -223,8 +224,9 @@ def test_submission_review_snapshot_and_review_persistence(client, admin_headers
     assert payload["memo"]["sections"][0]["heading"] == "Submission"
     assert payload["rubric"]
     assert payload["rubric"][0]["score_bands"] == {
-        "1": "Little observable delegation evidence for Live reviewer workflow case.",
-        "5": "Strong, traceable delegation evidence for Live reviewer workflow case.",
+        "1": "The whole job is pushed to the assistant, or AI is avoided with no deliberate split",
+        "3": "Handoffs are reasonable but unscoped in places",
+        "5": "Deliberate split: bounded handoffs, human-owned reading and conclusions",
     }
     assert payload["cohort_median"] is None
     assert payload["ai_score"] is not None

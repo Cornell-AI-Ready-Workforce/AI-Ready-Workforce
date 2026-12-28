@@ -67,12 +67,13 @@ def test_job_status_steps_progress_and_candidate_fields(status, code, current, p
 
 
 @pytest.mark.parametrize("job_type,code,detail,permanent,failed_step", [
-    ("generate", "validation_error", "material_synthesis_source_pack_missing", True, "persist_outputs"),
-    ("generate", "internal_error", "material_synthesis_persist_missing:", False, "generate_content"),
-    ("annotate_segments", "validation_error", "material_synthesis_missing:", False, "queued"),
-    ("score", "validation_error", "material_synthesis_missing:", True, "load_session"),
+    ("generate", "validation_error", "candidate_prompt_leakage_detected:hidden", True, "generate_content"),
+    ("generate", "validation_error", "generation_model_mode_retired", True, "load_case"),
+    ("generate", "internal_error", "candidate_prompt_leakage_detected:hidden", False, "generate_content"),
+    ("annotate_segments", "validation_error", "candidate_prompt_leakage_detected:hidden", False, "queued"),
+    ("score", "validation_error", "candidate_prompt_leakage_detected:hidden", True, "load_session"),
 ])
-def test_generation_quality_and_persist_step_rules(job_type, code, detail, permanent, failed_step):
+def test_generation_content_step_rules(job_type, code, detail, permanent, failed_step):
     assert jobs._is_permanent_job_error(job_type, code, detail) is permanent
     assert jobs._failed_step_for(job_type, code, detail) == failed_step
 

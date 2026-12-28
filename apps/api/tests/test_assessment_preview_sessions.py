@@ -17,6 +17,7 @@ from app.repositories.runtime import session_repository
 from submission_fixtures import ensure_live_score_job_for_session
 from app.repositories.store import store
 from app.services.workers import touch_worker_heartbeat
+from generated_family import authored_draft
 
 
 def _draft_generated_family(client, admin_headers) -> dict:
@@ -54,7 +55,7 @@ def _draft_generated_family(client, admin_headers) -> dict:
     accepted = client.post(
         f"/v1/business-context/packs/{intake.json()['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": "g7-preview-family"},
-        json={"variant_count": 5},
+        json=authored_draft("operations_snapshot.csv", "policy_excerpt.md"),
     )
     assert accepted.status_code == 202
     process_jobs_until_empty()
@@ -72,6 +73,8 @@ def _draft_generated_family(client, admin_headers) -> dict:
     )
     assert source_pack.status_code == 200, source_pack.text
     materials = source_pack.json()["materials"]
+    for material in materials:
+        material["metadata"].pop("is_placeholder", None)
     materials.append(
         {
             "id": "action_memo",

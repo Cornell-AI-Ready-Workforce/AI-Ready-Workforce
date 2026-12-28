@@ -1,6 +1,6 @@
 # Instruments and evidence
 
-Status: canonical | Last verified: 2026-12-03
+Status: canonical | Last verified: 2026-12-28
 
 ## Authoring and frozen instruments
 
@@ -12,6 +12,10 @@ request: request blocking is retired, and the file holds no blocking setting
 input holds no reviewer-only material (L57), so code does not read, rewrite, or
 cut its output for banned phrases (L218); the legacy assistant paths keep their
 leakage check.
+
+People author every task variant, rubric and source material. No model writes assessment content.
+`generate_from_authored_case` validates the authored content and mints the family. Fixture mode builds
+a fixed demonstration family.
 
 Curation edits generated/change-requested content. A published family is
 updated through one activation request that carries the complete family

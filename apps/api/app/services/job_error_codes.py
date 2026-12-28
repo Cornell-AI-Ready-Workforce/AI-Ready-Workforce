@@ -42,7 +42,7 @@ _JOB_ERROR_CODES = frozenset({
     "feedback_label_required",
     "fixture_template_not_found", "fixture_variant_count_out_of_range", "generated_flow_source_pack_missing",
     "generated_flow_swapped_rubric_not_found", "generated_flow_swapped_rubric_required",
-    "generated_flow_task_variants_missing",
+    "generated_flow_task_variants_missing", "generation_model_mode_retired",
     "heartbeat_interval_seconds_must_be_positive",
     "instrument_case_not_found_for_tenant",
     "instrument_rubric_not_found_for_tenant", "instrument_rubric_row_not_found",
@@ -53,6 +53,7 @@ _JOB_ERROR_CODES = frozenset({
     "malformed_llm_call_record", "malformed_message_sequence", "malformed_stream_event",
     "malformed_stream_order", "malformed_stream_slice", "malformed_workspace_message",
     "material_conversion_invalid", "material_conversion_summary_access", "material_conversion_unsupported",
+    # Stored rows of the retired generation model mode still hold the material_synthesis codes.
     "material_synthesis_artifact_name_invalid", "material_synthesis_context_artifact_count_mismatch",
     "material_synthesis_context_invalid", "material_synthesis_context_missing", "material_synthesis_duplicate",
     "material_synthesis_incomplete", "material_synthesis_invalid_json", "material_synthesis_missing",

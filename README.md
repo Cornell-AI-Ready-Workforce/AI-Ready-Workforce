@@ -265,7 +265,7 @@ The API reads the gateway's `/v1/models` list. The gateway must serve these rout
 | --- | --- |
 | Assistant | `gemini/gemini-4-hydrogen` |
 | Evaluator and feedback chat | `gemini/gemini-4-hydrogen` |
-| Assessment generation | `gemini/gemini-4-neon` |
+| Codesign: no caller, but the provider check requires the route | `gemini/gemini-4-neon` |
 | Dictation | `gemini/gemini-3.5-transcribe` |
 | Steps scoring judge and cards | `nto.gemini-4-hydrogen` |
 

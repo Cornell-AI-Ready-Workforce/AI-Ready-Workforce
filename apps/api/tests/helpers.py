@@ -1,5 +1,9 @@
 
 
+# Deterministic generation without a provider, for tests that only need a reviewed family.
+FIXTURE_GENERATE = {"mode": "fixture", "template_id": "tpl_assessment_survey_signal_v1"}
+
+
 def bootstrap_published_session(client, admin_headers, *, idem="bootstrap-gen"):
     """Create → generate → review → publish a task family and open a session.
 
@@ -31,6 +35,7 @@ def bootstrap_published_session(client, admin_headers, *, idem="bootstrap-gen"):
     gen_res = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": idem},
+        json=FIXTURE_GENERATE,
     )
     process_jobs_until_empty()
     tf_id = client.get(

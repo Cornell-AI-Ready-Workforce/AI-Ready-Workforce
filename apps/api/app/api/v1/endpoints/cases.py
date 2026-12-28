@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.api.deps import RequestContext, require_roles, request_context
 from app.core.security import UserContext
@@ -17,7 +17,6 @@ from app.services.simulation_runtime import known_assessment_template_ids
 from app.services.source_packs import (
     SourcePackGateError,
     require_source_pack_for_fixture_generation,
-    require_source_pack_for_generation,
 )
 
 router = APIRouter(prefix="/v1/cases", tags=["cases"])
@@ -99,7 +98,7 @@ def validate_case(
 def generate_case(
     case_id: UUID,
     user: AdminUser,
-    payload: CaseGenerateRequest | None = Body(default=None),
+    payload: CaseGenerateRequest,
     context: RequestContext = Depends(request_context),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> JobAccepted:
@@ -109,27 +108,20 @@ def generate_case(
     case = _get_case_for_tenant(case_id, user.tenant_id)
     if case.blueprint_validation.status != "validated":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Case blueprint must be validated before generate")
-    request_payload = payload or CaseGenerateRequest()
-    if request_payload.template_id is not None and request_payload.template_id not in known_assessment_template_ids():
+    if payload.template_id not in known_assessment_template_ids():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,
-            detail=f"assessment_template_not_found:{request_payload.template_id}")
-    if request_payload.mode == "fixture":
-        if request_payload.template_id not in demo_fixtures._FIXTURE_PROFILES:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
-                detail=f"fixture_template_not_found:{request_payload.template_id}")
-        try:
-            require_source_pack_for_fixture_generation(
-                case,
-                user.tenant_id,
-                template_id=request_payload.template_id,
-            )
-        except SourcePackGateError as exc:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    else:
-        try:
-            require_source_pack_for_generation(case, user.tenant_id)
-        except SourcePackGateError as exc:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+            detail=f"assessment_template_not_found:{payload.template_id}")
+    if payload.template_id not in demo_fixtures._FIXTURE_PROFILES:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+            detail=f"fixture_template_not_found:{payload.template_id}")
+    try:
+        require_source_pack_for_fixture_generation(
+            case,
+            user.tenant_id,
+            template_id=payload.template_id,
+        )
+    except SourcePackGateError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     accepted = submit_job(
         job_type="generate",
         target_type="case",
@@ -138,12 +130,9 @@ def generate_case(
         request_payload={
             "case_id": str(case.id),
             "source_pack_id": str(case.source_pack_id) if case.source_pack_id is not None else None,
-            "mode": request_payload.mode,
-            "template_id": request_payload.template_id,
-            "variant_count": request_payload.variant_count,
-            "model_override": request_payload.model_override,
-            "reasoning_effort": request_payload.reasoning_effort,
-            "thinking_budget_tokens": request_payload.thinking_budget_tokens,
+            "mode": payload.mode,
+            "template_id": payload.template_id,
+            "variant_count": payload.variant_count,
             "request_id": context.request_id,
         },
         idempotency_key=idempotency_key,

@@ -18,6 +18,7 @@ from app.repositories.runtime import (
 )
 from authored_manifest_files import _write_manifest, unit_client
 from family_unit import slot_materials
+from helpers import FIXTURE_GENERATE
 from scenario_bundle_fixtures import split_smoke_attempts
 from pipeline_test_client import _TestPipelineClient  # noqa: F401 (other test modules import it from here)
 
@@ -197,7 +198,7 @@ def _authored_content(
 
 @pytest.mark.parametrize(
     "generation_mode",
-    ["offline", {"mode": "authored"}],
+    ["model", "offline", {"mode": "authored"}],
 )
 def test_mint_manifest_rejects_invalid_generation_mode(
     tmp_path: Path,
@@ -214,7 +215,7 @@ def test_mint_manifest_rejects_invalid_generation_mode(
 
     with pytest.raises(
         ValueError,
-        match="manifest generation_mode must be 'model' or 'authored'",
+        match="manifest generation_mode must be 'authored'",
     ):
         module.load_manifest(manifest_path)
 
@@ -406,24 +407,7 @@ def test_mint_manifest_requires_content_for_authored_mode(
 
     with pytest.raises(
         ValueError,
-        match="manifest authored_content is required when generation_mode is authored",
-    ):
-        module.load_manifest(manifest_path)
-
-
-def test_mint_manifest_rejects_authored_content_in_model_mode(
-    tmp_path: Path,
-) -> None:
-    module = _load_script("mint_variant")
-    manifest_path = _write_manifest(
-        tmp_path,
-        generation_mode="model",
-        authored_content=_authored_content(),
-    )
-
-    with pytest.raises(
-        ValueError,
-        match="manifest authored_content requires generation_mode: authored",
+        match="manifest authored_content is required",
     ):
         module.load_manifest(manifest_path)
 
@@ -453,16 +437,6 @@ def test_one_variant_per_authored_attempt_completes_without_a_provider(
     admin_headers,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from app.services import generation
-
-    def _provider_must_not_be_resolved(**_kwargs):
-        raise AssertionError("codesign provider invoked in authored mode")
-
-    monkeypatch.setattr(
-        generation,
-        "get_codesign_provider",
-        _provider_must_not_be_resolved,
-    )
     import shutil
 
     package = tmp_path / "assessment"
@@ -627,13 +601,13 @@ def test_authored_intake_rejects_model_controls(
     with pytest.raises(
         ValueError,
         match=(
-            "model controls are not allowed when generation_mode is authored"
+            "Extra inputs are not permitted"
         ),
     ):
         IntakeDraftTaskFamilyRequest.model_validate(draft_payload)
 
 
-def test_model_generation_cannot_consume_authored_source_pack(
+def test_fixture_generation_cannot_consume_authored_source_pack(
     client,
     admin_headers,
     tmp_path: Path,
@@ -642,7 +616,7 @@ def test_model_generation_cannot_consume_authored_source_pack(
         client=client,
         admin_headers=admin_headers,
         tmp_path=tmp_path,
-        idempotency_key="authored-origin-model-gate",
+        idempotency_key="authored-origin-fixture-gate",
     )
 
     source_pack_id = UUID(authored_job.request_payload["source_pack_id"])
@@ -657,10 +631,10 @@ def test_model_generation_cannot_consume_authored_source_pack(
             headers={
                 **admin_headers,
                 "Idempotency-Key": (
-                    f"model-on-authored-{pack_status}"
+                    f"fixture-on-authored-{pack_status}"
                 ),
             },
-            json={},
+            json=FIXTURE_GENERATE,
         )
 
         assert response.status_code == 409, response.text
@@ -725,6 +699,27 @@ def test_authored_job_never_falls_back_to_fixture_mode(
             stored.error_detail
             == "authored_generation_mode_invalid; error_class=ValueError"
         )
+
+
+@pytest.mark.parametrize("mode", [{}, {"mode": "live"}])
+def test_queued_model_mode_job_fails_once_with_the_retired_code(client, admin_headers, tmp_path: Path, mode) -> None:
+    """A job that an older release queued has no authored content and no fixture mode."""
+    job_id, _job = _create_pending_authored_job(
+        client=client, admin_headers=admin_headers, tmp_path=tmp_path, idempotency_key="queued-model-mode",
+    )
+    with SessionLocal() as db:
+        stored = db.get(JobRunModel, job_id)
+        payload = {key: value for key, value in stored.request_payload.items()
+                   if key not in {"generation_mode", "authored_content"}}
+        stored.request_payload = {**payload, "model_override": None, **mode}
+        db.commit()
+
+    process_jobs_until_empty()
+
+    body = client.get(f"/v1/jobs/{job_id}", headers=admin_headers).json()
+    assert (body["status"], body["attempt_count"]) == ("failed_permanent", 1)
+    assert body["last_error_code"] == "validation_error"
+    assert body["last_error_detail"] == "generation_model_mode_retired; error_class=ValueError"
 
 
 def test_authored_job_rejects_changed_live_source_pack_origin(
@@ -1079,17 +1074,6 @@ def test_authored_worker_validation_is_permanent_and_keeps_safe_code(
     mutate,
     expected_code: str,
 ) -> None:
-    from app.services import generation
-
-    def _provider_must_not_be_resolved(**_kwargs):
-        raise AssertionError("codesign provider invoked in authored mode")
-
-    monkeypatch.setattr(
-        generation,
-        "get_codesign_provider",
-        _provider_must_not_be_resolved,
-    )
-
     job = _submit_invalid_authored_job(
         client=client,
         admin_headers=admin_headers,
@@ -1110,16 +1094,6 @@ def test_authored_cross_attempt_duplicate_variants_fail_permanently(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    from app.services import generation
-
-    def _provider_must_not_be_resolved(**_kwargs):
-        raise AssertionError("codesign provider invoked in authored mode")
-
-    monkeypatch.setattr(
-        generation,
-        "get_codesign_provider",
-        _provider_must_not_be_resolved,
-    )
     module = _load_script("mint_variant")
     content = _authored_content(("attempt_1", "attempt_2"))
     content["attempts"]["attempt_2"]["variants"] = copy.deepcopy(

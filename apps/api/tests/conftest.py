@@ -88,12 +88,6 @@ from app.providers.model_catalog import (
     clear_model_catalog_cache,
     required_model_ids,
 )
-from app.providers.smoke_provider import (
-    _rubric_request_spec,
-    _smoke_rubric_dimensions_json,
-    _smoke_variant_briefs_json,
-    _variant_request_spec,
-)
 
 
 def _db_required() -> bool:
@@ -233,18 +227,6 @@ def litellm_mocks(monkeypatch):
                     content = str(message.get("content", ""))
                     if content.strip():
                         break
-        if "RUBRIC_REQUEST_SPEC_JSON:" in content:
-            spec = _rubric_request_spec(content)
-            if spec is not None:
-                return {
-                    "choices": [
-                        {"message": {"content": _smoke_rubric_dimensions_json(spec)}}
-                    ]
-                }
-        if "REQUEST_SPEC_JSON:" in content:
-            spec = _variant_request_spec(content)
-            if spec is not None:
-                return {"choices": [{"message": {"content": _smoke_variant_briefs_json(spec)}}]}
         return {"choices": [{"message": {"content": content}}]}
 
     monkeypatch.setattr("app.providers.litellm_provider._default_completion_fn", _fake_completion)

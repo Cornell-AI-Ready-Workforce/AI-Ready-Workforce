@@ -1,4 +1,5 @@
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_validated_case,
     valid_publish_payload,
@@ -50,6 +51,7 @@ def _bootstrap_scored_session(client, admin_headers, reviewer_headers, candidate
     gen = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "v3-persist-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     generated = _job_result(client, gen.json()["job_id"], admin_headers)

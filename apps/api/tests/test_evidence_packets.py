@@ -10,7 +10,7 @@ from app.repositories.runtime import (
     session_repository,
     source_pack_repository,
 )
-from helpers import create_validated_case, valid_publish_payload
+from helpers import FIXTURE_GENERATE, create_validated_case, valid_publish_payload
 from bound_family import publish_bound
 from stored_steps import store_steps_score
 
@@ -80,6 +80,7 @@ def test_evidence_packet_materializes_full_governed_trace(client, admin_headers,
     generated = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "evidence-packet-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 202
     generated_result = _job_result(client, generated.json()["job_id"], admin_headers)
@@ -266,7 +267,8 @@ def _scored_reviewed_session(client, admin_headers, reviewer_headers, candidate_
     assert client.post(f"/v1/cases/{case_id}/validate", headers=admin_headers).status_code == 200
 
     generated = client.post(
-        f"/v1/cases/{case_id}/generate", headers={**admin_headers, "Idempotency-Key": f"{idem}-generate"}
+        f"/v1/cases/{case_id}/generate", headers={**admin_headers, "Idempotency-Key": f"{idem}-generate"},
+                                         json=FIXTURE_GENERATE
     )
     assert generated.status_code == 202
     task_family_id = _job_result(client, generated.json()["job_id"], admin_headers)["task_family"]["id"]
@@ -382,6 +384,7 @@ def test_evidence_packet_blocks_until_review_and_calibration_exist(client, admin
     generated = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "evidence-packet-block-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 202
     task_family_id = _job_result(client, generated.json()["job_id"], admin_headers)["task_family"]["id"]

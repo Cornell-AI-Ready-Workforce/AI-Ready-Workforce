@@ -6496,18 +6496,11 @@ export interface components {
         CaseGenerateRequest: {
             /**
              * Mode
-             * @default live
-             * @enum {string}
+             * @constant
              */
-            mode: "live" | "fixture";
-            /** Model Override */
-            model_override?: string | null;
-            /** Reasoning Effort */
-            reasoning_effort?: string | null;
+            mode: "fixture";
             /** Template Id */
-            template_id?: string | null;
-            /** Thinking Budget Tokens */
-            thinking_budget_tokens?: number | null;
+            template_id: string;
             /** Variant Count */
             variant_count?: number | null;
         };
@@ -8682,25 +8675,18 @@ export interface components {
         /** IntakeDraftTaskFamilyRequest */
         IntakeDraftTaskFamilyRequest: {
             /** Authored Content */
-            authored_content?: {
+            authored_content: {
                 [key: string]: unknown;
-            } | null;
+            };
             flow_config?: components["schemas"]["NewTaskFamilyFlowConfig"] | null;
             /**
              * Generation Mode
-             * @default model
-             * @enum {string}
+             * @constant
              */
-            generation_mode: "model" | "authored";
-            /** Model Override */
-            model_override?: string | null;
-            /** Reasoning Effort */
-            reasoning_effort?: string | null;
-            /** Thinking Budget Tokens */
-            thinking_budget_tokens?: number | null;
+            generation_mode: "authored";
             /**
              * Variant Count
-             * @description Authored generation accepts 1–20 variants per attempt; model generation accepts 5–20.
+             * @description Authored variants per attempt, 1–20.
              */
             variant_count?: number | null;
         };
@@ -14812,9 +14798,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["IntakeDraftTaskFamilyRequest"] | null;
+                "application/json": components["schemas"]["IntakeDraftTaskFamilyRequest"];
             };
         };
         responses: {
@@ -15071,9 +15057,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["CaseGenerateRequest"] | null;
+                "application/json": components["schemas"]["CaseGenerateRequest"];
             };
         };
         responses: {
