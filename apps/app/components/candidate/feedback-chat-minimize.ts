@@ -14,9 +14,10 @@ export function useChatMinimize({ loaded, finishedReplies, narrow }: {
   const listRef = useRef<HTMLDivElement>(null)
   const readingRef = useRef<{ top: number; replies: number } | null>(null)
 
-  // Infinity stands for a history that has not loaded: its replies are not new.
-  // On a narrow page the chat shows in the report, so its replies are seen there.
-  const allSeen = narrow || (loaded && seenReplies === Infinity)
+  // Infinity stands for a history that has not loaded: its replies are not new,
+  // so the count starts when it loads. On a narrow page the chat shows in the
+  // report, so its replies are seen there.
+  const allSeen = loaded && (narrow || seenReplies === Infinity)
   if (seenReplies !== null && allSeen && seenReplies !== finishedReplies) setSeenReplies(finishedReplies)
 
   function minimize(): void {
