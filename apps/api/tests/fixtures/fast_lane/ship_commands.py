@@ -42,7 +42,7 @@ def aws():
     if state.get("login_fail"):
         print("authmux: offline credentials expired", file=sys.stderr)
         sys.exit(41)
-    if args == ["sts", "get-caller-identity"]:
+    if args == ["sts", "get-caller-identity", "--output", "json"]:
         sys.exit(41 if state.get("login_fail") else 0)
     operation = args[1]
     if operation == state.get("fail"):

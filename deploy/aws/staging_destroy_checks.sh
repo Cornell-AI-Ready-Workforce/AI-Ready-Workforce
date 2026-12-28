@@ -38,27 +38,44 @@ check_database_deletion_protection() {
 }
 
 check_database_destroy() {
-  local directory="$1" backend="$2"
   check_database_deletion_protection || return 2
   # The S3 backend assumes the deployment role for both this read and the later destroy.
-  terraform -chdir="$directory" init -backend-config="$backend" -input=false || {
+  staging_terraform init -backend-config="$1" -input=false || {
     echo "Cannot initialize Terraform to check final snapshot settings for aws_db_instance.main (aiw-staging-postgres-final)." >&2
     return 2
   }
-  check_snapshot_settings "$directory"
+  check_snapshot_settings
 }
 
 check_snapshot_settings() {
-  # Keep sensitive state in the pipe. The caller enables pipefail so a failed read stops the target.
-  if terraform -chdir="$1" show -json | jq -e '
-      [.values.root_module.resources[] | select(.address == "aws_db_instance.main") | .values]
+  # Applied state can still show protection enabled after the operator turns it off in RDS.
+  # The refreshed plan must confirm the live value. Keep sensitive JSON in the pipe.
+  if staging_terraform show -json "$@" | jq -e --argjson plan "$#" '
+      (if $plan == 1 then .prior_state else . end)
+      | [.values.root_module.resources[] | select(.address == "aws_db_instance.main") | .values]
       | length == 1 and .[0].skip_final_snapshot == false
         and .[0].final_snapshot_identifier == "aiw-staging-postgres-final"
+        and ($plan == 0 or .[0].deletion_protection == false)
     ' >/dev/null; then
     return 0
   fi
-  echo "Cannot confirm the final snapshot settings for aws_db_instance.main in Terraform state." >&2
-  echo "Stop and verify skip_final_snapshot=false and final_snapshot_identifier=aiw-staging-postgres-final." >&2
+  echo "Cannot confirm the final snapshot settings or deletion protection for aws_db_instance.main." >&2
+  echo "Verify skip_final_snapshot=false and final_snapshot_identifier=aiw-staging-postgres-final." >&2
   echo "Restore deletion protection if teardown is deferred. See deploy/aws/terraform/staging/README.md." >&2
   return 2
 }
+
+apply_destroy_plan() (
+  # Bash 3.2 drops function locals before the EXIT trap on failure. The subshell scopes plan.
+  umask 077
+  plan="$(mktemp "${TMPDIR:-/tmp}/aiw-destroy.XXXXXXXX")" || exit 2
+  trap 'rm -f "$plan"' EXIT
+  staging_terraform plan -destroy -input=false -out="$plan" "$@" || exit 2
+  check_snapshot_settings "$plan" || exit 2
+  printf 'Do you really want to destroy these resources?\n  Only "yes" will be accepted to approve.\n\n  Enter a value: ' >&2
+  if ! IFS= read -r approval || [[ "$approval" != yes ]]; then
+    echo "Destroy cancelled." >&2
+    exit 2
+  fi
+  staging_terraform apply "$plan"
+)

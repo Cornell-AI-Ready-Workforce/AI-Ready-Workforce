@@ -33,7 +33,7 @@ def test_unavailable_connection_limit_stops_all_updates(tmp_path, scenario):
 def test_partial_update_lists_successes_and_stops(tmp_path):
     result, actions = run_scale(_run_lane, tmp_path, "scale-batch", "update-failed")
     assert result.returncode != 0
-    assert actions == ["stability", "budget", "aiw-dedicated-worker 13", "aiw-dedicated-api 10"]
+    assert changes(actions) == ["aiw-dedicated-worker 13", "aiw-dedicated-api 10"]
     assert "failed to update aiw-dedicated-api" in result.stderr
     assert "already updated: aiw-dedicated-worker" in result.stderr
 
@@ -124,3 +124,20 @@ def test_above_rest_alarm_breaks_the_streak_on_a_missing_hour():
         "return_data": "true",
     }.items():
         assert re.search(rf"(?m)^\s*{key}\s*=\s*{re.escape(value)}\s*$", alarm), key
+
+
+@pytest.mark.parametrize("stage", ["scale-rest", "scale-batch"])
+def test_api_roll_during_worker_wait_stops_after_worker(tmp_path, stage):
+    result, actions = run_scale(_run_lane, tmp_path, stage, "autoscaled-worker-wait")
+    assert result.returncode != 0
+    assert len(changes(actions)) == 1
+    assert changes(actions)[0].startswith("aiw-dedicated-worker limits ")
+    assert "not stable" in result.stderr
+    assert "already updated: aiw-dedicated-worker" in result.stderr
+
+
+def test_scale_rest_accepts_both_accounts_with_text_cli_default(tmp_path, monkeypatch):
+    monkeypatch.setenv("AWS_DEFAULT_OUTPUT", "text")
+    result, actions = run_scale(_run_lane, tmp_path, "scale-rest", "ok", require_actions=False)
+    assert result.returncode == 0, result.stderr
+    assert "open-work" in actions

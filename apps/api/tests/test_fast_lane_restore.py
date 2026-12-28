@@ -40,7 +40,7 @@ def test_restore_uses_first_prior_revisions_and_waits_in_reverse_waves(planned_l
     assert _updates(calls) == [f"{ARN}{component}:1" for component in ("app", "api", "worker")]
     assert not any(call[0] == "gh" for call in calls)
     aws = [call[4:] for call in calls if call[0] == "authmux"]
-    assert aws[0] == ["sts", "get-caller-identity"]
+    assert aws[0] == ["sts", "get-caller-identity", "--output", "json"]
     ecs = [call for call in aws if call[0] == "ecs"]
     assert [call[1] for call in ecs] == [
         "describe-services", "update-service", "describe-services",

@@ -4,11 +4,11 @@ require_aws_login() {
   local identity
   case "$1" in
     schema-one-shot-*)
-      identity="$(aws sts get-caller-identity)" || {
+      identity="$(aws sts get-caller-identity --output json)" || {
         echo "Schema one-shots require --context aiw-admin (cu-aiw). Run authmux aws --context aiw-admin in a separate terminal." >&2; exit 1;
       } ;;
     login|push|scan|render|register|roll|roll-api-worker|roll-app|restore|reissue|scale-batch|scale-rest|scale-api-[1-9]|scale-app-[1-9]|scale-worker-[1-9])
-      identity="$(aws sts get-caller-identity)" || {
+      identity="$(aws sts get-caller-identity --output json)" || {
         echo "AWS authentication failed: the AWS browser login is missing or expired. Run authmux aws in a separate terminal, then run this stage again." >&2; exit 1;
       } ;;
   esac

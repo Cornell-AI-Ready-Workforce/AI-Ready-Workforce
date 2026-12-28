@@ -62,7 +62,7 @@ def test_fast_lane_uses_the_selected_env_file_for_the_registry(tmp_path):
     result = _run_lane(tmp_path, "push", r'''
 authmux() {
   case "$*" in
-    'exec -- aws sts get-caller-identity') return 0 ;;
+    'exec -- aws sts get-caller-identity --output json') return 0 ;;
     'exec -- aws ecr get-login-password --region us-east-1') echo fixture-password ;;
     'exec -- aws ecr describe-images '*) return 0 ;;
     *) return 99 ;;
@@ -250,7 +250,6 @@ git() {
 authmux() {
   printf 'login from %s\n' "$PWD" >>"$FIXTURES/order"
   printf '%s\n' "$*" >>"$FIXTURES/aws-calls"
-  [[ "$*" == "exec -- aws sts get-caller-identity" || "$*" == "exec --context aiw-admin -- aws sts get-caller-identity" ]] || return 97
   echo 'authmux: repository context missing' >&2
   return 1
 }
@@ -259,15 +258,13 @@ authmux() {
     if stage.startswith("schema-one-shot-"):
         assert "Schema one-shots require --context aiw-admin" in result.stderr
         assert "authmux aws --context aiw-admin" in result.stderr
-        expected_call = "exec --context aiw-admin -- aws sts get-caller-identity"
+        expected_call = "exec --context aiw-admin -- aws sts get-caller-identity --output json"
     else:
         assert "AWS browser login is missing or expired" in result.stderr
         assert "Run authmux aws in a separate terminal" in result.stderr
-        expected_call = "exec -- aws sts get-caller-identity"
+        expected_call = "exec -- aws sts get-caller-identity --output json"
     assert "authmux: repository context missing" in result.stderr
-    assert (tmp_path / "aws-calls").read_text().splitlines() == [
-        expected_call,
-    ]
+    assert (tmp_path / "aws-calls").read_text().splitlines() == [expected_call]
     assert (tmp_path / "order").read_text().splitlines() == [
         "resolve checkout", f"login from {ROOT}",
     ]
@@ -323,7 +320,7 @@ def test_fast_lane_partial_render_blocks_plan_and_register_until_retry(tmp_path)
     bash_env.write_text(r'''
 gh() { echo "unexpected gh: $*" >&2; return 99; }
 authmux() {
-  [[ "$*" != "exec -- aws sts get-caller-identity" ]] || return 0
+  [[ "$*" != "exec -- aws sts get-caller-identity --output json" ]] || return 0
   [[ "$1 $2 $3 $4" == "exec -- aws ecs" ]] || return 90
   case "$5" in
     describe-services) printf '%s\n' '{"failures":[],"services":[{"serviceName":"aiw-dedicated-api","taskDefinition":"api"},{"serviceName":"aiw-dedicated-worker","taskDefinition":"worker"},{"serviceName":"aiw-dedicated-app","taskDefinition":"app"}]}' ;;
@@ -443,7 +440,7 @@ def test_scale_stages(tmp_path, stage, scenario, counts):
     if stage == "scale-rest" and counts:
         expected.append("stability")
     for name, count in zip(("worker", "api", "app"), counts, strict=False):
-        expected.append(f"aiw-dedicated-{name} {count}")
+        expected.extend(["stability", f"aiw-dedicated-{name} {count}"])
         if scenario == "ok":
             assert f"aiw-dedicated-{name} desired={count} running={count}" in result.stdout
     if counts:

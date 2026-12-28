@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT = "aiw-staging-postgres-final"
 
 
-def run_destroy(tmp_path, *, protection="False", state="safe"):
+def run_destroy(tmp_path, *, protection="False", state="safe", approval="yes\n"):
     log = tmp_path / "calls"
     aws = tmp_path / "aws"
     aws.write_text("""#!/bin/bash
@@ -52,15 +52,29 @@ case "$2" in
     init)
         [[ "$3" == "-backend-config=$AWS_STAGING_BACKEND_CONFIG" ]] || exit 98
         [[ "$STATE_CASE" != init-error ]] || exit 1 ;;
+    plan)
+        [[ " $* " == *" -destroy "* && " $* " == *" -target=aws_db_instance.main "* ]] || exit 98
+        [[ " $* " == *" -var-file=$AWS_STAGING_TFVARS_FILE "* ]] || exit 98
+        for arg in "$@"; do
+            case "$arg" in -out=*) plan="${arg#-out=}" ;; esac
+        done
+        echo "$plan" > "$STAGING_DIR/path"
+        echo saved > "$plan" || exit 98
+        [[ "$(ls -l "$plan" | cut -c1-10)" == -rw------- ]] || exit 98
+        [[ "$STATE_CASE" != plan-error ]] || exit 1 ;;
     show)
         [[ "$3" == "-json" ]] || exit 98
-        if [[ "$STATE_CASE" == changed ]] && grep -q "ecs list-tasks" "$CALLS"; then
-            echo "$STATE_JSON" | jq '.values.root_module.resources[].values.skip_final_snapshot = true'
-            exit
-        fi
-        echo "$STATE_JSON"
-        [[ "$STATE_CASE" != read-error ]] || exit 1 ;;
-    destroy) ;;
+        if [[ $# == 4 ]]; then
+            [[ "$4" == "$(cat "$STAGING_DIR/path")" && "$(cat "$4")" == saved ]] || exit 98
+            echo "$PLAN_JSON"
+            [[ "$STATE_CASE" != show-error ]] || exit 1
+        else
+            echo "$STATE_JSON"
+            [[ "$STATE_CASE" != read-error ]] || exit 1
+        fi ;;
+    apply)
+        [[ "$3" == "$(cat "$STAGING_DIR/path")" && "$(cat "$3")" == saved ]] || exit 98
+        [[ "$STATE_CASE" != stale ]] || exit 1 ;;
     *) exit 99 ;;
 esac
 """)
@@ -68,17 +82,28 @@ esac
     sleep.write_text("#!/bin/sh\nexit 0\n")
     sleep.chmod(0o755)
     terraform.chmod(0o755)
+    applied = {"values": {"root_module": {"resources": resources}}, "sensitive_marker": "synthetic-private-value"}
+    prior = json.loads(json.dumps(applied))
+    db = prior["values"]["root_module"]["resources"][-1]["values"]
+    if state != "unknown-protection":
+        db["deletion_protection"] = state == "protected"
+    if state == "changed":
+        db["skip_final_snapshot"] = True
+    if state == "renamed":
+        db["final_snapshot_identifier"] = "other"
     result = subprocess.run(
         ["make", "staging-destroy", "AWS_STAGING_ACCOUNT_ID=123456789012",
          "AWS_STAGING_DEPLOYMENT_ROLE_ARN=fixture", f"AWS_STAGING_BACKEND_CONFIG={aws}",
          f"AWS_STAGING_TFVARS_FILE={aws}", f"AWS_STAGING_TERRAFORM_DIR={tmp_path}"],
-        cwd=ROOT, capture_output=True, text=True, timeout=10,
+        cwd=ROOT, input=approval, capture_output=True, text=True, timeout=10,
         env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(log),
              "CONFIRM_STAGING_DESTROY": "aiw-staging", "PROTECTION": protection,
              "STAGING_DIR": str(tmp_path), "STATE_CASE": state,
-             "STATE_JSON": json.dumps({"values": {"root_module": {"resources": resources}},
-                                       "sensitive_marker": "synthetic-private-value"})},
+             "STATE_JSON": json.dumps(applied), "PLAN_JSON": json.dumps({"prior_state": prior})},
     )
+    path = tmp_path / "path"
+    if path.exists():
+        assert not Path(path.read_text().strip()).exists()
     if state != "complete":
         assert result.returncode != 0
     assert "synthetic-private-value" not in result.stdout + result.stderr
@@ -109,17 +134,28 @@ def test_destroy_requires_snapshot_in_applied_state(tmp_path, state):
     assert actions == expected, result.stderr
 
 
-@pytest.mark.parametrize("state", ["complete", "changed"])
-def test_destroy_rechecks_state_after_three_empty_scans(tmp_path, state):
+@pytest.mark.parametrize("state", [
+    "complete", "changed", "renamed", "protected", "unknown-protection", "plan-error", "show-error", "stale",
+])
+def test_destroy_applies_only_the_checked_plan_after_three_empty_scans(tmp_path, state):
     result, actions = run_destroy(tmp_path, state=state)
     assert actions.count("ecs update-service") == 3
     assert actions.count("ecs list-tasks") == 3, result.stderr
-    if state == "changed":
-        assert "terraform destroy" not in actions
-        assert "final snapshot settings" in result.stderr
-    else:
-        assert result.returncode == 0, result.stderr
-        assert actions[-2:] == ["terraform show", "terraform destroy"]
+    expected = ["terraform plan"]
+    if state != "plan-error":
+        expected.append("terraform show")
+    if state in ("complete", "stale"):
+        expected.append("terraform apply")
+        assert "yes" in result.stderr
+    assert actions[actions.index("ecs list-tasks") + 3:] == expected, result.stderr
+    assert (result.returncode == 0) == (state == "complete"), result.stderr
+
+
+@pytest.mark.parametrize("approval", ["no\n", " yes\n", "", "yes"])
+def test_destroy_requires_exact_readable_approval(tmp_path, approval):
+    result, actions = run_destroy(tmp_path, state="declined", approval=approval)
+    assert actions[-2:] == ["terraform plan", "terraform show"]
+    assert "yes" in result.stderr
 
 
 def test_deployment_role_can_create_and_tag_only_the_named_final_snapshot():

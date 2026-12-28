@@ -1,4 +1,4 @@
-.PHONY: create-scenario-library register-scenario run dump-openapi db-up db-down db-reset migrate migrate-all provision-runtime-role runtime-role-check migrate-check-postgres audit-prev-hash-uniqueness-check migration-head-check managed-provider-smoke audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check assistant-mode-gate rebrand-contract-check candidate-workspace-demo-gate candidate-workspace-live-qa candidate-workspace-permission-live-qa qa-db-up qa-stack qa-stack-down qa-library-fixture aws-template-check aws-task-definition-preflight aws-deploy-preflight aws-first-boot aws-first-boot-dry-run staging-destroy api-run worker-run dev-stack demo-stack demo-stack-check demo-org-cleanup demo-org-cleanup-check frontend-smoke import-authored-assessment publish-authored-assessment mint-variant curate-sync publish-family batch-participants seed-internal-testing generator-e2e-smoke console-retirement-check demo-gate production-pilot-gate production-pilot-remote-gate analytics-delivery-check tenancy-gate two-tenant-smoke
+.PHONY: run dump-openapi db-up db-down db-reset migrate migrate-all provision-runtime-role runtime-role-check migrate-check-postgres audit-prev-hash-uniqueness-check migration-head-check managed-provider-smoke audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check assistant-mode-gate rebrand-contract-check candidate-workspace-permission-live-qa qa-db-up qa-stack aws-template-check aws-task-definition-preflight aws-deploy-preflight aws-first-boot aws-first-boot-dry-run staging-destroy api-run worker-run dev-stack demo-stack demo-stack-check demo-org-cleanup demo-org-cleanup-check frontend-smoke generator-e2e-smoke console-retirement-check demo-gate production-pilot-gate production-pilot-remote-gate analytics-delivery-check tenancy-gate
 
 QA_DATABASE_CONTAINER ?= aiw-qa-postgres
 QA_DATABASE_PORT ?= 55433
@@ -19,9 +19,6 @@ run:
 
 dump-openapi:
 	uv run python apps/api/scripts/dump_openapi.py
-
-seed-internal-testing:
-	bash -c 'set -euo pipefail; API_DIR="apps/api"; if [[ -f "$$API_DIR/.env.local" ]]; then set -a; source "$$API_DIR/.env.local"; set +a; elif [[ -f "$$API_DIR/.env" ]]; then set -a; source "$$API_DIR/.env"; set +a; fi; uv run python apps/api/scripts/seed_internal_testing.py $(SEED_INTERNAL_TESTING_ARGS)'
 
 db-up:
 	docker compose up -d postgres
@@ -110,7 +107,9 @@ staging-destroy:
 		assumed_aws() { AWS_ACCESS_KEY_ID="$$access_key" AWS_SECRET_ACCESS_KEY="$$secret_key" AWS_SESSION_TOKEN="$$session_token" aws --region "$(AWS_STAGING_REGION)" "$$@"; }; \
 		actual_account="$$(assumed_aws sts get-caller-identity --query Account --output text)"; \
 		[[ "$$actual_account" == "$(AWS_STAGING_ACCOUNT_ID)" ]] || { echo "Refusing staging destroy in AWS account $$actual_account." >&2; exit 2; }; \
-		check_database_destroy "$(AWS_STAGING_TERRAFORM_DIR)" "$(abspath $(AWS_STAGING_BACKEND_CONFIG))"; \
+		cluster="$(AWS_STAGING_ECS_CLUSTER)"; \
+		staging_terraform() { terraform -chdir="$(AWS_STAGING_TERRAFORM_DIR)" "$$@"; }; \
+		check_database_destroy "$(abspath $(AWS_STAGING_BACKEND_CONFIG))"; \
 		for schedule in aiw-dedicated-analytics-delivery-hourly aiw-dedicated-audit-chain-nightly; do \
 			if schedule_lookup="$$(assumed_aws scheduler get-schedule --group-name default --name "$$schedule" 2>&1)"; then \
 				assumed_aws scheduler delete-schedule --group-name default --name "$$schedule"; \
@@ -123,12 +122,12 @@ staging-destroy:
 		active_services=(); \
 		draining_services=(); \
 		for service in aiw-dedicated-api aiw-dedicated-worker aiw-dedicated-app; do \
-			status="$$(assumed_aws ecs describe-services --cluster "$(AWS_STAGING_ECS_CLUSTER)" --services "$$service" --query "services[0].status" --output text)"; \
+			status="$$(assumed_aws ecs describe-services --cluster "$$cluster" --services "$$service" --query "services[0].status" --output text)"; \
 			if [[ "$$status" == "ACTIVE" ]]; then \
-				scale_service_to_zero "$(AWS_STAGING_ECS_CLUSTER)" "$$service"; \
+				scale_service_to_zero "$$cluster" "$$service"; \
 				active_services+=("$$service"); \
 			elif [[ "$$status" == "None" ]]; then \
-				reason="$$(assumed_aws ecs describe-services --cluster "$(AWS_STAGING_ECS_CLUSTER)" --services "$$service" --query "failures[0].reason" --output text)"; \
+				reason="$$(assumed_aws ecs describe-services --cluster "$$cluster" --services "$$service" --query "failures[0].reason" --output text)"; \
 				[[ "$$reason" == "MISSING" ]] || { echo "Could not resolve ECS service $$service: $$reason" >&2; exit 2; }; \
 				echo "ECS service $$service is absent; treating it as already scaled to zero."; \
 			elif [[ "$$status" == "DRAINING" ]]; then \
@@ -140,16 +139,16 @@ staging-destroy:
 			fi; \
 		done; \
 		if (( $${#active_services[@]} )); then \
-			assumed_aws ecs wait services-stable --cluster "$(AWS_STAGING_ECS_CLUSTER)" --services "$${active_services[@]}"; \
+			assumed_aws ecs wait services-stable --cluster "$$cluster" --services "$${active_services[@]}"; \
 		fi; \
 		if (( $${#draining_services[@]} )); then \
 			for service in "$${draining_services[@]}"; do \
-				assumed_aws ecs wait services-inactive --cluster "$(AWS_STAGING_ECS_CLUSTER)" --services "$$service"; \
+				assumed_aws ecs wait services-inactive --cluster "$$cluster" --services "$$service"; \
 			done; \
 		fi; \
 		empty_task_scans=0; \
 		for task_scan in {1..12}; do \
-			running_tasks_text="$$(assumed_aws ecs list-tasks --cluster "$(AWS_STAGING_ECS_CLUSTER)" --desired-status RUNNING --query "taskArns[]" --output text)"; \
+			running_tasks_text="$$(assumed_aws ecs list-tasks --cluster "$$cluster" --desired-status RUNNING --query "taskArns[]" --output text)"; \
 			running_tasks=(); \
 			while read -r -a task_page; do \
 				(( $${#task_page[@]} )) || continue; \
@@ -158,10 +157,10 @@ staging-destroy:
 			if (( $${#running_tasks[@]} )); then \
 				empty_task_scans=0; \
 				for task in "$${running_tasks[@]}"; do \
-					assumed_aws ecs stop-task --cluster "$(AWS_STAGING_ECS_CLUSTER)" --task "$$task" --reason "staging-destroy cost cap" >/dev/null; \
+					assumed_aws ecs stop-task --cluster "$$cluster" --task "$$task" --reason "staging-destroy cost cap" >/dev/null; \
 				done; \
 				for task in "$${running_tasks[@]}"; do \
-					assumed_aws ecs wait tasks-stopped --cluster "$(AWS_STAGING_ECS_CLUSTER)" --tasks "$$task"; \
+					assumed_aws ecs wait tasks-stopped --cluster "$$cluster" --tasks "$$task"; \
 				done; \
 				sleep 5; \
 			else \
@@ -172,8 +171,7 @@ staging-destroy:
 			fi; \
 		done; \
 		(( empty_task_scans >= 3 )) || { echo "ECS tasks did not remain quiescent across the 45-second visibility window." >&2; exit 2; }; \
-		check_snapshot_settings "$(AWS_STAGING_TERRAFORM_DIR)"; \
-		terraform -chdir="$(AWS_STAGING_TERRAFORM_DIR)" destroy -var-file="$(abspath $(AWS_STAGING_TFVARS_FILE))" \
+		apply_destroy_plan -var-file="$(abspath $(AWS_STAGING_TFVARS_FILE))" \
 			-target=aws_route53_record.app \
 			-target=aws_route53_record.api \
 			-target=aws_route53_record.app_tenants \
@@ -211,44 +209,6 @@ demo-org-cleanup-check:
 frontend-smoke:
 	uv run python apps/api/scripts/staging_smoke.py --base-url $${AIW_API_BASE_URL:-http://localhost:8000} --tenant-id $${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}
 
-create-scenario-library:
-	uv run python apps/api/scripts/scenario_library.py create
-
-register-scenario:
-	@test -n "$(FAMILY)" -a -n "$(SLUG)" || { echo "FAMILY=<id> SLUG=<manifest-folder> are required" >&2; exit 2; }
-	uv run python apps/api/scripts/scenario_library.py register --family "$(FAMILY)" --slug "$(SLUG)" --available-to "$(if $(AVAILABLE_TO),$(AVAILABLE_TO),all)"
-
-.PHONY: set-org-entry
-set-org-entry:
-	@test -n "$(ORG)" || { echo "ORG=<id> is required" >&2; exit 2; }
-	uv run python apps/api/scripts/set_org_entry.py --org "$(ORG)" --study-run "$(STUDY_RUN)" --open-run "$(OPEN_RUN)" --completion-url "$(COMPLETION_URL)" --completion-code "$(COMPLETION_CODE)"
-
-AUTHORED_ASSESSMENT = uv run python apps/api/scripts/import_authored_assessment.py $(if $(MANIFEST),--manifest "$(MANIFEST)")
-
-import-authored-assessment:
-	$(AUTHORED_ASSESSMENT) $(if $(AVAILABLE_TO),--available-to "$(AVAILABLE_TO)") $(if $(SLUG),--slug "$(SLUG)")
-
-publish-authored-assessment:
-	$(AUTHORED_ASSESSMENT) --publish "$(FAMILY)"
-
-mint-variant:
-	@test -n "$(MANIFEST)" || { echo "MANIFEST=<path/to/manifest.yaml> is required" >&2; exit 2; }
-	uv run python apps/api/scripts/mint_variant.py --manifest "$(MANIFEST)" $(if $(strip $(IDEMPOTENCY_SUFFIX)),--idempotency-suffix "$(IDEMPOTENCY_SUFFIX)") --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}"
-
-curate-sync:
-	@test -n "$(FAMILY)" || { echo "FAMILY=<task-family-id> is required" >&2; exit 2; }
-	@test -n "$(DIR)" || { echo "DIR=<materials-directory> is required" >&2; exit 2; }
-	uv run python apps/api/scripts/curation_sync.py --family "$(FAMILY)" --dir "$(DIR)" --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}"
-
-publish-family:
-	@test -n "$(FAMILY)" || { echo "FAMILY=<task-family-id> is required" >&2; exit 2; }
-	uv run python apps/api/scripts/publish_family.py --family "$(FAMILY)" --manifest "$(if $(MANIFEST),$(MANIFEST),examples/assessments/mint-manifests/generator-smoke/manifest.yaml)" --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" $(if $(AIW_OPERATOR_TOKEN),,--bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}")
-
-batch-participants:
-	@test -n "$(RUN)" || { echo "RUN=<assessment-run-id> is required" >&2; exit 2; }
-	@test -n "$(FILE)" || { echo "FILE=<participants.csv> is required" >&2; exit 2; }
-	uv run python apps/api/scripts/batch_participants.py --run "$(RUN)" --file "$(FILE)" --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}" $(if $(DRY_RUN),--dry-run,)
-
 generator-e2e-smoke:
 	bash -c 'set -euo pipefail; API_DIR="apps/api"; API_BASE_OVERRIDE="$${AIW_API_BASE_URL:-}"; TENANT_ID_OVERRIDE="$${AIW_DEV_ORGANIZATION_ID:-}"; E="$$AIW_PLATFORM_OPERATOR_EMAILS"; P="$$AIW_PLATFORM_OPERATOR_PASSWORD"; if [[ -f "$$API_DIR/.env.local" ]]; then set -a; source "$$API_DIR/.env.local"; set +a; elif [[ -f "$$API_DIR/.env" ]]; then set -a; source "$$API_DIR/.env"; set +a; fi; export AIW_PLATFORM_OPERATOR_EMAILS="$$E" AIW_PLATFORM_OPERATOR_PASSWORD="$$P"; uv run python apps/api/scripts/assessment_run_smoke.py --base-url "$${API_BASE_OVERRIDE:-$${AIW_API_BASE_URL:-http://127.0.0.1:8881}}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-$${AIW_AUTH_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}}" --tenant-id "$${TENANT_ID_OVERRIDE:-$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}}" $(if $(SMOKE_OUT),--manifest-out $(SMOKE_OUT),)'
 
@@ -265,35 +225,11 @@ demo-gate: demo-org-cleanup-check tenancy-gate tenancy-postgres-test frontend-sm
 	uv run python apps/api/scripts/check_export_schema.py
 	uv run python apps/api/scripts/check_memory_eval.py
 
-candidate-workspace-demo-gate:
-	uv run --extra dev pytest apps/api/tests/test_candidate_workspace_live_qa.py -q
-	cd apps/app && npm run test -- __tests__/app/candidate-proxy-auth.test.ts __tests__/app/session-start-route-handler.test.ts __tests__/app/session-page.test.tsx
-
 qa-db-up:
 	bash apps/api/scripts/qa_db_up.sh "$${QA_DATABASE_CONTAINER:-$(QA_DATABASE_CONTAINER)}" "$${QA_DATABASE_PORT:-$(QA_DATABASE_PORT)}"
 
 qa-stack:
 	bash apps/api/scripts/qa_stack.sh
-
-.PHONY: e2e
-e2e: export AIW_E2E_OPERATOR_EMAIL ?= ops-qa@cornell.edu
-e2e: export AIW_E2E_OPERATOR_PASSWORD ?= local-ops-qa-password
-e2e:
-	@if [ -z "$${AIW_BOOTSTRAP_TOKEN:-}" ] && [ -f apps/api/.env.local ]; then \
-		AIW_BOOTSTRAP_TOKEN="$$(bash -ec 'source apps/api/.env.local; printf "%s" "$${AIW_AUTH_BOOTSTRAP_TOKEN:-$${AIW_BOOTSTRAP_TOKEN:-}}"')" || exit $$?; \
-		export AIW_BOOTSTRAP_TOKEN; \
-	fi; \
-	cd apps/app && npm run test:e2e
-
-qa-stack-down:
-	bash -c 'set -euo pipefail; if docker ps --format "{{.Names}}" | grep -qx "$${QA_DATABASE_CONTAINER:-$(QA_DATABASE_CONTAINER)}"; then docker stop "$${QA_DATABASE_CONTAINER:-$(QA_DATABASE_CONTAINER)}"; fi'
-
-# Seeds the running qa-stack library for apps/app/tests/scenario-library.e2e.ts.
-qa-library-fixture:
-	AIW_API_BASE_URL="$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" uv run python apps/api/scripts/qa_library_fixture.py --count "$(if $(COUNT),$(COUNT),3)"
-
-candidate-workspace-live-qa:
-	bash -c 'set -euo pipefail; API_DIR="apps/api"; APP_DIR="apps/app"; CALLER_AIW_API_BASE_URL="$${AIW_API_BASE_URL:-}"; CALLER_AIW_APP_BASE_URL="$${AIW_APP_BASE_URL:-}"; CALLER_AIW_DATABASE_URL="$${AIW_DATABASE_URL:-}"; CALLER_AIW_DATABASE_OWNER_URL="$${AIW_DATABASE_OWNER_URL:-}"; CALLER_AIW_DEV_ORGANIZATION_ID="$${AIW_DEV_ORGANIZATION_ID:-}"; if [[ -f "$$API_DIR/.env.local" ]]; then set -a; source "$$API_DIR/.env.local"; set +a; elif [[ -f "$$API_DIR/.env" ]]; then set -a; source "$$API_DIR/.env"; set +a; fi; if [[ -f "$$APP_DIR/.env.local" ]]; then set -a; source "$$APP_DIR/.env.local"; set +a; elif [[ -f "$$APP_DIR/.env" ]]; then set -a; source "$$APP_DIR/.env"; set +a; fi; export AIW_API_BASE_URL="$${CALLER_AIW_API_BASE_URL:-http://127.0.0.1:8881}"; export AIW_APP_BASE_URL="$${CALLER_AIW_APP_BASE_URL:-http://127.0.0.1:3024}"; if [[ -n "$$CALLER_AIW_DATABASE_URL" ]]; then export AIW_DATABASE_URL="$$CALLER_AIW_DATABASE_URL"; fi; if [[ -n "$$CALLER_AIW_DATABASE_OWNER_URL" ]]; then export AIW_DATABASE_OWNER_URL="$$CALLER_AIW_DATABASE_OWNER_URL"; fi; if [[ -n "$$CALLER_AIW_DEV_ORGANIZATION_ID" ]]; then export AIW_DEV_ORGANIZATION_ID="$$CALLER_AIW_DEV_ORGANIZATION_ID"; fi; uv run python apps/api/scripts/guard_postgres_migration_target.py; uv run python apps/api/scripts/check_audit_prev_hash_uniqueness.py; (cd "$$API_DIR" && uv run alembic -c alembic.ini upgrade head); uv run python apps/api/scripts/candidate_workspace_live_qa.py --mode "$(CANDIDATE_WORKSPACE_LIVE_QA_MODE)" --api-base-url "$$AIW_API_BASE_URL" --app-base-url "$$AIW_APP_BASE_URL" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}" --candidate-id "$${AIW_DEV_CANDIDATE_USER_ID:-candidate_1}" --manifest-out "$${SMOKE_OUT:-output/candidate_workspace_live_qa/live_qa_manifest.json}" --screenshot-dir "$${SCREENSHOT_DIR:-output/candidate_workspace_live_qa/screens}"'
 
 production-pilot-gate: runtime-role-check migration-head-check managed-provider-smoke generator-e2e-smoke console-retirement-check demo-gate audit-chain-check fairness-smoke-artifact-check evaluator-conformance-check assessment-calibration-sample-check rebrand-contract-check aws-template-check aws-deploy-preflight analytics-delivery-check
 	@echo "production-pilot-gate: runtime-role-check, migration-head-check, managed-provider-smoke, generator-e2e-smoke, console-retirement-check, demo-gate, audit-chain-check, fairness-smoke-artifact-check, evaluator-conformance-check, assessment-calibration-sample-check, rebrand-contract-check, aws-template-check, aws-deploy-preflight, and analytics-delivery-check completed load_pilot.py"
@@ -315,13 +251,6 @@ tenancy-gate:
 	uv run python apps/api/scripts/check_no_cross_tenant_fks.py
 	uv run python apps/api/scripts/check_analytics_schema.py
 
-# Cleanup is a dry run. Pass TWO_TENANT_SMOKE_ARGS=--apply-cleanup to remove every org except AIW Demo and the scenario library.
-two-tenant-smoke:
-	AIW_API_BASE_URL=$${AIW_API_BASE_URL:-http://127.0.0.1:8881} \
-	AIW_BOOTSTRAP_TOKEN=$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev} \
-	AIW_APP_BASE_DOMAIN=$${AIW_APP_BASE_DOMAIN:-} \
-	uv run python apps/api/scripts/two_tenant_frontend_smoke.py $(TWO_TENANT_SMOKE_ARGS)
-
 .PHONY: db-scale-gate load-test-local
 # Disposable containers; flags: deploy/aws/README.md, deploy/scale/README.md
 db-scale-gate:
@@ -329,3 +258,5 @@ db-scale-gate:
 
 load-test-local:
 	@uv run --extra dev python apps/api/scripts/scale_gate.py load $(SCALE_ARGS)
+
+-include $(dir $(firstword $(MAKEFILE_LIST)))apps/api/scripts/Makefile.demo

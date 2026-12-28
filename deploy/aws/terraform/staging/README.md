@@ -129,10 +129,12 @@ has permission to create and tag the final snapshot. Use the staging account and
    deletion protection if you defer the teardown.
 4. Run the command below. Before changing schedules or services, the target
    confirms that deletion protection is off and checks the two snapshot
-   settings in state. It reads the settings again after the last empty task
-   scan, immediately before destroy. A failed second check leaves services
-   stopped. Keep other Terraform runs paused through destroy. The reads do
-   not hold the state lock. Check snapshot name availability manually.
+   settings in state. After the last empty task scan, it saves one targeted
+   destroy plan and checks both settings and deletion protection in the
+   plan’s refreshed prior state. Review the plan and type `yes` to apply it.
+   Terraform rejects a stale plan. A failed check, cancelled approval or stale
+   plan leaves services stopped. Resolve the cause and repeat the checks
+   before retrying. Keep other infrastructure changes paused during teardown.
 
 ```bash
 CONFIRM_STAGING_DESTROY=aiw-staging \
@@ -149,9 +151,8 @@ remaining standalone tasks. It requires three empty ECS task inventories over
 a 45-second increasing-delay window before proceeding, which bounds scheduler
 and ECS eventual-consistency risk and fails closed if work does not stay
 quiescent. It then proposes a targeted Terraform destroy of the ALB, database,
-cache, NAT route, NAT gateway, and EIP. Terraform still asks for interactive
-approval. The explicit EIP target prevents the classic orphaned-EIP teardown
-leak.
+cache, NAT route, NAT gateway, and EIP. The target removes the private plan
+file on exit.
 
 ## Secrets boundary
 

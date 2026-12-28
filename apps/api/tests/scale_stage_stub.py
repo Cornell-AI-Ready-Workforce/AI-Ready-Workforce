@@ -45,6 +45,10 @@ match args[:2]:
         context = os.environ["CONTEXT"]
         if scenario == "wrong-" + context:
             account = account[::-1]
+        output = value("--output") if "--output" in args else os.environ.get("AWS_DEFAULT_OUTPUT", "json")
+        if output == "text":
+            print(account)
+            sys.exit(0)
         print(json.dumps({} if scenario == "missing-" + context else {"Account": account}))
     case ["rds", "describe-db-instances"]:
         assert value("--db-instance-identifier") == "aiw-staging-postgres"
@@ -103,7 +107,7 @@ match args[:2]:
         sys.exit(42 if scenario == "unstable" else 0)
     case ["ecs", "describe-services"]:
         names = args[args.index("--services") + 1:args.index("--output")]
-        assert names == all_services or (len(names) == 1 and (autoscaled or names == [single]))
+        assert names == all_services or (len(names) == 1 and names[0] in all_services)
         log("counts" if (root / names[0]).exists() else "stability")
         services = []
         for name in names:
@@ -113,6 +117,11 @@ match args[:2]:
                              "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
         if scenario == "rolling" or (scenario.endswith("late-roll") and (root / "checked").exists()):
             services[-1]["deployments"].append({"status": "ACTIVE"})
+        if scenario == "autoscaled-worker-wait":
+            if names == [all_services[0]] and (root / names[0]).exists():
+                (root / "rolling-api").touch()
+            if (root / "rolling-api").exists() and all_services[1] in names:
+                services[names.index(all_services[1])]["deployments"].append({"status": "ACTIVE"})
         if scenario == "pending":
             services[1]["pendingCount"] = 1
         if scenario == "short":

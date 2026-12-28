@@ -1,0 +1,73 @@
+.PHONY: create-scenario-library register-scenario candidate-workspace-demo-gate candidate-workspace-live-qa qa-stack-down qa-library-fixture import-authored-assessment publish-authored-assessment mint-variant curate-sync publish-family batch-participants seed-internal-testing two-tenant-smoke
+
+seed-internal-testing:
+	bash -c 'set -euo pipefail; API_DIR="apps/api"; if [[ -f "$$API_DIR/.env.local" ]]; then set -a; source "$$API_DIR/.env.local"; set +a; elif [[ -f "$$API_DIR/.env" ]]; then set -a; source "$$API_DIR/.env"; set +a; fi; uv run python apps/api/scripts/seed_internal_testing.py $(SEED_INTERNAL_TESTING_ARGS)'
+
+create-scenario-library:
+	uv run python apps/api/scripts/scenario_library.py create
+
+register-scenario:
+	@test -n "$(FAMILY)" -a -n "$(SLUG)" || { echo "FAMILY=<id> SLUG=<manifest-folder> are required" >&2; exit 2; }
+	uv run python apps/api/scripts/scenario_library.py register --family "$(FAMILY)" --slug "$(SLUG)" --available-to "$(if $(AVAILABLE_TO),$(AVAILABLE_TO),all)"
+
+.PHONY: set-org-entry
+set-org-entry:
+	@test -n "$(ORG)" || { echo "ORG=<id> is required" >&2; exit 2; }
+	uv run python apps/api/scripts/set_org_entry.py --org "$(ORG)" --study-run "$(STUDY_RUN)" --open-run "$(OPEN_RUN)" --completion-url "$(COMPLETION_URL)" --completion-code "$(COMPLETION_CODE)"
+
+AUTHORED_ASSESSMENT = uv run python apps/api/scripts/import_authored_assessment.py $(if $(MANIFEST),--manifest "$(MANIFEST)")
+
+import-authored-assessment:
+	$(AUTHORED_ASSESSMENT) $(if $(AVAILABLE_TO),--available-to "$(AVAILABLE_TO)") $(if $(SLUG),--slug "$(SLUG)")
+
+publish-authored-assessment:
+	$(AUTHORED_ASSESSMENT) --publish "$(FAMILY)"
+
+mint-variant:
+	@test -n "$(MANIFEST)" || { echo "MANIFEST=<path/to/manifest.yaml> is required" >&2; exit 2; }
+	uv run python apps/api/scripts/mint_variant.py --manifest "$(MANIFEST)" $(if $(strip $(IDEMPOTENCY_SUFFIX)),--idempotency-suffix "$(IDEMPOTENCY_SUFFIX)") --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}"
+
+curate-sync:
+	@test -n "$(FAMILY)" || { echo "FAMILY=<task-family-id> is required" >&2; exit 2; }
+	@test -n "$(DIR)" || { echo "DIR=<materials-directory> is required" >&2; exit 2; }
+	uv run python apps/api/scripts/curation_sync.py --family "$(FAMILY)" --dir "$(DIR)" --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}"
+
+publish-family:
+	@test -n "$(FAMILY)" || { echo "FAMILY=<task-family-id> is required" >&2; exit 2; }
+	uv run python apps/api/scripts/publish_family.py --family "$(FAMILY)" --manifest "$(if $(MANIFEST),$(MANIFEST),examples/assessments/mint-manifests/generator-smoke/manifest.yaml)" --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" $(if $(AIW_OPERATOR_TOKEN),,--bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}")
+
+batch-participants:
+	@test -n "$(RUN)" || { echo "RUN=<assessment-run-id> is required" >&2; exit 2; }
+	@test -n "$(FILE)" || { echo "FILE=<participants.csv> is required" >&2; exit 2; }
+	uv run python apps/api/scripts/batch_participants.py --run "$(RUN)" --file "$(FILE)" --base-url "$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" --bootstrap-token "$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev}" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}" $(if $(DRY_RUN),--dry-run,)
+
+candidate-workspace-demo-gate:
+	uv run --extra dev pytest apps/api/tests/test_candidate_workspace_live_qa.py -q
+	cd apps/app && npm run test -- __tests__/app/candidate-proxy-auth.test.ts __tests__/app/session-start-route-handler.test.ts __tests__/app/session-page.test.tsx
+
+.PHONY: e2e
+e2e: export AIW_E2E_OPERATOR_EMAIL ?= ops-qa@cornell.edu
+e2e: export AIW_E2E_OPERATOR_PASSWORD ?= local-ops-qa-password
+e2e:
+	@if [ -z "$${AIW_BOOTSTRAP_TOKEN:-}" ] && [ -f apps/api/.env.local ]; then \
+		AIW_BOOTSTRAP_TOKEN="$$(bash -ec 'source apps/api/.env.local; printf "%s" "$${AIW_AUTH_BOOTSTRAP_TOKEN:-$${AIW_BOOTSTRAP_TOKEN:-}}"')" || exit $$?; \
+		export AIW_BOOTSTRAP_TOKEN; \
+	fi; \
+	cd apps/app && npm run test:e2e
+
+qa-stack-down:
+	bash -c 'set -euo pipefail; if docker ps --format "{{.Names}}" | grep -qx "$${QA_DATABASE_CONTAINER:-$(QA_DATABASE_CONTAINER)}"; then docker stop "$${QA_DATABASE_CONTAINER:-$(QA_DATABASE_CONTAINER)}"; fi'
+
+# Seeds the running qa-stack library for apps/app/tests/scenario-library.e2e.ts.
+qa-library-fixture:
+	AIW_API_BASE_URL="$${AIW_API_BASE_URL:-http://127.0.0.1:8881}" uv run python apps/api/scripts/qa_library_fixture.py --count "$(if $(COUNT),$(COUNT),3)"
+
+candidate-workspace-live-qa:
+	bash -c 'set -euo pipefail; API_DIR="apps/api"; APP_DIR="apps/app"; CALLER_AIW_API_BASE_URL="$${AIW_API_BASE_URL:-}"; CALLER_AIW_APP_BASE_URL="$${AIW_APP_BASE_URL:-}"; CALLER_AIW_DATABASE_URL="$${AIW_DATABASE_URL:-}"; CALLER_AIW_DATABASE_OWNER_URL="$${AIW_DATABASE_OWNER_URL:-}"; CALLER_AIW_DEV_ORGANIZATION_ID="$${AIW_DEV_ORGANIZATION_ID:-}"; if [[ -f "$$API_DIR/.env.local" ]]; then set -a; source "$$API_DIR/.env.local"; set +a; elif [[ -f "$$API_DIR/.env" ]]; then set -a; source "$$API_DIR/.env"; set +a; fi; if [[ -f "$$APP_DIR/.env.local" ]]; then set -a; source "$$APP_DIR/.env.local"; set +a; elif [[ -f "$$APP_DIR/.env" ]]; then set -a; source "$$APP_DIR/.env"; set +a; fi; export AIW_API_BASE_URL="$${CALLER_AIW_API_BASE_URL:-http://127.0.0.1:8881}"; export AIW_APP_BASE_URL="$${CALLER_AIW_APP_BASE_URL:-http://127.0.0.1:3024}"; if [[ -n "$$CALLER_AIW_DATABASE_URL" ]]; then export AIW_DATABASE_URL="$$CALLER_AIW_DATABASE_URL"; fi; if [[ -n "$$CALLER_AIW_DATABASE_OWNER_URL" ]]; then export AIW_DATABASE_OWNER_URL="$$CALLER_AIW_DATABASE_OWNER_URL"; fi; if [[ -n "$$CALLER_AIW_DEV_ORGANIZATION_ID" ]]; then export AIW_DEV_ORGANIZATION_ID="$$CALLER_AIW_DEV_ORGANIZATION_ID"; fi; uv run python apps/api/scripts/guard_postgres_migration_target.py; uv run python apps/api/scripts/check_audit_prev_hash_uniqueness.py; (cd "$$API_DIR" && uv run alembic -c alembic.ini upgrade head); uv run python apps/api/scripts/candidate_workspace_live_qa.py --mode "$(CANDIDATE_WORKSPACE_LIVE_QA_MODE)" --api-base-url "$$AIW_API_BASE_URL" --app-base-url "$$AIW_APP_BASE_URL" --tenant-id "$${AIW_DEV_ORGANIZATION_ID:-org_aiw-demo}" --candidate-id "$${AIW_DEV_CANDIDATE_USER_ID:-candidate_1}" --manifest-out "$${SMOKE_OUT:-output/candidate_workspace_live_qa/live_qa_manifest.json}" --screenshot-dir "$${SCREENSHOT_DIR:-output/candidate_workspace_live_qa/screens}"'
+
+# Cleanup is a dry run. Pass TWO_TENANT_SMOKE_ARGS=--apply-cleanup to remove every org except AIW Demo and the scenario library.
+two-tenant-smoke:
+	AIW_API_BASE_URL=$${AIW_API_BASE_URL:-http://127.0.0.1:8881} \
+	AIW_BOOTSTRAP_TOKEN=$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev} \
+	AIW_APP_BASE_DOMAIN=$${AIW_APP_BASE_DOMAIN:-} \
+	uv run python apps/api/scripts/two_tenant_frontend_smoke.py $(TWO_TENANT_SMOKE_ARGS)

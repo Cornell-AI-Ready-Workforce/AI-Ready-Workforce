@@ -177,7 +177,7 @@ scale_services() {
 
   for component in "${services[@]}"; do
     count="$(jq -r --arg name "${component#aiw-dedicated-}" '.[$name]' <<<"$sizes")"
-    set_service_count "$component" "$count" || {
+    require_stable_services "$component" && set_service_count "$component" "$count" || {
       status=$?
       echo "$STAGE failed to update $component. Services already updated: ${updated:-none}" >&2
       return "$status"
