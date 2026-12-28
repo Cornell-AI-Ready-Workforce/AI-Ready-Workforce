@@ -60,10 +60,9 @@ function ChatFailure({
 }
 
 // Deterministic job-running row (DESIGN §8: named state and elapsed time, no
-// animated dots). The row for a send still on its way anchors the clock at
-// mount; a stored pending reply anchors it at its `created_at`, so the clock
-// survives a reload.
-function AssistantResponding({ startedAt }: { startedAt?: number }) {
+// animated dots). The clock starts when the message was sent, or at a stored
+// pending reply's `created_at`, so it survives a minimize and a reload.
+function AssistantResponding({ startedAt }: { startedAt: number }) {
   const elapsedSeconds = useElapsedSeconds(startedAt)
   return (
     <div role="status" className="mr-auto flex items-center gap-2 text-[14px] text-[var(--color-body)]">
@@ -92,6 +91,13 @@ function lastCandidateText(messages: FeedbackChatMessage[]): string | null {
   return null
 }
 
+// The send that waits for its answer.
+export interface PendingSend {
+  text: string
+  /** Epoch milliseconds. */
+  startedAt: number
+}
+
 // A question that never reached the Feedback assistant while another draft sat
 // in the composer. It stays in the list with its own Retry until that Retry runs.
 export interface UnsentMessage {
@@ -105,10 +111,11 @@ export interface UnsentMessage {
 // the last failed reply offers Retry, which resends the question before it. A
 // delivered reply with no text reads as failed. The send still on its way
 // sits right after the stored rows, where its stored rows land, so the handoff
-// does not move it.
+// does not move it. The rows the person has had before, such as the loaded
+// history, stay outside the live region, so a screen reader reads only later ones.
 export function ChatTranscript({
   messages,
-  pendingText,
+  pendingSend,
   unsent,
   oldFailures,
   canSend,
@@ -118,7 +125,7 @@ export function ChatTranscript({
   onRetryUnsent,
 }: {
   messages: FeedbackChatMessage[]
-  pendingText: string | null
+  pendingSend: PendingSend | null
   unsent: UnsentMessage[]
   oldFailures: OldFailures
   canSend: boolean
@@ -133,44 +140,50 @@ export function ChatTranscript({
     !limitReached && last?.role === "assistant" && (last.status === "failed" || !sanitizeQuotingText(last.text))
       ? lastCandidateText(messages)
       : null
+  const isOld = (message: FeedbackChatMessage) => oldFailures.replyIds.has(message.id)
+  const storedRow = (message: FeedbackChatMessage) => {
+    if (message.role === "candidate") return <YouMessage key={message.id} text={message.text ?? ""} />
+    if (message.status === "pending") {
+      return closed ? null : <AssistantResponding key={message.id} startedAt={Date.parse(message.created_at)} />
+    }
+    const text = message.status === "delivered" ? sanitizeQuotingText(message.text) : null
+    if (text) return <AssistantMessage key={message.id} text={text} />
+    return (
+      <ChatFailure
+        key={message.id}
+        text={REPLY_FAILED}
+        isNew={!isOld(message)}
+        onRetry={message === last && retryText ? () => onSend(retryText) : null}
+        retryDisabled={!canSend}
+      />
+    )
+  }
   return (
     <>
-      {messages.map((message) => {
-        if (message.role === "candidate") return <YouMessage key={message.id} text={message.text ?? ""} />
-        if (message.status === "pending") {
-          return closed ? null : <AssistantResponding key={message.id} startedAt={Date.parse(message.created_at)} />
-        }
-        const text = message.status === "delivered" ? sanitizeQuotingText(message.text) : null
-        if (text) return <AssistantMessage key={message.id} text={text} />
-        return (
-          <ChatFailure
-            key={message.id}
-            text={REPLY_FAILED}
-            isNew={!oldFailures.replyIds.has(message.id)}
-            onRetry={message === last && retryText ? () => onSend(retryText) : null}
-            retryDisabled={!canSend}
-          />
-        )
-      })}
-      {pendingText === null ? null : (
-        <>
-          <YouMessage text={pendingText} />
-          <AssistantResponding />
-        </>
-      )}
-      {unsent.map((message) => (
-        <Fragment key={`unsent-${message.id}`}>
-          <YouMessage text={message.text} />
-          <ChatFailure
-            text={SEND_FAILED}
-            isNew={message.id > oldFailures.sendFailureId}
-            onRetry={limitReached ? null : () => onRetryUnsent(message)}
-            retryDisabled={!canSend}
-          />
-        </Fragment>
-      ))}
+      {messages.filter(isOld).map(storedRow)}
+      {/* It mounts with the history, before any later row. While it is empty, the negative margin takes back the list's gap. */}
+      <div aria-live="polite" className="flex flex-col gap-3 empty:-mb-3">
+        {messages.filter((message) => !isOld(message)).map(storedRow)}
+        {pendingSend === null ? null : (
+          <>
+            <YouMessage text={pendingSend.text} />
+            <AssistantResponding startedAt={pendingSend.startedAt} />
+          </>
+        )}
+        {unsent.map((message) => (
+          <Fragment key={`unsent-${message.id}`}>
+            <YouMessage text={message.text} />
+            <ChatFailure
+              text={SEND_FAILED}
+              isNew={message.id > oldFailures.sendFailureId}
+              onRetry={limitReached ? null : () => onRetryUnsent(message)}
+              retryDisabled={!canSend}
+            />
+          </Fragment>
+        ))}
+      </div>
       <div
-        key={`${messages.length}-${last?.status}-${pendingText === null ? 0 : 1}-${unsent.map((message) => message.id).join(".")}`}
+        key={`${messages.length}-${last?.status}-${pendingSend === null ? 0 : 1}-${unsent.map((message) => message.id).join(".")}`}
         ref={scrollParentToEnd}
         aria-hidden="true"
       />

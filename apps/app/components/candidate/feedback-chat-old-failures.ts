@@ -4,8 +4,9 @@ import type { FeedbackChatMessage } from "@/lib/aiw/types"
 
 export type ChatPlace = "corner" | "report" | "minimized"
 
-/** The failures that show without an alert. */
+/** What a screen reader does not announce: the failures that show without an alert, and the rows outside the live region. */
 export interface OldFailures {
+  /** Every row that had finished, delivered or failed, the person's own messages included. */
   replyIds: ReadonlySet<string>
   loadErrors: number
   /** Send failure ids rise, so this id and the lower ones are old. */

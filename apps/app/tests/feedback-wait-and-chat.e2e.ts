@@ -68,7 +68,7 @@ const chatGeometry = (browser: Browser) =>
     let card = document.querySelector<HTMLElement>('[data-testid="report-overview"]')!
     while (card.parentElement && getComputedStyle(card.parentElement).display !== "grid") card = card.parentElement
     const chat = document.querySelector<HTMLElement>('aside[aria-label="Chat about your feedback"]')
-    const list = chat?.querySelector<HTMLElement>('[aria-live="polite"]') ?? null
+    const list = chat?.querySelector<HTMLElement>('[aria-live="polite"]')?.parentElement ?? null
     const box = (element: HTMLElement) => {
       const { left, top, width, height, right, bottom } = element.getBoundingClientRect()
       return { left, top, width, height, right, bottom }
@@ -84,6 +84,14 @@ const chatGeometry = (browser: Browser) =>
       listOverflows: list ? list.scrollHeight > list.clientHeight : null,
     }
   })
+
+// Moves the chat's messages to `top`, when one is given, and reads where they are.
+const chatScroll = (browser: Browser, top: number | null) =>
+  browser.evaluate((top: number | null) => {
+    const list = document.querySelector('aside[aria-label="Chat about your feedback"] [aria-live="polite"]')!.parentElement!
+    if (top !== null) list.scrollTop = top
+    return list.scrollTop
+  }, top)
 
 const scrollPageTo = (browser: Browser, y: number) =>
   browser.evaluate((y: number) => {
@@ -133,6 +141,7 @@ test("the feedback chat is open on load in the corner, clears the report cards a
   await composer.fill("E2E draft question")
   const before = await chatGeometry(browser)
   await app.screenshot("feedback-chat-open-1440x900")
+  expect(await chatScroll(browser, 40), "the messages scrolled up from the end").toBe(40)
   await window.getByRole("button", "Minimize chat").click()
   await expect(window).toHaveCount(0)
   const openChat = screen.getByRole("button", "Chat about your feedback")
@@ -142,6 +151,7 @@ test("the feedback chat is open on load in the corner, clears the report cards a
   await openChat.click()
   await expect(window).toBeVisible()
   await expect(composer).toHaveValue("E2E draft question")
+  expect(await chatScroll(browser, null), "the reading position after the chat opens again").toBe(40)
 
   // At 1160 px the chat sits in the report, with no minimize control.
   await browser.setViewport({ width: 1160, height: 900 })

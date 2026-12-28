@@ -112,6 +112,7 @@ describe("minimizing the feedback chat", () => {
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -386,6 +387,65 @@ describe("minimizing the feedback chat", () => {
     await user.click(openButton())
     expect(composer()).toBeDisabled()
     expect(chatWindow()).toHaveFocus()
+  })
+
+  // The scrolled box around the messages; jsdom does no layout, so the tests set its size.
+  const messageList = (text: string) => {
+    let box = within(chatWindow()!).getByText(text).parentElement
+    while (box && !box.classList.contains("overflow-y-auto")) box = box.parentElement
+    return box!
+  }
+
+  it("opens again at the message the person had scrolled to, and at the end when a reply came in", async () => {
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(900)
+    stored = [row("q", "candidate", "Why a 3?"), row("a", "assistant", "An earlier answer.")]
+    const user = setupUser()
+    await openReport()
+    expect(messageList("Why a 3?").scrollTop).toBe(900)
+
+    messageList("Why a 3?").scrollTop = 120
+    await user.click(minimizeButton())
+    await user.click(openButton())
+    expect(messageList("Why a 3?").scrollTop).toBe(120)
+
+    await user.type(composer(), "Why a 4?{Enter}")
+    messageList("Why a 3?").scrollTop = 120
+    await user.click(minimizeButton())
+    finishReply({ text: "Here is the answer." })
+    await nextPoll()
+    await user.click(await screen.findByRole("button", { name: /^New reply/ }))
+    expect(messageList("Why a 3?").scrollTop).toBe(900)
+  })
+
+  it("keeps the loaded history out of the live region and puts a later reply in it", async () => {
+    stored = [row("q1", "candidate", "Why a 3?"), row("a1", "assistant", "", "failed")]
+    const user = setupUser()
+    await openReport()
+    const region = (text: string) => within(chatWindow()!).getByText(text).closest("[aria-live]")
+    expect(region("Why a 3?")).toBeNull()
+    expect(region(REPLY_FAILED)).toBeNull()
+
+    await user.type(composer(), "Why a 4?{Enter}")
+    finishReply({ text: "Here is the answer." })
+    await nextPoll()
+    await waitFor(() => expect(region("Here is the answer.")).toHaveAttribute("aria-live", "polite"))
+  })
+
+  it("keeps counting the seconds of a slow send while the chat is minimized", async () => {
+    let answerSend = () => {}
+    sendGate = new Promise((resolve) => {
+      answerSend = resolve
+    })
+    const user = setupUser()
+    await openReport()
+    await user.type(composer(), "Why a 4?{Enter}")
+    await user.click(minimizeButton())
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+    await user.click(openButton())
+    expect(within(chatWindow()!).getByRole("status")).toHaveTextContent(/Thinking…\s*[56]s/)
+    await act(async () => answerSend())
   })
 
   it("removes the button when Task 2 begins", async () => {

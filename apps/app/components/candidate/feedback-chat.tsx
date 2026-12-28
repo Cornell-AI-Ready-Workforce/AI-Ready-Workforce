@@ -8,9 +8,10 @@ import { ArrowUpIcon, MinusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ChatChips } from "@/components/candidate/feedback-chat-chips"
 import type { ChipDimension } from "@/components/candidate/feedback-chat-chip-list"
+import { useChatMinimize } from "@/components/candidate/feedback-chat-minimize"
 import { MinimizedChat } from "@/components/candidate/feedback-chat-minimized"
 import { useOldFailures } from "@/components/candidate/feedback-chat-old-failures"
-import { ChatTranscript, SEND_FAILED, type UnsentMessage } from "@/components/candidate/feedback-chat-transcript"
+import { ChatTranscript, SEND_FAILED, type PendingSend, type UnsentMessage } from "@/components/candidate/feedback-chat-transcript"
 import { Textarea } from "@/components/ui/textarea"
 import { useNarrowPage } from "@/hooks/use-narrow-page"
 import { CandidateApiClient, CandidateApiError } from "@/lib/aiw/candidate-client"
@@ -105,8 +106,8 @@ function hasPendingReply(messages: FeedbackChatMessage[] | undefined): boolean {
 }
 
 // Nothing sends while a send waits for its answer or a stored reply is pending.
-function awaitingReply(messages: FeedbackChatMessage[], pendingText: string | null): boolean {
-  return pendingText !== null || hasPendingReply(messages)
+function awaitingReply(messages: FeedbackChatMessage[], pendingSend: PendingSend | null): boolean {
+  return pendingSend !== null || hasPendingReply(messages)
 }
 
 export interface FeedbackChatSource {
@@ -141,19 +142,16 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
   const [draft, setDraft] = useState("")
   // Mirrors `draft` for `send`, which reads it after an await.
   const draftRef = useRef("")
-  const [pendingText, setPendingText] = useState<string | null>(null)
+  const [pendingSend, setPendingSend] = useState<PendingSend | null>(null)
   const [unsent, setUnsent] = useState<UnsentMessage[]>([])
   const failureIdRef = useRef(0)
   const [sendError, setSendError] = useState<{ id: number; text: string } | null>(null)
   const [refusedSend, setRefusedSend] = useState<ChatEnd>(null)
-  // `pendingText` is a render behind a synchronous second press, so the
+  // `pendingSend` is a render behind a synchronous second press, so the
   // re-entry guard is a ref.
   const inFlightRef = useRef(false)
   const narrow = useNarrowPage()
   const windowRef = useRef<HTMLElement>(null)
-  // The replies that had finished when the person minimized the chat; null while
-  // it is open. A later one marks the button.
-  const [repliesAtMinimize, setRepliesAtMinimize] = useState<number | null>(null)
   const openButtonRef = useRef<HTMLButtonElement>(null)
   const composerRef = useRef<HTMLTextAreaElement>(null)
 
@@ -162,10 +160,10 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
   // last fetch: the transcript, chips and composer stay as they were.
   const end = chatEnd(chat.data, chat.error, refusedSend)
   const available = chat.data !== undefined && end === null
-  const canSend = available && !awaitingReply(messages, pendingText)
+  const canSend = available && !awaitingReply(messages, pendingSend)
   const finishedReplies = messages.filter((message) => message.role === "assistant" && message.status !== "pending").length
-  // The window in the report has no minimize control, so it is never minimized.
-  const minimized = !narrow && repliesAtMinimize !== null
+  const corner = useChatMinimize({ loaded: chat.data !== undefined, finishedReplies, narrow })
+  const { minimized } = corner
   const oldFailures = useOldFailures(
     narrow ? "report" : minimized ? "minimized" : "corner",
     chat.data?.messages,
@@ -185,13 +183,12 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
 
   // The pressed control goes away, so focus moves to the control that replaces it.
   function minimize(): void {
-    // Until the history loads, its replies are not counted, so none of them is new.
-    flushSync(() => setRepliesAtMinimize(chat.data === undefined ? Infinity : finishedReplies))
+    corner.minimize()
     openButtonRef.current?.focus()
   }
 
   function reopen(): void {
-    flushSync(() => setRepliesAtMinimize(null))
+    corner.open()
     // A chat that takes no messages has its composer off, so the window takes focus.
     if (composerRef.current?.disabled) windowRef.current?.focus()
     else composerRef.current?.focus()
@@ -208,7 +205,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
       return
     }
     inFlightRef.current = true
-    setPendingText(body)
+    setPendingSend({ text: body, startedAt: Date.now() })
     setSendError(null)
     if (typeof from === "object") setUnsent((current) => current.filter((message) => message.id !== from.id))
     if (from === "composer") changeDraft("")
@@ -224,7 +221,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
       // A failed send leaves no reply to mark, so a minimized chat opens to show
       // it. Focus moves only from the button that goes away.
       if (openButtonRef.current && document.activeElement === openButtonRef.current) reopen()
-      else flushSync(() => setRepliesAtMinimize(null))
+      else corner.open()
       if (!refusal) {
         const id = nextFailureId()
         if (draftRef.current.trim()) {
@@ -236,7 +233,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
       }
     }
     inFlightRef.current = false
-    setPendingText(null)
+    setPendingSend(null)
   }
 
   // Owner pick 4B: a card's button sends a plain message by the chips' path.
@@ -260,7 +257,7 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     canSend,
     draft,
     changeDraft,
-    pendingText,
+    pendingSend,
     unsent,
     sendError,
     oldFailures,
@@ -269,7 +266,8 @@ function useFeedbackChat(source: FeedbackChatSource | null) {
     narrow,
     windowRef,
     minimized,
-    newReply: repliesAtMinimize !== null && finishedReplies > repliesAtMinimize,
+    newReply: corner.newReply,
+    listRef: corner.listRef,
     minimize,
     reopen,
     openButtonRef,
@@ -305,8 +303,8 @@ export function FeedbackChatWindow({ placement }: { placement: "corner" | "repor
 }
 
 function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useFeedbackChat>>; corner: boolean }) {
-  const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingText, unsent, sendError, send } = state
-  const { windowRef, minimize, composerRef, oldFailures } = state
+  const { chat, source, messages, end, available, canSend, draft, changeDraft, pendingSend, unsent, sendError, send } = state
+  const { windowRef, listRef, minimize, composerRef, oldFailures } = state
   const closed = end === "closed"
 
   return (
@@ -331,7 +329,7 @@ function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useF
           </Button>
         ) : null}
       </div>
-      <div aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <div ref={listRef} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
         {chat.isPending ? (
           <p role="status" className="text-[14px] text-[var(--color-body)]">{LOADING}</p>
         ) : null}
@@ -346,7 +344,7 @@ function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useF
         {chat.data ? (
           <ChatTranscript
             messages={messages}
-            pendingText={pendingText}
+            pendingSend={pendingSend}
             unsent={unsent}
             oldFailures={oldFailures}
             canSend={canSend}
@@ -363,7 +361,7 @@ function OpenChat({ state, corner }: { state: NonNullable<ReturnType<typeof useF
           dimensions={source.dimensions}
           oneTask={source.oneTask}
           messages={messages}
-          sending={pendingText !== null || unsent.length > 0}
+          sending={pendingSend !== null || unsent.length > 0}
           disabled={!canSend}
           onSend={(text) => void send(text, "button")}
         />

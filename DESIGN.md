@@ -211,8 +211,9 @@ Rules: `apps/app/components/candidate/feedback-chat.tsx`, `apps/app/__tests__/co
   when the report loads. The report stays centred and keeps its place while the
   chat is open, minimized or ended, and the window covers no card (L787).
 - The person can minimize the window to a pill with the chat's title. A red dot
-  marks a reply that ended while the chat was minimized. The draft stays. A
-  talk button or a failed send opens the window again.
+  marks a reply that ended while the chat was minimized. The draft stays. The
+  chat opens again where the person was reading, or at its end when a reply
+  ended meanwhile. A talk button or a failed send opens the window again.
 - At 1160 px and below the chat sits in the report, before the reflection, with
   no minimize control.
 - Begin Task 2 never waits on the chat. The chat and the talk buttons (the
