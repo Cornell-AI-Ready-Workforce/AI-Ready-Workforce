@@ -56,11 +56,11 @@ const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) 
 describe("the title row of a source (L585)", () => {
   it("shows the read-only label as the title-row badge and renders no second bar", () => {
     open(textArtifact("roster.txt", "Plain text", "source"))
-    const label = screen.getByText("Source · read only")
+    const label = screen.getByText("Read only")
     expect(titleRow().contains(label)).toBe(true)
     // The title shortens at a narrow panel; the badge keeps one line.
     expect(label).toHaveClass("shrink-0", "whitespace-nowrap")
-    expect(screen.getAllByText("Source · read only")).toHaveLength(1)
+    expect(screen.getAllByText("Read only")).toHaveLength(1)
     expect(titleRow().nextElementSibling).toHaveAttribute("data-file-view")
     expect(screen.queryByRole("button", { name: "History" })).toBeNull()
   })
@@ -75,7 +75,7 @@ describe("the title row of a source (L585)", () => {
     open(textArtifact("guide.md", "# Guide", "source"), { onView })
     const toggle = screen.getByRole("button", { name: "Source" })
     expect(titleRow().contains(toggle)).toBe(true)
-    expect(before(toggle, screen.getByText("Source · read only"))).toBe(true)
+    expect(before(toggle, screen.getByText("Read only"))).toBe(true)
     expect(screen.getByTestId("cowork-file-viewer")).not.toHaveTextContent(/revision/i)
     expect(screen.getByRole("heading", { name: "Guide" })).toBeInTheDocument()
 
@@ -97,7 +97,7 @@ describe("the title row of a source (L585)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Slide 3" }))
     const toggle = screen.getByRole("button", { name: "Notes" })
     expect(titleRow().contains(toggle)).toBe(true)
-    expect(before(toggle, screen.getByText("Source · read only"))).toBe(true)
+    expect(before(toggle, screen.getByText("Read only"))).toBe(true)
 
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute("aria-pressed", "true")

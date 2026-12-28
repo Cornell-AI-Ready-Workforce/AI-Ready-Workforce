@@ -76,7 +76,7 @@ describe("the format registry", () => {
   it("reads whether the candidate can save from the payload, not from the file's status or extension", () => {
     const notes = artifact("notes.txt", "Hello", null)
     const view = pane({ ...notes, read_only: true }, { onSave: vi.fn() })
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
+    expect(screen.getByText("Read only")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument()
     view.unmount()
     pane(notes, { onSave: vi.fn() })

@@ -50,8 +50,7 @@ type FileViewerMode = "preview" | "source" | "history"
 
 // The views the open file offers and the one it shows. Source files are
 // read-only and unmodifiable (owner decision 2026-08-25), so History belongs
-// only to output artifacts — never to a source. "Source" here is exactly the
-// status the title row labels "Source · read only".
+// only to output artifacts — never to a source.
 function fileViewerModes(artifact: CandidateWorkspaceArtifact | null, mode: FileViewerMode, canEdit: boolean, canEditLegacy: boolean) {
   const isSource = artifact !== null && (artifact.status === "source" || artifact.status === "read_only")
   const showHistory = artifact !== null && !isSource

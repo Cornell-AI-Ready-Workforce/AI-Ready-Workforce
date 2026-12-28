@@ -88,8 +88,7 @@ describe("Work and History", () => {
     expect(screen.queryByRole("button", { name: /^Save/ })).toBeNull()
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
     expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
-    // The label every read-only Output shows today; the owner's wording pick is open.
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
+    expect(screen.getByText("Read only")).toBeInTheDocument()
   })
 
   it("offers no Restore in a document_v1 Output's History", () => {
@@ -238,7 +237,7 @@ describe("Work and History", () => {
       />,
     )
 
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
+    expect(screen.getByText("Read only")).toBeInTheDocument()
     expect(screen.queryByText("Revision 1")).toBeNull()
     expect(screen.getByText("Dana Whitfield")).toBeInTheDocument()
     expect(screen.queryByRole("tab")).toBeNull()

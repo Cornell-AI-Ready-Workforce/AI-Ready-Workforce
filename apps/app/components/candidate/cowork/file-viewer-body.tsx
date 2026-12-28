@@ -49,7 +49,7 @@ function artifactContextSource(artifact: CandidateWorkspaceArtifact, draft: File
   }
 }
 
-// The title-row badge: the read-only label for a source. A pine-tint pill in
+// The title-row badge: the read-only label of a source. A pine-tint pill in
 // the sans font (L609).
 export const TITLE_BADGE_CLASS =
   "rounded-full bg-[var(--color-accent-tint)] px-2.5 py-[3px] text-[12px] font-medium text-[var(--color-accent)] shrink-0 whitespace-nowrap"
@@ -69,7 +69,7 @@ function fileStatus(artifact: CandidateWorkspaceArtifact, draft: FileDraft, isSo
   const saved = `Saved · revision ${artifact.latest_revision?.revision_number ?? "—"}`
   if (draft.canEdit) return draft.dirty ? "Unsaved changes" : saved
   if (submitted) return "Submitted · read only"
-  return draft.host && !isSource ? saved : "Source · read only"
+  return draft.host && !isSource ? saved : "Read only"
 }
 
 // The right end of the title row: the Source or Edit switch, the deck Notes

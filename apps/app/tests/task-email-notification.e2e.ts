@@ -51,7 +51,7 @@ async function expectOneOpenHolds(sessionId: string) {
 // The email's place in the empty chat: "note" or "window".
 const slot = (browser: Browser) => browser.locator("[data-task-email]")
 const notification = (screen: Screen) => screen.getByRole("article", /^New email from /)
-const SOURCE_LABEL = "Source · read only"
+const SOURCE_LABEL = "Read only"
 
 // The email's place is at rest: no animation runs in it, the fading copy of the
 // notification is gone, and the card shows at full opacity.

@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## 0. Sources and precedence
 
@@ -173,7 +173,7 @@ fallback. Do not hand-pad a pill control beyond that fallback: change its
 spacing through the inputs.
 
 Icon-only circles do not take the utility. Pill labels, such as the title-row
-Source label, do not take it yet.
+**Read only** label, do not take it yet.
 
 Badges use the shared semantic tones: success, accent, ruby, warn, navy, and
 rare magenta for anchor cases. Use no more than three badges per row; additional
@@ -349,7 +349,8 @@ the right the file's controls and its status (L787). An output shows its save
 status with the revision, then the **History** switch. History is the only other
 view of an output, so the document's own view has no label. A press opens
 History, the icon turns to a cross, and the next press goes back; an unsaved
-draft stays. A source shows **Source · read only** and has no History. When the
+draft stays. A source, and an output that cannot be edited, show **Read only**;
+a source has no History. When the
 pane is too narrow for the row, the name shortens first and then the controls
 take a second line. In the Files list, the open file's row carries a tint.
 
@@ -533,7 +534,7 @@ notification moves with the hint. It arrives after the tour ends and does not
 arrive while the timer pause page shows. A click turns it into the email, drawn by the file
 pane's source view, which fills the free space above the hint and the composer,
 and records the same open as the brief link. The email in the chat has no
-**Source · read only** label; the file pane keeps that label for every source,
+**Read only** label; the file pane keeps that label for every source,
 the email included. The email's redirect button opens it in the file pane and
 clears the chat. The first message takes the notification or the email out of
 the chat at once, with no motion, and records no open; no email row stays in

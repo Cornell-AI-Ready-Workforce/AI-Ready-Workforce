@@ -220,7 +220,7 @@ describe("task email notification", () => {
     fireEvent.click(within(await notification()).getByRole("button", { name: "Open email" }))
 
     const email = screen.getByRole("article", { name: LABEL })
-    expect(within(email).queryByText("Source · read only")).toBeNull()
+    expect(within(email).queryByText("Read only")).toBeNull()
     expect(within(email).getByRole("button", { name: redirectName })).toBeInTheDocument()
     expect(slot()).toHaveAttribute("data-task-email", "window")
     expect(slot()).toHaveClass("flex-1")
@@ -239,7 +239,7 @@ describe("task email notification", () => {
     expect(slot()).toBeNull()
     expect(screen.queryByRole("article", { name: LABEL })).toBeNull()
     expect(await screen.findByRole("button", { name: "Close file" })).toBeInTheDocument()
-    expect(within(screen.getByTestId("cowork-file-viewer")).getByText("Source · read only")).toBeInTheDocument()
+    expect(within(screen.getByTestId("cowork-file-viewer")).getByText("Read only")).toBeInTheDocument()
     // One reading, one recorded open: the read in the chat recorded it.
     expect(api.getWorkspaceArtifact).toHaveBeenCalledTimes(1)
     // The empty thread takes the chat's free space again.

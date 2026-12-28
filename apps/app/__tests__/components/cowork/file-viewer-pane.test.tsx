@@ -416,7 +416,7 @@ describe("Candidate Workspace file viewer pane", () => {
     expect(screen.queryByRole("heading", { name: "Plan" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Source" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull()
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
+    expect(screen.getByText("Read only")).toBeInTheDocument()
   })
 
   it("pins a dirty Work draft to its pre-rehydration base revision", async () => {
@@ -720,7 +720,7 @@ describe("Candidate Workspace file viewer pane", () => {
       />,
     )
 
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
+    expect(screen.getByText("Read only")).toBeInTheDocument()
   })
 
   it("prompts before closing a dirty draft", () => {

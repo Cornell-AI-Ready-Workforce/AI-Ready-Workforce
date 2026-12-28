@@ -11,7 +11,7 @@ const UNAVAILABLE = "This source didn’t open, please reload."
 test("a dashboard source runs its scripts in the sandboxed frame, follows the theme by message, and sends a selection to chat", { tags: ["html-formats", "cross-browser"], timeout: 180_000 }, async ({ app, screen, browser }) => {
   await openHtmlSession(app, browser)
   const { viewer } = await openFile(screen, DASHBOARD)
-  await expect(viewer.getByText("Source · read only")).toBeVisible()
+  await expect(viewer.getByText("Read only")).toBeVisible()
   const element = browser.locator(`iframe[title="${DASHBOARD}"]`)
   await expect(element).toHaveAttribute("sandbox", "allow-scripts")
   const frame = browser.frameLocator(`iframe[title="${DASHBOARD}"]`)

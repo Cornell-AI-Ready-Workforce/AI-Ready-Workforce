@@ -1304,7 +1304,7 @@ describe("Cowork Workspace — files and activity rail", () => {
 
     expect(await screen.findByRole("heading", { name: "kickoff.txt" })).toBeInTheDocument()
     expect(screen.queryByRole("tab", { name: "Source" })).toBeNull()
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
+    expect(screen.getByText("Read only")).toBeInTheDocument()
   })
 
   it("opens the sidebar viewer, preserves conversation scroll, and restores focus with Close and Escape", async () => {

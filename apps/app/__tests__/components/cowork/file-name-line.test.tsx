@@ -65,7 +65,7 @@ it("shows each rail row as the full name only, with no source, revision or time 
   expect(within(rail).getByRole("region", { name: "Sources" })).toHaveTextContent(`Sources1${LONG_NAME}`)
   expect(within(rail).getByRole("region", { name: "Unclassified files" })).toHaveTextContent(/^Unclassified files1legacy\.txt$/)
   expect(within(rail).getByText(LONG_NAME)).toHaveAttribute("title", LONG_NAME)
-  expect(within(rail).queryByText(/Source · read only|Revision|PM/)).toBeNull()
+  expect(within(rail).queryByText(/Read only|Revision|PM/)).toBeNull()
 })
 
 it("shows the cut name in the row and keeps the full name in its title and button name", () => {
