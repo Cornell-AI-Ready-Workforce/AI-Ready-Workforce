@@ -5,6 +5,7 @@ from sqlalchemy.pool import QueuePool
 
 from app.api.deps import require_roles
 from app.core.config import get_settings
+from app.core.runtime_mode import is_production
 from app.core.request_context import get_request_id
 from app.core.security import HIRING_ROLES, UserContext
 from app.core.token_secrets import validate_jwt_signing_keys
@@ -106,6 +107,7 @@ async def ready() -> dict[str, object]:
 def meta_version() -> MetaVersion:
     settings = get_settings()
     return MetaVersion(
+        production=is_production(settings.runtime_env),
         api_version=settings.api_version,
         schema_version=settings.schema_version,
         git_sha=settings.git_sha,

@@ -9001,6 +9001,8 @@ export interface components {
             api_version: string;
             /** Git Sha */
             git_sha?: string | null;
+            /** Production */
+            production: boolean;
             /** Release Tag */
             release_tag?: string | null;
             /** Schema Version */

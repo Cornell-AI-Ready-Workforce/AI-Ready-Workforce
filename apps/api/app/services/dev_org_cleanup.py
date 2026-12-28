@@ -10,10 +10,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.dev_cleanup_target import require_local_cleanup_target
 from app.core.runtime_mode import is_production, parse_runtime_env
 from app.core.principal_context import PrincipalContext, with_principal
 from app.db.base import Base
-from app.db.session import SessionLocal, database_engine_kwargs
+from app.db.session import SessionLocal, database_engine_kwargs, engine
+from app.models.assessments import ScenarioRegistrationModel
 from app.models.identity import MembershipModel, StaffSetupTokenModel, UserModel
 from app.models.organizations import OrganizationModel
 from app.services.org_directory import ensure_membership, ensure_organization, ensure_user, list_organizations
@@ -31,7 +33,7 @@ OWNER_CLEANUP_HINT = "Run `make demo-org-cleanup`, which applies cleanup on AIW_
 
 
 class DevOrgCleanupError(RuntimeError):
-    """Cleanup cannot see or delete every targeted row with the current database role."""
+    """Cleanup cannot safely remove the selected organizations."""
 
 
 @dataclass(frozen=True)
@@ -47,8 +49,13 @@ class DevOrgCleanupResult:
 def _require_dev_cleanup_allowed() -> None:
     if is_production(parse_runtime_env(os.getenv("AIW_RUNTIME_ENV"))):
         raise RuntimeError("Refusing to clean dev organizations when AIW_RUNTIME_ENV=production")
-    if not get_settings().dev_portal_enabled:
+    settings = get_settings()
+    if not settings.dev_portal_enabled:
         raise RuntimeError("Refusing to clean dev organizations when AIW_DEV_PORTAL_ENABLED=false")
+    try:
+        require_local_cleanup_target(engine.url, settings.database_owner_url)
+    except ValueError as exc:
+        raise DevOrgCleanupError(str(exc)) from None
 
 
 def _seed_demo_org() -> None:
@@ -85,13 +92,6 @@ def _scope_transaction_to_tenant(db, tenant_id: str) -> None:
         )
 
 
-def _tenant_predicate(table, tenant_id: str):
-    if table.name == "scenario_registrations":
-        # Global registrations reference both the library family and restricted recipient.
-        return (table.c.library_tenant_id == tenant_id) | (table.c.organization_id == tenant_id)
-    return table.c.tenant_id == tenant_id
-
-
 def _delete_tenant_scoped_rows(db, tenant_ids: list[str]) -> None:
     """Delete local dev rows keyed by tenant_id in dependency-safe order.
 
@@ -103,11 +103,11 @@ def _delete_tenant_scoped_rows(db, tenant_ids: list[str]) -> None:
     to it. Any row the role cannot delete raises.
     """
     for table in reversed(Base.metadata.sorted_tables):
-        if table.name != "scenario_registrations" and table.c.get("tenant_id") is None:
+        if table.c.get("tenant_id") is None:
             continue
         for tenant_id in tenant_ids:
             _scope_transaction_to_tenant(db, tenant_id)
-            predicate = _tenant_predicate(table, tenant_id)
+            predicate = table.c.tenant_id == tenant_id
             visible = db.execute(select(func.count()).select_from(table).where(predicate)).scalar_one()
             if not visible:
                 continue
@@ -284,19 +284,16 @@ def _prune_demo_members_to_seeded_staff() -> list[str]:
         return removed_user_ids
 
 
-def cleanup_dev_organizations(
-    *, dry_run: bool = True, keep_scenario_library: bool = False,
-) -> DevOrgCleanupResult:
+def cleanup_dev_organizations(*, dry_run: bool = True) -> DevOrgCleanupResult:
     _require_dev_cleanup_allowed()
 
     organizations = list_organizations(include_scenario_library=True)
     existing_ids = {org.organization_id for org in organizations}
     seed_demo_org = DEMO_ORGANIZATION_ID not in existing_ids
     kept_ids = {DEMO_ORGANIZATION_ID}
-    if keep_scenario_library:
-        with SessionLocal() as db:
-            library = select(OrganizationModel.id).where(OrganizationModel.is_scenario_library.is_(True))
-            kept_ids.update(db.scalars(library))
+    with SessionLocal() as db:
+        library = select(OrganizationModel.id).where(OrganizationModel.is_scenario_library.is_(True))
+        kept_ids.update(db.scalars(library))
     removable = [org for org in organizations if org.organization_id not in kept_ids]
     removed_org_ids = [org.organization_id for org in removable]
     removed_slugs = [org.slug for org in removable]
@@ -305,6 +302,14 @@ def cleanup_dev_organizations(
     )
     # The tenant scan also finds rows outside the list of removable organizations.
     removed_tenant_ids = [tenant_id for tenant_id in removed_tenant_ids if tenant_id not in kept_ids]
+    with with_principal(_cleanup_principal(DEMO_ORGANIZATION_ID)), SessionLocal() as db:
+        restricted = select(ScenarioRegistrationModel.id).where(
+            ScenarioRegistrationModel.organization_id.in_(removed_tenant_ids)
+        ).limit(1)
+        if db.scalar(restricted) is not None:
+            raise DevOrgCleanupError(
+                "Cleanup refused. Reassign the restricted scenario before removing its recipient organization."
+            )
     removed_user_ids = _user_ids_targeted_for_cleanup(tenant_ids=removed_tenant_ids)
 
     if dry_run:

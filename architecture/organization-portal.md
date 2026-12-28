@@ -1,6 +1,6 @@
 # Organization portal (WS23)
 
-Status: canonical | Last verified: 2026-12-19
+Status: canonical | Last verified: 2026-12-28
 
 Roles and features:
 
@@ -89,6 +89,23 @@ into page URLs. Client pages use explicit
 browser-side operator fetchers; no server loader accepts an operator token.
 Mutation/download routes are explicit BFF paths below
 `/api/operator/organizations/<id>/{scenarios,employee-uploads}`.
+
+## Development seeds and cleanup
+
+Before writing to the library, bundle seeds verify the target organization's
+admin session and require `production: false` from `GET /v1/meta/version`.
+Smoke scripts preview changed bundles and stop if another organization follows
+the scenario. The preview and the push are separate requests.
+
+Local seeders lock assignment changes by API origin and scenario ID across
+checkouts. They verify the active assignment ID and revision and require an
+active run. The lock does not coordinate other machines or manual operator changes.
+
+The cleanup endpoint and CLI keep AIW Demo and the scenario library. Both refuse
+cleanup if a restricted scenario references an organization selected for removal.
+The runtime and owner URLs must identify the same loopback database. Accepted
+targets are the demo database `aiw_demo` on port 5433, QA database `aiw` on port
+55433, and ephemeral pytest databases on ports 5432 and 5433.
 
 ## Organization status
 

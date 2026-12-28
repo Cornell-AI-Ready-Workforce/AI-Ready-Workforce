@@ -403,8 +403,27 @@ def test_demo_cleanup_keeps_the_library_and_its_bundle(client, operator_headers,
     assert command.main() == 0
     ensure_organization("org_extra", slug="extra", name="Extra")
     assert command.main() == 1
-    result = cleanup_dev_organizations(dry_run=False, keep_scenario_library=True)
-    assert result.removed_slugs == ["extra"]
-    assert result.kept_slugs == ["aiw-demo", "scenario-library"]
+    response = client.post("/v1/dev/organizations/cleanup", headers={"X-Bootstrap-Token": "aiw-bootstrap-dev"},
+                           json={"dry_run": False})
+    assert response.status_code == 200
+    assert response.json()["removed_slugs"] == ["extra"]
+    assert response.json()["kept_slugs"] == ["aiw-demo", "scenario-library"]
     assert command.main() == 0
     assert operator.get(f"/v1/operator/scenarios/{scenario_id}", step="read preserved scenario")["id"] == scenario_id
+
+
+def test_cleanup_refuses_restricted_registration_before_deletion(client, operator_headers):
+    from app.models.assessments import ScenarioRegistrationModel
+    from scenario_bundle_fixtures import imported
+
+    ensure_organization("recipient", slug="recipient")
+    client.post("/v1/operator/scenario-library", headers=operator_headers).raise_for_status()
+    scenario_id = imported(client, operator_headers, availability="restricted", organization_id="recipient")
+    response = client.post("/v1/dev/organizations/cleanup", headers={"X-Bootstrap-Token": "aiw-bootstrap-dev"},
+                           json={"dry_run": False})
+    assert response.status_code == 409
+    assert "restricted scenario" in response.text
+    with SessionLocal() as db:
+        row = db.get(ScenarioRegistrationModel, scenario_id)
+        assert (row.availability, row.organization_id) == ("restricted", "recipient")
+        assert store.organizations.get("recipient") is not None

@@ -8,6 +8,7 @@ AIW_PLATFORM_OPERATOR_PASSWORD.
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,7 +41,7 @@ def mint_operator_token(base_url: str, email: str, password: str) -> str:
                 json={"email": email, "password": password},
             )
     except httpx.RequestError as exc:
-        raise RuntimeError(f"API is unreachable at {base_url}: {exc}") from exc
+        raise RuntimeError(f"Operator sign-in failed: {type(exc).__name__}") from None
     if response.status_code == 404:
         raise RuntimeError(
             "operator sign-in is disabled on this API: start it with "
@@ -49,7 +50,7 @@ def mint_operator_token(base_url: str, email: str, password: str) -> str:
     if response.status_code == 401:
         raise RuntimeError(
             "operator sign-in refused (HTTP 401): check that AIW_PLATFORM_OPERATOR_EMAILS and "
-            f"AIW_PLATFORM_OPERATOR_PASSWORD match the stack running at {base_url}"
+            "AIW_PLATFORM_OPERATOR_PASSWORD match the running stack"
         )
     if response.status_code != 201:
         raise RuntimeError(f"operator token request failed: HTTP {response.status_code}")
@@ -83,7 +84,7 @@ def operator_client(base_url: str, email: str | None = None) -> PipelineClient:
     return PipelineClient(base_url=base_url, token=mint_operator_token(base_url, email, password))
 
 
-def _update_seed(client: PipelineClient, scenario: dict, bundle: dict, headers: dict) -> dict:
+def _update_seed(client: PipelineClient, scenario: dict, bundle: dict, headers: dict, smoke_org: str | None) -> dict:
     scenario_id, slug = scenario["id"], scenario["slug"]
     path = f"{BASE}/{scenario_id}"
     latest = client.get(f"{path}/revisions", step=f"read {slug} revisions")["items"][-1]
@@ -97,9 +98,18 @@ def _update_seed(client: PipelineClient, scenario: dict, bundle: dict, headers: 
         )
         if replay["scenario_id"] != scenario_id:
             raise RuntimeError(f"{slug} is not the original seed scenario")
+        push = {"expected_version": latest["version"], "bundle": bundle}
+        if smoke_org is not None:
+            preview = client.post(
+                f"{path}/push", expected_status=200, step=f"check {slug} followers",
+                json_payload={**push, "dry_run": True},
+            )
+            followers = preview["follow_latest"] + preview["follow_latest_skipped"]
+            if any(item["organization_id"] != smoke_org for item in followers):
+                raise RuntimeError(f"Cannot update {slug} during smoke: another organization follows it")
         result = client.post(
             f"{path}/push", expected_status=(200, 409), step=f"push {slug}",
-            json_payload={"expected_version": latest["version"], "bundle": bundle, "dry_run": False},
+            json_payload={**push, "dry_run": False},
         )
         if result.get("error_code") == "stale_version":
             # Only accept a racing push if it installed this exact folder.
@@ -116,7 +126,9 @@ def _update_seed(client: PipelineClient, scenario: dict, bundle: dict, headers: 
     }
 
 
-def import_seed(client: PipelineClient, folder: Path, *, slug: str, name: str | None = None) -> dict[str, Any]:
+def import_seed(
+    client: PipelineClient, folder: Path, *, slug: str, name: str | None = None, smoke_org: str | None = None,
+) -> dict[str, Any]:
     """Import a new seed or push a changed folder to its registered scenario. Name overrides the manifest."""
     try:
         bundle = read_folder(folder)
@@ -134,7 +146,7 @@ def import_seed(client: PipelineClient, folder: Path, *, slug: str, name: str | 
     catalog = client.get("/v1/operator/scenarios", step=f"find {slug}")
     for scenario in catalog["items"]:
         if scenario["slug"] == slug:
-            return _update_seed(client, scenario, bundle, headers)
+            return _update_seed(client, scenario, bundle, headers, smoke_org)
     return client.post(
         f"{BASE}/import", expected_status=(200, 201), step=f"import {slug}", headers=headers,
         json_payload={"slug": slug, "availability": "all", "bundle": bundle},
@@ -166,7 +178,25 @@ def _assign_revision(client: PipelineClient, organization_id: str, seed: dict, a
     assigned = assign(version)
     if assigned["source_version"] != version or assigned["removed_at"] is not None:
         raise RuntimeError(f"{seed['slug']} has no active assignment for version {version}")
+    current = client.get(path, step="verify active seed assignment")["items"]
+    if not any(
+        item["scenario_id"] == scenario_id and item["id"] == assigned["id"]
+        and item["source_version"] == version and item["removed_at"] is None
+        for item in current
+    ):
+        raise RuntimeError(f"{seed['slug']} lost its active assignment for version {version}")
     return assigned
+
+
+def _seed_preflight(client: PipelineClient, admin: PipelineClient, organization_id: str) -> None:
+    if client.base_url != admin.base_url:
+        raise RuntimeError("The seed operator and admin must use the same API")
+    session = admin.get("/v1/auth/session", step="verify seed admin")
+    if session.get("role") != "admin" or session.get("organization_id") != organization_id:
+        raise RuntimeError("The seed requires an admin token for the target organization")
+    version = admin.get("/v1/meta/version", step="verify seed environment")
+    if version.get("production") is not False:
+        raise RuntimeError("The seed requires a verified non-production API")
 
 
 def seed_bundle(
@@ -176,20 +206,28 @@ def seed_bundle(
     *,
     admin: PipelineClient,
     feedback_condition: str = "ai_feedback",
+    smoke: bool = False,
 ) -> dict[str, Any]:
     """Import the manifest's folder as seed-<folder name>, assign it to the organization and give its run the
     old seed policy; return the assignment. admin is an organization admin: only it can change a run policy."""
     if manifest.name != "manifest.yaml":
         raise ValueError(f"a seed folder holds its manifest as manifest.yaml: {manifest}")
     folder = manifest.parent
-    seed = import_seed(client, folder, slug=f"seed-{folder.name}")
+    _seed_preflight(client, admin, organization_id)
+    seed = import_seed(client, folder, slug=f"seed-{folder.name}", smoke_org=organization_id if smoke else None)
     arm = {"condition_assignment": "fixed", "feedback_condition": feedback_condition}
     # Unpin and assign are separate requests. Serialize local seeders so neither removes the other's new pin.
-    with manifest.open("rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    url = httpx.URL(client.base_url)
+    key = hashlib.sha256(f"{url.scheme}:{url.host}:{url.port}:{seed['scenario_id']}".encode()).hexdigest()
+    descriptor = os.open(f"/tmp/aiw-seed-{key}.lock", os.O_CREAT | os.O_RDONLY | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor) as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         assigned = _assign_revision(client, organization_id, seed, arm)
     run_path = f"/v1/assessment-runs/{assigned['run_id']}"
-    policy = admin.get(run_path, step=f"read the seed-{folder.name} run")["run"]["policy"]
+    run = admin.get(run_path, step=f"read the seed-{folder.name} run")["run"]
+    if run.get("status") != "active":
+        raise RuntimeError(f"{seed['slug']} needs an active run. Check the assigned run before seeding again.")
+    policy = run["policy"]
     desired = {**arm, **SEED_POLICY}
     patch = {key: value for key, value in desired.items() if policy.get(key) != value}
     if patch:

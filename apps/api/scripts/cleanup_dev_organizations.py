@@ -7,6 +7,7 @@ import os
 import sys
 from pathlib import Path
 
+from app.core.dev_cleanup_target import require_local_cleanup_target
 from app.core.owner_database_url import owner_database_url
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -50,15 +51,22 @@ def main() -> int:
     args = parser.parse_args()
     if args.assert_clean and args.apply:
         parser.error("--assert-clean cannot be combined with --apply")
+    owner_url = (owner_database_url() or "").strip()
+    try:
+        require_local_cleanup_target(os.getenv("AIW_DATABASE_URL", ""), owner_url)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.apply:
-        owner_url = (owner_database_url() or "").strip()
         if not owner_url:
             parser.error("--apply requires AIW_DATABASE_OWNER_URL")
         os.environ["AIW_DATABASE_URL"] = owner_url
 
-    from app.services.dev_org_cleanup import cleanup_dev_organizations
+    from app.services.dev_org_cleanup import DevOrgCleanupError, cleanup_dev_organizations
 
-    result = cleanup_dev_organizations(dry_run=not args.apply, keep_scenario_library=True)
+    try:
+        result = cleanup_dev_organizations(dry_run=not args.apply)
+    except DevOrgCleanupError as exc:
+        parser.error(str(exc))
     print(json.dumps(result.__dict__, indent=2, sort_keys=True))
     if args.assert_clean:
         needs_cleanup = (

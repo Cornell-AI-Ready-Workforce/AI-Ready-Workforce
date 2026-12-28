@@ -219,7 +219,7 @@ def test_pipeline_client_timeout_reports_deadline_and_last_status(
         )
 
     assert "after 2.5s" in str(exc_info.value)
-    assert "last_status={'status': 'running'}" in str(exc_info.value)
+    assert "last_status=running" in str(exc_info.value)
     assert elapsed == 2.5
 
 
@@ -282,7 +282,7 @@ def test_batch_participants_rejects_duplicate_email(tmp_path: Path) -> None:
         module.load_participants(csv_path)
 
 
-def test_pipeline_client_surfaces_transport_failure_with_step_and_url(
+def test_pipeline_client_surfaces_transport_failure_with_step_and_type(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     module = _load_script("generation_tooling")
@@ -298,11 +298,7 @@ def test_pipeline_client_surfaces_transport_failure_with_step_and_url(
 
     with pytest.raises(
         RuntimeError,
-        match=(
-            "validate assessment run failed: request to "
-            "http://127.0.0.1:8881/v1/assessment-runs/run-1 failed: "
-            "connection refused"
-        ),
+        match="^validate assessment run failed: ConnectionError$",
     ):
         client.get(
             "/v1/assessment-runs/run-1",
@@ -310,7 +306,7 @@ def test_pipeline_client_surfaces_transport_failure_with_step_and_url(
         )
 
 
-def test_bootstrap_auth_surfaces_transport_failure_with_url(
+def test_bootstrap_auth_surfaces_transport_failure_with_type(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     module = _load_script("generation_tooling")
@@ -322,10 +318,7 @@ def test_bootstrap_auth_surfaces_transport_failure_with_url(
 
     with pytest.raises(
         RuntimeError,
-        match=(
-            "issue admin token failed: request to "
-            "http://127.0.0.1:8881/v1/auth/token failed: connection refused"
-        ),
+        match="^issue admin token failed: ConnectionError$",
     ):
         module.issue_role_token(
             base_url="http://127.0.0.1:8881",

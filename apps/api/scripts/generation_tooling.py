@@ -45,19 +45,19 @@ class PipelineClient:
             )
         except requests.RequestException as exc:
             raise RuntimeError(
-                f"{step} failed: request to {url} failed: {exc}"
-            ) from exc
+                f"{step} failed: {type(exc).__name__}"
+            ) from None
         if response.status_code not in (expected_status if isinstance(expected_status, tuple) else (expected_status,)):
             raise RuntimeError(
                 f"{step} failed: status={response.status_code} "
-                f"expected={expected_status} body={response.text[:1000]}"
+                f"expected={expected_status}"
             )
         try:
             payload = response.json()
-        except ValueError as exc:
+        except ValueError:
             raise RuntimeError(
-                f"{step} failed: expected JSON response, body={response.text[:1000]}"
-            ) from exc
+                f"{step} failed: expected JSON response"
+            ) from None
         if not isinstance(payload, dict):
             raise RuntimeError(
                 f"{step} failed: expected JSON object, got {type(payload).__name__}"
@@ -126,24 +126,21 @@ class PipelineClient:
                 )
                 if result.get("status") != "completed":
                     raise RuntimeError(
-                        f"job {job_id} result was not completed: {result}"
+                        f"job {job_id} result was not completed"
                     )
                 return result
             if status.startswith("failed") or status in {
                 "cancelled",
                 "canceled",
             }:
-                raise RuntimeError(
-                    f"job {job_id} failed: code={last_status.get('error_code')} "
-                    f"detail={last_status.get('error_detail')}"
-                )
+                raise RuntimeError(f"job {job_id} failed")
             remaining_seconds = deadline - time.monotonic()
             if remaining_seconds <= 0:
                 break
             time.sleep(min(interval_seconds, remaining_seconds))
         raise RuntimeError(
             f"job {job_id} timed out after {deadline_seconds:.1f}s; "
-            f"last_status={last_status}"
+            f"last_status={status if status in ('pending', 'running', 'retrying') else 'unknown'}"
         )
 
 
@@ -221,12 +218,12 @@ def issue_role_token(
         )
     except requests.RequestException as exc:
         raise RuntimeError(
-            f"issue {role} token failed: request to {url} failed: {exc}"
-        ) from exc
+            f"issue {role} token failed: {type(exc).__name__}"
+        ) from None
     if response.status_code != 201:
         raise RuntimeError(
             f"issue {role} token failed: "
-            f"status={response.status_code} expected=201 body={response.text[:1000]}"
+            f"status={response.status_code} expected=201"
         )
     payload = response.json()
     token = payload.get("access_token") if isinstance(payload, dict) else None

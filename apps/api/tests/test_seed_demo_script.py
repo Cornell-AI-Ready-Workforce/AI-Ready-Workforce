@@ -3,6 +3,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT_PATH = ROOT / "apps" / "api" / "scripts" / "seed_demo.py"
@@ -45,3 +47,7 @@ def test_default_sample_seeds_without_a_generation_provider(client, operator_hea
         policy = db.get(AssessmentRunModel, result["assessment_run_id"]).policy
     assert (policy["condition_assignment"], policy["feedback_condition"], policy["oral_defense_required"]) == (
         "fixed", "ai_feedback", False)
+    with SessionLocal.begin() as db:
+        db.get(AssessmentRunModel, result["assessment_run_id"]).status = "closed"
+    with pytest.raises(RuntimeError, match="active run"):
+        module.seed_demo(args)

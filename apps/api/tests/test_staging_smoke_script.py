@@ -243,7 +243,7 @@ def test_bootstrap_smoke_waits_for_a_worker_and_completes_a_score_job(
     load_pilot._resolve_load_tokens(
         auth=auth, base_url=base_url, bootstrap_token="aiw-bootstrap-dev", tenant_id=tenant_id,
     )
-    cleanup = cleanup_dev_organizations(dry_run=True, keep_scenario_library=True)
+    cleanup = cleanup_dev_organizations(dry_run=True)
     assert cleanup.removed_user_ids == []
     assert cleanup.removed_tenant_ids == []
     assert staging_smoke.main() == 0
@@ -286,3 +286,36 @@ def test_deployed_smoke_rejects_degraded_worker_health(client, admin_headers, mo
     with pytest.raises(RuntimeError, match="overall_status=degraded"):
         staging_smoke.main()
     assert "SUBSET PASS" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bootstrap", [True, False])
+@pytest.mark.parametrize("step,bad", [
+    ("verify_audit_logs", {"valid": False}), ("verify_audit_logs", {}),
+    ("slo_probes", {"overall_status": "degraded"}), ("slo_probes", {}),
+    ("jobs_stale_leases", {"items": [{}]}), ("jobs_stale_leases", {}), (None, None),
+])
+def test_smoke_checks_http_200_results(monkeypatch, capsys, bootstrap, step, bad):
+    monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
+    monkeypatch.setattr("sys.argv", ["smoke"] if bootstrap else ["smoke", "--staff-token", "test"])
+    for name in ("_issue_token", "validate_deployed_staff_session", "operator_client", "wait_for_worker"):
+        monkeypatch.setattr(staging_smoke, name, Mock())
+    run = {"id": "run", "task_family_id": "family", "status": "active"}
+    monkeypatch.setattr(staging_smoke, "seed_bundle", Mock(return_value=dict(run, run_id="run")))
+    monkeypatch.setattr(staging_smoke, "score_assigned_run", Mock(return_value={"score_job_id": "job"}))
+    checks = {"verify_audit_logs": {"valid": True}, "slo_probes": {"overall_status": "ok"},
+              "jobs_stale_leases": {"items": []}}
+    if step:
+        checks[step] = bad
+    responses = []
+    for payload in ({}, {}, {"items": [run]}, {}, *checks.values()):
+        response = Mock(status_code=200)
+        response.json.return_value = payload
+        responses.append(response)
+    monkeypatch.setattr(staging_smoke.requests, "get", Mock(side_effect=responses))
+    if not step:
+        assert staging_smoke.main() == 0
+        assert ("FULL PASS" if bootstrap else "SUBSET PASS") in capsys.readouterr().out
+        return
+    with pytest.raises(RuntimeError, match=step):
+        staging_smoke.main()
+    assert " PASS" not in capsys.readouterr().out

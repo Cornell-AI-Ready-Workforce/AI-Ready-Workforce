@@ -305,7 +305,8 @@ def test_smoke_completes_required_deliverables_before_submit_and_uses_poll_deadl
                 "selected_artifact_id": artifact_ids[deliverable_key],
             }
 
-    def _seed_bundle(client, manifest, organization_id, *, admin) -> dict:
+    def _seed_bundle(client, manifest, organization_id, *, admin, smoke) -> dict:
+        assert smoke is True
         assert (client, manifest, organization_id) == ("operator", args.manifest.resolve(), str(args.tenant_id))
         assert isinstance(admin, _AdminClient)
         return {"scenario_id": "scenario-1", "task_family_id": "family-1", "run_id": "run-1"}
@@ -342,7 +343,7 @@ def test_smoke_completes_required_deliverables_before_submit_and_uses_poll_deadl
     monkeypatch.setattr(module, "PipelineClient", lambda **kwargs: _CandidateClient())
 
     if debrief_status != 200:
-        with pytest.raises(RuntimeError, match='status=503.*body=.*feedback_unavailable'):
+        with pytest.raises(RuntimeError, match='status=503$'):
             module.run_smoke(args)
         return
     result = module.run_smoke(args)
@@ -364,3 +365,50 @@ def test_smoke_completes_required_deliverables_before_submit_and_uses_poll_deadl
     ]
     assert observed == {"score": 360.0}
     assert (result["scenario_id"], result["run_id"], result["score_status"]) == ("scenario-1", "run-1", "completed")
+
+
+@pytest.mark.parametrize("participant_status", ["pending", "scored"])
+def test_smoke_errors_omit_participant_and_debrief_data(monkeypatch, capsys, participant_status):
+    from unittest.mock import Mock
+
+    module = _load_module()
+    admin, candidate = Mock(), Mock()
+    admin.post.side_effect = [{"id": "p", "start_url": "/start?token=secret"},
+                              {"session_id": "expected", "access_token": "token"}]
+    private = {"email": "private@example.test", "start_url": "/start?token=secret", "session_id": "wrong"}
+    admin.get.side_effect = [{}, {"overall_status": "ok"},
+                             {"participants": [dict(private, id="p", status=participant_status)]}]
+    candidate.get.return_value = {"status": "ready"}
+    candidate.post.return_value = {"score_job_id": "job"}
+    response = Mock(status_code=200)
+    response.json.return_value = private
+    monkeypatch.setattr("sys.argv", ["smoke"])
+    for name, result in {"client_from_args": admin, "operator_client": Mock(), "PipelineClient": candidate,
+                         "seed_bundle": {"run_id": "r"}, "complete_required_workspace_deliverables": None,
+                         "request_candidate_debrief": response}.items():
+        monkeypatch.setattr(module, name, Mock(return_value=result))
+    assert module.main() == 1
+    error = capsys.readouterr().err
+    assert "private@" not in error and "/start" not in error and "secret" not in error
+    assert "expected" in error
+
+
+def test_candidate_request_failure_omits_response_body(monkeypatch):
+    from unittest.mock import Mock
+    from scripts.generation_tooling import PipelineClient
+
+    monkeypatch.setattr(requests, "request", Mock(return_value=Mock(status_code=409, text="/start?token=secret")))
+    with pytest.raises(RuntimeError, match="status=409") as error:
+        PipelineClient(base_url="http://local.test", token="test").get("/v1/session", step="read session")
+    assert "secret" not in str(error.value)
+
+
+def test_failed_score_job_omits_error_detail(monkeypatch):
+    from unittest.mock import Mock
+    from scripts.generation_tooling import PipelineClient
+
+    client = PipelineClient(base_url="http://local.test", token="test")
+    monkeypatch.setattr(client, "get", Mock(return_value={"status": "failed", "error_detail": "private@example.test"}))
+    with pytest.raises(RuntimeError, match="job score failed") as error:
+        client.poll_job("score", deadline_seconds=1, interval_seconds=1)
+    assert "private@" not in str(error.value)

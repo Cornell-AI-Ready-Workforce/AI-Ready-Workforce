@@ -18874,6 +18874,9 @@ components:
         null text and metadata (L539).
     MetaVersion:
       properties:
+        production:
+          type: boolean
+          title: Production
         api_version:
           type: string
           title: Api Version
@@ -18892,6 +18895,7 @@ components:
           title: Release Tag
       type: object
       required:
+      - production
       - api_version
       - schema_version
       title: MetaVersion

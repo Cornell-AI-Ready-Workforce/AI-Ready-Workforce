@@ -20,6 +20,7 @@ VALIDATE = re.compile(r"/task-families/([^/]+)/data-pack/validate$")
 class _TestPipelineClient:
     def __init__(self, client, headers: dict[str, str], *, unit: dict[str, Any] | Path | bool = True) -> None:
         self.client = client
+        self.base_url = str(client.base_url)
         self.headers = headers
         self.unit = folder_unit(unit) if isinstance(unit, Path) else unit
 

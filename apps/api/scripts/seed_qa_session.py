@@ -207,7 +207,7 @@ def _prepare_submitted_session(
         step="check candidate scoring readiness",
     )
     if preflight.get("status") != "ready":
-        raise RuntimeError(f"candidate scoring preflight is not ready: {preflight}")
+        raise RuntimeError("candidate scoring preflight is not ready")
     progress("Submitting clearly synthetic QA deliverables")
     submitted = client.post(
         f"/v1/sessions/{session_id}/submit",

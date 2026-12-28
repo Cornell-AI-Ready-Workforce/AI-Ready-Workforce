@@ -20,7 +20,7 @@ frontend is unreachable.
 
 After the smoke attempt, the script calls the dev organization cleanup
 endpoint as a dry run and reports which orgs a cleanup would remove. The
-endpoint removes every org except AIW Demo, so pass ``--apply-cleanup`` only
+endpoint removes every org except AIW Demo and the scenario library, so pass ``--apply-cleanup`` only
 on a stack that nobody else uses.
 """
 
@@ -220,7 +220,7 @@ def main() -> int:
     parser.add_argument(
         "--apply-cleanup",
         action="store_true",
-        help="Remove every org except AIW Demo after the smoke. The default is a dry run.",
+        help="Remove every org except AIW Demo and the scenario library after the smoke. The default is a dry run.",
     )
     args = parser.parse_args()
 

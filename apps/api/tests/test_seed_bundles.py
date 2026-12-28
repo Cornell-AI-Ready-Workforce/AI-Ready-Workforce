@@ -137,13 +137,34 @@ def test_concurrent_seeders_share_one_revision_and_assignment(
     operator.post = post_together
     with ThreadPoolExecutor(max_workers=2) as pool:
         calls = [
-            pool.submit(seed_bundle, operator, folder / 'manifest.yaml', 'tenant_a', admin=admin)
-            for _ in range(2)
+            pool.submit(seed_bundle, operator, copy / 'manifest.yaml', 'tenant_a', admin=admin)
+            for copy in (folder, shutil.copytree(folder, tmp_path / 'checkout' / folder.name))
         ]
         first, second = [call.result() for call in calls]
     assert first == second
     assert _counts(client, operator_headers) == (1, 1)
     assert len(revisions(first['scenario_id'])) == first['source_version'] == (2 if changed else 1)
+
+
+def test_smoke_leaves_another_organizations_run_and_assignment_unchanged(
+    client, operator_headers, admin_headers, tmp_path,
+):
+    from app.models.assessments import AssessmentRunModel, ScenarioAssignmentModel
+    from test_scenario_assignment_modes import assign
+    from test_scenario_version_reassignment import stored
+    from test_ws23_organizations import create_org
+
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    scenario = import_seed(operator, SMOKE, slug="seed-generator-smoke")["scenario_id"]
+    other = create_org(client, operator_headers)
+    assignment = assign(client, operator_headers, other, scenario).json()
+    before = stored(ScenarioAssignmentModel, assignment["id"])
+    run = stored(AssessmentRunModel, assignment["run_id"])
+    with pytest.raises(RuntimeError, match="another organization"):
+        seed_bundle(operator, _changed_folder(tmp_path) / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+    assert stored(ScenarioAssignmentModel, assignment["id"]) == before
+    assert stored(AssessmentRunModel, assignment["run_id"]) == run
+    assert len(revisions(scenario)) == 1
 
 
 def test_the_script_client_takes_any_listed_status(monkeypatch):
@@ -181,5 +202,96 @@ def test_operator_sign_in_errors_name_the_operator_variables(monkeypatch):
     client = httpx.Client
     refused = httpx.MockTransport(lambda request: httpx.Response(401, json={'detail': 'invalid credentials'}))
     monkeypatch.setattr(httpx, 'Client', lambda **kwargs: client(transport=refused, **kwargs))
-    with pytest.raises(RuntimeError, match='PASSWORD match the stack running at http://local.test$'):
+    with pytest.raises(RuntimeError, match='PASSWORD match the running stack$'):
         seed_bundles.operator_client('http://local.test')
+
+
+@pytest.mark.parametrize("role,tenant,production", [
+    ("admin", "other", False), ("hiring_manager", "target", False),
+    ("admin", "target", True), ("admin", "target", None),
+])
+def test_seed_preflight_refuses_before_operator_writes(role, tenant, production):
+    operator = Mock(base_url="http://local.test")
+    admin = Mock(base_url=operator.base_url)
+    admin.get.side_effect = lambda path, **kwargs: {
+        "/v1/auth/session": {"role": role, "organization_id": tenant},
+        "/v1/meta/version": {"production": production} if production is not None else {},
+    }[path]
+    operator.post.side_effect = AssertionError("unexpected operator write")
+    with pytest.raises(RuntimeError, match="seed"):
+        seed_bundle(operator, SMOKE / "manifest.yaml", "target", admin=admin)
+
+
+@pytest.mark.parametrize("closed", [True, False])
+def test_repeat_seed_refuses_closed_run_or_lost_assignment(monkeypatch, closed):
+    from scripts import seed_bundles
+
+    operator = Mock(base_url="http://local.test")
+    admin = Mock(base_url=operator.base_url)
+    seed = {"scenario_id": "s", "version": 1, "slug": "seed-test"}
+    monkeypatch.setattr(seed_bundles, "import_seed", Mock(return_value=seed))
+    assigned = {"id": "pin", "scenario_id": "s", "source_version": 1, "removed_at": None, "run_id": "r"}
+    operator.post.return_value = assigned
+    operator.get.return_value = {"items": [assigned if closed else dict(assigned, id="replacement")]}
+    policy = {"improvement_bonus": True, "condition_assignment": "fixed", "feedback_condition": "ai_feedback"}
+    admin.get.side_effect = lambda path, **kwargs: {
+        "/v1/auth/session": {"role": "admin", "organization_id": "target"},
+        "/v1/meta/version": {"production": False},
+        "/v1/assessment-runs/r": {"run": {"status": "closed" if closed else "active", "policy": policy}},
+    }[path]
+    with pytest.raises(RuntimeError, match="active run" if closed else "active assignment"):
+        seed_bundle(operator, SMOKE / "manifest.yaml", "target", admin=admin)
+    admin.patch.assert_not_called()
+
+
+def test_smoke_refuses_changed_bundle_with_another_follower():
+    operator = Mock(base_url="http://local.test")
+    admin = Mock(base_url=operator.base_url)
+    admin.get.side_effect = lambda path, **kwargs: {
+        "/v1/auth/session": {"role": "admin", "organization_id": "target"},
+        "/v1/meta/version": {"production": False},
+    }[path]
+    operator.get.side_effect = [
+        {"items": [{"id": "s", "slug": "seed-generator-smoke"}]},
+        {"items": [{"version": 1, "digest": "old"}]}, {"bundle": {}},
+    ]
+    operator.post.side_effect = [
+        {"organization_id": "library"}, {"scenario_id": "s"},
+        {"follow_latest": [{"organization_id": "other"}], "follow_latest_skipped": []},
+    ]
+    with pytest.raises(RuntimeError, match="another organization"):
+        seed_bundle(operator, SMOKE / "manifest.yaml", "target", admin=admin, smoke=True)
+    assert operator.post.call_args.kwargs["json_payload"]["dry_run"] is True
+
+
+def test_separate_checkouts_lock_the_same_origin_and_scenario(monkeypatch, tmp_path):
+    import os
+    from scripts import seed_bundles
+
+    operator = Mock(base_url="https://api.example.test")
+    admin = Mock(base_url=operator.base_url)
+    admin.get.side_effect = lambda path, **kwargs: {
+        "/v1/auth/session": {"role": "admin", "organization_id": "target"},
+        "/v1/meta/version": {"production": False},
+    }[path]
+    monkeypatch.setattr(seed_bundles, "import_seed", Mock(return_value={"scenario_id": "s"}))
+    locks = []
+
+    def observe_lock(file, operation):
+        locks.append(os.fstat(file).st_ino)
+        raise RuntimeError("stop at lock")
+
+    monkeypatch.setattr(seed_bundles.fcntl, "flock", observe_lock)
+    for folder in (SMOKE, _changed_folder(tmp_path)):
+        with pytest.raises(RuntimeError, match="stop at lock"):
+            seed_bundle(operator, folder / "manifest.yaml", "target", admin=admin)
+    assert locks[0] == locks[1]
+
+
+@pytest.mark.parametrize("production", [True, False])
+def test_version_reports_production_mode(monkeypatch, production):
+    from app.api.v1.endpoints import meta
+    from app.core.runtime_mode import RuntimeMode
+
+    monkeypatch.setattr(meta.get_settings(), "runtime_env", RuntimeMode.PRODUCTION if production else RuntimeMode.TEST)
+    assert meta.meta_version().production is production

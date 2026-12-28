@@ -123,7 +123,7 @@ def _emit_smoke_report(selection: SmokeStepSelection) -> None:
 def _require_ok(response: requests.Response, *, step: str, expected_status: int) -> dict[str, Any]:
     if response.status_code != expected_status:
         raise RuntimeError(
-            f"{step} failed: status={response.status_code} expected={expected_status} body={response.text[:500]}"
+            f"{step} failed: status={response.status_code} expected={expected_status}"
         )
     payload = response.json()
     if not isinstance(payload, dict):
@@ -214,7 +214,7 @@ def main() -> int:
     assigned = None
     if auth.mode == "bootstrap":
         report.record_run("seed_bundle")
-        assigned = seed_bundle(operator_client(base_url), DEFAULT_MANIFEST, args.tenant_id, admin=admin)
+        assigned = seed_bundle(operator_client(base_url), DEFAULT_MANIFEST, args.tenant_id, admin=admin, smoke=True)
         report.record_run("score_assigned_run")
         result = score_assigned_run(admin, assigned["run_id"], base_url=base_url)
         print(f"staging smoke: score job {result['score_job_id']} completed")
@@ -247,7 +247,7 @@ def main() -> int:
         expected_status=200,
     )
     report.record_run("verify_audit_logs")
-    _require_ok(
+    audit = _require_ok(
         requests.get(
             f"{base_url}/v1/audit-logs/verify",
             headers=admin_headers,
@@ -256,8 +256,10 @@ def main() -> int:
         step="verify_audit_logs",
         expected_status=200,
     )
+    if audit.get("valid") is not True:
+        raise RuntimeError("verify_audit_logs failed: expected a valid audit chain")
     report.record_run("slo_probes")
-    _require_ok(
+    probes = _require_ok(
         requests.get(
             f"{base_url}/v1/slo/probes",
             headers=admin_headers,
@@ -266,8 +268,10 @@ def main() -> int:
         step="slo_probes",
         expected_status=200,
     )
+    if probes.get("overall_status") != "ok":
+        raise RuntimeError("slo_probes failed: expected overall_status=ok")
     report.record_run("jobs_stale_leases")
-    _require_ok(
+    leases = _require_ok(
         requests.get(
             f"{base_url}/v1/jobs/stale-leases",
             headers=admin_headers,
@@ -277,6 +281,8 @@ def main() -> int:
         expected_status=200,
     )
 
+    if leases.get("items") != []:
+        raise RuntimeError("jobs_stale_leases failed: expected an empty lease list")
     report.require_all_ran()
     verdict = "FULL PASS" if auth.mode == "bootstrap" else "SUBSET PASS"
     print(f"staging smoke: {verdict} mode={selection.mode}")
@@ -286,6 +292,9 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
+    except requests.RequestException as exc:
+        print(f"staging smoke: FAIL ({type(exc).__name__})", file=sys.stderr)
+        raise SystemExit(1)
     except Exception as exc:
         print(f"staging smoke: FAIL ({exc})", file=sys.stderr)
         raise SystemExit(1)

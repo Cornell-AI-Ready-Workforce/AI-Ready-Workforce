@@ -16,6 +16,8 @@ REPO_ROOT = SCRIPT_ROOT.parents[2]
 if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
+from requests import RequestException
+
 from app.sim.assessment_run import request_candidate_debrief
 from scripts.generation_tooling import (
     DEFAULT_POLL_DEADLINE_SECONDS,
@@ -83,9 +85,7 @@ def _participant(
             and str(participant.get("id")) == participant_id
         ):
             return participant
-    raise RuntimeError(
-        f"assessment dashboard is missing participant {participant_id}"
-    )
+    raise RuntimeError("assessment dashboard is missing the expected participant")
 
 
 def complete_required_workspace_deliverables(
@@ -177,7 +177,7 @@ def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
     wait_for_worker(admin_client)
 
     # The assignment creates the run; the seed gives it the old seed policy (seed_bundles.SEED_POLICY).
-    assigned = seed_bundle(operator_client(args.base_url), manifest_path, str(args.tenant_id), admin=admin_client)
+    assigned = seed_bundle(operator_client(args.base_url), manifest_path, str(args.tenant_id), admin=admin_client, smoke=True)
     result = score_assigned_run(
         admin_client, str(assigned["run_id"]), base_url=args.base_url,
         poll_deadline_seconds=args.poll_deadline_seconds, poll_interval=args.poll_interval,
@@ -255,7 +255,7 @@ def score_assigned_run(
     )
     if preflight.get("status") != "ready":
         raise RuntimeError(
-            f"candidate score preflight was not ready: {preflight}"
+            f"candidate score preflight was not ready for session {session_id}"
         )
     submitted = candidate_client.post(
         f"/v1/sessions/{session_id}/submit",
@@ -278,20 +278,19 @@ def score_assigned_run(
     dashboard_participant = _participant(dashboard, participant_id)
     if dashboard_participant.get("status") != "scored":
         raise RuntimeError(
-            "assessment participant did not reach scored status: "
-            f"{dashboard_participant}"
+            f"assessment participant did not reach scored status for session {session_id}"
         )
     response = request_candidate_debrief(base_url, candidate_token, session_id)
     if response.status_code != 200:
         raise RuntimeError(
-            f"read candidate feedback failed: status={response.status_code} body={response.text[:1000]}"
+            f"read candidate feedback failed: status={response.status_code}"
         )
     debrief = response.json()
     if not isinstance(debrief, dict):
         raise RuntimeError("read candidate feedback failed: expected JSON object")
     if str(debrief.get("session_id")) != session_id:
         raise RuntimeError(
-            f"candidate feedback returned the wrong session: {debrief}"
+            f"candidate feedback returned the wrong session, expected {session_id}"
         )
 
     return {
@@ -338,6 +337,9 @@ def main() -> int:
     args = _parser().parse_args()
     try:
         result = run_smoke(args)
+    except RequestException as exc:
+        print(f"generator-e2e-smoke failed: {type(exc).__name__}", file=sys.stderr)
+        return 1
     except (RuntimeError, ValueError) as exc:
         print(f"generator-e2e-smoke failed: {exc}", file=sys.stderr)
         return 1

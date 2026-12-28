@@ -54,6 +54,7 @@ def test_meta_version_includes_release_tag(client, monkeypatch, release_tag):
             "schema_version": settings.schema_version,
             "git_sha": settings.git_sha,
             "release_tag": release_tag,
+            "production": False,
         }
     finally:
         get_settings.cache_clear()

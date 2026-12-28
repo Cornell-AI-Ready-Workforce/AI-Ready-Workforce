@@ -33,6 +33,7 @@ class ErrorResponse(BaseModel):
 
 
 class MetaVersion(BaseModel):
+    production: bool
     api_version: str
     schema_version: str
     git_sha: str | None = None

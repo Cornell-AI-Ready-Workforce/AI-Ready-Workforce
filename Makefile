@@ -315,7 +315,7 @@ tenancy-gate:
 	uv run python apps/api/scripts/check_no_cross_tenant_fks.py
 	uv run python apps/api/scripts/check_analytics_schema.py
 
-# Cleanup is a dry run. Pass TWO_TENANT_SMOKE_ARGS=--apply-cleanup to remove every org except AIW Demo.
+# Cleanup is a dry run. Pass TWO_TENANT_SMOKE_ARGS=--apply-cleanup to remove every org except AIW Demo and the scenario library.
 two-tenant-smoke:
 	AIW_API_BASE_URL=$${AIW_API_BASE_URL:-http://127.0.0.1:8881} \
 	AIW_BOOTSTRAP_TOKEN=$${AIW_BOOTSTRAP_TOKEN:-aiw-bootstrap-dev} \

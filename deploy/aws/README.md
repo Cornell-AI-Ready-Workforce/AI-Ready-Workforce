@@ -1,11 +1,13 @@
 # AWS synthetic staging deployment
 
-Last verified: 2026-12-24
+Last verified: 2026-12-28
 
-This directory contains the repository-owned deployment contract for the
-non-HA, synthetic-only AI-Ready Workforce staging environment on ECS/Fargate.
-Two Terraform roots declare the AWS foundation; rendered JSON templates declare
-the ECS workloads, scheduled tasks, and service rollout behavior.
+Staging runs synthetic data only on ECS/Fargate without high availability.
+Two Terraform roots define the AWS foundation. JSON templates define ECS
+workloads, schedules and rollouts.
+
+Both `staging_smoke.py` modes require a valid audit chain, SLO status `ok`
+and an empty stale lease list.
 
 Gate A is repository-only. It permits formatting, `terraform init
 -backend=false`, validation, template rendering, and dry-runs. It does not
@@ -83,7 +85,7 @@ Environment variables
 - `AIW_AWS_ACCOUNT_ID` holds the 12-digit AWS account ID. The script stops before checking AWS login if it is missing.
 - Set `AIW_SES_IDENTITY_DOMAIN` and `AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN` to the same values as the staging environment variables.
 - Set `AIW_OPEN_ENTRY_ORG_SLUG`, `AIW_STUDY_ENTRY_TENANT_ID`, and `AIW_STUDY_ENTRY_RUN_ID` to the same values as in the staging environment.
-- `AIW_API_BASE_URL` and `AIW_APP_BASE_URL` select the API version endpoint and app front door that local release verification checks. The verify stage requires both.
+- Local `verify` requires `AIW_API_BASE_URL` for the API version and `AIW_APP_BASE_URL` for the app front door.
 - `AIW_STUDY_COMPLETION_REDIRECT_URL` holds the study completion survey URL. The local render stage fails if it is missing.
 - `AIW_STUDY_COMPLETION_CODE` holds the study completion code. The local render stage fails if it is missing.
 - `AIW_LEGACY_DOCUMENT_ACCENT` holds the retired accent name. The local render stage fails if it is missing.

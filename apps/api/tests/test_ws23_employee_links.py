@@ -419,7 +419,7 @@ def test_upload_api_codes_csv_run_and_domain_errors(client, operator_headers, em
     assert unconfigured.json()['error_code'] == 'employee_domain_unconfigured'
 
 
-def test_dev_cleanup_removes_library_registration_assignment_and_upload(client, operator_headers, employee_assignment):
+def test_dev_cleanup_keeps_registration_and_removes_assignment_and_upload(client, operator_headers, employee_assignment):
     from sqlalchemy import select
     from app.db.session import SessionLocal
     from app.models.assessments import (
@@ -442,6 +442,8 @@ def test_dev_cleanup_removes_library_registration_assignment_and_upload(client, 
         assert db.get(EmployeeUploadBatchModel, uploaded.json()['id']) is not None
     cleanup_dev_organizations(dry_run=False)
     with SessionLocal() as db:
-        for model in (ScenarioRegistrationModel, ScenarioAssignmentModel, EmployeeUploadBatchModel, EmployeeLinkModel):
+        registration = db.get(ScenarioRegistrationModel, assignment['scenario_id'])
+        assert registration is not None
+        for model in (ScenarioAssignmentModel, EmployeeUploadBatchModel, EmployeeLinkModel):
             assert db.scalars(select(model)).all() == []
-        assert db.scalars(select(OrganizationModel.id)).all() == ['org_aiw-demo']
+        assert set(db.scalars(select(OrganizationModel.id))) == {'org_aiw-demo', registration.library_tenant_id}
