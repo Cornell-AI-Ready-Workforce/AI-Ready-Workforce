@@ -159,9 +159,11 @@ function printsExactly(value: number, metric: UsageMetric): boolean {
 /**
  * Gridlines of the daily chart: quarters of the maximum when each one is a whole
  * number of cents, or a count of two digits, else halves when the axis prints the
- * half exactly, else the maximum alone.
+ * half exactly, else the maximum alone. Below one cent each step would print the
+ * same "<$0.01", so a spend maximum there stands alone.
  */
 export function axisTicks(max: number, metric: UsageMetric): number[] {
+  if (metric === "spend" && max < 0.01) return [0, max]
   const quarter = max / 4
   const exact =
     metric === "spend"

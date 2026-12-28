@@ -29,6 +29,8 @@ describe("axisTicks", () => {
 
   it("draws only zero and the maximum when the spend maximum is below one cent", () => {
     expect(axisTicks(0.008, "spend")).toEqual([0, 0.008])
+    // The smallest spend the API returns has ten decimals.
+    expect(axisTicks(0.0000000001, "spend")).toEqual([0, 0.0000000001])
   })
 })
 
