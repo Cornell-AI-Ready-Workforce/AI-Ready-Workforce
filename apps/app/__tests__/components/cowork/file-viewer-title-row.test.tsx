@@ -144,6 +144,13 @@ describe("the title row of an output (L787)", () => {
     expect(onView).toHaveBeenLastCalledWith("artifact-memo.txt", { view_mode: "preview", revision_id: "revision-a" })
   })
 
+  it.each(["preview", "history"] as const)("shows the editor and holds the History switch during the tour, for a file left on its %s view", (initialMode) => {
+    open(textArtifact("memo.txt", "Before", "active"), { editable: true, onSave: vi.fn(), tourDemo: true, initialMode })
+    expect(screen.getByRole("textbox", { name: "Work for memo.txt" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "History" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-pressed", "false")
+  })
+
   it("keeps History in a submitted session", () => {
     open(output, { submitted: true, revisions: [output.latest_revision!] })
     expect(titleRow().contains(screen.getByText("Submitted · read only"))).toBe(true)

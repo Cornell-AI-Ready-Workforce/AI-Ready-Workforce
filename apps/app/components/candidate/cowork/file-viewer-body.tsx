@@ -74,7 +74,8 @@ function fileStatus(artifact: CandidateWorkspaceArtifact, draft: FileDraft, isSo
 
 // The right end of the title row: the Source or Edit switch, the deck Notes
 // switch, the file's status and the History switch. A source shows its status
-// as a badge (L585) and has no History.
+// as a badge (L585) and has no History. The tour's edit step needs the editor,
+// so the tour holds the History switch.
 export function FileViewStatus({
   artifact,
   draft,
@@ -147,6 +148,7 @@ export function FileViewStatus({
           variant="ghost"
           size="sm"
           aria-pressed={historyOpen}
+          disabled={tourDemo}
           onClick={toggleHistory}
           className="aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[var(--color-accent-tint-hi)]"
         >

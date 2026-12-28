@@ -50,13 +50,14 @@ type FileViewerMode = "preview" | "source" | "history"
 
 // The views the open file offers and the one it shows. Source files are
 // read-only and unmodifiable (owner decision 2026-08-25), so History belongs
-// only to output artifacts — never to a source.
-function fileViewerModes(artifact: CandidateWorkspaceArtifact | null, mode: FileViewerMode, canEdit: boolean, canEditLegacy: boolean) {
+// only to output artifacts — never to a source. The tour shows the editor, also
+// in a file left on its History.
+function fileViewerModes(artifact: CandidateWorkspaceArtifact | null, mode: FileViewerMode, canEdit: boolean, canEditLegacy: boolean, tourDemo: boolean) {
   const isSource = artifact !== null && (artifact.status === "source" || artifact.status === "read_only")
   const showHistory = artifact !== null && !isSource
   const isEditableOutput = canEdit && !isSource
   const activeMode: FileViewerMode =
-    (mode === "source" && (!canEditLegacy || isEditableOutput)) || (mode === "history" && !showHistory) ? "preview" : mode
+    (mode === "source" && (!canEditLegacy || isEditableOutput)) || (mode === "history" && (!showHistory || tourDemo)) ? "preview" : mode
   return { isSource, showHistory, isEditableOutput, activeMode }
 }
 
@@ -233,7 +234,7 @@ export function FileViewerPane({
     cancelLegacyDraft,
   } = draft
   const title = artifactBasename(artifact?.title ?? requestedTitle)
-  const { isSource, showHistory, isEditableOutput, activeMode } = fileViewerModes(artifact, mode, canEdit, canEditLegacy)
+  const { isSource, showHistory, isEditableOutput, activeMode } = fileViewerModes(artifact, mode, canEdit, canEditLegacy, tourDemo)
   const { switchView, endViewSwitch } = useViewSwitchTiming(activeMode, setMode)
   const titleId = "cowork-file-viewer-title"
   const saves = fileDraftSaves(draft, { onSave, onReadLatestArtifact, onDirtyChange, onArtifactUpdated })
@@ -260,10 +261,20 @@ export function FileViewerPane({
     onView?.(artifact.artifact_id, { view_mode: viewMode, revision_id: shownRevisionId })
   }
 
+  // The error and its Retry Save are in the editor, so a failed save leaves History.
+  const showFailedSave = async (save: Promise<unknown>): Promise<boolean> => {
+    const saved = Boolean(await save)
+    if (!saved && activeMode === "history") {
+      setMode("preview")
+      onModeChange?.("preview")
+    }
+    return saved
+  }
+
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && dirty && canEdit && !tourDemo) {
       event.preventDefault()
-      void adapter.save()
+      void showFailedSave(adapter.save())
       return
     }
     // While the tour demonstrates this pane, Escape does nothing: the tour has
@@ -287,11 +298,11 @@ export function FileViewerPane({
     },
     // Only a deck or output draft has a host. A text draft and the tour's
     // throwaway draft stay unsaved.
-    saveHostDraft: () => (host?.draftDirty && !tourDemo ? host.save().then(Boolean) : null),
+    saveHostDraft: () => (host?.draftDirty && !tourDemo ? showFailedSave(host.save()) : null),
     saveDraft: () => {
       if (tourDemo) return null
-      if (host) return host.draftDirty ? host.save().then(Boolean) : null
-      return canEditLegacy && dirty ? saves.save() : null
+      if (host) return host.draftDirty ? showFailedSave(host.save()) : null
+      return canEditLegacy && dirty ? showFailedSave(saves.save()) : null
     },
   }))
 

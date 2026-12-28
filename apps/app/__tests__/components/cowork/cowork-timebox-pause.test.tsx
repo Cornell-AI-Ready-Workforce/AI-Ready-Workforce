@@ -154,6 +154,19 @@ describe("Cowork Workspace timer pause", () => {
     expect(screen.getByRole("button", { name: /Retry Save/ })).toBeInTheDocument()
   })
 
+  it("shows why the draft did not save when the pause is pressed with History open", async () => {
+    const api = fileApi({ saveWorkspaceArtifactRevision: vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) })
+    setup({ clocks: [running()], api })
+    await typeInFirst("Typed before the pause")
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause timer" }))
+
+    expect(await screen.findByRole("button", { name: /Retry Save/ })).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Work for first.txt" })).toHaveValue("Typed before the pause")
+    expect(api.pauseTimebox).not.toHaveBeenCalled()
+  })
+
   it("disables the pause button while a file save runs", async () => {
     const save = deferred<{ artifact: typeof FIRST }>()
     setup({ clocks: [running()], api: fileApi({ saveWorkspaceArtifactRevision: vi.fn(() => save.promise) }) })

@@ -349,8 +349,9 @@ the right the file's controls and its status (L787). An output shows its save
 status with the revision, then the **History** switch. History is the only other
 view of an output, so the document's own view has no label. A press opens
 History, the icon turns to a cross, and the next press goes back; an unsaved
-draft stays. A source, and an output that cannot be edited, show **Read only**;
-a source has no History. When the
+draft stays. A failed save, such as the one before a pause, leaves History,
+because its error and **Retry Save** are in the editor. A source, and an output
+that cannot be edited, show **Read only**; a source has no History. When the
 pane is too narrow for the row, the name shortens first and then the controls
 take a second line. In the Files list, the open file's row carries a tint.
 
@@ -497,9 +498,9 @@ trigger it. A reload during the tour shows it again from the first step (L751).
 
 The tour ends only at its last step or at the server's tour limit (L751). While
 it runs, the Files toggle is disabled and no separator collapses Files, the
-open file's close button is disabled on the open and edit steps, and the
-composer, the deliverable links, and Submit are inert. The open step has no
-Next: when the spotlighted row opens the file, by pointer or keyboard, the
+open file's close button and its **History** switch are disabled on the open and
+edit steps, and the composer, the deliverable links, and Submit are inert. The
+open step has no Next: when the spotlighted row opens the file, by pointer or keyboard, the
 tour moves on to the edit step by itself once the file is on screen, and a
 Retry that opens it moves on the same way (L775). A session without direct
 edit has no edit step, so the open step shows Next on the open file instead.
