@@ -91,7 +91,6 @@ def served_reads(first, second, run_id):
         "csv": lambda: assessment_runs.assessment_run_export_csv(run_id=UUID(run_id), tenant_id=TENANT),
         "run_dashboard": lambda: assessment_runs.get_assessment_dashboard(run_id=UUID(run_id), tenant_id=TENANT),
         "cohort": lambda: asdict(cohort_report.build_cohort_report(TENANT, run_id)),
-        "employer_reports": lambda: employer_read_models.reports_index(TENANT),
         "employer_cohorts": lambda: employer_read_models.cohorts_dashboard(TENANT),
     }
     for index, session in enumerate((first, second), 1):

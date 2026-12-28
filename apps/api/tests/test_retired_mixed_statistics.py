@@ -13,7 +13,6 @@ from retired_rows import RETIRED, column_value, label, store_retired_score
 from session_fixture_writes import save_session_in_status
 from sqlalchemy import select, update
 from test_cohort_report import _seed_cohort_session, _seed_run
-from test_retired_staff_reads import _review
 from test_ws23_dashboard import seed_dashboard_attempt
 from test_ws23_employee_links import employee_assignment as employee_assignment, upload_employees
 from test_ws23_scenarios import scenario_library as scenario_library
@@ -22,7 +21,7 @@ from test_ws23_staff_auth import add_staff, bearer, complete
 from app.db.session import SessionLocal
 from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import CalibrationCohortModel, CalibrationScoreModel, ScoreResultModel, SubmissionReviewModel
-from app.repositories.runtime import case_repository, session_repository
+from app.repositories.runtime import session_repository
 from app.schemas.contracts import Interpretation, Report
 from app.schemas.fairness import FairnessSmokeRunCreate
 from app.services import fairness
@@ -64,24 +63,6 @@ def test_every_statistic_of_a_mixed_tenant_counts_only_the_live_score(
     client, admin_headers, reviewer_headers, operator_headers,
 ):
     _, live, retired = _mixed_run(client, admin_headers)
-    sessions = [live, *retired.values()]
-
-    reports = client.get("/v1/employer/reports", headers=admin_headers).json()
-    assert reports["stats"]["total"] == len(sessions)
-    assert {key: reports["stats"][key] for key in ("median_score_out_of_5", "p25_score_out_of_5", "p75_score_out_of_5")} \
-        == dict.fromkeys(("median_score_out_of_5", "p25_score_out_of_5", "p75_score_out_of_5"), LIVE_OUT_OF_5)
-    assert reports["stats"]["retired_score_excluded_count"] == RETIRED_COUNT
-    assert {bucket["score_out_of_5"]: bucket["count"] for bucket in reports["histogram"]} == {
-        score: int(score == LIVE_OUT_OF_5) for score in range(6)}
-
-    case_id = case_repository.get_task_family(session_repository.get_session(live).task_family_id).case_id
-    listed = next(row for row in client.get("/v1/employer/cases", headers=admin_headers).json()["items"]
-                  if row["id"] == str(case_id))
-    case_detail = client.get(f"/v1/employer/cases/{case_id}", headers=admin_headers).json()
-    for statistics in (listed, case_detail):
-        assert (statistics["candidate_count"], statistics["median_score_out_of_5"],
-                statistics["retired_score_excluded_count"]) == (len(sessions), LIVE_OUT_OF_5, RETIRED_COUNT)
-
     smoke = fairness.create_fairness_smoke_run("tenant_a", FairnessSmokeRunCreate())
     assert smoke.evidence_refs["analyzed_session_ids"] == [str(live)]
     assert (smoke.summary["sample_size"], smoke.summary["retired_score_excluded_count"]) == (1, RETIRED_COUNT)
@@ -90,14 +71,6 @@ def test_every_statistic_of_a_mixed_tenant_counts_only_the_live_score(
     scan = scan_score_evaluator_conformance_artifacts(tenant_id="tenant_a")
     assert (scan.score_result_count, scan.report_count) == (1, 1)
     assert not {violation.session_id for violation in scan.violations} & {str(item) for item in retired.values()}
-
-    for session_id in sessions:
-        _review(session_id, "hiring_specialist_1")
-    profile = client.get("/v1/employer/reviewers/hiring_specialist_1", headers=reviewer_headers).json()
-    # The reviewer rates 3 and the live Discernment level is 2; a retired row (0.6, level 3) would pull the mean to 0.
-    assert [(row["label"], row["n"], row["delta"], row["delta_numeric"]) for row in profile["dim_bias"]] == [
-        ("Discernment", 1, "+1.00", 1.0)]
-    assert (profile["retired_score_excluded_count"], profile["queue"]["done_count"]) == (RETIRED_COUNT, len(sessions))
 
     operator = client.get("/v1/operator/organizations/tenant_a", headers=operator_headers)
     assert operator.json()["usage"]["reports_available"] == 1, operator.text

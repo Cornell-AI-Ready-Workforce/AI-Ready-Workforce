@@ -37,8 +37,6 @@ REQUIRED_OPENAPI_PATHS = [
     "/v1/submissions/{session_id}/reviews",
     "/v1/calibration/cohorts/{cohort_id}",
     "/v1/employer/cohorts",
-    "/v1/employer/reviewers/{reviewer_id}",
-    "/v1/employer/anchors/{anchor_id}",
     "/v1/source-packs",
     "/v1/evidence-packets",
 ]

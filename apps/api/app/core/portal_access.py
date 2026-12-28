@@ -8,15 +8,10 @@ from app.models.organizations import (
 
 # Longest paths first where one API family contains several portal features.
 API_FEATURES = {
-    "/v1/employer/dashboard": "dashboard",
-    "/v1/employer/cases": "cases",
     "/v1/employer/review-queue": "review_queue",
     "/v1/employer/candidates": "candidates",
     "/v1/employer/reports": "reports",
     "/v1/employer/cohorts": "cohorts",
-    "/v1/employer/reviewers": "review_queue",
-    "/v1/employer/anchors": "calibration",
-    "/v1/employer/workspace-settings": "governance",
     "/v1/org-portal/dashboard": "dashboard",
     "/v1/org-portal/staff": "team",
     "/v1/team": "team",

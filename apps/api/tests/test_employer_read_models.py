@@ -1,4 +1,4 @@
-from helpers import append_test_scoring_events, create_validated_case
+from helpers import append_test_scoring_events
 from stored_steps import store_steps_score
 
 import copy
@@ -6,17 +6,10 @@ import pytest
 from uuid import UUID
 
 from app.core.security import issue_access_token
-from app.schemas.cases import (
-    CaseSpec,
-    Rubric,
-    RubricDimension,
-    TaskVariant,
-)
 from app.schemas.contracts import (
     ReviewQueueItem,
 )
 from app.schemas.source_packs import (
-    SourcePack,
     SourcePackMaterial,
 )
 from app.schemas.task_families import (
@@ -25,7 +18,6 @@ from app.schemas.task_families import (
 from app.services.candidate_workspace import workspace_service
 from app.content.document_compilation import compile_document_v1
 from app.services import employer_read_models
-from app.services.employer_report_scores import display_score_stat, median_float
 from app.services.org_directory import ensure_membership, ensure_organization, ensure_user
 from app.repositories.runtime import (
     case_repository,
@@ -34,12 +26,6 @@ from app.repositories.runtime import (
     source_pack_repository,
 )
 from helpers import create_candidate_workspace_family
-
-
-def test_employer_score_statistics_convert_the_raw_aggregate_once():
-    raw_median = median_float([0.49, 0.51])
-
-    assert display_score_stat(raw_median) == 3
 
 
 def _strip(payload: dict, paths: set[tuple[str, ...]]) -> dict:
@@ -58,25 +44,6 @@ def _strip(payload: dict, paths: set[tuple[str, ...]]) -> dict:
 def _candidate_headers(candidate_id: str, *, tenant_id: str = "tenant_a") -> dict[str, str]:
     token = issue_access_token(role="candidate", user_id=candidate_id, tenant_id=tenant_id).access_token
     return {"Authorization": f"Bearer {token}"}
-
-
-def _create_case(client, headers: dict[str, str]) -> dict:
-    response = create_validated_case(
-        client,
-        "/v1/cases",
-        headers=headers,
-        json={
-            "title": "Employer read model case",
-            "scenario": "Review a candidate's written analysis and judge evidence quality.",
-            "artifacts": [],
-            "metrics": [],
-            "allowed_tools": ["dashboard_workspace", "copilot"],
-            "simulator_block_ids": ["analysis_core"],
-            "simulator_tool_ids": ["dashboard_workspace", "copilot"],
-        },
-    )
-    assert response.status_code == 201
-    return response.json()
 
 
 def _assessment_family(*, evidence_summary: bool = False) -> TaskFamily:
@@ -315,211 +282,8 @@ def _assert_keys_absent(payload: object, forbidden: set[str]) -> None:
             _assert_keys_absent(value, forbidden)
 
 
-def test_case_detail_prefers_active_published_contract_over_newer_draft(
-    client,
-    reviewer_headers,
-):
-    source_pack = SourcePack(
-        tenant_id="tenant_a",
-        title="PRO Intake authored materials",
-        source_type="mock_assessment_data",
-        status="approved",
-        materials=[
-            SourcePackMaterial(
-                id="proposal_summary_draft",
-                title="ai_draft_proposal_summary.json",
-                content="{}",
-                metadata={
-                    "artifact_type": "json",
-                    "candidate_visible": True,
-                    "deliverable": "proposal_summary",
-                    "deliverable_label": "Proposal summary",
-                    "ai_draft": True,
-                },
-            ),
-            SourcePackMaterial(
-                id="kickoff_email_draft",
-                title="ai_draft_kickoff_email.md",
-                content="Draft kickoff email.",
-                metadata={
-                    "artifact_type": "md",
-                    "candidate_visible": True,
-                    "deliverable": "kickoff_email",
-                    "deliverable_label": "Kickoff email",
-                    "ai_draft": True,
-                },
-            ),
-        ],
-        permissions={"source_pack_variant": "attempt_1"},
-    )
-    case = CaseSpec(
-        tenant_id="tenant_a",
-        source_pack_id=source_pack.id,
-        title="PRO Intake",
-        scenario="Create proposal_summary.json and kickoff_email.md.",
-        simulator_block_ids=["policy_judgment"],
-        simulator_tool_ids=["copilot"],
-        parts=[
-            {
-                "title": "Queue triage",
-                "description": "Prioritize the work queue.",
-                "deliverable_type": "queue_priority_plan",
-            },
-            {
-                "title": "Escalation note",
-                "description": "Prepare the escalation note.",
-                "deliverable_type": "issue_escalation_note",
-            },
-        ],
-        blueprint_summary={
-            "deliverable_types": ["queue_priority_plan", "issue_escalation_note"],
-            "rubric_dimension_keys": ["prioritization", "policy_judgment"],
-        },
-    )
-    rubric = Rubric(
-        dimensions=[
-            RubricDimension(
-                key="evidence_judgment",
-                anchor="Distinguishes supported claims from unresolved assumptions.",
-                weight=0.6,
-            ),
-            RubricDimension(
-                key="responsible_ai_collaboration",
-                anchor="Verifies model output before it reaches the deliverable.",
-                weight=0.4,
-            ),
-        ],
-    )
-    variant = TaskVariant(
-        prompt="Prepare the proposal summary and kickoff email.",
-        deliverables=["proposal_summary", "kickoff_email"],
-    )
-    family = TaskFamily(
-        case_id=case.id,
-        rubric_id=rubric.id,
-        variants=[variant],
-        status="published",
-        template_lifecycle_status="active",
-        version=1,
-        flow_config={
-            "attempt_mode": "single_attempt",
-            "attempts": [
-                {
-                    "key": "attempt_1",
-                    "task_variant_id": str(variant.id),
-                    "pack_variant": "attempt_1",
-                    "source_pack_id": str(source_pack.id),
-                    "rubric_behavior": "baseline",
-                    "rubric_id": str(rubric.id),
-                }
-            ],
-        },
-    )
-    draft_source_pack = SourcePack(
-        tenant_id="tenant_a",
-        title="Newer draft materials",
-        source_type="mock_assessment_data",
-        status="approved",
-        materials=[
-            SourcePackMaterial(
-                id="draft_only_brief",
-                title="draft_only_brief.md",
-                content="Draft-only instructions.",
-                metadata={
-                    "artifact_type": "md",
-                    "candidate_visible": True,
-                    "deliverable": "draft_only_brief",
-                    "deliverable_label": "Draft-only brief",
-                    "ai_draft": True,
-                },
-            )
-        ],
-        permissions={"source_pack_variant": "attempt_1"},
-    )
-    draft_rubric = Rubric(
-        dimensions=[
-            RubricDimension(
-                key="draft_only_dimension",
-                anchor="This draft rubric is not the production contract.",
-                weight=1,
-            )
-        ],
-    )
-    draft_variant = TaskVariant(
-        prompt="Prepare the draft-only brief.",
-        deliverables=["draft_only_brief"],
-    )
-    newer_draft = TaskFamily(
-        id=UUID("00000000-0000-0000-0000-000000000001"),
-        case_id=case.id,
-        rubric_id=draft_rubric.id,
-        variants=[draft_variant],
-        status="generated",
-        template_lifecycle_status="draft",
-        version=1,
-        flow_config={
-            "attempt_mode": "single_attempt",
-            "attempts": [
-                {
-                    "key": "attempt_1",
-                    "task_variant_id": str(draft_variant.id),
-                    "pack_variant": "attempt_1",
-                    "source_pack_id": str(draft_source_pack.id),
-                    "rubric_behavior": "baseline",
-                    "rubric_id": str(draft_rubric.id),
-                }
-            ],
-        },
-    )
-    source_pack_repository.save_pack(draft_source_pack)
-    source_pack_repository.save_pack(source_pack)
-    case_repository.save_case(case)
-    case_repository.save_rubric(draft_rubric, owner_tenant_id=case.tenant_id)
-    case_repository.save_rubric(rubric, owner_tenant_id=case.tenant_id)
-    case_repository.save_task_family(newer_draft)
-    case_repository.save_task_family(family)
-
-    response = client.get(f"/v1/employer/cases/{case.id}", headers=reviewer_headers)
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert [item["title"] for item in payload["deliverables"]] == [
-        "proposal_summary.json",
-        "kickoff_email.md",
-    ]
-    assert [item["key"] for item in payload["rubric_dimensions"]] == [
-        "evidence_judgment",
-        "responsible_ai_collaboration",
-    ]
-    assert [item["weight"] for item in payload["rubric_dimensions"]] == ["60%", "40%"]
-    assert payload["rubric_dimensions"][0]["description"] == (
-        "Distinguishes supported claims from unresolved assumptions."
-    )
-
-
-def test_case_detail_does_not_fabricate_content_from_identifiers() -> None:
-    from app.services.employer_read_models import (
-        _deliverables_for_case,
-        _rubric_dimensions_for_case,
-    )
-
-    case = CaseSpec(
-        tenant_id="tenant_a",
-        title="Identifiers only",
-        scenario="No authored deliverable or rubric content is available.",
-        blueprint_summary={
-            "deliverable_types": ["recommendation_memo"],
-            "rubric_dimension_keys": ["business_judgment"],
-        },
-    )
-
-    assert _deliverables_for_case(case, []) == []
-    assert _rubric_dimensions_for_case(case, []) == []
-
-
 def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_headers, reviewer_headers):
     _seed_workspace_identity()
-    case = _create_case(client, admin_headers)
     assessment_family = _assessment_family()
     seeded = [
         _create_assessment_run(
@@ -534,42 +298,21 @@ def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_he
     ]
     _score_participant_session(client, reviewer_headers, seeded[-1]["participant"])
 
-    dashboard = client.get("/v1/employer/dashboard", headers=reviewer_headers)
-    assert dashboard.status_code == 200
-    dashboard_payload = dashboard.json()
+    dashboard_payload = employer_read_models.dashboard("tenant_a").model_dump(mode="json")
     _assert_keys_absent(dashboard_payload, {"confidence", "mean_confidence", "confidence_sample_size"})
     assert dashboard_payload["active_cases"] >= 1
     assert dashboard_payload["awaiting_review"] >= 1
     assert dashboard_payload["recent_sessions"][0]["candidate_label"] == "Candidate 5"
     assert dashboard_payload["recent_sessions"][0]["score_status"] is None
 
-    cases_index = client.get("/v1/employer/cases", headers=reviewer_headers)
-    assert cases_index.status_code == 200
-    case_rows = cases_index.json()["items"]
-    assert any(item["id"] == case["id"] and "task_family_count" in item for item in case_rows)
-    case_row = next(item for item in case_rows if item["id"] == case["id"])
-    assert case_row["category"] == "Analysis Simulation"
-    assert case_row["duration_minutes"] > 0
-    assessment_case_row = next(item for item in case_rows if item["candidate_count"] == 6)
-    assert assessment_case_row["median_score_out_of_5"] in range(0, 6)
-    assert "median_score" not in assessment_case_row
-
-    case_detail = client.get(f"/v1/employer/cases/{assessment_case_row['id']}", headers=reviewer_headers)
-    assert case_detail.status_code == 200
-    case_detail_payload = case_detail.json()
-    assert case_detail_payload["case"]["id"] == assessment_case_row["id"]
-    assert case_detail_payload["category"] == assessment_case_row["category"]
-    assert case_detail_payload["candidate_count"] == 6
-    assert case_detail_payload["rubric_dimensions"]
-    assert case_detail_payload["deliverables"]
-
+    case_title = case_repository.get_case(assessment_family.case_id).title
     review_queue = client.get("/v1/employer/review-queue", headers=reviewer_headers)
     assert review_queue.status_code == 200
     queue_items = review_queue.json()["items"]
     assert queue_items
     assert queue_items[0]["candidate_label"] == "Candidate 5"
     assert queue_items[0]["candidate_email"] == "candidate5@example.test"
-    assert queue_items[0]["case_title"] == assessment_case_row["title"]
+    assert queue_items[0]["case_title"] == case_title
     assert queue_items[0]["score_out_of_5"] in range(0, 6)
     assert "score" not in queue_items[0]
     # A steps_v1 result holds no trigger codes.
@@ -584,44 +327,16 @@ def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_he
     assert candidate_payload["truncated"] is False
     assert {row["candidate_label"] for row in candidate_payload["items"]} >= {f"Candidate {idx}" for idx in range(6)}
     scored_candidate = next(row for row in candidate_payload["items"] if row["candidate_label"] == "Candidate 5")
-    assert scored_candidate["recent_case_title"] == assessment_case_row["title"]
+    assert scored_candidate["recent_case_title"] == case_title
     assert scored_candidate["recent_assessment_run_title"] == "Cohort 5"
     assert scored_candidate["recent_assessment_run_id"] == seeded[-1]["run"]["id"]
     assert scored_candidate["review_status"] == "in_review"
 
-    reports = client.get("/v1/employer/reports", headers=reviewer_headers)
-    assert reports.status_code == 200
-    reports_payload = reports.json()
-    report_rows = reports_payload["items"]
-    assert len(report_rows) == 1
-    assert report_rows[0]["candidate_label"] == "Candidate 5"
-    assert report_rows[0]["score_out_of_5"] in range(0, 6)
-    assert "score" not in report_rows[0]
-    assert report_rows[0]["case_title"] == assessment_case_row["title"]
-    assert report_rows[0]["category"] == assessment_case_row["category"]
-    assert report_rows[0]["review_status"] == "in_review"
-    assert report_rows[0]["score_status"] is None
-    _assert_keys_absent(
-        report_rows[0],
-        {"verdict", "confidence", "needs_human_review", "has_human_review"},
-    )
-    assert reports_payload["stats"]["total"] == 1
-    assert reports_payload["stats"]["in_review"] == 1
-    assert reports_payload["stats"]["awaiting_review"] == 0
-    assert reports_payload["stats"]["review_complete"] == 0
-    assert reports_payload["stats"]["median_score_out_of_5"] in range(0, 6)
-    assert reports_payload["stats"]["p25_score_out_of_5"] in range(0, 6)
-    assert reports_payload["stats"]["p75_score_out_of_5"] in range(0, 6)
-    assert not {"median", "p25", "p75"} & reports_payload["stats"].keys()
-    assert [bucket["score_out_of_5"] for bucket in reports_payload["histogram"]] == list(range(0, 6))
-    assert sum(bucket["count"] for bucket in reports_payload["histogram"]) == 1
-    assert reports_payload["total_runs_scanned"] == 6
-
-    report_detail = client.get(f"/v1/employer/reports/{report_rows[0]['session_id']}", headers=reviewer_headers)
+    report_detail = client.get(f"/v1/employer/reports/{queue_items[0]['session_id']}", headers=reviewer_headers)
     assert report_detail.status_code == 200
     report_detail_payload = report_detail.json()
     assert report_detail_payload["summary"]["report_available"] is True
-    assert report_detail_payload["human_review"]["session_id"] == report_rows[0]["session_id"]
+    assert report_detail_payload["human_review"]["session_id"] == queue_items[0]["session_id"]
     _assert_keys_absent(
         report_detail_payload,
         {"confidence", "final_confidence", "decision_support", "override_confidence"},
@@ -646,14 +361,6 @@ def test_employer_read_models_back_all_landed_wireframe_screens(client, admin_he
         "Pending review",
     ]
     assert {item["flag"] for item in cohort_payload["cohorts"]} <= {None, "archived"}
-
-    settings = client.get("/v1/employer/workspace-settings", headers=admin_headers)
-    assert settings.status_code == 200
-    settings_payload = settings.json()
-    assert settings_payload["organization"]["name"] == "Tenant A"
-    assert settings_payload["admin_policy"]["default_retention_ttl_days"] == 1095
-    assert {member["user_id"] for member in settings_payload["team_members"]} == {"admin_1", "hiring_specialist_1"}
-    assert settings_payload["unsupported_fields"] == ["billing_plan", "logo_upload", "support_email", "timezone"]
 
 
 def test_report_detail_exposes_backend_authored_evidence_summary(client, admin_headers, reviewer_headers):
@@ -971,42 +678,12 @@ def test_employer_session_view_is_a_stamped_rebuildable_projection(client, admin
 
 
 def test_employer_read_models_are_staff_only(client, candidate_headers):
-    response = client.get("/v1/employer/dashboard", headers=candidate_headers)
-    assert response.status_code == 403
+    queue = client.get("/v1/employer/review-queue", headers=candidate_headers)
+    assert queue.status_code == 403
     cohorts = client.get("/v1/employer/cohorts", headers=candidate_headers)
     assert cohorts.status_code == 403
-    anchor = client.get("/v1/employer/anchors/structured_reasoning", headers=candidate_headers)
-    assert anchor.status_code == 403
-    settings = client.get("/v1/employer/workspace-settings", headers=candidate_headers)
-    assert settings.status_code == 403
-
-
-def test_workspace_settings_are_readable_by_non_admin_staff_without_invite_leak(client, admin_headers):
-    _seed_workspace_identity()
-    for role in ("hiring_specialist", "developer"):
-        user_id = f"{role}_1"
-        ensure_user(user_id, email=f"{role}@tenant-a.test", display_name=role.replace("_", " ").title())
-        ensure_membership(organization_id="tenant_a", user_id=user_id, role=role)
-
-    invite = client.post(
-        "/v1/team/invites",
-        headers=admin_headers,
-        json={"email": "pending@tenant-a.test", "role": "hiring_specialist"},
-    )
-    assert invite.status_code == 201
-
-    for role in ("hiring_specialist", "developer"):
-        token = issue_access_token(role=role, user_id=f"{role}_1", tenant_id="tenant_a").access_token
-        response = client.get(
-            "/v1/employer/workspace-settings",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-
-        assert response.status_code == 200
-        payload = response.json()
-        assert payload["organization"]["name"] == "Tenant A"
-        assert {member["role"] for member in payload["team_members"]} >= {"admin", role}
-        assert payload["pending_invites"] == []
+    candidates = client.get("/v1/employer/candidates", headers=candidate_headers)
+    assert candidates.status_code == 403
 
 
 @pytest.mark.parametrize('invalid', [False, 'style', 'whitespace', '<!-- comment -->', '<!DOCTYPE html>', '<?xml version="1.0" encoding="utf-8"?>', '\uffff', '<section data-slide="²"><p>Text</p></section>', '<section data-slide="1"><table><tr><td>A</td><td><ul><li>X</li></ul></td><td>C</td></tr></table></section>', '<section data-slide="1"><ul><li>X</li><td>Y</td></ul></section>', '<section data-slide="1"><h2>T</h2><ol><li>X</li><th>Y</th></ol></section>'])

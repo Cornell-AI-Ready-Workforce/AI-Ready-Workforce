@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from family_unit import attach_unit
 from helpers import create_frozen_session
 from steps_served import serve_steps
+from app.services import employer_read_models
 from app.core.security import UserContext, issue_access_token
 from app.services.calibration_records import ensure_default_cohort
 from app.services.candidate_workspace import workspace_service
@@ -438,29 +439,14 @@ def test_preview_is_excluded_from_operational_counts_exports_and_review_queue(
     assert runs.status_code == 200
     assert runs.json()["items"] == []
 
-    dashboard = client.get("/v1/employer/dashboard", headers=admin_headers)
-    assert dashboard.status_code == 200
-    assert dashboard.json()["scored_session_count"] == 0
-    assert dashboard.json()["awaiting_review"] == 0
-    assert dashboard.json()["recent_sessions"] == []
-
-    case_detail = client.get(
-        f"/v1/employer/cases/{family['case_id']}",
-        headers=admin_headers,
-    )
-    assert case_detail.status_code == 200
-    assert case_detail.json()["candidate_count"] == 0
-    assert case_detail.json()["median_score_out_of_5"] is None
+    dashboard = employer_read_models.dashboard("tenant_a")
+    assert dashboard.scored_session_count == 0
+    assert dashboard.awaiting_review == 0
+    assert dashboard.recent_sessions == []
 
     candidates = client.get("/v1/employer/candidates", headers=admin_headers)
     assert candidates.status_code == 200
     assert candidates.json()["items"] == []
-
-    reports = client.get("/v1/employer/reports", headers=admin_headers)
-    assert reports.status_code == 200
-    assert reports.json()["items"] == []
-    assert reports.json()["total"] == 0
-    assert reports.json()["stats"]["total"] == 0
 
     report_detail = client.get(
         f"/v1/employer/reports/{session_id}",
@@ -517,18 +503,6 @@ def test_preview_is_excluded_from_operational_counts_exports_and_review_queue(
         },
     )
     assert review.status_code == 404
-
-    reviewer = client.get(
-        "/v1/employer/reviewers/preview_reviewer",
-        headers=admin_headers,
-    )
-    assert reviewer.status_code == 404
-
-    anchor = client.get(
-        "/v1/employer/anchors/structured_reasoning",
-        headers=admin_headers,
-    )
-    assert anchor.status_code == 404
 
     dry_run = client.get(
         "/v1/dry-run-metrics/sessions.csv",

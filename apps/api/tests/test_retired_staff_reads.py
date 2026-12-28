@@ -1,8 +1,6 @@
 """L539/L541 staff reads over a retired score.
 
-The reviewer profile dimension bias leaves out a session whose served score is retired and counts it in
-retired_score_excluded_count. Every submission read mode refuses a retired session, as its rating does. The
-employer report detail of a Task 2 whose Task 1 score is retired serves no retired score, so it answers. Synthetic
+Every submission read mode refuses a retired session, as its rating does. The employer report detail of a Task 2 whose Task 1 score is retired serves no retired score, so it answers. Synthetic
 data only.
 """
 
@@ -45,31 +43,6 @@ def _review(session_id, reviewer_id, *, tenant_id="tenant_a"):
             composite_score=3.0, created_at=now, updated_at=now,
         ))
         db.commit()
-
-
-@pytest.mark.parametrize("protocol", CONSUMER_PROTOCOLS)
-def test_the_reviewer_profile_counts_a_retired_session_apart_from_dimension_bias(client, reviewer_headers, protocol):
-    live = _steps_session()
-    _review(live.id, "hiring_specialist_1")
-    retired = create_frozen_session(status="scored")
-    store_retired_score(retired.id, protocol=protocol)
-    _review(retired.id, "hiring_specialist_1")
-    # The same reviewer id in another tenant rates a retired session there; it stays out of this tenant's count.
-    other_headers = _other_tenant()
-    foreign = create_frozen_session(tenant_id="tenant_b", status="scored")
-    store_retired_score(foreign.id, protocol=protocol, tenant_id="tenant_b")
-    _review(foreign.id, "hiring_specialist_1", tenant_id="tenant_b")
-
-    profile = client.get("/v1/employer/reviewers/hiring_specialist_1", headers=reviewer_headers)
-
-    assert profile.status_code == 200, profile.text
-    payload = profile.json()
-    assert [(row["label"], row["n"]) for row in payload["dim_bias"]] == [("Discernment", 1)]
-    assert payload["retired_score_excluded_count"] == 1
-    assert payload["queue"]["done_count"] == 2
-    foreign_profile = client.get("/v1/employer/reviewers/hiring_specialist_1", headers=other_headers)
-    assert foreign_profile.status_code == 200, foreign_profile.text
-    assert (foreign_profile.json()["dim_bias"], foreign_profile.json()["retired_score_excluded_count"]) == ([], 1)
 
 
 @pytest.mark.parametrize("path", ["queued", "rated_twice"])

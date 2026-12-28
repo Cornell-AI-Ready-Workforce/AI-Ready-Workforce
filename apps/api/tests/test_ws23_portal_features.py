@@ -51,7 +51,6 @@ def test_hidden_api_features_precede_permissions_and_are_live(client, operator_h
     )
     for path in (
         "/v1/cases",
-        "/v1/employer/cases",
         "/v1/employer/review-queue",
         "/v1/jobs",
         "/v1/assessment-runs",

@@ -4,17 +4,15 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 import re
-from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import and_, case, func, or_, select, text
+from sqlalchemy import and_, case, func, select, text
 
 from app.db.router import get_session_for_tenant
 from app.repositories.serving_report_reads import serving_result_keys
 from app.repositories.session_reads import CaseIdentity, SessionIndexRead, recent_sessions, session_index
 from app.schemas.instrument_integrity import validated_snapshot_case
-from app.schemas.employer_report_stats import EmployerReportStats
 from app.schemas.score_protocols import retired_protocol_clause
 from app.models.assessments import (
     AssessmentParticipantModel,
@@ -35,25 +33,12 @@ from app.models.sessions import (
 )
 
 from app.content.formats import resolve_format
-from app.schemas.retention import (
-    AdminPolicy,
-)
 from app.schemas.cases import (
     CaseSpec,
 )
 from app.schemas.contracts import (
-    EmployerAnchorBand,
-    EmployerAnchorCitationRow,
-    EmployerAnchorCohortUsageRow,
-    EmployerAnchorDetailHeader,
-    EmployerAnchorDetailResponse,
-    EmployerAnchorHealthRow,
-    EmployerAnchorLineageVersion,
     EmployerCandidateListResponse,
     EmployerCandidateRow,
-    EmployerCaseDetailResponse,
-    EmployerCaseListItem,
-    EmployerCaseListResponse,
     EmployerCohortDashboardResponse,
     EmployerCohortDashStat,
     EmployerCohortRow,
@@ -61,37 +46,19 @@ from app.schemas.contracts import (
     EmployerRecentSession,
     EmployerReportDetailResponse,
     EmployerReportEvidenceSummary,
-    EmployerReportListResponse,
-    EmployerReportRow,
     EmployerReviewQueueItem,
     EmployerReviewQueueResponse,
-    EmployerWorkspaceSettingsResponse,
     HumanReviewRecord,
     ReportSummary,
     ReportSummaryDimension,
     ScoringVersionLock,
 )
-from app.schemas.employer_reviewer_profile import (
-    EmployerReviewerActivityRow,
-    EmployerReviewerAssignedCohort,
-    EmployerReviewerKpiTile,
-    EmployerReviewerProfileHeader,
-    EmployerReviewerProfileResponse,
-    EmployerReviewerQueueSummary,
-)
 from app.schemas.workspace import (
     Deliverable,
-)
-from app.schemas.identity import (
-    OrganizationRecord,
 )
 from app.schemas.sessions import (
     Session,
 )
-from app.schemas.task_families import (
-    TaskFamily,
-)
-from app.services.admin_policy import get_policy
 from app.services.ai_collaboration_signals import build_pro_intake_evidence_map
 from app.services.calibration_sample import DEFAULT_MIN_RATERS_PER_SESSION
 from app.services.candidate_workspace import workspace_service
@@ -100,36 +67,21 @@ from app.services.cowork_brief import cowork_deliverable_progress
 from app.services.cowork_session import is_cowork_workspace_session
 from app.services.deliverable_utils import list_session_deliverables
 from app.services.employer_report_scores import (
-    EMPTY_CASE_STATISTICS, case_statistics, display_score_stat, flag_count, histogram, median_float, percentile,
-    score_status,
+    flag_count, score_status,
 )
 from app.services.fluency_framework import FLUENCY_DEFINITIONS
-from app.services.instrument_snapshot import (
-    rubric_from_snapshot,
-)
 from app.services.llm_call_records import llm_usage_diagnostics_for_session
 from app.services.org_directory import (
     get_organization,
-    list_pending_invites,
-    list_team_members,
 )
 from app.services.participant_identity import participant_identities_by_session, participant_identity_for_session
 from app.services.report_diagnostics import report_diagnostics_from_events
 from app.services.retired_score_guard import report_unless_retired
-from app.services.reviewer_dim_bias import reviewer_dim_bias
-from app.repositories.runtime import case_repository, scoring_repository, session_repository, source_pack_repository
+from app.repositories.runtime import case_repository, scoring_repository, session_repository
 from app.services.public_scores import public_report, public_score_trigger_codes
 from app.services import staff_review_queries
 from app.repositories.store import store
-from app.repositories.tenant_config import get_tenant_config
 
-UNSUPPORTED_WORKSPACE_SETTINGS = [
-    "billing_plan",
-    "logo_upload",
-    "support_email",
-    "timezone",
-]
-DEFAULT_CASE_DURATION_MINUTES = 45
 
 
 def _now() -> datetime:
@@ -213,165 +165,7 @@ def _category_for_case(case: CaseSpec | CaseIdentity | None) -> str | None:
     return str(case.assessment_format).replace("_", " ").title()
 
 
-def _duration_for_case(case: CaseSpec) -> int:
-    part_minutes = [
-        part.time_limit_minutes
-        for part in case.parts
-        if part.time_limit_minutes is not None and part.time_limit_minutes > 0
-    ]
-    if part_minutes:
-        return sum(part_minutes)
-    for family in case_repository.list_task_families(case.tenant_id):
-        if family.case_id != case.id:
-            continue
-        variant_minutes = [
-            variant.estimated_minutes
-            for variant in family.variants
-            if variant.estimated_minutes is not None and variant.estimated_minutes > 0
-        ]
-        if variant_minutes:
-            return max(variant_minutes)
-    return DEFAULT_CASE_DURATION_MINUTES
-
-
-def _difficulty_for_case(case: CaseSpec) -> str | None:
-    difficulties: list[str] = []
-    for family in case_repository.list_task_families(case.tenant_id):
-        if family.case_id != case.id:
-            continue
-        for variant in family.variants:
-            if variant.difficulty_level and variant.difficulty_level not in difficulties:
-                difficulties.append(variant.difficulty_level)
-    if len(difficulties) == 1:
-        return difficulties[0].replace("_", " ").title()
-    if len(difficulties) > 1:
-        return "Mixed"
-    return None
-
-
-def _deliverable_filename(deliverable: str, material_title: str) -> str:
-    extension = Path(material_title).suffix
-    if not extension or deliverable.lower().endswith(extension.lower()):
-        return deliverable
-    return f"{deliverable}{extension}"
-
-
-def _case_contract_family(families: list[TaskFamily]) -> TaskFamily | None:
-    def precedence(family: TaskFamily) -> tuple[int, str]:
-        if family.status == "published" and family.template_lifecycle_status == "active":
-            rank = 0
-        elif family.status == "published":
-            rank = 1
-        elif family.status == "approved":
-            rank = 2
-        else:
-            rank = 3
-        return rank, str(family.id)
-
-    return min(families, key=precedence, default=None)
-
-
-def _task_family_deliverables(
-    case: CaseSpec,
-    families: list[TaskFamily],
-) -> list[dict[str, str]]:
-    rows: list[dict[str, str]] = []
-    seen: set[str] = set()
-    for family in families:
-        variants_by_id = {variant.id: variant for variant in family.variants}
-        for attempt in family.flow_config.attempts:
-            if attempt.source_pack_id is None:
-                continue
-            pack = source_pack_repository.get_pack(attempt.source_pack_id)
-            if pack is None or pack.tenant_id != case.tenant_id:
-                continue
-            material_by_deliverable = {
-                str(deliverable).strip(): material
-                for material in pack.materials
-                if material.metadata.get("candidate_visible") is True
-                and isinstance(
-                    deliverable := material.metadata.get("deliverable"),
-                    str,
-                )
-                and deliverable.strip()
-            }
-            variant = variants_by_id.get(attempt.task_variant_id) if attempt.task_variant_id is not None else None
-            ordered = [
-                deliverable
-                for deliverable in (variant.deliverables if variant is not None else [])
-                if deliverable in material_by_deliverable
-            ]
-            ordered.extend(
-                deliverable
-                for deliverable in material_by_deliverable
-                if deliverable not in ordered
-            )
-            for deliverable in ordered:
-                if deliverable in seen:
-                    continue
-                material = material_by_deliverable[deliverable]
-                label = material.metadata.get("deliverable_label")
-                rows.append(
-                    {
-                        "title": _deliverable_filename(deliverable, material.title),
-                        "description": (
-                            label.strip()
-                            if isinstance(label, str) and label.strip()
-                            else deliverable.replace("_", " ").title()
-                        ),
-                        "type": deliverable,
-                    }
-                )
-                seen.add(deliverable)
-        if rows:
-            return rows
-    return []
-
-
-def _deliverables_for_case(
-    case: CaseSpec,
-    families: list[TaskFamily],
-) -> list[dict[str, str]]:
-    rows = _task_family_deliverables(case, families)
-    if rows:
-        return rows
-    for part in case.parts:
-        deliverable = part.deliverable_type or part.part_type
-        rows.append(
-            {
-                "title": part.title,
-                "description": part.description,
-                "type": str(deliverable),
-            }
-        )
-    if rows:
-        return rows
-    return []
-
-
-def _rubric_dimensions_for_case(case: CaseSpec, families: list[TaskFamily]) -> list[dict[str, str]]:
-    for family in families:
-        rubric = family.rubric or case_repository.get_rubric(family.rubric_id)
-        if rubric is None or not rubric.dimensions:
-            continue
-        total_weight = sum(max(dimension.weight, 0) for dimension in rubric.dimensions)
-        if total_weight <= 0:
-            return []
-        return [
-            {
-                "key": dimension.key,
-                "label": dimension.key.replace("_", " ").title(),
-                "weight": (
-                    f"{round(100 * max(dimension.weight, 0) / total_weight)}%"
-                ),
-                "description": dimension.anchor,
-            }
-            for dimension in rubric.dimensions
-        ]
-    return []
-
-
-def _report_facts(tenant_id: str, *, session_ids=None, include_revoked: bool = False):
+def _report_facts(tenant_id: str, *, session_ids=None):
     results = serving_result_keys(tenant_id)
     retired = retired_protocol_clause(ScoreResultModel.scoring_protocol)
     query = select(
@@ -386,8 +180,7 @@ def _report_facts(tenant_id: str, *, session_ids=None, include_revoked: bool = F
     ).outerjoin(results, results.c.session_id == SessionModel.id).outerjoin(ScoreResultModel, and_(
         ScoreResultModel.tenant_id == tenant_id, ScoreResultModel.id == ReportModel.score_result_id,
     ))
-    conditions = _reportable_session_conditions(tenant_id)
-    query = query.where(*(conditions[:3] if include_revoked else conditions))
+    query = query.where(*_reportable_session_conditions(tenant_id))
     if session_ids is not None:
         query = query.where(SessionModel.id.in_(session_ids))
     facts = query.subquery()
@@ -403,22 +196,6 @@ def _report_facts(tenant_id: str, *, session_ids=None, include_revoked: bool = F
         scoring_repository.get_report(UUID(broken_id))
         raise RuntimeError("session_report_facts_integrity_mismatch")
     return facts
-
-
-def _case_statistics(tenant_id: str, case_id: UUID | None = None) -> defaultdict[UUID, dict[str, Any]]:
-    facts = _report_facts(tenant_id)
-    query = select(
-        facts.c.case_id, func.count(),
-        func.percentile_disc(0.5).within_group(facts.c.score),
-        func.percentile_disc(0.5).within_group(facts.c.score.desc()),
-        func.count().filter(facts.c.retired_score),
-    ).group_by(facts.c.case_id)
-    if case_id is not None:
-        query = query.where(facts.c.case_id == str(case_id))
-    with get_session_for_tenant(tenant_id) as db:
-        # Select the middle values in SQL, then retain Python's original midpoint
-        # arithmetic. percentile_cont interpolation can change rounding at ties.
-        return defaultdict(lambda: EMPTY_CASE_STATISTICS, {UUID(key): case_statistics(*row) for key, *row in db.execute(query)})
 
 
 def _open_review_count(tenant_id: str) -> int:
@@ -442,27 +219,6 @@ def _parse_datetime(value: datetime | str) -> datetime:
     if parsed.tzinfo is None:
         return parsed.replace(tzinfo=timezone.utc)
     return parsed
-
-
-def _format_short_date(dt: datetime) -> str:
-    return dt.strftime("%b %d").replace(" 0", " ")
-
-
-def _relative_label(dt: datetime) -> str:
-    delta = _now() - _parse_datetime(dt)
-    seconds = max(0, int(delta.total_seconds()))
-    if seconds < 60:
-        return "just now"
-    minutes = seconds // 60
-    if minutes < 60:
-        return f"{minutes}m ago"
-    hours = minutes // 60
-    if hours < 24:
-        return f"{hours}h ago"
-    days = hours // 24
-    if days < 14:
-        return f"{days}d ago"
-    return _format_short_date(dt)
 
 
 def _review_status_for_session(
@@ -614,56 +370,6 @@ def dashboard(tenant_id: str) -> EmployerDashboardResponse:
         in_flight_jobs=in_flight,
         scored_session_count=scored_count,
         recent_sessions=recent,
-    )
-
-
-def cases_index(tenant_id: str) -> EmployerCaseListResponse:
-    families = case_repository.list_task_families(tenant_id)
-    by_case: dict[UUID, list] = defaultdict(list)
-    for family in families:
-        by_case[family.case_id].append(family)
-    statistics = _case_statistics(tenant_id)
-    items = [
-        EmployerCaseListItem(
-            id=case.id,
-            title=case.title,
-            status=case.status,
-            version=case.version,
-            category=_category_for_case(case) or "Case Study",
-            difficulty=_difficulty_for_case(case),
-            duration_minutes=_duration_for_case(case),
-            **statistics[case.id],
-            task_family_count=len(by_case.get(case.id, [])),
-            published_task_family_count=sum(1 for item in by_case.get(case.id, []) if item.status == "published"),
-            updated_at=case.updated_at,
-            blueprint_validation_status=case.blueprint_validation.status,
-        )
-        for case in case_repository.list_cases(tenant_id)
-    ]
-    return EmployerCaseListResponse(items=sorted(items, key=lambda item: item.updated_at, reverse=True))
-
-
-def case_detail(tenant_id: str, case_id: UUID) -> EmployerCaseDetailResponse:
-    case = case_repository.get_case(case_id)
-    if case is None or case.tenant_id != tenant_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case not found")
-    families = [family for family in case_repository.list_task_families(tenant_id) if family.case_id == case_id]
-    source_pack = source_pack_repository.get_pack(case.source_pack_id) if case.source_pack_id is not None else None
-    if source_pack is not None and source_pack.tenant_id != tenant_id:
-        source_pack = None
-    statistics = _case_statistics(tenant_id, case_id)
-    contract_family = _case_contract_family(families)
-    contract_families = [contract_family] if contract_family is not None else []
-    return EmployerCaseDetailResponse(
-        case=case,
-        task_families=families,
-        source_pack=source_pack,
-        category=_category_for_case(case) or "Case Study",
-        difficulty=_difficulty_for_case(case),
-        duration_minutes=_duration_for_case(case),
-        **statistics[case.id],
-        deliverables=_deliverables_for_case(case, contract_families),
-        rubric_dimensions=_rubric_dimensions_for_case(case, contract_families),
     )
 
 
@@ -902,61 +608,6 @@ def candidates_index(tenant_id: str) -> EmployerCandidateListResponse:
         )
     items = sorted(grouped.values(), key=lambda item: item.last_activity, reverse=True)
     return EmployerCandidateListResponse(items=items, total=len(items), truncated=False)
-
-
-def reports_index(tenant_id: str) -> EmployerReportListResponse:
-    sessions = _reportable_sessions(tenant_id)
-    session_ids = select(SessionModel.id).where(*_reportable_session_conditions(tenant_id))
-    identities_by_session = participant_identities_by_session(tenant_id, session_ids)
-    reports = scoring_repository.get_reports(session_ids, tenant_id=tenant_id)
-    reviews = _review_records(tenant_id, session_ids)
-    rows: list[EmployerReportRow] = []
-    normalized_scores: list[float] = []
-    for session in sessions:
-        report = reports.get(session.id)
-        if report is None:
-            continue
-        overall_score = report.score_result.overall_score
-        score_out_of_5 = display_dimension_score(overall_score) if overall_score is not None else None
-        if overall_score is not None:
-            normalized_scores.append(overall_score)
-        case = _case_for_session(session)
-        identity = participant_identity_for_session(session, identities_by_session)
-        rows.append(
-            EmployerReportRow(
-                session_id=session.id,
-                candidate_id=session.candidate_id,
-                candidate_label=identity.candidate_label,
-                candidate_email=identity.candidate_email,
-                case_id=case.id if case is not None else None,
-                case_title=case.title if case is not None else None,
-                category=_category_for_case(case),
-                score_out_of_5=score_out_of_5,
-                review_status=_review_status_for_session(session.id, review_records=reviews),
-                date=report.score_result.scored_at,
-                score_status=score_status(report),
-            )
-        )
-    rows.sort(key=lambda item: item.date, reverse=True)
-    scores = [row.score_out_of_5 for row in rows if row.score_out_of_5 is not None]
-    stats = EmployerReportStats(
-        total=len(rows),
-        median_score_out_of_5=display_score_stat(median_float(normalized_scores)),
-        p25_score_out_of_5=display_score_stat(percentile(normalized_scores, 25)),
-        p75_score_out_of_5=display_score_stat(percentile(normalized_scores, 75)),
-        retired_score_excluded_count=sum(row.score_status is not None for row in rows),
-        awaiting_review=sum(1 for row in rows if row.review_status == "awaiting_review"),
-        in_review=sum(1 for row in rows if row.review_status == "in_review"),
-        review_complete=sum(1 for row in rows if row.review_status == "review_complete"),
-    )
-    return EmployerReportListResponse(
-        items=rows,
-        total=len(rows),
-        histogram=histogram(scores),
-        stats=stats,
-        total_runs_scanned=len(_assessment_run_by_id(tenant_id)),
-        truncated=False,
-    )
 
 
 def _report_attempt_2_delta_computed(session: Session) -> bool:
@@ -1296,255 +947,4 @@ def cohorts_dashboard(tenant_id: str) -> EmployerCohortDashboardResponse:
         stats=stats,
         cohorts=rows,
         last_refresh_label=f"Last refresh: {_now().strftime('%H:%M')} · API live",
-    )
-
-
-def _display_name_for_user(user_id: str, users: dict | None = None) -> str:
-    payload = users.get(user_id) if users is not None else store.users.get(user_id)
-    if isinstance(payload, dict):
-        display_name = str(payload.get("display_name") or "").strip()
-        if display_name:
-            return display_name
-    return user_id.replace("_", " ").replace("-", " ").title()
-
-
-def _email_local_for_user(user_id: str) -> str:
-    payload = store.users.get(user_id)
-    if isinstance(payload, dict):
-        email = str(payload.get("email") or "").strip()
-        if "@" in email:
-            return email.split("@", 1)[0]
-    return user_id.lower().replace("_", ".")
-
-
-def _compact_relative(dt: datetime) -> str:
-    label = _relative_label(dt)
-    return label[:-4] if label.endswith(" ago") else label
-
-
-def _reviewer_profile_records(tenant_id: str, records) -> list[dict]:
-    latest = select(records).where(records.c.composite_score.is_not(None)).order_by(
-        records.c.created_at.desc(), records.c.source, records.c.ordinal,
-    ).limit(10).subquery()
-    with get_session_for_tenant(tenant_id) as db:
-        rows = db.execute(select(SessionModel, latest).join(latest, SessionModel.id == latest.c.session_id).where(
-            SessionModel.tenant_id == tenant_id,
-        ).order_by(latest.c.created_at.desc(), latest.c.source, latest.c.ordinal)).mappings().all()
-        return [{key: row[key] for key in latest.c.keys()} | {
-            "session": Session.model_validate(store.sessions._serialize_row(row[SessionModel])),
-        } for row in rows]
-
-
-def _reviewer_activity(
-    records: list[dict],
-    tenant_id: str,
-    session_ids,
-) -> list[EmployerReviewerActivityRow]:
-    identities_by_session = participant_identities_by_session(tenant_id, session_ids)
-    rows: list[EmployerReviewerActivityRow] = []
-    for record in records[:10]:
-        session = record["session"]
-        identity = participant_identity_for_session(
-            session,
-            identities_by_session,
-        )
-        score = float(record["composite_score"])
-        case = _case_for_session(session)
-        rows.append(
-            EmployerReviewerActivityRow(
-                ts=_compact_relative(record["created_at"]),
-                verb="scored",
-                obj=identity.candidate_label,
-                meta=f"{score:.1f} · {case.title if case is not None else session.task_family_id}",
-                tone="good" if score >= 4.0 else ("warn" if score < 3.0 else "neutral"),
-            )
-        )
-    return rows
-
-
-def reviewer_profile(tenant_id: str, reviewer_id: str) -> EmployerReviewerProfileResponse:
-    query = staff_review_queries.review_records(tenant_id, reviewer_id)
-    # Preserve serving-report validation for dimension bias and note-only reviews.
-    _report_facts(tenant_id, include_revoked=True, session_ids=select(query.c.session_id).where(
-        or_(func.json_array_length(query.c.dimension_scores) > 0,
-            and_(query.c.source == 1, query.c.note.is_not(None), query.c.note != "")),
-    ))
-    with get_session_for_tenant(tenant_id) as db:
-        count, lower, upper = db.execute(select(
-            func.count(), func.percentile_disc(0.5).within_group(query.c.composite_score),
-            func.percentile_disc(0.5).within_group(query.c.composite_score.desc()),
-        ).where(query.c.composite_score.is_not(None))).one()
-        cohorts = [EmployerReviewerAssignedCohort(id=label, count_label=f"{n} / {n}")
-                   for label, n in sorted(db.execute(staff_review_queries.cohort_counts(query, tenant_id)).all())]
-    records = _reviewer_profile_records(tenant_id, query)
-    if not records:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reviewer profile not found")
-
-    display_name = _display_name_for_user(reviewer_id)
-    median_score = median_float([lower, upper]) or 0.0
-    pending = _open_review_count(tenant_id)
-    level = "L3" if count >= 50 else ("L2" if count >= 10 else "L1")
-    status_value = "onboarding"
-    last_scored = records[0]["created_at"]
-    kpis = [
-        EmployerReviewerKpiTile(label="Submissions", value=str(count), sub="reviewed in current tenant", tone="neutral"),
-        EmployerReviewerKpiTile(label="Median score", value=str(int(median_score + 0.5)), sub="of 5", tone="neutral"),
-        EmployerReviewerKpiTile(label="Disputes raised", value="0", sub="anchor disputes unavailable", tone="neutral"),
-        EmployerReviewerKpiTile(label="Disputes upheld", value="0 / 0", sub="not yet tracked", tone="neutral"),
-    ]
-    done_count = count
-    done_of = done_count + pending
-    dim_bias, retired_count = reviewer_dim_bias(query, tenant_id)
-    return EmployerReviewerProfileResponse(
-        header=EmployerReviewerProfileHeader(
-            reviewer_id=reviewer_id,
-            badge_id=f"r-{reviewer_id}",
-            name=display_name,
-            initials=_initials(display_name),
-            email_local=_email_local_for_user(reviewer_id),
-            status=status_value,
-            level=level,
-            level_label=f"{level} reviewer · {count} reviewed",
-            meta_line=f"{len(cohorts)} active cohorts · last scored {_relative_label(last_scored)}",
-        ),
-        kpis=kpis,
-        dim_bias=dim_bias,
-        activity=_reviewer_activity(records, tenant_id, {record["session"].id for record in records}),
-        queue=EmployerReviewerQueueSummary(
-            pending=pending,
-            done_count=done_count,
-            done_of=done_of,
-            eta_label="n/a" if pending == 0 else f"~{pending * 15}m remaining",
-        ),
-        cohorts=cohorts,
-        top_anchors=[],
-        retired_score_excluded_count=retired_count,
-    )
-
-
-def _anchor_slug(value: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_") or "anchor"
-
-
-def _rubric_anchor_text(record: dict, dimension_label: str) -> str | None:
-    session = record["session"]
-    rubric = rubric_from_snapshot(session.instrument_snapshot)
-    wanted = _anchor_slug(dimension_label)
-    for dimension in rubric.dimensions:
-        labels = {
-            _anchor_slug(dimension.key),
-            _anchor_slug(dimension.key.replace("_", " ").title()),
-        }
-        if wanted in labels:
-            return dimension.anchor
-    return None
-
-
-def _anchor_band_for_score(score: float) -> EmployerAnchorBand:
-    if score >= 4.0:
-        return EmployerAnchorBand(lo=4.0, hi=5.0)
-    if score >= 3.0:
-        return EmployerAnchorBand(lo=3.0, hi=3.9)
-    if score >= 2.0:
-        return EmployerAnchorBand(lo=2.0, hi=2.9)
-    return EmployerAnchorBand(lo=1.0, hi=1.9)
-
-
-def anchor_detail(tenant_id: str, anchor_id: str) -> EmployerAnchorDetailResponse:
-    records = staff_review_queries.review_records(tenant_id, anchor_id=_anchor_slug(anchor_id))
-    events_query = staff_review_queries.anchor_events(records, _anchor_slug(anchor_id))
-    with get_session_for_tenant(tenant_id) as db:
-        total, lower, upper, first_seen = db.execute(staff_review_queries.statistics_query(events_query, """
-            SELECT count(*), percentile_disc(0.5) WITHIN GROUP (ORDER BY score),
-                   percentile_disc(0.5) WITHIN GROUP (ORDER BY score DESC), min(created_at) FROM anchor_events
-        """)).one()
-        if not total:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Anchor detail not found")
-        rows = db.execute(staff_review_queries.statistics_query(events_query, """
-            SELECT * FROM anchor_events ORDER BY created_at DESC, source, ordinal, dimension_ordinal LIMIT 20
-        """)).mappings().all()
-        median_score = median_float([lower, upper]) or rows[0]["score"]
-        band = _anchor_band_for_score(median_score)
-        in_band = 0
-        histogram = [0] * 13
-        for bucket, count, band_count in db.execute(staff_review_queries.statistics_query(events_query, """
-            SELECT greatest(0, least(12, trunc(((score - 1.0) / 4.0) * 13)))::int, count(*),
-                   count(*) FILTER (WHERE score BETWEEN :lo AND :hi)
-            FROM anchor_events GROUP BY 1
-        """, lo=band.lo, hi=band.hi)):
-            histogram[bucket] = count
-            in_band += band_count
-        cohort_counts = dict(db.execute(staff_review_queries.cohort_counts(events_query, tenant_id)).all())
-    with get_session_for_tenant(tenant_id) as db:
-        sessions = {UUID(row.id): Session.model_validate(store.sessions._serialize_row(row))
-                    for row in db.scalars(select(SessionModel).where(
-                        SessionModel.tenant_id == tenant_id,
-                        SessionModel.id.in_({row["session_id"] for row in rows}),
-                    ))}
-    events = [dict(row) | {"record": dict(row) | {"session": sessions[UUID(row["session_id"])]}} for row in rows]
-    label = str(events[0]["label"])
-    in_band_rate = round((in_band / total) * 100)
-    misuse_rate = 100 - in_band_rate
-    canonical_text = _rubric_anchor_text(events[0]["record"], label)
-    if canonical_text is None:
-        canonical_text = f"Reviewers use this rubric anchor when scoring {label.lower()} evidence."
-
-    users = {row["id"]: row for row in store.users.get_many({event["record"]["reviewer_id"] for event in events[:20]})}
-    citations = [
-        EmployerAnchorCitationRow(
-            ts=_compact_relative(event["record"]["created_at"]),
-            reviewer_initials=_initials(_display_name_for_user(event["record"]["reviewer_id"], users)),
-            submission_id=str(event["record"]["session"].id),
-            score=round(float(event["score"]), 1),
-            note=str(event["record"].get("note") or f"Scored {label} at {float(event['score']):.1f}."),
-            flag=None if band.lo <= float(event["score"]) <= band.hi else "misuse",
-        )
-        for event in events[:20]
-    ]
-    return EmployerAnchorDetailResponse(
-        header=EmployerAnchorDetailHeader(
-            anchor_id=_anchor_slug(anchor_id),
-            label=label,
-            status="active",
-            version_label=f"v1 · since {_format_short_date(first_seen)}",
-            meta_line=(
-                f"{label} · score band {band.lo:.1f}-{band.hi:.1f} · "
-                f"cited {total}x across {len(cohort_counts)} cohorts"
-            ),
-        ),
-        canonical_text=canonical_text,
-        usage_hint=f"Use when a reviewer scores {label.lower()}. Scores in {band.lo:.1f}-{band.hi:.1f} are treated as in band.",
-        band=band,
-        histogram=histogram,
-        histogram_summary=f"n = {total} · in band {in_band_rate}% · misuse {misuse_rate}%",
-        citations=citations,
-        health=[
-            EmployerAnchorHealthRow(label="In-band rate", value=f"{in_band_rate}%", good=in_band_rate >= 80),
-            EmployerAnchorHealthRow(label="Misuse rate", value=f"{misuse_rate}%"),
-            EmployerAnchorHealthRow(label="Drift (90d)", value="+0.00"),
-        ],
-        cohort_usage=[
-            EmployerAnchorCohortUsageRow(cohort_id=cohort_id, citations=count)
-            for cohort_id, count in sorted(cohort_counts.items())
-        ],
-        lineage=[
-            EmployerAnchorLineageVersion(
-                label="v1",
-                date=_format_short_date(first_seen),
-                delta="derived from rubric dimension and reviewer citations",
-                latest=True,
-            )
-        ],
-    )
-
-
-def workspace_settings(tenant_id: str, role: str) -> EmployerWorkspaceSettingsResponse:
-    organization: OrganizationRecord = get_organization(tenant_id)
-    return EmployerWorkspaceSettingsResponse(
-        organization=organization,
-        tenant_config=get_tenant_config(tenant_id),
-        admin_policy=AdminPolicy.model_validate(get_policy(tenant_id).model_dump()),
-        team_members=list_team_members(tenant_id),
-        pending_invites=list_pending_invites(tenant_id) if role == "admin" else [],
-        unsupported_fields=UNSUPPORTED_WORKSPACE_SETTINGS,
     )

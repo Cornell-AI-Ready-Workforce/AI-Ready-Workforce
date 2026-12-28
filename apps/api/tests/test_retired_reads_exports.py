@@ -22,10 +22,11 @@ from test_ws23_employee_links import employee_assignment as employee_assignment,
 from test_ws23_scenarios import scenario_library as scenario_library
 from test_ws23_staff_auth import add_staff, bearer, complete
 
+from app.services import employer_read_models
 from app.db.session import SessionLocal
 from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import ScoreResultModel
-from app.repositories.runtime import case_repository, scoring_repository, session_repository
+from app.repositories.runtime import scoring_repository
 from app.repositories.store import store
 from app.schemas.contracts import Interpretation, Report, ReviewQueueItem
 from app.schemas.fairness import FairnessSmokeRunCreate
@@ -54,26 +55,11 @@ def test_employer_lists_mark_the_row_and_the_report_detail_answers_409(client, a
     scoring_repository.save_review_item(ReviewQueueItem(
         session_id=session_id, tenant_id="tenant_a", reason="mandatory_review_policy", created_by="test"))
 
-    recent = _row(client.get("/v1/employer/dashboard", headers=admin_headers).json()["recent_sessions"], session_id, "id")
+    recent = _row(employer_read_models.dashboard("tenant_a").model_dump(mode="json")["recent_sessions"], session_id, "id")
     assert recent["score_status"] == CODE and recent["status"] == "scored"
     queued = _row(client.get("/v1/employer/review-queue", headers=admin_headers).json()["items"], session_id)
     assert (queued["score_status"], queued["score_out_of_5"], queued["flag_count"]) == (CODE, None, 0)
-    reports = client.get("/v1/employer/reports", headers=admin_headers).json()
-    listed = _row(reports["items"], session_id)
-    assert (listed["score_status"], listed["score_out_of_5"]) == (CODE, None)
-    assert listed["candidate_label"] and listed["date"]
-    assert (reports["stats"]["median_score_out_of_5"], reports["stats"]["retired_score_excluded_count"]) == (None, 1)
-    assert reports["stats"]["total"] == len(reports["items"])
     _refused(client.get(f"/v1/employer/reports/{session_id}", headers=admin_headers), detail(protocol, dump=True))
-
-
-def test_case_statistics_count_the_retired_session_apart(client, admin_headers, retired_run):
-    case_id = case_repository.get_task_family(session_repository.get_session(retired_run["session_id"]).task_family_id).case_id
-    listed = _row(client.get("/v1/employer/cases", headers=admin_headers).json()["items"], case_id, "id")
-    detail = client.get(f"/v1/employer/cases/{case_id}", headers=admin_headers).json()
-    for statistics in (listed, detail):
-        assert (statistics["candidate_count"], statistics["median_score_out_of_5"],
-                statistics["retired_score_excluded_count"]) == (1, None, 1)
 
 
 def test_cohort_report_leaves_out_and_counts_a_retired_row(client, admin_headers, retired_run):

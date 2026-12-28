@@ -37,16 +37,6 @@ class SourcePackCreate(BaseModel):
     reviewer_note_visibility: ReviewerNoteVisibility = "staff_only"
 
 
-class MockSourcePackCreateRequest(BaseModel):
-    template_id: str
-    preset_id: str = "retention_drop"
-    company_context: str = "Synthetic B2B SaaS product team"
-    stakeholder_request: str = "Investigate why 30-day retention dropped in the mock cohort."
-    metric: str = "30-day retention"
-    business_constraint: str = "Use only generated synthetic assessment data."
-    difficulty: Literal["entry_level", "mid_level", "senior"] = "mid_level"
-
-
 class SourcePackUpdate(BaseModel):
     title: str | None = None
     description: str | None = None

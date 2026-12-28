@@ -82,12 +82,7 @@ SERVES_WITHOUT_SCORE = frozenset({
     "GET /v1/assessment-runs/{run_id}",
     "GET /v1/assessment-runs/{run_id}/export.csv",
     "GET /v1/dry-run-metrics/sessions.csv",
-    "GET /v1/employer/cases",
-    "GET /v1/employer/cases/{case_id}",
-    "GET /v1/employer/dashboard",
-    "GET /v1/employer/reports",
     "GET /v1/employer/review-queue",
-    "GET /v1/employer/reviewers/{reviewer_id}",
     "GET /v1/fairness/smoke-runs",
     "GET /v1/memory/entries",
     "GET /v1/operator/organizations/{organization_id}/portal-view/dashboard",
@@ -171,10 +166,8 @@ PENDING = frozenset({
     "GET /v1/dev/organizations",
     "POST /v1/dev/organizations/cleanup",
     "POST /v1/employee-links/inspect",
-    "GET /v1/employer/anchors/{anchor_id}",
     "GET /v1/employer/candidates",
     "GET /v1/employer/cohorts",
-    "GET /v1/employer/workspace-settings",
     "POST /v1/evidence-packets",
     "POST /v1/exports",
     "POST /v1/fairness/smoke-runs",
@@ -283,7 +276,6 @@ PENDING = frozenset({
     "GET /v1/sessions/{session_id}/workspace/thread-history",
     "GET /v1/source-packs",
     "POST /v1/source-packs",
-    "POST /v1/source-packs/mock",
     "GET /v1/source-packs/{pack_id}",
     "PATCH /v1/source-packs/{pack_id}",
     "POST /v1/source-packs/{pack_id}/approve",
@@ -315,4 +307,4 @@ DISPOSITIONS = {
     "not_applicable": NOT_APPLICABLE,
     "switches_score": SWITCHES_SCORE,
 }
-PENDING_CEILING = 173
+PENDING_CEILING = 170

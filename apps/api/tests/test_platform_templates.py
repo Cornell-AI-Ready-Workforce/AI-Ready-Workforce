@@ -163,10 +163,6 @@ def test_data_analyst_template_detail_includes_seed_case_and_governed_harness(cl
         "output_verification",
         "accountable_use",
     }.issubset(set(review_form["rubric_dimension_prompts"].keys()))
-    # Anchor links point at all three calibration tiers.
-    assert any("strong.json" in link for link in review_form["anchor_links"])
-    assert any("borderline.json" in link for link in review_form["anchor_links"])
-    assert any("weak.json" in link for link in review_form["anchor_links"])
     assert review_form["calibration_questions_used"]
 
 

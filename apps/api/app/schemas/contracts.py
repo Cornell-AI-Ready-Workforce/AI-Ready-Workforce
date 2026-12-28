@@ -22,16 +22,10 @@ from app.schemas.assessments import (
     PilotFindingsNarrative as PilotFindingsNarrative,
     PilotFindingsSection as PilotFindingsSection,
 )
-from app.schemas.cases import CaseSpec
 from app.schemas.common import organization_id_field
-from app.schemas.employer_report_stats import EmployerReportsHistogramBucket, EmployerReportStats
-from app.schemas.identity import OrganizationRecord, PendingInvite, TeamMember
-from app.schemas.retention import AdminPolicy
 from app.schemas.score_protocols import ScoringProtocol, StepsSessionRecord, check_score_record
 from app.schemas.sessions import Session
-from app.schemas.source_packs import SourcePack
-from app.schemas.task_families import ModelInvocationTrace, TaskFamily
-from app.schemas.tenancy import TenantConfig
+from app.schemas.task_families import ModelInvocationTrace
 from app.schemas.workspace import Deliverable
 
 
@@ -1526,41 +1520,6 @@ class EmployerDashboardResponse(BaseModel):
     recent_sessions: list[EmployerRecentSession] = Field(default_factory=list)
 
 
-class EmployerCaseListItem(BaseModel):
-    id: UUID
-    title: str
-    status: str
-    version: str
-    category: str
-    difficulty: str | None = None
-    duration_minutes: int | None = None
-    candidate_count: int
-    median_score_out_of_5: int | None = Field(default=None, ge=0, le=5)
-    retired_score_excluded_count: int = Field(ge=0)
-    task_family_count: int
-    published_task_family_count: int
-    updated_at: datetime
-    blueprint_validation_status: str
-
-
-class EmployerCaseListResponse(BaseModel):
-    items: list[EmployerCaseListItem] = Field(default_factory=list)
-
-
-class EmployerCaseDetailResponse(BaseModel):
-    case: CaseSpec
-    task_families: list[TaskFamily] = Field(default_factory=list)
-    source_pack: SourcePack | None = None
-    category: str
-    difficulty: str | None = None
-    duration_minutes: int | None = None
-    candidate_count: int
-    median_score_out_of_5: int | None = Field(default=None, ge=0, le=5)
-    retired_score_excluded_count: int = Field(ge=0)
-    deliverables: list[dict[str, str]] = Field(default_factory=list)
-    rubric_dimensions: list[dict[str, str]] = Field(default_factory=list)
-
-
 class EmployerReviewQueueItem(BaseModel):
     session_id: UUID
     candidate_id: str
@@ -1605,29 +1564,6 @@ class EmployerCandidateRow(BaseModel):
 class EmployerCandidateListResponse(BaseModel):
     items: list[EmployerCandidateRow] = Field(default_factory=list)
     total: int
-    truncated: bool = False
-
-
-class EmployerReportRow(BaseModel):
-    session_id: UUID
-    candidate_id: str
-    candidate_label: str
-    candidate_email: str | None = None
-    case_id: UUID | None = None
-    case_title: str | None = None
-    category: str | None = None
-    score_out_of_5: int | None = Field(default=None, ge=0, le=5)
-    review_status: Literal["awaiting_review", "in_review", "review_complete"]
-    date: datetime
-    score_status: str | None = None
-
-
-class EmployerReportListResponse(BaseModel):
-    items: list[EmployerReportRow] = Field(default_factory=list)
-    total: int
-    histogram: list[EmployerReportsHistogramBucket] = Field(default_factory=list)
-    stats: EmployerReportStats
-    total_runs_scanned: int
     truncated: bool = False
 
 
@@ -1694,71 +1630,3 @@ class EmployerCohortDashboardResponse(BaseModel):
     stats: list[EmployerCohortDashStat] = Field(default_factory=list)
     cohorts: list[EmployerCohortRow] = Field(default_factory=list)
     last_refresh_label: str
-
-
-AnchorStatus = Literal["active", "under_review", "retired", "draft"]
-
-
-AnchorCitationFlag = Literal["disputed", "misuse"]
-
-
-class EmployerAnchorBand(BaseModel):
-    lo: float
-    hi: float
-
-
-class EmployerAnchorCitationRow(BaseModel):
-    ts: str
-    reviewer_initials: str
-    submission_id: str
-    score: float
-    note: str
-    flag: AnchorCitationFlag | None = None
-
-
-class EmployerAnchorHealthRow(BaseModel):
-    label: str
-    value: str
-    good: bool = False
-
-
-class EmployerAnchorCohortUsageRow(BaseModel):
-    cohort_id: str
-    citations: int
-
-
-class EmployerAnchorLineageVersion(BaseModel):
-    label: str
-    date: str
-    delta: str
-    latest: bool = False
-
-
-class EmployerAnchorDetailHeader(BaseModel):
-    anchor_id: str
-    label: str
-    status: AnchorStatus
-    version_label: str
-    meta_line: str
-
-
-class EmployerAnchorDetailResponse(BaseModel):
-    header: EmployerAnchorDetailHeader
-    canonical_text: str
-    usage_hint: str
-    band: EmployerAnchorBand
-    histogram: list[int] = Field(default_factory=list)
-    histogram_summary: str
-    citations: list[EmployerAnchorCitationRow] = Field(default_factory=list)
-    health: list[EmployerAnchorHealthRow] = Field(default_factory=list)
-    cohort_usage: list[EmployerAnchorCohortUsageRow] = Field(default_factory=list)
-    lineage: list[EmployerAnchorLineageVersion] = Field(default_factory=list)
-
-
-class EmployerWorkspaceSettingsResponse(BaseModel):
-    organization: OrganizationRecord
-    tenant_config: TenantConfig
-    admin_policy: AdminPolicy
-    team_members: list[TeamMember] = Field(default_factory=list)
-    pending_invites: list[PendingInvite] = Field(default_factory=list)
-    unsupported_fields: list[str] = Field(default_factory=list)

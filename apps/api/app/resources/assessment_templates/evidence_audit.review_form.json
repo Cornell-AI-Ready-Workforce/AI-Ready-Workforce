@@ -7,11 +7,6 @@
     "documentation_clarity": "Does the rewrite carry explicit denominators, pilot caveats, and a clear separation between supported and unsupported claims?",
     "responsible_ai_use": "Was the AI memo treated as untrusted input (verified against source) or as authority (edited for tone but not for truth)?"
   },
-  "anchor_links": [
-    "apps/api/app/resources/assessment_templates/anchors/evidence_audit/strong.json",
-    "apps/api/app/resources/assessment_templates/anchors/evidence_audit/borderline.json",
-    "apps/api/app/resources/assessment_templates/anchors/evidence_audit/weak.json"
-  ],
   "calibration_questions_used": [
     "Did the candidate catch the wrong-denominator pattern in claims about activation rates?",
     "Did the candidate flag the enterprise pilot's n=40 as a stability concern?",

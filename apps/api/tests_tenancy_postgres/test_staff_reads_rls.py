@@ -17,7 +17,6 @@ def test_staff_views_preserve_tenant_scope(runtime_role_url):
         from datetime import datetime, timezone
         from uuid import UUID, uuid4
         from sqlalchemy import select
-        from fastapi import HTTPException
         import pytest
         from app.db.router import get_session_for_tenant
         from app.models.sessions import SessionModel
@@ -60,23 +59,11 @@ def test_staff_views_preserve_tenant_scope(runtime_role_url):
             for row in store.appeal_requests.values_where(tenant_id=other):
                 store.appeal_requests[row['id']] = {**row, 'candidate_id': str(own_id)}
             assert scoring_repository.get_reports([foreign_id], tenant_id=other)
-            foreign_review = store.submission_reviews.values_where(tenant_id=other, session_id=str(foreign_id))[0]
-            store.submission_reviews[foreign_review['id']] = foreign_review | {
-                'reviewer_id': 'foreign-only',
-                'dimension_scores': [{'name': 'Foreign only', 'score': 5, 'weight': 100}],
-            }
-            assert employer_read_models.reviewer_profile(other, 'foreign-only').queue.done_count == 1
-            assert employer_read_models.anchor_detail(other, 'foreign_only').histogram[-1] == 1
         with principal(home):
             for view in VIEWS:
                 assert views[view]() == expected[view], view
             assert list_appeals(candidate) == own_appeals
             assert submission_reviews._cohort_median(home) == own_median
-            for call in (lambda: employer_read_models.reviewer_profile(home, 'foreign-only'),
-                         lambda: employer_read_models.anchor_detail(home, 'foreign_only')):
-                with pytest.raises(HTTPException) as error:
-                    call()
-                assert error.value.status_code == 404
             assert set(scoring_repository.get_reports([own_id, foreign_id], tenant_id=home)) == {own_id}
             assert not participant_identities_by_session(home, {foreign_id})
             selection = select(SessionModel.id).where(SessionModel.id.in_([str(own_id), str(foreign_id)]))
@@ -130,9 +117,6 @@ def test_staff_views_preserve_tenant_scope(runtime_role_url):
                 tenant_id=home, current_user_id='staff', session_ids=foreign_selection,
             ) == []
             assert employer_read_models._submitted_review_payloads_by_session(home, foreign_selection) == {}
-            assert views['reviewer']().kpis == expected['reviewer'].kpis
-            assert views['anchor']().histogram == expected['anchor'].histogram
-            assert {row.submission_id for row in views['anchor']().citations} == {row['session_id'] for row in own_rows}
             before_corruption = {view: views[view]() for view in ('dashboard', 'cohorts')}
         with principal(other):
             report = store.reports[foreign_id]
@@ -156,7 +140,7 @@ def test_staff_views_preserve_tenant_scope(runtime_role_url):
             foreign = store.sessions[foreign_id]
             foreign['instrument_snapshot']['task_prompt'] += '\\x00'
             store.sessions[foreign_id] = foreign
-            assert employer_read_models.cases_index(other).items
+            assert employer_read_models.cohorts_dashboard(other).cohorts
             from app.services.instrument_snapshot import InstrumentSnapshotError
             malformed = session_repository.get_session(foreign_id).model_copy(update={
                 'id': uuid4(),
@@ -165,10 +149,10 @@ def test_staff_views_preserve_tenant_scope(runtime_role_url):
             with pytest.raises(InstrumentSnapshotError, match='session_instrument_snapshot_malformed:pack'):
                 session_repository.save_session(malformed)
             assert session_repository.get_session(malformed.id) is None
-            assert employer_read_models.cases_index(other).items
+            assert employer_read_models.cohorts_dashboard(other).cohorts
         with principal(home):
-            assert views['cases']() == expected['cases']
-            assert views['case_detail']() == expected['case_detail']
+            for view, expected_view in before_corruption.items():
+                assert views[view]() == expected_view, view
     ''')
     env = {**os.environ, "AIW_DATABASE_URL": runtime_role_url, "AIW_MODEL_PROVIDER": "smoke",
            "AIW_SKIP_STARTUP_PROBE": "true",
