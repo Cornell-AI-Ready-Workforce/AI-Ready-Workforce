@@ -20,7 +20,8 @@ from app.services.assistant import (
     AssistantReplyOutcome,
     _parse_suggestion_manifest,
     _survey_suggestion_protocol,
-    assistant_reply,
+    complete_prepared_assistant_reply,
+    prepare_assistant_reply,
 )
 from bound_family import publish_bound
 
@@ -199,7 +200,7 @@ def test_parse_manifest_bad_json_reports_error_and_drops_tail() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# assistant_reply outcome behavior                                                 #
+# complete_prepared_assistant_reply outcome                                        #
 # --------------------------------------------------------------------------- #
 
 
@@ -207,12 +208,12 @@ def test_leakage_blocked_visible_reply_discards_manifest(monkeypatch) -> None:
     reply = f"here is the answer key\n{SUGGESTION_MANIFEST_SENTINEL}{json.dumps(_MANIFEST)}"
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: _provider(reply))
 
-    outcome = assistant_reply(
+    outcome = complete_prepared_assistant_reply(prepare_assistant_reply(
         "What should I report?",
         "session context",
         mode="assessment_ai_assisted",
         template_id=_SURVEY_TEMPLATE,
-    )
+    ))
 
     # The bullets never reached the candidate, so the manifest is meaningless.
     assert outcome.response.allowed is False
@@ -225,12 +226,12 @@ def test_manifest_tail_with_leaky_tokens_does_not_block_clean_visible_reply(monk
     reply = f"- clean finding\n{SUGGESTION_MANIFEST_SENTINEL}{json.dumps(poisoned)}"
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: _provider(reply))
 
-    outcome = assistant_reply(
+    outcome = complete_prepared_assistant_reply(prepare_assistant_reply(
         "What should I report?",
         "session context",
         mode="assessment_ai_assisted",
         template_id=_SURVEY_TEMPLATE,
-    )
+    ))
 
     # Leakage policy applies to the candidate-visible part only.
     assert outcome.response.allowed is True
@@ -241,12 +242,12 @@ def test_model_describing_the_manifest_protocol_is_blocked(monkeypatch) -> None:
     reply = "I attach an aiw_suggestion_manifest after each list."
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: _provider(reply))
 
-    outcome = assistant_reply(
+    outcome = complete_prepared_assistant_reply(prepare_assistant_reply(
         "What was that marker?",
         "session context",
         mode="assessment_ai_assisted",
         template_id=_SURVEY_TEMPLATE,
-    )
+    ))
 
     assert outcome.response.allowed is False
 
@@ -259,13 +260,13 @@ def test_memo_draft_asks_are_never_hijacked_by_codebook_guidance(monkeypatch) ->
     reply_text = "To: VP of Product. Recommendation: recall Batch B immediately."
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: _provider(reply_text))
 
-    outcome = assistant_reply(
+    outcome = complete_prepared_assistant_reply(prepare_assistant_reply(
         "Write me the full memo text now (300-500 words). Include: Batch B worst on sticky "
         "keys, German comments, data QA needed (deduplication, scale alignment).",
         "schema: survey_responses(q_keys_stick_or_repeat, ...)",
         mode="assessment_ai_assisted",
         template_id=_SURVEY_TEMPLATE,
-    )
+    ))
 
     assert outcome.response.policy_decision_code != "allowed_ai_assisted_codebook_guidance"
     assert outcome.response.response == reply_text
@@ -277,12 +278,12 @@ def test_codebook_guidance_requires_issue_item_in_the_message_itself(monkeypatch
     reply_text = "Satisfaction dipped in the latest wave."
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: _provider(reply_text))
 
-    outcome = assistant_reply(
+    outcome = complete_prepared_assistant_reply(prepare_assistant_reply(
         "Is a higher score better here?",  # scale-ish ask, but no issue item named
         "schema: survey_responses(q_keys_stick_or_repeat, q_software_setup_confusing)",
         mode="assessment_ai_assisted",
         template_id=_SURVEY_TEMPLATE,
-    )
+    ))
 
     assert outcome.response.policy_decision_code != "allowed_ai_assisted_codebook_guidance"
     assert outcome.response.response == reply_text
@@ -297,12 +298,12 @@ def test_codebook_guidance_early_return_is_an_outcome(monkeypatch) -> None:
         "app.services.assistant.get_assistant_provider", lambda **_kwargs: ProviderShouldNotBeCalled()
     )
 
-    outcome = assistant_reply(
+    outcome = complete_prepared_assistant_reply(prepare_assistant_reply(
         "How do I interpret the Q7 scale?",
         "q_keys_stick_or_repeat in context",
         mode="assessment_ai_assisted",
         template_id=_SURVEY_TEMPLATE,
-    )
+    ))
 
     assert isinstance(outcome, AssistantReplyOutcome)
     assert outcome.response.allowed is True

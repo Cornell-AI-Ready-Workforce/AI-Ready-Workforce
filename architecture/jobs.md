@@ -41,6 +41,10 @@ Retired generation model mode:
 
 - A stored `generate` job with no authored content and no fixture mode fails on its next claim with `validation_error` and `generation_model_mode_retired`. It does not retry.
 
+Retired red-team and fairness jobs:
+
+- A stored `redteam` or `fairness_smoke_run` job fails on its next claim with `validation_error` and `job_type_retired`. It does not retry. Both types stay in the catalog, because a worker never claims an unregistered type. Completed jobs and stored run rows stay readable and stay in the exports.
+
 Failure diagnostics use `job_error_detail()` for job attempts, email
 deliveries, analytics delivery errors, service experiment budget errors, and error-detail logs.
 

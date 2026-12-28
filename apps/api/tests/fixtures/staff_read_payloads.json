@@ -4,7 +4,7 @@
       {
         "candidate_id": "SESSION-1",
         "created_at": "TIME+1.000000s",
-        "id": "UUID-4",
+        "id": "UUID-2",
         "organization_id": "tenant_a",
         "reason": "fixture",
         "resolution_note": null,
@@ -17,7 +17,7 @@
       {
         "candidate_id": "SESSION-0",
         "created_at": "TIME+0.000000s",
-        "id": "UUID-5",
+        "id": "UUID-3",
         "organization_id": "tenant_a",
         "reason": "fixture",
         "resolution_note": null,
@@ -36,7 +36,7 @@
         "actor_role": "admin",
         "created_at": "TIME+0.000000s",
         "entry_hash": "HASH",
-        "id": "UUID-6",
+        "id": "UUID-4",
         "metadata": {},
         "organization_id": "tenant_a",
         "prev_hash": "GENESIS",
@@ -48,7 +48,7 @@
         "actor_role": "admin",
         "created_at": "TIME+0.000002s",
         "entry_hash": "HASH",
-        "id": "UUID-7",
+        "id": "UUID-5",
         "metadata": {},
         "organization_id": "tenant_a",
         "prev_hash": "HASH",
@@ -403,54 +403,6 @@
     ],
     "scored_session_count": 2
   },
-  "fairness": [
-    [
-      {
-        "needs_human_review": false,
-        "overall_score": 0.7,
-        "session_id": "SESSION-1"
-      },
-      {
-        "needs_human_review": false,
-        "overall_score": 0.7,
-        "session_id": "SESSION-0"
-      }
-    ],
-    0,
-    0
-  ],
-  "fairness_list": [
-    {
-      "created_at": "TIME+1.000000s",
-      "created_by": null,
-      "evidence_refs": {
-        "analyzed_session_ids": []
-      },
-      "id": "UUID-2",
-      "organization_id": "tenant_a",
-      "request_id": null,
-      "scope": "tenant_all",
-      "score_status": null,
-      "status": "completed",
-      "submitted_job_id": null,
-      "summary": {},
-      "target_session_id": null
-    },
-    {
-      "created_at": "TIME+0.000000s",
-      "created_by": null,
-      "evidence_refs": {},
-      "id": "UUID-3",
-      "organization_id": "tenant_a",
-      "request_id": null,
-      "scope": "tenant_all",
-      "score_status": "scoring_protocol_retired",
-      "status": "completed",
-      "submitted_job_id": null,
-      "summary": null,
-      "target_session_id": null
-    }
-  ],
   "queue": {
     "items": [
       {

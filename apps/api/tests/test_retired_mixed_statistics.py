@@ -23,8 +23,6 @@ from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import CalibrationCohortModel, CalibrationScoreModel, ScoreResultModel, SubmissionReviewModel
 from app.repositories.runtime import session_repository
 from app.schemas.contracts import Interpretation, Report
-from app.schemas.fairness import FairnessSmokeRunCreate
-from app.services import fairness
 from app.services.cohort_report import REPORTING_FLOOR
 from app.services.evaluator_conformance_artifacts import scan_score_evaluator_conformance_artifacts
 
@@ -63,11 +61,6 @@ def test_every_statistic_of_a_mixed_tenant_counts_only_the_live_score(
     client, admin_headers, reviewer_headers, operator_headers,
 ):
     _, live, retired = _mixed_run(client, admin_headers)
-    smoke = fairness.create_fairness_smoke_run("tenant_a", FairnessSmokeRunCreate())
-    assert smoke.evidence_refs["analyzed_session_ids"] == [str(live)]
-    assert (smoke.summary["sample_size"], smoke.summary["retired_score_excluded_count"]) == (1, RETIRED_COUNT)
-    assert smoke.summary["group_metrics"]["overall"]["mean_score"] == LIVE_OVERALL
-
     scan = scan_score_evaluator_conformance_artifacts(tenant_id="tenant_a")
     assert (scan.score_result_count, scan.report_count) == (1, 1)
     assert not {violation.session_id for violation in scan.violations} & {str(item) for item in retired.values()}

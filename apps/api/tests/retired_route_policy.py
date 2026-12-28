@@ -35,7 +35,6 @@ REFUSES = frozenset({
     "GET /v1/employer/reports/{session_id}",
     "GET /v1/evidence-packets/{packet_id}",
     "GET /v1/exports/{run_id}",
-    "GET /v1/fairness/smoke-runs/{run_id}",
     # Staff only: a candidate gets the job status (200) before the check; it carries no score (jobs.py:144).
     "GET /v1/jobs/{job_id}/result",
     "GET /v1/memory/session-digests/{session_id}",
@@ -83,7 +82,6 @@ SERVES_WITHOUT_SCORE = frozenset({
     "GET /v1/assessment-runs/{run_id}/export.csv",
     "GET /v1/dry-run-metrics/sessions.csv",
     "GET /v1/employer/review-queue",
-    "GET /v1/fairness/smoke-runs",
     "GET /v1/memory/entries",
     "GET /v1/operator/organizations/{organization_id}/portal-view/dashboard",
     "GET /v1/org-portal/dashboard",
@@ -170,7 +168,6 @@ PENDING = frozenset({
     "GET /v1/employer/cohorts",
     "POST /v1/evidence-packets",
     "POST /v1/exports",
-    "POST /v1/fairness/smoke-runs",
     "GET /v1/generator-conversations",
     "POST /v1/generator-conversations",
     "GET /v1/generator-conversations/{conversation_id}",
@@ -242,11 +239,6 @@ PENDING = frozenset({
     "POST /v1/org-portal/staff",
     "POST /v1/org-portal/staff/{membership_id}/disable",
     "POST /v1/org-portal/staff/{membership_id}/setup-link",
-    "GET /v1/redteam/runs",
-    "POST /v1/redteam/runs",
-    "GET /v1/redteam/runs/{run_id}",
-    "GET /v1/release-gates/{gate_id}/snapshot",
-    "PUT /v1/release-gates/{gate_id}/snapshot",
     "GET /v1/reports/{session_id}/human-review",
     "POST /v1/reports/{session_id}/interpret",
     "GET /v1/sessions",
@@ -307,4 +299,4 @@ DISPOSITIONS = {
     "not_applicable": NOT_APPLICABLE,
     "switches_score": SWITCHES_SCORE,
 }
-PENDING_CEILING = 170
+PENDING_CEILING = 164

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
-from helpers import create_frozen_session, persist_scored_result, steps_score
+from helpers import create_frozen_session
 from research_export_helpers import export_job, research_export_storage  # noqa: F401
 from retired_rows import RETIRED, column_value, detail, label, store_retired_score
 from sqlalchemy import select, update
@@ -28,9 +28,7 @@ from app.models.assessments import AssessmentParticipantModel
 from app.models.entities import ScoreResultModel
 from app.repositories.runtime import scoring_repository
 from app.repositories.store import store
-from app.schemas.contracts import Interpretation, Report, ReviewQueueItem
-from app.schemas.fairness import FairnessSmokeRunCreate
-from app.services import fairness
+from app.schemas.contracts import ReviewQueueItem
 from app.services.calibration_sample import evaluate_calibration_sample
 from app.services.evaluator_conformance_artifacts import (
     _score_row_violation_reasons,
@@ -91,22 +89,6 @@ def test_dry_run_csv_and_calibration_rows_carry_the_code(client, admin_headers, 
     status = evaluate_calibration_sample(store, tenant_id="tenant_a")
     calibrated = _row([row.model_dump() for row in status.session_statuses], session_id)
     assert (calibrated["score_status"], calibrated["human_vs_model_agreement"]) == (CODE, None)
-
-
-def test_fairness_smoke_run_leaves_the_retired_score_out_and_counts_it(retired_run):
-    live = create_frozen_session(status="scored")
-    score = steps_score(live.id)
-    persist_scored_result(live.id, score, report=Report(
-        session_id=live.id, score_result=score, interpretation=Interpretation(summary="Synthetic summary.")))
-
-    run = fairness.create_fairness_smoke_run("tenant_a", FairnessSmokeRunCreate())
-
-    assert run.evidence_refs["analyzed_session_ids"] == [str(live.id)]
-    assert (run.summary["sample_size"], run.summary["retired_score_excluded_count"]) == (1, 1)
-    assert run.summary["group_metrics"]["overall"]["mean_score"] == round(score.overall_score, 3)
-    scoped = fairness.create_fairness_smoke_run(
-        "tenant_a", FairnessSmokeRunCreate(scope="session", target_session_id=retired_run["session_id"]))
-    assert (scoped.evidence_refs["analyzed_session_ids"], scoped.summary["retired_score_excluded_count"]) == ([], 1)
 
 
 def test_review_submission_and_export_bundle_answer_409(client, admin_headers, retired_run):

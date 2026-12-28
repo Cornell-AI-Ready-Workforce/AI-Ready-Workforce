@@ -6,7 +6,6 @@ from uuid import UUID, uuid4
 
 from app.schemas.run_arms import ConditionAssignment, FeedbackCondition
 from pydantic import (
-    AliasChoices,
     BaseModel,
     ConfigDict,
     Field,
@@ -1174,29 +1173,6 @@ class EvidencePacket(BaseModel):
     calibration: dict[str, Any] = Field(default_factory=dict)
     evidence_slice: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-
-class RedTeamRunCreate(BaseModel):
-    target_type: str
-    target_id: UUID
-
-
-class RedTeamRun(BaseModel):
-    id: UUID = Field(default_factory=uuid4)
-    tenant_id: str | None = Field(
-        default=None,
-        serialization_alias="organization_id",
-        validation_alias=AliasChoices("organization_id", "tenant_id"),
-    )
-    target_type: str
-    target_id: UUID
-    status: str
-    created_by: str | None = None
-    submitted_job_id: UUID | None = None
-    request_id: str | None = None
-    evidence_refs: dict[str, Any] = Field(default_factory=dict)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    findings: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ReviewQueueItem(BaseModel):

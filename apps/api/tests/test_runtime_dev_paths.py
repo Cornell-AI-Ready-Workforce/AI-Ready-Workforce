@@ -33,7 +33,6 @@ def test_makefile_contains_hybrid_local_targets():
         "audit-prev-hash-uniqueness-check:",
         "migration-head-check:",
         "audit-chain-check:",
-        "fairness-smoke-artifact-check:",
         "evaluator-conformance-check:",
         "assessment-calibration-sample-check:",
         "rebrand-contract-check:",
@@ -67,7 +66,6 @@ def test_makefile_contains_hybrid_local_targets():
     assert "check_migration_head.py" in content
     assert "check_audit_prev_hash_uniqueness.py" in content
     assert "verify_tenant_audit_chain.py" in content
-    assert "check_fairness_smoke_artifact.py" in content
     assert "check_evaluator_conformance_artifacts.py" in content
     assert "check_calibration_sample.py" in content
     assert "check_rebrand_contract.py" in content

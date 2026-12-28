@@ -78,9 +78,6 @@ SCORE_DERIVED_JOBS = {
     "interpretation_generate": (_create_scored_session, _post("/v1/reports/{sid}/interpret",
                                                               lambda sid: {"focus_dimensions": ["Diligence"]}),
                                 lambda result: result["breakdown"]["dimension_scores"]["diligence"] is not None),
-    "fairness_smoke_run": (_create_scored_session, _post("/v1/fairness/smoke-runs",
-                                                         lambda sid: {"scope": "target_session", "target_session_id": sid}),
-                           lambda result: result["summary"]["group_metrics"]["overall"]["mean_score"] is not None),
     # A steps_v1 score holds no trigger codes, the digest's only score content.
     "session_digest_refresh": (_create_scored_session, _submit_job,
                                lambda result: result["facts_json"]["trigger_codes"] == []),

@@ -19,7 +19,7 @@ def test_old_session_copies_jobs_and_archive_members_stay_retired(client, operat
     first, _, _, chunk = imported_pair(client, operator_headers, monkeypatch)
     sid = str(first.id)
     memory_ids = _digest(first.id)
-    fairness_id = _fairness_run([sid], target=sid)
+    _fairness_run([sid], target=sid)
     jobs = [store_job(kind, sid, request=request, result=result) for kind in
             ("interpretation_generate", "session_digest_refresh", "fairness_smoke_run")
             for request, result in [job_payloads(kind, sid, uuid4(), MOVES)]]
@@ -31,7 +31,7 @@ def test_old_session_copies_jobs_and_archive_members_stay_retired(client, operat
                                        payload=view.model_dump(mode="json")))
     assert switch(client, operator_headers, chunk).status_code == 200
     paths = [f"/v1/reports/{sid}/interpretations/{view.view_id}", f"/v1/memory/session-digests/{sid}",
-             f"/v1/fairness/smoke-runs/{fairness_id}", *[f"/v1/jobs/{job}/result" for job in jobs]]
+             *[f"/v1/jobs/{job}/result" for job in jobs]]
     for path in paths:
         response = client.get(path, headers=admin_headers)
         assert response.status_code == 409, (path, response.text)

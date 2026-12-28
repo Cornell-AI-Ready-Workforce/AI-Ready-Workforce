@@ -21,6 +21,14 @@ Last verified: 2026-12-28 (workspace runtime profile removed; Task 2 launch refu
 - Breaking: removes `review_form.anchor_links` from `GET /v1/assessment-templates/{template_id}`. The files
   it named were served only by the removed anchors route.
 - Breaking: removes `POST /v1/source-packs/mock`. `POST /v1/source-packs` creates a pack.
+- Breaking: removes the red-team, fairness and release-gate routes, which no web page or client calls:
+  `POST` and `GET /v1/redteam/runs`, `GET /v1/redteam/runs/{run_id}`, `POST` and
+  `GET /v1/fairness/smoke-runs`, `GET /v1/fairness/smoke-runs/{run_id}`,
+  `GET` and `PUT /v1/release-gates/{gate_id}/snapshot`.
+  - Stored runs stay in the database and in `GET /v1/operator/candidate-data.zip`. Stored job results stay
+    readable at `GET /v1/jobs/{job_id}/result`.
+  - A `redteam` or `fairness_smoke_run` job that is still in the queue fails on its next claim with
+    `validation_error` and `job_type_retired`. It does not retry.
 - `GET /v1/meta/version` includes the required boolean `production` from the API runtime mode.
 - `POST /v1/dev/organizations/cleanup` preserves the scenario library and returns HTTP 409 for an unsafe database target or a restricted scenario whose recipient would be removed.
 - `DELETE /v1/operator/organizations/{organization_id}/scenarios/{scenario_id}` accepts the optional query

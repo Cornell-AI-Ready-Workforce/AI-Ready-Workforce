@@ -49,6 +49,7 @@ _JOB_ERROR_CODES = frozenset({
     "instrument_source_pack_required", "instrument_task_variant_not_allowed_for_attempt",
     "instrument_task_variant_not_found", "interpretation_dimension_unknown_or_ambiguous",
     "invalid_message_role", "invalid_review_status", "job_retry_limit_exhausted", "job_runtime_exceeded",
+    "job_type_retired",
     "malformed_applied_changeset_progress", "malformed_artifact_revision", "malformed_change_set",
     "malformed_llm_call_record", "malformed_message_sequence", "malformed_stream_event",
     "malformed_stream_order", "malformed_stream_slice", "malformed_workspace_message",

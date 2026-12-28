@@ -169,16 +169,9 @@ def test_research_serving_row_and_candidate_archive_present_live_provenance(prom
 
 
 def test_join_readers_use_the_promoted_report_pointer(client, admin_headers, reviewer_headers, operator_headers, promoted):
-    from app.schemas.fairness import FairnessSmokeRunCreate
-    from app.services import fairness
-
-    first, second, _ = promoted
-    smoke = fairness.create_fairness_smoke_run("tenant_a", FairnessSmokeRunCreate())
-    assert set(smoke.evidence_refs["analyzed_session_ids"]) == {str(first.id), str(second.id)}
-    assert smoke.summary["group_metrics"]["overall"]["mean_score"] == 0.8
     operator = client.get("/v1/operator/organizations/tenant_a", headers=operator_headers)
     assert operator.status_code == 200 and operator.json()["usage"]["reports_available"] == 2
-    no_marker(smoke.model_dump(mode="json"))
+    no_marker(operator.json())
 
 
 def test_export_job_adapter_builds_the_promoted_bundle(monkeypatch, promoted):

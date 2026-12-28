@@ -8,8 +8,7 @@ def bootstrap_published_session(client, admin_headers, *, idem="bootstrap-gen"):
     """Create → generate → review → publish a task family and open a session.
 
     Returns {"session_id", "case_id", "task_family_id"} of real, persisted rows
-    so tests can target genuine entities (e.g. red-team probes need a session
-    that actually exists).
+    so tests can target genuine entities.
     """
     from app.services.jobs import process_jobs_until_empty
     from bound_family import publish_bound

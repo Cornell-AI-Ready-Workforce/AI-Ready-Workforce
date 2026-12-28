@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from helpers import create_frozen_session
 from app.providers import ProviderOutput
 from app.schemas.sessions import AssistantResponse
-from app.services.assistant import AssistantReplyOutcome, assistant_reply
+from app.services.assistant import AssistantReplyOutcome, complete_prepared_assistant_reply, prepare_assistant_reply
 
 
 def test_assistant_request_passes_model_override_fields_to_assistant_service(client, candidate_headers, monkeypatch):
@@ -79,11 +79,11 @@ def test_assistant_prompt_stays_grounded_in_supplied_simulation(monkeypatch):
 
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: FakeAssistantProvider())
 
-    response = assistant_reply(
+    response = complete_prepared_assistant_reply(prepare_assistant_reply(
         "What should I check first?",
         "Simulation runtime context:\n- title: Assessment Core Task\n- scenario: weekly growth review readout",
         mode="assessment",
-    ).response
+    )).response
 
     assert response.allowed is True
     assert "Do not introduce unrelated domains" in captured["prompt"]
@@ -105,11 +105,11 @@ def test_assistant_output_sanitizes_hidden_scorer_artifacts(monkeypatch):
 
     monkeypatch.setattr("app.services.assistant.get_assistant_provider", lambda **_kwargs: LeakyAssistantProvider())
 
-    response = assistant_reply(
+    response = complete_prepared_assistant_reply(prepare_assistant_reply(
         "What should I check first?",
         "Simulation runtime context:\n- title: Assessment Core Task\n- missing_expected_events: verification_step_completed",
         mode="assessment",
-    ).response
+    )).response
 
     assert response.allowed is False
     assert response.policy_reason == "assistant_output_policy_violation"

@@ -20,7 +20,6 @@ from app.services import (
     assessment_runs_records as run_records,
     calibration_sample,
     employer_read_models,
-    fairness,
     submission_reviews,
 )
 from app.api.v1.endpoints import appeals, audit
@@ -108,10 +107,6 @@ def seed_staff_run(count, *, tenant_id="tenant_a", template=None, run=None, dist
         store.appeal_requests[appeal_id] = dict(id=str(appeal_id), tenant_id=tenant_id, session_id=str(sid),
                                                candidate_id=str(sid), reason="fixture", status="submitted",
                                                created_at=now + timedelta(seconds=index), updated_at=now)
-        fairness_id = uuid4()
-        store.fairness_smoke_runs[fairness_id] = dict(
-            id=str(fairness_id), tenant_id=tenant_id, scope="tenant_all", status="completed", summary={},
-            evidence_refs={"analyzed_session_ids": []} if index else {}, created_at=now + timedelta(seconds=index))
         for resource_type in ("assessment_run", "unrelated"):
             store.audit_logs.append(dict(id=str(uuid4()), tenant_id=tenant_id, actor_role="admin", action="fixture",
                                          resource_type=resource_type, resource_id=str(run.id), metadata={}, created_at=now))
@@ -119,7 +114,7 @@ def seed_staff_run(count, *, tenant_id="tenant_a", template=None, run=None, dist
 
 
 VIEWS = ["run", "dashboard", "cohorts", "candidates", "queue",
-         "calibration", "calibration_snapshot", "submission_snapshot", "fairness", "fairness_list", "appeals", "audit"]
+         "calibration", "calibration_snapshot", "submission_snapshot", "appeals", "audit"]
 
 
 def staff_views(run, template, tenant_id):
@@ -135,8 +130,6 @@ def staff_views(run, template, tenant_id):
         "calibration": lambda: calibration_sample.evaluate_calibration_sample(store, tenant_id=tenant_id),
         "calibration_snapshot": lambda: submission_reviews.get_calibration_snapshot("default", user),
         "submission_snapshot": lambda: submission_reviews.get_submission_snapshot(session_id, user),
-        "fairness": lambda: fairness._score_observations(tenant_id),
-        "fairness_list": lambda: fairness.list_fairness_smoke_runs_for_tenant(tenant_id),
         "appeals": lambda: appeals.list_appeals(user),
         "audit": lambda: audit.list_audit_logs(resource_type="assessment_run", action=None, user=user),
     }

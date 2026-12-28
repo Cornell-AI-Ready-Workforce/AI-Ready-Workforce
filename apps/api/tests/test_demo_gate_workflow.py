@@ -34,7 +34,7 @@ def test_makefile_has_production_pilot_gate_target():
 
     assert (
         "production-pilot-gate: runtime-role-check migration-head-check managed-provider-smoke generator-e2e-smoke "
-        "console-retirement-check demo-gate audit-chain-check fairness-smoke-artifact-check "
+        "console-retirement-check demo-gate audit-chain-check "
         "evaluator-conformance-check assessment-calibration-sample-check rebrand-contract-check aws-template-check "
         "aws-deploy-preflight analytics-delivery-check"
     ) in target_body
@@ -48,11 +48,8 @@ def test_makefile_has_production_pilot_gate_target():
     assert "apps/api/tests/test_admin_policies.py" in target_body
     assert "apps/api/tests/test_audit_integrity.py" in target_body
     assert "apps/api/tests/test_evidence_loops.py" in target_body
-    assert "apps/api/tests/test_fairness_read_endpoints.py" in target_body
-    assert "apps/api/tests/test_release_gates.py" in target_body
     assert "apps/api/tests/test_slo_probes.py" in target_body
     assert "check_evaluator_conformance_artifacts.py" in makefile
-    assert "check_fairness_smoke_artifact.py --create-run" in makefile
     assert "check_evaluator_conformance_artifacts.py --require-artifacts" in makefile
     assert "check_calibration_sample.py" in makefile
     assert "check_rebrand_contract.py" in makefile
@@ -74,7 +71,6 @@ def test_database_backed_release_targets_preserve_caller_database_urls():
         "runtime-role-check",
         "migration-head-check",
         "audit-chain-check",
-        "fairness-smoke-artifact-check",
         "evaluator-conformance-check",
         "assessment-calibration-sample-check",
     ):

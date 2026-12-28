@@ -40,7 +40,7 @@ from app.schemas.contracts import Interpretation, Report
 from app.services import analytics_delivery
 from app.core import analytics_events
 from app.db import analytics_outbox as outbox
-from app.services.assistant import assistant_reply
+from app.services.assistant import complete_prepared_assistant_reply, prepare_assistant_reply
 from app.core.analytics_delivery_config import AnalyticsDeliveryConfig, AnalyticsDeliveryConfigError
 
 
@@ -447,13 +447,13 @@ def test_litellm_completed_call_with_context_emits_ai_summary(client) -> None:
 
 
 def test_assistant_reply_with_session_context_emits_ai_summary(client) -> None:
-    response = assistant_reply(
+    response = complete_prepared_assistant_reply(prepare_assistant_reply(
         "Can you help check my assumptions?",
         "Session context: candidate has opened the brief and run one SQL query.",
         mode="practice",
         tenant_id="tenant_a",
         session_id="session_1",
-    ).response
+    )).response
     assert response.allowed is True
 
     with SessionLocal() as db:

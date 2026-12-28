@@ -1,19 +1,17 @@
-"""Evaluation job adapters for reports, evidence, fairness, and candidate feedback."""
+"""Evaluation job adapters for reports, evidence, and candidate feedback."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, NoReturn
 from uuid import UUID, uuid4
 
 from app.models.jobs import JobRunModel
 from app.schemas.contracts import InterpretationRequest
-from app.schemas.fairness import FairnessSmokeRunCreate
 from app.schemas.memory import MemoryAssemblerRequest
 from app.services.context_injection import append_context_trace
 from app.services.evaluation_job_support import get_evaluator_provider
 from app.services.evidence_packets import build_evidence_packet
 from app.services.exporting import build_export, persist_export_bundle
-from app.services.fairness import create_fairness_smoke_run
 from app.services.interpretation_views import create_interpretation_view
 from app.services.memory import memory_assembler
 from app.repositories.runtime import scoring_repository, session_repository
@@ -114,25 +112,12 @@ def _handle_interpretation_generate(job: JobRunModel) -> dict[str, Any]:
     return view.model_dump(mode="json")
 
 
-def _handle_fairness_smoke_run(job: JobRunModel) -> dict[str, Any]:
-    from app.services.jobs import _audit_system
+def _fail_retired_job(job: JobRunModel) -> NoReturn:
+    """Fail permanently: the red-team and fairness runs were removed, and an unregistered type stays queued.
 
-    payload = FairnessSmokeRunCreate.model_validate(job.request_payload)
-    run = create_fairness_smoke_run(
-        job.tenant_id,
-        payload,
-        created_by=job.created_by,
-        submitted_job_id=UUID(job.id),
-        request_id=job.request_payload.get("request_id"),
-    )
-    _audit_system(
-        job.tenant_id,
-        "fairness_smoke_run",
-        "fairness",
-        str(run.id),
-        {"scope": run.scope, "sample_size": run.evidence_refs["sample_size"]},
-    )
-    return run.model_dump(mode="json")
+    The ValueError classifies as validation_error, a permanent code, so the job never retries.
+    """
+    raise ValueError("job_type_retired")
 
 
 def _handle_feedback_chat_reply(job: JobRunModel) -> dict[str, Any]:
