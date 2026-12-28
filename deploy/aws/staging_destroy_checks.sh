@@ -68,7 +68,9 @@ check_snapshot_settings() {
 apply_destroy_plan() (
   # Bash 3.2 drops function locals before the EXIT trap on failure. The subshell scopes plan.
   umask 077
-  plan="$(mktemp "${TMPDIR:-/tmp}/aiw-destroy.XXXXXXXX")" || exit 2
+  # Terraform runs in another directory, so the path must be absolute.
+  temporary="$(cd "${TMPDIR:-/tmp}" && pwd)" || exit 2
+  plan="$(mktemp "$temporary/aiw-destroy.XXXXXXXX")" || exit 2
   trap 'rm -f "$plan"' EXIT
   staging_terraform plan -destroy -input=false -out="$plan" "$@" || exit 2
   check_snapshot_settings "$plan" || exit 2

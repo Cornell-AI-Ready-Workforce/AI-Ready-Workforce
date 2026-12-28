@@ -41,7 +41,7 @@ uv() { echo "unexpected uv: $*" >&2; return 99; }
 ''' + stubs)
     return subprocess.run(
         ["bash", str(repo / "deploy/aws/release_fast_lane.sh"), stage, SHA],
-        env={**os.environ, "BASH_ENV": str(bash_env), "FIXTURES": str(tmp_path),
+        env={**os.environ, "BASH_ENV": str(bash_env), "FIXTURES": str(tmp_path), "HOME": str(tmp_path),
              "AIW_FAST_LANE_CAFFEINATED": "1", "AIW_FAST_LANE_WORK": str(tmp_path / "work"),
              **(variables or {})},
         cwd=cwd, capture_output=True, text=True, timeout=5,

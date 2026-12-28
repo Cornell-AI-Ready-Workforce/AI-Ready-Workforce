@@ -125,6 +125,7 @@ scale_one_service() {
   echo "$STAGE OK"
 }
 
+# The caller reads the checked service data from stable_services.
 require_stable_services() {
   local live
   live="$(read_release_services "$@")" || { echo "cannot check ECS service stability" >&2; return 1; }
@@ -135,17 +136,19 @@ require_stable_services() {
     echo "$STAGE blocked: ECS services are not stable. Wait for the deployment or scaling activity to finish." >&2
     return 1
   }
+  stable_services="$live"
 }
 
 scale_services() {
   local sizes database_class maximum connections component count live
-  local updated="" status
+  local updated="" status stable_services before
   local -a services=(aiw-dedicated-worker aiw-dedicated-api aiw-dedicated-app)
   sizes="$(jq -ce --arg size "${STAGE#scale-}" '
     .[$size] | select(all(.worker, .api, .app; type == "number" and . > 0 and . == floor))
   ' deploy/aws/capacity.json)" || { echo "invalid $STAGE counts in capacity.json" >&2; return 1; }
 
   require_stable_services "${services[@]}" || return 1
+  before="$stable_services"
   read_scaling_limits "${services[@]}" || return 1
 
   if [[ "$STAGE" == scale-batch ]]; then
@@ -190,6 +193,13 @@ scale_services() {
   }
   live="$(read_release_services "${services[@]}")" || { echo "cannot verify ECS service counts" >&2; return 1; }
   jq -r '.services[] | "\(.serviceName) desired=\(.desiredCount) running=\(.runningCount)"' <<<"$live"
+  # The lock covers this machine only. A roll from elsewhere shows here as a new revision.
+  jq -e --argjson before "$before" 'all(.services[]; . as $now
+    | any($before.services[]; .serviceName == $now.serviceName and .taskDefinition == $now.taskDefinition))
+  ' <<<"$live" >/dev/null || {
+    echo "$STAGE failed: a service revision changed during the stage. Check the rollout, then run the stage again" >&2
+    return 1
+  }
   # An autoscaled service can rest anywhere inside its limits.
   jq -e --argjson sizes "$sizes" --argjson limits "$scaling_limits" --slurpfile capacity deploy/aws/capacity.json \
     --arg cluster "$CLUSTER" 'all(.services[];

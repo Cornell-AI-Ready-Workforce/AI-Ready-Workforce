@@ -91,8 +91,10 @@ in the last 30 minutes. The migrations role must own `sessions`. The task
 validates registry coverage under an exclusive table lock and rolls back.
 A failed check or lock timeout blocks scaling. The stage checks ECS stability
 again after the task, before changing limits or counts. Every scale stage
-confirms that the login belongs to `AIW_AWS_ACCOUNT_ID`. Keep deployments
-paused until scaling finishes. Both stages set [capacity](../../capacity.json) in worker,
+confirms that the login belongs to `AIW_AWS_ACCOUNT_ID`. Roll, restore
+and scale stages share a lock on one machine. The lock does not cover the deploy
+workflow or another machine, so keep deployments paused until scaling finishes.
+A scale stage fails at its end if a service revision changed meanwhile. Both stages set [capacity](../../capacity.json) in worker,
 API, app order and verify stable counts. With service autoscaling on, they move
 only its limits: `scale-batch` raises them to the batch counts and `scale-rest`
 restores the resting limits. A count above the new maximum falls to it at once,

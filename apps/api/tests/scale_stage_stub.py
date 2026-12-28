@@ -27,7 +27,7 @@ scenario = os.environ["SCENARIO"]
 args = sys.argv[1:]
 autoscaled = scenario.startswith("autoscaled")
 all_services = ["aiw-dedicated-" + name for name in ("worker", "api", "app")]
-single = "aiw-dedicated-" + os.environ["STAGE_NAME"].split("-")[1]
+single = "aiw-dedicated-" + os.environ["STAGE_NAME"].partition("-")[2].split("-")[0]
 
 
 def value(flag):
@@ -104,6 +104,8 @@ match args[:2]:
         services = args[args.index("--services") + 1:]
         assert services == all_services or services == [single]
         log("wait")
+        if scenario == "remote-roll":
+            (root / "rolled").touch()
         sys.exit(42 if scenario == "unstable" else 0)
     case ["ecs", "describe-services"]:
         names = args[args.index("--services") + 1:args.index("--output")]
@@ -114,7 +116,8 @@ match args[:2]:
             path = root / name
             count = int(path.read_text()) if path.exists() else (4 if scenario == "autoscaled-busy" else 1)
             services.append({"serviceName": path.name, "desiredCount": count,
-                             "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}]})
+                             "pendingCount": 0, "runningCount": count, "deployments": [{"status": "PRIMARY"}],
+                             "taskDefinition": "arn:2" if (root / "rolled").exists() else "arn:1"})
         if scenario == "rolling" or (scenario.endswith("late-roll") and (root / "checked").exists()):
             services[-1]["deployments"].append({"status": "ACTIVE"})
         if scenario == "autoscaled-worker-wait":

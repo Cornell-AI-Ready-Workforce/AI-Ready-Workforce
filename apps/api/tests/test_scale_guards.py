@@ -1,5 +1,6 @@
 """Check failure paths before, during and after a service count change."""
 
+import fcntl
 from pathlib import Path
 import re
 
@@ -141,3 +142,22 @@ def test_scale_rest_accepts_both_accounts_with_text_cli_default(tmp_path, monkey
     result, actions = run_scale(_run_lane, tmp_path, "scale-rest", "ok", require_actions=False)
     assert result.returncode == 0, result.stderr
     assert "open-work" in actions
+
+
+@pytest.mark.parametrize("stage", ["scale-batch", "scale-api-2", "roll", "roll-app", "restore"])
+def test_a_second_mutating_stage_stops_before_any_service_call(tmp_path, stage):
+    lock = tmp_path / ".cache/aiw-release/rollout.lock"
+    lock.parent.mkdir(parents=True)
+    with lock.open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        result, actions = run_scale(_run_lane, tmp_path, stage, "ok", require_actions=False)
+    assert result.returncode != 0
+    assert "cannot take the rollout lock" in result.stderr
+    assert actions == []
+
+
+def test_a_roll_from_elsewhere_during_the_stage_fails_it(tmp_path):
+    result, _actions = run_scale(_run_lane, tmp_path, "scale-batch", "remote-roll")
+    assert result.returncode != 0
+    assert "a service revision changed during the stage" in result.stderr
+    assert "scale-batch OK" not in result.stdout

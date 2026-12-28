@@ -103,6 +103,7 @@ esac
     )
     path = tmp_path / "path"
     if path.exists():
+        assert Path(path.read_text().strip()).is_absolute()
         assert not Path(path.read_text().strip()).exists()
     if state != "complete":
         assert result.returncode != 0
@@ -156,6 +157,13 @@ def test_destroy_requires_exact_readable_approval(tmp_path, approval):
     result, actions = run_destroy(tmp_path, state="declined", approval=approval)
     assert actions[-2:] == ["terraform plan", "terraform show"]
     assert "yes" in result.stderr
+
+
+def test_destroy_plan_path_is_absolute_with_a_relative_tmpdir(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", ".")
+    result, actions = run_destroy(tmp_path, state="complete")
+    assert result.returncode == 0, result.stderr
+    assert actions[-1] == "terraform apply"
 
 
 def test_deployment_role_can_create_and_tag_only_the_named_final_snapshot():
