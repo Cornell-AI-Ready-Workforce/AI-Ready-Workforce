@@ -160,11 +160,21 @@ def test_smoke_leaves_another_organizations_run_and_assignment_unchanged(
     assignment = assign(client, operator_headers, other, scenario).json()
     before = stored(ScenarioAssignmentModel, assignment["id"])
     run = stored(AssessmentRunModel, assignment["run_id"])
-    with pytest.raises(RuntimeError, match="another organization"):
-        seed_bundle(operator, _changed_folder(tmp_path) / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+    first = seed_bundle(operator, SMOKE / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+    assert first["scenario_id"] != scenario
+    denied = assign(client, operator_headers, other, first["scenario_id"], key="foreign")
+    assert denied.status_code == 409
+    assert denied.json()["error_code"] == "scenario_unavailable"
+    again = seed_bundle(operator, _changed_folder(tmp_path) / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+    assert (again["scenario_id"], again["source_version"]) == (first["scenario_id"], 2)
     assert stored(ScenarioAssignmentModel, assignment["id"]) == before
     assert stored(AssessmentRunModel, assignment["run_id"]) == run
     assert len(revisions(scenario)) == 1
+    cleanup = client.post("/v1/dev/organizations/cleanup", headers={"X-Bootstrap-Token": "aiw-bootstrap-dev"},
+                          json={"dry_run": False})
+    assert cleanup.status_code == 409
+    assert "restricted scenario" in cleanup.text
+    assert operator.get("/v1/operator/organizations/tenant_a/scenarios", step="verify preserved pin")["items"] == [again]
 
 
 def test_the_script_client_takes_any_listed_status(monkeypatch):
@@ -217,6 +227,7 @@ def test_seed_preflight_refuses_before_operator_writes(role, tenant, production)
         "/v1/auth/session": {"role": role, "organization_id": tenant},
         "/v1/meta/version": {"production": production} if production is not None else {},
     }[path]
+    operator.get.side_effect = admin.get.side_effect
     operator.post.side_effect = AssertionError("unexpected operator write")
     with pytest.raises(RuntimeError, match="seed"):
         seed_bundle(operator, SMOKE / "manifest.yaml", "target", admin=admin)
@@ -244,24 +255,45 @@ def test_repeat_seed_refuses_closed_run_or_lost_assignment(monkeypatch, closed):
     admin.patch.assert_not_called()
 
 
-def test_smoke_refuses_changed_bundle_with_another_follower():
+def test_smoke_import_and_replay_restrict_the_same_scenario(tmp_path):
     operator = Mock(base_url="http://local.test")
     admin = Mock(base_url=operator.base_url)
     admin.get.side_effect = lambda path, **kwargs: {
-        "/v1/auth/session": {"role": "admin", "organization_id": "target"},
+        "/v1/auth/session": {"role": "admin", "organization_id": "tenant_a"},
         "/v1/meta/version": {"production": False},
+        "/v1/assessment-runs/r": {"run": {"status": "active", "policy": {}}},
     }[path]
-    operator.get.side_effect = [
-        {"items": [{"id": "s", "slug": "seed-generator-smoke"}]},
-        {"items": [{"version": 1, "digest": "old"}]}, {"bundle": {}},
-    ]
-    operator.post.side_effect = [
-        {"organization_id": "library"}, {"scenario_id": "s"},
-        {"follow_latest": [{"organization_id": "other"}], "follow_latest_skipped": []},
-    ]
-    with pytest.raises(RuntimeError, match="another organization"):
-        seed_bundle(operator, SMOKE / "manifest.yaml", "target", admin=admin, smoke=True)
-    assert operator.post.call_args.kwargs["json_payload"]["dry_run"] is True
+    pin = {"id": "pin", "scenario_id": "s", "source_version": 1, "removed_at": None, "run_id": "r"}
+    registration = {"slug": "smoke-tenant-a-generator-smoke", "availability": "restricted",
+                    "organization_id": "tenant_a"}
+    listing = {"items": [pin]}
+    catalog = {"items": []}
+    operator.get.side_effect = lambda path, **kwargs: {
+        "/v1/meta/version": {"production": False},
+        "/v1/operator/scenarios": catalog,
+        "/v1/operator/scenario-library/scenarios/s/revisions": {"items": [{"version": 1, "digest": "old"}]},
+        "/v1/operator/scenario-library/scenarios/s/bundle?version=1": {"bundle": {}},
+        "/v1/operator/organizations/tenant_a/scenarios": listing,
+    }[path]
+    created = {"organization_id": "library"}
+    imported_seed = {"scenario_id": "s", "slug": registration["slug"], "version": 1}
+    latest = dict(pin, source_version=2, id="new")
+
+    def replace_pin(*args, **kwargs):
+        listing["items"] = [latest]
+        return dict(pin, removed_at="2026-12-28T00:00:00Z")
+
+    operator.post.side_effect = [created, imported_seed, pin, created, imported_seed,
+                                 {"version": 2, "digest": "new"}, pin, latest]
+    operator.request.side_effect = replace_pin
+    for folder in (SMOKE, _changed_folder(tmp_path)):
+        seed_bundle(operator, folder / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+        catalog["items"] = [dict(registration, id="s", organizations=[])]
+    imports = [call.kwargs["json_payload"] for call in operator.post.call_args_list if call.args[0].endswith("/import")]
+    assert len(imports) == 2
+    assert all(registration.items() <= payload.items() for payload in imports)
+    assert imports[1]["dry_run"] is True
+    assert sum(call.args[0] == "/v1/meta/version" for call in operator.get.call_args_list + admin.get.call_args_list) == 2
 
 
 def test_separate_checkouts_lock_the_same_origin_and_scenario(monkeypatch, tmp_path):
@@ -286,6 +318,11 @@ def test_separate_checkouts_lock_the_same_origin_and_scenario(monkeypatch, tmp_p
         with pytest.raises(RuntimeError, match="stop at lock"):
             seed_bundle(operator, folder / "manifest.yaml", "target", admin=admin)
     assert locks[0] == locks[1]
+    for host in ("localhost", "127.0.0.1", "[::1]"):
+        operator.base_url = admin.base_url = f"http://{host}:8881"
+        with pytest.raises(RuntimeError, match="stop at lock"):
+            seed_bundle(operator, SMOKE / "manifest.yaml", "target", admin=admin)
+    assert len(set(locks[-3:])) == 1
 
 
 @pytest.mark.parametrize("production", [True, False])
@@ -295,3 +332,18 @@ def test_version_reports_production_mode(monkeypatch, production):
 
     monkeypatch.setattr(meta.get_settings(), "runtime_env", RuntimeMode.PRODUCTION if production else RuntimeMode.TEST)
     assert meta.meta_version().production is production
+
+
+def test_unpin_reports_a_manual_replacement_between_replay_and_delete():
+    from scripts.seed_bundles import _assign_revision
+
+    operator = Mock()
+    old = {"id": "original", "source_version": 1, "scenario_id": "s", "removed_at": None}
+    replacement = dict(old, id="manual", source_version=2)
+    new = dict(replacement, id="new")
+    operator.get.side_effect = [{"items": [old]}, {"items": [new]}]
+    operator.post.side_effect = [old, new]
+    operator.request.return_value = dict(replacement, removed_at="2026-12-28T00:00:00Z")
+    with pytest.raises(RuntimeError, match="different assignment"):
+        _assign_revision(operator, "tenant_a", {"scenario_id": "s", "version": 2, "slug": "seed-test"}, {})
+    assert operator.post.call_count == 1

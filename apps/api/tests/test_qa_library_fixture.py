@@ -84,3 +84,14 @@ def test_fixture_requires_operator_password_before_any_request(monkeypatch, qa_o
 
     assert requests == []
     assert "AIW_PLATFORM_OPERATOR_PASSWORD" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("version", [{"production": True}, {}])
+def test_standalone_fixture_refuses_unverified_api_before_library_writes(monkeypatch, capsys, version):
+    operator = Mock()
+    operator.get.return_value = version
+    operator.post.side_effect = AssertionError("unexpected library write")
+    monkeypatch.setattr(module, "operator_client", Mock(return_value=operator))
+    assert module.main(["--base-url", "https://api.example.test"]) == 1
+    assert "non-production" in capsys.readouterr().err
+    assert operator.get.call_args.args == ("/v1/meta/version",)

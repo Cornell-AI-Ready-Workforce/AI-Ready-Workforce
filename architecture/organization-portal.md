@@ -92,20 +92,26 @@ Mutation/download routes are explicit BFF paths below
 
 ## Development seeds and cleanup
 
-Before writing to the library, bundle seeds verify the target organization's
-admin session and require `production: false` from `GET /v1/meta/version`.
-Smoke scripts preview changed bundles and stop if another organization follows
-the scenario. The preview and the push are separate requests.
+All seed imports require `production: false` from `GET /v1/meta/version`
+before writing to the library. Seeds that assign a scenario also verify the
+target organization's admin session. Smoke scripts register a separate
+`smoke-<organization>-<folder>` scenario restricted to that organization.
+Internal testing checks the local database target and API before bootstrap
+and verifies the admin session before writing fixture records.
 
 Local seeders lock assignment changes by API origin and scenario ID across
-checkouts. They verify the active assignment ID and revision and require an
-active run. The lock does not coordinate other machines or manual operator changes.
+checkouts. The lock treats `localhost`, `127.0.0.1` and `::1` as the same host
+on the same port. Seeders verify the active assignment ID and revision and
+require an active run. The lock does not coordinate other machines or manual
+operator changes. If a replacement wins the race before deletion, the seeder
+reports the mismatch after deletion and stops.
 
 The cleanup endpoint and CLI keep AIW Demo and the scenario library. Both refuse
 cleanup if a restricted scenario references an organization selected for removal.
 The runtime and owner URLs must identify the same loopback database. Accepted
 targets are the demo database `aiw_demo` on port 5433, QA database `aiw` on port
-55433, and ephemeral pytest databases on ports 5432 and 5433.
+55433, and ephemeral pytest databases on any explicit loopback port. Private
+pytest servers use random ports.
 
 ## Organization status
 

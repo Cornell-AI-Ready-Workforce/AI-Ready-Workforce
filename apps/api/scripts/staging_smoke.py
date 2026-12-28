@@ -16,7 +16,7 @@ from scripts.remote_gate_auth import (
     resolve_remote_gate_auth,
     validate_deployed_staff_session,
 )
-from scripts.seed_bundles import operator_client, seed_bundle
+from scripts.seed_bundles import SeedEnvironment, operator_client, seed_bundle
 
 
 BOOTSTRAP_ONLY_SMOKE_STEPS = (
@@ -174,9 +174,12 @@ def main() -> int:
     report.record_run("health")
     _require_ok(requests.get(f"{base_url}/health", timeout=10), step="health", expected_status=200)
     report.record_run("meta_version")
-    _require_ok(requests.get(f"{base_url}/v1/meta/version", timeout=10), step="meta_version", expected_status=200)
+    version = _require_ok(requests.get(f"{base_url}/v1/meta/version", timeout=10),
+                          step="meta_version", expected_status=200)
 
     if auth.mode == "bootstrap":
+        environment = SeedEnvironment()
+        environment.check_version(base_url, version)
         report.record_run("issue_admin_token")
         admin_token = _issue_token(
             base_url=base_url,
@@ -214,7 +217,8 @@ def main() -> int:
     assigned = None
     if auth.mode == "bootstrap":
         report.record_run("seed_bundle")
-        assigned = seed_bundle(operator_client(base_url), DEFAULT_MANIFEST, args.tenant_id, admin=admin, smoke=True)
+        assigned = seed_bundle(operator_client(base_url), DEFAULT_MANIFEST, args.tenant_id, admin=admin,
+                               smoke=True, environment=environment)
         report.record_run("score_assigned_run")
         result = score_assigned_run(admin, assigned["run_id"], base_url=base_url)
         print(f"staging smoke: score job {result['score_job_id']} completed")

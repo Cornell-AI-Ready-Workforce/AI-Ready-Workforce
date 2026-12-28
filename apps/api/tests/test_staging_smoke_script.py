@@ -32,7 +32,7 @@ def test_staging_smoke_bootstrap_uses_only_the_remote_api(monkeypatch, mode):
         token.json.return_value = {"access_token": "remote-token"}
         auth = [token, token]
     ok = Mock(status_code=200)
-    ok.json.return_value = {}
+    ok.json.return_value = {"production": False}
     responses = [ok, ok, *auth, RuntimeError("bootstrap complete")]
     with (
         patch("app.services.org_directory.ensure_organization", side_effect=AssertionError("local provisioning")),
@@ -253,7 +253,7 @@ def test_bootstrap_smoke_waits_for_a_worker_and_completes_a_score_job(
         assert [job.status for job in jobs] == ["completed", "completed"]
     assert "FULL PASS" in capsys.readouterr().out
     assigned = client.get(f"/v1/operator/organizations/{tenant_id}/scenarios", headers=operator_headers)
-    assert [item["scenario_slug"] for item in assigned.json()["items"]] == ["seed-generator-smoke"]
+    assert [item["scenario_slug"] for item in assigned.json()["items"]] == ["smoke-org-aiw-demo-generator-smoke"]
 
 
 def test_worker_health_timeout_rejects_a_successful_http_response():
@@ -307,7 +307,7 @@ def test_smoke_checks_http_200_results(monkeypatch, capsys, bootstrap, step, bad
     if step:
         checks[step] = bad
     responses = []
-    for payload in ({}, {}, {"items": [run]}, {}, *checks.values()):
+    for payload in ({}, {"production": False}, {"items": [run]}, {}, *checks.values()):
         response = Mock(status_code=200)
         response.json.return_value = payload
         responses.append(response)
@@ -319,3 +319,14 @@ def test_smoke_checks_http_200_results(monkeypatch, capsys, bootstrap, step, bad
     with pytest.raises(RuntimeError, match=step):
         staging_smoke.main()
     assert " PASS" not in capsys.readouterr().out
+
+@pytest.mark.parametrize("version", [{"production": True}, {}])
+def test_bootstrap_checks_environment_before_token_issuance(monkeypatch, version):
+    monkeypatch.setattr("sys.argv", ["smoke"])
+    monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
+    response = Mock(status_code=200)
+    response.json.side_effect = [{}, version]
+    monkeypatch.setattr(staging_smoke.requests, "get", Mock(return_value=response))
+    monkeypatch.setattr(staging_smoke, "_issue_token", Mock(side_effect=AssertionError("unexpected bootstrap")))
+    with pytest.raises(RuntimeError, match="non-production"):
+        staging_smoke.main()

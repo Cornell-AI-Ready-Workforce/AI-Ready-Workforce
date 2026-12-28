@@ -119,3 +119,10 @@ def test_cleanup_protects_library_before_removing_tenants(monkeypatch, restricte
     else:
         cleanup.cleanup_dev_organizations(dry_run=False)
         remove.assert_called_once_with(tenant_ids=["other"], removed_org_ids=["other"])
+
+
+def test_private_pytest_server_accepts_a_random_loopback_port():
+    from app.core.dev_cleanup_target import require_local_cleanup_target
+
+    target = "localhost:6543/aiw_test_main_123_deadbeef"
+    require_local_cleanup_target(f"postgresql+psycopg://runtime@{target}", f"postgresql+psycopg://owner@{target}")

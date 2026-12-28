@@ -230,3 +230,39 @@ def test_old_internal_run_names_the_local_database_reset(monkeypatch):
     monkeypatch.setattr(module, "list_assessment_runs", lambda **kwargs: [old])
     with pytest.raises(RuntimeError, match="IT-Populated.*reset the local database"):
         module._get_or_create_run(title=old.title, family_id=uuid4(), findings=True)
+
+
+@pytest.mark.parametrize("failure", ["remote", "owner", "production", "unknown", "wrong_org", "wrong_role"])
+def test_target_refusal_preserves_both_organizations(monkeypatch, failure):
+    from unittest.mock import Mock
+    from app.db import session
+
+    module = _load_module()
+    monkeypatch.setenv("AIW_RUNTIME_ENV", "dev")
+    local = "postgresql+psycopg://localhost:5433/aiw_demo"
+    remote = "postgresql+psycopg://remote.test:5433/aiw_demo"
+    monkeypatch.setattr(session.engine, "url", remote if failure == "remote" else local)
+    monkeypatch.setattr(session.settings, "database_owner_url", remote if failure == "owner" else None)
+    organizations = {"it_alpha": "Original Alpha", "it_beta": "Original Beta"}
+    before = organizations.copy()
+    monkeypatch.setattr(module, "ensure_organization", lambda key, **kw: organizations.update({key: kw["name"]}))
+    operator = Mock(base_url="http://testserver")
+    admin = Mock(base_url=operator.base_url)
+    admin.get.side_effect = operator.get.side_effect = lambda path, **kwargs: {
+        "/health": {"status": "ok"},
+        "/v1/meta/version": {} if failure == "unknown" else {"production": failure == "production"},
+        "/v1/auth/session": {
+            "role": "hiring_manager" if failure == "wrong_role" else "admin",
+            "organization_id": "it_beta" if failure == "wrong_org" else "it_alpha",
+        },
+    }[path]
+    monkeypatch.setattr(module, "operator_client", Mock(return_value=operator))
+    monkeypatch.setattr(module, "client_from_args", Mock(return_value=admin))
+    auth = ["--bootstrap-token", "bootstrap"] if failure == "production" else ["--token", "staff"]
+    args = module._parser().parse_args(["--base-url", operator.base_url, *auth])
+    with pytest.raises((ValueError, RuntimeError), match="local|database|non-production|admin"):
+        module.seed_internal_testing(args)
+    assert organizations == before
+    if failure == "production":
+        module.client_from_args.assert_not_called()
+    operator.post.assert_not_called()

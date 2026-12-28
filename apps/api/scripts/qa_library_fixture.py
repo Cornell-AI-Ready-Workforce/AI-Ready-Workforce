@@ -23,7 +23,7 @@ if str(SCRIPT_ROOT.parent) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT.parent))
 
 from scripts.generation_tooling import PipelineClient
-from scripts.seed_bundles import import_seed, operator_client
+from scripts.seed_bundles import SeedEnvironment, import_seed, operator_client
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8881"
 DEFAULT_FOLDER = REPO_ROOT / "examples/assessments/mint-manifests/generator-smoke"
@@ -34,10 +34,11 @@ def fixture_slug(letter: str) -> str:
 
 
 def seed_library(client: PipelineClient, *, folder: Path, count: int) -> dict[str, Any]:
+    environment = SeedEnvironment()
     scenarios = []
     for letter in string.ascii_uppercase[:count]:
         name = f"E2E library fixture {letter}"
-        imported = import_seed(client, folder, slug=fixture_slug(letter), name=name)
+        imported = import_seed(client, folder, slug=fixture_slug(letter), name=name, environment=environment)
         scenarios.append({"name": name, "scenario_id": imported["scenario_id"],
                           "slug": imported["slug"], "status": imported["status"]})
     return {"scenarios": scenarios}
