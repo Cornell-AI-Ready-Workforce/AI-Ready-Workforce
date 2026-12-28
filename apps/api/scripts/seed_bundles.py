@@ -11,7 +11,6 @@ import fcntl
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 import sys
 from typing import Any
@@ -107,6 +106,8 @@ def _update_seed(client: PipelineClient, scenario: dict, bundle: dict, headers: 
     latest = client.get(f"{path}/revisions", step=f"read {slug} revisions")["items"][-1]
     wanted = digest(bundle)
     if latest["digest"] != wanted:
+        if registration["availability"] == "restricted":
+            raise RuntimeError(f"{slug} changed after its import. Smoke never pushes a scenario")
         # A matching slug alone does not authorize overwriting an unrelated library scenario.
         original = client.get(f"{path}/bundle?version=1", step=f"read the original {slug} import")
         replay = client.post(
@@ -146,6 +147,9 @@ def import_seed(
     require_folder_unit(folder, bundle)
     if name is not None:
         bundle["manifest"]["name"] = name
+    if smoke_org is not None:
+        # One scenario for each organization and content. A push could reach an organization that an operator added.
+        slug += "-" + hashlib.sha256(f"{smoke_org}\n{digest(bundle)}".encode()).hexdigest()[:16]
     (environment or SeedEnvironment()).verify(client)
     registration = {"slug": slug, "availability": "all"}
     if smoke_org is not None:
@@ -192,11 +196,11 @@ def _assign_revision(client: PipelineClient, organization_id: str, seed: dict, a
                 # Replay the seed key to distinguish the old pin from a manual assignment.
                 if assign(item["source_version"])["id"] != item["id"]:
                     raise RuntimeError(f"{seed['slug']} has a different active assignment")
-                removed = client.request(
-                    "DELETE", f"{path}/{scenario_id}", expected_status=200, step="remove older seed pin",
+                # The server refuses the removal if another assignment replaced the pin meanwhile.
+                client.request(
+                    "DELETE", f"{path}/{scenario_id}?assignment_id={item['id']}", expected_status=200,
+                    step="remove older seed pin",
                 )
-                if removed["id"] != item["id"] or removed["source_version"] != item["source_version"]:
-                    raise RuntimeError(f"{seed['slug']} removed a different assignment. Check the organization's pin.")
     assigned = assign(version)
     if assigned["source_version"] != version or assigned["removed_at"] is not None:
         raise RuntimeError(f"{seed['slug']} has no active assignment for version {version}")
@@ -228,16 +232,12 @@ def seed_bundle(
     smoke: bool = False,
     environment: SeedEnvironment | None = None,
 ) -> dict[str, Any]:
-    """Assign a seed and set its run policy. Smoke scenarios belong to one organization."""
+    """Assign a seed and set its run policy. A smoke scenario belongs to one organization and one content."""
     if manifest.name != "manifest.yaml":
         raise ValueError(f"a seed folder holds its manifest as manifest.yaml: {manifest}")
     folder = manifest.parent
     _seed_preflight(client, admin, organization_id)
-    slug = f"seed-{folder.name}"
-    if smoke:
-        org = re.sub(r"[^a-z0-9]+", "-", organization_id.lower()).strip("-")
-        slug = f"smoke-{org}-{folder.name}"
-    seed = import_seed(client, folder, slug=slug, smoke_org=organization_id if smoke else None,
+    seed = import_seed(client, folder, slug=f"{'smoke' if smoke else 'seed'}-{folder.name}", smoke_org=organization_id if smoke else None,
                        environment=environment)
     arm = {"condition_assignment": "fixed", "feedback_condition": feedback_condition}
     # Unpin and assign are separate requests. Serialize local seeders so neither removes the other's new pin.

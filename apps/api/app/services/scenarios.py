@@ -301,13 +301,15 @@ def retire_scenario(operator, scenario_id):
     return read_scenario(operator, str(scenario_id))
 
 
-def remove_scenario(operator, tenant_id, scenario_id):
+def remove_scenario(operator, tenant_id, scenario_id, assignment_id=None):
     with operator_target(operator, tenant_id), shared_portal_session(tenant_id, write=True) as db:
         db.scalar(select(OrganizationModel).where(OrganizationModel.id == tenant_id).with_for_update())
         row = db.scalar(select(ScenarioAssignmentModel).where(ScenarioAssignmentModel.tenant_id == tenant_id,
             ScenarioAssignmentModel.scenario_id == str(scenario_id), ScenarioAssignmentModel.removed_at.is_(None)).with_for_update())
         if row is None:
             raise HTTPException(404, {'error_code': 'scenario_assignment_not_found', 'detail': 'Scenario is not assigned.'})
+        if assignment_id is not None and row.id != str(assignment_id):
+            raise HTTPException(409, {'error_code': 'scenario_assignment_changed', 'detail': 'Another assignment is active.'})
         row.removed_at = datetime.now(timezone.utc)
         append_operator_audit_in_session(db, actor_subject=operator.subject, action='scenario_remove', outcome='success', target_tenant_id=tenant_id)
         return assigned_dto(db, row)

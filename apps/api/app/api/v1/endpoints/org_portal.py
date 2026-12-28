@@ -390,8 +390,9 @@ def assign_scenario(organization_id: str, payload: ScenarioAssignRequest, operat
 
 
 @router.delete('/v1/operator/organizations/{organization_id}/scenarios/{scenario_id}')
-def remove_scenario(organization_id: str, scenario_id: UUID, operator: Operator) -> AssignedScenario:
-    return scenarios.remove_scenario(operator, organization_id, scenario_id)
+def remove_scenario(organization_id: str, scenario_id: UUID, operator: Operator,
+                    assignment_id: UUID | None = None) -> AssignedScenario:
+    return scenarios.remove_scenario(operator, organization_id, scenario_id, assignment_id)
 
 
 @router.post('/v1/operator/organizations/{organization_id}/scenarios/{scenario_id}/adopt')

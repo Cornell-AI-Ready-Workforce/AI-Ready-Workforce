@@ -6,6 +6,9 @@ Last verified: 2026-12-28 (workspace runtime profile removed; Task 2 launch refu
 
 - `GET /v1/meta/version` includes the required boolean `production` from the API runtime mode.
 - `POST /v1/dev/organizations/cleanup` preserves the scenario library and returns HTTP 409 for an unsafe database target or a restricted scenario whose recipient would be removed.
+- `DELETE /v1/operator/organizations/{organization_id}/scenarios/{scenario_id}` accepts the optional query
+  parameter `assignment_id`. If another assignment is active, the route returns HTTP 409 with
+  `scenario_assignment_changed` and removes nothing.
 
 ## Unreleased - 2026-12-25
 

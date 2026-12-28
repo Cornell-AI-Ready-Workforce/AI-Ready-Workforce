@@ -9,7 +9,7 @@ from unittest.mock import Mock
 import pytest
 import yaml
 from scenario_bundle_fixtures import SMOKE, family_row, imported, revisions
-from scripts.seed_bundles import import_seed, seed_bundle
+from scripts.seed_bundles import import_seed, read_folder, seed_bundle
 from test_authored_manifest_generation import _TestPipelineClient
 
 
@@ -166,7 +166,9 @@ def test_smoke_leaves_another_organizations_run_and_assignment_unchanged(
     assert denied.status_code == 409
     assert denied.json()["error_code"] == "scenario_unavailable"
     again = seed_bundle(operator, _changed_folder(tmp_path) / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
-    assert (again["scenario_id"], again["source_version"]) == (first["scenario_id"], 2)
+    assert again["scenario_id"] != first["scenario_id"]
+    assert [len(revisions(item["scenario_id"])) for item in (first, again)] == [1, 1]
+    assert seed_bundle(operator, SMOKE / "manifest.yaml", "tenant_a", admin=admin, smoke=True) == first
     assert stored(ScenarioAssignmentModel, assignment["id"]) == before
     assert stored(AssessmentRunModel, assignment["run_id"]) == run
     assert len(revisions(scenario)) == 1
@@ -174,7 +176,8 @@ def test_smoke_leaves_another_organizations_run_and_assignment_unchanged(
                           json={"dry_run": False})
     assert cleanup.status_code == 409
     assert "restricted scenario" in cleanup.text
-    assert operator.get("/v1/operator/organizations/tenant_a/scenarios", step="verify preserved pin")["items"] == [again]
+    pins = operator.get("/v1/operator/organizations/tenant_a/scenarios", step="verify preserved pins")["items"]
+    assert sorted(pin["id"] for pin in pins) == sorted([first["id"], again["id"]])
 
 
 def test_the_script_client_takes_any_listed_status(monkeypatch):
@@ -255,45 +258,26 @@ def test_repeat_seed_refuses_closed_run_or_lost_assignment(monkeypatch, closed):
     admin.patch.assert_not_called()
 
 
-def test_smoke_import_and_replay_restrict_the_same_scenario(tmp_path):
+def test_smoke_refuses_a_scenario_that_an_operator_changed(client, operator_headers, admin_headers, tmp_path):
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    first = seed_bundle(operator, SMOKE / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+    changed = read_folder(_changed_folder(tmp_path))
+    operator.post(f"/v1/operator/scenario-library/scenarios/{first['scenario_id']}/push", expected_status=200,
+                  step="push by hand", json_payload={"expected_version": 1, "bundle": changed, "dry_run": False})
+    with pytest.raises(RuntimeError, match="Smoke never pushes"):
+        seed_bundle(operator, SMOKE / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
+    assert len(revisions(first["scenario_id"])) == 2
+
+
+def test_smoke_accepts_a_long_organization_id(tmp_path):
     operator = Mock(base_url="http://local.test")
-    admin = Mock(base_url=operator.base_url)
-    admin.get.side_effect = lambda path, **kwargs: {
-        "/v1/auth/session": {"role": "admin", "organization_id": "tenant_a"},
-        "/v1/meta/version": {"production": False},
-        "/v1/assessment-runs/r": {"run": {"status": "active", "policy": {}}},
-    }[path]
-    pin = {"id": "pin", "scenario_id": "s", "source_version": 1, "removed_at": None, "run_id": "r"}
-    registration = {"slug": "smoke-tenant-a-generator-smoke", "availability": "restricted",
-                    "organization_id": "tenant_a"}
-    listing = {"items": [pin]}
-    catalog = {"items": []}
-    operator.get.side_effect = lambda path, **kwargs: {
-        "/v1/meta/version": {"production": False},
-        "/v1/operator/scenarios": catalog,
-        "/v1/operator/scenario-library/scenarios/s/revisions": {"items": [{"version": 1, "digest": "old"}]},
-        "/v1/operator/scenario-library/scenarios/s/bundle?version=1": {"bundle": {}},
-        "/v1/operator/organizations/tenant_a/scenarios": listing,
-    }[path]
-    created = {"organization_id": "library"}
-    imported_seed = {"scenario_id": "s", "slug": registration["slug"], "version": 1}
-    latest = dict(pin, source_version=2, id="new")
-
-    def replace_pin(*args, **kwargs):
-        listing["items"] = [latest]
-        return dict(pin, removed_at="2026-12-28T00:00:00Z")
-
-    operator.post.side_effect = [created, imported_seed, pin, created, imported_seed,
-                                 {"version": 2, "digest": "new"}, pin, latest]
-    operator.request.side_effect = replace_pin
-    for folder in (SMOKE, _changed_folder(tmp_path)):
-        seed_bundle(operator, folder / "manifest.yaml", "tenant_a", admin=admin, smoke=True)
-        catalog["items"] = [dict(registration, id="s", organizations=[])]
-    imports = [call.kwargs["json_payload"] for call in operator.post.call_args_list if call.args[0].endswith("/import")]
-    assert len(imports) == 2
-    assert all(registration.items() <= payload.items() for payload in imports)
-    assert imports[1]["dry_run"] is True
-    assert sum(call.args[0] == "/v1/meta/version" for call in operator.get.call_args_list + admin.get.call_args_list) == 2
+    operator.get.side_effect = [{"production": False}, {"items": []}]
+    operator.post.return_value = {"organization_id": "library"}
+    import_seed(operator, SMOKE, slug="smoke-generator-smoke", smoke_org="o" * 100)
+    sent = operator.post.call_args.kwargs
+    assert len(sent["headers"]["Idempotency-Key"]) <= 128
+    assert sent["json_payload"]["organization_id"] == "o" * 100
+    assert sent["json_payload"]["availability"] == "restricted"
 
 
 def test_separate_checkouts_lock_the_same_origin_and_scenario(monkeypatch, tmp_path):
@@ -334,16 +318,23 @@ def test_version_reports_production_mode(monkeypatch, production):
     assert meta.meta_version().production is production
 
 
-def test_unpin_reports_a_manual_replacement_between_replay_and_delete():
-    from scripts.seed_bundles import _assign_revision
+def test_unpin_keeps_an_assignment_that_replaced_the_old_pin(client, operator_headers, admin_headers, tmp_path):
+    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
+    old = seed_bundle(operator, SMOKE / "manifest.yaml", "tenant_a", admin=admin)
+    path = "/v1/operator/organizations/tenant_a/scenarios"
+    request = operator.request
+    replaced = []
 
-    operator = Mock()
-    old = {"id": "original", "source_version": 1, "scenario_id": "s", "removed_at": None}
-    replacement = dict(old, id="manual", source_version=2)
-    new = dict(replacement, id="new")
-    operator.get.side_effect = [{"items": [old]}, {"items": [new]}]
-    operator.post.side_effect = [old, new]
-    operator.request.return_value = dict(replacement, removed_at="2026-12-28T00:00:00Z")
-    with pytest.raises(RuntimeError, match="different assignment"):
-        _assign_revision(operator, "tenant_a", {"scenario_id": "s", "version": 2, "slug": "seed-test"}, {})
-    assert operator.post.call_count == 1
+    def replace_first(method, target, **kwargs):
+        if method != "DELETE":
+            return request(method, target, **kwargs)
+        client.delete(f"{path}/{old['scenario_id']}", headers=operator_headers).raise_for_status()
+        replaced.append(operator.post(path, expected_status=201, step="replace by hand",
+                                      json_payload={"scenario_id": old["scenario_id"]},
+                                      headers={"Idempotency-Key": "manual-pin"}))
+        return request(method, target, **kwargs)
+
+    operator.request = replace_first
+    with pytest.raises(RuntimeError, match="scenario_assignment_changed"):
+        seed_bundle(operator, _changed_folder(tmp_path) / "manifest.yaml", "tenant_a", admin=admin)
+    assert operator.get(path, step="read pins")["items"] == replaced

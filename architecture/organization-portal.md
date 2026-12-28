@@ -94,8 +94,9 @@ Mutation/download routes are explicit BFF paths below
 
 All seed imports require `production: false` from `GET /v1/meta/version`
 before writing to the library. Seeds that assign a scenario also verify the
-target organization's admin session. Smoke scripts register a separate
-`smoke-<organization>-<folder>` scenario restricted to that organization.
+target organization's admin session. Smoke scripts import a separate
+`smoke-<folder>-<digest>` scenario for each organization and folder content. It is
+restricted to that organization, and smoke never pushes a new version of it.
 Internal testing checks the local database target and API before bootstrap
 and verifies the admin session before writing fixture records.
 
@@ -103,8 +104,8 @@ Local seeders lock assignment changes by API origin and scenario ID across
 checkouts. The lock treats `localhost`, `127.0.0.1` and `::1` as the same host
 on the same port. Seeders verify the active assignment ID and revision and
 require an active run. The lock does not coordinate other machines or manual
-operator changes. If a replacement wins the race before deletion, the seeder
-reports the mismatch after deletion and stops.
+operator changes. The seeder sends the assignment ID with the
+removal, so the API refuses it with 409 if another assignment replaced the pin.
 
 The cleanup endpoint and CLI keep AIW Demo and the scenario library. Both refuse
 cleanup if a restricted scenario references an organization selected for removal.

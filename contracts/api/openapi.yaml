@@ -3198,6 +3198,15 @@ paths:
           type: string
           format: uuid
           title: Scenario Id
+      - name: assignment_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignment Id
       responses:
         '200':
           description: Successful Response

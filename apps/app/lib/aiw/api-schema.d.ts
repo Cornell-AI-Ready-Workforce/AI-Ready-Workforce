@@ -18101,7 +18101,9 @@ export interface operations {
     };
     remove_scenario_v1_operator_organizations__organization_id__scenarios__scenario_id__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                assignment_id?: string | null;
+            };
             header?: never;
             path: {
                 organization_id: string;

@@ -253,7 +253,8 @@ def test_bootstrap_smoke_waits_for_a_worker_and_completes_a_score_job(
         assert [job.status for job in jobs] == ["completed", "completed"]
     assert "FULL PASS" in capsys.readouterr().out
     assigned = client.get(f"/v1/operator/organizations/{tenant_id}/scenarios", headers=operator_headers)
-    assert [item["scenario_slug"] for item in assigned.json()["items"]] == ["smoke-org-aiw-demo-generator-smoke"]
+    [pin] = assigned.json()["items"]
+    assert pin["scenario_slug"].startswith("smoke-generator-smoke-")
 
 
 def test_worker_health_timeout_rejects_a_successful_http_response():
