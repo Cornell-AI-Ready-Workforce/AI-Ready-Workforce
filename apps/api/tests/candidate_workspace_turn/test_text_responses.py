@@ -66,7 +66,6 @@ def test_assistant_turn_persists_discussion_text_from_existing_candidate_message
     assert payload["message"]["metadata"]["response_class"] == "factual_or_check"
     assert payload["message"]["metadata"]["response_word_budget"] == 100
     assert payload["message"]["metadata"]["response_word_count"] == 12
-    assert "response_budget_compliant" not in payload["message"]["metadata"]
     assert "counts as factual_or_check" in captured["messages"][0]["content"]
     assert [tool["function"]["name"] for tool in captured["tools"]] == [
         "read",

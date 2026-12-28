@@ -169,9 +169,6 @@ describe("resolveCoworkBrief", () => {
   })
 
   it("maps the session status into the ready task", () => {
-    expect(resolveCoworkBrief(sessionWithValidBrief({ status: "submitted" })).status === "ready").toBe(
-      true,
-    )
     const submitted = resolveCoworkBrief(sessionWithValidBrief({ status: "submitted" }))
     if (submitted.status !== "ready") throw new Error("expected a ready brief")
     expect(submitted.task.status).toBe("in_review")

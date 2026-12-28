@@ -10,14 +10,6 @@ afterEach(() => {
 })
 
 describe("ThemeControl — quiet sun/moon toggle", () => {
-  it("renders a single icon toggle with no system option", () => {
-    render(<ThemeControl />)
-    // The dropdown is gone: exactly one control, no combobox, no "System" item.
-    expect(screen.getByRole("button", { name: "Switch to dark theme" })).toBeInTheDocument()
-    expect(screen.queryByRole("combobox")).toBeNull()
-    expect(screen.queryByText("System")).toBeNull()
-  })
-
   it("pins dark on first click from a system/light-resolved default and swaps the aria-label", () => {
     render(<ThemeControl />)
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }))

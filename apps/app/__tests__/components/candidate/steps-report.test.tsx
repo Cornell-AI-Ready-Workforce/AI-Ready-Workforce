@@ -7,10 +7,9 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 
 import { readingOrder } from "../../reading-order"
-import { renderWithQuery } from "../../render-with-query"
 import {
   STEPS_AF_NAMES,
   STEPS_LINE,
@@ -126,7 +125,6 @@ describe("steps_v1 report", () => {
         "Begin Task 2",
       ]
     `)
-    expect(screen.getAllByTestId("dimension-chip").map((chip) => chip.textContent)).toEqual(["3/5", "4/5", "2/5", "3/5"])
   })
 
   it("renders the Task 2 report with the change line, level changes and steps line, no level word and no bonus line", () => {
@@ -231,13 +229,6 @@ describe("steps_v1 report", () => {
       "Your level rose in 3 of 4 dimensions since Task 1.",
       LEVEL_CHANGES,
     ])
-  })
-
-  it("opens the feedback chat in arm 3 on Task 1, with a talk row on each card", async () => {
-    renderWithQuery(<SessionFeedbackView sessionId="session-1" snapshot={stepsTask1Snapshot("ai_feedback_chat")} timeLimitMinutes={30} />)
-    await waitFor(() => expect(screen.queryByText("Loading the chat")).toBeNull())
-    expect(screen.getByRole("heading", { name: "Chat about your feedback" })).toBeInTheDocument()
-    expect(screen.getAllByText("Let’s talk about this")).toHaveLength(4)
   })
 
   it("renders a one-skill report as one card with no overall block and no Overview link (L760)", () => {

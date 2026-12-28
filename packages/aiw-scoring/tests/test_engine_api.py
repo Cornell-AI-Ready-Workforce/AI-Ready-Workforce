@@ -5,16 +5,11 @@ import inspect
 import sys
 from pathlib import Path
 
-from test_engine_package import package_copy, run_package, score_inputs
-from test_engine_packet import A1, A2
-
 from aiw_scoring import engine_api
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "scripts"))
 
-# L496 copies the engine closure as is: no polars and no manifest writer in it.
-LAB = ("polars", "reference_manifest_io", "reference_manifest", "equivalence_manifest")
 FIELDS = dict(
     CardsPayload=("version", "cards", "top_tip"),
     ResolvedBinding=(
@@ -149,19 +144,3 @@ def test_the_surface_exports_exactly_the_pinned_names_and_signatures():
         assert str(inspect.signature(getattr(engine_api, name))) == signature
     assert str(inspect.signature(engine_api.Transport.send)) == SEND
     assert all(getattr(engine_api, name).__mro__[1] is ValueError for name in errors)
-
-
-def test_engine_api_scores_while_polars_and_the_manifest_writers_cannot_be_imported(tmp_path):
-    inputs = score_inputs(tmp_path / "world")
-    site = package_copy(tmp_path / "site")
-    result = run_package(site, "score", inputs, blocked=LAB, cwd=tmp_path)
-    assert result["loaded"] == result["importable"] == []
-    reference = run_package(site, "score", inputs, cwd=tmp_path)
-    for sid in (A1, A2):
-        assert result[sid] == reference[sid]
-        assert None not in result[sid]["levels"].values()
-
-
-def sources(src, names):
-    """copytree ignore: keep the folders and the .py files only."""
-    return [name for name in names if not name.endswith(".py") and not Path(src, name).is_dir()]

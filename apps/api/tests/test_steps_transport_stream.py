@@ -132,18 +132,6 @@ def test_parser_fragmentation_and_multiline_rejection():
         parser.feed(event({}).rstrip(b'\n') + b'\ndata: {}\n\n')
 
 
-@pytest.mark.parametrize('status', [401, 403, 429, 500])
-def test_non_200_status_and_sticky_auth_are_unchanged(status):
-    header = f'HTTP/1.1 {status} X\r\nContent-Length: 0\r\n\r\n'.encode()
-    route = Route([(0, header)])
-    transport = route.transport()
-    assert transport.send(body()).status == status
-    if status in (401, 403):
-        assert transport.send(body()).status == status
-    assert len(route.sockets) == 1
-
-
-
 def test_prompt_content_reasoning_and_error_text_never_reach_logs_or_records(caplog):
     caplog.set_level('INFO', logger='aiw.llm')
     sentinels = ['synthetic-private-input', 'synthetic-private-output', 'synthetic-private-reasoning',

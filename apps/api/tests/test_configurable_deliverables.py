@@ -274,16 +274,6 @@ def test_each_task_labels_its_own_deliverables():
         check_task_feedback_labels(flow, tasks)
 
 
-def test_two_deliverables_of_one_task_may_not_share_a_label():
-    from app.services.feedback_labels import check_task_feedback_labels
-
-    flow = {**ACME_FLOW, "deliverable_labels": {**ACME_FLOW["deliverable_labels"], "welcome_email": "email",
-                                                "leader_note": "email"}}
-    tasks = {"attempt_1": _snapshot(flow, ["onboarding_plan", "welcome_email", "leader_note"])["pack"]["materials"]}
-    with pytest.raises(ValueError, match="^feedback_label_repeated:attempt_1:email$"):
-        check_task_feedback_labels(flow, tasks)
-
-
 @pytest.mark.parametrize("key", ["Deck_label", "deck", "welcome-email_label", "_label"])
 def test_label_keys_are_role_ids_with_the_label_suffix(key):
     from aiw_scoring.cards_b_prompts import CardsError, label_lists

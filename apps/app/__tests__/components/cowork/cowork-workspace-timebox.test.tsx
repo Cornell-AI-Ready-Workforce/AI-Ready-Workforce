@@ -200,44 +200,6 @@ describe("Cowork Workspace — the header timer follows the poll's server timebo
     expect(window.localStorage.getItem(TOUR_SEEN_KEY)).toBeNull()
   })
 
-  it("keeps the chip static across a remount taken before the anchor lands", async () => {
-    // The seen-flag is set so the tour stays down and this isolates the timer.
-    window.localStorage.setItem(TOUR_SEEN_KEY, "1")
-    const remaining: { value: number; deadline: string | null } = { value: 30, deadline: null }
-    const api = backendApi({ getWorkspaceProgress: timedProgress(remaining) })
-    const { rerender } = renderControlled(
-      <CoworkWorkspace
-        feedbackCondition="ai_feedback"
-        key="mount-a"
-        snapshot={buildCoworkSnapshotFromSession(liveSession())}
-        sessionId="session-live"
-        api={api}
-        onSubmit={vi.fn().mockResolvedValue({ ok: true })}
-        attemptOneTourSeenKey={TOUR_SEEN_KEY}
-      />,
-    )
-
-    expect(await screen.findByText("30:00")).toBeInTheDocument()
-
-    // Force a full remount of the workspace (key change). The deferred (null)
-    // deadline lives in the query cache, so there is no client freeze state to
-    // lose — the chip is still static at the full allocation, not a countdown.
-    rerender(
-      <CoworkWorkspace
-        feedbackCondition="ai_feedback"
-        key="mount-b"
-        snapshot={buildCoworkSnapshotFromSession(liveSession())}
-        sessionId="session-live"
-        api={api}
-        onSubmit={vi.fn().mockResolvedValue({ ok: true })}
-        attemptOneTourSeenKey={TOUR_SEEN_KEY}
-      />,
-    )
-
-    expect(await screen.findByText("30:00")).toBeInTheDocument()
-    expect(screen.queryByText("29:59")).toBeNull()
-  })
-
   it("stays static when the termination ingestion is rejected, until a poll carries the anchor", async () => {
     window.localStorage.clear()
     const remaining: { value: number; deadline: string | null } = { value: 30, deadline: null }

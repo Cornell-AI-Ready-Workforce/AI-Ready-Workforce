@@ -4,7 +4,6 @@ import pytest
 from draft7_fixture import FACTS, context, derive, empty, issue, mark
 from test_draft7_stage2_rules import failed
 
-from aiw_scoring.step_items_v6 import ITEMS
 from aiw_scoring.step_validation_v6 import validate_v6
 from aiw_scoring.tier_levels import derive_level, tiers_from_shares
 
@@ -123,8 +122,3 @@ def test_c3_tiers_ignore_dis8_dis9_and_use_own_run_shares():
     assert "dis_8_10" not in tiers
     assert tiers["dis_10"] == dict(tier="hard", guess=False)
     assert tiers["del_11"] == dict(tier="easy", guess=False)
-
-
-def test_c5_item_inventory_has_one_graded_item_and_no_inactive_library():
-    assert ITEMS["discernment"] == (*[f"dis_{i}" for i in range(1, 8)], "dis_8_10")
-    assert "dil_4" not in ITEMS["diligence"]

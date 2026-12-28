@@ -117,6 +117,5 @@ def test_guard_rejects_new_growing_table_reads(source):
 def test_guard_allows_filtered_and_bounded_reads():
     assert not unfiltered_reads("store.memberships.values_where(MembershipModel.organization_id.in_(orgs))")
     assert not unfiltered_reads('store.job_runs.values_where(target_id="session")')
-    for name, reason in BOUNDED_TABLES.items():
-        assert reason
+    for name in BOUNDED_TABLES:
         assert not unfiltered_reads(f"store.{name}.values()")

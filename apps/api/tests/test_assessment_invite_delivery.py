@@ -21,7 +21,6 @@ from app.models.jobs import (
 )
 from app.services.email_templates import EmailTemplateError
 from app.services.assessment_invites import InviteDeliveryConfigError
-from app.services.assessment_runs import _private_debrief_path
 from app.services.org_directory import ensure_organization
 from app.repositories.store import store
 from app.repositories import audit
@@ -1337,9 +1336,3 @@ def test_send_invite_is_staff_gated(client, admin_headers, candidate_headers) ->
         headers=candidate_headers,
     )
     assert response.status_code == 403
-
-
-def test_all_assessment_debrief_paths_use_workspace_feedback_route() -> None:
-    session_id = "86cf9d18-4e8d-4d4f-bb18-95d126c5e256"
-
-    assert _private_debrief_path(session_id) == f"/session/{session_id}/feedback"

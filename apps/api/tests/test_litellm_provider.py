@@ -491,7 +491,6 @@ def test_litellm_provider_persists_raw_call_record_with_usage(monkeypatch, clien
     assert record.job_id == "job-raw"
     assert record.case_id == "case-raw"
     assert record.purpose == "steps_cards"
-    assert "prompt_hash" not in LLMCallRecordModel.__table__.c
     assert "delegation" in record.raw_response_body
     assert "resp_raw_1" in record.raw_response_body
     assert record.latency_ms >= 1

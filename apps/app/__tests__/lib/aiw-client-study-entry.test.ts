@@ -46,14 +46,12 @@ describe("AiwApiClient study entry", () => {
     })
   })
 
-  it("serializes org_slug for both entry endpoints", async () => {
+  it("serializes org_slug for the study entry endpoint", async () => {
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(Response.json({ start_url: "/assessment/start?token=org-launch" })))
     vi.stubGlobal("fetch", fetchMock)
     await client().studyEntry({ participantId: "p", assignmentId: "a", projectId: "j", orgSlug: "cc" })
-    await client().openEntry({ visitorId: "visitor", orgSlug: "cc" })
     expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body))).toEqual([
       { participant_id: "p", assignment_id: "a", project_id: "j", org_slug: "cc" },
-      { visitor_id: "visitor", org_slug: "cc" },
     ])
   })
 

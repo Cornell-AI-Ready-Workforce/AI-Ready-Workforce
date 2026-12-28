@@ -538,43 +538,6 @@ def test_unknown_provider_message_id_is_not_acknowledged(
     assert '"tenant_lookup_plane": "shared"' in caplog.text
 
 
-def test_verified_event_is_processed_before_acknowledgement(
-    client,
-    monkeypatch,
-) -> None:
-    delivery = _seed_delivery()
-    body, headers = _signed_webhook(
-        svix_id="msg_background",
-        event_type="email.delivered",
-        provider_message_id=str(delivery.provider_message_id),
-    )
-    scheduled: list[tuple[object, tuple[object, ...], dict[str, object]]] = []
-
-    def _capture_task(self, function, *args, **kwargs) -> None:
-        scheduled.append((function, args, kwargs))
-
-    monkeypatch.setattr(
-        "fastapi.BackgroundTasks.add_task",
-        _capture_task,
-    )
-
-    response = client.post("/v1/webhooks/resend", content=body, headers=headers)
-
-    assert response.status_code == 200
-    assert _delivery_status(delivery.id) == "delivered"
-    with SessionLocal() as db:
-        event = db.scalar(
-            select(EmailDeliveryEventModel).where(
-                EmailDeliveryEventModel.svix_id == "msg_background"
-            )
-        )
-        assert event is not None
-        assert event.delivery_id == delivery.id
-        assert event.event_type == "email.delivered"
-    assert scheduled == []
-    assert _event_count(delivery_id=delivery.id) == 1
-
-
 def test_transition_failure_is_not_acknowledged_after_event_persistence(
     client,
     monkeypatch,

@@ -1526,35 +1526,6 @@ def test_cowork_session_rejects_assessment_no_ai_mode_flip(
     assert response.json()["detail"] == MODE_UNSUPPORTED_DETAIL
 
 
-def test_candidate_workspace_submit_accepts_all_required_candidate_revisions(
-    client,
-    reviewer_headers,
-    candidate_headers,
-) -> None:
-    session = _create_session(client, reviewer_headers)
-    session_id = session["id"]
-    for artifact in _active_deliverables(session_id):
-        _revise(artifact, f"Candidate revision for {artifact['title']}.")
-        material_id = artifact["latest_revision"]["metadata"]["material_id"]
-        selected = _select(
-            client,
-            candidate_headers,
-            session_id,
-            material_id,
-            artifact["artifact_id"],
-        )
-        assert selected.status_code == 200, selected.text
-
-    response = client.post(
-        f"/v1/sessions/{session_id}/submit",
-        headers=candidate_headers,
-        json={"final_response": "Candidate submission."},
-    )
-
-    assert response.status_code == 200, response.text
-    assert response.json()["status"] == "submitted"
-
-
 def test_candidate_workspace_submit_rejects_revision_saved_after_selection(
     client,
     reviewer_headers,

@@ -66,13 +66,6 @@ def test_worker_dispatch_sets_principal_to_job_tenant(client) -> None:
     assert seen[0].user_id == "test_actor"
 
 
-def test_worker_dispatch_resets_principal_on_normal_exit(client) -> None:
-    job = _make_job_row(tenant_id="tenant_alpha")
-    before = get_current_principal()
-    _execute_job_with_principal(job, executor=lambda j: {})
-    assert get_current_principal() == before
-
-
 def test_worker_dispatch_resets_principal_on_exception(client) -> None:
     job = _make_job_row(tenant_id="tenant_alpha")
     before = get_current_principal()

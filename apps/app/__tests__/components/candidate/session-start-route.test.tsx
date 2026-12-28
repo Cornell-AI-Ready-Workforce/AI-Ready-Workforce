@@ -336,23 +336,6 @@ describe("candidate session start route", () => {
     })
   })
 
-  it("states the clock start for a single-attempt run with a time limit", async () => {
-    installAssessmentCookies()
-    mockGetSession.mockResolvedValue({
-      id: "session-1",
-      policy: { attempt_role: "single", time_limit_minutes: 45 },
-    })
-    const { container } = render(
-      await CandidateSessionLaunchPage({
-        params: Promise.resolve({ id: "session-1" }),
-        searchParams: Promise.resolve({}),
-      }),
-    )
-    expect(Array.from(container.querySelectorAll("p"), (p) => p.textContent?.trim())[3]).toBe(
-      "The clock starts once you begin. Once you are done or the time is up, you may receive feedback as described below, or a reflection opportunity.",
-    )
-  })
-
   it("states no time limit for a run without one", async () => {
     installAssessmentCookies()
     mockGetSession.mockResolvedValue({
@@ -501,7 +484,6 @@ describe("candidate session start route", () => {
       "action",
       "/session/session-1/start?candidate_id=candidate-1",
     )
-    expect(screen.queryByText("Continue to your timed Candidate Workspace.")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /switch to (?:light|dark) theme/i })).not.toBeInTheDocument()
   })
 

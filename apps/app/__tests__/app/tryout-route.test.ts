@@ -10,7 +10,6 @@ vi.mock("@/lib/aiw/client", () => ({ createAiwClientFromEnv: mockCreateAiwClient
 import { GET } from "@/app/tryout/route"
 import { AiwApiError } from "@/lib/aiw/types"
 
-const OLD_VISITOR_ID = "7f3b9921-179a-4b38-ab38-8bba067d7e4f"
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const START_URL = "/assessment/start?token=launch-1"
 
@@ -53,17 +52,6 @@ describe("open entry route", () => {
       { visitorId: expect.stringMatching(UUID_PATTERN), orgSlug: "cc" }, undefined,
     )
     expect(response.headers.get("location")).toBe(START_URL)
-  })
-
-  it("ignores a valid legacy visitor cookie", async () => {
-    const response = await GET(new Request("https://aiw.test/tryout", {
-      headers: { cookie: `aiw_open_visitor=${OLD_VISITOR_ID}` },
-    }))
-
-    const visitorId = mockOpenEntry.mock.calls[0][0].visitorId
-    expect(visitorId).toMatch(UUID_PATTERN)
-    expect(visitorId).not.toBe(OLD_VISITOR_ID)
-    expect(response.headers.get("set-cookie")).toBeNull()
   })
 
   it.each(["https://evil.test/assessment/start", "//evil.test/assessment/start", "/\\evil.test/assessment/start", "/dashboard"])("refuses unsafe start_url %s", async (start_url) => {

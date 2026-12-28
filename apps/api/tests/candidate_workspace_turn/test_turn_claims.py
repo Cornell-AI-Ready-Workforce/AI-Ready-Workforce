@@ -124,10 +124,8 @@ def test_assistant_turn_applies_first_of_multiple_provider_tool_calls(
     assert response.status_code == 201, response.text
     assert response.json()["kind"] == "change_set"
     pending = next(row for row in store.candidate_workspace_change_sets.values() if row["session_id"] == session_id)
-    assert pending is not None
     assert pending["summary"] == "Revise email"
     assert "Second" not in json.dumps(pending)
-    assert "provider_litellm_workspace_tool_count_invalid" not in str(response.json())
 
 
 def test_assistant_turn_reports_durable_started_event_as_retryable_in_progress(

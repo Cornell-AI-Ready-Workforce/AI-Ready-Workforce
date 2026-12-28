@@ -108,14 +108,6 @@ def test_the_projection_and_the_python_rule_agree_on_each_stored_protocol_shape_
                              lambda: session_reads.get_session_access(session_id).scoring_protocol, read_locked)
 
 
-def test_the_projections_read_a_snapshot_without_flow_config_as_malformed(assessment) -> None:
-    _drop_flow_config(assessment["session_id"])
-    access = session_reads.get_session_access(assessment["session_id"])
-    with session_reads.get_session_for_current_tenant() as db:
-        locked = session_reads.lock_session(db, "tenant_a", assessment["session_id"])
-    assert (access.scoring_protocol, locked.scoring_protocol) == (None, None)
-
-
 @pytest.mark.parametrize("protocol", RETIRED, ids=label)
 @pytest.mark.parametrize("expired", [False, True], ids=["open", "expired"])
 def test_submit_refuses_a_retired_session_before_any_freeze_or_write(client, assessment, monkeypatch, protocol, expired) -> None:

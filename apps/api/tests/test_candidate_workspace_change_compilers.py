@@ -456,33 +456,6 @@ def test_write_existing_artifact_still_rejects_artifact_type_mismatch(
         )
 
 
-def test_write_with_present_bogus_base_revision_still_errors(client):
-    session_id = _session()
-    _text_artifact(
-        session_id,
-        path="outputs/memo.md",
-        content="Current memo\n",
-        title="Memo",
-    )
-
-    with pytest.raises(AssistantToolError, match="^stale_base_revision$"):
-        ai_assistant_host.compile_changeset_tool_call(
-            session_id=session_id,
-            tool_name="write",
-            arguments={
-                "summary": "Finish memo",
-                "rationale": "Prepare the requested revision for approval.",
-                "files": [
-                    {
-                        "path": "outputs/memo.md",
-                        "content": "Final memo\n",
-                        "base_revision_id": "00000000-0000-0000-0000-000000000000",
-                    }
-                ],
-            },
-        )
-
-
 @pytest.mark.parametrize(
     ("staged", "raw_type", "raw_title", "expected_type", "expected_title"),
     (

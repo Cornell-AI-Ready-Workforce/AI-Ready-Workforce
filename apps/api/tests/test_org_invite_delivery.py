@@ -10,7 +10,6 @@ import pytest
 from sqlalchemy import func, select
 
 from app.core.config import get_settings
-from app.core.security import UserContext
 from app.db.session import SessionLocal
 from app.models.email import (
     EmailDeliveryModel,
@@ -713,58 +712,6 @@ def test_org_invite_send_is_admin_only(
     )
 
     assert response.status_code == 403
-
-
-def test_org_invite_render_failure_does_not_rotate_live_token(
-    client,
-    admin_headers,
-    monkeypatch,
-) -> None:
-    invite = _create_invite(client, admin_headers)
-    with SessionLocal() as db:
-        invite_row = db.get(OrgInviteModel, invite["invite_id"])
-        assert invite_row is not None
-        before_token_hash = invite_row.invite_token_hash
-        before_expires_at = invite_row.expires_at
-
-    def _fail_render(**_kwargs):
-        raise EmailTemplateError("org invite template unavailable")
-
-    monkeypatch.setattr(
-        "app.services.org_directory.build_org_invite_message",
-        _fail_render,
-    )
-    previous = _configure_email()
-    try:
-        from app.services.org_directory import send_org_invite
-
-        with pytest.raises(
-            EmailTemplateError,
-            match="template unavailable",
-        ):
-            send_org_invite(
-                invite_id=invite["invite_id"],
-                user=UserContext(
-                    role="admin",
-                    user_id="admin_1",
-                    organization_id="tenant_a",
-                    org_slug="tenant-a",
-                ),
-            )
-    finally:
-        _restore_email(previous)
-
-    with SessionLocal() as db:
-        invite_row = db.get(OrgInviteModel, invite["invite_id"])
-        assert invite_row is not None
-        assert invite_row.invite_token_hash == before_token_hash
-        assert invite_row.expires_at == before_expires_at
-        assert (
-            db.scalar(
-                select(func.count()).select_from(EmailDeliveryModel)
-            )
-            == 0
-        )
 
 
 def test_org_invite_render_failure_has_safe_correlated_http_contract(

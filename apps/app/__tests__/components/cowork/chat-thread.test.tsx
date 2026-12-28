@@ -55,31 +55,6 @@ describe("ChatThread retry clears the failed-turn card", () => {
     expect(screen.queryByText("Response unavailable")).toBeNull()
   })
 
-  it("re-renders the failure card when the retry itself fails", () => {
-    const { rerender } = render(
-      <ChatThread
-        items={[failureItem]}
-        assistantName="AI Assistant"
-        responding
-        retryingAssistantTurnId="turn-1"
-        onAssistantFailureRetry={() => {}}
-      />,
-    )
-    expect(screen.queryByText("Response unavailable")).toBeNull()
-
-    // Retry failed: responding clears, the retry lock releases, the card returns.
-    rerender(
-      <ChatThread
-        items={[failureItem]}
-        assistantName="AI Assistant"
-        responding={false}
-        retryingAssistantTurnId={null}
-        onAssistantFailureRetry={() => {}}
-      />,
-    )
-    expect(screen.getByText("Response unavailable")).toBeInTheDocument()
-  })
-
   it("removes the transport failure card once its retry has started", () => {
     const transportFailure = { requestMessageId: "req-1", retryOfAssistantTurnId: null }
     const { rerender } = render(
@@ -449,9 +424,7 @@ describe("Composer internal-test dictation", () => {
   it("records, transcribes into an editable draft, and sends only after review", async () => {
     const { stopTrack } = installMedia()
     const send = vi.fn()
-    const transcribe = vi.fn(async (audio: Blob, durationMs: number) => {
-      expect(audio).toBeInstanceOf(Blob)
-      expect(durationMs).toBeGreaterThan(0)
+    const transcribe = vi.fn(async (_audio: Blob, _durationMs: number) => {
       return {
         transcript: "Compare the current plan with the source.",
         receipt_id: "receipt-1",

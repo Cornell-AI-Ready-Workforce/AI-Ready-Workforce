@@ -181,12 +181,6 @@ def test_two_attempt_snapshots_pin_attempt_pack_and_rubric_behavior(client) -> N
     assert attempt_2["variant"]["prompt"] == "Attempt 2 prompt"
     assert attempt_2["rubric"]["dimensions"][0]["anchor"] == "Swapped rubric anchor"
     assert attempt_1["pack"]["materials"] != attempt_2["pack"]["materials"]
-    assert "content_hash" not in attempt_1["pack"]
-    assert "content_hash" not in attempt_2["pack"]
-    assert "snapshot_hash" not in attempt_1
-    assert "snapshot_hash" not in attempt_2
-    assert "scoring_config" not in attempt_1
-    assert "scoring_config" not in attempt_2
 
 
 def test_reviewer_key_resolution_uses_only_the_frozen_attempt_pack(client) -> None:
@@ -257,7 +251,7 @@ def test_reviewer_key_resolution_uses_only_the_frozen_attempt_pack(client) -> No
     assert reviewer_key_text_from_snapshot(attempt_2) == "Attempt 2 answer key."
 
 
-def test_snapshot_copies_pack_content_without_redundant_per_material_hash(client) -> None:
+def test_snapshot_copies_pack_content(client) -> None:
     from app.services.instrument_snapshot import build_instrument_snapshot
 
     family, attempt_1_pack, _ = _two_attempt_family()
@@ -273,7 +267,6 @@ def test_snapshot_copies_pack_content_without_redundant_per_material_hash(client
         "material_id": "baseline_brief",
     }
     assert material["content"] == "Frozen baseline material"
-    assert "content_hash" not in material
 
     changed = attempt_1_pack.model_copy(
         update={

@@ -30,18 +30,6 @@ for _key in _ENV_KEYS_ADDED_BY_SCRIPT_IMPORTS:
     del os.environ[_key]
 for _key, _value in _ENV_BEFORE_SCRIPT_IMPORTS.items():
     os.environ[_key] = _value
-_ENV_DRIFT_AFTER_RESTORE = {
-    key: (value, os.environ.get(key))
-    for key, value in _ENV_BEFORE_SCRIPT_IMPORTS.items()
-    if os.environ.get(key) != value
-}
-
-
-def test_script_imports_do_not_leak_local_env() -> None:
-    """Env keys seeded by the script imports must not persist into the suite."""
-    leaked = _ENV_KEYS_ADDED_BY_SCRIPT_IMPORTS & set(os.environ)
-    assert not leaked, f"script imports leaked env keys: {sorted(leaked)}"
-    assert not _ENV_DRIFT_AFTER_RESTORE
 
 
 def _dimension_evidence(key: str = "diligence") -> dict:

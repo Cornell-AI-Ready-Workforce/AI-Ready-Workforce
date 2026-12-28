@@ -1,6 +1,5 @@
 """Source email scoring text stays equal to the original labelled HTML."""
 
-import os
 from pathlib import Path
 
 import pytest
@@ -63,12 +62,3 @@ def test_source_email_markers_without_a_profile_keep_the_original_text():
         '\n\nMonday\n\nDate: moved'
         '\n\nFirst body paragraph.\n\nSecond paragraph.'
     )
-
-
-@pytest.mark.skipif(
-    not os.environ.get('AIW_SOURCE_EMAIL_V3_PATH'), reason='AIW_SOURCE_EMAIL_V3_PATH is absent',
-)
-def test_source_email_external_v3_scoring_text_equals_the_plain_form():
-    # The private file supplies comparison data only; its body never enters the fixtures.
-    plain = Path(os.environ['AIW_SOURCE_EMAIL_V3_PATH']).read_text(encoding='utf-8')
-    assert source_text(_templated(plain)) == source_text(plain)

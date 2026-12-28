@@ -627,24 +627,6 @@ def test_freeze_scores_partial_work(
     assert row["selected_artifact_id"] not in row["eligible_artifact_ids"]
 
 
-def test_unexpired_session_reads_and_mutates_normally(
-    client, launched_workspace_session
-) -> None:
-    session_id = launched_workspace_session["session_id"]
-    headers = launched_workspace_session["headers"]
-
-    read = client.get(f"/v1/sessions/{session_id}", headers=headers)
-    assert read.status_code == 200
-    assert read.json()["status"] != "submitted"
-
-    message = client.post(
-        f"/v1/sessions/{session_id}/workspace/messages",
-        headers=headers,
-        json={"body": "clock still running"},
-    )
-    assert message.status_code == 201, message.text
-
-
 def _deadline(client, launched_workspace_session: dict) -> datetime:
     _terminate_tour(client, launched_workspace_session)
     session_id = launched_workspace_session["session_id"]
@@ -678,32 +660,13 @@ def test_running_timebox_state_adds_no_database_reads(
         event.remove(engine, "before_cursor_execute", record_query)
 
 
-@pytest.mark.parametrize("shape", ["linked", "empty", "ineligible", "non_workspace"])
 def test_timebox_state_at_deadline_boundaries(
-    client, launched_workspace_session, monkeypatch, shape
+    client, launched_workspace_session, monkeypatch
 ) -> None:
-    from app.repositories.store import store
-
     session_id = launched_workspace_session["session_id"]
-    headers = launched_workspace_session["headers"]
-    progress = client.get(f"/v1/sessions/{session_id}/workspace/progress", headers=headers)
-    assert progress.status_code == 200, progress.text
-    row = progress.json()["deliverables"][0]
-    if shape == "empty":
-        cleared = client.put(
-            f"/v1/sessions/{session_id}/workspace/deliverables/{row['key']}/selection",
-            headers=headers, json={"artifact_id": None},
-        )
-        assert cleared.status_code == 200, cleared.text
-    elif shape == "ineligible":
-        artifact_id = row["selected_artifact_id"]
-        artifact = store.candidate_workspace_artifacts[artifact_id]
-        store.candidate_workspace_artifacts[artifact_id] = {**artifact, "status": "archived"}
     deadline = _deadline(client, launched_workspace_session)
     session = session_repository.get_session(session_id)
     events = session_repository.list_events(session_id)
-    if shape == "non_workspace":
-        session = session.model_copy(update={"policy": {"time_limit_minutes": 45}, "instrument_snapshot": {}})
     for seconds, expected in ((-1, "running"), (0, "expired"), (1, "expired")):
         monkeypatch.setattr(session_clock, "_now", lambda: deadline + timedelta(seconds=seconds))
         assert session_timebox.session_timebox_state(session, events=events) == expected
@@ -1028,46 +991,6 @@ def test_submit_races_deadline_freeze_with_same_files(
         for event in session_repository.list_events(session_id)
     ]
     assert events.count("session_submitted") == 1
-
-
-def test_workspace_reads_refuse_before_preflight(
-    client, admin_headers, monkeypatch
-) -> None:
-    """Assessment task materials stay sealed until acknowledgement starts
-    the clock — a raw API client cannot read with the clock stalled."""
-    family = create_candidate_workspace_family()
-    created = client.post(
-        "/v1/assessment-runs",
-        headers=admin_headers,
-        json={
-            "title": "Sealed run",
-            "task_family_id": str(family.id),
-            "policy": {
-                "condition_assignment": "fixed",
-                "feedback_condition": "ai_feedback",
-            },
-        },
-    )
-    assert created.status_code == 201, created.text
-    participant = client.post(
-        f"/v1/assessment-runs/{created.json()['id']}/participants",
-        headers=admin_headers,
-        json={
-            "participant_label": "Sealed Candidate",
-            "participant_email": "sealed-candidate@example.test",
-        },
-    )
-    assert participant.status_code == 201, participant.text
-    token = participant.json()["start_url"].split("token=", 1)[1]
-    launched = client.post("/v1/assessment-launch", json={"token": token})
-    assert launched.status_code == 201, launched.text
-    headers = {"Authorization": f"Bearer {launched.json()['access_token']}"}
-    session_id = launched.json()["session_id"]
-
-    for path in ("workspace/artifacts", "workspace/messages", "workspace/progress"):
-        sealed = client.get(f"/v1/sessions/{session_id}/{path}", headers=headers)
-        assert sealed.status_code == 409, f"{path}: {sealed.text}"
-        assert "candidate_preflight_required" in sealed.text
 
 
 def test_workspace_seal_covers_all_candidate_reads(

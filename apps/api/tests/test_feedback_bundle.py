@@ -30,10 +30,8 @@ def test_feedback_readers_keep_step_rules_and_omit_retained_closest_message(read
 
 def test_tip_schema_offers_only_bundle_step_ids():
     bundle = steps_chat_bundle()
-    bundle["plan_items"] = [dict(item_id="date", verdict="wrong", evidence="date_set", conditions=[])]
     properties = feedback_response_schema(Tip, bundle)["properties"]
     assert properties["move_id"]["enum"] == ["des_1", "del_6", "dis_1", "dil_6", "dil_9"]
-    assert "plan_item_id" not in properties
 
 
 def test_chat_reader_projects_shown_scores_and_served_feedback_without_hidden_judging():

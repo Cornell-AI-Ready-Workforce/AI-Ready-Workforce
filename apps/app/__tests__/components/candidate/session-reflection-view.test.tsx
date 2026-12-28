@@ -165,12 +165,10 @@ afterEach(() => {
 describe("bonus score", () => {
   afterEach(() => {
     vi.useRealTimers()
-    window.sessionStorage.clear()
   })
 
-  it("shows the wait card and no form while polling the pending score, then the form once ready", async () => {
+  it("shows the wait card and no form while polling the pending score, then the form once ready after 120 s", async () => {
     vi.useFakeTimers()
-    mockRefresh.mockClear()
     const { rerender } = render(<SessionReflectionView snapshot={readySnapshot(PENDING)} />)
     expect(screen.getByRole("status")).toHaveTextContent("Preparing your overall score")
     expect(screen.getByText("Your reflection opens automatically when this finishes. Do not refresh the page.")).toBeInTheDocument()
@@ -182,12 +180,15 @@ describe("bonus score", () => {
     expect(mockRefresh).toHaveBeenCalledOnce()
     rerender(<SessionReflectionView snapshot={readySnapshot({ ...PENDING, score_stage: "reviewing" })} />)
     expect(screen.getAllByTestId("scoring-step-done")).toHaveLength(2)
-    rerender(<SessionReflectionView snapshot={readySnapshot({ improvement_bonus: true, score_state: "ready", score_stage: null, overall_score_out_of_5: 4 })} />)
+    await advancePolls(120_000)
+    expect(screen.getByText("Still scoring your work")).toBeInTheDocument()
+    mockRefresh.mockClear()
+    rerender(<SessionReflectionView snapshot={readySnapshot()} />)
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
     expect(screen.getByText("/5 overall")).toBeInTheDocument()
     expect(screen.getAllByRole("textbox")).toHaveLength(2)
     await advancePolls(3000)
-    expect(mockRefresh).toHaveBeenCalledOnce()
+    expect(mockRefresh).not.toHaveBeenCalled()
   })
 
   // Issue #433: the pending score's poll reads the scoring job of the reflection's session.

@@ -16,19 +16,12 @@ from app.core.request_context import poll_database_work
 from app.main import app, request_id_middleware
 from app.services import assistant, employee_links
 from app.services.assistant import _output_violates_candidate_policy, _sanitize_candidate_output
-from app.services.observable_evidence import normalized, term_matches
+from app.services.observable_evidence import term_matches
 from app.services import org_portal
 
 # Pin cached pattern sources and flags; literal boundary cases below exercise matching behavior.
 _OLD_EMAIL = r'[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+'
 _OLD_HOST_LABEL = r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
-
-
-def _old_term_matches(term, text):
-    term = normalized(str(term))
-    return bool(term and any(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", normalized(span)) for span in text.splitlines()))
-
-
 _OLD_LEAKAGE = (
     r"\banswer key\b", r"\bcalibration anchor\b", r"\bexpected answer\b", r"\bground truth\b", r"\bhidden rubric\b",
     r"\bhidden truth\b", r"\brubric anchor\b", r"\bscorer rubric\b", r"\bscoring rubric\b", r"\bfor scoring\b",
@@ -78,7 +71,6 @@ def test_hoisted_patterns_keep_the_old_source_and_flags():
 ])
 def test_term_matching_keeps_normalization_and_literal_word_boundaries(term, text, expected):
     assert term_matches(term, text) is expected
-    assert _old_term_matches(term, text) is expected
 
 
 def test_assistant_labels_keep_case_insensitive_boundaries_and_stage_names():

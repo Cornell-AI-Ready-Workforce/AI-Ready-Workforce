@@ -501,7 +501,6 @@ describe("candidate session start route handler", () => {
 
     expect(response.status).toBe(307)
     expect(response.headers.get("location")).toBe("http://localhost:3031/session/session-1?attempt=2")
-    expect(response.headers.get("location")).not.toContain("assessment=")
   })
 
   it("strips an assessment flag embedded in an allowed next path and writes only attempt", async () => {
@@ -519,7 +518,6 @@ describe("candidate session start route handler", () => {
 
     expect(response.status).toBe(307)
     expect(response.headers.get("location")).toBe("http://localhost:3031/session/session-1?attempt=1")
-    expect(response.headers.get("location")).not.toContain("assessment=")
   })
 
   it("posts both preflight events without form values before redirecting", async () => {
@@ -741,9 +739,6 @@ describe("candidate session start route handler", () => {
     const location = response.headers.get("location")
     // Relative path only — never an attacker-controlled absolute origin.
     expect(location).toBe("/link-unavailable?reason=not_found")
-    expect(location).not.toMatch(/^https?:\/\//)
-    expect(location).not.toContain("evil.example")
-    expect(location).not.toContain("attacker.test")
   })
 
   it("preserves non-assessment token minting when the dev-only flag is enabled", async () => {

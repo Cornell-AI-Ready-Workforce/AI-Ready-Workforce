@@ -188,7 +188,6 @@ describe("submitCoworkSession — preflight → submit → debrief redirect", ()
       ok: false,
       error: "Submission conflict.",
     })
-    expect(result.error).not.toContain("Revise every required deliverable")
   })
 
   // Lineage corruption and a missing instrument are operator-class data

@@ -253,19 +253,6 @@ describe("LeftBrief deliverable slots (L743)", () => {
     expect(Array.from(unlinked.children, (line) => line.textContent)).toEqual(["Budget memo"])
     expect(unlinked.querySelector("svg")).toBeNull()
   })
-
-  it("opens the link dialog from a one-line slot to change its file", async () => {
-    render(
-      <LeftBrief
-        task={{ ...taskWithTime(23), deliverables: [slot("plan", "Kickoff plan", "Kickoff plan")] }}
-        outputs={[editableArtifact("artifact-plan", "Kickoff plan")]}
-        onDeliverableSelectionChange={vi.fn()}
-      />,
-    )
-
-    fireEvent.click(screen.getByRole("button", { name: "Change the artifact for Kickoff plan" }))
-    expect(await screen.findByRole("dialog", { name: "Select the artifact to submit as your Kickoff plan" })).toBeInTheDocument()
-  })
 })
 
 describe("LeftBrief primary source", () => {

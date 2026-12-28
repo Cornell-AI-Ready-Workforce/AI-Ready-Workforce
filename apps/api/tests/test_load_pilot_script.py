@@ -1,14 +1,44 @@
-import inspect
+from unittest.mock import Mock, patch
+
+import pytest
 
 from scripts import load_pilot
 from scripts.remote_gate_auth import resolve_remote_gate_auth
 
 
-def test_load_pilot_bootstrap_does_not_mutate_a_local_organization_store():
-    content = inspect.getsource(load_pilot)
+@pytest.mark.parametrize("mode", ["bootstrap", "deployed-staff"])
+def test_load_pilot_bootstrap_uses_only_the_remote_api(monkeypatch, mode):
+    base_url = "https://api.example.test"
+    monkeypatch.setattr("sys.argv", ["load_pilot", "--base-url", base_url])
+    if mode == "deployed-staff":
+        monkeypatch.setenv("AIW_SMOKE_STAFF_TOKEN", "staff.jwt.token")
+        session = Mock(status_code=200)
+        session.json.return_value = {"organization_id": "tenant_load", "role": "admin"}
+        auth = [session]
+    else:
+        monkeypatch.delenv("AIW_SMOKE_STAFF_TOKEN", raising=False)
+        token = Mock(status_code=201)
+        token.json.return_value = {"access_token": "remote-token"}
+        auth = [token, token]
+    responses = [*auth, RuntimeError("bootstrap complete")]
+    with (
+        patch("app.services.org_directory.ensure_organization", side_effect=AssertionError("local provisioning")),
+        patch("sqlalchemy.orm.Session.__init__", side_effect=AssertionError("local database session")),
+        patch("requests.Session.request", side_effect=responses) as request,
+        pytest.raises(RuntimeError, match="bootstrap complete"),
+    ):
+        load_pilot.main()
 
-    assert "from app.services.org_directory import ensure_organization" not in content
-    assert "ensure_organization(args.tenant_id)" not in content
+    if mode == "deployed-staff":
+        validation = request.call_args_list[-2].kwargs
+        assert validation["url"] == f"{base_url}/v1/auth/session"
+        assert validation["headers"]["Authorization"] == "Bearer staff.jwt.token"
+        return
+    assert [
+        call.kwargs["json"]["role"]
+        for call in request.call_args_list
+        if call.kwargs.get("url") == f"{base_url}/v1/auth/token"
+    ] == ["admin", "hiring_specialist"]
 
 
 def test_load_pilot_deployed_mode_reuses_one_token_without_bootstrap_minting(

@@ -9,7 +9,7 @@ from app.content.formats.refusals import assistant_write_code
 from app.core.output_html import canonicalize_output, parse_output
 from app.core.output_html_text import extract_output_text, render_output_markdown
 from app.core.source_html import extract_source_text, render_source_markdown, render_source_text
-from html_format_helpers import API_ROOT, DOCUMENT, EMAIL, SOURCE, TEMPLATES, template
+from html_format_helpers import API_ROOT, DOCUMENT, EMAIL, SOURCE, TEMPLATES
 
 OUTPUT = {"content_mode": "output_html_v1"}
 SOURCE_MODE = {"content_mode": "source_html_v1"}
@@ -114,14 +114,6 @@ def test_approved_templates_validate_as_their_profile(profile):
     assert root.get("data-profile") == profile
     # Canonical serialization changes only the final newline, so the packaged bytes stay as approved.
     assert canonicalize_output(body) + b"\n" == body
-
-
-def test_templates_are_package_data():
-    from importlib.resources import files
-
-    packaged = files("app") / "resources/output_templates"
-    assert sorted(item.name for item in packaged.iterdir()) == ["deck.html", "document.html", "email.html"]
-    assert (packaged / "email.html").read_text() == template("email")
 
 
 # Mode normalization precedes the same two-marker membership check.

@@ -52,7 +52,6 @@ describe("candidate artifact save refusal proxy", () => {
       request_id: expect.any(String),
       ...fields,
     })
-    expect(body).not.toHaveProperty("internal_debug")
     expect(body.request_id).not.toBe("upstream-request-id")
     expect(response.headers.get("X-Request-Id")).toBe(body.request_id)
   })
@@ -87,7 +86,6 @@ describe("candidate artifact save refusal proxy", () => {
       request_id: expect.any(String),
       current_revision: currentRevision,
     })
-    expect(body).not.toHaveProperty("internal_debug")
     expect(body.request_id).not.toBe("upstream-request-id")
     expect(response.headers.get("X-Request-Id")).toBe(body.request_id)
   })

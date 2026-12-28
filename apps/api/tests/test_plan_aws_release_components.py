@@ -267,19 +267,6 @@ def test_test_only_changes_preserve_mixed_runtime_migration_and_one_shot_selecti
     assert plan["roll_app_after_api"] is False
 
 
-def test_tests_only_still_skip_both_services(tmp_path: Path, release_repo: tuple[Path, str]) -> None:
-    repo, deployed = release_repo
-    release_sha = _commit(repo, "tests only", {
-        "apps/api/tests/test_example.py": "changed\n",
-        "apps/app/__tests__/example.test.ts": "changed\n",
-    })
-
-    plan = _plan(tmp_path, repo, deployed, deployed, release_sha)
-
-    assert plan["deploy_api_worker"] is False
-    assert plan["deploy_app"] is False
-
-
 def test_release_metadata_only_skips_both_components(
     tmp_path: Path,
     release_repo: tuple[Path, str],

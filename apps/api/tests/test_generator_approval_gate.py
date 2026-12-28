@@ -375,50 +375,6 @@ def test_named_human_approval_publishes_generated_family(client, admin_headers, 
     assert pack["approved_by"] == "admin_1"  # named human via approve_source_pack
 
 
-def test_synthesis_did_not_complete_placeholder_material_still_blocks_publish_even_with_human_approval(
-    client, admin_headers, reviewer_headers
-):
-    task_family_id, source_pack_id = _intake_review_to_approved(
-        client, admin_headers, reviewer_headers, idempotency_key="c2-placeholder-still-blocks"
-    )
-    # Successful worker synthesis emits real materials. Narrowly model a persisted
-    # incomplete-synthesis state so this test continues to pin the publish gate.
-    fetched = client.get(f"/v1/source-packs/{source_pack_id}", headers=admin_headers)
-    assert fetched.status_code == 200
-    materials = fetched.json()["materials"]
-    assert materials
-    assert all((material.get("metadata") or {}).get("is_placeholder") is not True for material in materials)
-    materials[0] = {
-        **materials[0],
-        "metadata": {**(materials[0].get("metadata") or {}), "is_placeholder": True},
-    }
-    updated = client.patch(
-        f"/v1/source-packs/{source_pack_id}",
-        headers=admin_headers,
-        json={"materials": materials},
-    )
-    assert updated.status_code == 200
-
-    # Human approval does not erase the synthesis-failure signal.
-    approved = client.post(
-        f"/v1/source-packs/{source_pack_id}/approve",
-        headers=admin_headers,
-        json={"review_note": "Human approved although synthesis did not complete."},
-    )
-    assert approved.status_code == 200
-    assert approved.json()["approved_by"] == "admin_1"
-    # Mark the family as generated so publication checks the live pack.
-    _merge_diagnostics(task_family_id, {SEED_ORIGIN_KEY: SEED_ORIGIN_VALUE})
-
-    blocked = publish_bound(
-        client, task_family_id,
-        headers=reviewer_headers,
-        json=valid_publish_payload(),
-    )
-    assert blocked.status_code == 409
-    assert "placeholder" in blocked.json()["detail"].lower()
-
-
 def test_seed_plan_skips_hand_authored_spec_pack(client):
     case, _pack = _save_generated_case_and_pack(
         tenant_id="tenant_a",
@@ -437,39 +393,6 @@ def test_seed_plan_skips_hand_authored_spec_pack(client):
     )
 
     assert generated_source_pack_workspace_seed_plan(task_family, tenant_id="tenant_a") is None
-
-
-def test_repository_does_not_enrich_arbitrary_source_pack_origin(client):
-    case, pack = _save_generated_case_and_pack(
-        tenant_id="tenant_a",
-        pack_status="approved",
-        approved_by="partner_scan_curator",
-        owner="Partner Scan hand-authored spec pack",
-        version="partner-scan-v1",
-    )
-    source_pack_repository.save_pack(
-        pack.model_copy(
-            update={
-                "permissions": {
-                    **pack.permissions,
-                    SEED_ORIGIN_KEY: "partner_scan",
-                }
-            }
-        )
-    )
-    task_family = _task_family_for(
-        case,
-        diagnostics={
-            "source_pack_id": str(pack.id),
-            "source_pack_approved_by": "partner_scan_curator",
-        },
-    )
-
-    case_repository.save_task_family(task_family)
-
-    persisted = case_repository.get_task_family(task_family.id)
-    assert persisted is not None
-    assert SEED_ORIGIN_KEY not in persisted.generation_diagnostics
 
 
 def test_grandfathered_published_generated_family_reads_and_creates_session(

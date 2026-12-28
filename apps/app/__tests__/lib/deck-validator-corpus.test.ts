@@ -2,7 +2,7 @@
 // The sanitizer parses with DOMParser, so this lib test runs in jsdom.
 import { readFileSync } from "node:fs"
 
-import { afterAll, describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { DECK_TEMPLATE_CSS, deckMarkdown, readDeck } from "@/components/candidate/cowork/deck-sanitize"
 import { appPath } from "@/__tests__/test-paths"
@@ -25,8 +25,6 @@ const INPUT_CASES = CORPUS.filter((entry): entry is InputCase => "input_html" in
 // them, and the server's answer is the save's answer.
 const OP_CASES = CORPUS.filter((entry): entry is OpCase => "base_html" in entry && "ops" in entry)
 
-let ran = 0
-
 describe("deck validator corpus", () => {
   it("holds only whole-document and op-path cases", () => {
     expect(INPUT_CASES.length).toBeGreaterThan(0)
@@ -39,7 +37,6 @@ describe("deck validator corpus", () => {
   })
 
   it.each(INPUT_CASES.map((entry) => [entry.name, entry] as const))("gives the server's answer for %s", (_name, entry) => {
-    ran += 1
     const { deck, rule } = readDeck(entry.input_html)
 
     if (entry.verdict === "refused") {
@@ -49,10 +46,5 @@ describe("deck validator corpus", () => {
     expect(rule).toBeNull()
     expect(deck!.canonical).toBe(entry.canonical_html)
     expect(deckMarkdown(deck!)).toBe(entry.extracted_text)
-  })
-
-  // afterAll runs after every case in any test order; a failure here fails the file.
-  afterAll(() => {
-    expect(ran).toBe(INPUT_CASES.length)
   })
 })

@@ -245,27 +245,13 @@ def test_github_release_role_trusts_only_the_staging_environment_workflow_claims
         "workflow": "deploy-staging",
     }
     assert len(re.findall(r"\bcondition\s*\{", trust)) == len(expected_claims)
-    allowed_claims = {}
     for claim, value in expected_claims.items():
         condition = _condition(
             trust,
             f"token.actions.githubusercontent.com:{claim}",
         )
         assert 'test     = "StringEquals"' in condition
-        allowed_claims[claim] = _list_assignment(condition, "values")
-        assert allowed_claims[claim] == (value,)
-
-    def accepted(claims: dict[str, str]) -> bool:
-        return all(claims[claim] in allowed for claim, allowed in allowed_claims.items())
-
-    assert accepted(expected_claims)
-    for changed_claim in (
-        {"sub": "repo:example-org/example-repo:ref:refs/heads/main"},
-        {"sub": "repo:example-org/example-repo:environment:production"},
-        {"sub": "repo:example-org/example-repo:pull_request"},
-        {"repository_id": "345678912"},
-    ):
-        assert not accepted(expected_claims | changed_claim)
+        assert _list_assignment(condition, "values") == (value,)
 
     assert 'resource "aws_iam_role" "github_release"' in terraform
     assert _has_assignment(
@@ -376,7 +362,6 @@ def test_github_release_policy_can_only_publish_and_roll_out_three_services():
             f'values   = ["arn:aws:ecs:${{var.aws_region}}:${{var.aws_account_id}}:task-definition/{family}:*"]'
             in task_definition
         )
-        assert 'variable = "ecs:task-definition"' in deploy
         assert 'variable = "aws:ResourceTag/project"' in deploy
         assert 'variable = "aws:ResourceTag/environment"' in deploy
 

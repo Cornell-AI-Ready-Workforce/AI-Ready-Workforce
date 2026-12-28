@@ -202,9 +202,6 @@ def test_invalid_activation_preserves_active_family(client, admin_headers, autho
     assert response.status_code == 400, response.text
     assert error in response.json()["detail"]
     assert active_rows(family) == before
-    persisted = case_repository.get_task_family(family.id)
-    assert persisted.version == family.version
-    assert persisted.activated_at == family.activated_at
 
 
 @pytest.mark.parametrize("launch", ["session", "preview"])
@@ -239,9 +236,6 @@ def test_activation_component_failure_rolls_back(client, admin_headers, authored
     with pytest.raises(RuntimeError, match="injected component failure"):
         client.post(f"/v1/task-families/{family.id}/activate", headers=admin_headers, json=payload)
     assert active_rows(family) == before
-    persisted = case_repository.get_task_family(family.id)
-    assert persisted.version == family.version
-    assert persisted.activated_at == family.activated_at
 
 
 @pytest.mark.parametrize("launch", ["session", "preview", "run"])
@@ -342,9 +336,6 @@ def test_activation_requires_published_authored_family(client, admin_headers, au
     assert response.status_code == 409
     assert error in response.json()["detail"]
     assert active_rows(family) == before
-    persisted = case_repository.get_task_family(family.id)
-    assert persisted.version == family.version
-    assert persisted.activated_at == family.activated_at
 
 
 

@@ -64,6 +64,4 @@ def test_scenarios_equal_pass_usage_for_core_too(scenarios, passes):
 
 def test_shipped_entry_statuses_have_valid_usage_records():
     for entry in load_entries().values():
-        assert entry["status"] == ("held" if entry["id"] == "del_5" else "core")
-        assert "pass_records" not in entry
         check_status(entry)

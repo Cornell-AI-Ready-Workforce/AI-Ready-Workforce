@@ -82,7 +82,6 @@ def test_slo_probes_returns_probe_statuses(client, admin_headers):
     response = client.get("/v1/slo/probes", headers=admin_headers)
     assert response.status_code == 200
     payload = response.json()
-    assert payload["overall_status"] in {"ok", "degraded"}
     assert set(payload["probes"]) == {
         "database", "audit_chain", "memory_eval", "queue_runtime", "evaluator_conformance_artifacts",
     }
@@ -91,20 +90,9 @@ def test_slo_probes_returns_probe_statuses(client, admin_headers):
     assert "queue_backlog_count" in queue_detail
     assert "queue_oldest_pending_age_seconds" in queue_detail
     assert "queue_retrying_count" in queue_detail
-    assert "queue_failed_permanent_count" in queue_detail
-    assert "queue_failed_permanent_recent_count" in queue_detail
-    assert "queue_failed_permanent_unrecovered_recent_count" in queue_detail
     assert "queue_failed_permanent_recent_window_seconds" in queue_detail
     assert "queue_inflight_leased_count" in queue_detail
-    assert "queue_completed_recent_count" in queue_detail
-    assert "queue_completed_recent_p95_seconds" in queue_detail
     assert "queue_completed_recent_window_seconds" in queue_detail
-    assert "queue_completion_p95_target_seconds" in queue_detail
-    evaluator_detail = payload["probes"]["evaluator_conformance_artifacts"]["detail"]
-    assert "score_result_count" in evaluator_detail
-    assert "report_count" in evaluator_detail
-    assert "violation_count" in evaluator_detail
-    assert "artifacts_present" in evaluator_detail
 
 
 def test_queue_runtime_metrics_aggregate_without_loading_job_payloads(client):

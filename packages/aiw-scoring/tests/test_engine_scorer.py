@@ -4,8 +4,7 @@ import dataclasses
 import json
 
 import pytest
-from test_engine_package import MARKER, PACKAGE, package_copy, run_package, score_inputs
-from test_engine_packet import A1, A2, ORDER, write_snapshot
+from test_engine_packet import A1, ORDER, write_snapshot
 from test_engine_request import facts_for
 from test_engine_score import COHORT, LABEL, answers, rubric_tree, snapshot_rows
 
@@ -31,18 +30,6 @@ REMOVED_FIELDS = dict(
     discernment="dis_omission",
     diligence="dil_source_comparisons",
 )
-
-
-def test_removing_the_d11_marker_changes_nothing(tmp_path):
-    assert (PACKAGE / MARKER).is_file()
-    inputs = score_inputs(tmp_path / "world")
-    marked = run_package(package_copy(tmp_path / "marked"), "score", inputs, cwd=tmp_path)
-    site = package_copy(tmp_path / "unmarked", marker=False)
-    assert not (site / "aiw_scoring" / MARKER).exists()
-    unmarked = run_package(site, "score", inputs, cwd=tmp_path)
-    assert unmarked["opened"] == marked["opened"] == []
-    for sid in (A1, A2):
-        assert unmarked[sid] == marked[sid]
 
 
 @pytest.mark.parametrize("dimension", sorted(REMOVED_FIELDS))

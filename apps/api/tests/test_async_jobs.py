@@ -164,7 +164,6 @@ def test_generation_output_validation_retry_boundary() -> None:
 
 def test_generate_persist_errors_map_to_persist_outputs() -> None:
     persist_details = (
-        "material_synthesis_persist_missing:materials",
         "material_synthesis_placeholder_output",
         "material_synthesis_source_pack_missing",
         "material_synthesis_source_pack_origin_changed",
@@ -172,8 +171,6 @@ def test_generate_persist_errors_map_to_persist_outputs() -> None:
         "material_synthesis_source_pack_approved",
         "material_synthesis_source_pack_changed",
         "material_synthesis_persist_missing:ai_use_policy",
-        "material_synthesis_persist_missing:known_failure_cases",
-        "material_synthesis_persist_incomplete:known_failure_cases",
     )
 
     for detail in persist_details:

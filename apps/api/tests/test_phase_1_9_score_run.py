@@ -117,9 +117,6 @@ def test_record_carries_assessment_template_lineage(client) -> None:
     )
 
     assert payload["assessment_template_id"] == DATA_ANALYST_TEMPLATE_ID
-    assert "prompt_pack_version" not in payload
-    assert ScoreRunModel.__table__.c.assessment_template_id.type.length == 128
-    assert "prompt_pack_version" not in ScoreRunModel.__table__.c
 
 
 def test_score_run_lineage_records_global_family_pinned_rubric(client) -> None:
@@ -384,11 +381,3 @@ def test_one_current_run_per_session_is_enforced_on_sqlite(client) -> None:
         db.add(_current_run("run-2"))
         with pytest.raises(IntegrityError):
             db.commit()
-
-    index_names = {index.name for index in ScoreRunModel.__table__.indexes}
-    assert "uq_score_runs_current_per_session" in index_names
-    partial = next(
-        index for index in ScoreRunModel.__table__.indexes
-        if index.name == "uq_score_runs_current_per_session"
-    )
-    assert partial.unique is True

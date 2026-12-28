@@ -315,33 +315,3 @@ def test_validation_refusals_write_nothing(source_bundle, tmp_path, capsys, case
     assert capsys.readouterr() == ("", code + "\n")
     assert folder_bytes(tmp_path) == before
     assert sorted(path.relative_to(tmp_path) for path in tmp_path.rglob("*") if path.is_dir()) == directories
-
-
-
-def test_default_build_repins_from_the_engine_and_selects_s3(source_bundle, tmp_path, capsys):
-    before = folder_bytes(source_bundle)
-    output = tmp_path / "s3"
-    assert build.main([str(source_bundle), str(output), LABEL]) == 0
-    unit = unit_at(output)
-    rubric = json.loads(unit["files"][unit["rubric"]])
-    assert rubric["base"]["file"].endswith("/study1-draft11.json")
-    assert rubric["candidates_contract"]["rows"]["file"].endswith("/discernment-d15-rows.schema.json")
-    selection = rubric["library"]
-    assert selection["snapshot"]["file"].endswith("/s3.json")
-    assert 'dis_14' in selection['items']
-    assert not {'dis_8','dis_9','dis_10','dis_13'} & selection['items'].keys()
-    compiled(unit)
-    assert scenario_check.check(SimpleNamespace(dir=output))["ok"] is True
-    assert folder_bytes(source_bundle) == before
-    assert capsys.readouterr() == (unit_sha256(unit) + "\n", "")
-
-
-def test_removed_engine_option_refuses_without_writes(source_bundle, tmp_path, capsys):
-    before = folder_bytes(tmp_path)
-    with pytest.raises(SystemExit) as raised:
-        build.main([str(source_bundle), str(tmp_path / "out"), LABEL,
-                    "--engine", "study1-draft13-l630.json"])
-    assert raised.value.code == 2
-    captured = capsys.readouterr()
-    assert captured.out == "" and "unrecognized arguments: --engine" in captured.err
-    assert folder_bytes(tmp_path) == before

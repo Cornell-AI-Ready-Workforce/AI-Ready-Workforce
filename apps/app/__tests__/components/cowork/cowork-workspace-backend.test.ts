@@ -39,7 +39,6 @@ describe("loadBackendState timebox_state", () => {
     ["an unknown timebox_state", { timebox_state: "stopped" }],
     ["a paused clock with no seconds left", { timebox_state: "paused", timebox_remaining_seconds: null }],
     ["a paused clock with a fraction of a second", { timebox_state: "paused", timebox_remaining_seconds: 1.5 }],
-    ["the removed grace timebox_state (L616)", { timebox_state: "grace" }],
     ["a bad timebox_deadline_at", { timebox_state: "running", timebox_deadline_at: "soon" }],
   ])("fails on %s with the workspace state error", async (_case, progress) => {
     await expect(loadBackendState(apiWithProgress(progress))).rejects.toBeInstanceOf(CoworkWorkspaceStateError)

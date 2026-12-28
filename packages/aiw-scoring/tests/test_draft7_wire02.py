@@ -65,13 +65,6 @@ def test_ignored_markers_are_repair_errors(item, dim):
     }
 
 
-@pytest.mark.parametrize("dim,item", [("description", "des_15"), ("delegation", "del_12")])
-def test_future_unknown_fault_markers_remain_accepted(dim, item):
-    d = empty(dim)
-    d["cannot_assess_items"] = [mark(item)]
-    assert validate_v6(dim, d, FACTS, context(), scorer="draft_11")[1] == []
-
-
 @pytest.mark.parametrize(
     "floor,fault,leak",
     [

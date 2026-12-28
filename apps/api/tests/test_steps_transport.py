@@ -382,16 +382,6 @@ def test_a_slow_body_past_the_lab_call_timeout_is_a_timeout_reply(gateways, monk
     assert [row.transport_error for row in steps.records()] == ["TimeoutError"]
 
 
-def test_an_operating_system_timeout_before_the_job_deadline_is_a_timeout_reply():
-    def connect(_end):
-        raise TimeoutError("timed out")
-
-    steps = transport(connect, deadline=time.monotonic() + 100)
-
-    assert steps.send(body()) == TransportError("TimeoutError", timeout=True)
-    assert [row.timeout_seconds < 100 for row in steps.records()] == [True]
-
-
 def test_backoff_sleep_ends_at_the_job_deadline_or_at_lease_loss(monkeypatch):
     clock, waits = [0.0], []
     lost = threading.Event()

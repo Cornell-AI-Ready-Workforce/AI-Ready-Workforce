@@ -84,7 +84,6 @@ describe("AddScenarioDialog", () => {
     const chat = screen.getByRole("option", { name: "AI feedback + chat" })
     expect(chat).not.toHaveAttribute("aria-disabled", "true")
     await user.click(chat)
-    expect(document.body).not.toHaveTextContent("Needs a two-task family")
     await user.click(screen.getByRole("button", { name: "Add scenario" }))
     expect(onSubmit).toHaveBeenLastCalledWith("hr", { conditionAssignment: "fixed", feedbackCondition: "ai_feedback_chat" })
   })

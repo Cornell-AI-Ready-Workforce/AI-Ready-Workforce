@@ -207,35 +207,6 @@ def test_isolated_tier_without_registry_row_raises(client) -> None:
         get_engine_for_tenant("tenant_orphan")
 
 
-def test_get_session_for_tenant_uses_routed_engine(client, tmp_path) -> None:
-    clear_engine_cache()
-    isolated_db_path = tmp_path / "tenant_d.db"
-    isolated_url = f"sqlite+pysqlite:///{isolated_db_path}"
-    ensure_organization("tenant_d")
-    update_tenant_config(
-        _admin("tenant_d"),
-        TenantConfigUpdateRequest(isolation_tier="isolated_data"),
-        tier_change_allowed=True,
-    )
-    store.tenant_databases["tenant_d"] = {
-        "tenant_id": "tenant_d",
-        "connection_url": isolated_url,
-        "kms_key_id": None,
-        "provisioned_at": datetime.now(timezone.utc),
-        "updated_at": datetime.now(timezone.utc),
-    }
-
-    # Empty isolated DB initially — bind shouldn't see shared-tenant rows.
-    with get_session_for_tenant("tenant_d") as session:
-        result = session.execute(text("SELECT 1")).scalar()
-        assert result == 1
-
-    # The shared engine is unaffected.
-    with SessionLocal() as session:
-        result = session.execute(text("SELECT 1")).scalar()
-        assert result == 1
-
-
 def test_get_session_for_current_tenant_uses_principal(client, tmp_path) -> None:
     clear_engine_cache()
     isolated_url = f"sqlite+pysqlite:///{tmp_path / 'principal_routed.db'}"

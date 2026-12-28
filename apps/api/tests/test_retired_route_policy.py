@@ -8,7 +8,7 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from starlette.routing import Mount, Route
 
 import app.main as production_main
-from retired_route_policy import DISPOSITIONS, NOT_APPLICABLE, PENDING, PENDING_CEILING, REFUSES
+from retired_route_policy import DISPOSITIONS, NOT_APPLICABLE, PENDING, PENDING_CEILING
 
 
 def _production_app() -> FastAPI:
@@ -72,13 +72,6 @@ def test_a_new_route_without_a_disposition_fails() -> None:
     routes = app_routes(app) | app_routes(probe)
     assert policy_violations(routes, DISPOSITIONS, PENDING, PENDING_CEILING) == [
         "no disposition: POST /v1/sessions/{session_id}/new-write",
-    ]
-
-
-def test_a_removed_declaration_fails() -> None:
-    dispositions = {**DISPOSITIONS, "refuses": REFUSES - {"GET /v1/reports/{session_id}"}}
-    assert policy_violations(app_routes(app), dispositions, PENDING, PENDING_CEILING) == [
-        "no disposition: GET /v1/reports/{session_id}",
     ]
 
 

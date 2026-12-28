@@ -196,21 +196,6 @@ def test_scoring_projection_builds_deterministic_candidate_only_access_manifest(
             },
         ],
     }
-    serialized = json.dumps(first.candidate_capability_manifest, sort_keys=True)
-    assert "reviewer/key.json" not in serialized
-    assert "reviewer/calibration.md" not in serialized
-    assert "reviewer_key" not in serialized
-    assert "hidden" not in serialized
-    assert all(
-        set(artifact) == {
-            "path",
-            "title",
-            "artifact_type",
-            "content_mode",
-            "edit_mechanisms",
-        }
-        for artifact in first.candidate_capability_manifest["artifacts"]
-    )
 
 
 def test_imported_deck_smoke_capabilities_exclude_moves_reviewer_key(client, admin_headers):

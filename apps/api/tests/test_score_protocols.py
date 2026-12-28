@@ -235,11 +235,6 @@ def test_other_protocols_refuse_a_binding_and_keep_their_dump(protocol):
     assert "scoring_binding" not in TaskFamilyFlowConfig(scoring_protocol=protocol).model_dump(mode="json")
 
 
-def test_steps_result_skips_legacy_conformance_checks():
-    # The legacy check would refuse dimension scores that have no dimension evidence.
-    assert_evaluator_conformance(ScoreResult.model_validate(steps_result()))
-
-
 @pytest.mark.parametrize(
     ("field", "value"),
     [("dimension_scores", {**SCORES, "description": 0.8}), ("dimension_scores", {}), ("overall_score", 0.6)],

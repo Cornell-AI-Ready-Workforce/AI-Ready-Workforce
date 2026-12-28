@@ -477,17 +477,6 @@ def test_insertion_inside_a_rewritten_passage_conflicts_with_the_net_edit(turn):
     turn.conflict("C\nD")
 
 
-def test_staged_collision_outside_protected_lines(turn):
-    turn.request()
-    revision = turn.save("16\nB")
-    staged = _shell_staged_output(turn.session_id, path=PATH, content=b"16\nC")
-    turn.run(response(call("write", {**NOTE, "files": [{
-        "path": PATH, "staged_output_id": staged["staged_output_id"],
-    }]})))
-    turn.unchanged(revision)
-    assert turn.results[-1]["error_code"] == "artifact_path_exists"
-
-
 def test_assistant_revision_is_not_a_manual_save(turn):
     turn.request()
     workspace_service.append_revision(

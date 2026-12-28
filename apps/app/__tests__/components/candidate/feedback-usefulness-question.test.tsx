@@ -39,7 +39,6 @@ describe("FeedbackUsefulnessQuestion", () => {
     expect(FEEDBACK_USEFULNESS_QUESTION).toBe(
       "How useful was the feedback and reflection activity on this page?",
     )
-    expect(TERMINAL_FEEDBACK_USEFULNESS_QUESTION).toBe("How useful was the feedback on this page?")
     expect(screen.getAllByRole("button").map((option) => option.textContent)).toEqual([
       "Not at all",
       "Slightly",

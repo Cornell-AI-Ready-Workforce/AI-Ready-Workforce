@@ -325,14 +325,6 @@ def test_fingerprint_changes_with_one_prompt_byte(monkeypatch, module, name, old
     assert any(seen)
 
 
-def test_fingerprint_ignores_non_prompt_values(monkeypatch):
-    baseline = assistant_prompt_fingerprint()
-    policy = assistant._load_policy()
-    monkeypatch.setattr(assistant, "_load_policy", lambda: {**policy, "prompt_pack_version": "9.9.9", "version": "9.9.9"})
-    monkeypatch.setattr(assistant, "_SESSION_CONTEXT_CHAR_BUDGET", assistant._SESSION_CONTEXT_CHAR_BUDGET + 1)
-    assert assistant_prompt_fingerprint() == baseline
-
-
 @pytest.mark.parametrize("key", ["output_contract", "output_deck_contract"])
 def test_fingerprint_covers_both_output_profile_contracts(monkeypatch, key):
     baseline = assistant_prompt_fingerprint()

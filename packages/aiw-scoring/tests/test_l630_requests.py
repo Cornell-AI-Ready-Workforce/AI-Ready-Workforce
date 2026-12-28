@@ -5,7 +5,7 @@ import hashlib
 import pytest
 from l630_fixture import acme_v8_unit, recovery_unit
 from library_fixture import acme_unit
-from unit_fixture import BINDING, RUBRIC, package_binding, recovery_day_files
+from unit_fixture import BINDING, RUBRIC, recovery_day_files
 
 from aiw_scoring.engine_score import check_facts, facts_overlay
 from aiw_scoring.library import canonical
@@ -16,8 +16,6 @@ from aiw_scoring.unit import compile_unit
 # Captured from the engine before the L630 build edits; each digest covers the template, all four
 # instruction hashes and all four canonical wire hashes. Both tasks matched.
 BEFORE = {
-    "package": ("1c62f0406ea1972835daa2d73c79040d3535ab411c7c07db3c56d90e417b2b9f",) * 2,
-    "recovery_v1": ("1c62f0406ea1972835daa2d73c79040d3535ab411c7c07db3c56d90e417b2b9f",) * 2,
     "acme_ferry": (
         "7ecf5686aacf6ad8a09a7fb853fb2a95acac14d51bfecd83974f0b4e83a86148",
         "7f43aae224a827a8f1a5d53f68c3b4f1df0565fb70e426a2d11ddacfe60f44c8",
@@ -42,9 +40,7 @@ def render(unit, task, shared=True):
 @pytest.mark.parametrize("task", [1])
 @pytest.mark.parametrize("shared", [False, True])
 def test_frozen_requests_keep_base_bytes(name, task, shared):
-    units = dict(package=package_binding,
-                 recovery_v1=lambda: compile_unit(recovery_day_files(), RUBRIC, BINDING),
-                 acme_ferry=acme_unit, acme_v8=acme_v8_unit)
+    units = dict(acme_ferry=acme_unit, acme_v8=acme_v8_unit)
     package = render(units[name](), task, shared)
     payload = dict(template=sha(package.template),
                    instructions={dim: sha(raw) for dim, raw in package.instructions.items()},

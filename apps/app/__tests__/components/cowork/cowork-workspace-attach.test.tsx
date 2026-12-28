@@ -252,12 +252,6 @@ describe("Cowork Workspace — attach sources", () => {
     expect(api.postWorkspaceMessage).toHaveBeenCalledWith("Read both", undefined, undefined, ["artifact-brief", "artifact-plan"])
   })
 
-  it("sends a message without attachments with its usual arguments", async () => {
-    const api = await renderWorkspace()
-    send("No files")
-    await waitFor(() => expect(api.postWorkspaceMessage).toHaveBeenCalledWith("No files"))
-  })
-
   it("shows a refused attachment and keeps the tray and the draft", async () => {
     await renderWorkspace({
       postWorkspaceMessage: vi

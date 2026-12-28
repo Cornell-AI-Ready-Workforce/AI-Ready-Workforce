@@ -368,49 +368,6 @@ def test_analytics_delivery_config_accepts_bearer_token_in_production(monkeypatc
     assert config.bearer_token == "delivery-token"
 
 
-def test_emit_session_submission_writes_row(client) -> None:
-    outbox.emit_session_submission(
-        tenant_id="tenant_a",
-        candidate_id="candidate_1",
-        case_key="welcome_kickoff",
-        case_version="0.1.0",
-        duration_seconds=600,
-    )
-    with SessionLocal() as db:
-        rows = (
-            db.execute(select(AnalyticsSessionSubmissionModel)).scalars().all()
-        )
-    assert len(rows) == 1
-    assert rows[0].case_key == "welcome_kickoff"
-
-
-def test_emit_review_override_writes_row(client) -> None:
-    outbox.emit_review_override(
-        tenant_id="tenant_a",
-        candidate_id="candidate_1",
-        override_direction="up",
-        dimension_count=2,
-    )
-    with SessionLocal() as db:
-        rows = db.execute(select(AnalyticsReviewOverrideModel)).scalars().all()
-    assert len(rows) == 1
-    assert rows[0].override_direction == "up"
-
-
-def test_emit_ai_call_summary_writes_row(client) -> None:
-    outbox.emit_ai_call_summary(
-        tenant_id="tenant_a",
-        person_id="user_admin_1",
-        agent_type="evaluator",
-        resolved_model="anthropic/claude-opus-4-6",
-        latency_ms=1234,
-    )
-    with SessionLocal() as db:
-        rows = db.execute(select(AnalyticsAICallSummaryModel)).scalars().all()
-    assert len(rows) == 1
-    assert rows[0].resolved_model == "anthropic/claude-opus-4-6"
-
-
 def test_session_submit_endpoint_emits_submission_summary_once(client, candidate_headers) -> None:
     session = create_frozen_session(status="active")
     with SessionLocal() as db:

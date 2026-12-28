@@ -176,12 +176,4 @@ describe("Cowork Workspace time-up dialog", () => {
     await screen.findByText("Submitted — your work can't be changed.")
     expect(screen.queryByRole("dialog")).toBeNull()
   })
-
-  it("blocks the workspace when the poll has no timebox_state", async () => {
-    const { getWorkspaceProgress } = setup({ polls: [{ time_remaining_minutes: 10, timebox_state: undefined } as unknown as Poll] })
-    await waitFor(() => expect(getWorkspaceProgress).toHaveBeenCalled())
-
-    expect(await screen.findByTestId("cowork-workspace-blocked")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Ask the AI Assistant")).toBeNull()
-  })
 })

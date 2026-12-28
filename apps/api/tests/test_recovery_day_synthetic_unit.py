@@ -169,15 +169,6 @@ def test_one_shot_contains_the_builder_units_and_release_guards(tmp_path, versio
             key: pins[key] for key in ("binding_sha256", "facts_sha256")}}
 
 
-def test_v2_runbook_copies_v1_values_and_release_checks():
-    runbook = _text(RUNBOOKS / "recovery-day-unit-v2.md")
-    assert "Last verified: 2026-11-13" in runbook
-    assert "release_fast_lane.sh schema-one-shot-recovery-day-unit-v2 <sha>" in runbook
-    assert "data-pack/validate" in runbook
-    assert "`recovery_day_v1 / recovery_day_v2`" in runbook
-    assert "psql" not in runbook
-
-
 def test_open_pairs_read_uses_the_builder_v3_literal():
     source = _text(ONE_SHOTS / "recovery-day-open-pairs-read.sql")
     unit = build.recovery_day_unit("recovery_day_v3")
@@ -188,25 +179,3 @@ def test_open_pairs_read_uses_the_builder_v3_literal():
 def test_sql_contains_no_psql_meta_command(version):
     script = _text(ONE_SHOTS / f"recovery-day-unit-{version}.sql")
     assert not any(line.lstrip().startswith("\\") for line in script.splitlines())
-
-
-@pytest.mark.parametrize("version", ["v2", "v3"])
-def test_preswap_step_precedes_the_family_swap(version):
-    runbook = _text(RUNBOOKS / f"recovery-day-unit-{version}.md")
-    step = re.search(r"(?m)^2\. Stop here .*", runbook)
-    assert step is not None
-    assert step.start() < runbook.index("schema-one-shot-recovery-day-unit-" + version)
-    assert re.findall(r"(?m)^(\d+)\. ", runbook) == ["1", "2", "3", "4", "5", "6"]
-
-
-def test_v3_runbook_uses_the_v2_sentences_and_v3_post_check():
-    runbook = _text(RUNBOOKS / "recovery-day-unit-v3.md")
-    assert "Last verified: 2026-11-15" in runbook
-    assert "data-pack/validate" in runbook
-    assert "scoring_config recovery_day_v1 1" in runbook
-    assert "scoring_binding recovery_day_v1 1" in runbook
-    assert "It also writes the v3 reference to `flow_config.scoring_binding` in the same UPDATE." in runbook
-    assert "| e |" in runbook and "| f |" in runbook
-    assert "on `recovery_day_v3` after its Task 1 launched on `recovery_day_v1` gets no" in runbook
-    assert "label_after `recovery_day_v3` and `pins_equal` true" in runbook
-    assert "both labels" not in runbook

@@ -313,23 +313,10 @@ def test_run_patch_rejects_empty_body(client, admin_headers) -> None:
 
 def test_chat_arm_runtime_and_framework():
     import pytest
-    from app.schemas.contracts import AssessmentRunPolicy
     from app.services.fluency_framework import adaptive_flexibility_definition
-    assert AssessmentRunPolicy(feedback_condition="ai_feedback_chat").feedback_condition == "ai_feedback_chat"
     from types import SimpleNamespace
     session = SimpleNamespace(policy={"feedback_condition": "ai_feedback_chat"})
     assert assessment_runs._session_feedback_condition(session) == "ai_feedback_chat"
     assert adaptive_flexibility_definition("ai_feedback_chat") == adaptive_flexibility_definition("ai_feedback")
     with pytest.raises(ValueError):
         adaptive_flexibility_definition("unknown")
-
-
-@pytest.mark.parametrize("improvement_bonus", [True])
-def test_legacy_debrief_has_no_moves_bonus_reminder(improvement_bonus):
-    from uuid import uuid4
-    from app.schemas.contracts import AssessmentDebrief
-    debrief = AssessmentDebrief(session_id=uuid4(), participant_id=uuid4(),
-        participant_email="fixture@example.test", feedback_condition="ai_feedback",
-        improvement_bonus=improvement_bonus, overall_score=0.5)
-    assert debrief.bonus_reminder_variant is None
-    assert debrief.model_dump(mode="json")["bonus_reminder_variant"] is None

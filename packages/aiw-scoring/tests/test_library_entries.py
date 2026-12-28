@@ -200,9 +200,3 @@ def test_compiled_recovery_day_has_no_protected_item_opportunity():
         facts = check_facts(resolved.rubric, task, resolved.facts[task],
                             facts_overlay(resolved.binding))
         assert facts["must_not_share"] == []
-    for key in ("dil_4", "dil_5", "dil_10"):
-        entry = load_entries()[key]
-        assert entry["scenarios"] == ["acme_hr"]
-        assert entry["passes"] == [
-            dict(scenario="acme_hr", unit_label="acme_hr_v7", lock="L554"),
-        ]

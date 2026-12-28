@@ -633,14 +633,6 @@ def test_next_questions_expose_only_the_ratified_options_first_copy(
         "default_option_id": "route_incoming_requests",
         "default_label": "Decide for me",
     }
-    for question in (role_question, core_question):
-        assert len(question["options"]) >= 2
-        assert question["allow_free_text"] is True
-        assert question["default_option_id"]
-        assert question["default_label"] == "Decide for me"
-        assert all(
-            option["label"] != option["option_id"] and "_" not in option["label"] for option in question["options"]
-        )
 
 
 def test_turn_idempotency_replays_and_conflicts_without_appending(

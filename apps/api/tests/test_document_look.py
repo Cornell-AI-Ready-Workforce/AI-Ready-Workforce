@@ -12,7 +12,6 @@ from pydantic import ValidationError
 from scripts import aiw_ops  # noqa: F401
 from aiw_ops_lib import core, scenario_bundles, scenario_check
 from app.content.cowork_look import legacy_accent_look
-from app.main import app
 from app.repositories.runtime import case_repository, session_repository
 from app.schemas.document_look import LookValidationError
 from app.schemas.task_families import NewTaskFamilyFlowConfig, TaskFamilyFlowConfig
@@ -143,20 +142,6 @@ def test_invalid_frozen_look_is_an_explicit_brief_error(client, flow):
 def test_new_flow_refuses_the_retired_accent_key(accent):
     with pytest.raises(ValidationError, match="use flow_config.look"):
         NewTaskFamilyFlowConfig.model_validate({"document_accent": accent})
-
-
-def test_openapi_exposes_the_look_on_the_session_brief_and_authoring_flow():
-    schemas = app.openapi()["components"]["schemas"]
-    policy = schemas["SessionDetail"]["properties"]["policy"]["$ref"].rsplit("/", 1)[1]
-    brief = schemas[policy]["properties"]["cowork_brief"]["$ref"].rsplit("/", 1)[1]
-    assert schemas[brief]["properties"]["look"] == {"$ref": "#/components/schemas/DocumentLook"}
-    look = schemas["DocumentLook"]
-    assert look["additionalProperties"] is False
-    assert set(look["required"]) == {"light", "dark"}
-    assert set(look["properties"]) == {"light", "dark", "font_family", "house_style"}
-    palette = schemas["LookPalette"]
-    assert palette["additionalProperties"] is False
-    assert set(palette["required"]) == {"doc-accent", "doc-accent-fill", "doc-on-accent"}
 
 
 @pytest.mark.parametrize("invalid", ["accent", "look"])

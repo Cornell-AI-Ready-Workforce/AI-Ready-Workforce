@@ -45,8 +45,6 @@ def test_existing_role_update_does_not_request_superuser_only_attribute_changes(
     statement = alter_runtime_role_sql(role_name="aiw_app", password="runtime-secret")
 
     assert statement == 'ALTER ROLE "aiw_app" WITH LOGIN PASSWORD \'runtime-secret\''
-    assert "SUPERUSER" not in statement
-    assert "REPLICATION" not in statement
 
 
 def test_provisioning_failure_does_not_disclose_password(

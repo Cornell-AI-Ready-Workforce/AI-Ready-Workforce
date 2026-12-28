@@ -965,18 +965,6 @@ def _a4_evaluator_request_kwargs(**overrides):
 # --- Fingerprint: determinism + per-component perturbation -------------------
 
 
-def test_a4_request_fingerprint_is_deterministic_across_two_computations(client) -> None:
-    """Same semantic request -> same fingerprint, computed twice from two
-    independently-built dicts (no wall-clock / uuid contamination)."""
-    from app.providers.request_fingerprint import compute_request_fingerprint
-
-    first = compute_request_fingerprint(_a4_evaluator_request_kwargs())
-    second = compute_request_fingerprint(_a4_evaluator_request_kwargs())
-    assert isinstance(first, str)
-    assert len(first) == 64 and all(c in "0123456789abcdef" for c in first)
-    assert first == second
-
-
 def test_a4_request_fingerprint_each_component_independently_perturbs(client) -> None:
     """Changing ANY semantic component (model, system prompt, messages, params,
     response_format) changes the fingerprint; all five differ from the base and

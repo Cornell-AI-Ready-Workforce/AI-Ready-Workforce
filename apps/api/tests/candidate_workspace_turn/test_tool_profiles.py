@@ -90,4 +90,3 @@ def test_assistant_turn_exposes_edit_and_write_only_for_targeted_model_profile(
         "edit",
         "write",
     ]
-    assert "patch" not in tool_names

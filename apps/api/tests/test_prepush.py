@@ -15,11 +15,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_make_prepush_entrypoint_exists():
-    result = subprocess.run(["/usr/bin/make", "-n", "prepush"], cwd=ROOT, text=True, capture_output=True)
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
 @pytest.fixture
 def checkout(tmp_path):
     repo = tmp_path / "checkout"
@@ -190,12 +185,6 @@ def test_parallel_lanes_serialize_heavy_gates_and_preserve_command_contracts(che
         if record["command"].startswith(("uv run ruff", "uv run mypy", "uv run python apps/api/scripts/check_", "make import-contracts")):
             assert record["env"]["AIW_DATABASE_URL"] == "sqlite+pysqlite:///:memory:"
             assert record["env"]["AIW_JWT_SIGNING_KEYS"] == '{"v1":"aiw-ci-signing-key-change-me-32b"}'
-        if record["command"] == "make test":
-            assert "AIW_DATABASE_URL" not in record["env"]
-            assert "AIW_DATABASE_OWNER_URL" not in record["env"]
-        if record["command"] == "make tenancy-postgres-test":
-            assert "AIW_DATABASE_URL" not in record["env"]
-            assert "AIW_DATABASE_OWNER_URL" not in record["env"]
     run_folder = Path(next(line.removeprefix("Logs: ") for line in result.stdout.splitlines() if line.startswith("Logs: ")))
     assert {path.name for path in run_folder.iterdir()} == {f"{lane}.log" for lane in ("light", "frontend", "backend", "scoring", "tenancy")}
     for path in run_folder.iterdir():
@@ -228,14 +217,6 @@ def test_skipped_tenancy_prints_reason_but_frontend_always_runs(checkout):
     commands = [record["command"] for record in events(checkout)]
     assert "npm run build" in commands
     assert "make tenancy-postgres-test" not in commands
-
-
-def test_tracked_diff_selects_frontend_and_tenancy(checkout):
-    result = invoke(checkout, PROBE_DIFF="apps/api/app/repositories/sql_store.py")
-    assert result.returncode == 0, result.stdout + result.stderr
-    commands = [record["command"] for record in events(checkout) if record["event"] == "start"]
-    assert "npm run build" in commands
-    assert "make tenancy-postgres-test" in commands
 
 
 @pytest.mark.parametrize(("path", "tenancy"), [

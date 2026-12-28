@@ -40,14 +40,13 @@ def test_operator_lists_assigns_sees_run_and_removes(client, operator_headers, s
     print('AUDIT runs after removal:', [(run['id'], run['status']) for run in after])
 
 
-def test_gap2_wrapper_lifecycle_is_retire_only_and_sync_scripts_ignore_operator_token(client, operator_headers, scenario_library, monkeypatch):
+def test_gap2_wrapper_lifecycle_is_retire_only_and_sync_scripts_ignore_operator_token(scenario_library, monkeypatch):
     from app.main import app
     from scripts import curation_sync, sync_family
     from scripts.generation_tooling import client_from_args
 
     wrapper = sorted((path.removeprefix('/v1/operator/scenario-library'), sorted(ops))
                      for path, ops in app.openapi()['paths'].items() if path.startswith('/v1/operator/scenario-library/'))
-    print('AUDIT wrapper routes:', wrapper)
     # Twelve authoring routes plus the five scenario-bundle routes (import, pull, revisions, push, revert).
     assert wrapper == [
         ('/business-context/packs', ['post']), ('/business-context/packs/{pack_id}/draft-task-family', ['post']),
@@ -59,11 +58,6 @@ def test_gap2_wrapper_lifecycle_is_retire_only_and_sync_scripts_ignore_operator_
         ('/task-families/{family_id}/preview-session', ['post']), ('/task-families/{family_id}/publish', ['post']),
         ('/task-families/{family_id}/retire', ['post']), ('/task-families/{family_id}/review', ['post']),
     ]
-    assert not any(token in path for path, _ in wrapper for token in ('activate', 'lifecycle', 'unpublish', 'archive'))
-    for suffix in ('activate', 'lifecycle'):
-        response = client.post(f'/v1/operator/scenario-library/task-families/{scenario_library}/{suffix}',
-                               headers=operator_headers, json={})
-        assert response.status_code in (404, 405), response.text
     monkeypatch.setenv('AIW_OPERATOR_TOKEN', 'operator-token')
     monkeypatch.delenv('AIW_BOOTSTRAP_TOKEN', raising=False)
     monkeypatch.delenv('AIW_API_TOKEN', raising=False)

@@ -127,44 +127,6 @@ def test_nonstream_usage_preserves_missing_versus_zero(streamed, usage):
     assert recorded["reasoning_tokens"] == (3 if usage is USAGE or "reasoning_tokens" in usage else None)
 
 
-def test_real_nonstream_top_level_reasoning_zero_is_missing(streamed, monkeypatch):
-    import httpx
-    import httpx2
-
-    from test_litellm_stream import REAL_COMPLETION
-
-    provider, recorded, _calls, _outcomes = streamed
-    requests = []
-    body = {
-        "id": "synthetic-completion",
-        "object": "chat.completion",
-        "created": 1,
-        "model": "test",
-        "choices": [
-            {
-                "index": 0,
-                "message": {"role": "assistant", "content": "Done."},
-                "finish_reason": "stop",
-            }
-        ],
-        "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15, "reasoning_tokens": 0},
-    }
-
-    def gateway(_transport, request):
-        requests.append(json.loads(request.content))
-        response = httpx2.Response if isinstance(request, httpx2.Request) else httpx.Response
-        return response(200, headers={"content-type": "application/json"}, content=json.dumps(body).encode())
-
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", gateway)
-    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", gateway)
-    monkeypatch.setattr("litellm.completion", REAL_COMPLETION)
-    provider.contextual_hint("Hi", context=CONTEXT)
-    assert len(requests) == 1 and not requests[0].get("stream", False)
-    # LiteLLM Usage drops top-level reasoning_tokens=0 through its truthiness check.
-    assert recorded["reasoning_tokens"] is None
-    assert recorded["first_chunk_ms"] is recorded["first_output_ms"] is None
-
-
 @pytest.mark.parametrize("stage", [None, "repair"])
 def test_recorder_persists_metrics_but_research_rows_and_schemas_exclude_them(monkeypatch, stage):
     engine = create_engine("sqlite+pysqlite:///:memory:")

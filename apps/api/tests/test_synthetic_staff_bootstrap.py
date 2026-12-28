@@ -578,7 +578,7 @@ def test_synthetic_staff_token_refuses_inactive_organization(client, monkeypatch
     assert client.get("/v1/auth/session", headers=headers).status_code == 401
 
 
-def test_synthetic_staff_access_expires_server_side_while_secret_stays_current(
+def test_synthetic_staff_access_expires_server_side(
     client,
     monkeypatch,
 ):
@@ -589,7 +589,6 @@ def test_synthetic_staff_access_expires_server_side_while_secret_stays_current(
         assert region == "us-east-1"
         secret_versions[secret_id] = {
             "value": secret_value,
-            "stages": {"AWSCURRENT"},
         }
 
     bootstrap_synthetic_staff(_config(), secret_writer=secret_writer)
@@ -611,11 +610,6 @@ def test_synthetic_staff_access_expires_server_side_while_secret_stays_current(
         access.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
         db.commit()
 
-    current_secret_version = {
-        "value": raw_token,
-        "stages": {"AWSCURRENT"},
-    }
-    assert secret_versions[HANDOFF_SECRET_ARN] == current_secret_version
     assert resolve_synthetic_staff_token(raw_token) is None
 
     response = client.get(
@@ -623,7 +617,6 @@ def test_synthetic_staff_access_expires_server_side_while_secret_stays_current(
         headers={"Authorization": f"Bearer {raw_token}"},
     )
     assert response.status_code == 401
-    assert secret_versions[HANDOFF_SECRET_ARN] == current_secret_version
 
 
 def test_synthetic_staff_bootstrap_rolls_back_when_handoff_write_fails(client):

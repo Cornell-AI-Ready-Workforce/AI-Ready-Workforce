@@ -12,7 +12,7 @@ import pytest
 
 from app.services import feedback_chat
 from app.repositories.runtime import session_repository
-from test_feedback_chat import ChatProvider, chat_context, post, post_and_deliver, reply
+from test_feedback_chat import ChatProvider, chat_context, post_and_deliver, reply
 from test_self_reflection import _answers, _launch_condition_session, _score, _set_status
 
 
@@ -37,8 +37,6 @@ def test_gap_1_characterizes_untruncated_history(client, admin_headers, monkeypa
     assert "FIRSTMARK" in prompts[-1]
     assert all(f"Question number {index}." in prompts[-1] for index in range(1, turns - 1))
     assert long_first in prompts[-1]
-    # The only bound per message is the 8,000-character schema limit.
-    assert post(client, context, "x" * 8001).status_code == 422
 
 
 def test_gap_2_chat_turns_stay_out_of_ai_prompt_counts(client, admin_headers, monkeypatch):

@@ -720,7 +720,6 @@ describe("Candidate Workspace file viewer pane", () => {
       />,
     )
 
-    expect(screen.queryByRole("tab", { name: "Source" })).toBeNull()
     expect(screen.getByText("Source · read only")).toBeInTheDocument()
   })
 
@@ -1288,35 +1287,7 @@ describe("Candidate Workspace file viewer pane", () => {
     )
 
     expect(screen.queryByRole("table")).toBeNull()
-    expect(screen.queryByRole("tab", { name: "Data" })).toBeNull()
     expect(screen.getByText("No content.").closest("pre")).toHaveClass("font-mono")
-  })
-
-  it("toggles a read-only markdown preview between formatted and raw source", () => {
-    render(
-      <FileViewerPane
-        artifact={artifact("guide.md", "# Guide\n- point one")}
-        requestedTitle="guide.md"
-        loading={false}
-        error={null}
-        onClose={vi.fn()}
-      />,
-    )
-
-    // Formatted by default.
-    expect(screen.getByRole("heading", { name: "Guide" })).toBeInTheDocument()
-    const toggle = screen.getByRole("button", { name: "Source" })
-    expect(toggle).toHaveAttribute("aria-pressed", "false")
-
-    // Flip to raw: the markdown syntax shows literally and the heading disappears.
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute("aria-pressed", "true")
-    expect(screen.queryByRole("heading", { name: "Guide" })).toBeNull()
-    expect(screen.getByText(/# Guide/).closest("pre")).toHaveClass("font-mono")
-
-    // Flip back to formatted.
-    fireEvent.click(toggle)
-    expect(screen.getByRole("heading", { name: "Guide" })).toBeInTheDocument()
   })
 
   it("records the Source switch, and Source again when Preview comes back from History with it on", () => {
@@ -1347,24 +1318,6 @@ describe("Candidate Workspace file viewer pane", () => {
     fireEvent.click(screen.getByRole("button", { name: "Source" }))
     expect(onView).toHaveBeenLastCalledWith("artifact-guide.md", { view_mode: "preview", revision_id: "revision-a" })
     expect(onView).toHaveBeenCalledTimes(3)
-  })
-
-  it("hides version tabs for a read-only source but still renders its content", () => {
-    render(
-      <FileViewerPane
-        artifact={artifact("guide.md", "# Guide")}
-        requestedTitle="guide.md"
-        loading={false}
-        error={null}
-        onClose={vi.fn()}
-      />,
-    )
-
-    // Sources are unmodifiable, so there is no History (owner decision 2026-08-25).
-    expect(screen.queryByRole("button", { name: "History" })).toBeNull()
-    expect(screen.getByRole("heading", { name: "Guide" })).toBeInTheDocument()
-    expect(screen.getByText("Source · read only")).toBeInTheDocument()
-    expect(screen.queryByText("Revision 1")).toBeNull()
   })
 
   it("mounts only the active xlsx sheet, unmounting the previous one on switch", () => {

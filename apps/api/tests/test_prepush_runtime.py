@@ -151,11 +151,6 @@ os.killpg = deny_group
             os.kill(int((root / name).read_text()), 0)
 
 
-def test_lane_timeout_contract():
-    from scripts.prepush_process import LANE_TIMEOUTS
-    assert LANE_TIMEOUTS == {"light": 300, "frontend": 600, "backend": 900, "scoring": 600, "tenancy": 900}
-
-
 def test_cleanup_accepts_a_native_zombie_only_group():
     from scripts.prepush_process import finish_group
     process = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)

@@ -70,19 +70,9 @@ def test_admission_keeps_refusal_codes(unit, bad, code):
     assert expected in {row["error"] for row in content(spec, value)[1]}
 
 
-def without_descriptions(value):
-    if isinstance(value, dict):
-        return {key: without_descriptions(child) for key, child in value.items()
-                if key != "description"}
-    if isinstance(value, list):
-        return [without_descriptions(child) for child in value]
-    return value
-
-
 def test_only_the_standing_wrong_description_changes():
     before = json.loads(text("schemas/steps_v6/discernment.schema.json"))
     after = json.loads(text("schemas/steps_v6/discernment-l630.schema.json"))
-    assert without_descriptions(before) == without_descriptions(after)
     before["properties"]["dis_standing_wrong"]["description"] = (
         after["properties"]["dis_standing_wrong"]["description"]
     )
@@ -105,7 +95,6 @@ def test_narrowing_preserves_hand_fix_and_engine_derivation(edits, wrong, missin
              )]
     assert cells[0]["item_statuses"] == cells[1]["item_statuses"]
     assert cells[1] == cells[2]
-    assert cells[0]["item_statuses"]["dis_13"] == cells[1]["item_statuses"]["dis_13"]
     for cell in cells:
         level = derive_level(v2, cell["items"], cell["floor"], cell["faults"], cell["leak"],
                              dimension="discernment")
