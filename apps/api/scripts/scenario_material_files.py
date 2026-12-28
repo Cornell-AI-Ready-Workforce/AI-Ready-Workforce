@@ -55,6 +55,13 @@ def load_yaml(text: str) -> Any:
     return yaml.load(text, Loader=DuplicateKeySafeLoader)
 
 
+def require_plain_path(path: Path, inside: Path) -> None:
+    if path.is_symlink():
+        raise ValueError(f"{path} is a symbolic link; put the file or folder itself in the bundle.")
+    if not path.resolve().is_relative_to(inside):
+        raise ValueError(f"{path} resolves outside {inside}.")
+
+
 def load_material_groups(
     materials_dir: Path,
     *,
@@ -68,20 +75,19 @@ def load_material_groups(
     Pull verification needs the stored bytes, even for retired formats.
     All authoring paths validate and canonicalize material content.
     """
+    require_plain_path(materials_dir, materials_dir.parent.resolve())
     if not materials_dir.is_dir():
         raise ValueError(f"materials directory not found: {materials_dir}")
     groups: dict[str, list[dict[str, Any]]] = {}
-    content_paths = sorted(
-        path
-        for path in materials_dir.rglob("*")
-        if path.is_file()
-        and not path.name.endswith(METADATA_SUFFIX)
-        # Finder and editors write hidden files such as .DS_Store. A metadata
-        # path shares its content path's folders, so this skips hidden pairs too.
-        and not any(
-            part.startswith(".") for part in path.relative_to(materials_dir).parts
-        )
-    )
+    inside = materials_dir.resolve()
+    content_paths = []
+    for path in sorted(materials_dir.rglob("*")):
+        # Finder and editors write hidden files such as .DS_Store.
+        if any(part.startswith(".") for part in path.relative_to(materials_dir).parts):
+            continue
+        require_plain_path(path, inside)
+        if path.is_file() and not path.name.endswith(METADATA_SUFFIX):
+            content_paths.append(path)
     if not content_paths:
         raise ValueError(f"materials directory contains no content: {materials_dir}")
     seen_ids: set[tuple[str, str]] = set()

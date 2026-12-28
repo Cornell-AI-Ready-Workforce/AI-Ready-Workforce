@@ -31,7 +31,8 @@ def test_push_refuses_a_state_id_that_is_not_a_uuid(tmp_path, capsys):
     folder = tmp_path / 'pack'
     shutil.copytree(SMOKE, folder)
     crafted = f'../task-families/{SCENARIO_ID}/retire?x='
-    (folder / STATE).write_text(json.dumps({'scenario_id': crafted, 'version': 1, 'digest': 'd' * 64, 'origin': LOCAL}))
+    (folder / STATE).write_text(json.dumps(
+        {'scenario_id': crafted, 'version': 1, 'digest': 'd' * 64, 'local_digest': 'd' * 64, 'origin': LOCAL}))
     seen = []
 
     def handler(request):

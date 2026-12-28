@@ -2,10 +2,11 @@
 
 Folder: manifest.yaml; publish.yaml (absent for a draft); materials/ATTEMPT/FILE with FILE.metadata.yaml beside
 each file, where FILE is the material's `file` and the metadata keeps its title as `path`; .aiw-scenario.json, the
-pull state (scenario_id, version, digest and API origin). The manifest keys materials_dir and publish_template name
-the materials folder and the publish file. scoring/ holds the scoring unit (aiw_ops_lib/scoring_folder.py).
+pull state (scenario_id, version, digest, local_digest and API origin). The manifest keys materials_dir and
+publish_template name the materials folder and the publish file. scoring/ holds the scoring unit.
 """
 
+import copy
 import hashlib
 import json
 import os
@@ -19,11 +20,11 @@ import yaml
 from aiw_ops_lib import keychain, scoring_folder
 from aiw_ops_lib.core import GENERAL, INPUT, PROGRAM, Confirm, Ops, OpsError, check
 from aiw_ops_lib.scenario_folder import (
-    MANIFEST, METADATA, STATE, _layout, _name, read_folder,
+    MANIFEST, METADATA, STATE, _layout, _name, prepare_materials, read_folder,
 )
 
 BASE = '/v1/operator/scenario-library/scenarios'
-STATE_KEYS = ('scenario_id', 'version', 'digest', 'origin')
+STATE_KEYS = ('scenario_id', 'version', 'digest', 'origin', 'local_digest')
 
 
 def canonical(value) -> bytes:
@@ -79,12 +80,17 @@ def _put(path: Path, text: str) -> None:
 
 
 def _state(root: Path) -> dict:
+    scoring_folder.plain(root, root.parent.resolve())
+    scoring_folder.plain(root / STATE, root.resolve())
     try:
         state = json.loads((root / STATE).read_text(encoding='utf-8'))
     except FileNotFoundError:
         raise OpsError(f'{root} has no {STATE}.', INPUT, f'Pull the scenario first: {PROGRAM} scenarios pull SCENARIO --dir DIR') from None
     except ValueError:
         state = None
+    if isinstance(state, dict) and 'local_digest' not in state:
+        raise OpsError(f'{root / STATE} lacks the local digest.', INPUT,
+                       'Pull the scenario into a new folder and copy your edits there.')
     if not isinstance(state, dict) or not all(key in state for key in STATE_KEYS) or not _canonical_uuid(state['scenario_id']):
         raise OpsError(f'{root / STATE} is not a pull state.', INPUT, 'Pull the scenario into a new folder.')
     return state
@@ -118,9 +124,8 @@ def _hidden(relative: PurePosixPath) -> bool:
 
 def _local_changes(root: Path, state: dict) -> str | None:
     try:
-        # The API stores submitted bytes. CLI pushes canonicalize HTML before sending it.
         bundle = read_folder(root, verbatim=True)
-        if digest(bundle) != state['digest'] and digest(read_folder(root)) != state['digest']:
+        if digest(bundle) != state['local_digest']:
             return f'it differs from version {state["version"]}'
     except OpsError as exc:
         return f'it does not load: {exc}'
@@ -133,7 +138,9 @@ def _check_target(root: Path, scenario_id: str, origin: str) -> None:
     """A pull writes only into a new folder, a folder with hidden files only, or an unedited pull of the same scenario."""
     if root.is_symlink():
         raise OpsError(f'{root} is a symbolic link.', INPUT, 'Pull into a new folder that is not a symbolic link.')
-    if not root.exists() or (root.is_dir() and all(_hidden(PurePosixPath(entry.name)) for entry in root.iterdir())):
+    if not root.exists():
+        return
+    if root.is_dir() and all(entry.name != STATE and entry.name.startswith('.') for entry in root.iterdir()):
         return
     if not (root / STATE).is_file():
         raise OpsError(f'{root} is not empty and holds no {STATE}.', INPUT, 'Pull into a new or empty folder.')
@@ -168,7 +175,7 @@ def _write(root: Path, export: dict, origin: str) -> None:
             raise OpsError('The folder does not reproduce the stored bundle; it differs in '
                            + ', '.join(_differences(local, export['bundle'])) + '.', GENERAL,
                            'Nothing was written. Report the scenario id and version to the platform team.')
-        _save_state(staging, {**export, 'origin': origin})
+        _save_state(staging, {**export, 'origin': origin, 'local_digest': export['digest']})
         # The folder can change while the export downloads, so check it again just before the swap.
         _check_target(root, export['scenario_id'], origin)
         if root.exists():
@@ -229,6 +236,16 @@ def pull(ops: Ops, args, url: str) -> dict:
             'status': 'draft' if export['bundle']['publish'] is None else 'published', 'dir': str(root)}
 
 
+def _submission(root: Path, stored_digest: str | None = None) -> tuple[dict, str]:
+    # Take both digests from one snapshot. A later edit must still block the next pull.
+    bundle = read_folder(root, verbatim=True)
+    local_digest = digest(bundle)
+    prepared = {**bundle, 'materials': copy.deepcopy(bundle['materials'])}
+    # An unchanged folder keeps its stored bytes, but a retired format is still refused.
+    prepare_materials(prepared['materials'])
+    return (bundle if local_digest == stored_digest else prepared), local_digest
+
+
 def push(ops: Ops, args, url: str) -> dict:
     root = Path(args.dir).absolute()
     state = _state(root)
@@ -238,17 +255,20 @@ def push(ops: Ops, args, url: str) -> dict:
     if [row['digest'] for row in tracked] != [state['digest']]:
         raise OpsError(f'{root / STATE} does not match version {state["version"]} of scenario {scenario_id}.', INPUT,
                        f'Pull the scenario into a new folder: {PROGRAM} scenarios pull SCENARIO --dir NEW_DIR')
-    body = {'expected_version': state['version'], 'bundle': read_folder(root), 'dry_run': not args.yes}
+    bundle, local_digest = _submission(root, state['digest'])
+    body = {'expected_version': state['version'], 'bundle': bundle, 'dry_run': not args.yes}
     review = scoring_folder.wording_review(body['bundle'].get('scoring'))
     result = _post(ops, f'{BASE}/{scenario_id}/push', body,
                    f'Pull the current version into a new folder: {PROGRAM} scenarios pull {scenario_id} --dir NEW_DIR. '
                    'Apply your change there, then push that folder.')
     result.update(review)
     if result['unchanged']:
+        if args.yes and local_digest != state['local_digest']:
+            _save_state(root, {**state, 'local_digest': local_digest})
         return {**_unchanged(result, root), **review}
     if not args.yes:
         raise Confirm(_plan(ops, 'push-scenario-bundle', result, dir=str(root), **review))
-    _save_state(root, {**state, 'version': result['version'], 'digest': result['digest']})
+    _save_state(root, {**state, 'version': result['version'], 'digest': result['digest'], 'local_digest': local_digest})
     return result
 
 
@@ -257,8 +277,9 @@ def import_folder(ops: Ops, args, url: str) -> dict:
     if (root / STATE).exists():
         raise OpsError(f'{root} already holds {STATE}; it tracks a scenario.', INPUT,
                        f'Push its changes: {PROGRAM} scenarios push {args.dir}')
-    result = import_bundle(ops, read_folder(root), slug=args.slug, available_to=args.available_to, dry_run=not args.yes)
-    _save_state(root, {**result, 'origin': keychain.origin(url)})
+    bundle, local_digest = _submission(root)
+    result = import_bundle(ops, bundle, slug=args.slug, available_to=args.available_to, dry_run=not args.yes)
+    _save_state(root, {**result, 'origin': keychain.origin(url), 'local_digest': local_digest})
     return result
 
 

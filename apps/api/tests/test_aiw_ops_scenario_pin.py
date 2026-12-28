@@ -140,3 +140,75 @@ def test_pin_keeps_single_quotes_around_a_changed_hash(folder):
     path.write_text(text.replace(value, "'" + '0' * 64 + "'"))
     assert pin(folder) == 0
     assert path.read_text() == text.replace(value, f"'{value}'")
+
+
+def test_pin_accepts_unchanged_package_overlay(tmp_path):
+    recovery = SMOKE.parent / 'ai-fluency-recovery-day-v3'
+    target = shutil.copytree(recovery, tmp_path / 'recovery')
+    before = snapshot(target)
+    assert pin(target) == 0
+    assert snapshot(target) == before
+
+
+def test_pin_refuses_reserved_label_before_writing(folder, capsys):
+    before = snapshot(folder)
+    assert pin(folder, '--label', 'recovery_day_v3') == core.INPUT
+    assert 'scoring_version_label_invalid' in json.loads(capsys.readouterr().err)['detail']
+    assert snapshot(folder) == before
+
+
+@pytest.mark.parametrize('scalar', ["'generator_smoke_v2'", '|-\n  generator_smoke_v2'])
+def test_pin_preserves_label_quotes_and_following_key(folder, scalar):
+    path = folder / 'scoring/unit.yaml'
+    text = path.read_text().replace('generator_smoke_v2', scalar)
+    path.write_text(text)
+    assert pin(folder, '--label', 'generator_smoke_v3') == 0
+    expected = text.replace('generator_smoke_v2', 'generator_smoke_v3')
+    assert yaml.safe_load(path.read_bytes()) == yaml.safe_load(expected)
+    if scalar.startswith("'"):
+        assert path.read_bytes() == expected.encode()
+
+
+def test_pin_preserves_key_after_block_hash(folder):
+    path = folder / 'manifest.yaml'
+    text = path.read_text()
+    value = yaml.safe_load(text)['flow_config']['scoring_binding']['binding_sha256']
+    path.write_text(text.replace(value, '|-\n      ' + '0' * 64))
+    assert pin(folder) == 0
+    assert yaml.safe_load(path.read_bytes()) == yaml.safe_load(text)
+
+
+def test_pin_restores_originals_when_second_replace_fails(folder, monkeypatch):
+    import os
+
+    facts = folder / 'scoring/scenario/generator_smoke-facts-task1.json'
+    facts.write_text(facts.read_text() + '\n')
+    binding = folder / 'scoring/scenario/generator_smoke-binding.json'
+    binding.chmod(0o640)
+    before = snapshot(folder)
+    replace = os.replace
+    installed = []
+
+    def fail_second(source, target):
+        if target == folder / 'manifest.yaml':
+            raise OSError(5, 'write failed')
+        replace(source, target)
+        installed.append(target)
+
+    monkeypatch.setattr(os, 'replace', fail_second)
+    assert pin(folder) == core.INPUT
+    assert installed[0] == binding
+    assert snapshot(folder) == before
+    assert binding.stat().st_mode & 0o777 == 0o640
+
+
+def test_pin_refuses_to_rewrite_package_hash(tmp_path, capsys):
+    folder = shutil.copytree(SMOKE.parent / 'ai-fluency-recovery-day-v3', tmp_path / 'recovery')
+    path = folder / 'scoring/scenario/study1-binding-d15.json'
+    binding = json.loads(path.read_text())
+    binding['overlay']['sha256'] = '0' * 64
+    path.write_text(json.dumps(binding))
+    before = snapshot(folder)
+    assert pin(folder) == core.INPUT
+    assert 'reference_hash_mismatch' in json.loads(capsys.readouterr().err)['detail']
+    assert snapshot(folder) == before

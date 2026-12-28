@@ -9,14 +9,15 @@ from pathlib import Path
 
 import yaml
 from aiw_scoring.engine_api import RubricError, compile_unit, effective_sha256, read_json
-from pydantic import TypeAdapter, ValidationError
+from aiw_scoring.rubric import package_pin
+from pydantic import ValidationError
 
 from aiw_ops_lib import scoring_folder
 from aiw_ops_lib.core import INPUT, OpsError
 from aiw_ops_lib.scenario_folder import MANIFEST, _layout, _yaml
-from app.schemas.score_protocols import StepsVersionLabel
 from app.schemas.scoring_units import ScoringUnit
-from scripts.library_engine_upgrade import repin_manifest
+from app.services import scoring_unit_checks
+from scripts.library_engine_upgrade import repin_manifest, scalar_edit
 
 
 def _document(files: dict, name: str, role: str) -> dict:
@@ -36,10 +37,15 @@ def _compile(unit: ScoringUnit):
     binding = _document(files, unit.binding, 'binding')
     try:
         reference = binding['overlay']
-        overlay = _document(files, reference['file'], 'overlay')
-        overlay_sha = hashlib.sha256(files[reference['file']].encode()).hexdigest()
-        changed = reference['sha256'] != overlay_sha
-        reference['sha256'] = overlay_sha
+        installed = package_pin(reference)
+        changed = False
+        if installed is None:
+            overlay = _document(files, reference['file'], 'overlay')
+            overlay_sha = hashlib.sha256(files[reference['file']].encode()).hexdigest()
+            changed = reference['sha256'] != overlay_sha
+            reference['sha256'] = overlay_sha
+        else:
+            overlay = read_json(installed)
         for row in binding['facts']:
             approved = row['approved']
             name = approved['file']
@@ -50,7 +56,9 @@ def _compile(unit: ScoringUnit):
             if (approved['sha256'], row['effective_sha256']) != (sha, effective):
                 approved['sha256'], row['effective_sha256'] = sha, effective
                 changed = True
-    except (KeyError, TypeError):
+    except RubricError as exc:
+        raise OpsError(f'Scoring unit refused: {exc.code}', INPUT) from None
+    except (KeyError, TypeError, AttributeError):
         raise OpsError('binding_schema_invalid: check the facts and overlay references.', INPUT) from None
     if changed:
         files[unit.binding] = json.dumps(binding, ensure_ascii=False, indent=2) + '\n'
@@ -71,11 +79,16 @@ def _label(raw: bytes, label: str) -> bytes:
     node = next(value for key, value in tree.value if key.value == 'version_label')
     if node.value == label:
         return raw
-    value = json.dumps(label) if node.style else label
-    return (text[:node.start_mark.index] + value + text[node.end_mark.index:]).encode()
+    start, end, value = scalar_edit(text, node, label)
+    updated = text[:start] + value + text[end:]
+    if yaml.safe_load(updated)['version_label'] != label:
+        raise OpsError('scoring/unit.yaml: invalid version_label', INPUT)
+    return updated.encode()
 
 
 def _write(changes: dict[Path, bytes]) -> None:
+    originals = {path: (path.read_bytes(), path.stat().st_mode) for path in changes}
+    installed = []
     staged = {}
     try:
         for path, data in changes.items():
@@ -85,6 +98,13 @@ def _write(changes: dict[Path, bytes]) -> None:
             shutil.copymode(path, staged[path])
         for path, temporary in staged.items():
             os.replace(temporary, path)
+            installed.append(path)
+    except OSError:
+        for path in installed:
+            data, mode = originals[path]
+            path.write_bytes(data)
+            path.chmod(mode)
+        raise
     finally:
         for temporary in staged.values():
             temporary.unlink(missing_ok=True)
@@ -94,8 +114,7 @@ def pin(root: Path, label: str | None) -> dict:
     manifest = root / MANIFEST
     scoring = root / scoring_folder.FOLDER
     metadata = scoring / scoring_folder.UNIT
-    if manifest.is_symlink():
-        raise OpsError('manifest.yaml must not be a symbolic link.', INPUT)
+    scoring_folder.plain(root, root.parent.resolve())
     try:
         data = _yaml(manifest, required=True)
         source = scoring_folder.read(root, _yaml, _layout(data))
@@ -103,11 +122,17 @@ def pin(root: Path, label: str | None) -> dict:
             raise OpsError('scoring_unit_required', INPUT)
         try:
             unit = ScoringUnit.model_validate(source)
-            version = TypeAdapter(StepsVersionLabel).validate_python(unit.version_label if label is None else label)
+            version = scoring_unit_checks.LABEL.validate_python(unit.version_label if label is None else label)
         except ValidationError as exc:
             field = '.'.join(map(str, exc.errors()[0]['loc'])) or 'version_label'
             raise OpsError(f'scoring/unit.yaml: invalid {field}', INPUT) from None
         resolved, binding = _compile(unit)
+        proposed_unit = unit.model_copy(update={'version_label': version,
+                                               'files': {**unit.files, unit.binding: binding.decode()}})
+        try:
+            scoring_unit_checks._compiled(proposed_unit, resolved)
+        except scoring_unit_checks.ScoringUnitError as exc:
+            raise OpsError(str(exc), INPUT) from None
         raw = manifest.read_bytes()
         try:
             updated = repin_manifest(raw, resolved)
@@ -118,6 +143,8 @@ def pin(root: Path, label: str | None) -> dict:
             proposed[metadata] = _label(metadata.read_bytes(), version)
         changes = {path: value for path, value in proposed.items() if path.read_bytes() != value}
         _write(changes)
+    except yaml.YAMLError:
+        raise OpsError('Cannot pin: invalid rendered YAML.', INPUT) from None
     except OSError as exc:
         raise OpsError(f'Cannot pin {root}: {exc.strerror}', INPUT) from None
     return {'version_label': version, 'changed': [str(path.relative_to(root)) for path in changes],

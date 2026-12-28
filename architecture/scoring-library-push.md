@@ -1,8 +1,23 @@
 # Library unit admission and push review
 
-Status: canonical | Last verified: 2026-12-19
+Status: canonical | Last verified: 2026-12-28
 
 Code: `apps/api/app/services/scoring_unit_library.py`, `apps/api/scripts/build_library_unit.py`. Tests: `apps/api/tests/test_scoring_unit_library.py`, `apps/api/tests/test_scoring_unit_judged.py`, `apps/api/tests/test_scoring_unit_copy_preservation.py`, `apps/api/tests/test_scoring_unit_dimensions.py`, `packages/aiw-scoring/tests/test_unit_dimension_rules.py`.
+
+## Local scenario folders
+
+`scenarios pull`, `import` and `push` record the server revision digest and the
+local bundle digest (`local_digest`) in `.aiw-scenario.json`. The local digest
+covers material bytes before HTML normalization. Pull refuses to replace a
+folder when this digest changes. If the record lacks `local_digest`, pull into
+a new folder and copy your edits there. Push sends the original material bytes
+when the bundle matches the server digest and always checks the expected version.
+Bundle files and directories must stay inside the folder and cannot be symbolic links.
+
+`scenarios pin` updates local overlay hashes and verifies installed overlays
+against their package pins. A reserved Recovery Day label requires the same
+compiled pins as the corresponding server unit. The command checks the proposed
+YAML before writing and restores replaced files if a later replacement fails.
 
 ## Package rubric upgrades
 

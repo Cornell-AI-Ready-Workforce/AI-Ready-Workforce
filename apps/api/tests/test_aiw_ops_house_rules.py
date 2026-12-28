@@ -260,3 +260,12 @@ def test_shared_hyphenated_title_is_not_a_task_one_name():
     data['scoring']['files']['2'] = json.dumps({'notes': 'Post-Order Review'})
     data['materials']['attempt_2'] = [{'title': 'Post-Order Review', 'file': 'f', 'content': '', 'metadata': {}}]
     assert not findings(data)
+
+
+@pytest.mark.parametrize(('notes', 'markup'), [('Ada Lane', 'Ada <strong>Lane</strong>'),
+                                              ('AB-129', 'AB-<em>129</em>')])
+def test_task_one_leftovers_across_inline_tags(notes, markup):
+    data = two_tasks(notes)
+    data['materials']['attempt_2'] = [{'title': 'File', 'file': 'f', 'metadata': {'content_mode': 'source_html_v1'},
+                                       'content': f'<html><body><main><p>{markup}</p></main></body></html>'}]
+    assert [w['rule'] for w in findings(data)] == ['leftovers']

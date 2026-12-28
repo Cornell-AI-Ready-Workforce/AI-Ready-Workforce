@@ -234,6 +234,13 @@ def _pin(root, reference, receipts):
     return selected
 
 
+def package_pin(reference):
+    """Verify and read an installed pin, or return None for a unit-local file."""
+    if not _in_package(_safe_name(reference["file"])):
+        return None
+    return _pin(PackageRoot({}, set()), reference, {})
+
+
 def _ids(rows, label):
     result = {row["id"]: row for row in rows}
     if len(rows) != len(result):

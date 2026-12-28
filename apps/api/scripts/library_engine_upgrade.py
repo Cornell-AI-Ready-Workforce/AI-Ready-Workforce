@@ -76,6 +76,18 @@ def upgrade(raw, metadata, resolved):
     raw[metadata['rubric']] = (json.dumps(engine, ensure_ascii=False, indent=2) + '\n').encode()
 
 
+def scalar_edit(text, node, value):
+    start, end = node.start_mark.index, node.end_mark.index
+    if node.style == "'":
+        value = "'" + value.replace("'", "''") + "'"
+    elif node.style:
+        value = json.dumps(value)
+    # A block scalar's span includes the line break before the next key.
+    if node.style in ('|', '>'):
+        end = len(text[:end].rstrip('\r\n'))
+    return start, end, value
+
+
 def repin_manifest(raw, resolved):
     """Change only the binding reference scalars, leaving every other manifest byte intact."""
     text = raw.decode('utf-8')
@@ -93,11 +105,8 @@ def repin_manifest(raw, resolved):
             raise ValueError('scoring_binding_scalar_required')
         if node.value == value:
             continue
-        if node.style == "'":
-            value = "'" + value.replace("'", "''") + "'"
-        elif node.style:
-            value = json.dumps(value)
-        updates.append((node.start_mark.index, node.end_mark.index, value))
+        updates.append(scalar_edit(text, node, value))
     for start, end, value in sorted(updates, reverse=True):
         text = text[:start] + value + text[end:]
+    yaml.safe_load(text)
     return text.encode('utf-8')

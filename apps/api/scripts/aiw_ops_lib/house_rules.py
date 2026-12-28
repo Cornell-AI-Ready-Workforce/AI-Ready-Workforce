@@ -6,6 +6,8 @@ from pathlib import PurePosixPath
 
 from lxml import html
 
+from app.core.source_html import extract_source_text, render_source_text
+
 YOU = re.compile(r'\[You\] <you@[^<>\s@]+>')
 YOU_ADDRESS = re.compile(r'(?:^|[<\s,;])you@', re.I)
 ADDRESS = re.compile(r'[^\s<>,;@]+@[^\s<>,;@]+')
@@ -146,7 +148,7 @@ def _task_two_text(manifest, items):
     for item in items:
         content = item['content']
         if item['metadata'].get('content_mode') in ('source_html_v1', 'output_html_v1'):
-            content = '\n'.join(html.document_fromstring(content).itertext())
+            content = render_source_text(extract_source_text(content))
         path = f'{manifest["materials_dir"]}/attempt_2/{item["file"]}'
         yield path, item['title'] + '\n' + content
 

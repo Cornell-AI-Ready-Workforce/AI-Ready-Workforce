@@ -10,7 +10,7 @@ import yaml
 
 from scripts import aiw_ops
 from aiw_ops_lib import core, scenario_bundles
-from scenario_bundle_fixtures import SMOKE, bundle_library, imported, material, revisions, smoke_bundle
+from scenario_bundle_fixtures import SMOKE, bundle_library, imported, revisions, smoke_bundle
 from test_aiw_ops_script import SCENARIO_ID, app_factory, catalog, cli, config_dir, keychain
 
 __all__ = ['bundle_library', 'config_dir', 'keychain']
@@ -66,7 +66,8 @@ def test_pull_then_push_of_the_unchanged_folder_writes_no_revision(ops, client, 
 
     code, pulled, _ = ops('scenarios', 'pull', scenario_id, '--dir', folder)
     assert code == 0, pulled
-    assert state(folder) == {'scenario_id': scenario_id, 'version': 1, 'digest': pulled['digest'], 'origin': LOCAL}
+    assert state(folder) == {'scenario_id': scenario_id, 'version': 1, 'digest': pulled['digest'],
+                             'origin': LOCAL, 'local_digest': pulled['digest']}
     assert (folder / 'publish.yaml').exists() == published
     assert scenario_bundles.read_folder(folder) == smoke_bundle(published=published)
     for path in [folder, *folder.rglob('*')]:
@@ -113,7 +114,9 @@ def test_import_plans_then_imports_the_pack_folder_and_replays_by_key(ops, tmp_p
     code, result, _ = ops(*argv, '--yes')
     assert (code, result['version'], result['replayed']) == (0, 1, False), result
     assert result['digest'] == plan['digest'] == scenario_bundles.digest(scenario_bundles.read_folder(folder))
-    assert state(folder) == {'scenario_id': result['scenario_id'], 'version': 1, 'digest': plan['digest'], 'origin': LOCAL}
+    local_digest = scenario_bundles.digest(scenario_bundles.read_folder(folder, verbatim=True))
+    assert state(folder) == {'scenario_id': result['scenario_id'], 'version': 1, 'digest': plan['digest'],
+                             'origin': LOCAL, 'local_digest': local_digest}
 
     (folder / STATE).unlink()
     code, envelope, _ = ops(*argv)
@@ -195,9 +198,9 @@ def test_push_shows_the_server_refusal_of_a_colliding_path(ops, client, operator
     pulled_state = (folder / STATE).read_text()
     read, twins = scenario_bundles.read_folder, []
 
-    def case_sensitive_disk(root):
+    def case_sensitive_disk(root, *, verbatim=False):
         # A Linux disk can hold two names that differ only in case; a macOS disk cannot.
-        bundle = read(root)
+        bundle = read(root, verbatim=verbatim)
         items = bundle['materials']['attempt_1']
         memo = PurePosixPath(items[-2]['file'])
         twins.append({**items[-2], 'id': 'twin', 'file': str(memo.with_name(memo.name.upper()))})
@@ -235,7 +238,8 @@ def test_a_stale_folder_is_refused_with_a_pull_again_step(ops, client, operator_
 def test_push_refuses_a_folder_from_another_origin(tmp_path, monkeypatch, capsys):
     folder = tmp_path / 'pack'
     shutil.copytree(SMOKE, folder)
-    (folder / STATE).write_text(json.dumps({'scenario_id': SCENARIO_ID, 'version': 1, 'digest': 'd' * 64, 'origin': LOCAL}))
+    (folder / STATE).write_text(json.dumps({'scenario_id': SCENARIO_ID, 'version': 1, 'digest': 'd' * 64,
+                                            'origin': LOCAL, 'local_digest': 'd' * 64}))
     monkeypatch.setenv('AIW_OPS_BASE_URL', 'https://staging.example')
     seen = []
 
@@ -247,7 +251,8 @@ def test_push_refuses_a_folder_from_another_origin(tmp_path, monkeypatch, capsys
     assert seen == []
 
 
-@pytest.mark.parametrize('setup', ['untracked_file', 'link', 'extra_file', 'local_edit', 'other_scenario'])
+@pytest.mark.parametrize('setup', ['untracked_file', 'link', 'extra_file', 'local_edit', 'html_comment',
+                                   'old_state', 'other_scenario'])
 def test_pull_refuses_a_folder_it_would_overwrite(tmp_path, capsys, setup):
     folder = tmp_path / 'pulled'
     handler = export_handler(smoke_bundle())
@@ -261,6 +266,13 @@ def test_pull_refuses_a_folder_it_would_overwrite(tmp_path, capsys, setup):
         assert cli(['scenarios', 'pull', SCENARIO_ID, '--dir', str(folder)], handler) == 0
         if setup == 'extra_file':
             (folder / 'notes.md').write_text('mine')
+        elif setup == 'html_comment':
+            memo = folder / 'materials/attempt_1/templates/decision_memo.md'
+            memo.write_text(memo.read_text() + '<!-- unsaved -->')
+        elif setup == 'old_state':
+            old = state(folder)
+            old.pop('local_digest', None)
+            (folder / STATE).write_text(json.dumps(old))
         elif setup == 'local_edit':
             edit_queue(folder, 'CS-12')
         else:
@@ -347,32 +359,3 @@ def test_scenarios_without_an_action_still_lists_scenarios(argv, path):
 
     assert cli(argv, handler, seen) == 0
     assert [(request.method, request.url.path) for request in seen][-1] == ('GET', path)
-
-
-def test_pull_after_push_compares_the_authored_html(ops, client, operator_headers, tmp_path):
-    scenario_id = imported(client, operator_headers)
-    folder = tmp_path / 'pulled'
-    pull = ('scenarios', 'pull', scenario_id, '--dir', folder)
-    assert ops(*pull)[0] == 0
-    memo = folder / 'materials/attempt_1/templates/decision_memo.md'
-    memo.write_text(memo.read_text() + '\n')
-    edit_queue(folder, 'CS-12')
-
-    code, pushed, error = ops('scenarios', 'push', folder, '--yes')
-    assert code == 0, error
-    assert pushed['version'] == 2
-    code, pulled, error = ops(*pull)
-    assert code == 0, error
-    assert pulled['digest'] == pushed['digest']
-
-
-def test_pull_twice_after_api_import_keeps_the_submitted_html(ops, client, operator_headers, tmp_path):
-    bundle = smoke_bundle()
-    memo = material(bundle, 'decision_memo_template')
-    memo['content'] += '\n'
-    scenario_id = imported(client, operator_headers, bundle)
-    folder = tmp_path / 'pulled'
-    for _ in range(2):
-        code, _, error = ops('scenarios', 'pull', scenario_id, '--dir', folder)
-        assert code == 0, error
-        assert (folder / 'materials/attempt_1' / memo['file']).read_text() == memo['content']

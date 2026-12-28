@@ -8,6 +8,7 @@ import json
 from pathlib import Path, PurePosixPath
 
 from aiw_ops_lib.core import INPUT, OpsError
+from scripts.scenario_material_files import require_plain_path
 
 FOLDER, UNIT = 'scoring', 'unit.yaml'
 # The server's canonical form leaves these out when they are null; the folder form does the same.
@@ -51,12 +52,12 @@ def _taken_error() -> OpsError:
                     'in a bundle with a scoring unit.', INPUT)
 
 
-def _plain(path: Path, inside: Path) -> None:
+def plain(path: Path, inside: Path) -> None:
     # A link can point outside the folder; pull would also write a plain file in its place.
-    if path.is_symlink():
-        raise OpsError(f'{path} is a symbolic link; put the file or folder itself in the scoring folder.', INPUT)
-    if not path.resolve().is_relative_to(inside):
-        raise OpsError(f'{path} resolves outside {inside}.', INPUT)
+    try:
+        require_plain_path(path, inside)
+    except ValueError as exc:
+        raise OpsError(str(exc), INPUT) from None
 
 
 def read(root: Path, load_mapping, layout: tuple[str, str]) -> dict | None:
@@ -71,7 +72,7 @@ def read(root: Path, load_mapping, layout: tuple[str, str]) -> dict | None:
         if (folder / UNIT).is_file() or (folder / UNIT).is_symlink():
             raise _taken_error()
         return None
-    _plain(folder, root.resolve())
+    plain(folder, root.resolve())
     if not folder.is_dir():
         return None
     inside = folder.resolve()
@@ -80,7 +81,7 @@ def read(root: Path, load_mapping, layout: tuple[str, str]) -> dict | None:
     entries = [path for path in sorted(folder.rglob('*'))
                if not any(part.startswith('.') for part in path.relative_to(folder).parts)]
     for path in entries:
-        _plain(path, inside)
+        plain(path, inside)
     unit = load_mapping(folder / UNIT, required=True)
     if 'files' in unit:
         raise OpsError(f'{folder / UNIT} must not hold files; put each unit file under {folder}.', INPUT)

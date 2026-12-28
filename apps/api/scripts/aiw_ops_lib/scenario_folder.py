@@ -7,6 +7,7 @@ import yaml
 
 from aiw_ops_lib import scoring_folder
 from aiw_ops_lib.core import INPUT, OpsError
+from app.services.scenario_materials import authored_material_content
 from scripts import scenario_material_files
 
 MANIFEST, STATE = 'manifest.yaml', '.aiw-scenario.json'
@@ -38,6 +39,7 @@ def _yaml_error(message: str, exc: yaml.YAMLError) -> OpsError:
 
 
 def _yaml(path: Path, *, required: bool):
+    scoring_folder.plain(path, path.parent.resolve())
     try:
         value = scenario_material_files.load_yaml(path.read_text(encoding='utf-8'))
     except FileNotFoundError:
@@ -53,8 +55,25 @@ def _yaml(path: Path, *, required: bool):
     return value
 
 
+def prepare_materials(materials: dict) -> None:
+    for attempt, items in materials.items():
+        for item in items:
+            relative = PurePosixPath(attempt, item['file'])
+            try:
+                item['content'] = authored_material_content(item['content'], item['metadata'], relative)
+            except ValueError as exc:
+                raise _material_error(exc) from None
+
+
+def _material_error(exc: ValueError) -> OpsError:
+    codes = {'document_presentation_unsupported', 'document_block_unsupported'}
+    api = {'error_code': str(exc)} if str(exc) in codes else None
+    return OpsError(str(exc).splitlines()[0], INPUT, api=api)
+
+
 def read_folder(root: Path, *, verbatim: bool = False) -> dict:
     """Read for authoring, or verbatim to compare against a stored digest."""
+    scoring_folder.plain(root, root.parent.resolve())
     manifest = _yaml(root / MANIFEST, required=True)
     materials_dir, publish_name = _layout(manifest)
     publish = _yaml(root / publish_name, required=False)
@@ -66,9 +85,7 @@ def read_folder(root: Path, *, verbatim: bool = False) -> dict:
         if isinstance(exc.__cause__, yaml.YAMLError):
             # scenario_material_files appends the parser text to the file name.
             raise _yaml_error(str(exc).removesuffix(f': {exc.__cause__}'), exc.__cause__) from None
-        codes = {'document_presentation_unsupported', 'document_block_unsupported'}
-        api = {'error_code': str(exc)} if str(exc) in codes else None
-        raise OpsError(str(exc).splitlines()[0], INPUT, api=api) from None
+        raise _material_error(exc) from None
     bundle = {'manifest': manifest, 'publish': publish, 'materials': materials}
     scoring = scoring_folder.read(root, _yaml, (materials_dir, publish_name))
     if scoring is not None:
