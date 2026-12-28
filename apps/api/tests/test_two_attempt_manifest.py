@@ -32,5 +32,7 @@ def test_the_two_attempt_copy_seeds_beside_generator_smoke(tmp_path, client, ope
     operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
     smoke = seed_bundle(operator, SMOKE / 'manifest.yaml', 'tenant_a', admin=admin)
     copy = seed_bundle(operator, derive(tmp_path / 'generator-smoke-two-attempt'), 'tenant_a', admin=admin)
-    assert (smoke['scenario_slug'], copy['scenario_slug']) == ('seed-generator-smoke', 'seed-generator-smoke-two-attempt')
+    assert smoke['scenario_slug'] == 'seed-generator-smoke'
+    assert copy['scenario_slug'] != smoke['scenario_slug']
+    assert copy['scenario_id'] != smoke['scenario_id']
     assert copy['task_family_id'] != smoke['task_family_id']

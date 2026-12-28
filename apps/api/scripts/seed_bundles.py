@@ -19,6 +19,7 @@ import httpx
 
 SCRIPT_ROOT = Path(__file__).resolve().parent
 API_ROOT = SCRIPT_ROOT.parent
+REPO_ROOT = API_ROOT.parents[1]
 for root in (API_ROOT, SCRIPT_ROOT):
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -224,6 +225,16 @@ def _seed_preflight(client: PipelineClient, admin: PipelineClient, organization_
         raise RuntimeError("The seed requires an admin token for the target organization")
 
 
+def _seed_slug(folder: Path) -> str:
+    folder = folder.resolve()
+    if folder.parent == REPO_ROOT / "examples/assessments/mint-manifests":
+        return f"seed-{folder.name}"
+    # The path identifies the scenario across content edits. Omit the checkout root
+    # so another checkout can use the same assignment. Keep private paths out of slugs.
+    identity = folder.relative_to(REPO_ROOT) if folder.is_relative_to(REPO_ROOT) else folder
+    return "seed-local-" + hashlib.sha256(identity.as_posix().encode()).hexdigest()
+
+
 def seed_bundle(
     client: PipelineClient,
     manifest: Path,
@@ -239,8 +250,10 @@ def seed_bundle(
         raise ValueError(f"a seed folder holds its manifest as manifest.yaml: {manifest}")
     folder = manifest.parent
     _seed_preflight(client, admin, organization_id)
-    seed = import_seed(client, folder, slug=f"{'smoke' if smoke else 'seed'}-{folder.name}", smoke_org=organization_id if smoke else None,
-                       environment=environment)
+    seed = import_seed(
+        client, folder, slug=f"smoke-{folder.name}" if smoke else _seed_slug(folder),
+        smoke_org=organization_id if smoke else None, environment=environment,
+    )
     arm = {"condition_assignment": "fixed", "feedback_condition": feedback_condition}
     # Unpin and assign are separate requests. Serialize local seeders so neither removes the other's new pin.
     url = httpx.URL(client.base_url)

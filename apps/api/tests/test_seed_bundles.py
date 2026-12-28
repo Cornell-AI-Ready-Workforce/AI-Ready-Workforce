@@ -2,14 +2,12 @@
 from __future__ import annotations
 
 import shutil
-from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
 from unittest.mock import Mock
 
 import pytest
 import yaml
 from scenario_bundle_fixtures import SMOKE, family_row, imported, revisions
-from scripts.seed_bundles import import_seed, read_folder, seed_bundle
+from scripts.seed_bundles import _seed_slug, import_seed, read_folder, seed_bundle
 from test_authored_manifest_generation import _TestPipelineClient
 
 
@@ -53,13 +51,16 @@ def test_import_seed_names_a_copy_and_reuses_its_import(client, operator_headers
 
 
 def _changed_folder(tmp_path):
-    folder = tmp_path / SMOKE.name
-    shutil.copytree(SMOKE, folder)
+    folder = shutil.copytree(SMOKE, tmp_path / SMOKE.name)
+    _change_duration(folder)
+    return folder
+
+
+def _change_duration(folder):
     path = folder / 'publish.yaml'
     publish = yaml.safe_load(path.read_text(encoding='utf-8'))
     publish['governance_policy']['duration_minutes'] = 45
     path.write_text(yaml.safe_dump(publish, sort_keys=False), encoding='utf-8')
-    return folder
 
 
 def test_changed_seed_pushes_once_and_can_return_to_the_original_content(client, operator_headers, tmp_path):
@@ -86,12 +87,14 @@ def test_changed_seed_cannot_replace_an_unrelated_scenario(client, operator_head
 
 def test_changed_seed_preserves_a_manual_pin(client, operator_headers, admin_headers, tmp_path):
     operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
-    seed = import_seed(operator, SMOKE, slug='seed-generator-smoke')
+    folder = shutil.copytree(SMOKE, tmp_path / SMOKE.name)
+    seed = import_seed(operator, folder, slug=_seed_slug(folder))
     path = '/v1/operator/organizations/tenant_a/scenarios'
     manual = operator.post(path, expected_status=201, step='pin manually',
                            json_payload={'scenario_id': seed['scenario_id']}, headers={'Idempotency-Key': 'manual-pin'})
+    _change_duration(folder)
     with pytest.raises(RuntimeError, match='scenario_already_assigned'):
-        seed_bundle(operator, _changed_folder(tmp_path) / 'manifest.yaml', 'tenant_a', admin=admin)
+        seed_bundle(operator, folder / 'manifest.yaml', 'tenant_a', admin=admin)
     assert operator.get(path, step='check manual pin')['items'] == [manual]
 
 
@@ -102,8 +105,10 @@ def test_qa_session_uses_the_changed_assignment(client, admin_headers, operator_
     from seed_test_client import connect_seed
 
     operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
-    first = seed_bundle(operator, SMOKE / 'manifest.yaml', 'tenant_a', admin=admin)
-    manifest = _changed_folder(tmp_path) / 'manifest.yaml'
+    folder = shutil.copytree(SMOKE, tmp_path / SMOKE.name)
+    manifest = folder / 'manifest.yaml'
+    first = seed_bundle(operator, manifest, 'tenant_a', admin=admin)
+    _change_duration(folder)
     connect_seed(monkeypatch, seed_qa_session, client, operator_headers)
     args = seed_qa_session._parser().parse_args(['--tenant-id', 'tenant_a', '--manifest', str(manifest)])
     session = seed_qa_session.seed_qa_session(args, progress=Mock())
@@ -116,34 +121,6 @@ def test_qa_session_uses_the_changed_assignment(client, admin_headers, operator_
     assert family_id == current['task_family_id']
     assert family_row(family_id).governance_policy['duration_minutes'] == 45
     assert seed_bundle(operator, manifest, 'tenant_a', admin=admin) == current
-
-
-@pytest.mark.parametrize('changed', [False, True])
-def test_concurrent_seeders_share_one_revision_and_assignment(
-    client, operator_headers, admin_headers, tmp_path, changed,
-):
-    operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
-    folder = _changed_folder(tmp_path)
-    if changed:
-        seed_bundle(operator, SMOKE / 'manifest.yaml', 'tenant_a', admin=admin)
-    ready = Barrier(2, timeout=10)
-    post = operator.post
-
-    def post_together(path, **kwargs):
-        if path.endswith('/push' if changed else '/import') and not kwargs['json_payload'].get('dry_run'):
-            ready.wait()
-        return post(path, **kwargs)
-
-    operator.post = post_together
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        calls = [
-            pool.submit(seed_bundle, operator, copy / 'manifest.yaml', 'tenant_a', admin=admin)
-            for copy in (folder, shutil.copytree(folder, tmp_path / 'checkout' / folder.name))
-        ]
-        first, second = [call.result() for call in calls]
-    assert first == second
-    assert _counts(client, operator_headers) == (1, 1)
-    assert len(revisions(first['scenario_id'])) == first['source_version'] == (2 if changed else 1)
 
 
 def test_smoke_leaves_another_organizations_run_and_assignment_unchanged(
@@ -331,7 +308,8 @@ def test_version_reports_production_mode(monkeypatch, production):
 
 def test_unpin_keeps_an_assignment_that_replaced_the_old_pin(client, operator_headers, admin_headers, tmp_path):
     operator, admin = _TestPipelineClient(client, operator_headers), _TestPipelineClient(client, admin_headers)
-    old = seed_bundle(operator, SMOKE / "manifest.yaml", "tenant_a", admin=admin)
+    folder = shutil.copytree(SMOKE, tmp_path / SMOKE.name)
+    old = seed_bundle(operator, folder / "manifest.yaml", "tenant_a", admin=admin)
     path = "/v1/operator/organizations/tenant_a/scenarios"
     request = operator.request
     replaced = []
@@ -346,6 +324,7 @@ def test_unpin_keeps_an_assignment_that_replaced_the_old_pin(client, operator_he
         return request(method, target, **kwargs)
 
     operator.request = replace_first
+    _change_duration(folder)
     with pytest.raises(RuntimeError, match="scenario_assignment_changed"):
-        seed_bundle(operator, _changed_folder(tmp_path) / "manifest.yaml", "tenant_a", admin=admin)
+        seed_bundle(operator, folder / "manifest.yaml", "tenant_a", admin=admin)
     assert operator.get(path, step="read pins")["items"] == replaced

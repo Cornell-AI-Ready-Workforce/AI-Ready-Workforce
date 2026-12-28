@@ -97,6 +97,13 @@ before writing to the library. Seeds that assign a scenario also verify the
 target organization's admin session. Smoke scripts import a separate
 `smoke-<folder>-<digest>` scenario for each organization and folder content. It is
 restricted to that organization, and smoke never pushes a new version of it.
+An ordinary seed of a folder directly under `examples/assessments/mint-manifests`
+has the name `seed-<folder>`. A seed of any other folder has the name
+`seed-local-<SHA-256 of its path>`: the path from the repository root for a
+folder in the checkout, the absolute path for a folder outside it. The path is
+the identity, so a moved folder, or an example folder read from another
+checkout, gets a new scenario. The old scenario and its assignment stay until
+an operator removes them.
 Internal testing checks the local database target and API before bootstrap
 and verifies the admin session before writing fixture records.
 
