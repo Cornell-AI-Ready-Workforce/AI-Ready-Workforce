@@ -119,7 +119,7 @@ def _check_file_viewers(
         [
             "Close file",
             "Source",
-            "Source · read only",
+            "Read only",
             "synthetic intake note",
             "Ask the AI Assistant",
         ],
@@ -161,7 +161,7 @@ def _check_file_viewers(
             "text.png",
         ),
         "html": (
-            ["viewer_report.html", "Preview", "Source · read only"],
+            ["viewer_report.html", "Preview", "Read only"],
             "html-sandboxed-preview.png",
         ),
     }
