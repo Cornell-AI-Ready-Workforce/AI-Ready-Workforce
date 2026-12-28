@@ -164,7 +164,7 @@ def main() -> int:
     try:
         result = curate_family(
             family_id=args.family,
-            materials_dir=args.dir.resolve(),
+            materials_dir=args.dir.absolute(),
             client=client_from_args(args),
             review_note=args.review_note,
         )

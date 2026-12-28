@@ -79,7 +79,7 @@ def main() -> int:
         parser.error("Set AIW_OPERATOR_TOKEN to a platform-operator access token")
     if args.publish and args.slug:
         parser.error("--slug applies only when registering a draft")
-    manifest = args.manifest.resolve()
+    manifest = args.manifest.absolute()
     try:
         with httpx.Client(base_url=args.base_url, headers={"Authorization": f"Bearer {token}"}, timeout=30) as client:
             ops = Ops(client)

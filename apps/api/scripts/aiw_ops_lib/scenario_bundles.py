@@ -122,16 +122,25 @@ def _hidden(relative: PurePosixPath) -> bool:
     return any(part.startswith('.') for part in relative.parts)
 
 
+def _file_changes(root: Path, bundle: dict) -> str | None:
+    # Parsing YAML loses comments, quoting and whitespace. Compare exactly what pull would write.
+    files = _render(bundle)
+    for relative, text in files.items():
+        if (root / relative).read_bytes() != text.encode():
+            return f'{relative} differs from the bundle'
+    present = {PurePosixPath(path.relative_to(root).as_posix()) for path in root.rglob('*') if not path.is_dir()}
+    extra = sorted(str(path) for path in present - files.keys() if not _hidden(path))
+    return 'it holds files outside the bundle: ' + ', '.join(extra[:5]) if extra else None
+
+
 def _local_changes(root: Path, state: dict) -> str | None:
     try:
         bundle = read_folder(root, verbatim=True)
-        if digest(bundle) != state['local_digest']:
+        if digest(bundle) != state['local_digest'] or state['local_digest'] != state['digest']:
             return f'it differs from version {state["version"]}'
+        return _file_changes(root, bundle)
     except OpsError as exc:
         return f'it does not load: {exc}'
-    present = {PurePosixPath(path.relative_to(root).as_posix()) for path in root.rglob('*') if not path.is_dir()}
-    extra = sorted(str(path) for path in present - set(_render(bundle)) if not _hidden(path))
-    return 'it holds files outside the bundle: ' + ', '.join(extra[:5]) if extra else None
 
 
 def _check_target(root: Path, scenario_id: str, origin: str) -> None:
@@ -236,14 +245,13 @@ def pull(ops: Ops, args, url: str) -> dict:
             'status': 'draft' if export['bundle']['publish'] is None else 'published', 'dir': str(root)}
 
 
-def _submission(root: Path, stored_digest: str | None = None) -> tuple[dict, str]:
-    # Take both digests from one snapshot. A later edit must still block the next pull.
+def _submission(root: Path, stored_digest: str | None = None) -> dict:
     bundle = read_folder(root, verbatim=True)
     local_digest = digest(bundle)
     prepared = {**bundle, 'materials': copy.deepcopy(bundle['materials'])}
     # An unchanged folder keeps its stored bytes, but a retired format is still refused.
     prepare_materials(prepared['materials'])
-    return (bundle if local_digest == stored_digest else prepared), local_digest
+    return bundle if local_digest == stored_digest else prepared
 
 
 def push(ops: Ops, args, url: str) -> dict:
@@ -255,7 +263,8 @@ def push(ops: Ops, args, url: str) -> dict:
     if [row['digest'] for row in tracked] != [state['digest']]:
         raise OpsError(f'{root / STATE} does not match version {state["version"]} of scenario {scenario_id}.', INPUT,
                        f'Pull the scenario into a new folder: {PROGRAM} scenarios pull SCENARIO --dir NEW_DIR')
-    bundle, local_digest = _submission(root, state['digest'])
+    bundle = _submission(root, state['digest'])
+    reproducible = args.yes and _file_changes(root, bundle) is None
     body = {'expected_version': state['version'], 'bundle': bundle, 'dry_run': not args.yes}
     review = scoring_folder.wording_review(body['bundle'].get('scoring'))
     result = _post(ops, f'{BASE}/{scenario_id}/push', body,
@@ -263,12 +272,12 @@ def push(ops: Ops, args, url: str) -> dict:
                    'Apply your change there, then push that folder.')
     result.update(review)
     if result['unchanged']:
-        if args.yes and local_digest != state['local_digest']:
-            _save_state(root, {**state, 'local_digest': local_digest})
         return {**_unchanged(result, root), **review}
     if not args.yes:
         raise Confirm(_plan(ops, 'push-scenario-bundle', result, dir=str(root), **review))
-    _save_state(root, {**state, 'version': result['version'], 'digest': result['digest'], 'local_digest': local_digest})
+    if reproducible and digest(bundle) == result['digest']:
+        state['local_digest'] = result['digest']
+    _save_state(root, {**state, 'version': result['version'], 'digest': result['digest']})
     return result
 
 
@@ -277,9 +286,10 @@ def import_folder(ops: Ops, args, url: str) -> dict:
     if (root / STATE).exists():
         raise OpsError(f'{root} already holds {STATE}; it tracks a scenario.', INPUT,
                        f'Push its changes: {PROGRAM} scenarios push {args.dir}')
-    bundle, local_digest = _submission(root)
+    bundle = _submission(root)
     result = import_bundle(ops, bundle, slug=args.slug, available_to=args.available_to, dry_run=not args.yes)
-    _save_state(root, {**result, 'origin': keychain.origin(url), 'local_digest': local_digest})
+    # Import has no previous baseline. Only the server copy is safe to reproduce.
+    _save_state(root, {**result, 'origin': keychain.origin(url), 'local_digest': result['digest']})
     return result
 
 

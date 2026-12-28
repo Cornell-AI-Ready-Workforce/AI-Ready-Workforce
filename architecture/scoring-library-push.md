@@ -6,12 +6,18 @@ Code: `apps/api/app/services/scoring_unit_library.py`, `apps/api/scripts/build_l
 
 ## Local scenario folders
 
-`scenarios pull`, `import` and `push` record the server revision digest and the
-local bundle digest (`local_digest`) in `.aiw-scenario.json`. The local digest
-covers material bytes before HTML normalization. Pull refuses to replace a
-folder when this digest changes. If the record lacks `local_digest`, pull into
-a new folder and copy your edits there. Push sends the original material bytes
-when the bundle matches the server digest and always checks the expected version.
+`scenarios pull` and `import` set the initial `local_digest` in
+`.aiw-scenario.json` to the server revision digest. Pull checks the staged
+bundle against the server digest before it replaces the folder. Push checks
+the expected version and sends the original material bytes when the bundle
+matches the server digest. An unchanged push leaves the record alone. A new
+revision advances `local_digest` only if the server digest matches the
+submission and pull would reproduce every bundle file byte for byte.
+
+Pull refuses to replace a tracked folder unless its bundle matches both
+digests and its files match the rendered bytes, including YAML formatting.
+If the record lacks `local_digest` or the folder has local edits, pull into a
+new folder and copy your edits there.
 Bundle files and directories must stay inside the folder and cannot be symbolic links.
 
 `scenarios pin` updates local overlay hashes and verifies installed overlays

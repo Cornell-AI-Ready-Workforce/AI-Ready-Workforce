@@ -87,26 +87,26 @@ def _label(raw: bytes, label: str) -> bytes:
 
 
 def _write(changes: dict[Path, bytes]) -> None:
-    originals = {path: (path.read_bytes(), path.stat().st_mode) for path in changes}
+    originals = {}
     installed = []
     staged = {}
     try:
         for path, data in changes.items():
-            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
-                staged[path] = Path(handle.name)
-                handle.write(data)
-            shutil.copymode(path, staged[path])
+            # A read-only target can be replaced but cannot be restored in place.
+            for destinations, content in ((originals, path.read_bytes()), (staged, data)):
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+                    destinations[path] = Path(handle.name)
+                    handle.write(content)
+                shutil.copymode(path, destinations[path])
         for path, temporary in staged.items():
             os.replace(temporary, path)
             installed.append(path)
     except OSError:
-        for path in installed:
-            data, mode = originals[path]
-            path.write_bytes(data)
-            path.chmod(mode)
+        for path in reversed(installed):
+            os.replace(originals[path], path)
         raise
     finally:
-        for temporary in staged.values():
+        for temporary in (*originals.values(), *staged.values()):
             temporary.unlink(missing_ok=True)
 
 
