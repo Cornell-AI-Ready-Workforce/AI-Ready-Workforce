@@ -189,6 +189,36 @@ describe("a draft save that fails while History is open", () => {
     expect(screen.getByTestId("output-page").shadowRoot!.querySelector('[data-id="b1"]')).toHaveTextContent("Hi Dana and team,")
   })
 
+  it.each([
+    ["text", artifact("memo.txt", "Before", "full"), () => typeInTextDraft("Typed before the pause")],
+    ["output", artifact("reply.html", EMAIL, "output_html_v1"), () => {
+      const greeting = screen.getByTestId("output-page").shadowRoot!.querySelector('[data-id="b1"]') as HTMLElement
+      fireEvent.click(greeting)
+      ;(greeting.firstChild as Text).data = "Hi Dana and team,"
+      fireEvent.input(greeting)
+    }],
+  ] as const)("goes back to the %s editor with the error when History opened while the save ran", async (_kind, file, typeInDraft) => {
+    let failSave = (_error: Error) => {}
+    const ref = pane(file, vi.fn(() => new Promise<never>((_resolve, reject) => {
+      failSave = reject
+    })))
+    typeInDraft()
+    let saving: Promise<boolean> | null = null
+    act(() => {
+      saving = ref.current!.saveDraft()
+    })
+    fireEvent.click(screen.getByRole("button", { name: "History" }))
+    expect(screen.getByRole("region", { name: "History" })).toBeInTheDocument()
+    await act(async () => {
+      failSave(new CandidateApiError("The workspace request could not be completed.", 500, "candidate_request_failed"))
+      await saving
+    })
+
+    expect(screen.queryByRole("region", { name: "History" })).toBeNull()
+    expect(screen.getByRole("alert")).toHaveTextContent("The workspace request could not be completed.")
+    expect(screen.getByRole("button", { name: /^Retry Save/ })).toBeInTheDocument()
+  })
+
   it("stays in History when the save succeeds", async () => {
     const ref = pane(artifact("memo.txt", "Before", "full"), vi.fn().mockResolvedValue({ artifact: artifact("memo.txt", "Typed", "full", 2) }))
     typeInTextDraft("Typed")

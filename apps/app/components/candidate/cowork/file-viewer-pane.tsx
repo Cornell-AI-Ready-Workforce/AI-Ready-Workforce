@@ -236,6 +236,8 @@ export function FileViewerPane({
   const title = artifactBasename(artifact?.title ?? requestedTitle)
   const { isSource, showHistory, isEditableOutput, activeMode } = fileViewerModes(artifact, mode, canEdit, canEditLegacy, tourDemo)
   const { switchView, endViewSwitch } = useViewSwitchTiming(activeMode, setMode)
+  // The view on screen, for a save that ends in a later render; null after the pane is gone.
+  const shownModeRef = useRef<FileViewerMode | null>(null)
   const titleId = "cowork-file-viewer-title"
   const saves = fileDraftSaves(draft, { onSave, onReadLatestArtifact, onDirtyChange, onArtifactUpdated })
   const adapter = draftAdapter(draft, saves)
@@ -261,10 +263,11 @@ export function FileViewerPane({
     onView?.(artifact.artifact_id, { view_mode: viewMode, revision_id: shownRevisionId })
   }
 
-  // The error and its Retry Save are in the editor, so a failed save leaves History.
+  // The error and its Retry Save are in the editor, so a failed save leaves
+  // History, also one that opened while the save ran.
   const showFailedSave = async (save: Promise<unknown>): Promise<boolean> => {
     const saved = Boolean(await save)
-    if (!saved && activeMode === "history") {
+    if (!saved && shownModeRef.current === "history") {
       setMode("preview")
       onModeChange?.("preview")
     }
@@ -308,7 +311,10 @@ export function FileViewerPane({
 
   return (
     <section
-      ref={endViewSwitch}
+      ref={(node) => {
+        shownModeRef.current = node ? activeMode : null
+        endViewSwitch(node)
+      }}
       aria-labelledby={titleId}
       aria-busy={loading || saving || undefined}
       data-testid="cowork-file-viewer"
