@@ -80,8 +80,15 @@ def _email(path, headers, first, draft, primary):
 def _document(item, path):
     meta = item['metadata']
     draft = bool(meta.get('deliverable'))
-    if draft and meta.get('deliverable_label') != PurePosixPath(item['title']).name:
-        yield _finding('P13', path + '.metadata.yaml', 'Draft basename differs from deliverable_label.')
+    if draft:
+        title = PurePosixPath(item['title'])
+        label = meta.get('deliverable_label')
+        name = title.name
+        # The workspace uses the extension to select the table view.
+        if title.suffix in ('.csv', '.xlsx') and isinstance(label, str) and not label.endswith(title.suffix):
+            name = title.stem
+        if label != name:
+            yield _finding('P13', path + '.metadata.yaml', 'Draft basename differs from deliverable_label.')
     mode = meta.get('content_mode')
     if mode in ('source_html_v1', 'output_html_v1'):
         root = html.document_fromstring(item['content'])

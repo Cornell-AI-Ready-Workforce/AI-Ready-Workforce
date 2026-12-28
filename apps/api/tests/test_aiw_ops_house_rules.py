@@ -126,6 +126,19 @@ def draft(key):
     return {'file': key, 'title': key, 'metadata': {'deliverable': key, 'deliverable_label': key}}
 
 
+@pytest.mark.parametrize(('name', 'label', 'rules'), [
+    ('Agenda.csv', 'Agenda', []), ('Agenda.xlsx', 'Agenda', []),
+    ('Agenda.csv', 'Agenda.csv', []), ('Agenda.xlsx', 'Agenda.xlsx', []),
+    ('Agenda.csv', 'Budget', ['P13']), ('Agenda.xlsx', 'Budget', ['P13']),
+    ('Agenda.md', 'Agenda', ['P13']), ('Agenda.csv.csv', 'Agenda.csv', ['P13']),
+])
+def test_draft_labels_can_omit_only_the_table_extension(name, label, rules):
+    item = draft('agenda')
+    item['title'] = f'outputs/{name}'
+    item['metadata']['deliverable_label'] = label
+    assert [w['rule'] for w in findings(bundle(item))] == rules
+
+
 def test_list_advice_counts_drafts_per_task():
     data = bundle(draft('a'), labels=('a', 'b', 'c'))
     attempts = data['manifest']['authored_content']['attempts']
