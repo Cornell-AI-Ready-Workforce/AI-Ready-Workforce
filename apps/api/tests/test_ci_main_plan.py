@@ -20,6 +20,19 @@ from scripts.release_gate_sha import release_gate_sha
 ROOT = Path(__file__).resolve().parents[3]
 
 
+def test_checkout_aborts_stalled_fetches_and_fails_closed():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/api-ci.yml").read_text())
+    checkouts = [(job, step) for job in workflow["jobs"].values() for step in job["steps"]
+                 if step.get("uses", "").startswith("actions/checkout@")]
+    assert checkouts
+    for job, checkout in checkouts:
+        env = workflow.get("env", {}) | job.get("env", {}) | checkout.get("env", {})
+        assert int(env["GIT_HTTP_LOW_SPEED_LIMIT"]) > 0
+        assert 0 < int(env["GIT_HTTP_LOW_SPEED_TIME"]) <= 30
+        assert not checkout.get("continue-on-error")
+        assert not job.get("continue-on-error")
+
+
 def git(repo: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 

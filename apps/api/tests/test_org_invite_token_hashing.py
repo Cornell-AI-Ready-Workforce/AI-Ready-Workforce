@@ -145,6 +145,52 @@ def test_recreating_pending_org_invite_returns_explicit_conflict(
     )
 
 
+def test_renewing_expired_invite_uses_the_new_role_and_inviter(
+    client,
+    admin_headers,
+) -> None:
+    email = "renewed-role@example.test"
+    first = client.post(
+        "/v1/team/invites",
+        headers=admin_headers,
+        json={"email": email, "role": "admin"},
+    )
+    assert first.status_code == 201
+    invite_id = first.json()["invite_id"]
+    stored = store.org_invites[invite_id]
+    inviter = stored["invited_by_user_id"]
+    assert inviter is not None
+    store.org_invites[invite_id] = {
+        **stored,
+        "invited_by_user_id": None,
+        "expires_at": "2000-01-01T00:00:00+00:00",
+    }
+
+    renewed = client.post(
+        "/v1/team/invites",
+        headers=admin_headers,
+        json={"email": email, "role": "hiring_specialist"},
+    )
+    assert renewed.status_code == 201
+    assert renewed.json()["invite_id"] == invite_id
+    assert renewed.json()["role"] == "hiring_specialist"
+    assert store.org_invites[invite_id]["invited_by_user_id"] == inviter
+
+    accepted = client.post(
+        "/v1/team/invites/accept",
+        json={
+            "invite_token": renewed.json()["invite_token"],
+            "display_name": "Renewed Invitee",
+        },
+    )
+    assert accepted.status_code == 200
+    members = client.get("/v1/team/members", headers=admin_headers)
+    assert members.status_code == 200
+    assert [
+        item["role"] for item in members.json()["items"] if item["email"] == email
+    ] == ["hiring_specialist"]
+
+
 def test_org_invite_derivation_refuses_repo_default_signing_key() -> None:
     settings = get_settings()
     previous_secret = settings.assessment_token_secret

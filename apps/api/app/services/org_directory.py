@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Iterator, Literal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app.services.job_errors import job_error_detail
 from app.core.principal_context import (
@@ -319,38 +319,6 @@ def ensure_user(user_id: str, *, email: str, display_name: str | None = None, is
     return payload
 
 
-def _invite_payload(
-    *,
-    invite_id: str,
-    organization_id: str,
-    email: str,
-    role: str,
-    invited_by_user_id: str | None,
-    invite_token_hash: str,
-) -> dict[str, object]:
-    existing = store.org_invites.get(invite_id)
-    created_at = existing["created_at"] if existing is not None else _now().isoformat()
-    return {
-        "id": invite_id,
-        "organization_id": organization_id,
-        "email": _normalize_email(email),
-        "role": role,
-        "status": existing["status"] if existing is not None else "pending",
-        "invite_token_hash": invite_token_hash,
-        "invited_by_user_id": invited_by_user_id,
-        "accepted_by_user_id": existing["accepted_by_user_id"] if existing is not None else None,
-        "created_at": created_at,
-        "updated_at": _now().isoformat(),
-        "accepted_at": existing["accepted_at"] if existing is not None else None,
-        "revoked_at": existing["revoked_at"] if existing is not None else None,
-        "expires_at": (
-            existing["expires_at"]
-            if existing is not None
-            else _expires_at().isoformat()
-        ),
-    }
-
-
 def list_team_members(organization_id: str) -> list[TeamMember]:
     return members_by_organization([get_organization(organization_id)])[organization_id]
 
@@ -500,18 +468,6 @@ def _invite_from_payload(payload: dict[str, object], *, org_slug: str) -> Pendin
     )
 
 
-def _created_invite_from_payload(
-    payload: dict[str, object],
-    *,
-    org_slug: str,
-    invite_token: str,
-) -> TeamInviteCreateResponse:
-    return TeamInviteCreateResponse(
-        **_invite_from_payload(payload, org_slug=org_slug).model_dump(),
-        invite_token=invite_token,
-    )
-
-
 def list_pending_invites(organization_id: str) -> list[PendingInvite]:
     org = get_organization(organization_id)
     rows = [
@@ -534,45 +490,57 @@ def create_invite(
     normalized_role = _require_staff_role(role)
     invite_token = uuid4().hex
     invite_token_hash = hash_org_invite_token(invite_token)
-    now = _now()
-    for payload in store.org_invites.values_where(organization_id=organization_id, status="pending"):
-        if (
-            payload["organization_id"] == organization_id
-            and payload["email"] == normalized_email
-            and payload["status"] == "pending"
-        ):
-            if _as_utc(payload["expires_at"]) > now:
+    with SessionLocal.begin() as db:
+        # Serialize creators even when there is no row to lock.
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"org_invite:{len(organization_id)}:{organization_id}:{normalized_email}"},
+        )
+        # Lock by ID so a concurrent accept or revoke cannot look like a missing row.
+        invite_id = db.scalar(
+            select(OrgInviteModel.id).where(
+                OrgInviteModel.organization_id == organization_id,
+                OrgInviteModel.email == normalized_email,
+                OrgInviteModel.status == "pending",
+            )
+        )
+        if invite_id is not None:
+            payload = store.org_invites.get_in_session(db, invite_id, for_update=True)
+            now = _now()
+            if (
+                payload["status"] != "pending"
+                or payload["revoked_at"] is not None
+                or _as_utc(payload["expires_at"]) > now
+            ):
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=PENDING_INVITE_EXISTS_DETAIL,
                 )
+        else:
+            invite_id = str(uuid4())
+            now = _now()
             payload = {
-                **payload,
-                "invite_token_hash": invite_token_hash,
-                "expires_at": _expires_at(now).isoformat(),
-                "updated_at": now.isoformat(),
+                "id": invite_id,
+                "organization_id": organization_id,
+                "email": normalized_email,
+                "status": "pending",
+                "created_at": now.isoformat(),
+                "accepted_by_user_id": None,
+                "accepted_at": None,
+                "revoked_at": None,
             }
-            store.org_invites[str(payload["id"])] = payload
-            return _created_invite_from_payload(
-                payload,
-                org_slug=org.slug,
-                invite_token=invite_token,
-            )
-
-    invite_id = str(uuid4())
-    store.org_invites[invite_id] = _invite_payload(
-        invite_id=invite_id,
-        organization_id=organization_id,
-        email=normalized_email,
-        role=normalized_role,
-        invited_by_user_id=invited_by_user_id,
-        invite_token_hash=invite_token_hash,
-    )
-    return _created_invite_from_payload(
-        store.org_invites[invite_id],
-        org_slug=org.slug,
-        invite_token=invite_token,
-    )
+        payload.update(
+            role=normalized_role,
+            invited_by_user_id=invited_by_user_id,
+            invite_token_hash=invite_token_hash,
+            expires_at=_expires_at(now).isoformat(),
+            updated_at=now.isoformat(),
+        )
+        store.org_invites.set_in_session(db, invite_id, payload)
+        return TeamInviteCreateResponse(
+            **_invite_from_payload(payload, org_slug=org.slug).model_dump(),
+            invite_token=invite_token,
+        )
 
 
 def send_org_invite(
@@ -698,7 +666,6 @@ def accept_team_invite(
 ) -> TeamInviteAcceptResponse:
     normalized_display_name = display_name.strip()
     invite_token_hash = hash_org_invite_token(invite_token)
-    now = _now()
     with SessionLocal() as db:
         invite = db.scalar(
             select(OrgInviteModel)
@@ -730,6 +697,7 @@ def accept_team_invite(
                     "administrator for a new invitation."
                 ),
             )
+        now = _now()
         if _as_utc(invite.expires_at) <= now:
             raise HTTPException(
                 status_code=status.HTTP_410_GONE,

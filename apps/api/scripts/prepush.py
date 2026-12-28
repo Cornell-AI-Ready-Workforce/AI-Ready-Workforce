@@ -125,7 +125,7 @@ def lane_steps(root: Path) -> dict[str, list[Step]]:
         return values
 
     return {
-        "frontend": [Step(f"npm run {script}", root / "apps/app")
+        "frontend": [Step(f"npm run {script}", root / "apps/app", workflow.get("env", {}))
                      for script in ("lint", "check:api-types", "check:output-rules", "typecheck", "test", "build")],
         "backend": [Step("make test", root, test_env("backend", "backend-tests", "Run tests"))],
         "scoring": [Step("uv run pytest -n auto packages/aiw-scoring", root,

@@ -133,6 +133,8 @@ def pytest_configure_node(node) -> None:
 
 def pytest_configure(config: pytest.Config) -> None:
     global _SKIP_REASON, _DB_CREATED
+    if hasattr(config, "workerinput") and "run_template" not in config.workerinput:
+        pytest.fail("xdist started before database setup. Run pytest -n 4 apps/api/tests", pytrace=False)
     if not _postgres_reachable(_ADMIN_URL):
         reason = (
             f"Postgres unreachable at {_redacted_admin_url()!r}. Start the dev container "

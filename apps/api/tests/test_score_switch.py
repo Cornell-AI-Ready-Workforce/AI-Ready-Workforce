@@ -241,3 +241,20 @@ def test_assistant_feedback_keeps_its_candidate_refusal_and_writes_nothing(clien
     after = client.post(path, json={"helpful": True}, headers=headers)
     assert after.status_code == 409 and after.json()["error_code"] == "scoring_protocol_retired"
     assert rows_bytes(*saved) == saved
+
+
+def test_promote_with_oversized_request_id_records_success(client, operator_headers, monkeypatch):
+    from app.models.events import PlatformOperatorAuditLogModel
+
+    _, _, _, chunk = imported_pair(client, operator_headers, monkeypatch)
+    response = switch(client, {**operator_headers, "X-Request-Id": "x" * 300}, chunk)
+    assert response.status_code == 200, response.text
+    request_id = response.headers["X-Request-Id"]
+    assert UUID(request_id).version == 4
+    with SessionLocal() as db:
+        audit = db.scalars(select(PlatformOperatorAuditLogModel).where(
+            PlatformOperatorAuditLogModel.request_id == request_id,
+            PlatformOperatorAuditLogModel.action == f"operator_score_version_promote:{chunk['version_label']}:2",
+        )).one()
+        assert audit.target_tenant_id == TENANT
+        assert audit.outcome == "success"

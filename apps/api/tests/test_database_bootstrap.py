@@ -89,6 +89,16 @@ def run_bootstrap_probe(folder: Path, workers: int):
     return result, [json.loads(path.read_text()) for path in folder.glob("gw*.json")]
 
 
+def test_xdist_parent_directory_names_supported_command():
+    result = subprocess.run([
+        sys.executable, "-m", "pytest", "-n", "1", "apps", "--ignore=apps/api/tests_tenancy_postgres",
+        "-k", "test_database_is_migrated_and_private", "-q",
+    ], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert "pytest -n 4 apps/api/tests" in output, output
+
+
 def test_xdist_run_migrates_once_and_drops_its_template(tmp_path):
     from sqlalchemy import text
     from app.db.session import engine

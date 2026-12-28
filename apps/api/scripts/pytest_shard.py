@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 DURATIONS = Path(__file__).with_name("ci_test_durations.json")
-# Cases at or above this many seconds are recorded by node ID, so that each runner starts them first.
+# Record slow cases by node ID so xdist workers can prioritize them.
 SLOW_CASE_SECONDS = 2.0
 LOG_MARKER = "ci-durations "
 SHARD_COUNTS = (8, 11)
@@ -62,7 +62,7 @@ class DurationRecorder:
 
 
 class FileShard:
-    """Collects one shard's test files only. A runner skips the import of every other test file."""
+    """Collects only the test files assigned to this shard."""
 
     def __init__(self, config, index, count):
         self.recorded = json.loads(DURATIONS.read_text())

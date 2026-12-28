@@ -14,7 +14,7 @@ class RequestContext(BaseModel):
 
 
 def request_context(request: Request) -> RequestContext:
-    return RequestContext(request_id=request.headers.get("x-request-id"))
+    return RequestContext(request_id=request.state.request_id)
 
 
 def require_roles(*allowed_roles: str):

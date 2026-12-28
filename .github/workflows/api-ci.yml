@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+# Let checkout retry a stalled HTTP fetch.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: "1"
+  GIT_HTTP_LOW_SPEED_TIME: "30"
+
 defaults:
   run:
     shell: bash
