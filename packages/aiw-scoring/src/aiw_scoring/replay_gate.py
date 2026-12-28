@@ -17,6 +17,7 @@ the tables. Session ids and levels are private: keep the folder outside this rep
 import csv
 import io
 import json
+import math
 from itertools import combinations
 from pathlib import Path
 
@@ -71,7 +72,7 @@ def _limits(value):
         limits["largest_skill_shift"],
         *limits["skill_shift"].values(),
     )
-    if not all(type(number) in (int, float) and number >= 0 for number in numbers):
+    if not all(type(number) in (int, float) and 0 <= number < math.inf for number in numbers):
         raise ReplayGateRefusal("replay_gate_limits_invalid")
     return limits
 

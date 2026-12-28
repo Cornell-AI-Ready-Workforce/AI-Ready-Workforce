@@ -4,7 +4,7 @@ import importlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -93,7 +93,12 @@ def lab(tmp_path, monkeypatch):
         state.calls.append(messages)
         if messages in state.fail:
             return SimpleNamespace(answer=None, recoverable=False, failure="invalid_answer")
-        row = dict(nonce="test", headers={"x-litellm-model-id": "synthetic-deployment"})
+        row = dict(
+            dimension=request.dimension,
+            result="accepted",
+            nonce=uuid4().hex,
+            headers={"x-litellm-model-id": "synthetic-deployment"},
+        )
         kwargs["record"](row)
         return SimpleNamespace(answer=dict(level=state.level), stages=[row])
 
@@ -132,6 +137,43 @@ def test_resume_reuses_only_matching_accepted_cells_then_issues_receipt(command,
     rows = (lab.out / "calls.jsonl").read_text().splitlines()
     assert len(rows) == len(lab.pairs)
     assert json.loads(rows[0])["headers"]["x-litellm-model-id"] == "synthetic-deployment"
+
+
+def test_resume_after_accepted_journal_write_never_repeats_call(command, lab, monkeypatch):
+    write = replay.Journal.write
+
+    def interrupt(journal, session, row, recovery):
+        write(journal, session, row, recovery)
+        raise InterruptedError
+
+    with monkeypatch.context() as patch:
+        patch.setattr(replay, "WORKERS", 1)
+        patch.setattr(replay.Journal, "write", interrupt)
+        assert command(lab.args) == 2
+    assert len(lab.calls) == 1
+    assert command(lab.args) == 0
+    assert sorted(lab.calls) == sorted(lab.pairs)
+
+
+@pytest.mark.parametrize("damage", ["missing_answer", "copied_answer", "missing_journal", "failed"])
+def test_resume_refuses_unmatched_evidence(command, lab, damage, capsys):
+    assert command(lab.args) == 0
+    receipt = lab.out / "receipt.json"
+    receipt.unlink()
+    journal = lab.out / "calls.jsonl"
+    first, second, *_ = lab.out.glob("*.delegation.json")
+    if damage == "missing_answer":
+        first.unlink()
+    elif damage == "copied_answer":
+        first.write_bytes(second.read_bytes())
+    elif damage == "missing_journal":
+        journal.unlink()
+    else:
+        journal.write_text(journal.read_text().replace('"accepted"', '"failed"', 1))
+    lab.calls.clear()
+    assert command(lab.args) == 2
+    assert "replay_gate_evidence_mismatch" in capsys.readouterr().out
+    assert not lab.calls and not receipt.exists()
 
 
 def test_outside_limits_exits_one_without_printing_sessions(command, lab, capsys):

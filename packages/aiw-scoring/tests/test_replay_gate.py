@@ -161,6 +161,8 @@ def bad_baseline(**kwargs):
         ),
         (bad_baseline(limits=LIMITS | {"skill_shift": {}}), "limits_invalid"),
         (bad_baseline(limits=LIMITS | {"changed_levels": None}), "limits_invalid"),
+        (bad_baseline(limits=LIMITS | {"changed_levels": float("inf")}), "limits_invalid"),
+        (bad_baseline(limits=LIMITS | {"changed_levels": float("nan")}), "limits_invalid"),
         (
             lambda folder, path: table(folder / "c.csv", sessions=SESSIONS[1:]),
             "baseline_cells_differ",

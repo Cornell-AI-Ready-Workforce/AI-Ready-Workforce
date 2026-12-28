@@ -1,6 +1,6 @@
 # Live steps scoring
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## Task 2 launch
 
@@ -63,7 +63,10 @@ the shared gateway free for active study cohorts.
 
 The private run folder holds the manifest, call journal, accepted answers,
 candidate levels and receipt. An interrupted run resumes in that folder only
-with matching code, inputs, route and baseline. Twenty failed cells stop queued
+with matching code, inputs, route and baseline. The gate saves each answer
+before it records acceptance in the journal. Each saved answer must match
+one accepted call by session, dimension and nonce. If either record is missing
+or the records disagree, the gate refuses to resume. Twenty failed cells stop queued
 work. Any missing cell prevents a verdict. A live replay exits 0 within the
 limits and 1 outside them. A refused or incomplete run exits 2. A failed replay
 must block release, but the release script does not check the receipt yet.

@@ -232,7 +232,6 @@ def judge_pending(replay, out, pending):
     plan, meta = replay.plan, replay.manifest
     packages = {task: generate_prompts(plan.spec, facts) for task, facts in plan.facts.items()}
     journal = Journal(safe_path(out / "calls.jsonl"), "litellm")
-    repair_tail(journal.path)
     gateway = transport(replay.credentials_dir, meta)
     control = RunControl()
 
@@ -253,6 +252,12 @@ def judge_pending(replay, out, pending):
             candidates=plan.tables[session] if dim == "discernment" else None,
         )
         budget = None
+
+        # The engine reports acceptance before it returns the answer to persist.
+        def record(row):
+            if row["result"] != "accepted":
+                journal.write(session, row, recovery)
+
         for recovery in (False, True):
             result = run_dimension(
                 request,
@@ -263,7 +268,7 @@ def judge_pending(replay, out, pending):
                 control=control,
                 wire=package.wires.get(dim),
                 budget=budget,
-                record=lambda row, recovery=recovery: journal.write(session, row, recovery),
+                record=record,
             )
             if result.answer is not None:
                 cell = derive_cell(plan.spec, dim, result.answer, facts, context)
@@ -279,6 +284,7 @@ def judge_pending(replay, out, pending):
                         nonce=result.stages[-1]["nonce"],
                     ),
                 )
+                journal.write(session, result.stages[-1], recovery)
                 return True
             if not result.recoverable:
                 break
@@ -298,8 +304,25 @@ def judge_pending(replay, out, pending):
                 accepted = run_batch(todo, score, control, accepted)
 
 
-def saved_level(plan, session, dim, path):
+def saved_levels(plan, files, journal):
+    accepted = {}
+    if journal.exists():
+        for line in journal.read_bytes().splitlines():
+            row = json.loads(line)
+            if row["result"] == "accepted":
+                pair = row["session"], row["dimension"]
+                if pair in accepted or not row.get("nonce"):
+                    raise ReplayGateRefusal("replay_gate_evidence_mismatch")
+                accepted[pair] = row["nonce"]
+    if accepted.keys() != {pair for pair, path in files.items() if path.exists()}:
+        raise ReplayGateRefusal("replay_gate_evidence_mismatch")
+    return {pair: saved_level(plan, *pair, files[pair], nonce) for pair, nonce in accepted.items()}
+
+
+def saved_level(plan, session, dim, path, nonce):
     saved = json.loads(path.read_bytes())
+    if saved.get("nonce") != nonce:
+        raise ReplayGateRefusal("replay_gate_evidence_mismatch")
     task = plan.config["tasks"][session]
     cell = derive_cell(
         plan.spec,
@@ -333,22 +356,21 @@ def execute(replay, baseline, out):
         if receipt_path.exists():
             raise ReplayGateRefusal("replay_gate_already_finished")
         files = {(s, dim): safe_path(out / f"{s}.{dim}.json") for s, dim in replay.messages}
-        levels = {
-            pair: saved_level(replay.plan, *pair, path)
-            for pair, path in files.items()
-            if path.exists()
-        }
+        journal = safe_path(out / "calls.jsonl")
+        repair_tail(journal)
+        levels = saved_levels(replay.plan, files, journal)
         pending = files.keys() - levels.keys()
         if pending:
             judge_pending(replay, out, pending)
+            levels = saved_levels(replay.plan, files, journal)
+            if levels.keys() != files.keys():
+                raise ReplayGateRefusal("replay_gate_incomplete")
 
         table = io.StringIO(newline="")
         writer = csv.writer(table)
         writer.writerow(COLUMNS)
-        for (session, dim), path in files.items():
-            pair = session, dim
-            level = json.loads(path.read_bytes())["level"] if pair in pending else levels[pair]
-            writer.writerow((session, dim, level))
+        for session, dim in files:
+            writer.writerow((session, dim, levels[session, dim]))
         candidate = safe_path(out / "candidate.csv")
         raw = table.getvalue().encode()
         if candidate.exists():
