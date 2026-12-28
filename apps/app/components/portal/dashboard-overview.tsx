@@ -7,6 +7,7 @@ import { formatCount, formatPercent } from "@/components/portal/portal-format"
 import { SectionTitle } from "@/components/portal/portal-page"
 import { SegmentedControl } from "@/components/portal/segmented-control"
 import { SplitBar } from "@/components/portal/split-bar"
+import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 export interface CompletedHeroProps {
@@ -92,13 +93,18 @@ export interface DailyChartProps {
   days: DashboardDay[]
 }
 
-/** Both counts of the day under the pointer; `flip` opens it to the left in the right half. */
+/**
+ * Both counts of the marked day; `flip` opens it to the left in the right half.
+ * On a narrow plot it does not fit beside the day, so it sits at the far edge.
+ */
 function DayTooltip({ day, series, flip }: { day: DashboardDay; series: Series; flip: boolean }) {
   return (
     <div
       className={cn(
         "absolute top-3 z-10 grid w-40 gap-1 rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-3 py-2 text-portal-small tabular-nums shadow-lg",
-        flip ? "right-full mr-2" : "left-full ml-2",
+        flip
+          ? "left-0 @min-[500px]:right-full @min-[500px]:left-auto @min-[500px]:mr-2"
+          : "right-0 @min-[500px]:right-auto @min-[500px]:left-full @min-[500px]:ml-2",
       )}
     >
       <span className="font-medium text-[var(--color-heading)]">{day.label}</span>
@@ -137,7 +143,7 @@ function ChartGrid({ max, step }: { max: number; step: number }) {
   )
 }
 
-/** The marked day: the hovered day gets a rule, and the highest day gets its value. */
+/** The marked day: the selected day gets a rule, and the highest day gets its value. */
 function DayMark({ index, count, value, max, hovered }: {
   index: number
   count: number
@@ -167,6 +173,25 @@ function DayMark({ index, count, value, max, hovered }: {
   )
 }
 
+/** The plot's keyboard and screen reader control: the arrow keys select a day. */
+function DayInput({ days, index, onSelect }: { days: DashboardDay[]; index: number; onSelect: (index: number | null) => void }) {
+  const day = days[index]
+  return (
+    <Input
+      type="range"
+      aria-label="Day"
+      aria-valuetext={`${day.label}: ${formatCount(day.entered)} entered, ${formatCount(day.completed)} completed`}
+      min={0}
+      max={days.length - 1}
+      value={index}
+      onChange={(event) => onSelect(Number(event.target.value))}
+      onFocus={() => onSelect(index)}
+      onBlur={() => onSelect(null)}
+      className="sr-only size-px border-0 p-0"
+    />
+  )
+}
+
 /** "Daily" area chart with the entered / completed toggle. */
 export function DailyChart({ days }: DailyChartProps) {
   const [series, setSeries] = useState<Series>("completed")
@@ -185,7 +210,7 @@ export function DailyChart({ days }: DailyChartProps) {
   const labelled = new Set(labelledIndexes)
   // A shorter range can load while the pointer is still on a later day.
   const hoveredDay = hovered !== null && hovered < days.length ? hovered : null
-  // The marked day: the day under the pointer, else the highest day.
+  // The marked day: the day the pointer or the arrow keys select, else the highest day.
   const marked = hoveredDay ?? values.indexOf(peak)
 
   function trackPointer(event: PointerEvent<HTMLDivElement>) {
@@ -200,74 +225,77 @@ export function DailyChart({ days }: DailyChartProps) {
         <SectionTitle>Daily</SectionTitle>
         <SegmentedControl label="Series" options={SERIES_OPTIONS} value={series} onValueChange={setSeries} small />
       </div>
-      <div
-        role="img"
-        aria-label={
-          paths
-            ? `${series === "entered" ? "Entered" : "Completed"} per day, ${first} to ${last}: ${total} total`
-            : "No days in range"
-        }
-        className="flex flex-1 flex-col"
-      >
+      <div className="relative flex flex-1 flex-col rounded-[var(--radius-control)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--color-accent)] has-focus-visible:outline-solid">
+        {paths ? <DayInput days={days} index={hoveredDay ?? days.length - 1} onSelect={setHovered} /> : null}
         <div
-          className="relative ml-9 min-h-60 flex-1 max-[760px]:min-h-[180px]"
-          onPointerMove={paths ? trackPointer : undefined}
-          onPointerLeave={() => setHovered(null)}
+          role="img"
+          aria-label={
+            paths
+              ? `${series === "entered" ? "Entered" : "Completed"} per day, ${first} to ${last}: ${total} total`
+              : "No days in range"
+          }
+          className="flex flex-1 flex-col"
         >
-          <ChartGrid max={max} step={step} />
-          {paths ? (
-            <>
-              <svg
-                viewBox={`0 0 ${values.length} 100`}
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="absolute inset-0 size-full overflow-visible"
+          <div
+            className="@container relative ml-9 min-h-60 flex-1 max-[760px]:min-h-[180px]"
+            onPointerMove={paths ? trackPointer : undefined}
+            onPointerLeave={() => setHovered(null)}
+          >
+            <ChartGrid max={max} step={step} />
+            {paths ? (
+              <>
+                <svg
+                  viewBox={`0 0 ${values.length} 100`}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="absolute inset-0 size-full overflow-visible"
+                >
+                  <path d={paths.area} fill="var(--color-chart-area)" stroke="none" />
+                  <path
+                    d={paths.line}
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth="2"
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                {marked >= 0 ? (
+                  <DayMark index={marked} count={values.length} value={values[marked]} max={max} hovered={hoveredDay !== null} />
+                ) : null}
+                <div className="absolute inset-0 flex">
+                  {days.map((day, index) => (
+                    <div key={day.label} className="min-w-0 flex-1 @min-[500px]:relative">
+                      {index === hoveredDay ? <DayTooltip day={day} series={series} flip={index >= days.length / 2} /> : null}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </div>
+          {/* One cell per day, so each label sits under its own point. */}
+          <div
+            aria-hidden="true"
+            className="@container ml-9 flex h-7 text-portal-micro tracking-[0.06em] whitespace-nowrap text-[var(--color-body)] uppercase"
+          >
+            {days.map((day, index) => (
+              <div
+                key={day.label}
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col items-center",
+                  // The last label is right-aligned, so on a narrow chart it reaches the one before it.
+                  days.length > 7 && index === labelledIndexes.at(-2) && "@max-[500px]:invisible",
+                )}
               >
-                <path d={paths.area} fill="var(--color-chart-area)" stroke="none" />
-                <path
-                  d={paths.line}
-                  fill="none"
-                  stroke="var(--color-accent)"
-                  strokeWidth="2"
-                  vectorEffect="non-scaling-stroke"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {marked >= 0 ? (
-                <DayMark index={marked} count={values.length} value={values[marked]} max={max} hovered={hoveredDay !== null} />
-              ) : null}
-              <div className="absolute inset-0 flex">
-                {days.map((day, index) => (
-                  <div key={day.label} className="relative min-w-0 flex-1">
-                    {index === hoveredDay ? <DayTooltip day={day} series={series} flip={index >= days.length / 2} /> : null}
-                  </div>
-                ))}
+                {labelled.has(index) ? (
+                  <>
+                    <span className="h-1.5 w-px shrink-0 bg-[var(--color-border-strong)]" />
+                    <span className={cn("mt-0.5", index === days.length - 1 && days.length > 7 && "self-end")}>{day.label}</span>
+                  </>
+                ) : null}
               </div>
-            </>
-          ) : null}
-        </div>
-        {/* One cell per day, so each label sits under its own point. */}
-        <div
-          aria-hidden="true"
-          className="@container ml-9 flex h-7 text-portal-micro tracking-[0.06em] whitespace-nowrap text-[var(--color-body)] uppercase"
-        >
-          {days.map((day, index) => (
-            <div
-              key={day.label}
-              className={cn(
-                "flex min-w-0 flex-1 flex-col items-center",
-                // The last label is right-aligned, so on a narrow chart it reaches the one before it.
-                days.length > 7 && index === labelledIndexes.at(-2) && "@max-[500px]:invisible",
-              )}
-            >
-              {labelled.has(index) ? (
-                <>
-                  <span className="h-1.5 w-px shrink-0 bg-[var(--color-border-strong)]" />
-                  <span className={cn("mt-0.5", index === days.length - 1 && days.length > 7 && "self-end")}>{day.label}</span>
-                </>
-              ) : null}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>

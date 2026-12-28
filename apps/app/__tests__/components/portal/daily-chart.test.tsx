@@ -101,6 +101,40 @@ describe("DailyChart", () => {
     expect(within(chart()).queryByText("Day 2")).toBeNull()
   })
 
+  it("gives both counts of each day to the keyboard and to screen readers", async () => {
+    const user = userEvent.setup()
+    render(<DailyChart days={days(30, { 29: { entered: 57, completed: 43 }, 30: { entered: 38, completed: 26 } })} />)
+
+    await user.click(screen.getByRole("button", { name: "completed" }))
+    await user.tab()
+    const day = screen.getByRole("slider", { name: "Day" })
+    expect(day).toHaveFocus()
+    expect(day).toHaveAttribute("aria-valuetext", "Day 30: 38 entered, 26 completed")
+    expect(within(chart()).getByText("38")).toBeInTheDocument()
+
+    // jsdom does not move a range input on the arrow keys; the browser fires this change.
+    fireEvent.change(day, { target: { value: "28" } })
+    expect(day).toHaveAttribute("aria-valuetext", "Day 29: 57 entered, 43 completed")
+    expect(within(chart()).getByText("57")).toBeInTheDocument()
+
+    await user.tab()
+    expect(within(chart()).queryByText("57")).toBeNull()
+  })
+
+  it("keeps the counts inside a narrow plot and opens them away from the day", () => {
+    render(<DailyChart days={days(7, { 4: { entered: 38, completed: 26 }, 5: { entered: 57, completed: 43 } })} />)
+
+    pointAtDay(4, 7)
+    const middle = within(chart()).getByText("38").parentElement!.parentElement!
+    expect(middle).toHaveClass("right-0", "@min-[500px]:left-full")
+    // Below 500 px the plot, not the day, is what the counts are placed in.
+    expect(middle.parentElement).toHaveClass("@min-[500px]:relative")
+    expect(middle.parentElement).not.toHaveClass("relative")
+
+    pointAtDay(5, 7)
+    expect(within(chart()).getByText("57").parentElement!.parentElement).toHaveClass("left-0", "@min-[500px]:right-full")
+  })
+
   it("drops the hovered day when a shorter range replaces it", () => {
     const { rerender } = render(<DailyChart days={days(30, { 29: { entered: 38, completed: 26 } })} />)
     pointAtDay(29, 30)

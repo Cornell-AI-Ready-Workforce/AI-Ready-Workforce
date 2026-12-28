@@ -64,7 +64,9 @@ remains a label on two-task reports.
 - The Daily chart has four or five gridlines at round whole numbers, evenly
   spaced date labels with the last day always labelled, and the highest day
   marked with its value. On a narrow chart the label before the last one is
-  dropped. The pointer shows both counts of a day.
+  dropped. The pointer or the arrow keys select a day and show both its
+  counts. On a chart under 500 px wide the counts sit at the edge away from
+  the day.
 - Usage charts label their scale: gridlines are quarters of the maximum, or
   halves when a quarter would print rounded. Each category chart prints its
   own maximum and its share of the selected metric; a category without a value
