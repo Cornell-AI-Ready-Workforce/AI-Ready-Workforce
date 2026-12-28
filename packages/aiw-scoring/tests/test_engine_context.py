@@ -1,6 +1,5 @@
 """Engine context from invented packet text equals the legacy builder; never opens study data."""
 
-import hashlib
 from copy import deepcopy
 
 import pytest
@@ -272,18 +271,3 @@ def test_untitled_ai_revision_raises_like_legacy():
         legacy(text, FACTS)
     with pytest.raises(ValueError, match="draft11_output_file_missing"):
         build_context(text, FACTS, timing=True, spec=SPEC)
-
-
-OVERLAY = step_prompts_v6.BASELINE / "study1-facts-fields.json"
-SENTINEL = "PRIVATE-SENTINEL-7f3a"
-
-
-def sha(raw):
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _args(root, runs=("run-a",), overlay=OVERLAY):
-    return [
-        *("--runs-root", str(root), "--runs", *runs),
-        *("--packets", str(root / "packets"), "--facts-overlay", str(overlay)),
-    ]

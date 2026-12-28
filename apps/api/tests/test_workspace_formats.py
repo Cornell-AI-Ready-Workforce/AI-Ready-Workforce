@@ -47,8 +47,6 @@ def test_unknown_content_mode_is_format_unknown(mode):
 
 def test_registry_covers_stored_formats():
     assert set(STORED_FORMATS) == set(_REGISTRY)
-    assert {spec.format_id for spec in _REGISTRY.values() if spec.format_editable} == {
-        "text", "csv", "json", "html_text", "deck_html_v1", "output_html_v1"}
 
 
 def _stored_format(revision_id):
@@ -148,7 +146,6 @@ def test_read_only_matches_a_save_attempt(client, candidate_headers, status, pol
                                      and path != "outputs/purged.md")
 
 
-BAD_DOCUMENT = {**DOCUMENT, "blocks": [{"block_id": 1}]}
 BAD_BINARY = {"encoding": "base64", "data": "%%% not base64"}
 
 

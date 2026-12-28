@@ -16,17 +16,11 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_public_deck_smoke_imports_authored_assessment(
-    client, admin_headers, operator_headers, candidate_headers, monkeypatch, tmp_path,
+    client, admin_headers, operator_headers, candidate_headers, tmp_path,
 ):
-    from app.services import generation
     from app.core.output_html import canonicalize_output, parse_output
     from app.core.output_html_text import extract_output_text
     from app.services.source_pack_workspace import workspace_content_for_material
-
-    def no_provider(**_kwargs):
-        raise AssertionError('authored deck import must not call a model')
-
-    monkeypatch.setattr(generation, 'get_codesign_provider', no_provider)
     import shutil
     example = ROOT / 'examples/assessments/mint-manifests/deck-smoke'
     authored = tmp_path / 'deck-smoke'

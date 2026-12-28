@@ -216,7 +216,6 @@ class AssessmentTemplateCatalog(BaseModel):
 class ReviewForm(BaseModel):
     template_id: str
     rubric_dimension_prompts: dict[str, str] = Field(default_factory=dict)
-    anchor_links: list[str] = Field(default_factory=list)
     calibration_questions_used: list[str] = Field(default_factory=list)
 
 

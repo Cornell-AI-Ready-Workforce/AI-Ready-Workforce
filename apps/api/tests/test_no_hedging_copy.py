@@ -28,8 +28,6 @@ PROHIBITED_PHRASES = (
     "validated employment claim",
     "not validated for employment",
 )
-# This guard file names the phrases on purpose.
-EXEMPT_PATHS = {Path(__file__).resolve()}
 
 
 def test_platform_copy_contains_no_retired_hedging() -> None:
@@ -37,8 +35,6 @@ def test_platform_copy_contains_no_retired_hedging() -> None:
     for tree in SCANNED_TREES:
         for path in sorted((REPO_ROOT / tree).rglob("*")):
             if path.suffix not in SCANNED_SUFFIXES or not path.is_file():
-                continue
-            if path.resolve() in EXEMPT_PATHS or "node_modules" in path.parts:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore").lower()
             for phrase in PROHIBITED_PHRASES:

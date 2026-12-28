@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 from tests_tenancy_postgres.staff_identity import provisioned_access_token
+from app.services import employer_read_models
 from app.schemas.contracts import Interpretation, Report, ReviewQueueItem
 from app.core.assessment_runs_common import (
     ASSESSMENT_ATTEMPT_ROLE_BASELINE,
@@ -254,10 +255,9 @@ def test_workspace_assessment_identity_is_stable_across_employer_surfaces(
     attempt_1_id, attempt_2_id, revoked_id = _seed_two_attempt_assessment_identity()
     expected_ids = {str(attempt_1_id), str(attempt_2_id)}
 
-    dashboard = client.get("/v1/employer/dashboard", headers=admin_headers)
-    assert dashboard.status_code == 200
+    dashboard = employer_read_models.dashboard("tenant_a").model_dump(mode="json")
     dashboard_rows = {
-        row["id"]: row for row in dashboard.json()["recent_sessions"]
+        row["id"]: row for row in dashboard["recent_sessions"]
         if row["id"] in expected_ids
     }
     assert set(dashboard_rows) == expected_ids
@@ -265,7 +265,7 @@ def test_workspace_assessment_identity_is_stable_across_employer_surfaces(
         "Stable Assessment Candidate"
     }
     assert str(revoked_id) not in {
-        row["id"] for row in dashboard.json()["recent_sessions"]
+        row["id"] for row in dashboard["recent_sessions"]
     }
 
     queue = client.get("/v1/employer/review-queue", headers=admin_headers)
@@ -294,18 +294,6 @@ def test_workspace_assessment_identity_is_stable_across_employer_surfaces(
         row["candidate_id"] != "assessment_revoked_internal"
         for row in candidates.json()["items"]
     )
-
-    reports = client.get("/v1/employer/reports", headers=admin_headers)
-    assert reports.status_code == 200
-    report_rows = {
-        row["session_id"]: row for row in reports.json()["items"]
-        if row["session_id"] in expected_ids
-    }
-    assert set(report_rows) == expected_ids
-    assert {
-        (row["candidate_label"], row["candidate_email"])
-        for row in report_rows.values()
-    } == {("Stable Assessment Candidate", "stable.identity@example.test")}
 
 
 def test_submission_fallbacks_use_canonical_workspace_assessment_identity(
@@ -352,21 +340,12 @@ def test_submission_fallbacks_use_canonical_workspace_assessment_identity(
     assert snapshot.json()["item"]["candidate_label"] == "Stable Assessment Candidate"
     assert snapshot.json()["item"]["candidate_email"] == "stable.identity@example.test"
 
-    reviewer_profile = client.get(
-        "/v1/employer/reviewers/hiring_specialist_1",
-        headers=reviewer_headers,
-    )
-    assert reviewer_profile.status_code == 200
-    assert reviewer_profile.json()["activity"][0]["obj"] == (
-        "Stable Assessment Candidate"
-    )
-
 
 def test_workspace_assessment_run_is_included_in_employer_operations_accounting(
     client,
     admin_headers,
 ) -> None:
-    attempt_1_id, attempt_2_id, revoked_id = _seed_two_attempt_assessment_identity()
+    _seed_two_attempt_assessment_identity()
     run_id = next(
         UUID(str(payload.get("id") or key))
         for key, payload in store.assessment_runs.items()
@@ -392,19 +371,6 @@ def test_workspace_assessment_run_is_included_in_employer_operations_accounting(
     stats = {row["label"]: row for row in cohorts.json()["stats"]}
     assert stats["In flight"]["value"] == "1"
     assert stats["Scored submissions"]["value"] == "2"
-
-    reports = client.get("/v1/employer/reports", headers=admin_headers)
-
-    assert reports.status_code == 200
-    assert reports.json()["total"] == 2
-    assert reports.json()["total_runs_scanned"] == 1
-    assert {row["session_id"] for row in reports.json()["items"]} == {
-        str(attempt_1_id),
-        str(attempt_2_id),
-    }
-    assert str(revoked_id) not in {
-        row["session_id"] for row in reports.json()["items"]
-    }
 
 
 def test_two_attempt_assessment_stays_in_scoring_until_final_attempt_is_scored(

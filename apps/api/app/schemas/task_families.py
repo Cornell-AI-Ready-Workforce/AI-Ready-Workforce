@@ -246,9 +246,6 @@ class GenerationResult(BaseModel):
     task_family: TaskFamily
     rubric: Rubric
     model_trace: ModelInvocationTrace | None = None
-    # Worker-internal carrier. Excluding it from job-result serialization keeps
-    # reviewer-only grounding out of the candidate-readable job endpoint.
-    synthesized_materials: list[SourcePackMaterial] = Field(default_factory=list, exclude=True)
 
 
 class AssessmentValidityReview(BaseModel):

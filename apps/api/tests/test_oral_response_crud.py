@@ -1,4 +1,4 @@
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import create_frozen_session, valid_publish_payload
 from uuid import uuid4
 import logging
@@ -10,6 +10,7 @@ from app.services.oral_responses import (
     resolve_template_id_for_session,
 )
 from bound_family import publish_bound
+from generated_family import _published_generated_family
 
 
 def test_oral_template_resolution_uses_frozen_instrument_not_policy(client):
@@ -61,7 +62,7 @@ def _job_result(client, job_id, headers):
     return response.json()
 
 
-def _setup_session(client, admin_headers, reviewer_headers, *, raw_content_opt_in: bool = False, oral_required: bool = False):
+def _setup_session(client, admin_headers, reviewer_headers, *, raw_content_opt_in: bool = False):
     case = create_validated_case(
         client,
         "/v1/cases",
@@ -79,6 +80,7 @@ def _setup_session(client, admin_headers, reviewer_headers, *, raw_content_opt_i
     gen = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": str(uuid4())},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     family_id = _job_result(client, gen.json()["job_id"], admin_headers)["result"]["task_family"]["id"]
@@ -104,8 +106,8 @@ def _setup_session(client, admin_headers, reviewer_headers, *, raw_content_opt_i
             "candidate_id": "candidate_1",
             "policy": {
                 "raw_content_opt_in": raw_content_opt_in,
-                "oral_defense_required": oral_required,
-                "oral_required_clip_types": ["presentation", "follow_up_1", "follow_up_2"] if oral_required else [],
+                "oral_defense_required": False,
+                "oral_required_clip_types": [],
             },
         },
     )
@@ -277,7 +279,18 @@ def test_transcription_failure_redacts_provider_detail_from_response_and_event(
 def test_submit_blocks_when_required_oral_responses_are_missing(
     client, admin_headers, reviewer_headers, candidate_headers
 ):
-    session_id = _setup_session(client, admin_headers, reviewer_headers, oral_required=True)
+    # A fixture family seeds the clips, so this session needs an authored family.
+    family = _published_generated_family(client, admin_headers, reviewer_headers, idempotency_key="oral-required")
+    session = client.post("/v1/sessions", headers=reviewer_headers, json={
+        "task_family_id": family["id"],
+        "candidate_id": "candidate_1",
+        "policy": {
+            "oral_defense_required": True,
+            "oral_required_clip_types": ["presentation", "follow_up_1", "follow_up_2"],
+        },
+    })
+    assert session.status_code == 201, session.text
+    session_id = session.json()["id"]
 
     submit = client.post(
         f"/v1/sessions/{session_id}/submit",

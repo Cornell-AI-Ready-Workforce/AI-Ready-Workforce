@@ -23,7 +23,6 @@ from app.schemas.contracts import (
     Report,
 )
 from app.schemas.simulation import (
-    SurfaceMessageEnvelope,
     SimulationSpecV1,
     SimulationStageSpec,
     SimulationWorkspaceBinding,
@@ -239,37 +238,6 @@ def test_assessment_session_detail_exposes_simulation_spec_v1(client, admin_head
         stored = db.execute(select(SessionModel).where(SessionModel.id == session_id)).scalar_one()
     assert stored.simulation_spec_id == payload["simulation_spec_id"]
     assert stored.simulation_spec_version == payload["simulation_spec_version"]
-
-
-def test_surface_message_envelope_validates_v2_contract():
-    accepted = SurfaceMessageEnvelope.model_validate(
-        {
-            "type": "aiw.surface.event",
-            "surface_id": "policy_triage",
-            "stage_id": "stage_data_triage",
-            "event_name": "ticket_selected",
-            "payload": {"ticket_id": "T-100"},
-        }
-    )
-
-    assert accepted.type == "aiw.surface.event"
-    rejected = SurfaceMessageEnvelope.model_validate(
-        {
-            "type": "aiw.surface.validation_error",
-            "surface_id": "policy_triage",
-            "validation_errors": ["missing required field"],
-        }
-    )
-    assert rejected.validation_errors == ["missing required field"]
-
-
-def test_surface_message_envelope_rejects_incomplete_messages():
-    try:
-        SurfaceMessageEnvelope.model_validate({"type": "aiw.surface.event", "surface_id": "policy_triage"})
-    except Exception as exc:
-        assert "event_name" in str(exc)
-    else:
-        raise AssertionError("surface event without event_name should be rejected")
 
 
 def test_simulation_spec_requires_approved_renderer_bindings():

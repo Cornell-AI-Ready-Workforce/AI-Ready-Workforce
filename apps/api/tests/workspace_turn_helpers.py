@@ -41,8 +41,6 @@ def _session(
 
 def _source_pack_session(
     contents: list[str],
-    *,
-    plan_and_email: bool = False,
 ) -> tuple[str, list[dict]]:
     family = create_candidate_workspace_family()
     pack_id = family.flow_config.attempts[0].source_pack_id
@@ -66,17 +64,6 @@ def _source_pack_session(
             )
         )
     pack = pack.model_copy(update={"materials": [*materials, *pack.materials[1:]]})
-    if plan_and_email:
-        names = {'action_plan': ('working_session_plan', 'Working session plan'),
-                 'stakeholder_note': ('update_to_supervisor', 'Update to supervisor')}
-        pack = pack.model_copy(update={'materials': [
-            material.model_copy(update={'metadata': {**material.metadata,
-                'deliverable': names[material.metadata['deliverable']][0],
-                'deliverable_label': names[material.metadata['deliverable']][1]}})
-            if material.metadata.get('deliverable') in names else material for material in pack.materials
-        ]})
-        family = family.model_copy(update={'variants': [variant.model_copy(update={
-            'deliverables': ['working_session_plan', 'update_to_supervisor']}) for variant in family.variants]})
     source_pack_repository.save_pack(pack)
     policy = {
         "raw_content_opt_in": True,

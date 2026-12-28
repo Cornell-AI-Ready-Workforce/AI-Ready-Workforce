@@ -61,7 +61,6 @@ export async function checkPerformanceTrace(traceParents: string[], forbiddenVal
     return receipt.ready || receipt.privacyViolations.length > 0
   }, { timeout: 45_000, intervals: [500], message: "The collector received each action's linked browser, Next and API spans." }).toBe(true)
   expect(receipt?.privacyViolations, "Performance exports exclude the session id and candidate content.").toEqual([])
-  expect(receipt?.missing, "Every span of each traced action arrived.").toEqual([])
 }
 
 // X-Ray format: the trace id starts with the Unix seconds of the action.

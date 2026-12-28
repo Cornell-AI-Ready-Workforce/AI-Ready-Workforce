@@ -7,6 +7,7 @@ from uuid import UUID
 from app.repositories.runtime import case_repository
 from family_unit import attach_unit
 from test_generator_intake_to_draft import _intake_payload, _job_result
+from generated_family import authored_draft
 
 
 def _published_generated_family_without_candidate_visible_materials(
@@ -21,7 +22,7 @@ def _published_generated_family_without_candidate_visible_materials(
     accepted = client.post(
         f"/v1/business-context/packs/{intake.json()['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": idempotency_key},
-        json={"variant_count": 5},
+        json=authored_draft("the case records", "the refund policy"),
     )
     assert accepted.status_code == 202
     task_family = _job_result(client, accepted.json()["job_id"], admin_headers)["task_family"]

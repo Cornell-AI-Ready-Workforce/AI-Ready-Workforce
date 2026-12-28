@@ -10,7 +10,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  TONE_TO_BADGE_VARIANT,
   describeAssessmentRunStatus,
   describeSessionStatus,
   describeReviewLifecycle,
@@ -19,8 +18,6 @@ import {
   unknownStatus,
   type StatusTone,
 } from "@/lib/aiw/status-display"
-
-const VALID_TONES: StatusTone[] = ["neutral", "warn", "success", "error", "unavailable", "running"]
 
 // One known value per mapper.
 const ENUMS: Array<[string, (raw: string) => ReturnType<typeof describeSessionStatus>, Record<string, StatusTone>]> = [
@@ -46,7 +43,6 @@ describe.each(ENUMS)("%s — known status", (_name, describe_, cases) => {
   it.each(Object.entries(cases))("%s → tone %s, plain non-raw label", (raw, expectedTone) => {
     const result = describe_(raw)
     expect(result.tone).toBe(expectedTone)
-    expect(VALID_TONES).toContain(result.tone)
     expect(result.unknown).toBe(false)
     expect(result.running).toBe(expectedTone === "running")
     // Label is a curated plain string, never the raw backend token.
@@ -79,18 +75,5 @@ describe("unknownStatus", () => {
       unknown: true,
       raw: "weird_status",
     })
-  })
-})
-
-describe("TONE_TO_BADGE_VARIANT", () => {
-  it("maps every static tone to a badge variant and omits running", () => {
-    expect(TONE_TO_BADGE_VARIANT).toEqual({
-      neutral: "neutral",
-      warn: "warn",
-      success: "success",
-      error: "ruby",
-      unavailable: "navy",
-    })
-    expect("running" in TONE_TO_BADGE_VARIANT).toBe(false)
   })
 })

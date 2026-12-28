@@ -88,31 +88,6 @@ def test_activation_refuses_retired_material_without_changing_family(client, adm
     assert active_rows(family) == before
 
 
-@pytest.mark.parametrize("mode", [None, "as_authored", "html_v1"])
-def test_generator_converts_documents_independent_of_family_format(client, mode):
-    from types import SimpleNamespace
-    from app.core.source_html import extract_source_text, render_source_text
-    from app.repositories.runtime import source_pack_repository
-    from app.schemas.source_packs import SourcePack, SourcePackMaterial
-    from app.services.generate_job_materials import _persist_worker_synthesized_source_pack
-    from app.services.source_packs import GENERATED_SOURCE_PACK_ORIGIN
-
-    policy = SourcePackMaterial(id="ai_use_policy", title="AI-use policy", content="Use the assistant.",
-                                metadata={"candidate_visible": True, "artifact_type": "md"})
-    pack = SourcePack(tenant_id="tenant_a", title="Generated", materials=[policy],
-                      permissions={"source_pack_origin": GENERATED_SOURCE_PACK_ORIGIN})
-    source_pack_repository.save_pack(pack)
-    source = SourcePackMaterial(id="plan", title="plan.json", content=json.dumps(DOCUMENT), metadata={
-        "candidate_visible": True, "artifact_type": "document", "content_mode": "document_v1"})
-    failures = SourcePackMaterial(id="known_failure_cases", title="Known failure cases", content="- Omits evidence.",
-                                 metadata={"candidate_visible": False, "failure_cases": ["Omits evidence."]})
-    saved = _persist_worker_synthesized_source_pack(pack, SimpleNamespace(synthesized_materials=[source, failures]),
-                                                   material_formats=mode)
-    converted = next(material for material in saved.materials if material.id == "plan")
-    assert converted.metadata["content_mode"] == "source_html_v1"
-    assert "Before" in render_source_text(extract_source_text(converted.content))
-
-
 def test_curation_refuses_document_material(client, admin_headers):
     response = client.post("/v1/source-packs", headers=admin_headers, json={
         "title": "Retired", "materials": [{"id": "plan", "title": "sources/plan.json",

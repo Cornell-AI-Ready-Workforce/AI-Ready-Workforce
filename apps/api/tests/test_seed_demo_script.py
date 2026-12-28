@@ -21,18 +21,13 @@ def _load_seed_demo_module():
 
 
 
-def test_default_sample_seeds_without_a_generation_provider(client, operator_headers, monkeypatch):
+def test_default_sample_seeds_the_public_authored_assessment(client, operator_headers, monkeypatch):
     from app.db.session import SessionLocal
     from app.models.assessments import AssessmentRunModel
-    from app.services import generation
     from seed_test_client import connect_seed
 
     module = _load_seed_demo_module()
 
-    def reject_provider(**kwargs):
-        raise AssertionError("the public authored sample must not resolve a generation provider")
-
-    monkeypatch.setattr(generation, "get_codesign_provider", reject_provider)
     connect_seed(monkeypatch, module, client, operator_headers)
 
     args = module._parser().parse_args(["--tenant-id", "tenant_a"])

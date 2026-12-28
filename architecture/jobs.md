@@ -31,11 +31,19 @@ Stored lifecycle states:
 
 Leases and ownership:
 
-- With default settings, LiteLLM provider calls allow up to 480 s; steps transport calls allow 600 s, bounded by the remaining job time; each generation codesign call allows 270 s (L731).
+- With default settings, LiteLLM provider calls allow up to 480 s; steps transport calls allow 600 s, bounded by the remaining job time.
 
 Retired scoring protocol:
 
 - A stored `candidate_debrief_summary` job fails on its next claim with `validation_error` and `scoring_protocol_retired:<protocol>`, the protocol of the session's served retired row or else `legacy`. It does not retry.
+
+Retired generation model mode:
+
+- A stored `generate` job with no authored content and no fixture mode fails on its next claim with `validation_error` and `generation_model_mode_retired`. It does not retry.
+
+Retired red-team and fairness jobs:
+
+- A stored `redteam` or `fairness_smoke_run` job fails on its next claim with `validation_error` and `job_type_retired`. It does not retry. Both types stay in the catalog, because a worker never claims an unregistered type. Completed jobs and stored run rows stay readable and stay in the exports.
 
 Failure diagnostics use `job_error_detail()` for job attempts, email
 deliveries, analytics delivery errors, service experiment budget errors, and error-detail logs.

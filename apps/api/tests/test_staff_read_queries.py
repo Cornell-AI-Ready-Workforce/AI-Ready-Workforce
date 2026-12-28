@@ -20,7 +20,6 @@ from app.services import (
     assessment_runs_records as run_records,
     calibration_sample,
     employer_read_models,
-    fairness,
     submission_reviews,
 )
 from app.api.v1.endpoints import appeals, audit
@@ -108,18 +107,14 @@ def seed_staff_run(count, *, tenant_id="tenant_a", template=None, run=None, dist
         store.appeal_requests[appeal_id] = dict(id=str(appeal_id), tenant_id=tenant_id, session_id=str(sid),
                                                candidate_id=str(sid), reason="fixture", status="submitted",
                                                created_at=now + timedelta(seconds=index), updated_at=now)
-        fairness_id = uuid4()
-        store.fairness_smoke_runs[fairness_id] = dict(
-            id=str(fairness_id), tenant_id=tenant_id, scope="tenant_all", status="completed", summary={},
-            evidence_refs={"analyzed_session_ids": []} if index else {}, created_at=now + timedelta(seconds=index))
         for resource_type in ("assessment_run", "unrelated"):
             store.audit_logs.append(dict(id=str(uuid4()), tenant_id=tenant_id, actor_role="admin", action="fixture",
                                          resource_type=resource_type, resource_id=str(run.id), metadata={}, created_at=now))
     return template, run
 
 
-VIEWS = ["run", "dashboard", "cases", "case_detail", "cohorts", "candidates", "reports", "queue", "reviewer", "anchor",
-         "calibration", "calibration_snapshot", "submission_snapshot", "fairness", "fairness_list", "appeals", "audit"]
+VIEWS = ["run", "dashboard", "cohorts", "candidates", "queue",
+         "calibration", "calibration_snapshot", "submission_snapshot", "appeals", "audit"]
 
 
 def staff_views(run, template, tenant_id):
@@ -129,19 +124,12 @@ def staff_views(run, template, tenant_id):
     return {
         "run": lambda: assessment_runs.get_assessment_dashboard(run_id=run.id, tenant_id=tenant_id),
         "dashboard": lambda: employer_read_models.dashboard(tenant_id),
-        "cases": lambda: employer_read_models.cases_index(tenant_id),
-        "case_detail": lambda: employer_read_models.case_detail(tenant_id, UUID(template.instrument_snapshot["case"]["id"])),
         "cohorts": lambda: employer_read_models.cohorts_dashboard(tenant_id),
         "candidates": lambda: employer_read_models.candidates_index(tenant_id),
-        "reports": lambda: employer_read_models.reports_index(tenant_id),
         "queue": lambda: employer_read_models.review_queue(tenant_id),
-        "reviewer": lambda: employer_read_models.reviewer_profile(tenant_id, "staff"),
-        "anchor": lambda: employer_read_models.anchor_detail(tenant_id, "description"),
         "calibration": lambda: calibration_sample.evaluate_calibration_sample(store, tenant_id=tenant_id),
         "calibration_snapshot": lambda: submission_reviews.get_calibration_snapshot("default", user),
         "submission_snapshot": lambda: submission_reviews.get_submission_snapshot(session_id, user),
-        "fairness": lambda: fairness._score_observations(tenant_id),
-        "fairness_list": lambda: fairness.list_fairness_smoke_runs_for_tenant(tenant_id),
         "appeals": lambda: appeals.list_appeals(user),
         "audit": lambda: audit.list_audit_logs(resource_type="assessment_run", action=None, user=user),
     }
@@ -160,7 +148,7 @@ def test_staff_statement_count_does_not_grow(client, view):
         with statements(parameter_counts=large_parameters) as large:
             calls[view]()
         assert len(small) == len(large), (len(small), len(large))
-        if view in {"candidates", "reports", "submission_snapshot"}:
+        if view in {"candidates", "submission_snapshot"}:
             assert sum(small_parameters) == sum(large_parameters)
 
 
@@ -225,10 +213,6 @@ def corrupt_instrument_snapshot(session, corruption):
     snapshot = deepcopy(session.instrument_snapshot)
     if corruption == "empty":
         snapshot = {}
-    elif corruption == "case_shape":
-        snapshot["case"] = []
-    elif corruption == "missing_key":
-        del snapshot["pack"]
     else:
         snapshot["case"]["tenant_id"] = "tenant_other"
     store.sessions[session.id] = {**store.sessions[session.id], "instrument_snapshot": snapshot}
@@ -251,40 +235,6 @@ def test_dashboard_and_cohorts_allow_corrupt_instrument_snapshots(client, monkey
         store.reports[session_id] = {**report, "score_result": {**report["score_result"], "id": str(uuid4())}}
         with pytest.raises(ScoreServingIntegrityError):
             call()
-
-
-@pytest.mark.parametrize("view", ["cases", "case_detail"])
-def test_case_statistics_report_disagreement_uses_report_error(client, monkeypatch, view):
-    from app.repositories.runtime import scoring_repository
-
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        template, run = seed_staff_run(2)
-        row = run_records._participant_payloads(run.id, "tenant_a")[0]
-        session_id = UUID(row["session_id"])
-        report = store.reports[session_id]
-        store.reports[session_id] = {**report, "score_result": {**report["score_result"], "id": str(uuid4())}}
-        get_report = scoring_repository.get_report
-
-        def repair_then_read(requested_id):
-            # A repair between the SQL check and Python read must still fail explicitly.
-            store.reports[session_id] = report
-            return get_report(requested_id)
-
-        monkeypatch.setattr(scoring_repository, "get_report", repair_then_read)
-        with pytest.raises(RuntimeError, match="^session_report_facts_integrity_mismatch$"):
-            staff_views(run, template, "tenant_a")[view]()
-
-
-def test_case_statistics_allow_present_null_snapshot_keys(client):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        template, run = seed_staff_run(2)
-        row = run_records._participant_payloads(run.id, "tenant_a")[0]
-        session_id = UUID(row["session_id"])
-        session = store.sessions[session_id]
-        session["instrument_snapshot"]["pack"] = None
-        store.sessions[session_id] = session
-        assert employer_read_models.cases_index("tenant_a").items[0].candidate_count == 3
-        assert employer_read_models.case_detail("tenant_a", UUID(template.instrument_snapshot["case"]["id"])).candidate_count == 3
 
 
 def test_run_dashboard_matches_individual_reads_and_excludes_other_tenants(client):
@@ -320,8 +270,6 @@ def test_staff_reads_exclude_other_tenant_rows(client, monkeypatch, view):
 
 
 def test_staff_payloads_match_integrated_release(client, monkeypatch):
-    # Captured on this fixture in a disposable DB before L539 and L541, which
-    # changed only score fields and the family protocol.
     # Preserve time offsets and ID relationships across all views.
     from app.services import source_packs
 
@@ -385,25 +333,6 @@ def test_unlaunched_run_query_count_does_not_grow(client):
         assert len(small) == len(large)
 
 
-@pytest.mark.parametrize("scores,expected", [((0.04, 0.55), 2), ((0.09, 0.5), 1), ((0.06, 0.93), 2), ((0.41, 0.98), 3)])
-def test_case_medians_preserve_original_rounding(client, scores, expected):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        template, run = seed_staff_run(2)
-        participants = run_records._participant_payloads(run.id, "tenant_a")
-        for participant, score in zip(participants, scores, strict=True):
-            sid = UUID(participant["session_id"])
-            report = store.reports[sid]
-            store.reports[sid] = {**report, "score_result": {**report["score_result"], "overall_score": score}}
-            from app.db.session import SessionLocal
-            from app.models.entities import ScoreResultModel
-            with SessionLocal.begin() as db:
-                db.get(ScoreResultModel, report["score_result"]["id"]).overall_score = score
-        case_id = UUID(template.instrument_snapshot["case"]["id"])
-        detail = employer_read_models.case_detail("tenant_a", case_id)
-        row = next(item for item in employer_read_models.cases_index("tenant_a").items if item.id == case_id)
-        assert detail.median_score_out_of_5 == row.median_score_out_of_5 == expected
-
-
 def test_queue_skips_stale_reports_for_fully_rated_sessions(client):
     with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
         _, run = seed_staff_run(2)
@@ -416,19 +345,6 @@ def test_queue_skips_stale_reports_for_fully_rated_sessions(client):
         store.reports[sid] = {**report, "score_result": {**report["score_result"], "id": str(uuid4())}}
         result = employer_read_models.review_queue("tenant_a")
         assert [item.session_id for item in result.items] == [UUID(participants[1]["session_id"])]
-
-
-@pytest.mark.parametrize("name", ["\t", "\n", "\u00a0"])
-def test_anchor_whitespace_name_preserves_overall_fallback(client, name):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        seed_staff_run(2)
-        for review in store.submission_reviews.values_where(tenant_id="tenant_a"):
-            store.submission_reviews[UUID(review["id"])] = {
-                **review, "review_mode": "assisted", "dimension_scores": [{"name": name, "weight": 100, "score": 3}],
-            }
-        result = employer_read_models.anchor_detail("tenant_a", "overall")
-        assert result.header.label == "Overall"
-        assert len(result.citations) == 2
 
 
 def test_dashboard_does_not_fetch_unrelated_runs(client):
@@ -467,23 +383,6 @@ def test_cohort_median_matches_original_with_bounded_rows_and_tenant_scope(clien
         seed_staff_run(2, tenant_id="tenant_b")
     with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
         assert submission_reviews._cohort_median("tenant_a") == expected
-
-
-@pytest.mark.parametrize("view,location", [("cases", "task_prompt"), ("case_detail", "case")])
-def test_case_statistics_preserve_nul_escape_snapshots(client, view, location):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        template, run = seed_staff_run(2)
-        call = staff_views(run, template, "tenant_a")[view]
-        expected = call().model_dump_json()
-        sid = UUID(run_records._participant_payloads(run.id, "tenant_a")[0]["session_id"])
-        payload = store.sessions[sid]
-        snapshot = payload["instrument_snapshot"]
-        target = snapshot["case"] if location == "case" else snapshot
-        key = "scenario" if location == "case" else "task_prompt"
-        target[key] += r"\u0000" + "\x00"
-        store.sessions[sid] = payload
-        assert call().model_dump_json() == expected
-        assert store.sessions[sid]["instrument_snapshot"] == snapshot
 
 
 def remaining_staff_payload(client, monkeypatch):
@@ -549,12 +448,11 @@ def remaining_staff_payload(client, monkeypatch):
             db.execute(text("ANALYZE sessions, assessment_participants, submission_reviews, human_reviews, calibration_scores"))
             db.commit()
         calls = staff_views(run, template, "tenant_a")
-        payload = {view: calls[view]() for view in ("reviewer", "anchor", "queue", "submission_snapshot")}
+        payload = {view: calls[view]() for view in ("queue", "submission_snapshot")}
         return normalize_payload(payload, participants, run, template, now)
 
 
 def test_remaining_staff_payloads_match_before_425(client, monkeypatch):
-    # Captured before the staff read refactor with the same L539 seed values.
     actual = remaining_staff_payload(client, monkeypatch)
     expected = json.loads((Path(__file__).parent / "fixtures" / "staff_remaining_payloads.json").read_text())
     # Compare the serialized response, including score ties and float rendering.
@@ -562,20 +460,13 @@ def test_remaining_staff_payloads_match_before_425(client, monkeypatch):
 
 
 def test_remaining_staff_reads_preserve_empty_sets(client):
-    from fastapi import HTTPException
-
     with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
         session = create_frozen_session(tenant_id="tenant_a", status="submitted")
         assert employer_read_models.review_queue("tenant_a").model_dump_json() == '{"items":[]}'
         assert employer_read_models.submission_navigation("tenant_a", session.id) is None
-        for call in (lambda: employer_read_models.reviewer_profile("tenant_a", "staff"),
-                     lambda: employer_read_models.anchor_detail("tenant_a", "quality")):
-            with pytest.raises(HTTPException) as error:
-                call()
-            assert error.value.status_code == 404
 
 
-@pytest.mark.parametrize("view,limit", [("reviewer", 10), ("anchor", 20), ("queue", 25), ("navigation", 0)])
+@pytest.mark.parametrize("view,limit", [("queue", 25), ("navigation", 0)])
 def test_remaining_staff_id_binds_stay_within_selected_rows(client, view, limit):
     with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
         template, run = seed_staff_run(25)
@@ -596,20 +487,6 @@ def test_remaining_staff_id_binds_stay_within_selected_rows(client, view, limit)
         finally:
             event.remove(Engine, "before_cursor_execute", capture)
         assert max(expanding, default=0) <= limit
-
-
-@pytest.mark.parametrize("places", [1, 2])
-def test_staff_score_rounding_matches_python_binary_ties(client, places):
-    from app.db.router import get_session_for_tenant
-    from app.services.staff_review_queries import rounded_sql
-
-    # SQL numeric casts and half-away-from-zero rounding disagree with Python here.
-    values = [0.0, -0.0, -0.0001, 0.21 * 5, 0.565 * 5, 1.05, 1.15, 2.675, 2.685, 3.125, 4.95, -0.005]
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        with get_session_for_tenant("tenant_a") as db:
-            query = text("SELECT " + rounded_sql(":score", places))
-            for value in values:
-                assert json.dumps(db.scalar(query, {"score": value})) == json.dumps(round(value, places))
 
 
 def test_submission_neighbors_match_queue_with_ties_and_empty_edges(client):
@@ -642,60 +519,6 @@ def test_submission_neighbors_match_queue_with_ties_and_empty_edges(client):
         assert [item.session_id for item in queue[40:]] == sorted(
             UUID(row["session_id"]) for row in participants[1::2]
         )
-
-
-def test_reviewer_bias_keeps_python_sum_at_rounding_boundary(client):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        seed_staff_run(4)
-        values = (4.1, 4.1, 4.1, 3.8)
-        for row, value in zip(store.submission_reviews.values_where(tenant_id="tenant_a"), values, strict=True):
-            store.submission_reviews[row["id"]] = row | {
-                "dimension_scores": [{"name": "Description", "weight": 100, "score": value}],
-            }
-        expected = round(sum(round(value - 3.0, 2) for value in values) / len(values), 2)
-        assert expected == 1.03
-        result = employer_read_models.reviewer_profile("tenant_a", "staff")
-        assert result.dim_bias[0].delta_numeric == expected
-
-
-def test_reviewer_statistics_still_validate_reports_of_revoked_sessions(client):
-    from app.repositories.sql_store import ScoreServingIntegrityError
-
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        _, run = seed_staff_run(1)
-        participant = run_records._participant_payloads(run.id, "tenant_a")[0]
-        store.assessment_participants[participant["id"]] = participant | {
-            "revoked_at": datetime(2026, 10, 18, tzinfo=timezone.utc),
-        }
-        sid = UUID(participant["session_id"])
-        report = store.reports[sid]
-        store.reports[sid] = report | {"score_result": report["score_result"] | {"id": str(uuid4())}}
-        with pytest.raises(ScoreServingIntegrityError):
-            employer_read_models.reviewer_profile("tenant_a", "staff")
-
-
-def test_review_activity_and_citations_use_id_order_on_timestamp_ties(client, monkeypatch):
-    now = datetime(2026, 10, 18, tzinfo=timezone.utc)
-    monkeypatch.setattr(employer_read_models, "_now", lambda: now)
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        template, run = seed_staff_run(25)
-        for row in store.submission_reviews.values_where(tenant_id="tenant_a"):
-            store.submission_reviews[row["id"]] = row | {"created_at": now}
-        reviewed = sorted(
-            store.submission_reviews.values_where(tenant_id="tenant_a", reviewer_id="staff"),
-            key=lambda row: row["id"],
-        )
-        labels = {row["session_id"]: row["participant_label"]
-                  for row in run_records._participant_payloads(run.id, "tenant_a")}
-        expected_activity = [dict(ts="just now", verb="scored", obj=labels[row["session_id"]],
-                                  meta=f"3.0 · {template.instrument_snapshot['case']['title']}", tone="neutral")
-                             for row in reviewed[:10]]
-        expected_citations = [dict(ts="just now", reviewer_initials="S", submission_id=row["session_id"],
-                                   score=3.0, note="Scored Description at 3.0.", flag=None) for row in reviewed[:20]]
-        profile = employer_read_models.reviewer_profile("tenant_a", "staff")
-        anchor = employer_read_models.anchor_detail("tenant_a", "description")
-        assert [row.model_dump() for row in profile.activity] == expected_activity
-        assert [row.model_dump() for row in anchor.citations] == expected_citations
 
 
 def test_review_reads_finish_without_table_statistics(client):
@@ -744,43 +567,3 @@ def test_review_reads_finish_without_table_statistics(client):
                 for table in tables:
                     db.execute(text(f"ALTER TABLE {table} RESET (autovacuum_enabled)"))
                 db.commit()
-
-
-def test_anchor_citations_keep_selected_sessions_during_concurrent_review(client, monkeypatch):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        template, _ = seed_staff_run(21)
-        reviews = sorted(store.submission_reviews.values_where(tenant_id="tenant_a"),
-                         key=lambda row: row["created_at"], reverse=True)
-        expected = [row["session_id"] for row in reviews[:20]]
-        original_session = employer_read_models.get_session_for_tenant
-        inserted = False
-
-        @contextmanager
-        def insert_after_selection(tenant_id):
-            nonlocal inserted
-            with original_session(tenant_id) as db:
-                yield db
-            if not inserted:
-                inserted = True
-                review_id = uuid4()
-                store.submission_reviews[review_id] = reviews[0] | {
-                    "id": str(review_id), "session_id": str(template.id),
-                    "created_at": datetime(2026, 10, 19, tzinfo=timezone.utc),
-                }
-
-        monkeypatch.setattr(employer_read_models, "get_session_for_tenant", insert_after_selection)
-        result = employer_read_models.anchor_detail("tenant_a", "description")
-        assert inserted
-        assert [row.submission_id for row in result.citations] == expected
-
-
-def test_anchor_human_override_normalizes_negative_zero(client):
-    with with_principal(PrincipalContext("tenant_a", "staff", "staff", ("admin",))):
-        session = create_frozen_session(tenant_id="tenant_a", status="submitted")
-        store.human_reviews[session.id] = dict(
-            session_id=str(session.id), tenant_id="tenant_a", reviewer_id="staff",
-            dimension_overrides={"Quality": -0.001}, updated_at=datetime(2026, 10, 18, tzinfo=timezone.utc),
-        )
-        citation = employer_read_models.anchor_detail("tenant_a", "quality").citations[0]
-        assert json.dumps(citation.score) == "0.0"
-        assert citation.note == "Scored Quality at 0.0."

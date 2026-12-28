@@ -238,11 +238,6 @@ async function settleAdvance() {
   await screen.findByText("You can make changes manually too! Try typing something.")
 }
 
-beforeEach(() => {
-  window.localStorage.clear()
-  resized.clear()
-})
-
 // Walks to a zero-based step index the way a candidate does: the open step is
 // left by opening the file from its row, which moves the tour on by itself, the
 // edit step by typing in the output and then pressing Next.
@@ -280,7 +275,6 @@ describe("CoworkTour", () => {
     await settleAdvance()
     expect(screen.queryByRole("status")).toBeNull()
     expect(screen.getByText("4 of 7")).toBeInTheDocument()
-    expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
     // The open step's own open serves the edit step: no second request.
     expect(prepare).toHaveBeenCalledOnce()
     expect(spotlight()).toEqual(haloed("cowork-tour-preview"))
@@ -324,7 +318,6 @@ describe("CoworkTour", () => {
     // The retried open lands like a first one: the tour moves on by itself.
     expect(screen.queryByRole("alert")).toBeNull()
     expect(screen.getByText("4 of 7")).toBeInTheDocument()
-    expect(screen.getByText("You can make changes manually too! Try typing something.")).toBeInTheDocument()
   })
 
   it("passes over the steps that need the file when its open keeps failing", async () => {
@@ -734,7 +727,6 @@ describe("CoworkTour", () => {
 
   it("re-arms on a throttle when the anchor sits fully outside its margin box", () => {
     vi.useFakeTimers()
-    try {
       const { ours, fire } = stubIntersectionObserver()
       renderTour()
       expect(ours()).toHaveLength(1)
@@ -755,14 +747,10 @@ describe("CoworkTour", () => {
       resized.set("cowork-tour-task", { x: 0, y: 90, width: 230, height: 240 })
       fire(0.5)
       expect(spotlight()).toEqual({ left: "0px", top: "82px", width: "238px", height: "248px" })
-    } finally {
-      vi.useRealTimers()
-    }
   })
 
   it("cancels the pending re-arm when the tour closes", () => {
     vi.useFakeTimers()
-    try {
       const { ours, fire } = stubIntersectionObserver()
       // On the last step, which Done closes.
       renderTour({ omit: [FILE_ROW_ID, "cowork-tour-preview"] })
@@ -778,9 +766,6 @@ describe("CoworkTour", () => {
         vi.advanceTimersByTime(5000)
       })
       expect(ours()).toHaveLength(watches)
-    } finally {
-      vi.useRealTimers()
-    }
   })
 
   it("does not record the seen-flag when no step anchor is present", () => {

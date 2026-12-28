@@ -1,30 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const {
-  mockRequireStaffApiContext,
-  mockRevalidatePath,
   mockCookies,
-  mockHeaders,
   mockCreateAiwClientFromEnv,
 } = vi.hoisted(() => ({
-  mockRequireStaffApiContext: vi.fn(),
-  mockRevalidatePath: vi.fn(),
   mockCookies: vi.fn(),
-  mockHeaders: vi.fn(),
   mockCreateAiwClientFromEnv: vi.fn(),
-}))
-
-vi.mock("@/lib/aiw/staff-api", () => ({
-  requireStaffApiContext: mockRequireStaffApiContext,
-}))
-
-vi.mock("next/cache", () => ({
-  revalidatePath: mockRevalidatePath,
 }))
 
 vi.mock("next/headers", () => ({
   cookies: mockCookies,
-  headers: mockHeaders,
 }))
 
 vi.mock("@/lib/aiw/client", () => ({
@@ -104,8 +89,6 @@ describe("assessment debrief loading", () => {
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "production")
     vi.stubEnv("AIW_SESSION_BINDING_SECRET", "a".repeat(64))
-    mockHeaders.mockReset()
-    mockHeaders.mockResolvedValue({ get: () => null })
     mockCookies.mockReset()
     mockCreateAiwClientFromEnv.mockReset()
   })

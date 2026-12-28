@@ -70,7 +70,3 @@ class FormatSpec:
     segment_text: Projection
     preview_text: Projection
     employer_view: Callable[[Any], EmployerView]
-
-    @property
-    def format_editable(self) -> bool:
-        return bool(self.save_shapes)

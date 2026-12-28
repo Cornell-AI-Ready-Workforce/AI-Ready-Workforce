@@ -63,7 +63,6 @@ def _workspace_request(prompt: str) -> str:
     return _section_value(prompt, "Candidate message") or _section_value(prompt, "User message") or ""
 
 
-
 def _material_list(value: str | None) -> str:
     if not value or value.strip().lower() in {"none", "unknown"}:
         return "the visible materials"
@@ -162,58 +161,6 @@ def _smoke_ai_assisted_assistant_hint(prompt: str) -> str:
     )
 
 
-def _smoke_changeset_json(prompt: str) -> str:
-    target = _smoke_workspace_target(prompt)
-    latest_revision = target.get("latest_revision")
-    latest = latest_revision if isinstance(latest_revision, dict) else {}
-    before_content: Any = latest.get("content")
-    after_content: Any
-    if isinstance(before_content, str) and (mode := html_mode(target)):
-        hunk = element_hunk(before_content, mode, target.get("element_id"))
-        after_content = before_content.replace(hunk["old_text"], hunk["new_text"], 1) if hunk else before_content
-    elif isinstance(before_content, str):
-        after_content = (
-            f"{before_content.rstrip()}\n\nSmoke-provider draft update."
-            if before_content.strip()
-            else "Smoke-provider draft update."
-        )
-    else:
-        after_content = before_content
-
-    title = str(target.get("title") or "writable workspace artifact").strip()
-    before_preview = (
-        before_content
-        if isinstance(before_content, str)
-        else json.dumps(before_content, sort_keys=True)
-    )
-    after_preview = (
-        after_content
-        if isinstance(after_content, str)
-        else json.dumps(after_content, sort_keys=True)
-    )
-    payload = {
-        "tool_name": "prepare_changeset",
-        "arguments": {
-            "summary": f"Update {title}",
-            "rationale": "Prepare a deterministic revision for the candidate permission gate.",
-            "operations": [
-                {
-                    "operation_type": "update_artifact",
-                    "target_artifact_id": str(target.get("artifact_id") or ""),
-                    "target_artifact_type": str(target.get("artifact_type") or ""),
-                    "base_revision_id": str(target.get("latest_revision_id") or ""),
-                    "operation_payload": {"content": after_content},
-                    "before_preview": before_preview,
-                    "after_preview": after_preview,
-                    "summary": f"Update {title}",
-                }
-            ],
-            "supersede_pending": False,
-        },
-    }
-    return json.dumps(payload, sort_keys=True)
-
-
 def _smoke_workspace_target(
     prompt: str,
     tool_history: tuple[AssistantToolExchange, ...] | None = None,
@@ -287,52 +234,6 @@ def _smoke_patch_arguments(
     if not path or not revision_id:
         return None
     title = str(read_output.get("title") or target.get("title") or path).strip()
-    if isinstance(content, dict):
-        latest_revision = target.get("latest_revision")
-        nested_content_hash = (
-            latest_revision.get("content_hash")
-            if isinstance(latest_revision, dict)
-            else None
-        )
-        content_hash = str(
-            target.get("content_hash") or nested_content_hash or ""
-        ).strip()
-        blocks = content.get("blocks")
-        editable = [
-            block
-            for block in (blocks if isinstance(blocks, list) else [])
-            if isinstance(block, dict)
-            and block.get("block_type") in {"heading", "paragraph", "list_item"}
-            and isinstance(block.get("block_id"), str)
-            and isinstance(block.get("text"), str)
-        ]
-        if len(content_hash) != 64 or not editable:
-            return None
-        block = editable[-1]
-        block_text = str(block["text"])
-        offset = len(block_text.encode("utf-16-le")) // 2
-        return {
-            "summary": f"Update {title}",
-            "rationale": "Prepare a deterministic revision for candidate review and approval.",
-            "files": [
-                {
-                    "path": path,
-                    "base_revision_id": revision_id,
-                    "base_content_hash": content_hash,
-                    "operations": [
-                        {
-                            "op": "replace_text",
-                            "block_id": str(block["block_id"]),
-                            "start_utf16": offset,
-                            "end_utf16": offset,
-                            "expected_text": "",
-                            "text": "\n\nSmoke-provider draft update.",
-                        }
-                    ],
-                }
-            ],
-            "supersede_pending": False,
-        }
     if not isinstance(content, str) or not content:
         return None
     if mode := html_mode(read_output):
@@ -353,224 +254,6 @@ def _json_line_value(prompt: str, label: str) -> Any:
         return json.loads(raw)
     except json.JSONDecodeError:
         return None
-
-
-def _dimension_scores(prompt: str) -> list[float]:
-    raw = _json_line_value(prompt, "DIMENSION_SCORES_JSON")
-    if not isinstance(raw, dict):
-        return []
-    return [float(value) for value in raw.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
-
-
-# Candidate-brief templates for the structured variant request. Each template
-# uses deliberately distinct vocabulary so any pair clears the generation
-# service's Jaccard diversity threshold, and none contains scaffolding
-# meta-text or leakage phrases.
-_SMOKE_VARIANT_BRIEF_TEMPLATES = (
-    "Reconcile the totals reported in the {artifacts} materials against the workspace summary, then hand in a {deliverable} explaining which records account for the gap.",
-    "Trace a single mismatched record end to end, documenting every transformation you can reproduce before you draft the {deliverable}.",
-    "Rank the three discrepancies with the largest business impact and justify the ordering with figures pulled directly from the {artifacts} sources.",
-    "Write a short briefing for the operations lead covering what the current evidence supports, what it cannot support yet, and the single check you would run next.",
-    "Identify which filters or segments change the headline picture, verify each one, and capture the outcome in a {deliverable}.",
-    "List the validation checks worth running before trusting this week's report, execute the two with the highest value, and summarize what changed.",
-    "Compare the field definitions across the {artifacts} materials and flag any columns that cannot be joined or compared safely, with a note on why.",
-    "Estimate how much of the observed variance comes from timing differences versus missing records, showing the exact steps behind each estimate.",
-    "Draft an escalation note naming the likely owner of the underlying fix, the evidence they will ask for, and a deadline you can defend.",
-    "Audit one week of records for duplicates or junk entries and quantify how removing them shifts the headline metric before writing your {deliverable}.",
-    "Assemble the one-page view a stakeholder reads first, grounded only in numbers you reproduced yourself from the {artifacts} materials.",
-    "Propose the next data request: name the specific question it answers that the current {artifacts} sources cannot, and what you would do with it.",
-    "Check whether the stated business rule holds everywhere in the data, surfacing exceptions, and describe the pattern behind them.",
-    "Separate findings you have verified from claims you inherited, and restate the working conclusion using only the verified set in a {deliverable}.",
-    "Walk through the most recent change in the numbers and determine whether it reflects real behavior or an artifact of how the data is collected.",
-    "Pick the assumption in the current narrative that worries you most, design a quick test for it, and report what you find.",
-    "Quantify the downside if the current interpretation is wrong: who is affected, by how much, and which figure in the {artifacts} materials would show it first.",
-    "Map where each headline number originates, marking the hops you could not verify, and recommend which link in the chain deserves scrutiny.",
-    "Prepare the handoff package a colleague would need to continue this work tomorrow: current state, open questions, and the {deliverable} in progress.",
-    "Review the materials for anything that contradicts the stakeholder's framing of the problem and lay out the strongest counter-evidence you can reproduce.",
-)
-
-
-def _variant_request_spec(prompt: str) -> dict[str, Any] | None:
-    for line in prompt.splitlines():
-        if line.startswith("REQUEST_SPEC_JSON:"):
-            try:
-                parsed = json.loads(line.split(":", 1)[1])
-            except json.JSONDecodeError:
-                return None
-            return parsed if isinstance(parsed, dict) else None
-    return None
-
-
-def _rubric_request_spec(prompt: str) -> dict[str, Any] | None:
-    for line in prompt.splitlines():
-        if line.startswith("RUBRIC_REQUEST_SPEC_JSON:"):
-            try:
-                parsed = json.loads(line.split(":", 1)[1])
-            except json.JSONDecodeError:
-                return None
-            return parsed if isinstance(parsed, dict) else None
-    return None
-
-
-def _summary_text(value: Any, *, default: str) -> str:
-    if isinstance(value, str) and value.strip():
-        return value.strip()
-    if isinstance(value, dict):
-        parts = [
-            f"{str(key).replace('_', ' ')}: {item}"
-            for key, item in value.items()
-            if str(item).strip()
-        ]
-        if parts:
-            return "; ".join(parts)
-    if isinstance(value, list):
-        parts = [str(item).strip() for item in value if str(item).strip()]
-        if parts:
-            return "; ".join(parts)
-    return default
-
-
-def _smoke_material_synthesis_payload(spec: dict[str, Any]) -> dict[str, Any]:
-    synthesis_spec = spec.get("material_synthesis")
-    if not isinstance(synthesis_spec, dict):
-        return {}
-
-    role_focus = _summary_text(
-        synthesis_spec.get("role_focus"), default="the target role"
-    )
-    role_context = _summary_text(
-        synthesis_spec.get("role_context"), default="the supplied workplace context"
-    )
-    job_description = _summary_text(
-        synthesis_spec.get("job_description"),
-        default="review the evidence and prepare a defensible deliverable",
-    )
-    core_task_work = _summary_text(
-        synthesis_spec.get("core_task_description"),
-        default="review the supplied evidence",
-    )
-    materials: list[dict[str, str]] = []
-    requested_materials = synthesis_spec.get("materials")
-    if isinstance(requested_materials, list):
-        for item in requested_materials:
-            if not isinstance(item, dict):
-                continue
-            material_id = str(item.get("id") or "").strip()
-            if not material_id:
-                continue
-            title = str(item.get("title") or material_id.replace("_", " ")).strip()
-            artifact_name = str(item.get("artifact_name") or title).strip()
-            artifact_type = str(item.get("artifact_type") or "document").strip()
-            grounding_hint = str(
-                item.get("grounding_hint") or "the supplied workplace evidence"
-            ).strip()
-            materials.append(
-                {
-                    "id": material_id,
-                    "content": (
-                        f"{title} ({artifact_name})\n"
-                        f"This {artifact_type} supports {role_focus} work in {role_context}. "
-                        f"It covers {grounding_hint}. Core task: {core_task_work}. "
-                        f"The related responsibility is to {job_description}."
-                    ),
-                }
-            )
-
-    return {
-        "materials": materials,
-        "hidden_ground_truth": (
-            f"Reviewers should verify that the {role_focus} work reconciles every supplied "
-            "source before the recommendation is finalized."
-        ),
-        "known_failure_cases": [
-            f"The {role_focus} recommendation is made without checking the supplied constraints.",
-            f"The work claims to complete '{core_task_work}' without traceable source evidence.",
-        ],
-    }
-
-
-def _smoke_variant_briefs_json(spec: dict[str, Any]) -> str:
-    count = int(spec.get("variant_count", 0))
-    skills = [str(item) for item in spec.get("skills", []) if str(item).strip()] or ["analysis"]
-    difficulties = [str(item) for item in spec.get("difficulty_levels", []) if str(item).strip()] or ["intermediate"]
-    artifact_types = [str(item) for item in spec.get("artifact_types", []) if str(item).strip()]
-    tool_ids = [str(item) for item in spec.get("tool_ids", []) if str(item).strip()]
-    deliverables = [str(item) for item in spec.get("deliverables", []) if str(item).strip()]
-    artifacts_text = ", ".join(artifact_types) or "provided"
-    variants: list[dict[str, Any]] = []
-    for idx in range(count):
-        template = _SMOKE_VARIANT_BRIEF_TEMPLATES[idx % len(_SMOKE_VARIANT_BRIEF_TEMPLATES)]
-        # Rotate one named tool per brief so every allowed tool is covered
-        # (grounding coverage) whenever count >= len(tool_ids).
-        tool_text = (tool_ids[idx % len(tool_ids)] if tool_ids else "available workspace").replace("_", " ")
-        deliverable_text = (deliverables[idx % len(deliverables)] if deliverables else "written summary").replace("_", " ")
-        brief = template.format(artifacts=artifacts_text, deliverable=deliverable_text)
-        variants.append(
-            {
-                "prompt": f"{brief} Use the {tool_text} where it helps.",
-                "skill": skills[idx % len(skills)],
-                "difficulty_level": difficulties[min(len(difficulties) - 1, idx * len(difficulties) // max(count, 1))],
-                "estimated_minutes": 10 + (idx * 7) % 41,
-            }
-        )
-    payload: dict[str, Any] = {"variants": variants}
-    payload.update(_smoke_material_synthesis_payload(spec))
-    return json.dumps(payload)
-
-
-_SMOKE_FRAMEWORK_RUBRIC_KEYS = (
-    "delegation",
-    "description",
-    "discernment",
-    "diligence",
-    "deliver",
-)
-
-
-def _smoke_rubric_dimensions_json(spec: dict[str, Any]) -> str:
-    role_summary = _summary_text(spec.get("role_summary"), default="the target role")
-    task_summary = _summary_text(
-        spec.get("task_summary"), default="the assigned workplace task"
-    )
-    vocabulary = [
-        str(item).strip()
-        for item in spec.get("evidence_signal_vocabulary", [])
-        if isinstance(item, str) and item.strip()
-    ] or ["materials_viewed", "verification_step_completed", "session_submitted"]
-
-    dimensions = []
-    for idx, key in enumerate(_SMOKE_FRAMEWORK_RUBRIC_KEYS):
-        evidence_signal = vocabulary[idx % len(vocabulary)]
-        dimensions.append(
-            {
-                "key": key,
-                "anchor": (
-                    f"Demonstrates {key} appropriate to {role_summary} while completing "
-                    f"{task_summary}."
-                ),
-                "evaluation_points": [
-                    f"The work trace shows observable {key} choices tied to the supplied materials.",
-                    f"The final deliverable applies {key} in the context of {task_summary}.",
-                ],
-                "evidence_signals": [evidence_signal],
-                "common_failure_modes": [
-                    f"The work does not demonstrate role-relevant {key}."
-                ],
-                "score_bands": {
-                    "1": f"Little observable {key} evidence for {role_summary}.",
-                    "5": f"Strong, traceable {key} evidence for {role_summary}.",
-                },
-            }
-        )
-    return json.dumps(
-        {
-            "dimensions": dimensions,
-            "failure_modes": [
-                "Claims are not traceable to the supplied materials.",
-                "The deliverable does not address the role-specific task.",
-            ],
-        }
-    )
 
 
 class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
@@ -605,15 +288,9 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
         raise RuntimeError("smoke_moves_purpose_unsupported")
 
     def generate_variant(self, prompt: str, *, context: LLMCallContext | None = None) -> ProviderOutput:
-        spec = _variant_request_spec(prompt)
-        if spec is not None:
-            return self._output(_smoke_variant_briefs_json(spec))
         return self._output("Smoke provider is configured for local gate verification.")
 
     def generate_rubric(self, prompt: str, *, context: LLMCallContext | None = None) -> ProviderOutput:
-        spec = _rubric_request_spec(prompt)
-        if spec is not None:
-            return self._output(_smoke_rubric_dimensions_json(spec))
         return self._output("Smoke provider is configured for local gate verification.")
 
     def _feedback_output(self, prompt, purpose, schema):
@@ -665,8 +342,6 @@ class SmokeProvider(CoDesignProvider, AssistantProvider, EvaluatorProvider):
         return self._output(json.dumps(dict(card=card, tips=tips, review_conflicts=[])))
 
     def contextual_hint(self, prompt: str, *, context: LLMCallContext | None = None) -> ProviderOutput:
-        if context is not None and context.purpose == "assistant_changeset_prepare":
-            return self._output(_smoke_changeset_json(prompt))
         if "embedded in this assessment" in prompt:
             return self._output(_smoke_ai_assisted_assistant_hint(prompt))
         if "practice mode" in prompt:

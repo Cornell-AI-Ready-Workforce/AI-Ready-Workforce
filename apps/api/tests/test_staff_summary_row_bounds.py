@@ -7,9 +7,9 @@ from app.core.principal_context import PrincipalContext, with_principal
 from app.db.router import get_session_for_tenant
 from test_staff_read_queries import returned_rows, seed_staff_run, staff_views
 
-# Tables that seed_staff_run writes and the eight views read. Naming them keeps ANALYZE off the
+# Tables that seed_staff_run writes and the views read. Naming them keeps ANALYZE off the
 # shared catalogs, which other xdist workers on the same server also lock.
-SEEDED_TABLES = ("assessment_participants, assessment_runs, calibration_scores, case_specs, fairness_smoke_runs, "
+SEEDED_TABLES = ("assessment_participants, assessment_runs, calibration_scores, case_specs, "
                  "job_runs, reports, rubrics, score_results, score_runs, sessions, source_packs, "
                  "submission_reviews, task_families")
 
@@ -22,7 +22,7 @@ def analyze():
         db.commit()
 
 
-VIEWS = ("dashboard", "cases", "case_detail", "cohorts", "fairness_list", "reviewer", "anchor", "submission_snapshot")
+VIEWS = ("dashboard", "cohorts", "submission_snapshot")
 
 
 def test_summary_reads_return_bounded_rows(client):
@@ -46,7 +46,7 @@ def test_summary_reads_return_bounded_rows(client):
         assert rows_by_view() == small
 
 
-@pytest.mark.parametrize("view", ["cohorts", "dashboard", "cases"])
+@pytest.mark.parametrize("view", ["cohorts", "dashboard"])
 def test_report_facts_plan_evaluates_score_lookups_once_per_session(client, view):
     probes = []
 

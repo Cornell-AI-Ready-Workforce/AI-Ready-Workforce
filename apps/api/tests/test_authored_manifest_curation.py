@@ -27,21 +27,13 @@ def test_authored_manifest_mints_provider_free_then_requires_curation_and_human(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    from app.services import generate_job, generation
-
-    def _provider_must_not_be_resolved(**_kwargs):
-        raise AssertionError("codesign provider invoked in authored mode")
+    from app.services import generate_job
 
     def _memory_projection_must_not_run(*_args, **_kwargs):
         raise AssertionError(
             "embedding-backed memory projection invoked during authored generation"
         )
 
-    monkeypatch.setattr(
-        generation,
-        "get_codesign_provider",
-        _provider_must_not_be_resolved,
-    )
     monkeypatch.setattr(
         generate_job,
         "sync_task_family_memory",

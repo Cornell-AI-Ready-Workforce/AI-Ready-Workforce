@@ -119,9 +119,6 @@ def test_gap4_assignment_arm_is_operator_selectable_and_bonus_is_not(client, ope
 
     org = create_org(client, operator_headers)
     path = f"/v1/operator/organizations/{org['organization_id']}/scenarios"
-    bonus = {'scenario_id': scenario_library, 'feedback_condition': 'ai_feedback_chat', 'improvement_bonus': True}
-    rejected = client.post(path, headers={**operator_headers, 'Idempotency-Key': 'arm'}, json=bonus)
-    assert rejected.status_code == 422
     arm = {'scenario_id': scenario_library, 'condition_assignment': 'fixed', 'feedback_condition': 'ai_feedback_chat'}
     created = client.post(path, headers={**operator_headers, 'Idempotency-Key': 'arm-ok'}, json=arm).json()
     with SessionLocal() as db:

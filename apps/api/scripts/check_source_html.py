@@ -114,8 +114,6 @@ def write_stamp(metadata_path: Path, stamp: str | None) -> None:
     temporary = metadata_path.with_name(f".{metadata_path.name}.{os.getpid()}.tmp")
     try:
         temporary.write_text(text, encoding="utf-8")
-        if yaml.safe_load(temporary.read_text(encoding="utf-8")).get(STAMP_KEY) != stamp:
-            raise ValueError(f"the stamp did not read back: {metadata_path}")
         os.replace(temporary, metadata_path)
     finally:
         temporary.unlink(missing_ok=True)

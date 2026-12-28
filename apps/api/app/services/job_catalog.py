@@ -17,7 +17,6 @@ from app.services import (
     assessment_autorevoke_job,
     generate_job,
     quality_evaluate_job,
-    redteam_job,
     send_email_job,
 )
 from app.services.candidate_debrief_summary import CANDIDATE_DEBRIEF_SUMMARY_JOB_TYPE, fail_retired_summary_job
@@ -34,7 +33,7 @@ def build_job_catalog() -> dict[str, JobType]:
         JobType("generate", generate_job._handle_generate_case,
                 ("load_case", "generate_content", "persist_outputs"), (35, 20),
                 candidate_result_filter=generate_job._candidate_safe_generation_result,
-                permanent_error=generate_job._generation_permanent_error, failed_step=generate_job._generation_failed_step),
+                failed_step=generate_job._generation_failed_step),
         JobType("score", score_job._handle_score_session,
                 ("load_session", "evaluate_session", "persist_report"), (45, 25),
                 candidate_stages=("evaluating", "summarizing", "reviewing"), suppress_log_detail=True,
@@ -47,7 +46,8 @@ def build_job_catalog() -> dict[str, JobType]:
         JobType("annotate_segments", evaluation_jobs._handle_annotate_segments,
                 max_attempts=JOB_MAX_ATTEMPTS["annotate_segments"], log_failure_detail=True,
                 permanent_error=evaluation_job_errors._segments_permanent_error),
-        JobType("redteam", redteam_job._handle_redteam,
+        # The red-team and fairness runs were removed. A registered type is claimed and fails; the steps serve stored rows.
+        JobType("redteam", evaluation_jobs._fail_retired_job,
                 ("load_target", "run_redteam_checks", "persist_redteam_run"), (40, 25)),
         JobType("export", evaluation_jobs._handle_export_session,
                 ("load_report", "transform_export_bundle", "persist_export"), (55, 30)),
@@ -63,7 +63,7 @@ def build_job_catalog() -> dict[str, JobType]:
                 ("load_report", "build_interpretation_view", "persist_interpretation_view"), (50, 30)),
         # L539: a summary job that the legacy scorer left pending fails with the retired protocol.
         JobType(CANDIDATE_DEBRIEF_SUMMARY_JOB_TYPE, fail_retired_summary_job),
-        JobType("fairness_smoke_run", evaluation_jobs._handle_fairness_smoke_run,
+        JobType("fairness_smoke_run", evaluation_jobs._fail_retired_job,
                 ("load_scope", "run_fairness_checks", "persist_fairness_run"), (45, 25)),
         JobType("memory_reindex", candidate_memory_jobs._handle_memory_reindex,
                 ("load_memory_scope", "reindex_memory", "persist_memory_index"), (35, 20)),

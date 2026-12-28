@@ -12,7 +12,6 @@ from app.services.assessment_bonus import bonus_reminder_variant, improvement_bo
 from app.services.steps_feedback import (
     KEPT_TOP,
     NO_RISE,
-    _sections,
     af_line,
     af_steps,
     af_steps_line,
@@ -39,14 +38,6 @@ def scored(*levels, statuses=None):
     scores, overall = steps_scores(StepsSessionRecord.model_validate(session_record))
     return ScoreResult.model_validate(steps_result(session_record=session_record, dimension_scores=scores,
                                                    overall_score=overall))
-
-
-def test_sections_omit_retired_fields():
-    sections = _sections(scored(4, 4, 4, 4), cards=None, prior=None, task=1)
-    assert {section["key"] for section in sections} == set(KEYS)
-    retired_fields = {"what_you_did_well", "ways_to_improve", "highlights"}
-    for section in sections:
-        assert not retired_fields.intersection(section)
 
 
 @pytest.mark.parametrize(("levels", "shown"), [((3, 4, 2, 5), 4), ((1, 1, 1, 2), 1), ((2, 2, 3, 3), 3), ((5,) * 4, 5)])

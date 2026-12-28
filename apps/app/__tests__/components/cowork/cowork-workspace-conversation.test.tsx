@@ -1953,7 +1953,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(screen.getByLabelText("Ask the AI Assistant")).not.toBeDisabled()
     expect(screen.getByText("here is the analysis")).toBeInTheDocument()
 
-    vi.useRealTimers()
   })
 
   it("updates the open file when a turn restored after reload ends by poll", async () => {
@@ -2031,7 +2030,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(screen.getByText("Saved · revision 4")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("Deadline: August 12")
     expect(api.getWorkspaceArtifact).toHaveBeenLastCalledWith("artifact-output", { openTrigger: "assistant_update" })
-    vi.useRealTimers()
   })
 
   it("shows a revision that only a poll sees once its assistant-update read returns it", async () => {
@@ -2086,7 +2084,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
 
     expect(screen.getByText("Saved · revision 4")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("Saved elsewhere")
-    vi.useRealTimers()
   })
 
   // A reloaded session whose open file gets an AI revision that only the poll sees.
@@ -2165,7 +2162,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
 
     expect(screen.getByText("The assistant updated this file")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("My own edit")
-    vi.useRealTimers()
   })
 
   it("re-reads a clean open file once per AI revision that a poll sees, with the full History", async () => {
@@ -2183,7 +2179,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(screen.getByText("Saved · revision 5")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 4")).toBeInTheDocument()
-    vi.useRealTimers()
   })
 
   it("keeps the open file and offers Retry when the re-read after an AI change fails", async () => {
@@ -2215,7 +2210,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("Deadline: August 12")
     fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 4")).toBeInTheDocument()
-    vi.useRealTimers()
   })
 
   // kickoff.txt at revision 3, with AI revisions 4..6 the test lists and serves on demand.
@@ -2275,7 +2269,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(within(pane).getByRole("alert")).toHaveTextContent("The file couldn’t refresh.")
     expect(screen.getByText("Saved · revision 3")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("Contents of kickoff.txt")
-    vi.useRealTimers()
   })
 
   it("lets Cancel retry a waiting revision whose earlier refresh failed", async () => {
@@ -2316,7 +2309,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(within(pane).queryByText("The file couldn’t refresh.")).toBeNull()
     expect(screen.getByText("Saved · revision 4")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("AI draft 4")
-    vi.useRealTimers()
   })
 
   it("keeps the newer revision a refresh showed when a restore answers with an older one", async () => {
@@ -2358,7 +2350,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     await advancePolls(2)
     expect(assistantUpdateReadCount(api)).toBe(1)
     expect(screen.getByText("Saved · revision 5")).toBeInTheDocument()
-    vi.useRealTimers()
   })
 
   it.each(["succeeds", "fails"] as const)(
@@ -2406,7 +2397,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
       expect(screen.getByText("Saved · revision 6")).toBeInTheDocument()
       fireEvent.click(screen.getByRole("button", { name: "History" }))
       expect(screen.getByText("Revision 5")).toBeInTheDocument()
-      vi.useRealTimers()
     },
   )
 
@@ -2448,7 +2438,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     })
     expect(screen.getByText("Saved · revision 5")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Work for kickoff.txt" })).toHaveValue("AI draft 5")
-    vi.useRealTimers()
   })
 
   it("reloads the full History after Load latest clears a dirty draft", async () => {
@@ -2484,7 +2473,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 4")).toBeInTheDocument()
-    vi.useRealTimers()
   })
 
   it("counts the revision a refresh returned, so a newer read is not repeated", async () => {
@@ -2510,7 +2498,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     await advancePolls(3)
 
     expect(assistantUpdateReadCount(api)).toBe(1)
-    vi.useRealTimers()
   })
 
   it("counts History only from the History read when the detail read is newer", async () => {
@@ -2540,7 +2527,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
     expect(assistantUpdateReadCount(api)).toBe(1)
     fireEvent.click(screen.getByRole("button", { name: "History" }))
     expect(screen.getByText("Revision 5")).toBeInTheDocument()
-    vi.useRealTimers()
   })
 
   it("shows the refresh as retrying when a newer revision starts recovery after a failure", async () => {
@@ -2580,7 +2566,6 @@ describe("Cowork Workspace — reload while a turn is in flight", () => {
       await vi.advanceTimersByTimeAsync(10)
     })
     expect(within(pane).queryByText("The file couldn’t refresh.")).toBeNull()
-    vi.useRealTimers()
   })
 
   it("stays idle when a candidate message never started a turn (active_turn null), composer enabled", async () => {
@@ -3061,7 +3046,6 @@ describe("Cowork Workspace — stop control and queued draft", () => {
     expect(screen.queryByText("Thinking")).toBeNull()
     expect(screen.queryByText("The AI Assistant couldn’t respond.")).toBeNull()
 
-    vi.useRealTimers()
   })
 
   it("names the retried turn when stopping a retry restored from active_turn", async () => {
@@ -3104,7 +3088,6 @@ describe("Cowork Workspace — stop control and queued draft", () => {
     expect(cancelAssistantTurn).toHaveBeenCalledWith("req-1", "turn-failed")
     expect(screen.getByText("Stopped")).toBeInTheDocument()
 
-    vi.useRealTimers()
   })
 
   it("drains the queued draft when a turn restored from active_turn goes idle", async () => {
@@ -3142,7 +3125,6 @@ describe("Cowork Workspace — stop control and queued draft", () => {
     expect(postWorkspaceMessage).toHaveBeenCalledWith("queued ask")
     expect(screen.queryByText("Queued")).toBeNull()
 
-    vi.useRealTimers()
   })
 
   it("sends the queued draft with the message state that is current at flush time", async () => {

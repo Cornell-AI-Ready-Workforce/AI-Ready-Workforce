@@ -44,7 +44,6 @@ if str(ROOT) not in sys.path:
 
 from app.core.security import UserContext
 from app.services.tenant_migration import (
-    TenantMigrationError,
     migrate_tenant_to_isolated,
 )
 
@@ -82,9 +81,6 @@ def main() -> int:
         report = migrate_tenant_to_isolated(
             user, connection_url=args.connection_url, dry_run=args.dry_run
         )
-    except TenantMigrationError as exc:
-        print(f"ERROR: TenantMigrationError: {exc}", file=sys.stderr)
-        return 1
     except Exception as exc:  # pragma: no cover — surface any unexpected issue
         print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1

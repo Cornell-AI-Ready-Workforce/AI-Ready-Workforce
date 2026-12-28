@@ -183,6 +183,10 @@
     "request": {
       "headers": {
         "Idempotency-Key": "gen-001"
+      },
+      "body": {
+        "mode": "fixture",
+        "template_id": "tpl_assessment_core_task"
       }
     },
     "response": {
@@ -611,45 +615,6 @@
       "job_id": "00000000-0000-0000-0000-000000000904",
       "status": "pending",
       "submitted_at": "2026-02-27T12:11:00Z"
-    }
-  },
-  "fairness_smoke_run": {
-    "response": {
-      "id": "00000000-0000-0000-0000-000000000902",
-      "tenant_id": "tenant_a",
-      "scope": "tenant_recent",
-      "status": "completed",
-      "summary": {
-        "sample_size": 12,
-        "group_metrics": {
-          "overall": {
-            "sample_size": 12,
-            "mean_score": 0.625,
-            "needs_human_review_rate": 0.0
-          },
-          "language_proxy": {
-            "enabled": true,
-            "delta_vs_overall": 0.0,
-            "status": "smoke_only_not_decisioning"
-          }
-        }
-      }
-    }
-  },
-  "fairness_smoke_submit": {
-    "request": {
-      "headers": {
-        "Idempotency-Key": "fairness-001"
-      },
-      "body": {
-        "scope": "tenant_recent",
-        "include_language_proxy": true
-      }
-    },
-    "response": {
-      "job_id": "00000000-0000-0000-0000-000000000905",
-      "status": "pending",
-      "submitted_at": "2026-02-27T12:12:00Z"
     }
   },
   "report_summary_response": {

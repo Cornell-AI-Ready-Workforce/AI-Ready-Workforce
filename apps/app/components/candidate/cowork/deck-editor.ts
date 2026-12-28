@@ -1,6 +1,6 @@
 // The deck's in-place editor: plain DOM, no React. The draft is a live copy of
 // the saved deck body that the canvas mounts; edits change it directly, and
-// deckOperations diffs it against the saved body into deck_transaction_v1 ops.
+// planOperations diffs it against the saved body into deck_transaction_v1 ops.
 // The editor only ever writes text and the marks strong, em, a[href] and br.
 
 import type { CandidateWorkspaceDeckOperation } from "@/lib/aiw/types"
@@ -396,10 +396,6 @@ function planOperations(saved: Element, draft: Element): OpPlan {
  * changes, insert_sibling for new li and p in document order, then
  * delete_element for removed ones.
  */
-export function deckOperations(saved: Element, draft: Element): DeckOp[] {
-  return planOperations(saved, draft).ops
-}
-
 // ---- Edits ------------------------------------------------------------------
 
 /** The text element an event or a node belongs to; notes are not edited on the canvas. */

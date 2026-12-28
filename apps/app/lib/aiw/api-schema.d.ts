@@ -1014,23 +1014,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/employer/anchors/{anchor_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Anchor Detail */
-        get: operations["get_anchor_detail_v1_employer_anchors__anchor_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/employer/candidates": {
         parameters: {
             query?: never;
@@ -1048,40 +1031,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/employer/cases": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Cases */
-        get: operations["get_cases_v1_employer_cases_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/employer/cases/{case_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Case Detail */
-        get: operations["get_case_detail_v1_employer_cases__case_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/employer/cohorts": {
         parameters: {
             query?: never;
@@ -1091,40 +1040,6 @@ export interface paths {
         };
         /** Get Cohorts */
         get: operations["get_cohorts_v1_employer_cohorts_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/employer/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Dashboard */
-        get: operations["get_dashboard_v1_employer_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/employer/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Reports */
-        get: operations["get_reports_v1_employer_reports_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1159,40 +1074,6 @@ export interface paths {
         };
         /** Get Review Queue */
         get: operations["get_review_queue_v1_employer_review_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/employer/reviewers/{reviewer_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Reviewer Profile */
-        get: operations["get_reviewer_profile_v1_employer_reviewers__reviewer_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/employer/workspace-settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Workspace Settings */
-        get: operations["get_workspace_settings_v1_employer_workspace_settings_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1261,41 +1142,6 @@ export interface paths {
         };
         /** Export Run */
         get: operations["export_run_v1_exports__run_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fairness/smoke-runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Smoke Runs */
-        get: operations["list_smoke_runs_v1_fairness_smoke_runs_get"];
-        put?: never;
-        /** Create Smoke Run */
-        post: operations["create_smoke_run_v1_fairness_smoke_runs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fairness/smoke-runs/{run_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Smoke Run */
-        get: operations["get_smoke_run_v1_fairness_smoke_runs__run_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2609,59 +2455,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/redteam/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Redteam Runs */
-        get: operations["list_redteam_runs_v1_redteam_runs_get"];
-        put?: never;
-        /** Create Redteam Run */
-        post: operations["create_redteam_run_v1_redteam_runs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/redteam/runs/{run_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Redteam Run */
-        get: operations["get_redteam_run_v1_redteam_runs__run_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/release-gates/{gate_id}/snapshot": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Release Gate Snapshot */
-        get: operations["read_release_gate_snapshot_v1_release_gates__gate_id__snapshot_get"];
-        /** Write Release Gate Snapshot */
-        put: operations["write_release_gate_snapshot_v1_release_gates__gate_id__snapshot_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/reports/{session_id}": {
         parameters: {
             query?: never;
@@ -3405,23 +3198,6 @@ export interface paths {
         put?: never;
         /** Deprecate Source Pack */
         post: operations["deprecate_source_pack_v1_source_packs__pack_id__deprecate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/source-packs/mock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Mock Source Pack */
-        post: operations["create_mock_source_pack_v1_source_packs_mock_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6496,18 +6272,11 @@ export interface components {
         CaseGenerateRequest: {
             /**
              * Mode
-             * @default live
-             * @enum {string}
+             * @constant
              */
-            mode: "live" | "fixture";
-            /** Model Override */
-            model_override?: string | null;
-            /** Reasoning Effort */
-            reasoning_effort?: string | null;
+            mode: "fixture";
             /** Template Id */
-            template_id?: string | null;
-            /** Thinking Budget Tokens */
-            thinking_budget_tokens?: number | null;
+            template_id: string;
             /** Variant Count */
             variant_count?: number | null;
         };
@@ -7335,98 +7104,6 @@ export interface components {
             /** Items */
             items: components["schemas"]["EmployeeUploadBatch"][];
         };
-        /** EmployerAnchorBand */
-        EmployerAnchorBand: {
-            /** Hi */
-            hi: number;
-            /** Lo */
-            lo: number;
-        };
-        /** EmployerAnchorCitationRow */
-        EmployerAnchorCitationRow: {
-            /** Flag */
-            flag?: ("disputed" | "misuse") | null;
-            /** Note */
-            note: string;
-            /** Reviewer Initials */
-            reviewer_initials: string;
-            /** Score */
-            score: number;
-            /** Submission Id */
-            submission_id: string;
-            /** Ts */
-            ts: string;
-        };
-        /** EmployerAnchorCohortUsageRow */
-        EmployerAnchorCohortUsageRow: {
-            /** Citations */
-            citations: number;
-            /** Cohort Id */
-            cohort_id: string;
-        };
-        /** EmployerAnchorDetailHeader */
-        EmployerAnchorDetailHeader: {
-            /** Anchor Id */
-            anchor_id: string;
-            /** Label */
-            label: string;
-            /** Meta Line */
-            meta_line: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "active" | "under_review" | "retired" | "draft";
-            /** Version Label */
-            version_label: string;
-        };
-        /** EmployerAnchorDetailResponse */
-        EmployerAnchorDetailResponse: {
-            band: components["schemas"]["EmployerAnchorBand"];
-            /** Canonical Text */
-            canonical_text: string;
-            /** Citations */
-            citations?: components["schemas"]["EmployerAnchorCitationRow"][];
-            /** Cohort Usage */
-            cohort_usage?: components["schemas"]["EmployerAnchorCohortUsageRow"][];
-            header: components["schemas"]["EmployerAnchorDetailHeader"];
-            /** Health */
-            health?: components["schemas"]["EmployerAnchorHealthRow"][];
-            /** Histogram */
-            histogram?: number[];
-            /** Histogram Summary */
-            histogram_summary: string;
-            /** Lineage */
-            lineage?: components["schemas"]["EmployerAnchorLineageVersion"][];
-            /** Usage Hint */
-            usage_hint: string;
-        };
-        /** EmployerAnchorHealthRow */
-        EmployerAnchorHealthRow: {
-            /**
-             * Good
-             * @default false
-             */
-            good: boolean;
-            /** Label */
-            label: string;
-            /** Value */
-            value: string;
-        };
-        /** EmployerAnchorLineageVersion */
-        EmployerAnchorLineageVersion: {
-            /** Date */
-            date: string;
-            /** Delta */
-            delta: string;
-            /** Label */
-            label: string;
-            /**
-             * Latest
-             * @default false
-             */
-            latest: boolean;
-        };
         /** EmployerCandidateListResponse */
         EmployerCandidateListResponse: {
             /** Items */
@@ -7474,75 +7151,6 @@ export interface components {
             review_status: "awaiting_review" | "in_review" | "review_complete";
             /** Session Count */
             session_count: number;
-        };
-        /** EmployerCaseDetailResponse */
-        EmployerCaseDetailResponse: {
-            /** Candidate Count */
-            candidate_count: number;
-            case: components["schemas"]["CaseSpec"];
-            /** Category */
-            category: string;
-            /** Deliverables */
-            deliverables?: {
-                [key: string]: string;
-            }[];
-            /** Difficulty */
-            difficulty?: string | null;
-            /** Duration Minutes */
-            duration_minutes?: number | null;
-            /** Median Score Out Of 5 */
-            median_score_out_of_5?: number | null;
-            /** Retired Score Excluded Count */
-            retired_score_excluded_count: number;
-            /** Rubric Dimensions */
-            rubric_dimensions?: {
-                [key: string]: string;
-            }[];
-            source_pack?: components["schemas"]["SourcePack"] | null;
-            /** Task Families */
-            task_families?: components["schemas"]["TaskFamily"][];
-        };
-        /** EmployerCaseListItem */
-        EmployerCaseListItem: {
-            /** Blueprint Validation Status */
-            blueprint_validation_status: string;
-            /** Candidate Count */
-            candidate_count: number;
-            /** Category */
-            category: string;
-            /** Difficulty */
-            difficulty?: string | null;
-            /** Duration Minutes */
-            duration_minutes?: number | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Median Score Out Of 5 */
-            median_score_out_of_5?: number | null;
-            /** Published Task Family Count */
-            published_task_family_count: number;
-            /** Retired Score Excluded Count */
-            retired_score_excluded_count: number;
-            /** Status */
-            status: string;
-            /** Task Family Count */
-            task_family_count: number;
-            /** Title */
-            title: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Version */
-            version: string;
-        };
-        /** EmployerCaseListResponse */
-        EmployerCaseListResponse: {
-            /** Items */
-            items?: components["schemas"]["EmployerCaseListItem"][];
         };
         /** EmployerCohortDashboardResponse */
         EmployerCohortDashboardResponse: {
@@ -7595,47 +7203,6 @@ export interface components {
              */
             stage: "scoring" | "calibrating" | "authoring" | "closed";
         };
-        /** EmployerDashboardResponse */
-        EmployerDashboardResponse: {
-            /** Active Cases */
-            active_cases: number;
-            /** Awaiting Review */
-            awaiting_review: number;
-            /** In Flight Jobs */
-            in_flight_jobs: number;
-            /** Recent Sessions */
-            recent_sessions?: components["schemas"]["EmployerRecentSession"][];
-            /** Scored Session Count */
-            scored_session_count: number;
-        };
-        /** EmployerRecentSession */
-        EmployerRecentSession: {
-            /** Candidate Id */
-            candidate_id: string;
-            /** Candidate Label */
-            candidate_label: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Last Scored At */
-            last_scored_at?: string | null;
-            /**
-             * Review Status
-             * @enum {string}
-             */
-            review_status: "awaiting_review" | "in_review" | "review_complete";
-            /** Score Status */
-            score_status?: string | null;
-            /** Status */
-            status: string;
-        };
         /** EmployerReportDetailResponse */
         EmployerReportDetailResponse: {
             /** Deliverables */
@@ -7683,194 +7250,6 @@ export interface components {
              * @enum {string}
              */
             score_status: "not_scored" | "supported" | "provisional_review_required";
-        };
-        /** EmployerReportListResponse */
-        EmployerReportListResponse: {
-            /** Histogram */
-            histogram?: components["schemas"]["EmployerReportsHistogramBucket"][];
-            /** Items */
-            items?: components["schemas"]["EmployerReportRow"][];
-            stats: components["schemas"]["EmployerReportStats"];
-            /** Total */
-            total: number;
-            /** Total Runs Scanned */
-            total_runs_scanned: number;
-            /**
-             * Truncated
-             * @default false
-             */
-            truncated: boolean;
-        };
-        /** EmployerReportRow */
-        EmployerReportRow: {
-            /** Candidate Email */
-            candidate_email?: string | null;
-            /** Candidate Id */
-            candidate_id: string;
-            /** Candidate Label */
-            candidate_label: string;
-            /** Case Id */
-            case_id?: string | null;
-            /** Case Title */
-            case_title?: string | null;
-            /** Category */
-            category?: string | null;
-            /**
-             * Date
-             * Format: date-time
-             */
-            date: string;
-            /**
-             * Review Status
-             * @enum {string}
-             */
-            review_status: "awaiting_review" | "in_review" | "review_complete";
-            /** Score Out Of 5 */
-            score_out_of_5?: number | null;
-            /** Score Status */
-            score_status?: string | null;
-            /**
-             * Session Id
-             * Format: uuid
-             */
-            session_id: string;
-        };
-        /** EmployerReportsHistogramBucket */
-        EmployerReportsHistogramBucket: {
-            /** Count */
-            count: number;
-            /** Score Out Of 5 */
-            score_out_of_5: number;
-        };
-        /** EmployerReportStats */
-        EmployerReportStats: {
-            /** Awaiting Review */
-            awaiting_review: number;
-            /** In Review */
-            in_review: number;
-            /** Median Score Out Of 5 */
-            median_score_out_of_5?: number | null;
-            /** P25 Score Out Of 5 */
-            p25_score_out_of_5?: number | null;
-            /** P75 Score Out Of 5 */
-            p75_score_out_of_5?: number | null;
-            /** Retired Score Excluded Count */
-            retired_score_excluded_count: number;
-            /** Review Complete */
-            review_complete: number;
-            /** Total */
-            total: number;
-        };
-        /** EmployerReviewerActivityRow */
-        EmployerReviewerActivityRow: {
-            /** Meta */
-            meta: string;
-            /** Obj */
-            obj: string;
-            /**
-             * Tone
-             * @enum {string}
-             */
-            tone: "neutral" | "warn" | "good";
-            /** Ts */
-            ts: string;
-            /** Verb */
-            verb: string;
-        };
-        /** EmployerReviewerAnchorCitation */
-        EmployerReviewerAnchorCitation: {
-            /** Count */
-            count: number;
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-        };
-        /** EmployerReviewerAssignedCohort */
-        EmployerReviewerAssignedCohort: {
-            /** Count Label */
-            count_label: string;
-            /** Id */
-            id: string;
-        };
-        /** EmployerReviewerDimBiasRow */
-        EmployerReviewerDimBiasRow: {
-            /** Delta */
-            delta: string;
-            /** Delta Numeric */
-            delta_numeric: number;
-            /** Label */
-            label: string;
-            /** N */
-            n: number;
-            /** Note */
-            note: string;
-        };
-        /** EmployerReviewerKpiTile */
-        EmployerReviewerKpiTile: {
-            /** Label */
-            label: string;
-            /** Sub */
-            sub?: string | null;
-            /** Tone */
-            tone?: ("good" | "warn" | "neutral") | null;
-            /** Value */
-            value: string;
-        };
-        /** EmployerReviewerProfileHeader */
-        EmployerReviewerProfileHeader: {
-            /** Badge Id */
-            badge_id: string;
-            /** Email Local */
-            email_local: string;
-            /** Initials */
-            initials: string;
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "L1" | "L2" | "L3";
-            /** Level Label */
-            level_label: string;
-            /** Meta Line */
-            meta_line: string;
-            /** Name */
-            name: string;
-            /** Reviewer Id */
-            reviewer_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "calibrated" | "drift" | "onboarding" | "paused" | "suspended";
-        };
-        /** EmployerReviewerProfileResponse */
-        EmployerReviewerProfileResponse: {
-            /** Activity */
-            activity?: components["schemas"]["EmployerReviewerActivityRow"][];
-            /** Cohorts */
-            cohorts?: components["schemas"]["EmployerReviewerAssignedCohort"][];
-            /** Dim Bias */
-            dim_bias?: components["schemas"]["EmployerReviewerDimBiasRow"][];
-            header: components["schemas"]["EmployerReviewerProfileHeader"];
-            /** Kpis */
-            kpis?: components["schemas"]["EmployerReviewerKpiTile"][];
-            queue: components["schemas"]["EmployerReviewerQueueSummary"];
-            /** Retired Score Excluded Count */
-            retired_score_excluded_count: number;
-            /** Top Anchors */
-            top_anchors?: components["schemas"]["EmployerReviewerAnchorCitation"][];
-        };
-        /** EmployerReviewerQueueSummary */
-        EmployerReviewerQueueSummary: {
-            /** Done Count */
-            done_count: number;
-            /** Done Of */
-            done_of: number;
-            /** Eta Label */
-            eta_label: string;
-            /** Pending */
-            pending: number;
         };
         /** EmployerReviewQueueItem */
         EmployerReviewQueueItem: {
@@ -7932,18 +7311,6 @@ export interface components {
         EmployerReviewQueueResponse: {
             /** Items */
             items?: components["schemas"]["EmployerReviewQueueItem"][];
-        };
-        /** EmployerWorkspaceSettingsResponse */
-        EmployerWorkspaceSettingsResponse: {
-            admin_policy: components["schemas"]["AdminPolicy"];
-            organization: components["schemas"]["OrganizationRecord"];
-            /** Pending Invites */
-            pending_invites?: components["schemas"]["PendingInvite"][];
-            /** Team Members */
-            team_members?: components["schemas"]["TeamMember"][];
-            tenant_config: components["schemas"]["TenantConfig"];
-            /** Unsupported Fields */
-            unsupported_fields?: string[];
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -8227,61 +7594,6 @@ export interface components {
              * Format: uuid
              */
             session_id: string;
-        };
-        /** FairnessSmokeRun */
-        FairnessSmokeRun: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at?: string;
-            /** Created By */
-            created_by?: string | null;
-            /** Evidence Refs */
-            evidence_refs?: {
-                [key: string]: unknown;
-            };
-            /**
-             * Id
-             * Format: uuid
-             */
-            id?: string;
-            /** Organization Id */
-            organization_id: string;
-            /** Request Id */
-            request_id?: string | null;
-            /** Scope */
-            scope: string;
-            /** Score Status */
-            score_status?: string | null;
-            /**
-             * Status
-             * @default completed
-             */
-            status: string;
-            /** Submitted Job Id */
-            submitted_job_id?: string | null;
-            /** Summary */
-            summary?: {
-                [key: string]: unknown;
-            } | null;
-            /** Target Session Id */
-            target_session_id?: string | null;
-        };
-        /** FairnessSmokeRunCreate */
-        FairnessSmokeRunCreate: {
-            /**
-             * Include Language Proxy
-             * @default true
-             */
-            include_language_proxy: boolean;
-            /**
-             * Scope
-             * @default tenant_recent
-             */
-            scope: string;
-            /** Target Session Id */
-            target_session_id?: string | null;
         };
         /** FeedbackChatAvailability */
         FeedbackChatAvailability: {
@@ -8682,25 +7994,18 @@ export interface components {
         /** IntakeDraftTaskFamilyRequest */
         IntakeDraftTaskFamilyRequest: {
             /** Authored Content */
-            authored_content?: {
+            authored_content: {
                 [key: string]: unknown;
-            } | null;
+            };
             flow_config?: components["schemas"]["NewTaskFamilyFlowConfig"] | null;
             /**
              * Generation Mode
-             * @default model
-             * @enum {string}
+             * @constant
              */
-            generation_mode: "model" | "authored";
-            /** Model Override */
-            model_override?: string | null;
-            /** Reasoning Effort */
-            reasoning_effort?: string | null;
-            /** Thinking Budget Tokens */
-            thinking_budget_tokens?: number | null;
+            generation_mode: "authored";
             /**
              * Variant Count
-             * @description Authored generation accepts 1–20 variants per attempt; model generation accepts 5–20.
+             * @description Authored variants per attempt, 1–20.
              */
             variant_count?: number | null;
         };
@@ -9018,42 +8323,6 @@ export interface components {
             key: string;
             /** Source Events */
             source_events?: string[];
-        };
-        /** MockSourcePackCreateRequest */
-        MockSourcePackCreateRequest: {
-            /**
-             * Business Constraint
-             * @default Use only generated synthetic assessment data.
-             */
-            business_constraint: string;
-            /**
-             * Company Context
-             * @default Synthetic B2B SaaS product team
-             */
-            company_context: string;
-            /**
-             * Difficulty
-             * @default mid_level
-             * @enum {string}
-             */
-            difficulty: "entry_level" | "mid_level" | "senior";
-            /**
-             * Metric
-             * @default 30-day retention
-             */
-            metric: string;
-            /**
-             * Preset Id
-             * @default retention_drop
-             */
-            preset_id: string;
-            /**
-             * Stakeholder Request
-             * @default Investigate why 30-day retention dropped in the mock cohort.
-             */
-            stakeholder_request: string;
-            /** Template Id */
-            template_id: string;
         };
         /** ModelInvocationTrace */
         ModelInvocationTrace: {
@@ -10358,159 +9627,6 @@ export interface components {
              */
             workspace_dictation_recordings_purged: number;
         };
-        /** RedTeamRun */
-        RedTeamRun: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at?: string;
-            /** Created By */
-            created_by?: string | null;
-            /** Evidence Refs */
-            evidence_refs?: {
-                [key: string]: unknown;
-            };
-            /** Findings */
-            findings?: {
-                [key: string]: unknown;
-            }[];
-            /**
-             * Id
-             * Format: uuid
-             */
-            id?: string;
-            /** Organization Id */
-            organization_id?: string | null;
-            /** Request Id */
-            request_id?: string | null;
-            /** Status */
-            status: string;
-            /** Submitted Job Id */
-            submitted_job_id?: string | null;
-            /**
-             * Target Id
-             * Format: uuid
-             */
-            target_id: string;
-            /** Target Type */
-            target_type: string;
-        };
-        /** RedTeamRunCreate */
-        RedTeamRunCreate: {
-            /**
-             * Target Id
-             * Format: uuid
-             */
-            target_id: string;
-            /** Target Type */
-            target_type: string;
-        };
-        /** ReleaseGateSnapshot */
-        ReleaseGateSnapshot: {
-            /** Age Hours */
-            age_hours?: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at?: string;
-            /** Detail */
-            detail: string;
-            /** Gate Id */
-            gate_id: string;
-            /** Generated At */
-            generated_at?: string | null;
-            /** Git Sha */
-            git_sha?: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Manifest Path */
-            manifest_path?: string | null;
-            /** Manifest Schema */
-            manifest_schema?: string | null;
-            /**
-             * Max Age Hours
-             * @default 48
-             */
-            max_age_hours: number;
-            /** Metadata */
-            metadata?: {
-                [key: string]: unknown;
-            };
-            /** Organization Id */
-            organization_id: string;
-            /** Run Id */
-            run_id?: string | null;
-            /**
-             * Session Count
-             * @default 0
-             */
-            session_count: number;
-            /**
-             * Source
-             * @default manifest
-             */
-            source: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "passed" | "missing" | "invalid" | "stale" | "failed";
-            /** Task Family Id */
-            task_family_id?: string | null;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at?: string;
-            /** Updated By User Id */
-            updated_by_user_id?: string | null;
-        };
-        /** ReleaseGateSnapshotUpsertRequest */
-        ReleaseGateSnapshotUpsertRequest: {
-            /** Detail */
-            detail: string;
-            /** Generated At */
-            generated_at?: string | null;
-            /** Git Sha */
-            git_sha?: string | null;
-            /** Manifest Path */
-            manifest_path?: string | null;
-            /** Manifest Schema */
-            manifest_schema?: string | null;
-            /**
-             * Max Age Hours
-             * @default 48
-             */
-            max_age_hours: number;
-            /** Metadata */
-            metadata?: {
-                [key: string]: unknown;
-            };
-            /** Run Id */
-            run_id?: string | null;
-            /**
-             * Session Count
-             * @default 0
-             */
-            session_count: number;
-            /**
-             * Source
-             * @default manifest
-             */
-            source: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "passed" | "missing" | "invalid" | "stale" | "failed";
-            /** Task Family Id */
-            task_family_id?: string | null;
-        };
         /** ReportDiagnostic */
         ReportDiagnostic: {
             /** Dimension Key */
@@ -10823,8 +9939,6 @@ export interface components {
         };
         /** ReviewForm */
         ReviewForm: {
-            /** Anchor Links */
-            anchor_links?: string[];
             /** Calibration Questions Used */
             calibration_questions_used?: string[];
             /** Rubric Dimension Prompts */
@@ -14812,9 +13926,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["IntakeDraftTaskFamilyRequest"] | null;
+                "application/json": components["schemas"]["IntakeDraftTaskFamilyRequest"];
             };
         };
         responses: {
@@ -15071,9 +14185,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["CaseGenerateRequest"] | null;
+                "application/json": components["schemas"]["CaseGenerateRequest"];
             };
         };
         responses: {
@@ -15411,37 +14525,6 @@ export interface operations {
             };
         };
     };
-    get_anchor_detail_v1_employer_anchors__anchor_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                anchor_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerAnchorDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_candidates_v1_employer_candidates_get: {
         parameters: {
             query?: never;
@@ -15462,57 +14545,6 @@ export interface operations {
             };
         };
     };
-    get_cases_v1_employer_cases_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerCaseListResponse"];
-                };
-            };
-        };
-    };
-    get_case_detail_v1_employer_cases__case_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerCaseDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_cohorts_v1_employer_cohorts_get: {
         parameters: {
             query?: never;
@@ -15529,46 +14561,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployerCohortDashboardResponse"];
-                };
-            };
-        };
-    };
-    get_dashboard_v1_employer_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerDashboardResponse"];
-                };
-            };
-        };
-    };
-    get_reports_v1_employer_reports_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerReportListResponse"];
                 };
             };
         };
@@ -15620,57 +14612,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployerReviewQueueResponse"];
-                };
-            };
-        };
-    };
-    get_reviewer_profile_v1_employer_reviewers__reviewer_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reviewer_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerReviewerProfileResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_workspace_settings_v1_employer_workspace_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmployerWorkspaceSettingsResponse"];
                 };
             };
         };
@@ -15794,108 +14735,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportBundle"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_smoke_runs_v1_fairness_smoke_runs_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                scope?: string | null;
-                status?: string | null;
-                target_session_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: components["schemas"]["FairnessSmokeRun"][];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_smoke_run_v1_fairness_smoke_runs_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "Idempotency-Key"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FairnessSmokeRunCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobAccepted"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_smoke_run_v1_fairness_smoke_runs__run_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FairnessSmokeRun"];
                 };
             };
             /** @description Validation Error */
@@ -20799,174 +19638,6 @@ export interface operations {
             };
         };
     };
-    list_redteam_runs_v1_redteam_runs_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                status?: string | null;
-                target_id?: string | null;
-                target_type?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: components["schemas"]["RedTeamRun"][];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_redteam_run_v1_redteam_runs_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "Idempotency-Key"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RedTeamRunCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobAccepted"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_redteam_run_v1_redteam_runs__run_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RedTeamRun"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_release_gate_snapshot_v1_release_gates__gate_id__snapshot_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gate_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReleaseGateSnapshot"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    write_release_gate_snapshot_v1_release_gates__gate_id__snapshot_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gate_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReleaseGateSnapshotUpsertRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReleaseGateSnapshot"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_report_v1_reports__session_id__get: {
         parameters: {
             query?: never;
@@ -22778,39 +21449,6 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SourcePack"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_mock_source_pack_v1_source_packs_mock_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MockSourcePackCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };

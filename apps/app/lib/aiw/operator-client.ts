@@ -73,10 +73,6 @@ export function operatorErrorMessage(error: unknown): string {
 }
 
 export function readStoredOperatorSession(): StoredOperatorSession {
-  if (typeof window === "undefined") {
-    return { status: "signed_out" }
-  }
-
   let raw: string | null
   try {
     raw = window.sessionStorage.getItem(OPERATOR_SESSION_STORAGE_KEY)
@@ -115,9 +111,6 @@ export function readStoredOperatorSession(): StoredOperatorSession {
 }
 
 export function storeOperatorSession(response: AuthTokenResponse): void {
-  if (typeof window === "undefined") {
-    return
-  }
   if (
     response.access_token === "" ||
     Number.isNaN(Date.parse(response.expires_at))
@@ -131,9 +124,6 @@ export function storeOperatorSession(response: AuthTokenResponse): void {
 }
 
 export function clearStoredOperatorSession(): void {
-  if (typeof window === "undefined") {
-    return
-  }
   try {
     window.sessionStorage.removeItem(OPERATOR_SESSION_STORAGE_KEY)
   } catch {

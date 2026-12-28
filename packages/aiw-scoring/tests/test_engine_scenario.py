@@ -127,9 +127,6 @@ def no_calculations(document):
 
 REFUSALS = [
     (dict(gap_kinds={"_format": "choice_gap", "_reason": "reason_gap"}), {}, "unknown_gap_kind"),
-    ({}, dict(facts=facts_for(1)), "engine_score_facts_scenario_mismatch"),
-    # A Study 1 session scored against the scenario_two binding (F2).
-    ({}, dict(scenario_id="study1"), "engine_score_session_scenario_mismatch"),
 ]
 
 

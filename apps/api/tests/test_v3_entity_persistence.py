@@ -1,4 +1,5 @@
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_validated_case,
     valid_publish_payload,
@@ -8,7 +9,6 @@ from sqlalchemy import func, select
 from app.db.session import SessionLocal
 from app.models.entities import (
     AssistantFeedbackModel,
-    FairnessSmokeRunModel,
     InterpretationViewModel,
 )
 from app.models.memory import (
@@ -50,6 +50,7 @@ def _bootstrap_scored_session(client, admin_headers, reviewer_headers, candidate
     gen = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "v3-persist-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     generated = _job_result(client, gen.json()["job_id"], admin_headers)
@@ -124,23 +125,13 @@ def test_v3_entities_persist_to_database(client, admin_headers, reviewer_headers
     assert interpret.status_code == 202
     _job_result(client, interpret.json()["job_id"], reviewer_headers)
 
-    fairness = client.post(
-        "/v1/fairness/smoke-runs",
-        headers={**admin_headers, "Idempotency-Key": "v3-fairness-1"},
-        json={"scope": "tenant_recent"},
-    )
-    assert fairness.status_code == 202
-    _job_result(client, fairness.json()["job_id"], admin_headers)
-
     with SessionLocal() as db:
         quality_count = db.scalar(select(func.count()).select_from(TaskQualitySignalModel))
         feedback_count = db.scalar(select(func.count()).select_from(AssistantFeedbackModel))
         interpretation_count = db.scalar(select(func.count()).select_from(InterpretationViewModel))
         traces_count = db.scalar(select(func.count()).select_from(ContextInjectionTraceModel))
-        fairness_count = db.scalar(select(func.count()).select_from(FairnessSmokeRunModel))
 
     assert quality_count >= 1
     assert feedback_count >= 1
     assert interpretation_count >= 1
     assert traces_count >= 1
-    assert fairness_count >= 1

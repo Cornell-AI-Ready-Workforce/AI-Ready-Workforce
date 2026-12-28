@@ -6,7 +6,7 @@ from psycopg.errors import LockNotAvailable, QueryCanceled
 from sqlalchemy.exc import OperationalError, TimeoutError
 
 from app.main import app
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 
 
 def test_missing_idempotency_returns_machine_readable_error(client, admin_headers):
@@ -27,7 +27,7 @@ def test_missing_idempotency_returns_machine_readable_error(client, admin_header
     assert created.status_code == 201
     case_id = created.json()["id"]
 
-    response = client.post(f"/v1/cases/{case_id}/generate", headers=admin_headers)
+    response = client.post(f"/v1/cases/{case_id}/generate", headers=admin_headers, json=FIXTURE_GENERATE)
     assert response.status_code == 400
     payload = response.json()
     assert payload["error_code"] == "missing_idempotency_key"

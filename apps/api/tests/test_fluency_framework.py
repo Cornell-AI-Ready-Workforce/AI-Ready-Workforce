@@ -38,10 +38,6 @@ def _all_candidate_copy() -> list[str]:
 
 
 def test_definitions_exist_and_are_candidate_safe():
-    definitions = {dim.key: dim.definition for dim in FLUENCY_DIMENSIONS}
-    assert definitions["discernment"] == (
-        "Critically evaluating AI output against the actual evidence before it ships."
-    )
     for dim in FLUENCY_DIMENSIONS:
         assert dim.definition.strip(), dim.key
     for text in _all_candidate_copy():

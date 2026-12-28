@@ -27,6 +27,7 @@ from app.services.source_pack_workspace import (
     generated_source_pack_workspace_seed_plan,
 )
 from bound_family import publish_bound
+from generated_family import AUTHORED_DRAFT
 
 # The origin marker identifies generated families after a human approves the pack.
 SEED_ORIGIN_KEY = "source_pack_origin"
@@ -97,7 +98,7 @@ def _intake_to_generated_family(client, admin_headers, *, idempotency_key: str) 
     accepted = client.post(
         f"/v1/business-context/packs/{intake.json()['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": idempotency_key},
-        json={"variant_count": 5},
+        json=AUTHORED_DRAFT,
     )
     assert accepted.status_code == 202
     return _job_result(client, accepted.json()["job_id"], admin_headers)["task_family"]
@@ -276,7 +277,7 @@ def test_generated_source_pack_persists_as_draft_not_system_approved(client, adm
 def test_generated_family_stamps_origin_seed_marker(client, admin_headers):
     task_family = _intake_to_generated_family(client, admin_headers, idempotency_key="c2-origin-marker")
     diagnostics = task_family["generation_diagnostics"]
-    assert diagnostics.get(SEED_ORIGIN_KEY) == SEED_ORIGIN_VALUE
+    assert diagnostics.get(SEED_ORIGIN_KEY) == "authored_manifest"
 
 
 def test_system_approved_nonplaceholder_pack_blocked_from_publish(client, admin_headers, reviewer_headers):

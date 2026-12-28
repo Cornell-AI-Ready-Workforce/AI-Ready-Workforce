@@ -306,10 +306,6 @@ def test_short_own_check_sharing_only_boilerplate_is_still_a_validation():
     assert signals["post_ai_validation_count"] == 1
 
 
-# --------------------------------------------------------------------------- #
-# Mixed-quality suggestion manifests (the hidden label)                        #
-# --------------------------------------------------------------------------- #
-
 
 def test_cowork_assistant_turns_count_as_prompts_and_assistant_replies():
     # A Cowork turn never emits the legacy ai_prompt_sent / assistant_message events.

@@ -78,8 +78,6 @@ def assessment_run_event_export_csv(*, run_id: UUID, tenant_id: str) -> str:
             if run_exists is None:
                 raise CohortExportNotFoundError("assessment run not found")
             rows = db.execute(statement).all()
-    except CohortExportNotFoundError:
-        raise
     except (SQLAlchemyError, TenantRoutingError) as exc:
         raise CohortExportUnavailableError(
             "cohort event export data store is unavailable"

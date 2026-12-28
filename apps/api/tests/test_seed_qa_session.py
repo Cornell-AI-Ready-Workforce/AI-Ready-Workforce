@@ -91,12 +91,6 @@ def test_manifest_precedence(monkeypatch, environment, explicit, expected):
     assert seed.qa_manifest(seed._parser().parse_args(argv)) == manifests.get(expected, Path(expected))
 
 
-def test_removed_format_option_is_rejected(capsys):
-    with pytest.raises(SystemExit) as error:
-        seed._parser().parse_args(["--format", "output_html_v1"])
-    assert error.value.code == 2
-    assert "unrecognized arguments: --format" in capsys.readouterr().err
-
 
 @pytest.mark.parametrize("format_id", ["text", "output_html_v1"])
 def test_submitted_seed_uses_the_artifact_format(format_id):

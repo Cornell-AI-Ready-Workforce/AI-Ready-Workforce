@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_client_observations,
     create_validated_case,
     valid_publish_payload,
@@ -39,6 +40,7 @@ def _bootstrap_published_task_family(client, admin_headers):
     generated = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "admin-policy-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generated.status_code == 202
     task_family_id = _job_result(client, generated.json()["job_id"], admin_headers)["task_family"]["id"]

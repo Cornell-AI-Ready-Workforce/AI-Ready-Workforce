@@ -22,7 +22,6 @@ from scripts.generation_tooling import (
     client_from_args,
 )
 from app.services.scenario_manifest import (
-    REQUIRED_MANIFEST_KEYS as REQUIRED_MANIFEST_KEYS,
     build_draft_payload as build_draft_payload,
     build_intake_payload as build_intake_payload,
     check_material_hint_names,
@@ -95,8 +94,6 @@ def mint_variant(
     poll_interval: float,
     idempotency_suffix: str | None = None,
 ) -> dict[str, Any]:
-    if idempotency_suffix is not None:
-        idempotency_suffix = validate_idempotency_suffix(idempotency_suffix)
     manifest = load_manifest(manifest_path)
     base_idempotency_key = manifest_idempotency_key(manifest_path)
     idempotency_key = manifest_idempotency_key(

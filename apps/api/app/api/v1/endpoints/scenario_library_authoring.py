@@ -71,8 +71,6 @@ def create_pack(payload: BusinessContextPackCreate, operator: Operator) -> Busin
 @router.post('/business-context/packs/{pack_id}/draft-task-family', status_code=202)
 def import_family(pack_id: UUID, payload: IntakeDraftTaskFamilyRequest, operator: Operator,
                   idempotency_key: str | None = Header(default=None, alias='Idempotency-Key')) -> JobAccepted:
-    if payload.generation_mode != 'authored':
-        raise HTTPException(422, 'Scenario library import requires authored content')
     with library_author(operator, 'scenario_library_import') as user:
         return business_context.draft_task_family_from_pack(pack_id, payload, user=user, idempotency_key=idempotency_key)
 

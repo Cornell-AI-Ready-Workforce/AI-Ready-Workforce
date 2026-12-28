@@ -1,18 +1,16 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Literal
 from uuid import UUID
 
 from app.schemas.scenarios import AssignedScenario
 from pydantic import (
     BaseModel,
-    ConfigDict,
     Field,
     field_serializer,
 )
-from app.schemas.common import organization_id_field
 from app.schemas.jobs import SLOProbeResult
 
 
@@ -141,45 +139,3 @@ class OperatorSpendResponse(BaseModel):
     by_model: list[OperatorSpendByModel]
     by_organization: list[OperatorSpendByOrganization]
     daily: list[OperatorSpendDaily]
-
-
-ReleaseGateSnapshotStatus = Literal["passed", "missing", "invalid", "stale", "failed"]
-
-
-class ReleaseGateSnapshotUpsertRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    status: ReleaseGateSnapshotStatus
-    detail: str
-    generated_at: datetime | None = None
-    manifest_path: str | None = None
-    manifest_schema: str | None = None
-    max_age_hours: float = Field(default=48.0, gt=0)
-    git_sha: str | None = None
-    run_id: str | None = None
-    task_family_id: str | None = None
-    session_count: int = Field(default=0, ge=0)
-    source: str = "manifest"
-    metadata: dict[str, Any] = Field(default_factory=dict)
-
-
-class ReleaseGateSnapshot(BaseModel):
-    id: UUID
-    tenant_id: str = organization_id_field()
-    gate_id: str
-    status: ReleaseGateSnapshotStatus
-    detail: str
-    generated_at: datetime | None = None
-    age_hours: float | None = None
-    manifest_path: str | None = None
-    manifest_schema: str | None = None
-    max_age_hours: float = 48.0
-    git_sha: str | None = None
-    run_id: str | None = None
-    task_family_id: str | None = None
-    session_count: int = 0
-    source: str = "manifest"
-    metadata: dict[str, Any] = Field(default_factory=dict)
-    updated_by_user_id: str | None = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

@@ -222,11 +222,6 @@ def _operator_context_from_claims(
 ) -> PlatformOperatorContext | None:
     role = claims.get("role")
     actor_type = claims.get("actor_type")
-    operator_claimed = (
-        role == PLATFORM_OPERATOR_ROLE or actor_type == "platform_operator"
-    )
-    if not operator_claimed:
-        return None
     if role != PLATFORM_OPERATOR_ROLE or actor_type != "platform_operator":
         return None
     if any(

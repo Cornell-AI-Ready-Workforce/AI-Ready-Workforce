@@ -134,10 +134,6 @@ def band_counts(bands: list[FluencyBand]) -> DeliverableQualityBandCounts:
 
 def _distribution_average(distribution: dict[int, int]) -> int:
     count = sum(distribution.values())
-    if count == 0:
-        raise CohortReportStateError(
-            "cohort report cannot average an empty score distribution"
-        )
     return _round_half_up(
         sum(score * score_count for score, score_count in distribution.items())
         / count

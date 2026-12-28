@@ -181,8 +181,6 @@ class SQLRowMap:
         return [self._serialize_row(row) for row in rows]
 
     def values_for_tenant(self, tenant_id: str, *, limit: int | None = None) -> list[dict[str, Any]]:
-        if not self._has_tenant_id:
-            return self.values()[:limit]
         tenant_column = getattr(self._model_cls, "tenant_id")
         statement = select(self._model_cls).where(tenant_column == tenant_id)
         if hasattr(self._model_cls, "updated_at"):

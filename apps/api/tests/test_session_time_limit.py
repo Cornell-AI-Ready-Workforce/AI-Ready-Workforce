@@ -1,4 +1,4 @@
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 from app.services.jobs import process_jobs_until_empty
 from bound_family import publish_bound
@@ -25,6 +25,7 @@ def _create_generated_task_family(client, admin_headers):
     gen = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "time-limit-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     process_jobs_until_empty()

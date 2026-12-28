@@ -17,10 +17,6 @@ from app.services.workers import touch_worker_heartbeat
 WEBHOOK_SECRET = (
     "whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zaWduaW5nLXNlY3JldA=="
 )
-PUBLIC_UNAVAILABLE_DETAIL = (
-    "Email delivery is currently unavailable. "
-    "Check the email delivery configuration and retry."
-)
 
 
 def _configure_transport(monkeypatch) -> None:
@@ -248,8 +244,6 @@ def test_email_readiness_reports_degraded_for_webhook_or_worker(
         "resend_webhook_secret",
         WEBHOOK_SECRET,
     )
-    from app.repositories.store import store
-
     store.worker_heartbeats.clear()
     missing_worker = client.get(
         "/v1/meta/email-readiness",

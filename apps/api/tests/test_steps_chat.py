@@ -11,7 +11,6 @@ from fastapi import HTTPException
 
 from app.repositories.runtime import scoring_repository, session_repository
 from app.services import feedback_chat, score_job, steps_chat
-from aiw_scoring.engine_api import step_questions
 from app.services import assessment_runs_assignment as assignment
 from app.services.feedback_assistant import feedback_reader_input, feedback_response_schema
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
@@ -70,13 +69,6 @@ def test_two_results_for_the_served_run_block_chat_and_task_two(steps, duplicate
     assert all(event["event_type"] != "feedback_chat_opened" for event in session_repository.list_events(sid))
     with pytest.raises(ScoreServingIntegrityError, match="^served_score_ambiguous$"):
         feedback_chat.availability(session_repository.get_session(sid))
-
-
-def test_prompt_examples_use_steps_from_the_rubric():
-    assert {"dil_6", "dil_7", "dil_9"} <= step_questions().keys()
-    assert "diligence." not in STEPS_CHAT_PROMPT
-
-
 def test_the_steps_prompt_says_moves_hold_only_the_card_steps():
     move, = (line for line in STEPS_CHAT_PROMPT.splitlines() if line.startswith("Move:"))
     assert "moves holds only the steps on the person's cards" in move

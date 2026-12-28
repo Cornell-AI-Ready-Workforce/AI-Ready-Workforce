@@ -125,7 +125,6 @@ def test_stop_closes_gateway_and_releases_turn_slot(client, candidate_headers, m
                 for pump in pumps:
                     pump.join(STOP_BOUND)
                 assert pumps and not any(pump.is_alive() for pump in pumps)
-                print(f"stop phase={phase} detached={detached} slot_release_seconds={elapsed:.4f} bound_seconds={STOP_BOUND}")
             finally:
                 released.set()
                 # Unblock the baseline so a failed assertion does not leave a test turn running.
@@ -202,7 +201,6 @@ def test_stop_during_dns_leaves_no_stream_pump(client, candidate_headers, monkey
             assert len(clients) == 1 and clients[0].is_closed()
             assert len(resolver_threads) == 1 and resolver_threads[0].is_alive()
             assert "provider call failed" not in caplog.text
-            print(f"stop stalled_dns pump_completion_seconds={elapsed:.4f} live_pumps=0 bound_seconds={STOP_BOUND}")
             release.set()
             resolver_threads[0].join(5)
             assert not resolver_threads[0].is_alive()

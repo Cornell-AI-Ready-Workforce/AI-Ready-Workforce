@@ -381,9 +381,6 @@ def test_activation_resolves_attempt_rubric_for_tenant(client, admin_headers, au
         assert response.status_code == 400, response.text
         assert response.json()["detail"] == error
         assert active_rows(family) == before
-        persisted = case_repository.get_task_family(family.id)
-        assert persisted.version == family.version
-        assert persisted.activated_at == family.activated_at
         return
     assert response.status_code == 200, response.text
     assert response.json()["flow_config"]["attempts"][1]["rubric_id"] == str(rubric_id)

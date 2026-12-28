@@ -49,7 +49,7 @@ Staff read models batch serving reports, score jobs, reviews, and participant id
 - Case aggregates and staff indexes read the frozen case's ID, title and assessment format from session columns. The first session write validates the snapshot and fills these columns ([instruments and evidence](architecture/instruments-and-evidence.md)). For a fixed case catalog, aggregate rows and statement counts stay constant as sessions grow.
 - `repositories/session_reads.py` owns the named session read shapes: `SessionGate`, `RecentSessionRead` and `SessionIndexRead`. Services pass filters to it and do not select ad-hoc session column tuples.
 - Report-facts reads aggregate score results once per session; integrity validation keeps its ordered `LIMIT 1` probe and its errors.
-- Staff review queues, navigation, follow-up eligibility, and reviewer statistics must finish without table statistics.
+- Staff review queues, navigation, and follow-up eligibility must finish without table statistics.
 
 ## Code map
 

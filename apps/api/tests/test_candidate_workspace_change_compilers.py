@@ -52,10 +52,6 @@ def _text_artifact(
     )
 
 
-
-
-
-
 def _shell_staged_output(
     session_id: str,
     *,
@@ -272,12 +268,6 @@ def test_model_visible_patch_compilation_has_no_changeset_side_effect(client):
     assert not store.candidate_workspace_change_sets.values()
 
 
-
-
-
-
-
-
 def test_edit_compiles_sequential_targeted_changes_and_replace_all_by_file(client):
     session_id = _session()
     memo = _text_artifact(
@@ -416,16 +406,6 @@ def test_write_compiles_existing_replacement_and_new_file_before_atomic_effect(c
     assert created["title"] == "New plan"
     assert created["latest_revision"]["content"] == "New plan\n"
     assert created["latest_revision"]["created_from_changeset_id"] == applied["changeset_id"]
-
-
-
-
-
-
-
-
-
-
 
 
 @pytest.mark.parametrize("artifact_kind", ["text"])

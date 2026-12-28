@@ -34,7 +34,6 @@ REQUIRED_EXAMPLES = [
     "export_submit",
     "quality_evaluate_submit",
     "interpretation_submit",
-    "fairness_smoke_submit",
     "report_summary_response",
     "session_events_list_response",
     "report_timeline_retrieval_warning",

@@ -4,19 +4,18 @@ from __future__ import annotations
 
 from pathlib import Path
 import shutil
-from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
 import yaml
 
-from app.content.candidate_workspace_identity import workspace_content_hash
 from app.content.output_slots import output_deliverable_profiles
 from app.repositories.runtime import case_repository, session_repository, source_pack_repository
-from app.schemas.source_packs import SourcePack, SourcePackMaterial
+from app.schemas.source_packs import SourcePackMaterial
 from app.services.candidate_workspace import workspace_service
 from family_unit import attach_unit
 from test_authored_manifest_generation import _TestPipelineClient, _load_script
+from generated_family import AUTHORED_DRAFT, _intake_payload, _job_result
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples/assessments/mint-manifests"
 OPT_OUT = "  material_formats: as_authored\n"
@@ -130,28 +129,12 @@ def test_a_family_from_before_the_cutover_and_its_sessions_stay_byte_unchanged(c
     assert _formats(_session(client, admin_headers, family_id)) == _formats(session_id)
 
 
-def test_api_family_creation_defaults_to_html_and_its_generated_sources_validate(client, admin_headers):
-    from test_generator_intake_to_draft import _intake_payload, _job_result
-
+def test_api_family_creation_defaults_to_html(client, admin_headers):
     pack = client.post("/v1/business-context/packs", headers=admin_headers, json=_intake_payload()).json()
     accepted = client.post(f"/v1/business-context/packs/{pack['id']}/draft-task-family",
-                           headers={**admin_headers, "Idempotency-Key": "h34-api-default"}, json={"variant_count": 5})
+                           headers={**admin_headers, "Idempotency-Key": "h34-api-default"}, json=AUTHORED_DRAFT)
     family = _job_result(client, accepted.json()["job_id"], admin_headers)["task_family"]
     assert family["flow_config"]["material_formats"] == "html_v1"
-    materials = source_pack_repository.get_pack(UUID(family["flow_config"]["attempts"][0]["source_pack_id"])).materials
-    formats = {material.title: material.metadata.get("content_mode") for material in materials
-               if material.metadata.get("candidate_visible") is True and material.id != "ai_use_policy"}
-    assert formats == {"Employer intake brief": "source_html_v1", "queue_snapshot.csv": None,
-                       "refund_policy.md": "source_html_v1", "manager_memo_template.md": "source_html_v1"}
-    # The converted sources have no script, so the generator stamps them and the pack validates.
-    attach_unit(family["id"])
-    report = client.post(f"/v1/task-families/{family['id']}/data-pack/validate", headers=admin_headers).json()
-    assert report["valid"] is True, report
-    # Regenerating the case through the API also creates a family that records the default.
-    regenerated = client.post(f"/v1/cases/{family['case_id']}/generate", json={"mode": "live", "variant_count": 5},
-                              headers={**admin_headers, "Idempotency-Key": "h34-api-regenerate"})
-    assert _job_result(client, regenerated.json()["job_id"], admin_headers)["task_family"]["flow_config"][
-        "material_formats"] == "html_v1"
 
 
 def test_a_generated_fallback_pack_stores_its_task_brief_as_a_stamped_source(client, admin_headers):
@@ -244,34 +227,6 @@ def test_publication_refuses_a_catalog_quote_that_its_source_does_not_hold(clien
         "task_family_id": str(family.id), "candidate_id": "candidate_1",
         "policy": {"workspace_runtime": "candidate_workspace", "raw_content_opt_in": False}})
     assert launched.status_code == 201, launched.text
-
-
-@pytest.mark.parametrize(("material_formats", "policy_mode"), [("html_v1", "source_html_v1"), (None, "source_html_v1")])
-def test_the_generator_stores_synthesized_markdown_sources_as_stamped_source_html(material_formats, policy_mode):
-    from app.services.generate_job_materials import _persist_worker_synthesized_source_pack
-    from app.services.source_packs import GENERATED_SOURCE_PACK_ORIGIN
-
-    policy = SourcePackMaterial(id="ai_use_policy", title="AI-use policy", content="Use only the assistant.",
-                                metadata={"candidate_visible": True, "artifact_type": "md"})
-    pack = SourcePack(tenant_id="tenant_a", title="Generated", materials=[policy],
-                      permissions={"source_pack_origin": GENERATED_SOURCE_PACK_ORIGIN})
-    source_pack_repository.save_pack(pack)
-    synthesized = [
-        SourcePackMaterial(id="refund_policy", title="refund_policy.md", content="# Refunds\n\nAbove 100 needs approval.",
-                           metadata={"candidate_visible": True, "artifact_type": "md"}),
-        SourcePackMaterial(id="queue", title="queue.csv", content="case,amount\nCS-1,180\n",
-                           metadata={"candidate_visible": True, "artifact_type": "csv"}),
-        SourcePackMaterial(id="known_failure_cases", title="Known failure cases", content="- Skips approval.",
-                           metadata={"candidate_visible": False, "failure_cases": ["Skips approval."]}),
-    ]
-    updated = _persist_worker_synthesized_source_pack(pack, SimpleNamespace(synthesized_materials=synthesized),
-                                                      material_formats=material_formats)
-    formats = {material.id: material.metadata.get("content_mode") for material in updated.materials}
-    assert formats == {"ai_use_policy": None, "refund_policy": policy_mode, "queue": None, "known_failure_cases": None}
-    converted = next(material for material in updated.materials if material.id == "refund_policy")
-    assert converted.metadata.get("source_checked_sha256") == (
-        workspace_content_hash(converted.content))
-    assert converted.title == "refund_policy.md"
 
 
 def test_a_converted_output_keeps_its_authored_path_and_takes_candidate_saves(client, candidate_headers):

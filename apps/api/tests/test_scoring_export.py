@@ -5,6 +5,7 @@ import pytest
 from research_export_helpers import export_job, research_export_storage  # noqa: F401
 
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_validated_case,
     persist_scored_result,
@@ -65,6 +66,7 @@ def _prepare_scored_session(client, admin_headers, reviewer_headers, candidate_h
     gen_res = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "score-export-gen-1"},
+        json=FIXTURE_GENERATE,
     )
     assert gen_res.status_code == 202
     generated = _job_result(client, gen_res.json()["job_id"], admin_headers)

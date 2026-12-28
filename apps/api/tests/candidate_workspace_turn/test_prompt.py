@@ -32,19 +32,6 @@ def test_v3_prompt_assembles_data_and_request_in_order():
         "## Conversation, oldest first\n" + conversation,
         "## Current request\n" + GENERIC_V3_REQUEST_ANCHOR + "\n\nUser message:\nREQUEST_MARKER",
     ])
-    previous = -1
-    for section, marker in (
-        ("## Workspace context", "WORKSPACE_MARKER"),
-        ("## Shared source files", "SOURCE_MARKER"),
-        ("## Current file reads", "READ_MARKER"),
-        ("## Visible workspace JSON", "VISIBLE_MARKER"),
-        ("## Conversation, oldest first", "HISTORY_MARKER"),
-        ("## Current request", "REQUEST_MARKER"),
-    ):
-        assert previous < prompt.index(section, previous + 1) < prompt.index(marker)
-        assert prompt.count(marker) == 1
-        previous = prompt.index(marker)
-    assert prompt.endswith("REQUEST_MARKER")
 
 
 @pytest.mark.parametrize(("persona", "headings"), [

@@ -17,25 +17,21 @@ from app.services.job_error_codes import _JOB_ERROR_CODES
 import app.schemas.operator  # noqa: F401  (operator models feed the _validation_fields allowlist in the worker)
 
 
-RETRYABLE_GENERATION_OUTPUT_ERROR_PREFIXES = (
+# Stored failures of the retired generation model mode keep their step and their code on each read.
+GENERATE_PERSIST_ERROR_PREFIXES = (
+    "material_synthesis_persist_",
+    "material_synthesis_source_pack_",
+    "material_synthesis_placeholder_output",
+)
+GENERATION_CONTENT_ERROR_PREFIXES = (
     "material_synthesis_ungrounded:",
     "material_synthesis_incomplete:",
     "material_synthesis_missing:",
     "material_synthesis_unexpected:",
     "material_synthesis_duplicate:",
     "material_synthesis_invalid_json:",
-    "material_synthesis_persist_missing:",
-    "material_synthesis_persist_incomplete:",
     "candidate_prompt_leakage_detected:",
     "candidate_prompt_scaffolding_detected:",
-)
-PERMANENT_GENERATION_ERROR_PREFIXES = (
-    "material_synthesis_persist_missing:ai_use_policy",
-)
-GENERATE_PERSIST_ERROR_PREFIXES = (
-    "material_synthesis_persist_",
-    "material_synthesis_source_pack_",
-    "material_synthesis_placeholder_output",
 )
 
 
@@ -162,9 +158,7 @@ def _validation_detail(path, kind, fields) -> str:
 
 
 def _message_markers(message: str) -> list[str]:
-    prefixes = (*PERMANENT_GENERATION_ERROR_PREFIXES, *RETRYABLE_GENERATION_OUTPUT_ERROR_PREFIXES,
-                *GENERATE_PERSIST_ERROR_PREFIXES, *_SEGMENT_CHECKS,
-                "parent_score_finalize_failed")
+    prefixes = (*GENERATE_PERSIST_ERROR_PREFIXES, *GENERATION_CONTENT_ERROR_PREFIXES, *_SEGMENT_CHECKS, "parent_score_finalize_failed")
     prefix = max((value for value in prefixes if message.startswith(value)), key=len, default="")
     code = message.partition(":")[0].partition(";")[0]
     if code in _JOB_ERROR_CODES:

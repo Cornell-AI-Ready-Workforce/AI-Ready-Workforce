@@ -12,6 +12,7 @@ from app.repositories.runtime import (
     source_pack_repository,
 )
 from bound_family import publish_bound
+from generated_family import authored_draft
 
 
 def _intake_payload() -> dict:
@@ -65,6 +66,8 @@ def _curate_and_approve_pack(
     client,
     headers: dict[str, str],
     source_pack_id: str,
+    *,
+    approve: bool = True,
 ) -> None:
     fetched = client.get(f"/v1/source-packs/{source_pack_id}", headers=headers)
     assert fetched.status_code == 200, fetched.text
@@ -79,6 +82,8 @@ def _curate_and_approve_pack(
         json={"materials": materials},
     )
     assert updated.status_code == 200, updated.text
+    if not approve:
+        return
     approved = client.post(
         f"/v1/source-packs/{source_pack_id}/approve",
         headers=headers,
@@ -126,7 +131,7 @@ def test_generated_flow_creates_curates_publishes_and_snapshots_declared_form_b(
             "Idempotency-Key": "generated-two-attempt-declaration",
         },
         json={
-            "variant_count": 5,
+            **authored_draft(attempt_keys=("attempt_1", "attempt_2")),
             "flow_config": {
                 "attempt_mode": "two_attempt",
                 "allow_single_attempt": True,
@@ -181,28 +186,11 @@ def test_generated_flow_creates_curates_publishes_and_snapshots_declared_form_b(
             assert sibling_material.content != baseline_material.content
             assert "Near-transfer Form B synthetic record" in sibling_material.content
         assert sibling_material.metadata["near_transfer_form"] is True
-    # Both attempts follow the family's material formats (H34): Markdown sources, Form B copies
-    # and the new transfer brief are stamped source_html_v1; the AI-use policy and data stay as written.
+    # Placeholders stay as written until curation; the generator writes the transfer brief as a stamped source.
     assert family["flow_config"]["material_formats"] == "html_v1"
-    for pack in (baseline_pack, form_b_pack):
-        formats = {material.id: material.metadata.get("content_mode") for material in pack.materials
-                   if material.metadata.get("candidate_visible") is True}
-        assert formats.pop("ai_use_policy") is None and formats
-        assert all(mode == "source_html_v1" for material_id, mode in formats.items()
-                   if not material_id.endswith("_csv")), formats
-        for material in pack.materials:
-            if material.metadata.get("content_mode") == "source_html_v1":
-                check_source_stamp(material.content, material.metadata)
-    assert form_b_by_id["generated_transfer_brief_2"].metadata["content_mode"] == "source_html_v1"
-    baseline_failures = next(
-        material
-        for material in baseline_pack.materials
-        if material.id == "known_failure_cases"
-    )
-    form_b_failures = form_b_by_id["known_failure_cases"]
-    assert len(form_b_failures.metadata["failure_cases"]) == len(
-        baseline_failures.metadata["failure_cases"]
-    )
+    transfer_brief = form_b_by_id["generated_transfer_brief_2"]
+    assert transfer_brief.metadata["content_mode"] == "source_html_v1"
+    check_source_stamp(transfer_brief.content, transfer_brief.metadata)
 
     stored_family = case_repository.get_task_family(UUID(family["id"]))
     assert stored_family is not None
@@ -227,6 +215,8 @@ def test_generated_flow_creates_curates_publishes_and_snapshots_declared_form_b(
         admin_headers,
         flow["attempts"][1]["source_pack_id"],
     )
+
+    _curate_and_approve_pack(client, admin_headers, flow["attempts"][0]["source_pack_id"], approve=False)
 
     reviewed = client.post(
         f"/v1/task-families/{family['id']}/review",

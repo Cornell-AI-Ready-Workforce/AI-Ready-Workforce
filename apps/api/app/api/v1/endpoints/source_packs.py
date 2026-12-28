@@ -9,7 +9,6 @@ from app.core.output_html import canonicalize_output
 from app.api.deps import require_roles
 from app.core.security import UserContext
 from app.schemas.source_packs import (
-    MockSourcePackCreateRequest,
     SourcePack,
     SourcePackApproveRequest,
     SourcePackCreate,
@@ -19,7 +18,6 @@ from app.repositories.audit import audit
 from app.repositories.runtime import case_repository, source_pack_repository
 from app.services.family_content_checks import source_pack_approval_failure
 from app.services.scenario_bundle_rules import reject_bundle_managed
-from app.services.source_packs import SourcePackGateError, build_mock_source_pack
 
 router = APIRouter(prefix="/v1/source-packs", tags=["source-packs"])
 
@@ -86,20 +84,6 @@ def list_source_packs(
     user: UserContext = Depends(require_roles("admin", "hiring_manager", "hiring_specialist", "developer")),
 ) -> dict[str, list[SourcePack]]:
     return {"items": source_pack_repository.list_packs(user.tenant_id)}
-
-
-@router.post("/mock", response_model=SourcePack, status_code=status.HTTP_201_CREATED)
-def create_mock_source_pack(
-    payload: MockSourcePackCreateRequest,
-    user: UserContext = Depends(require_roles("admin")),
-) -> SourcePack:
-    try:
-        pack = build_mock_source_pack(payload, user.tenant_id)
-    except SourcePackGateError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    source_pack_repository.save_pack(pack)
-    audit(user, "create", "mock_source_pack", str(pack.id), {"template_id": payload.template_id})
-    return pack
 
 
 @router.get("/{pack_id}", response_model=SourcePack)

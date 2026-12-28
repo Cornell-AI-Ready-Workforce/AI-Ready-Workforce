@@ -339,15 +339,11 @@ export const registers = {
   },
 } as const;
 
-export type RegisterName = keyof typeof registers;
-
 // ─────────────────────────────────────────────────────────────────
 // Type-safe export — for component prop unions
 // ─────────────────────────────────────────────────────────────────
 
-export type AccentTone = keyof typeof colors.accent;
 export type BadgeTone = 'neutral' | 'success' | 'accent' | 'ruby' | 'navy' | 'magenta' | 'warn';
 export type ButtonVariant = 'primary' | 'ghost' | 'quiet' | 'neutral' | 'info' | 'dark';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 export type ShadowLevel = keyof typeof shadow;
-export type SpaceStep = keyof typeof space;

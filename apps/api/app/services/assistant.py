@@ -135,7 +135,7 @@ SUGGESTION_MANIFEST_SENTINEL = "<<<AIW_SUGGESTION_MANIFEST_V1>>>"
 
 @dataclass(frozen=True)
 class AssistantReplyOutcome:
-    """assistant_reply result: the candidate-facing response plus evaluator-only
+    """complete_prepared_assistant_reply result: the candidate-facing response plus evaluator-only
     metadata. The manifest lives outside AssistantResponse by construction so it
     can never serialize into the candidate HTTP payload."""
 
@@ -539,33 +539,3 @@ def complete_prepared_assistant_reply(
         context=prepared.llm_context,
     )
     return govern_assistant_text(output.content, mode=prepared.mode)
-
-
-def assistant_reply(
-    message: str,
-    session_context: str,
-    *,
-    mode: str = "assessment",
-    model_override: str | None = None,
-    reasoning_effort: str | None = None,
-    thinking_budget_tokens: int | None = None,
-    tenant_id: str | None = None,
-    session_id: str | None = None,
-    purpose: str = "assistant_hint",
-    template_id: str | None = None,
-    recent_exchanges: Sequence[tuple[str, str]] = (),
-) -> AssistantReplyOutcome:
-    prepared = prepare_assistant_reply(
-        message,
-        session_context,
-        mode=mode,
-        model_override=model_override,
-        reasoning_effort=reasoning_effort,
-        thinking_budget_tokens=thinking_budget_tokens,
-        tenant_id=tenant_id,
-        session_id=session_id,
-        purpose=purpose,
-        template_id=template_id,
-        recent_exchanges=recent_exchanges,
-    )
-    return complete_prepared_assistant_reply(prepared)

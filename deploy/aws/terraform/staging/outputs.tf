@@ -3,19 +3,9 @@ output "vpc_id" {
   value       = aws_vpc.main.id
 }
 
-output "public_subnet_ids" {
-  description = "Public ALB subnet IDs."
-  value       = [for subnet in aws_subnet.public : subnet.id]
-}
-
 output "private_subnet_ids" {
   description = "Private ECS subnet IDs."
   value       = [for subnet in aws_subnet.private : subnet.id]
-}
-
-output "data_subnet_ids" {
-  description = "Isolated data subnet IDs."
-  value       = [for subnet in aws_subnet.data : subnet.id]
 }
 
 output "alb_dns_name" {
@@ -165,19 +155,6 @@ output "operations_bucket_name" {
   value       = aws_s3_bucket.operations.id
 }
 
-output "alb_logs_bucket_name" {
-  description = "SSE-S3 bucket receiving ALB access logs under the alb/ prefix; objects expire after 30 days."
-  value       = aws_s3_bucket.alb_logs.id
-}
-
-output "vpc_endpoint_ids" {
-  description = "Gateway and interface VPC endpoint IDs keyed by service."
-  value = merge(
-    { s3 = aws_vpc_endpoint.s3.id },
-    { for name, endpoint in aws_vpc_endpoint.interface : name => endpoint.id },
-  )
-}
-
 output "api_ecr_repository_url" {
   description = "Immutable API repository URL; worker images use this repository too."
   value       = aws_ecr_repository.service["api"].repository_url
@@ -193,11 +170,6 @@ output "data_kms_key_arn" {
   value       = aws_kms_key.data.arn
 }
 
-output "logs_kms_key_arn" {
-  description = "KMS key ARN encrypting the staging CloudWatch log groups."
-  value       = aws_kms_key.logs.arn
-}
-
 output "alerts_topic_arn" {
   description = "SNS topic for budget and cost-anomaly notifications."
   value       = aws_sns_topic.staging_alerts.arn
@@ -206,11 +178,6 @@ output "alerts_topic_arn" {
 output "budget_name" {
   description = "AWS monthly staging budget name."
   value       = aws_budgets_budget.staging.name
-}
-
-output "cost_anomaly_monitor_arn" {
-  description = "Cost Anomaly Detection monitor ARN."
-  value       = aws_ce_anomaly_monitor.services.arn
 }
 
 output "eventbridge_scheduler_role_arn" {
@@ -231,33 +198,6 @@ output "schedule_dlq_arns" {
 output "scheduled_operation_arns" {
   description = "Created schedule ARNs; empty until scheduled_operations_enabled is true."
   value       = { for name, schedule in aws_scheduler_schedule.operation : name => schedule.arn }
-}
-
-output "service_health_alarm_arns" {
-  description = "RDS, API, ALB, ECS, and Valkey CloudWatch alarm ARNs."
-  value = merge(
-    {
-      rds_free_storage      = aws_cloudwatch_metric_alarm.rds_free_storage.arn
-      rds_cpu               = aws_cloudwatch_metric_alarm.rds_cpu.arn
-      rds_connections       = aws_cloudwatch_metric_alarm.rds_connections.arn
-      rds_freeable_memory   = aws_cloudwatch_metric_alarm.rds_freeable_memory.arn
-      alb_5xx_rate          = aws_cloudwatch_metric_alarm.alb_5xx_rate.arn
-      api_p99_latency       = aws_cloudwatch_metric_alarm.api_p99_latency.arn
-      alb_idle_timeout_504  = aws_cloudwatch_metric_alarm.alb_idle_timeout_504.arn
-      job_queue_pending_age = aws_cloudwatch_metric_alarm.job_queue_pending_age.arn
-      valkey_engine_cpu     = aws_cloudwatch_metric_alarm.valkey_engine_cpu.arn
-      valkey_memory         = aws_cloudwatch_metric_alarm.valkey_memory.arn
-      valkey_evictions      = aws_cloudwatch_metric_alarm.valkey_evictions.arn
-    },
-    { for name, alarm in aws_cloudwatch_metric_alarm.alb_unhealthy_hosts : "alb_${name}_unhealthy_hosts" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.alb_target_5xx : "alb_${name}_target_5xx" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.alb_target_p95_latency : "alb_${name}_target_p95_latency" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.api_database_failure : "api_${name}" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.ecs_cpu : "ecs_${name}_cpu" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.ecs_memory : "ecs_${name}_memory" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.ecs_above_rest : "ecs_${name}_above_rest" => alarm.arn },
-    { for name, alarm in aws_cloudwatch_metric_alarm.ecs_task_shortfall : "ecs_${name}_task_shortfall" => alarm.arn },
-  )
 }
 
 output "scheduled_operation_alarm_arns" {

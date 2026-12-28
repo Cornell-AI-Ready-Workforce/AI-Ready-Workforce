@@ -1,6 +1,7 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_validated_case,
     valid_publish_payload,
@@ -41,6 +42,7 @@ def _create_published_task_family(client, admin_headers, reviewer_headers):
     generate = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "evidence-loops-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generate.status_code == 202
     generated = _job_result(client, generate.json()["job_id"], admin_headers)
@@ -265,110 +267,6 @@ def test_report_interpretation_view_keeps_score_stable(client, admin_headers, re
     assert failed_payload["status"] == "failed_permanent"
     assert failed_payload["result"]["error_code"] == "validation_error"
     assert failed_payload["result"]["error_detail"] == "interpretation_dimension_unknown_or_ambiguous; error_class=StreamSliceError"
-
-
-def test_fairness_smoke_runs_create_and_get(client, admin_headers, reviewer_headers, candidate_headers):
-    session_id = _create_scored_session(client, admin_headers, reviewer_headers, candidate_headers)
-
-    forbidden = client.post("/v1/fairness/smoke-runs", headers=reviewer_headers, json={"scope": "tenant_recent"})
-    assert forbidden.status_code == 403
-
-    missing_target = client.post(
-        "/v1/fairness/smoke-runs",
-        headers={**admin_headers, "Idempotency-Key": "fairness-run-missing-target"},
-        json={"scope": "target_session", "target_session_id": str(uuid4())},
-    )
-    assert missing_target.status_code == 202
-    missing_payload = _job_result(client, missing_target.json()["job_id"], admin_headers)
-    assert missing_payload["summary"]["sample_size"] == 0
-    assert missing_payload["summary"]["cohort_readiness"]["four_fifths_rule_status"] == "not_run_no_group_data"
-
-    created = client.post(
-        "/v1/fairness/smoke-runs",
-        headers={**admin_headers, "Idempotency-Key": "fairness-run-1"},
-        json={"scope": "target_session", "target_session_id": session_id},
-    )
-    assert created.status_code == 202
-    payload = _job_result(client, created.json()["job_id"], admin_headers)
-    assert payload["status"] == "completed"
-    assert payload["scope"] == "target_session"
-    summary = payload["summary"]
-    assert summary["sample_size"] == 1
-    assert summary["scope_applied"]["target_session_id"] == session_id
-    assert summary["fairness_claim_allowed"] is False
-    assert summary["cohort_readiness"]["minimum_sample_size"] == 8
-    assert summary["cohort_readiness"]["meets_minimum"] is False
-    assert summary["group_metrics"]["overall"]["sample_size"] == 1
-    assert "mean_score" in summary["group_metrics"]["overall"]
-    assert "needs_human_review_rate" in summary["group_metrics"]["overall"]
-    assert "mean_confidence" not in summary["group_metrics"]["overall"]
-    assert "below_review_threshold_rate" not in summary["group_metrics"]["overall"]
-    assert "score_distribution" not in summary
-
-    run_id = payload["id"]
-    fetched = client.get(f"/v1/fairness/smoke-runs/{run_id}", headers=admin_headers)
-    assert fetched.status_code == 200
-    assert fetched.json()["id"] == run_id
-
-
-def test_a_staff_preview_score_stays_out_of_the_fairness_run(client, admin_headers, reviewer_headers, candidate_headers):
-    from app.db.session import SessionLocal
-    from app.models.sessions import SessionModel
-
-    session_id = _create_scored_session(client, admin_headers, reviewer_headers, candidate_headers)
-    for preview, expected in ((True, 0), (False, 1)):
-        with SessionLocal.begin() as db:
-            db.get(SessionModel, session_id).is_preview = preview
-        for scope, body in (("target", {"scope": "target_session", "target_session_id": session_id}),
-                            ("tenant", {"scope": "tenant_recent"})):
-            created = client.post(
-                "/v1/fairness/smoke-runs",
-                headers={**admin_headers, "Idempotency-Key": f"fairness-preview-{preview}-{scope}"},
-                json=body,
-            )
-            assert created.status_code == 202
-            payload = _job_result(client, created.json()["job_id"], admin_headers)
-            assert payload["summary"]["sample_size"] == expected
-            assert (session_id in payload["evidence_refs"]["analyzed_session_ids"]) is (expected == 1)
-
-
-def test_fairness_smoke_rejects_malformed_score_observations(
-    client,
-    admin_headers,
-    reviewer_headers,
-    candidate_headers,
-) -> None:
-    session_id = _create_scored_session(
-        client,
-        admin_headers,
-        reviewer_headers,
-        candidate_headers,
-    )
-    from app.db.session import SessionLocal
-    from app.models.entities import ScoreResultModel
-    from sqlalchemy import select
-
-    for suffix, score in (("missing-score", None), ("invalid-score", 1.7)):
-        with SessionLocal.begin() as db:
-            db.scalar(select(ScoreResultModel).where(ScoreResultModel.session_id == session_id)).overall_score = score
-        created = client.post(
-            "/v1/fairness/smoke-runs",
-            headers={
-                **admin_headers,
-                "Idempotency-Key": f"fairness-{suffix}",
-            },
-            json={"scope": "target_session", "target_session_id": session_id},
-        )
-        assert created.status_code == 202
-        process_jobs_until_empty()
-
-        result = client.get(
-            f"/v1/jobs/{created.json()['job_id']}/result",
-            headers=admin_headers,
-        ).json()
-        assert result["status"] == "failed_permanent"
-        assert result["result"]["error_code"] == "validation_error"
-        assert result["result"]["error_detail"] == "fairness_score_data_invalid; error_class=ValueError"
 
 
 def test_publish_blocked_when_generation_diagnostics_fail(client, admin_headers, reviewer_headers):

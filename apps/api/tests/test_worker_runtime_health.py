@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from test_steps_transport import at_once, body
 from test_steps_transport import gateways as gateways, open_transport as open_transport
 from test_workers_main import run_progress_clock as run_progress_clock
@@ -55,6 +55,7 @@ def _create_generate_job(client, admin_headers) -> str:
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "worker-health-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert submit.status_code == 202
     return submit.json()["job_id"]
@@ -81,22 +82,13 @@ def test_worker_liveness_default_outlives_generate_handler(
     monkeypatch,
 ):
     monkeypatch.delenv(
-        "AIW_GENERATION_REQUEST_TIMEOUT_SECONDS",
-        raising=False,
-    )
-    monkeypatch.delenv(
         "AIW_WORKER_HEARTBEAT_FILE_STALE_AFTER_SECONDS",
         raising=False,
     )
 
     settings = Settings()
 
-    assert settings.generation_request_timeout_seconds == 270.0
     assert settings.worker_heartbeat_file_stale_after_seconds == 600.0
-    assert (
-        settings.worker_heartbeat_file_stale_after_seconds
-        > 2 * settings.generation_request_timeout_seconds
-    )
 
 
 def test_jobs_stale_leases_endpoint_returns_expired_running_jobs(client, admin_headers):

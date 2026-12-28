@@ -1,4 +1,5 @@
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     bootstrap_published_session,
     create_validated_case,
@@ -27,9 +28,7 @@ from app.services import jobs
 from app.services.job_dispatch import list_tenants_with_pending_jobs, worker_principal_for_tenant
 from app.services.jobs import (
     ERROR_CODE_EVALUATOR_SCHEMA_INVALID,
-    ERROR_CODE_INTERNAL,
     ERROR_CODE_VALIDATION,
-    _failed_step_for,
     _is_permanent_job_error,
     process_jobs_once,
 )
@@ -46,50 +45,6 @@ def _drain_jobs(limit=20):
     return processed
 
 
-def _submit_failing_generate_job(
-    client,
-    admin_headers,
-    monkeypatch,
-    *,
-    error_detail: str,
-    idempotency_key: str,
-) -> str:
-    case = create_validated_case(
-        client,
-        "/v1/cases",
-        headers=admin_headers,
-        json={
-            "title": f"Failing generation {idempotency_key}",
-            "scenario": "Exercise durable generation failure handling.",
-            "artifacts": [],
-            "metrics": [],
-            "allowed_tools": [],
-            "simulator_block_ids": ["analysis_core"],
-            "simulator_tool_ids": ["copilot"],
-        },
-    )
-    assert case.status_code == 201
-
-    def _fail_generation(_case, **_kwargs):
-        raise ValueError(error_detail)
-
-    monkeypatch.setattr("app.services.generate_job.generate_from_case", _fail_generation)
-    submitted = client.post(
-        f"/v1/cases/{case.json()['id']}/generate",
-        headers={**admin_headers, "Idempotency-Key": idempotency_key},
-    )
-    assert submitted.status_code == 202
-    return submitted.json()["job_id"]
-
-
-def _make_job_due(job_id: str) -> None:
-    with SessionLocal() as db:
-        row = db.get(JobRunModel, job_id)
-        assert row is not None
-        row.next_attempt_at = datetime.now(timezone.utc) - timedelta(seconds=1)
-        db.commit()
-
-
 def test_budget_exceeded_evaluator_schema_error_retries() -> None:
     assert _is_permanent_job_error(
         "score",
@@ -102,79 +57,6 @@ def test_budget_exceeded_evaluator_schema_error_retries() -> None:
         "evaluator_schema_invalid:schema_valid_false",
     ) is True
     assert _is_permanent_job_error("score", ERROR_CODE_VALIDATION, "not_submitted") is True
-
-
-def test_generation_output_validation_retry_boundary() -> None:
-    retryable_details = (
-        "material_synthesis_ungrounded:known_failure_cases",
-        "material_synthesis_incomplete:hidden_ground_truth",
-        "material_synthesis_missing:materials",
-        "material_synthesis_unexpected:invented_material",
-        "material_synthesis_duplicate:stakeholder_brief",
-        "material_synthesis_invalid_json:material_0_not_an_object",
-        "candidate_prompt_leakage_detected:hidden_ground_truth",
-        (
-            "candidate_prompt_leakage_detected:reviewer_grounding_overlap:"
-            'hidden_ground_truth:"queue seventeen is fraudulent"'
-        ),
-        "candidate_prompt_scaffolding_detected:rubric",
-    )
-    for detail in retryable_details:
-        assert _is_permanent_job_error("generate", ERROR_CODE_VALIDATION, detail) is False
-        assert _failed_step_for("generate", ERROR_CODE_VALIDATION, detail) == "generate_content"
-
-    persist_retryable_details = (
-        "material_synthesis_persist_missing:materials",
-        "material_synthesis_persist_missing:known_failure_cases",
-        "material_synthesis_persist_incomplete:known_failure_cases",
-    )
-    for detail in persist_retryable_details:
-        assert _is_permanent_job_error("generate", ERROR_CODE_VALIDATION, detail) is False
-        assert _failed_step_for("generate", ERROR_CODE_VALIDATION, detail) == "persist_outputs"
-
-    permanent_details = (
-        "material_synthesis_context_missing:role_context",
-        "material_synthesis_context_invalid:materials_hints",
-        "material_synthesis_persist_missing:ai_use_policy",
-        "material_synthesis_persist_missing:ai_use_policy:extra",
-        "material_synthesis_source_pack_changed",
-        "material_synthesis_source_pack_approved",
-        "material_synthesis_placeholder_output",
-        "case_blueprint_validation_failed",
-    )
-    for detail in permanent_details:
-        assert _is_permanent_job_error("generate", ERROR_CODE_VALIDATION, detail) is True
-
-    for detail in (
-        "candidate_prompt_leakage_detected:hidden_ground_truth",
-        "candidate_prompt_scaffolding_detected:rubric",
-    ):
-        assert _is_permanent_job_error("score", ERROR_CODE_VALIDATION, detail) is True
-        assert _failed_step_for("score", ERROR_CODE_VALIDATION, detail) == "load_session"
-
-    assert (
-        _is_permanent_job_error(
-            "generate",
-            ERROR_CODE_INTERNAL,
-            "variant_generation_invalid_json:variants_missing",
-        )
-        is False
-    )
-
-
-def test_generate_persist_errors_map_to_persist_outputs() -> None:
-    persist_details = (
-        "material_synthesis_placeholder_output",
-        "material_synthesis_source_pack_missing",
-        "material_synthesis_source_pack_origin_changed",
-        "material_synthesis_source_pack_deprecated",
-        "material_synthesis_source_pack_approved",
-        "material_synthesis_source_pack_changed",
-        "material_synthesis_persist_missing:ai_use_policy",
-    )
-
-    for detail in persist_details:
-        assert _failed_step_for("generate", ERROR_CODE_VALIDATION, detail) == "persist_outputs"
 
 
 def test_generate_is_async_submit_and_result(client, admin_headers):
@@ -198,6 +80,7 @@ def test_generate_is_async_submit_and_result(client, admin_headers):
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "gen-key-1"},
+        json=FIXTURE_GENERATE,
     )
     assert submit.status_code == 202
     job_id = submit.json()["job_id"]
@@ -252,46 +135,6 @@ def test_generate_fixture_respects_variant_count(client, admin_headers):
     assert result.status_code == 200
     payload = result.json()["result"]
     assert len(payload["task_family"]["variants"]) == 12
-
-
-def test_generate_live_respects_variant_count_and_variant_metadata(client, admin_headers):
-    case = create_validated_case(
-        client,
-        "/v1/cases",
-        headers=admin_headers,
-        json={
-            "title": "Live Variant Count",
-            "scenario": "Live generation with deterministic provider mock",
-            "artifacts": [{"type": "csv", "name": "orders.csv"}],
-            "metrics": [],
-            "allowed_tools": ["sql_workspace", "python_workspace", "dashboard_workspace"],
-            "simulator_block_ids": ["analysis_core"],
-            "simulator_tool_ids": ["sql_workspace", "python_workspace", "dashboard_workspace"],
-        },
-    )
-    assert case.status_code == 201
-    case_id = case.json()["id"]
-
-    submit = client.post(
-        f"/v1/cases/{case_id}/generate",
-        headers={**admin_headers, "Idempotency-Key": "live-variant-count-12"},
-        json={"mode": "live", "variant_count": 12},
-    )
-    assert submit.status_code == 202
-    job_id = submit.json()["job_id"]
-
-    _drain_jobs()
-    result = client.get(f"/v1/jobs/{job_id}/result", headers=admin_headers)
-    assert result.status_code == 200
-    payload = result.json()["result"]
-    variants = payload["task_family"]["variants"]
-    assert len(variants) == 12
-    assert variants[0]["skill"]
-    assert variants[0]["difficulty_level"]
-    assert variants[0]["round_hint"]
-    assert variants[0]["estimated_minutes"] is not None
-    assert isinstance(variants[0]["deliverables"], list)
-    assert isinstance(variants[0]["artifact_refs"], list)
 
 
 def test_score_job_result_surfaces_llm_usage_to_staff_only(
@@ -448,7 +291,7 @@ def test_async_endpoints_require_idempotency_key(client, admin_headers):
     )
     case_id = case.json()["id"]
 
-    no_key = client.post(f"/v1/cases/{case_id}/generate", headers=admin_headers)
+    no_key = client.post(f"/v1/cases/{case_id}/generate", headers=admin_headers, json=FIXTURE_GENERATE)
     assert no_key.status_code == 400
 
     missing_export_key = client.post(
@@ -479,6 +322,7 @@ def test_job_result_pending_returns_explicit_status(client, admin_headers):
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "pending-result-1"},
+        json=FIXTURE_GENERATE,
     )
     job_id = submit.json()["job_id"]
 
@@ -518,10 +362,11 @@ def test_job_retry_backoff_and_dead_letter(client, admin_headers, monkeypatch):
     def _boom(_case, **_kwargs):
         raise RuntimeError("forced_generation_failure")
 
-    monkeypatch.setattr("app.services.generate_job.generate_from_case", _boom)
+    monkeypatch.setattr("app.services.generate_job.generate_from_fixture", _boom)
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "retry-case-1"},
+        json=FIXTURE_GENERATE,
     )
     job_id = submit.json()["job_id"]
 
@@ -571,103 +416,6 @@ def test_job_retry_backoff_and_dead_letter(client, admin_headers, monkeypatch):
     assert job_id in job_ids
 
 
-def test_sampled_output_guard_retries_after_first_attempt(
-    client, admin_headers, monkeypatch
-):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "worker_max_attempts_default", 3)
-    monkeypatch.setattr(settings, "worker_retry_base_seconds", 2.0)
-    detail = "candidate_prompt_leakage_detected:hidden_ground_truth"
-    job_id = _submit_failing_generate_job(
-        client,
-        admin_headers,
-        monkeypatch,
-        error_detail=detail,
-        idempotency_key="synthesis-quality-retry-attempt-1",
-    )
-
-    assert process_jobs_once() is True
-
-    status = client.get(f"/v1/jobs/{job_id}", headers=admin_headers)
-    assert status.status_code == 200
-    assert status.json()["status"] == "retrying"
-    assert status.json()["attempt_count"] == 1
-    assert status.json()["max_attempts"] == 3
-    assert status.json()["last_error_code"] == "validation_error"
-    assert status.json()["last_error_detail"] == "candidate_prompt_leakage_detected:; error_class=ValueError"
-    assert status.json()["failed_step"] == "generate_content"
-    with SessionLocal() as db:
-        row = db.get(JobRunModel, job_id)
-        assert row is not None
-        assert row.next_attempt_at - row.updated_at == timedelta(seconds=2)
-
-
-def test_sampled_output_guard_exhausts_attempt_budget_with_last_detail(
-    client, admin_headers, monkeypatch
-):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "worker_max_attempts_default", 3)
-    monkeypatch.setattr(settings, "worker_retry_base_seconds", 2.0)
-    detail = "candidate_prompt_scaffolding_detected:rubric"
-    job_id = _submit_failing_generate_job(
-        client,
-        admin_headers,
-        monkeypatch,
-        error_detail=detail,
-        idempotency_key="synthesis-quality-exhaust-attempts",
-    )
-
-    assert process_jobs_once() is True
-    _make_job_due(job_id)
-    assert process_jobs_once() is True
-    with SessionLocal() as db:
-        row = db.get(JobRunModel, job_id)
-        assert row is not None
-        assert row.status == "retrying"
-        assert row.next_attempt_at - row.updated_at == timedelta(seconds=4)
-    _make_job_due(job_id)
-    assert process_jobs_once() is True
-
-    status = client.get(f"/v1/jobs/{job_id}", headers=admin_headers)
-    assert status.status_code == 200
-    assert status.json()["status"] == "failed_permanent"
-    assert status.json()["attempt_count"] == 3
-    assert status.json()["last_error_code"] == "validation_error"
-    assert status.json()["last_error_detail"] == "candidate_prompt_scaffolding_detected:; error_class=ValueError"
-    assert status.json()["failed_step"] == "generate_content"
-    result = client.get(f"/v1/jobs/{job_id}/result", headers=admin_headers)
-    assert result.status_code == 200
-    assert result.json()["result"]["error_code"] == "validation_error"
-    assert result.json()["result"]["error_detail"] == "candidate_prompt_scaffolding_detected:; error_class=ValueError"
-    assert result.json()["result"]["failed_step"] == "generate_content"
-
-
-def test_synthesis_context_missing_stays_permanent_on_first_attempt(
-    client, admin_headers, monkeypatch
-):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "worker_max_attempts_default", 3)
-    detail = "material_synthesis_context_missing:role_context"
-    job_id = _submit_failing_generate_job(
-        client,
-        admin_headers,
-        monkeypatch,
-        error_detail=detail,
-        idempotency_key="synthesis-context-missing-permanent",
-    )
-
-    assert process_jobs_once() is True
-
-    status = client.get(f"/v1/jobs/{job_id}", headers=admin_headers)
-    assert status.status_code == 200
-    assert status.json()["status"] == "failed_permanent"
-    assert status.json()["attempt_count"] == 1
-    assert status.json()["max_attempts"] == 3
-    assert status.json()["last_error_code"] == "validation_error"
-    assert status.json()["last_error_detail"] == "material_synthesis_context_missing; error_class=ValueError"
-    assert status.json()["failed_step"] == "load_case"
-
-
 def test_timeout_error_code_is_standardized(client, admin_headers, monkeypatch):
     case = create_validated_case(
         client,
@@ -688,10 +436,11 @@ def test_timeout_error_code_is_standardized(client, admin_headers, monkeypatch):
     def _timeout(_case, **_kwargs):
         raise TimeoutError("provider execution timed out")
 
-    monkeypatch.setattr("app.services.generate_job.generate_from_case", _timeout)
+    monkeypatch.setattr("app.services.generate_job.generate_from_fixture", _timeout)
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "timeout-code-1"},
+        json=FIXTURE_GENERATE,
     )
     job_id = submit.json()["job_id"]
 
@@ -723,6 +472,7 @@ def test_export_submit_idempotency_returns_same_job(client, admin_headers, revie
     gen_submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "gen-export-idem"},
+        json=FIXTURE_GENERATE,
     )
     _drain_jobs()
     generated = client.get(f"/v1/jobs/{gen_submit.json()['job_id']}/result", headers=admin_headers).json()["result"]
@@ -813,6 +563,7 @@ def test_running_job_with_unexpired_lease_is_not_reclaimed(client, admin_headers
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "lease-guard-1"},
+        json=FIXTURE_GENERATE,
     )
     job_id = submit.json()["job_id"]
 
@@ -846,6 +597,7 @@ def test_running_job_with_expired_lease_is_reclaimed(client, admin_headers):
     submit = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "lease-reclaim-1"},
+        json=FIXTURE_GENERATE,
     )
     job_id = submit.json()["job_id"]
 

@@ -1,90 +1,10 @@
 {
-  "anchor": {
-    "band": {
-      "hi": 3.9,
-      "lo": 3.0
-    },
-    "canonical_text": "Produces a useful deliverable.",
-    "citations": [
-      {
-        "flag": null,
-        "note": "Scored Description at 3.0.",
-        "reviewer_initials": "S",
-        "score": 3.0,
-        "submission_id": "SESSION-1",
-        "ts": "just now"
-      },
-      {
-        "flag": null,
-        "note": "Scored Description at 3.0.",
-        "reviewer_initials": "S",
-        "score": 3.0,
-        "submission_id": "SESSION-0",
-        "ts": "just now"
-      }
-    ],
-    "cohort_usage": [
-      {
-        "citations": 2,
-        "cohort_id": "default"
-      }
-    ],
-    "header": {
-      "anchor_id": "description",
-      "label": "Description",
-      "meta_line": "Description \u00b7 score band 3.0-3.9 \u00b7 cited 2x across 1 cohorts",
-      "status": "active",
-      "version_label": "v1 \u00b7 since Oct 18"
-    },
-    "health": [
-      {
-        "good": true,
-        "label": "In-band rate",
-        "value": "100%"
-      },
-      {
-        "good": false,
-        "label": "Misuse rate",
-        "value": "0%"
-      },
-      {
-        "good": false,
-        "label": "Drift (90d)",
-        "value": "+0.00"
-      }
-    ],
-    "histogram": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "histogram_summary": "n = 2 \u00b7 in band 100% \u00b7 misuse 0%",
-    "lineage": [
-      {
-        "date": "Oct 18",
-        "delta": "derived from rubric dimension and reviewer citations",
-        "label": "v1",
-        "latest": true
-      }
-    ],
-    "usage_hint": "Use when a reviewer scores description. Scores in 3.0-3.9 are treated as in band."
-  },
   "appeals": {
     "items": [
       {
         "candidate_id": "SESSION-1",
         "created_at": "TIME+1.000000s",
-        "id": "UUID-7",
+        "id": "UUID-2",
         "organization_id": "tenant_a",
         "reason": "fixture",
         "resolution_note": null,
@@ -97,7 +17,7 @@
       {
         "candidate_id": "SESSION-0",
         "created_at": "TIME+0.000000s",
-        "id": "UUID-8",
+        "id": "UUID-3",
         "organization_id": "tenant_a",
         "reason": "fixture",
         "resolution_note": null,
@@ -116,7 +36,7 @@
         "actor_role": "admin",
         "created_at": "TIME+0.000000s",
         "entry_hash": "HASH",
-        "id": "UUID-9",
+        "id": "UUID-4",
         "metadata": {},
         "organization_id": "tenant_a",
         "prev_hash": "GENESIS",
@@ -128,7 +48,7 @@
         "actor_role": "admin",
         "created_at": "TIME+0.000002s",
         "entry_hash": "HASH",
-        "id": "UUID-10",
+        "id": "UUID-5",
         "metadata": {},
         "organization_id": "tenant_a",
         "prev_hash": "HASH",
@@ -405,131 +325,6 @@
     "total": 3,
     "truncated": false
   },
-  "case_detail": {
-    "candidate_count": 3,
-    "case": {
-      "allowed_tools": [],
-      "artifacts": [],
-      "assessment_format": "analysis_simulation",
-      "blueprint_summary": {
-        "dataset_names": [],
-        "deliverable_types": [],
-        "part_titles": [],
-        "rubric_dimension_keys": [],
-        "workspace_modes": []
-      },
-      "blueprint_validation": {
-        "errors": [],
-        "status": "draft",
-        "validated_at": null,
-        "warnings": []
-      },
-      "context_pack_id": null,
-      "created_at": "TIME+2.000000s",
-      "datasets": [],
-      "id": "CASE",
-      "metrics": [],
-      "organization_id": "tenant_a",
-      "parts": [],
-      "scenario": "Complete the test assessment.",
-      "simulator_block_ids": [
-        "analysis_core"
-      ],
-      "simulator_template_id": null,
-      "simulator_tool_ids": [
-        "copilot"
-      ],
-      "source_pack_id": null,
-      "status": "published",
-      "title": "Test assessment",
-      "updated_at": "TIME+2.000000s",
-      "version": "v1"
-    },
-    "category": "Analysis Simulation",
-    "deliverables": [],
-    "difficulty": null,
-    "duration_minutes": 45,
-    "median_score_out_of_5": 4,
-    "retired_score_excluded_count": 0,
-    "rubric_dimensions": [
-      {
-        "description": "Produces a useful deliverable.",
-        "key": "description",
-        "label": "Description",
-        "weight": "100%"
-      }
-    ],
-    "source_pack": null,
-    "task_families": [
-      {
-        "activated_at": "TIME+2.000000s",
-        "case_id": "CASE",
-        "data_pack_contract_version": "1.0",
-        "flow_config": {
-          "allow_single_attempt": true,
-          "attempt_mode": "single_attempt",
-          "attempts": [
-            {
-              "assessment_template_id": null,
-              "key": "attempt_1",
-              "pack_variant": "baseline",
-              "rubric_behavior": "baseline",
-              "rubric_id": "UUID-3",
-              "source_pack_id": "UUID-4",
-              "task_variant_id": "UUID-2"
-            }
-          ],
-          "scoring_binding": {
-            "binding_sha256": "aa619117abd8b23878de32601abea37b4d4b1e3c56f7320030ae9463f57422c2",
-            "facts_sha256": "88e0e064308ceb10677a6deec05a8d47706124e22eb5abd98370dd73efd48ce7",
-            "id": "study1"
-          },
-          "scoring_protocol": "steps_v1"
-        },
-        "generation_diagnostics": {},
-        "governance_policy": {},
-        "id": "FAMILY",
-        "rubric": null,
-        "rubric_id": "UUID-3",
-        "status": "published",
-        "template_lifecycle_status": "draft",
-        "validity_review": null,
-        "variants": [
-          {
-            "artifact_refs": [],
-            "deliverables": [],
-            "difficulty_level": null,
-            "estimated_minutes": null,
-            "id": "UUID-2",
-            "prompt": "Complete the assessment task.",
-            "round_hint": null,
-            "skill": null
-          }
-        ],
-        "version": 1
-      }
-    ]
-  },
-  "cases": {
-    "items": [
-      {
-        "blueprint_validation_status": "draft",
-        "candidate_count": 3,
-        "category": "Analysis Simulation",
-        "difficulty": null,
-        "duration_minutes": 45,
-        "id": "CASE",
-        "median_score_out_of_5": 4,
-        "published_task_family_count": 1,
-        "retired_score_excluded_count": 0,
-        "status": "published",
-        "task_family_count": 1,
-        "title": "Test assessment",
-        "updated_at": "TIME+2.000000s",
-        "version": "v1"
-      }
-    ]
-  },
   "cohorts": {
     "cohorts": [
       {
@@ -608,54 +403,6 @@
     ],
     "scored_session_count": 2
   },
-  "fairness": [
-    [
-      {
-        "needs_human_review": false,
-        "overall_score": 0.7,
-        "session_id": "SESSION-1"
-      },
-      {
-        "needs_human_review": false,
-        "overall_score": 0.7,
-        "session_id": "SESSION-0"
-      }
-    ],
-    0,
-    0
-  ],
-  "fairness_list": [
-    {
-      "created_at": "TIME+1.000000s",
-      "created_by": null,
-      "evidence_refs": {
-        "analyzed_session_ids": []
-      },
-      "id": "UUID-5",
-      "organization_id": "tenant_a",
-      "request_id": null,
-      "scope": "tenant_all",
-      "score_status": null,
-      "status": "completed",
-      "submitted_job_id": null,
-      "summary": {},
-      "target_session_id": null
-    },
-    {
-      "created_at": "TIME+0.000000s",
-      "created_by": null,
-      "evidence_refs": {},
-      "id": "UUID-6",
-      "organization_id": "tenant_a",
-      "request_id": null,
-      "scope": "tenant_all",
-      "score_status": "scoring_protocol_retired",
-      "status": "completed",
-      "submitted_job_id": null,
-      "summary": null,
-      "target_session_id": null
-    }
-  ],
   "queue": {
     "items": [
       {
@@ -701,153 +448,6 @@
         "updated_at": "TIME+0.000000s"
       }
     ]
-  },
-  "reports": {
-    "histogram": [
-      {
-        "count": 0,
-        "score_out_of_5": 0
-      },
-      {
-        "count": 0,
-        "score_out_of_5": 1
-      },
-      {
-        "count": 0,
-        "score_out_of_5": 2
-      },
-      {
-        "count": 0,
-        "score_out_of_5": 3
-      },
-      {
-        "count": 2,
-        "score_out_of_5": 4
-      },
-      {
-        "count": 0,
-        "score_out_of_5": 5
-      }
-    ],
-    "items": [
-      {
-        "candidate_email": "PARTICIPANT-1@example.test",
-        "candidate_id": "SESSION-1",
-        "candidate_label": "PARTICIPANT-1",
-        "case_id": "CASE",
-        "case_title": "Test assessment",
-        "category": "Analysis Simulation",
-        "date": "TIME+0.000000s",
-        "review_status": "awaiting_review",
-        "score_out_of_5": 4,
-        "score_status": null,
-        "session_id": "SESSION-1"
-      },
-      {
-        "candidate_email": "PARTICIPANT-0@example.test",
-        "candidate_id": "SESSION-0",
-        "candidate_label": "PARTICIPANT-0",
-        "case_id": "CASE",
-        "case_title": "Test assessment",
-        "category": "Analysis Simulation",
-        "date": "TIME+0.000000s",
-        "review_status": "awaiting_review",
-        "score_out_of_5": 4,
-        "score_status": null,
-        "session_id": "SESSION-0"
-      }
-    ],
-    "stats": {
-      "awaiting_review": 2,
-      "in_review": 0,
-      "median_score_out_of_5": 4,
-      "p25_score_out_of_5": 4,
-      "p75_score_out_of_5": 4,
-      "retired_score_excluded_count": 0,
-      "review_complete": 0,
-      "total": 2
-    },
-    "total": 2,
-    "total_runs_scanned": 1,
-    "truncated": false
-  },
-  "reviewer": {
-    "activity": [
-      {
-        "meta": "3.0 \u00b7 Test assessment",
-        "obj": "PARTICIPANT-1",
-        "tone": "neutral",
-        "ts": "just now",
-        "verb": "scored"
-      },
-      {
-        "meta": "3.0 \u00b7 Test assessment",
-        "obj": "PARTICIPANT-0",
-        "tone": "neutral",
-        "ts": "just now",
-        "verb": "scored"
-      }
-    ],
-    "cohorts": [
-      {
-        "count_label": "2 / 2",
-        "id": "default"
-      }
-    ],
-    "dim_bias": [
-      {
-        "delta": "+0.00",
-        "delta_numeric": 0.0,
-        "label": "Description",
-        "n": 2,
-        "note": "Within tolerance"
-      }
-    ],
-    "header": {
-      "badge_id": "r-staff",
-      "email_local": "staff",
-      "initials": "S",
-      "level": "L1",
-      "level_label": "L1 reviewer \u00b7 2 reviewed",
-      "meta_line": "1 active cohorts \u00b7 last scored just now",
-      "name": "Staff",
-      "reviewer_id": "staff",
-      "status": "onboarding"
-    },
-    "kpis": [
-      {
-        "label": "Submissions",
-        "sub": "reviewed in current tenant",
-        "tone": "neutral",
-        "value": "2"
-      },
-      {
-        "label": "Median score",
-        "sub": "of 5",
-        "tone": "neutral",
-        "value": "3"
-      },
-      {
-        "label": "Disputes raised",
-        "sub": "anchor disputes unavailable",
-        "tone": "neutral",
-        "value": "0"
-      },
-      {
-        "label": "Disputes upheld",
-        "sub": "not yet tracked",
-        "tone": "neutral",
-        "value": "0 / 0"
-      }
-    ],
-    "queue": {
-      "done_count": 2,
-      "done_of": 2,
-      "eta_label": "n/a",
-      "pending": 0
-    },
-    "top_anchors": [],
-    "retired_score_excluded_count": 0
   },
   "run": {
     "participants": [

@@ -1,4 +1,4 @@
-from helpers import valid_publish_payload
+from helpers import FIXTURE_GENERATE, valid_publish_payload
 from app.services.jobs import process_jobs_until_empty
 from bound_family import publish_bound
 
@@ -387,90 +387,8 @@ def test_generate_case_rejects_unvalidated_explicit_builder_draft(client, admin_
     response = client.post(
         f"/v1/cases/{created.json()['id']}/generate",
         headers={**admin_headers, "Idempotency-Key": "draft-builder-generate"},
+        json=FIXTURE_GENERATE,
     )
 
     assert response.status_code == 409
     assert response.json()["error_code"] == "case_blueprint_not_validated"
-
-
-def test_generate_case_uses_role_tailored_framework_rubric_for_facilitator_simulation(
-    client, admin_headers, reviewer_headers
-):
-    source_pack_id = _approved_source_pack_id(client, admin_headers, "blueprint-rubric")
-    created = client.post(
-        "/v1/cases",
-        headers=admin_headers,
-        json={
-            "title": "Facilitator Feedback Builder Case",
-            "scenario": "Review learner work and rewrite facilitator feedback without outsourcing judgment.",
-            "simulator_block_ids": ["written_feedback_review"],
-            "simulator_tool_ids": ["dashboard_workspace", "copilot"],
-            "source_pack_id": source_pack_id,
-        },
-    )
-    assert created.status_code == 201
-    case_id = created.json()["id"]
-    validated = client.post(f"/v1/cases/{case_id}/validate", headers=admin_headers)
-    assert validated.status_code == 200
-
-    gen = client.post(
-        f"/v1/cases/{case_id}/generate",
-        headers={**admin_headers, "Idempotency-Key": "facilitator-builder-generate"},
-    )
-    assert gen.status_code == 202
-    result = _job_result(client, gen.json()["job_id"], admin_headers)
-
-    task_family = result["task_family"]
-    rubric = result["rubric"]
-    assert task_family["generation_diagnostics"]["blueprint_summary"]["workspace_modes"] == ["dashboard"]
-    assert all(variant["skill"] in {"feedback", "judgment", "communication"} for variant in task_family["variants"])
-    dimensions = rubric["dimensions"]
-    assert {item["key"] for item in dimensions} == {
-        "delegation",
-        "description",
-        "discernment",
-        "diligence",
-        "deliver",
-    }
-    assert {item["key"]: item["weight"] for item in dimensions} == {
-        "delegation": 1.0,
-        "description": 1.0,
-        "discernment": 1.0,
-        "diligence": 1.0,
-        "deliver": 1.0,
-    }
-    assert all(item["score_role"] == "primary" for item in dimensions)
-    for dimension in dimensions:
-        assert dimension["anchor"]
-        assert dimension["evaluation_points"]
-        assert dimension["evidence_signals"]
-        assert dimension["common_failure_modes"]
-        assert {"1", "5"} <= set(dimension["score_bands"])
-
-    review = client.post(
-        f"/v1/task-families/{task_family['id']}/review",
-        headers=reviewer_headers,
-        json={"decision": "approve", "review_note": "ready"},
-    )
-    assert review.status_code == 200
-    publish = publish_bound(
-        client, task_family['id'],
-        headers=reviewer_headers,
-        json=valid_publish_payload(),
-    )
-    assert publish.status_code == 200
-
-    session = client.post(
-        "/v1/sessions",
-        headers=admin_headers,
-        json={
-            "task_family_id": task_family["id"],
-            "candidate_id": "candidate_1",
-            "policy": {"raw_content_opt_in": False},
-        },
-    )
-    assert session.status_code == 201
-
-    detail = client.get(f"/v1/sessions/{session.json()['id']}", headers=admin_headers)
-    assert detail.status_code == 200
-    assert detail.json()["workspace_modes"] == ["dashboard"]

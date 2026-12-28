@@ -16,11 +16,11 @@ from app.repositories.runtime import case_repository, session_repository
 from app.services import jobs, score_job, steps_scoring
 from app.services.job_errors import job_error_code, job_error_detail, stored_job_error_detail
 from bound_family import STUDY1_BINDING
-from helpers import create_frozen_session, create_validated_case, ensure_job_run, valid_publish_payload
+from helpers import FIXTURE_GENERATE, create_frozen_session, create_validated_case, ensure_job_run, valid_publish_payload
 from retired_rows import MOVES, RETIRED, detail, label, plant_family_protocol
 from scenario_bundle_fixtures import bundle_library, family_row, import_bundle, imported, push, smoke_bundle  # noqa: F401
 from test_authored_manifest_generation import _authored_content, _load_script, _TestPipelineClient, _write_manifest
-from test_generator_intake_to_draft import _intake_payload
+from generated_family import AUTHORED_DRAFT, _intake_payload
 
 # The retired values that a request can name: every stored kind except the missing key.
 NAMED = [protocol for protocol in RETIRED if protocol is not None]
@@ -88,28 +88,6 @@ def test_a_stored_family_of_any_retired_kind_lists_and_never_reads_as_steps_v1(c
     served = next(item for item in listed.json()["items"] if item["id"] == str(family_id))
     for body in (served, read.json()):
         assert body["flow_config"].get("scoring_protocol") == protocol
-
-
-# This route is absent, so routing cannot depend on the stored protocol or payload mode.
-@pytest.mark.parametrize("protocol,mode", [
-    pytest.param(MOVES, "fixture", id="fixture-moves_v1"),
-    pytest.param("steps_v1", "live", id="live-steps_v1"),
-])
-def test_the_staff_score_endpoint_is_gone_and_submits_no_job(client, reviewer_headers, protocol, mode):
-    # L539: steps_v1 runs only live scoring, so no staff score mode is left and nothing repoints score_job_id.
-    session = _session(protocol, status="scored")
-    with SessionLocal() as db:
-        jobs_before = db.query(JobRunModel).count()
-
-    response = client.post(
-        f"/v1/sessions/{session.id}/score",
-        headers={**reviewer_headers, "Idempotency-Key": f"gone-{label(protocol)}-{mode}"},
-        json={"mode": mode},
-    )
-
-    assert response.status_code == 404, response.text
-    with SessionLocal() as db:
-        assert db.query(JobRunModel).count() == jobs_before
 
 
 def _published_minted_family(client, admin_headers, tmp_path: Path):
@@ -183,7 +161,7 @@ def _draft(client, admin_headers, protocol, key: str):
     return client.post(
         f"/v1/business-context/packs/{pack['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": key},
-        json={"variant_count": 5, "flow_config": {"scoring_protocol": protocol}},
+        json={**AUTHORED_DRAFT, "flow_config": {"scoring_protocol": protocol}},
     )
 
 
@@ -221,7 +199,8 @@ def test_a_case_generated_family_without_a_unit_is_refused_at_publish(client, ad
         },
     ).json()["id"]
     job_id = client.post(
-        f"/v1/cases/{case_id}/generate", headers={**admin_headers, "Idempotency-Key": "unbound"}
+        f"/v1/cases/{case_id}/generate", headers={**admin_headers, "Idempotency-Key": "unbound"},
+                                         json=FIXTURE_GENERATE
     ).json()["job_id"]
     jobs.process_jobs_until_empty()
     family_id = client.get(f"/v1/jobs/{job_id}/result", headers=admin_headers).json()["result"]["task_family"]["id"]

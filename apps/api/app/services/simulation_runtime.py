@@ -26,6 +26,7 @@ from app.services.platform_templates import DETAILS_BY_TEMPLATE_ID
 ASSESSMENT_CORE_TASK_TEMPLATE_ID = "tpl_assessment_core_task"
 ASSESSMENT_SURVEY_SIGNAL_TEMPLATE_ID = "tpl_assessment_survey_signal_v1"
 ASSESSMENT_SURVEY_SIGNAL_ATTEMPT_2_TEMPLATE_ID = "tpl_assessment_survey_signal_v1_attempt_2"
+EVIDENCE_AUDIT_TEMPLATE_ID = "tpl_evidence_audit_v1"
 ASSESSMENT_SURVEY_SIGNAL_TEMPLATE_IDS = (
     ASSESSMENT_SURVEY_SIGNAL_TEMPLATE_ID,
     ASSESSMENT_SURVEY_SIGNAL_ATTEMPT_2_TEMPLATE_ID,
@@ -33,10 +34,8 @@ ASSESSMENT_SURVEY_SIGNAL_TEMPLATE_IDS = (
 
 
 def known_assessment_template_ids() -> set[str]:
-    from app.services.source_packs import SYNTHETIC_MOCK_BUILDERS
-
-    return {ASSESSMENT_CORE_TASK_TEMPLATE_ID, *ASSESSMENT_SURVEY_SIGNAL_TEMPLATE_IDS,
-        *TEMPLATE_INDEX, *DETAILS_BY_TEMPLATE_ID, *SYNTHETIC_MOCK_BUILDERS}
+    return {ASSESSMENT_CORE_TASK_TEMPLATE_ID, *ASSESSMENT_SURVEY_SIGNAL_TEMPLATE_IDS, EVIDENCE_AUDIT_TEMPLATE_ID,
+        *TEMPLATE_INDEX, *DETAILS_BY_TEMPLATE_ID}
 
 # Candidate-visible launch context the survey case explicitly tells the analyst to
 # read (06_market_launch_notes.md). It is an intentional NON-answer distractor

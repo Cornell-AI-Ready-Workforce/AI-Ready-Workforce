@@ -31,7 +31,6 @@ from app.services.scenario_manifest import build_intake_payload, check_material_
 from app.services.scenario_materials import authored_material_content, validate_material_metadata
 from app.services.scenario_material_profiles import check_authored_material_profile
 from app.services.scoring_unit_checks import ScoringUnitError, check_scoring_unit
-from app.services.source_packs import AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN
 
 _PUBLISH_KEYS = {'approver_note', 'validity_review', 'governance_policy'}
 
@@ -246,8 +245,7 @@ def _build(bundle, *, user, version, bundle_digest, refuse_unknown_flow_keys, ex
     case = validate_case_blueprint(case)
     packs: dict[UUID, SourcePack] = {}
     for attempt in flow.attempts:
-        scaffold = _build_source_pack(context, user, pack_variant=attempt.pack_variant,
-                                      source_pack_origin=AUTHORED_MANIFEST_SOURCE_PACK_ORIGIN)
+        scaffold = _build_source_pack(context, user, pack_variant=attempt.pack_variant)
         previous = previous_packs.get(attempt.key)
         pack = scaffold.model_copy(update={
             'id': pack_ids[attempt.key], 'materials': groups[attempt.key],

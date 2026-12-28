@@ -39,40 +39,6 @@ class HtmlWorkSurface(BaseModel):
     )
 
 
-SurfaceMessageType = Literal[
-    "aiw.surface.ready",
-    "aiw.surface.event",
-    "aiw.surface.state_patch",
-    "aiw.surface.submission",
-    "aiw.surface.validation_error",
-]
-
-
-class SurfaceMessageEnvelope(BaseModel):
-    type: SurfaceMessageType
-    surface_id: str | None = None
-    stage_id: str | None = None
-    deliverable_id: str | None = None
-    event_name: str | None = None
-    payload: dict[str, Any] = Field(default_factory=dict)
-    state_patch: dict[str, Any] = Field(default_factory=dict)
-    outputs: dict[str, Any] = Field(default_factory=dict)
-    final_response: str | None = None
-    validation_errors: list[str] = Field(default_factory=list)
-
-    @model_validator(mode="after")
-    def validate_message_shape(self) -> "SurfaceMessageEnvelope":
-        if self.type == "aiw.surface.event" and not (self.event_name or "").strip():
-            raise ValueError("event_name is required for aiw.surface.event")
-        if self.type == "aiw.surface.state_patch" and not self.state_patch:
-            raise ValueError("state_patch is required for aiw.surface.state_patch")
-        if self.type == "aiw.surface.submission" and not self.outputs and not (self.final_response or "").strip():
-            raise ValueError("outputs or final_response is required for aiw.surface.submission")
-        if self.type == "aiw.surface.validation_error" and not self.validation_errors:
-            raise ValueError("validation_errors is required for aiw.surface.validation_error")
-        return self
-
-
 class SimulationStageSpec(BaseModel):
     id: str
     title: str

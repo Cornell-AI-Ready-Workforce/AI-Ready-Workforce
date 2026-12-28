@@ -2,21 +2,15 @@ from __future__ import annotations
 
 import json
 import re
-from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Sequence, TypedDict
+from typing import Any, Iterable, Sequence, TypedDict
 
-from app.providers import get_codesign_provider
-from app.providers.llm_call_context import LLMCallContext
-from app.schemas.task_families import GenerationResult, ModelInvocationTrace
+from app.schemas.task_families import GenerationResult
 from app.schemas.cases import (
     CaseSpec,
     Rubric,
     RubricDimension,
     TaskVariant,
-)
-from app.schemas.source_packs import (
-    SourcePackMaterial,
 )
 from app.schemas.task_families import (
     TaskFamily,
@@ -26,8 +20,7 @@ from app.services.platform_templates import EXPECTED_EVENTS, ASSESSMENT_EXPECTED
 from app.services.case_blueprints import compile_case_blueprint
 
 MIN_VARIANT_JACCARD_DISTANCE = 0.18
-DEFAULT_LIVE_VARIANT_COUNT = 12
-MIN_VARIANT_COUNT = 5
+DEFAULT_VARIANT_COUNT = 12
 MAX_VARIANT_COUNT = 20
 VARIANT_DIFFICULTY_LEVELS = ("foundation", "intermediate", "advanced", "expert", "capstone")
 VARIANT_MIN_ESTIMATED_MINUTES = 5
@@ -79,14 +72,6 @@ CANDIDATE_PROMPT_SCAFFOLDING_PHRASES = {
     "scoring dimension",
     "work simulation task",
 }
-CANDIDATE_MATERIAL_SCAFFOLDING_PHRASES = CANDIDATE_PROMPT_SCAFFOLDING_PHRASES - {"focus on"}
-HARNESS_OWNED_MATERIAL_IDS = {
-    "ai_use_policy",
-    "hidden_ground_truth",
-    "known_failure_cases",
-    "stakeholder_brief",
-}
-MIN_SYNTHESIZED_CONTENT_WORDS = 8
 MAX_GUARD_OVERLAP_DETAIL_CHARS = 160
 GROUNDING_STOPWORDS = {
     "after",
@@ -323,28 +308,6 @@ def _assert_no_cross_channel_rubric_leakage(
         )
 
 
-def _assert_no_reviewer_grounding_leakage(
-    candidate_visible_text: Iterable[str],
-    reviewer_only_text: Mapping[str, Iterable[str]],
-    *,
-    allowed_shared_text: Iterable[str],
-    allowed_identifier_tokens: set[str],
-) -> None:
-    candidate_values = list(candidate_visible_text)
-    for field, field_values in reviewer_only_text.items():
-        overlap = _unexpected_text_overlap(
-            candidate_values,
-            field_values,
-            allowed_shared_text=allowed_shared_text,
-            allowed_identifier_tokens=allowed_identifier_tokens,
-        )
-        if overlap is not None:
-            raise ValueError(
-                "candidate_prompt_leakage_detected:reviewer_grounding_overlap:"
-                f"{field}:{_guard_overlap_detail(overlap)}"
-            )
-
-
 def _candidate_prompt_leakage_hits(text: str) -> list[str]:
     lowered = text.lower()
     return sorted(phrase for phrase in CANDIDATE_PROMPT_LEAKAGE_PHRASES if phrase in lowered)
@@ -367,24 +330,6 @@ def _assert_no_candidate_prompt_scaffolding(prompts: Iterable[str]) -> None:
         raise ValueError(f"candidate_prompt_scaffolding_detected:{','.join(sorted(hits))}")
 
 
-def _assert_no_candidate_material_scaffolding(materials: Iterable[str]) -> None:
-    hits: set[str] = set()
-    for material in materials:
-        lowered = material.lower()
-        hits.update(
-            phrase for phrase in CANDIDATE_MATERIAL_SCAFFOLDING_PHRASES if phrase in lowered
-        )
-    if hits:
-        raise ValueError(f"candidate_prompt_scaffolding_detected:{','.join(sorted(hits))}")
-
-
-def _artifact_summary(case: CaseSpec) -> str:
-    artifact_types = Counter(item.get("type", "unknown") for item in case.artifacts)
-    if not artifact_types:
-        return "artifacts:none"
-    return ", ".join(f"{artifact}:{count}" for artifact, count in sorted(artifact_types.items()))
-
-
 def _source_grounding_hint(case: CaseSpec) -> str:
     artifact_types = sorted(
         {
@@ -402,103 +347,6 @@ def _source_grounding_hint(case: CaseSpec) -> str:
     return " ".join(parts)
 
 
-def _material_id(value: str, *, fallback: str) -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "_", value.strip().lower())
-    cleaned = re.sub(r"_+", "_", cleaned).strip("_")
-    return cleaned[:64] or fallback
-
-
-def _material_hint_payloads(
-    material_synthesis_context: Mapping[str, Any],
-) -> list[dict[str, str]]:
-    raw_hints = material_synthesis_context.get("materials_hints")
-    if not isinstance(raw_hints, list):
-        raise ValueError("material_synthesis_context_invalid:materials_hints")
-    hints: list[dict[str, str]] = []
-    for item in raw_hints:
-        if not isinstance(item, Mapping):
-            raise ValueError("material_synthesis_context_invalid:materials_hints")
-        name = item.get("name")
-        hint = item.get("hint")
-        if (
-            not isinstance(name, str)
-            or not name.strip()
-            or not isinstance(hint, str)
-            or not hint.strip()
-        ):
-            raise ValueError("material_synthesis_context_invalid:materials_hints")
-        hints.append({"name": name.strip(), "hint": hint.strip()})
-    return hints
-
-
-def _material_synthesis_specs(
-    case: CaseSpec,
-    material_synthesis_context: dict[str, Any],
-) -> list[dict[str, str]]:
-    role_focus = str(material_synthesis_context.get("role_focus") or case.title).strip()
-    job_description = str(material_synthesis_context.get("job_description") or "").strip()
-    core_task_work = str(
-        material_synthesis_context.get("core_task_description") or case.scenario
-    ).strip()
-    specs: list[dict[str, str]] = [
-        {
-            "id": "stakeholder_brief",
-            "title": "Employer intake brief",
-            "artifact_name": "Employer intake brief",
-            "artifact_type": "md",
-            "grounding_hint": " ".join(
-                part for part in (role_focus, job_description, core_task_work) if part
-            ),
-        }
-    ]
-
-    hints = _material_hint_payloads(material_synthesis_context)
-    if len(hints) != len(case.artifacts):
-        raise ValueError("material_synthesis_context_artifact_count_mismatch")
-    seen_ids = set(HARNESS_OWNED_MATERIAL_IDS)
-    for index, (hint, artifact) in enumerate(zip(hints, case.artifacts, strict=True)):
-        raw_artifact_name = artifact.get("name")
-        artifact_name = (
-            raw_artifact_name.strip()
-            if isinstance(raw_artifact_name, str)
-            else ""
-        )
-        if (
-            not artifact_name
-            or (
-                isinstance(raw_artifact_name, str)
-                and any(
-                    character.isspace()
-                    for character in raw_artifact_name
-                )
-            )
-            or "/" in artifact_name
-            or "\\" in artifact_name
-            or "." not in artifact_name
-            or not artifact_name.rsplit(".", 1)[0]
-            or not artifact_name.rsplit(".", 1)[1]
-        ):
-            raise ValueError(f"material_synthesis_artifact_name_invalid:{index + 1}")
-        artifact_type = str(artifact.get("type") or "md").strip() or "md"
-        base_id = _material_id(artifact_name, fallback=f"intake_material_{index + 1}")
-        material_id = base_id
-        suffix = 2
-        while material_id in seen_ids:
-            material_id = f"{base_id}_{suffix}"
-            suffix += 1
-        seen_ids.add(material_id)
-        specs.append(
-            {
-                "id": material_id,
-                "title": artifact_name,
-                "artifact_name": artifact_name,
-                "artifact_type": artifact_type,
-                "grounding_hint": hint["hint"],
-            }
-        )
-    return specs
-
-
 def _synthesis_words(value: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", value.lower())
 
@@ -510,137 +358,6 @@ def _grounding_terms(values: Iterable[str]) -> set[str]:
         for word in _synthesis_words(value)
         if len(word) >= 4 and word not in GROUNDING_STOPWORDS
     }
-
-
-def _validate_grounded_synthesis_text(
-    content: str,
-    *,
-    grounding_values: Iterable[str],
-    incomplete_error: str,
-    ungrounded_error: str,
-) -> None:
-    words = _synthesis_words(content)
-    if len(words) < MIN_SYNTHESIZED_CONTENT_WORDS:
-        raise ValueError(incomplete_error)
-    expected_terms = _grounding_terms(grounding_values)
-    if expected_terms and expected_terms.isdisjoint(words):
-        raise ValueError(ungrounded_error)
-
-
-def _validate_synthesized_materials(
-    payload: dict,
-    *,
-    material_specs: list[dict[str, str]],
-) -> list[SourcePackMaterial]:
-    raw_materials = payload.get("materials")
-    if not isinstance(raw_materials, list) or not raw_materials:
-        raise ValueError("material_synthesis_missing:materials")
-
-    by_id: dict[str, str] = {}
-    for index, raw_material in enumerate(raw_materials):
-        if not isinstance(raw_material, dict):
-            raise ValueError(f"material_synthesis_invalid_json:material_{index}_not_an_object")
-        raw_material_id = raw_material.get("id")
-        material_id = raw_material_id.strip() if isinstance(raw_material_id, str) else ""
-        if not material_id:
-            raise ValueError(f"material_synthesis_incomplete:material_{index}:id")
-        if material_id in by_id:
-            raise ValueError(f"material_synthesis_duplicate:{material_id}")
-        raw_content = raw_material.get("content")
-        content = raw_content.strip() if isinstance(raw_content, str) else ""
-        if not content:
-            raise ValueError(f"material_synthesis_incomplete:{material_id}:content")
-        by_id[material_id] = content
-
-    expected_ids = {spec["id"] for spec in material_specs}
-    for material_id in by_id:
-        if material_id not in expected_ids:
-            raise ValueError(f"material_synthesis_unexpected:{material_id}")
-    for material_id in (spec["id"] for spec in material_specs):
-        if material_id not in by_id:
-            raise ValueError(f"material_synthesis_missing:{material_id}")
-    for spec in material_specs:
-        material_id = spec["id"]
-        _validate_grounded_synthesis_text(
-            by_id[material_id],
-            grounding_values=spec.values(),
-            incomplete_error=f"material_synthesis_incomplete:{material_id}:content",
-            ungrounded_error=f"material_synthesis_ungrounded:{material_id}",
-        )
-
-    raw_hidden_ground_truth = payload.get("hidden_ground_truth")
-    hidden_ground_truth = (
-        raw_hidden_ground_truth.strip() if isinstance(raw_hidden_ground_truth, str) else ""
-    )
-    if not hidden_ground_truth:
-        error = (
-            "material_synthesis_missing:hidden_ground_truth"
-            if raw_hidden_ground_truth is None
-            else "material_synthesis_incomplete:hidden_ground_truth"
-        )
-        raise ValueError(error)
-    raw_failure_cases = payload.get("known_failure_cases")
-    if not isinstance(raw_failure_cases, list) or not raw_failure_cases:
-        raise ValueError("material_synthesis_missing:known_failure_cases")
-    if any(not isinstance(item, str) or not item.strip() for item in raw_failure_cases):
-        raise ValueError("material_synthesis_incomplete:known_failure_cases")
-    failure_cases = [item.strip() for item in raw_failure_cases]
-    all_grounding_values = [value for spec in material_specs for value in spec.values()]
-    _validate_grounded_synthesis_text(
-        hidden_ground_truth,
-        grounding_values=all_grounding_values,
-        incomplete_error="material_synthesis_incomplete:hidden_ground_truth",
-        ungrounded_error="material_synthesis_ungrounded:hidden_ground_truth",
-    )
-    for failure_case in failure_cases:
-        _validate_grounded_synthesis_text(
-            failure_case,
-            grounding_values=all_grounding_values,
-            incomplete_error="material_synthesis_incomplete:known_failure_cases",
-            ungrounded_error="material_synthesis_ungrounded:known_failure_cases",
-        )
-
-    synthesized: list[SourcePackMaterial] = []
-    for spec in material_specs:
-        synthesized.append(
-            SourcePackMaterial(
-                id=spec["id"],
-                title=spec["title"],
-                content=by_id[spec["id"]],
-                metadata={
-                    "candidate_visible": True,
-                    "source": "worker_codesign_synthesis",
-                    "artifact_name": spec["artifact_name"],
-                    "artifact_type": spec["artifact_type"],
-                },
-            )
-        )
-    synthesized.extend(
-        [
-            SourcePackMaterial(
-                id="hidden_ground_truth",
-                title="Reviewer-only grounding notes",
-                content=hidden_ground_truth,
-                metadata={
-                    "candidate_visible": False,
-                    "visibility": "staff_only",
-                    "source": "worker_codesign_synthesis",
-                },
-            ),
-            SourcePackMaterial(
-                id="known_failure_cases",
-                title="Known failure cases",
-                content="\n".join(f"- {item}" for item in failure_cases),
-                metadata={
-                    "candidate_visible": False,
-                    "visibility": "staff_and_reviewer",
-                    "source": "worker_codesign_synthesis",
-                    "failure_cases": failure_cases,
-                },
-            ),
-        ]
-    )
-    return synthesized
 
 
 def _grounding_coverage_score(case: CaseSpec, prompts: list[str]) -> float:
@@ -679,141 +396,12 @@ def _grounding_coverage_score(case: CaseSpec, prompts: list[str]) -> float:
 
 def _resolve_variant_count(
     variant_count: int | None,
-    *,
-    minimum: int = MIN_VARIANT_COUNT,
 ) -> int:
     if variant_count is None:
-        return DEFAULT_LIVE_VARIANT_COUNT
-    if variant_count < minimum or variant_count > MAX_VARIANT_COUNT:
+        return DEFAULT_VARIANT_COUNT
+    if variant_count < 1 or variant_count > MAX_VARIANT_COUNT:
         raise ValueError(f"variant_count_out_of_range:{variant_count}")
     return variant_count
-
-
-def _variant_request_prompt(
-    case: CaseSpec,
-    *,
-    blueprint: Any,
-    artifact_summary: str,
-    source_grounding_hint: str,
-    variant_count: int,
-    memory_context: str | None,
-    material_synthesis_context: dict[str, Any] | None,
-    material_specs: list[dict[str, str]],
-) -> str:
-    candidate_prompt_scaffolding_phrases = ", ".join(
-        f'"{phrase}"' for phrase in sorted(CANDIDATE_PROMPT_SCAFFOLDING_PHRASES)
-    )
-    candidate_material_scaffolding_phrases = ", ".join(
-        f'"{phrase}"' for phrase in sorted(CANDIDATE_MATERIAL_SCAFFOLDING_PHRASES)
-    )
-    candidate_scaffolding_instruction = (
-        "Candidate-facing variant prompts must not contain any of these coaching phrases: "
-        f"{candidate_prompt_scaffolding_phrases}. "
-        "Candidate material bodies must not contain any of these coaching phrases: "
-        f"{candidate_material_scaffolding_phrases}.\n"
-        "These bans apply to the prose you write inside prompt and content strings, never to the JSON field "
-        "names in the response schema.\n"
-    )
-    request_spec = {
-        "variant_count": variant_count,
-        "skills": blueprint.skill_plan,
-        "difficulty_levels": list(VARIANT_DIFFICULTY_LEVELS),
-        "estimated_minutes_range": [VARIANT_MIN_ESTIMATED_MINUTES, VARIANT_MAX_ESTIMATED_MINUTES],
-        "artifact_types": sorted(
-            {str(item.get("type", "")).strip() for item in case.artifacts if str(item.get("type", "")).strip()}
-        ),
-        "tool_ids": blueprint.tool_ids,
-    }
-    material_instruction = ""
-    response_schema = (
-        '{"variants": [{"prompt": str, "skill": str, "difficulty_level": str, '
-        '"estimated_minutes": int}, ...]}'
-    )
-    if material_synthesis_context is not None:
-        request_spec["material_synthesis"] = {
-            "role_focus": str(material_synthesis_context.get("role_focus") or "").strip(),
-            "role_context": material_synthesis_context.get("role_context")
-            if isinstance(material_synthesis_context.get("role_context"), dict)
-            else {},
-            "job_description": str(material_synthesis_context.get("job_description") or "").strip(),
-            "core_task_description": str(
-                material_synthesis_context.get("core_task_description") or ""
-            ).strip(),
-            "materials_hints": _material_hint_payloads(
-                material_synthesis_context
-            ),
-            "materials": material_specs,
-        }
-        material_instruction = (
-            "Also synthesize the source-pack bodies named in material_synthesis.materials. Return exactly one "
-            "entry per harness-assigned id; author content only, never ids, visibility, or placeholder metadata. "
-            "Ground every candidate material plus hidden_ground_truth and known_failure_cases in the supplied role "
-            "context, core-task work, and material hints. Every known_failure_cases entry and hidden_ground_truth "
-            "must reference at least one synthesized material by its title or id. Candidate materials must contain "
-            "evidence to inspect, not an answer, scoring guidance, reviewer notes, or rubric language. "
-            "Write hidden_ground_truth and known_failure_cases as reviewer-only text in their own words. "
-            "Do not reuse any complete 4-5-word sentence fragment or any run of 6 or more consecutive words from "
-            "candidate materials or variant prompts, except wording drawn from the supplied case title/scenario, "
-            "role focus/context, job and core-task descriptions, material hints, source-grounding hint, approved "
-            "artifact references, or material specification fields (including the material titles and ids required "
-            "above); reuse such supplied wording verbatim, and when naming several materials, give their titles/ids "
-            "as a comma-separated list.\n"
-        )
-        response_schema = (
-            '{"variants": [{"prompt": str, "skill": str, "difficulty_level": str, '
-            '"estimated_minutes": int}, ...], "materials": [{"id": str, "content": str}, ...], '
-            '"hidden_ground_truth": str, "known_failure_cases": [str, ...]}'
-        )
-    design_angles = "; ".join(blueprint.objective_plan)
-    return (
-        (f"Retrieved memory context:\n{memory_context[:3000]}\n\n" if memory_context else "")
-        + "You are designing candidate-facing task briefs for a core-task work-sample assessment.\n"
-        + f"Case title: {case.title}\n"
-        + f"Scenario: {case.scenario}\n"
-        + f"Artifacts: {artifact_summary}\n"
-        + f"Artifact refs: {', '.join(blueprint.artifact_refs) or 'none named'}\n"
-        + f"Workspace tools: {', '.join(blueprint.tool_ids) or 'none'}\n"
-        + (f"{source_grounding_hint}\n" if source_grounding_hint else "")
-        + f"Design angles to spread across the set: {design_angles}\n"
-        + f"REQUEST_SPEC_JSON: {json.dumps(request_spec, sort_keys=True)}\n"
-        + "Write the exact number of briefs in variant_count. Each brief is the complete text one candidate "
-        + "reads to start working: 2-4 sentences of plain professional language that set the situation, name "
-        + "at least one approved artifact or workspace tool naturally, and state what to hand in.\n"
-        + "Name artifacts by filename. Refer to workspace tools in plain language by their full names "
-        + "(the SQL workspace, the dashboard workspace) — never internal ids with underscores — and make "
-        + "sure every tool in tool_ids is named in at least one brief.\n"
-        + "When a brief names a deliverable, reference it only in the <deliverable_id>.<ext> filename "
-        + "form, for example example_output.csv, and never as a bare internal deliverable id.\n"
-        + "The briefs must be clearly distinct from each other: vary the situation emphasis, the evidence "
-        + "asked for, and the audience. Order them roughly easiest first.\n"
-        + candidate_scaffolding_instruction
-        + "The brief text is candidate-visible: never include meta-instructions, difficulty labels, round "
-        + "numbers, scoring or rubric language, phrases about leakage, or anything addressed to the "
-        + "assessment designer rather than the candidate. Do not embed answers, expected findings, or "
-        + "conclusions in the brief.\n"
-        + "Choose skill from skills, difficulty_level from difficulty_levels, and estimated_minutes inside "
-        + "estimated_minutes_range for each brief; difficulty and duration should reflect the actual scope of "
-        + "the brief, not a formula.\n"
-        + material_instruction
-        + f"Return exactly one valid JSON object, no markdown or code fences: {response_schema}"
-    )
-
-
-def _parse_variant_payload(content: str) -> dict:
-    cleaned = content.strip()
-    if cleaned.startswith("```"):
-        cleaned = re.sub(r"^```[a-zA-Z]*\n?", "", cleaned)
-        cleaned = re.sub(r"\n?```$", "", cleaned).strip()
-    start = cleaned.find("{")
-    if start < 0:
-        raise RuntimeError("variant_generation_invalid_json:no_object_found")
-    try:
-        parsed, _ = json.JSONDecoder().raw_decode(cleaned[start:])
-    except json.JSONDecodeError as exc:
-        raise RuntimeError("variant_generation_invalid_json:decode_error") from exc
-    if not isinstance(parsed, dict):
-        raise RuntimeError("variant_generation_invalid_json:not_an_object")
-    return parsed
 
 
 def _validate_variant_specs(
@@ -857,120 +445,6 @@ def _validate_variant_specs(
             }
         )
     return specs
-
-
-def _rubric_request_prompt(
-    case: CaseSpec,
-    *,
-    blueprint: Any,
-    source_grounding_hint: str,
-    memory_context: str | None,
-    material_synthesis_context: dict[str, Any] | None = None,
-    synthesized_materials: list[SourcePackMaterial] | None = None,
-) -> str:
-    role_summary = case.title
-    role_context_details: dict[str, Any] = {}
-    if material_synthesis_context is not None:
-        role_context = material_synthesis_context.get("role_context")
-        role_context = role_context if isinstance(role_context, dict) else {}
-        role_context_details = {
-            "role_focus": str(material_synthesis_context.get("role_focus") or case.title).strip(),
-            "role_context": role_context,
-            "job_description": str(
-                material_synthesis_context.get("job_description") or case.scenario
-            ).strip(),
-            "core_task_description": str(
-                material_synthesis_context.get("core_task_description") or case.scenario
-            ).strip(),
-            "materials_hints": _material_hint_payloads(
-                material_synthesis_context
-            ),
-        }
-        role_summary = " — ".join(
-            str(value).strip()
-            for value in (
-                role_context_details["role_focus"],
-                role_context.get("business_unit"),
-                role_context.get("role_level"),
-            )
-            if value is not None and str(value).strip()
-        )
-    task_summary = {
-        "title": case.title,
-        "scenario": case.scenario,
-        "skills": blueprint.skill_plan,
-        "tool_ids": blueprint.tool_ids,
-        "deliverables": blueprint.deliverable_types,
-        "artifact_refs": blueprint.artifact_refs,
-    }
-    request_spec = {
-        "required_keys": list(FRAMEWORK_RUBRIC_KEYS),
-        "evidence_signal_vocabulary": list(RUBRIC_EVIDENCE_SIGNAL_VOCABULARY),
-        "role_summary": role_summary,
-        "task_summary": task_summary,
-    }
-    synthesized_context = [
-        {
-            "id": material.id,
-            "title": material.title,
-            "candidate_visible": material.metadata.get("candidate_visible") is True,
-            "content": material.content,
-        }
-        for material in (synthesized_materials or [])
-    ]
-    return (
-        (f"Retrieved memory context:\n{memory_context[:3000]}\n\n" if memory_context else "")
-        + "You are authoring a role-tailored evaluator rubric for a core-task work-sample assessment.\n"
-        + f"Case title: {case.title}\n"
-        + f"Scenario: {case.scenario}\n"
-        + f"Skill plan: {', '.join(blueprint.skill_plan) or 'none'}\n"
-        + f"Workspace tools: {', '.join(blueprint.tool_ids) or 'none'}\n"
-        + f"Deliverables: {', '.join(blueprint.deliverable_types) or 'written response'}\n"
-        + f"Artifact refs: {', '.join(blueprint.artifact_refs) or 'none named'}\n"
-        + (f"{source_grounding_hint}\n" if source_grounding_hint else "")
-        + (
-            f"Role context JSON: {json.dumps(role_context_details, sort_keys=True)}\n"
-            if role_context_details
-            else ""
-        )
-        + (
-            f"Synthesized source-pack context JSON: {json.dumps(synthesized_context, sort_keys=True)}\n"
-            if synthesized_context
-            else ""
-        )
-        + f"RUBRIC_REQUEST_SPEC_JSON: {json.dumps(request_spec, sort_keys=True)}\n"
-        + "Return exactly the required five dimensions, one per required key. Author only anchor, "
-        + "evaluation_points, evidence_signals, common_failure_modes, and score_bands. Do not emit or choose "
-        + "weights or score roles; the harness assigns them. Use only evidence signals from the supplied vocabulary. "
-        + "Write rubric evaluation points and descriptors in the reviewer's own words. Do not reuse any complete "
-        + "4-5-word sentence fragment or any run of 6 or more consecutive words from the separately generated "
-        + "candidate-facing variant prompts or from candidate-visible materials in the Synthesized source-pack "
-        + "context JSON. Referring to deliverables and materials by their short names/ids is allowed; when naming "
-        + "several, give their short names/ids as a comma-separated list.\n"
-        + "Every dimension needs non-empty depth lists and score-band anchors at 1 and 5. Keep reviewer-only "
-        + "grounding out of candidate-visible prose and do not disclose an answer key or hidden scoring content.\n"
-        + 'Return exactly one valid JSON object, no markdown or code fences: {"dimensions": [{"key": str, '
-        + '"anchor": str, "evaluation_points": [str, ...], "evidence_signals": [str, ...], '
-        + '"common_failure_modes": [str, ...], "score_bands": {"1": str, "5": str}}, ...], '
-        + '"failure_modes": [str, ...]}'
-    )
-
-
-def _parse_rubric_payload(content: str) -> dict:
-    cleaned = content.strip()
-    if cleaned.startswith("```"):
-        cleaned = re.sub(r"^```[a-zA-Z]*\n?", "", cleaned)
-        cleaned = re.sub(r"\n?```$", "", cleaned).strip()
-    start = cleaned.find("{")
-    if start < 0:
-        raise RuntimeError("rubric_generation_invalid_json:no_object_found")
-    try:
-        parsed, _ = json.JSONDecoder().raw_decode(cleaned[start:])
-    except json.JSONDecodeError as exc:
-        raise RuntimeError("rubric_generation_invalid_json:decode_error") from exc
-    if not isinstance(parsed, dict):
-        raise RuntimeError("rubric_generation_invalid_json:not_an_object")
-    return parsed
 
 
 def _non_empty_rubric_strings(value: object, *, key: str, field: str) -> list[str]:
@@ -1079,7 +553,7 @@ def validate_authored_content_structure(
     list[tuple[str | None, list[dict[str, Any]]]],
     _ValidatedRubricPayload,
 ]:
-    """Validate the inline authored payload with the model-output validators."""
+    """Validate the inline authored variants and rubric."""
     if not isinstance(authored_content, dict):
         raise ValueError("authored_content_invalid:mapping_required")
     if any(not isinstance(key, str) for key in authored_content):
@@ -1182,7 +656,6 @@ class AuthoredContentValidationError(ValueError):
 class _ValidatedCandidateContent:
     variants: list[TaskVariant]
     variant_prompts: list[str]
-    candidate_text: list[str]
     shared_grounding_text: list[str]
     allowed_identifier_tokens: set[str]
     attempt_variant_ids: dict[str, list[str]]
@@ -1195,9 +668,6 @@ def _build_validated_candidate_content(
     variant_specs_by_attempt: Sequence[
         tuple[str | None, list[dict[str, Any]]]
     ],
-    material_synthesis_context: dict[str, Any] | None,
-    material_specs: list[dict[str, str]],
-    synthesized_materials: list[SourcePackMaterial],
 ) -> _ValidatedCandidateContent:
     variants: list[TaskVariant] = []
     attempt_variant_ids: dict[str, list[str]] = {}
@@ -1226,28 +696,12 @@ def _build_validated_candidate_content(
 
     _assert_variant_diversity(variant.prompt for variant in variants)
     variant_prompts = [variant.prompt for variant in variants]
-    candidate_material_text = [
-        f"{material.title}\n{material.content}"
-        for material in synthesized_materials
-        if material.metadata.get("candidate_visible") is True
-    ]
-    candidate_material_content = [
-        material.content
-        for material in synthesized_materials
-        if material.metadata.get("candidate_visible") is True
-    ]
-    candidate_text = [*variant_prompts, *candidate_material_text]
-    source_grounding_hint = _source_grounding_hint(case)
     shared_grounding_text = [
         case.title,
         case.scenario,
-        source_grounding_hint,
-        json.dumps(material_synthesis_context or {}, sort_keys=True),
-        *(str(value) for value in (material_synthesis_context or {}).values()),
-        f"{str((material_synthesis_context or {}).get('role_focus') or '').strip()} work",
+        _source_grounding_hint(case),
         *blueprint.artifact_refs,
         ", ".join(blueprint.artifact_refs),
-        *(value for spec in material_specs for value in spec.values()),
     ]
     allowed_identifier_text = [
         case.title,
@@ -1256,34 +710,17 @@ def _build_validated_candidate_content(
             for artifact_ref in blueprint.artifact_refs
             if not any(character.isspace() for character in artifact_ref)
         ),
-        *(
-            spec[field]
-            for spec in material_specs
-            for field in ("id", "title", "artifact_name", "artifact_type")
-        ),
     ]
     allowed_identifier_tokens = {
         token
         for value in allowed_identifier_text
         for token in _synthesis_words(value)
     } | SHARED_GROUNDING_CONNECTIVES
-    _assert_no_candidate_prompt_leakage(candidate_text)
+    _assert_no_candidate_prompt_leakage(variant_prompts)
     _assert_no_candidate_prompt_scaffolding(variant_prompts)
-    _assert_no_candidate_material_scaffolding(candidate_material_content)
-    _assert_no_reviewer_grounding_leakage(
-        candidate_text,
-        {
-            material.id: [material.content]
-            for material in synthesized_materials
-            if material.metadata.get("candidate_visible") is not True
-        },
-        allowed_shared_text=shared_grounding_text,
-        allowed_identifier_tokens=allowed_identifier_tokens,
-    )
     return _ValidatedCandidateContent(
         variants=variants,
         variant_prompts=variant_prompts,
-        candidate_text=candidate_text,
         shared_grounding_text=shared_grounding_text,
         allowed_identifier_tokens=allowed_identifier_tokens,
         attempt_variant_ids=attempt_variant_ids,
@@ -1301,7 +738,7 @@ def _build_rubric_from_validated_payload(
     )
     _assert_no_rubric_leakage(rubric)
     _assert_no_cross_channel_rubric_leakage(
-        candidate_content.candidate_text,
+        candidate_content.variant_prompts,
         rubric,
         allowed_shared_text=candidate_content.shared_grounding_text,
         allowed_identifier_tokens=(
@@ -1311,30 +748,12 @@ def _build_rubric_from_validated_payload(
     return rubric
 
 
-def _build_validated_rubric(
-    rubric_payload: dict,
-    *,
-    candidate_content: _ValidatedCandidateContent,
-) -> Rubric:
-    return _build_rubric_from_validated_payload(
-        {
-            "dimensions": _validate_rubric_dimensions(rubric_payload),
-            "failure_modes": _validate_rubric_failure_modes(rubric_payload),
-        },
-        candidate_content=candidate_content,
-    )
-
-
 def _build_generation_result(
     case: CaseSpec,
     *,
     blueprint: Any,
     candidate_content: _ValidatedCandidateContent,
     rubric: Rubric,
-    synthesized_materials: list[SourcePackMaterial],
-    material_synthesis_passed: bool,
-    model_trace: ModelInvocationTrace | None,
-    rubric_model_trace: ModelInvocationTrace | None,
 ) -> GenerationResult:
     leakage_rule_hits = _rubric_leakage_hits(rubric)
     diagnostics: dict[str, Any] = {
@@ -1348,12 +767,7 @@ def _build_generation_result(
         ),
         "blueprint_summary": blueprint.summary().model_dump(mode="json"),
         "bundle_template_id": blueprint.template_id,
-        "material_synthesis_passed": material_synthesis_passed,
     }
-    if rubric_model_trace is not None:
-        diagnostics["rubric_model_trace"] = rubric_model_trace.model_dump(
-            mode="json"
-        )
     if candidate_content.attempt_variant_ids:
         diagnostics["authored_attempt_variant_ids"] = (
             candidate_content.attempt_variant_ids
@@ -1367,8 +781,6 @@ def _build_generation_result(
     return GenerationResult(
         task_family=task_family,
         rubric=rubric,
-        model_trace=model_trace,
-        synthesized_materials=synthesized_materials,
     )
 
 
@@ -1384,7 +796,7 @@ def generate_from_authored_case(
         blueprint = compile_case_blueprint(case)
         if blueprint.validation_errors:
             raise ValueError("; ".join(blueprint.validation_errors))
-        resolved_variant_count = _resolve_variant_count(variant_count, minimum=1)
+        resolved_variant_count = _resolve_variant_count(variant_count)
         variant_specs_by_attempt, rubric_payload = (
             validate_authored_content_structure(
                 authored_content,
@@ -1397,9 +809,6 @@ def generate_from_authored_case(
             case,
             blueprint=blueprint,
             variant_specs_by_attempt=variant_specs_by_attempt,
-            material_synthesis_context=None,
-            material_specs=[],
-            synthesized_materials=[],
         )
         rubric = _build_rubric_from_validated_payload(
             rubric_payload,
@@ -1410,134 +819,8 @@ def generate_from_authored_case(
             blueprint=blueprint,
             candidate_content=candidate_content,
             rubric=rubric,
-            synthesized_materials=[],
-            material_synthesis_passed=False,
-            model_trace=None,
-            rubric_model_trace=None,
         )
     except AuthoredContentValidationError:
         raise
     except (RuntimeError, ValueError) as exc:
         raise AuthoredContentValidationError(str(exc)) from exc
-
-
-def generate_from_case(
-    case: CaseSpec,
-    *,
-    variant_count: int | None = None,
-    model_override: str | None = None,
-    reasoning_effort: str | None = None,
-    thinking_budget_tokens: int | None = None,
-    max_retries: int | None = None,
-    request_timeout_seconds: float | None = None,
-    memory_context: str | None = None,
-    job_id: str | None = None,
-    material_synthesis_context: dict[str, Any] | None = None,
-) -> GenerationResult:
-    provider = get_codesign_provider(
-        tenant_id=case.tenant_id,
-        model_override=model_override,
-        reasoning_effort=reasoning_effort,
-        thinking_budget_tokens=thinking_budget_tokens,
-        max_retries=max_retries,
-        request_timeout_seconds=request_timeout_seconds,
-    )
-    llm_context = LLMCallContext(
-        tenant_id=case.tenant_id,
-        purpose="generate_variant_briefs",
-        job_id=job_id,
-        case_id=str(case.id),
-        case_version=case.version,
-    )
-    blueprint = compile_case_blueprint(case)
-    if blueprint.validation_errors:
-        raise ValueError("; ".join(blueprint.validation_errors))
-    artifact_summary = _artifact_summary(case)
-    source_grounding_hint = _source_grounding_hint(case)
-    material_specs = (
-        _material_synthesis_specs(case, material_synthesis_context)
-        if material_synthesis_context is not None
-        else []
-    )
-
-    resolved_variant_count = _resolve_variant_count(variant_count)
-    request_prompt = _variant_request_prompt(
-        case,
-        blueprint=blueprint,
-        artifact_summary=artifact_summary,
-        source_grounding_hint=source_grounding_hint,
-        variant_count=resolved_variant_count,
-        memory_context=memory_context,
-        material_synthesis_context=material_synthesis_context,
-        material_specs=material_specs,
-    )
-    output = provider.generate_variant(request_prompt, context=llm_context)
-    payload = _parse_variant_payload(output.content)
-    variant_specs = _validate_variant_specs(
-        payload,
-        expected_count=resolved_variant_count,
-        allowed_skills=blueprint.skill_plan,
-    )
-    synthesized_materials = (
-        _validate_synthesized_materials(payload, material_specs=material_specs)
-        if material_synthesis_context is not None
-        else []
-    )
-    candidate_content = _build_validated_candidate_content(
-        case,
-        blueprint=blueprint,
-        variant_specs_by_attempt=[(None, variant_specs)],
-        material_synthesis_context=material_synthesis_context,
-        material_specs=material_specs,
-        synthesized_materials=synthesized_materials,
-    )
-
-    rubric_prompt = _rubric_request_prompt(
-        case,
-        blueprint=blueprint,
-        source_grounding_hint=source_grounding_hint,
-        memory_context=memory_context,
-        material_synthesis_context=material_synthesis_context,
-        synthesized_materials=synthesized_materials,
-    )
-    rubric_context = LLMCallContext(
-        **{
-            **llm_context.as_log_dict(),
-            "purpose": "generate_rubric_dimensions",
-        }
-    )
-    rubric_output = provider.generate_rubric(rubric_prompt, context=rubric_context)
-    rubric_payload = _parse_rubric_payload(rubric_output.content)
-    rubric = _build_validated_rubric(
-        rubric_payload,
-        candidate_content=candidate_content,
-    )
-
-    rubric_model_trace = ModelInvocationTrace(
-        provider=rubric_output.provider,
-        model=rubric_output.model,
-        latency_ms=rubric_output.latency_ms,
-        gateway_call_id=getattr(rubric_output, "gateway_call_id", None),
-        gateway_duration_ms=getattr(rubric_output, "gateway_duration_ms", None),
-        gateway_attempted_retries=getattr(rubric_output, "gateway_attempted_retries", None),
-        gateway_attempted_fallbacks=getattr(rubric_output, "gateway_attempted_fallbacks", None),
-    )
-    trace = ModelInvocationTrace(
-        provider=output.provider,
-        model=output.model,
-        latency_ms=output.latency_ms,
-        gateway_call_id=getattr(output, "gateway_call_id", None),
-        gateway_duration_ms=getattr(output, "gateway_duration_ms", None),
-        gateway_attempted_retries=getattr(output, "gateway_attempted_retries", None),
-        gateway_attempted_fallbacks=getattr(output, "gateway_attempted_fallbacks", None),
-    )
-    return _build_generation_result(
-        case,
-        blueprint=blueprint,
-        candidate_content=candidate_content,
-        rubric=rubric,
-        synthesized_materials=synthesized_materials,
-        material_synthesis_passed=material_synthesis_context is not None,
-        model_trace=trace,
-        rubric_model_trace=rubric_model_trace,
-    )

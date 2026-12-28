@@ -231,7 +231,6 @@ def test_every_current_canonical_model_has_one_visible_mutation_interface() -> N
 
         assert names[:4] == ("read", "glob", "grep", "question")
         assert mutation_names in ({"patch"}, {"edit", "write"})
-        assert "prepare_changeset" not in names
         assert len(names) == len(set(names))
 
 

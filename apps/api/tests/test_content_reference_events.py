@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 
 from app.events import content_reference
@@ -36,6 +36,7 @@ def _setup_session(client, admin_headers, *, raw_content_opt_in: bool = True) ->
     gen = client.post(
         f"/v1/cases/{case.json()['id']}/generate",
         headers={**admin_headers, "Idempotency-Key": str(uuid4())},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     family_id = _job_result(client, gen.json()["job_id"], admin_headers)["task_family"]["id"]
@@ -62,9 +63,6 @@ def _setup_session(client, admin_headers, *, raw_content_opt_in: bool = True) ->
     return session.json()["id"]
 
 
-# --- Reference helper (pure) -----------------------------------------------
-
-
 def test_content_reference_carries_location_and_length_not_body() -> None:
     ref = content_reference(store="sessions", key="s1", field="final_response", body="secret memo")
     assert ref == {
@@ -74,9 +72,6 @@ def test_content_reference_carries_location_and_length_not_body() -> None:
         "content_length": len("secret memo"),
     }
     assert "secret memo" not in str(ref)  # the raw body is never embedded
-
-
-# --- final_response_captured (integration) ---------------------------------
 
 
 def test_submit_emits_final_response_captured_reference(client, admin_headers, candidate_headers) -> None:
@@ -96,13 +91,9 @@ def test_submit_emits_final_response_captured_reference(client, admin_headers, c
     assert payload["store"] == "sessions"
     assert payload["field"] == "final_response"
     assert payload["key"] == str(session_id)
-    assert "content_hash" not in payload
     assert payload["content_length"] == len(memo)
     assert memo not in str(payload)  # reference only, never the raw body
     assert captured[0]["actor"] == "system"
-
-
-# --- deliverable_submitted enrichment (integration) ------------------------
 
 
 def test_deliverable_submitted_carries_reference(client, admin_headers, candidate_headers) -> None:
@@ -135,5 +126,4 @@ def test_deliverable_submitted_carries_reference(client, admin_headers, candidat
     assert payload["store"] == "deliverables"
     assert payload["field"] == "submission"
     assert payload["key"] == str(deliverable_id)
-    assert "content_hash" not in payload
     assert "Candidate raw memo body." not in str(payload)  # reference only

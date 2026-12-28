@@ -438,22 +438,6 @@ def seed_fixture_records(
         "git_sha": git_sha,
         "environment": environment,
         "organizations": organizations,
-        "not_seeded": [
-            {
-                "key": "it_isolated",
-                "reason": (
-                    "requires a pre-provisioned isolated-data route; the seed "
-                    "does not weaken tenant routing configuration"
-                ),
-            },
-            {
-                "key": "it_unavailable",
-                "reason": (
-                    "an honest unavailable route requires external failure "
-                    "configuration; the seed does not fabricate it"
-                ),
-            },
-        ],
         "task_family": {
             "id": str(family_id),
             "version": family_version,
@@ -464,16 +448,6 @@ def seed_fixture_records(
         "role_matrix": role_matrix,
         "human_reviews": human_reviews,
         "operator_spend": operator_spend,
-        "fixture_notes": [
-            (
-                "The unspecified submitted row is a deliberate legacy missing-"
-                "context fixture; current preflight rejects that input."
-            ),
-            (
-                "Email rows use the real delivery store and are made "
-                "non-runnable in the same transaction; no provider is called."
-            ),
-        ],
         "expected_aggregates": {
             "funnel": {
                 "invited": 15,

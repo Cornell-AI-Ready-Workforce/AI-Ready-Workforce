@@ -294,7 +294,6 @@ def test_incomplete_change_history_has_a_sanitized_error(payload):
 
 @pytest.mark.parametrize("prior", ["participant", "assistant"])
 def test_skip_history_for_a_base_that_predates_the_request(turn, monkeypatch, prior):
-    from uuid import UUID
     from app.services.candidate_workspace_turn.edit_conflict import event_positions
 
     if prior == "participant":

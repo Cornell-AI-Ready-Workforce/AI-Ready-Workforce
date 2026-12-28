@@ -23,7 +23,8 @@ from app.services import assessment_runs_assignment as assignment
 from app.services import jobs
 from app.services.assessment_launch_insert import insert_launch_session
 from family_unit import attach_unit
-from helpers import (create_candidate_workspace_family, create_frozen_session, create_two_attempt_candidate_workspace_family,
+from helpers import (
+    FIXTURE_GENERATE,create_candidate_workspace_family, create_frozen_session, create_two_attempt_candidate_workspace_family,
                      create_validated_case, valid_publish_payload)
 from retired_rows import MOVES, detail
 from scenario_bundle_fixtures import SMOKE, bundle_library, family_row, import_bundle, imported, push, revisions, smoke_bundle
@@ -58,7 +59,7 @@ def test_validate_and_publication_refuse_a_bound_family_without_a_unit(client, a
     case = create_validated_case(client, headers=admin_headers, json={
         'title': 'Scenario', 'scenario': 'Analyze KPI changes.', 'artifacts': [], 'metrics': [],
         'allowed_tools': ['copilot'], 'simulator_block_ids': ['analysis_core'], 'simulator_tool_ids': ['copilot']})
-    job = client.post(f"/v1/cases/{case.json()['id']}/generate", headers={**admin_headers, 'Idempotency-Key': 'unit'})
+    job = client.post(f"/v1/cases/{case.json()['id']}/generate", headers={**admin_headers, 'Idempotency-Key': 'unit'}, json=FIXTURE_GENERATE)
     jobs.process_jobs_until_empty()
     family_id = client.get(f"/v1/jobs/{job.json()['job_id']}/result",
                            headers=admin_headers).json()['result']['task_family']['id']

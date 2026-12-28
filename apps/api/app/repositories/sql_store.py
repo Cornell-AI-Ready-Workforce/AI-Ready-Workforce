@@ -69,7 +69,6 @@ from app.models.sessions import (
 from app.models.jobs import (
     JobAttemptModel,
     JobRunModel,
-    ReleaseGateSnapshotModel,
     WorkerHeartbeatModel,
 )
 from app.models.assessments import (
@@ -222,14 +221,6 @@ class SQLStore(
             uuid_keys=True,
             tenant_parent=(SessionModel, "session_id"),
         )
-        self.employer_session_views = SQLPayloadMap(
-            session_factory=tenant_scoped,
-            model_cls=EmployerSessionViewModel,
-            key_attr="session_id",
-            payload_attr="payload",
-            uuid_keys=True,
-            tenant_parent=(SessionModel, "session_id"),
-        )
         self.human_reviews = SQLRowMap(
             session_factory=tenant_scoped,
             model_cls=HumanReviewModel,
@@ -270,12 +261,6 @@ class SQLStore(
         self.redteam_runs = SQLRowMap(
             session_factory=tenant_scoped,
             model_cls=RedTeamRunModel,
-            key_attr="id",
-            uuid_keys=True,
-        )
-        self.release_gate_snapshots = SQLRowMap(
-            session_factory=tenant_scoped,
-            model_cls=ReleaseGateSnapshotModel,
             key_attr="id",
             uuid_keys=True,
         )

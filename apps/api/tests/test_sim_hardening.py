@@ -185,27 +185,6 @@ def test_action_and_snapshot_do_not_treat_page_error_text_as_navigation_failure(
 
 
 # --------------------------------------------------------------------------- #
-# playwright-cli >= 0.1.14 prints snapshots inline instead of a file link     #
-# --------------------------------------------------------------------------- #
-
-_INLINE_CLI_STDOUT = (
-    "### Ran Playwright code\n"
-    "```js\n"
-    "await page.goto('http://localhost:3024/x');\n"
-    "```\n"
-    "### Page\n"
-    "- Page URL: http://localhost:3024/x\n"
-    "- Page Title: AI-Ready Workforce\n"
-    "### Snapshot\n"
-    "```yaml\n"
-    "- generic [active] [ref=e1]:\n"
-    '  - heading "Assessment Attempt 1 Preflight" [level=1] [ref=e6]\n'
-    '  - button "Begin Assessment" [ref=e8]\n'
-    "```\n"
-)
-
-
-# --------------------------------------------------------------------------- #
 # request_candidate_debrief self-assessment                                   #
 # --------------------------------------------------------------------------- #
 

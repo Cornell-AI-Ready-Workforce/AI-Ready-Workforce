@@ -6,7 +6,6 @@ from copy import deepcopy
 from pathlib import Path
 
 from aiw_scoring.rubric import RubricError
-from aiw_scoring.step_derive import DIMENSIONS
 
 BASELINE = Path(__file__).parent / "schemas" / "steps_v6"
 FIELDS = ("material_gaps", "must_not_share", "person_only_steps")
@@ -31,12 +30,6 @@ def study1_facts(facts):
         result.setdefault(name, value)
     return result
 
-
-def check_prompts(prompts):
-    for dim in DIMENSIONS:
-        baseline = json.loads((BASELINE / f"{dim}.schema.json").read_bytes())
-        if prompts[dim]["schema"] != baseline:
-            raise ValueError("prompt_steps_version_mismatch")
 
 
 def _located(path):

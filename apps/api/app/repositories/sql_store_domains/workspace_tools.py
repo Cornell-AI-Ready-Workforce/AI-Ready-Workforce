@@ -257,11 +257,6 @@ class SQLWorkspaceToolsMixin:
                     invocation,
                     invocation_row,
                 )
-                or not isinstance(error_code, str)
-                or not error_code
-                or isinstance(instruction_length, bool)
-                or not isinstance(instruction_length, int)
-                or instruction_length < 0
             ):
                 raise CandidateWorkspaceToolEffectError(
                     "assistant_turn_state_malformed"

@@ -18,9 +18,3 @@ export function sanitizeCoachingText(text: string | null | undefined): string | 
 // Quoting text once skipped the word check inside quotes; with no check, it is the same function.
 export const sanitizeQuotingText = sanitizeCoachingText
 
-/** Drop empty entries from a coaching list so no empty bullet renders. */
-export function sanitizeCoachingList(items: readonly string[]): string[] {
-  return items
-    .map((item) => sanitizeCoachingText(item))
-    .filter((item): item is string => item !== null)
-}

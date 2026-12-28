@@ -36,13 +36,11 @@ from app.models.sessions import (
 )
 from app.providers.litellm_provider import LiteLLMProvider
 from app.providers.llm_call_context import LLMCallContext
-from app.schemas.cases import CaseSpec
 from app.schemas.contracts import Interpretation, Report
 from app.services import analytics_delivery
 from app.core import analytics_events
 from app.db import analytics_outbox as outbox
-from app.services.assistant import assistant_reply
-from app.services.generation import generate_from_case
+from app.services.assistant import complete_prepared_assistant_reply, prepare_assistant_reply
 from app.core.analytics_delivery_config import AnalyticsDeliveryConfig, AnalyticsDeliveryConfigError
 
 
@@ -121,20 +119,6 @@ def test_emit_score_completion_writes_row(client) -> None:
     assert row.cohort_id == outbox.cohort_id_for("tenant_a", "candidate_1")
     assert row.rubric_record_id == "rubric-facilitator-written-feedback"
     assert row.overall_score == pytest.approx(0.84)
-
-
-def test_emit_score_completion_creates_pending_delivery_event(client) -> None:
-    outbox.emit_score_completion(
-        tenant_id="tenant_a",
-        candidate_id="candidate_1",
-        scorer_version="0.2.0",
-        rubric_record_id="rubric-facilitator-written-feedback",
-        rubric_version="0.1.0",
-        rubric_owner_kind="global",
-        overall_score=0.84,
-        needs_human_review=False,
-    )
-
     with SessionLocal() as db:
         delivery = db.execute(select(AnalyticsDeliveryEventModel)).scalar_one()
 
@@ -462,41 +446,14 @@ def test_litellm_completed_call_with_context_emits_ai_summary(client) -> None:
     assert row.latency_ms is not None and row.latency_ms >= 1
 
 
-def test_generation_with_case_context_emits_ai_summaries_for_both_codesign_calls(
-    client,
-) -> None:
-    case = CaseSpec(
-        tenant_id="tenant_a",
-        title="Analytics generation case",
-        scenario="Investigate a workflow bottleneck.",
-        artifacts=[],
-        metrics=[],
-        allowed_tools=["sql_workspace"],
-        simulator_block_ids=["analysis_core"],
-        simulator_tool_ids=["sql_workspace"],
-    )
-
-    result = generate_from_case(case, variant_count=5)
-
-    with SessionLocal() as db:
-        rows = db.execute(select(AnalyticsAICallSummaryModel)).scalars().all()
-    assert len(rows) == 2
-    assert result.model_trace is not None
-    assert {row.cohort_id for row in rows} == {
-        outbox.cohort_id_for("tenant_a", str(case.id))
-    }
-    assert {row.agent_type for row in rows} == {"codesign"}
-    assert {row.resolved_model for row in rows} == {result.model_trace.model}
-
-
 def test_assistant_reply_with_session_context_emits_ai_summary(client) -> None:
-    response = assistant_reply(
+    response = complete_prepared_assistant_reply(prepare_assistant_reply(
         "Can you help check my assumptions?",
         "Session context: candidate has opened the brief and run one SQL query.",
         mode="practice",
         tenant_id="tenant_a",
         session_id="session_1",
-    ).response
+    )).response
     assert response.allowed is True
 
     with SessionLocal() as db:

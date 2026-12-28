@@ -80,12 +80,3 @@ def test_alembic_env_merges_the_injected_owner_password(monkeypatch) -> None:
     )
 
     assert migration_url == "postgresql+psycopg://aiw_owner:p%40ss%25word@h/db"
-
-
-@pytest.fixture(autouse=True)
-def _restore_settings_cache() -> None:
-    """Make sure the lru_cache on get_settings doesn't leak across tests."""
-    from app.core.config import get_settings
-
-    yield
-    get_settings.cache_clear()

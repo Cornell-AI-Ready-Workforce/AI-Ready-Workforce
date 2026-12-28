@@ -160,7 +160,3 @@ resource "aws_cloudwatch_dashboard" "performance" {
     ])
   })
 }
-
-output "performance_dashboard_name" {
-  value = aws_cloudwatch_dashboard.performance.dashboard_name
-}

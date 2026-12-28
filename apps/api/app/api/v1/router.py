@@ -22,7 +22,6 @@ from app.api.v1.endpoints import (
     evidence_packets,
     employer,
     exports,
-    fairness,
     generator_conversations,
     assessment_runs,
     jobs,
@@ -34,8 +33,6 @@ from app.api.v1.endpoints import (
     score_version_removal,
     operator_api_keys,
     org_portal,
-    redteam,
-    release_gates,
     reports,
     slo,
     source_packs,
@@ -88,13 +85,10 @@ api_router.include_router(reports.router)
 api_router.include_router(appeals.router)
 api_router.include_router(dry_run_metrics.router)
 api_router.include_router(exports.router)
-api_router.include_router(redteam.router)
-api_router.include_router(release_gates.router)
 api_router.include_router(submissions.router)
 api_router.include_router(calibration.router)
 api_router.include_router(slo.router)
 api_router.include_router(audit.router)
 api_router.include_router(context_traces.router)
-api_router.include_router(fairness.router)
 api_router.include_router(workers.router)
 api_router.include_router(analytics.router)

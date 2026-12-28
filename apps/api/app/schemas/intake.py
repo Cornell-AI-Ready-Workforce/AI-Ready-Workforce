@@ -262,51 +262,14 @@ class BusinessContextPack(BaseModel):
 
 
 class IntakeDraftTaskFamilyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     variant_count: int | None = Field(
         default=None,
         ge=1,
         le=20,
-        description=(
-            "Authored generation accepts 1–20 variants per attempt; "
-            "model generation accepts 5–20."
-        ),
+        description="Authored variants per attempt, 1–20.",
     )
-    model_override: str | None = None
-    reasoning_effort: str | None = None
-    thinking_budget_tokens: int | None = None
     flow_config: NewTaskFamilyFlowConfig | None = None
-    generation_mode: Literal["model", "authored"] = "model"
-    authored_content: dict[str, Any] | None = None
-
-    @model_validator(mode="after")
-    def validate_generation_mode_content(
-        self,
-    ) -> IntakeDraftTaskFamilyRequest:
-        if (
-            self.generation_mode == "model"
-            and self.variant_count is not None
-            and self.variant_count < 5
-        ):
-            raise ValueError(
-                "model generation variant_count must be from 5 to 20"
-            )
-        if self.generation_mode == "authored" and self.authored_content is None:
-            raise ValueError(
-                "authored_content is required when generation_mode is authored"
-            )
-        if self.generation_mode == "authored" and any(
-            value is not None
-            for value in (
-                self.model_override,
-                self.reasoning_effort,
-                self.thinking_budget_tokens,
-            )
-        ):
-            raise ValueError(
-                "model controls are not allowed when generation_mode is authored"
-            )
-        if self.generation_mode == "model" and self.authored_content is not None:
-            raise ValueError(
-                "authored_content requires generation_mode authored"
-            )
-        return self
+    generation_mode: Literal["authored"]
+    authored_content: dict[str, Any]

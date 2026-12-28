@@ -57,19 +57,10 @@ def _now() -> datetime:
 def _dimension(
     key: str,
     anchor: str,
-    *,
-    weight: float = 1.0,
-    evaluation_points: list[str] | None = None,
-    evidence_signals: list[str] | None = None,
-    common_failure_modes: list[str] | None = None,
 ) -> RubricDimension:
     return RubricDimension(
         key=key,
         anchor=anchor,
-        weight=weight,
-        evaluation_points=evaluation_points or [],
-        evidence_signals=evidence_signals or [],
-        common_failure_modes=common_failure_modes or [],
     )
 
 
@@ -112,7 +103,6 @@ BLUEPRINT_BLOCKS: list[CaseBlueprintBlock] = [
         block_type="primary",
         default_tool_ids=["sql_workspace", "dashboard_workspace", "copilot"],
         compatible_tool_ids=["sql_workspace", "python_workspace", "dashboard_workspace", "html_workspace", "slides_workspace", "oral_workspace", "copilot"],
-        required_tool_ids=[],
         assessment_format="analysis_simulation",
         parts=[
             _part(
@@ -137,7 +127,6 @@ BLUEPRINT_BLOCKS: list[CaseBlueprintBlock] = [
         block_type="primary",
         default_tool_ids=["dashboard_workspace", "copilot"],
         compatible_tool_ids=["sql_workspace", "python_workspace", "dashboard_workspace", "html_workspace", "slides_workspace", "oral_workspace", "copilot"],
-        required_tool_ids=[],
         assessment_format="case_study",
         parts=[
             _part(
@@ -161,7 +150,6 @@ BLUEPRINT_BLOCKS: list[CaseBlueprintBlock] = [
         block_type="primary",
         default_tool_ids=["dashboard_workspace", "copilot"],
         compatible_tool_ids=["dashboard_workspace", "html_workspace", "copilot"],
-        required_tool_ids=[],
         assessment_format="case_study",
         parts=[
             _part(
@@ -201,7 +189,6 @@ BLUEPRINT_BLOCKS: list[CaseBlueprintBlock] = [
         block_type="primary",
         default_tool_ids=["dashboard_workspace", "copilot"],
         compatible_tool_ids=["dashboard_workspace", "html_workspace", "copilot"],
-        required_tool_ids=[],
         assessment_format="case_study",
         parts=[
             _part(
@@ -233,7 +220,6 @@ BLUEPRINT_BLOCKS: list[CaseBlueprintBlock] = [
         block_type="primary",
         default_tool_ids=["spreadsheet_workspace", "bi_workspace", "copilot"],
         compatible_tool_ids=["spreadsheet_workspace", "bi_workspace", "html_workspace", "slides_workspace", "oral_workspace", "copilot"],
-        required_tool_ids=[],
         assessment_format="analysis_simulation",
         parts=[
             _part(
@@ -485,7 +471,6 @@ class CompiledCaseBlueprint:
     objective_plan: list[str]
     artifact_refs: list[str]
     validation_errors: list[str]
-    validation_warnings: list[str]
 
     def summary(self) -> CaseBlueprintSummary:
         return CaseBlueprintSummary(
@@ -544,7 +529,6 @@ def compile_case_blueprint(case: CaseSpec) -> CompiledCaseBlueprint:
     block_ids = _default_block_ids(case, template_id)
 
     validation_errors: list[str] = []
-    validation_warnings: list[str] = []
 
     if template_id and template_id not in TEMPLATE_INDEX:
         validation_errors.append(f"unknown_template:{template_id}")
@@ -680,7 +664,6 @@ def compile_case_blueprint(case: CaseSpec) -> CompiledCaseBlueprint:
         objective_plan=objective_plan,
         artifact_refs=artifact_refs,
         validation_errors=_dedupe_strings(validation_errors),
-        validation_warnings=_dedupe_strings(validation_warnings),
     )
 
 
@@ -699,7 +682,6 @@ def hydrate_case_blueprint(case: CaseSpec, *, validated: bool | None = None) -> 
     validation = CaseBlueprintValidation(
         status="validated" if validated and not compiled.validation_errors else "draft",
         errors=compiled.validation_errors,
-        warnings=compiled.validation_warnings,
         validated_at=_now() if validated and not compiled.validation_errors else None,
     )
 

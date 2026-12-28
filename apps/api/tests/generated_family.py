@@ -4,9 +4,25 @@ The family publishes with the scoring unit of its materials: publish_bound gives
 deliverable templates and the binding that the unit checks need (family_unit.attach_unit).
 """
 
+import json
+
 from app.services.jobs import process_jobs_until_empty
 from bound_family import publish_bound
 from helpers import valid_publish_payload
+from test_authored_manifest_generation import _authored_content
+
+
+
+def authored_draft(
+    data_file: str = "queue_snapshot.csv", policy_file: str = "refund_policy.md",
+    *, attempt_keys: tuple[str, ...] = ("attempt_1",),
+) -> dict:
+    """The draft-task-family body: five authored variants, which name the two files, and the framework rubric."""
+    content = json.dumps(_authored_content(attempt_keys)).replace("queue.csv", data_file).replace("policy.md", policy_file)
+    return {"variant_count": 5, "generation_mode": "authored", "authored_content": json.loads(content)}
+
+
+AUTHORED_DRAFT = authored_draft()
 
 
 def _job_result(client, job_id, headers):
@@ -98,7 +114,7 @@ def _published_generated_family(client, admin_headers, reviewer_headers, *, idem
     accepted = client.post(
         f"/v1/business-context/packs/{intake.json()['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": idempotency_key},
-        json={"variant_count": 5},
+        json=AUTHORED_DRAFT,
     )
     assert accepted.status_code == 202
     task_family = _job_result(client, accepted.json()["job_id"], admin_headers)["task_family"]

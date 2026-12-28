@@ -548,10 +548,6 @@ def send_org_invite(
     invite_id: str,
     user: UserContext,
 ) -> EmailDelivery:
-    from sqlalchemy import select
-
-    from app.db.session import SessionLocal
-    from app.models.identity import OrgInviteModel
     from app.services.email_deliveries import enqueue_email_delivery
 
     payload = store.org_invites.get(invite_id)

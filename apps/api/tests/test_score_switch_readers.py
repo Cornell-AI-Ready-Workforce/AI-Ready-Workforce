@@ -81,7 +81,7 @@ def no_marker(value):
     assert all(marker not in body for marker in ("lab_import", "lab-run-1", "refresh", "old score hidden"))
 
 
-@pytest.mark.parametrize("reader", ["report", "report_summary", "employer_detail", "reports_index", "review_queue",
+@pytest.mark.parametrize("reader", ["report", "report_summary", "employer_detail", "review_queue",
                                    "dashboard", "participant_list", "csv", "cohort", "dry_run_metrics",
                                    "conformance", "score", "score_summaries", "export_bundle", "staff_export"])
 def test_staff_reader_shows_the_promoted_score(client, admin_headers, promoted, reader):
@@ -97,10 +97,6 @@ def test_staff_reader_shows_the_promoted_score(client, admin_headers, promoted, 
         assert score["overall_score"] == 0.8
         date = score["scored_at"] if reader == "report" else score["last_scored_at"]
         assert date.replace("Z", "+00:00") == ORIGINAL.isoformat()
-    elif reader == "reports_index":
-        value = employer_read_models.reports_index("tenant_a").model_dump(mode="json")
-        row = next(row for row in value["items"] if row["session_id"] == sid)
-        assert row["score_out_of_5"] == 4 and row["score_status"] is None
     elif reader == "review_queue":
         value = employer_read_models.review_queue("tenant_a").model_dump(mode="json")
         row = next(row for row in value["items"] if row["session_id"] == sid)
@@ -173,23 +169,9 @@ def test_research_serving_row_and_candidate_archive_present_live_provenance(prom
 
 
 def test_join_readers_use_the_promoted_report_pointer(client, admin_headers, reviewer_headers, operator_headers, promoted):
-    from app.schemas.fairness import FairnessSmokeRunCreate
-    from app.services import fairness
-    from test_retired_staff_reads import _review
-
-    first, second, _ = promoted
-    smoke = fairness.create_fairness_smoke_run("tenant_a", FairnessSmokeRunCreate())
-    assert set(smoke.evidence_refs["analyzed_session_ids"]) == {str(first.id), str(second.id)}
-    assert smoke.summary["group_metrics"]["overall"]["mean_score"] == 0.8
-    for session in (first, second):
-        _review(session.id, "hiring_specialist_1")
-    profile = client.get("/v1/employer/reviewers/hiring_specialist_1", headers=reviewer_headers)
-    assert profile.status_code == 200, profile.text
-    assert profile.json()["retired_score_excluded_count"] == 0
-    assert [(row["n"], row["delta_numeric"]) for row in profile.json()["dim_bias"]] == [(2, -1.0)]
     operator = client.get("/v1/operator/organizations/tenant_a", headers=operator_headers)
     assert operator.status_code == 200 and operator.json()["usage"]["reports_available"] == 2
-    no_marker(smoke.model_dump(mode="json"))
+    no_marker(operator.json())
 
 
 def test_export_job_adapter_builds_the_promoted_bundle(monkeypatch, promoted):

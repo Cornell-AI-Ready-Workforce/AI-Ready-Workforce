@@ -37,8 +37,8 @@ def _scope_modules() -> set[str]:
     }
     scope_prefixes = (
         "scor", "steps", "feedback", "generat", "assessment", "candidate_workspace",
-        "candidate_debrief", "email", "invite", "org_invite", "redteam", "task_quality",
-        "source_pack", "fairness", "interpretation", "evidence", "export", "memory",
+        "candidate_debrief", "email", "invite", "org_invite", "task_quality",
+        "source_pack", "interpretation", "evidence", "export", "memory",
         "session_digest", "session_segments", "deliverable",
         "cowork", "oral", "instrument_snapshot", "participant_identity", "ai_collaboration",
         "review_policy", "employer_read", "demo_fixtures", "context_injection",

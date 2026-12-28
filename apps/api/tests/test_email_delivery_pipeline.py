@@ -151,7 +151,6 @@ def _queue_assessment_invite(
 def _make_retry_due(job_id: str) -> None:
     with SessionLocal() as db:
         job = db.get(JobRunModel, job_id)
-        assert job is not None
         assert job.status == "retrying"
         job.next_attempt_at = datetime.now(timezone.utc) - timedelta(seconds=1)
         db.commit()
@@ -382,8 +381,6 @@ def test_retryable_429_uses_job_backoff_and_same_idempotency_key(
         with SessionLocal() as db:
             after_first = db.get(EmailDeliveryModel, queued["id"])
             job = db.get(JobRunModel, queued["job_id"])
-            assert after_first is not None
-            assert job is not None
             assert after_first.status == "queued"
             assert after_first.attempts == 1
             assert after_first.last_error_class == "retryable"
@@ -427,8 +424,6 @@ def test_retryable_429_uses_job_backoff_and_same_idempotency_key(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "sent"
         assert delivery.provider_message_id == "email_after_retry"
         assert delivery.attempts == 2
@@ -477,8 +472,6 @@ def test_exhausted_retryable_failure_uses_terminal_operator_detail(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "failed"
         assert delivery.last_error_class == error_class
         assert (
@@ -621,16 +614,12 @@ def test_permanent_4xx_marks_delivery_failed_without_retry(
                 JobAttemptModel.job_id == queued["job_id"]
             )
         )
-        assert delivery is not None
-        assert job is not None
-        assert attempt is not None
         assert delivery.status == "failed"
         assert delivery.attempts == 1
         assert delivery.last_error_class == "permanent"
         assert delivery.last_error_detail == "error_class=InviteDeliveryPermanentError; provider_status=422; provider_error_type=validation_error"
         assert job.status == "failed_permanent"
         assert job.error_detail == "error_class=InviteDeliveryPermanentError; provider_status=422; provider_error_type=validation_error"
-        assert job.result_payload is not None
         assert job.result_payload["error_detail"] == "error_class=InviteDeliveryPermanentError; provider_status=422; provider_error_type=validation_error"
         assert attempt.error_detail == "error_class=InviteDeliveryPermanentError; provider_status=422; provider_error_type=validation_error"
         assert job.request_payload["request_id"] == request_id
@@ -742,9 +731,6 @@ def test_failure_audit_write_does_not_replace_typed_delivery_failure(
                 JobAttemptModel.job_id == queued["job_id"]
             )
         )
-        assert delivery is not None
-        assert job is not None
-        assert attempt is not None
         assert delivery.status == "failed"
         assert delivery.last_error_class == "permanent"
         assert delivery.last_error_detail == "error_class=InviteDeliveryPermanentError"
@@ -830,9 +816,6 @@ def test_success_audit_write_failure_preserves_sent_delivery_and_completes_job(
                 JobAttemptModel.job_id == queued["job_id"]
             )
         )
-        assert delivery is not None
-        assert job is not None
-        assert attempt is not None
         assert delivery.status == "sent"
         assert delivery.provider_message_id == "email_123"
         assert job.status == "completed"
@@ -929,8 +912,6 @@ def test_unexpected_worker_failure_logs_request_job_and_delivery(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "queued"
         assert delivery.attempts == 1
         assert delivery.last_error_class == "internal_error"
@@ -990,8 +971,6 @@ def test_exhausted_unexpected_worker_failure_marks_delivery_terminal(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "failed"
         assert delivery.attempts == 3
         assert delivery.last_error_class == "internal_error"
@@ -1056,8 +1035,6 @@ def test_idempotency_conflict_is_terminal_across_delivery_and_job(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "failed"
         assert delivery.last_error_class == "idempotency_conflict"
         assert delivery.last_error_detail == sanitized_error_detail
@@ -1122,9 +1099,6 @@ def test_worker_token_secret_failure_is_typed_configuration_failure(
                 JobAttemptModel.job_id == queued["job_id"]
             )
         )
-        assert delivery is not None
-        assert job is not None
-        assert attempt is not None
         assert delivery.status == "failed"
         assert delivery.attempts == 1
         assert delivery.last_error_class == "config"
@@ -1327,7 +1301,6 @@ def test_transient_failure_state_write_retries_until_delivery_and_job_agree(
         )
         with SessionLocal() as db:
             job = db.get(JobRunModel, queued["job_id"])
-            assert job is not None
             job.max_attempts = 1
             db.commit()
 
@@ -1340,8 +1313,6 @@ def test_transient_failure_state_write_retries_until_delivery_and_job_agree(
         with SessionLocal() as db:
             delivery = db.get(EmailDeliveryModel, queued["id"])
             job = db.get(JobRunModel, queued["job_id"])
-            assert delivery is not None
-            assert job is not None
             assert delivery.status == "queued"
             assert delivery.attempts == 1
             assert delivery.last_error_class is None
@@ -1370,8 +1341,6 @@ def test_transient_failure_state_write_retries_until_delivery_and_job_agree(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "failed"
         assert delivery.attempts == 2
         assert delivery.last_error_class == "permanent"
@@ -1480,7 +1449,6 @@ def test_transient_sent_state_write_never_records_provider_success_as_failed(
         )
         with SessionLocal() as db:
             job = db.get(JobRunModel, queued["job_id"])
-            assert job is not None
             job.max_attempts = 1
             db.commit()
 
@@ -1493,8 +1461,6 @@ def test_transient_sent_state_write_never_records_provider_success_as_failed(
         with SessionLocal() as db:
             delivery = db.get(EmailDeliveryModel, queued["id"])
             job = db.get(JobRunModel, queued["job_id"])
-            assert delivery is not None
-            assert job is not None
             assert delivery.status == "queued"
             assert delivery.provider_message_id is None
             assert delivery.last_error_class is None
@@ -1519,8 +1485,6 @@ def test_transient_sent_state_write_never_records_provider_success_as_failed(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "sent"
         assert (
             delivery.provider_message_id
@@ -1587,7 +1551,6 @@ def test_sent_state_commit_has_no_fallible_post_commit_read(
         )
         with SessionLocal() as db:
             job = db.get(JobRunModel, queued["job_id"])
-            assert job is not None
             job.max_attempts = 1
             db.commit()
 
@@ -1619,8 +1582,6 @@ def test_sent_state_commit_has_no_fallible_post_commit_read(
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "sent"
         assert delivery.provider_message_id == "email_123"
         assert job.status == "completed"
@@ -1700,8 +1661,6 @@ def test_expired_assessment_reserved_token_is_not_sent(
                 participant["id"],
             )
             delivery = db.get(EmailDeliveryModel, queued["id"])
-            assert participant_row is not None
-            assert delivery is not None
             participant_row.launch_expires_at = expired_at
             delivery.reserved_token_expires_at = expired_at
             db.commit()
@@ -1712,7 +1671,6 @@ def test_expired_assessment_reserved_token_is_not_sent(
     assert transport.calls == []
     with SessionLocal() as db:
         delivery = db.get(EmailDeliveryModel, queued["id"])
-        assert delivery is not None
         assert delivery.status == "failed"
         assert delivery.last_error_class == "reserved_token_invalid"
 
@@ -1769,8 +1727,6 @@ def test_revoke_during_provider_send_keeps_accurate_sent_record(
             )
         )
         job = db.get(JobRunModel, queued["job_id"])
-        assert delivery is not None
-        assert job is not None
         assert delivery.status == "sent"
         assert delivery.provider_message_id == "email_revoke_race"
         assert delivery.attempts == 1

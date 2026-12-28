@@ -81,14 +81,6 @@ def answer_field(data, field, *, scorer):
     return data[field]
 
 
-def required_fields(dim, items):
-    """Code-derived items have no answer source; library items use an assembled schema."""
-    return {
-        field: tuple(i for i in owners if i in items)
-        for field, owners in FIELD_ITEMS.items()
-        if field.startswith(dim[:3] + "_") and set(owners) & set(items)
-    }
-
 
 class SchemaAnswer(dict):
     """Skip fields omitted by an already validated session schema."""

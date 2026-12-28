@@ -1267,19 +1267,6 @@ class CandidateWorkspaceService:
             raise WorkspaceConflictError("changeset_not_found")
         return deepcopy(changeset)
 
-    def set_changeset_note(
-        self,
-        changeset_id: str,
-        note: str,
-    ) -> dict[str, Any]:
-        changeset = self.get_changeset(changeset_id)
-        normalized_note = note.strip() if isinstance(note, str) else ""
-        if not normalized_note:
-            raise WorkspaceConflictError("changeset_note_invalid")
-        changeset["note"] = normalized_note
-        store.candidate_workspace_change_sets[changeset_id] = changeset
-        return self.get_changeset(changeset_id)
-
 
     def _with_latest_revision(self, artifact: dict[str, Any]) -> dict[str, Any]:
         output = deepcopy(artifact)

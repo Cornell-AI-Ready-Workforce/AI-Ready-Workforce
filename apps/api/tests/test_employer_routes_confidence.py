@@ -19,8 +19,6 @@ def _csv_rows(text):
 # Each row: the route, and a check that the response carries score content built from the stored score rows.
 ROWS = {
     "/v1/employer/review-queue": lambda body: body["items"][0]["score_out_of_5"] is not None,
-    "/v1/employer/cases": lambda body: any(item["median_score_out_of_5"] is not None for item in body["items"]),
-    "/v1/employer/cases/{case_id}": lambda body: body["median_score_out_of_5"] is not None,
     "/v1/employer/cohorts": lambda body: body["cohorts"][0]["scored"] == 1,
     "/v1/assessment-runs/{run_id}": lambda body: body["participants"][0]["overall_score"] is not None,
     "/v1/assessment-runs/{run_id}/export.csv": lambda rows: rows[0]["delegation_score"] != "",
@@ -37,7 +35,7 @@ def test_employer_routes_serve_no_model_confidence(client, admin_headers, review
     assert stored_confidences(seeded["participant"]["session_id"]) == [0.0]
     leaks = {}
     for route, carries_score in ROWS.items():
-        path = route.format(case_id=family.case_id, run_id=seeded["run"]["id"])
+        path = route.format(run_id=seeded["run"]["id"])
         response = client.get(path, headers=reviewer_headers)
         assert response.status_code == 200, (route, response.text)
         body = _csv_rows(response.text) if route.endswith(".csv") else response.json()

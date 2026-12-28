@@ -1,9 +1,8 @@
-"""Material synthesis persistence and generated attempt source packs."""
+"""Generated attempt source packs."""
 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -16,55 +15,6 @@ from app.content.material_retirement import refuse_retired_material
 from app.content.source_html_rules import STAMP_KEY
 from app.core.source_html import static_source_stamp
 from app.services.form_b_html import HTML_FORMATS, form_b_html
-from app.services.source_packs import GENERATED_SOURCE_PACK_ORIGIN
-
-
-def _generated_material_synthesis_context(job: JobRunModel, source_pack: Any) -> dict[str, Any] | None:
-    if source_pack is None:
-        return None
-    permissions = source_pack.permissions or {}
-    live_origin = permissions.get("source_pack_origin")
-    expected_generated_origin = (
-        live_origin == GENERATED_SOURCE_PACK_ORIGIN
-        or job.request_payload.get("source_pack_origin") == GENERATED_SOURCE_PACK_ORIGIN
-        or isinstance(job.request_payload.get("material_synthesis_context"), dict)
-        or isinstance(permissions.get("material_synthesis_context"), dict)
-    )
-    if expected_generated_origin and live_origin != GENERATED_SOURCE_PACK_ORIGIN:
-        raise ValueError("material_synthesis_source_pack_origin_changed")
-    if not expected_generated_origin:
-        return None
-    raw_context = job.request_payload.get("material_synthesis_context")
-    if not isinstance(raw_context, dict):
-        raw_context = permissions.get("material_synthesis_context")
-    if not isinstance(raw_context, dict):
-        raise ValueError("material_synthesis_context_missing")
-    required_fields = (
-        "role_focus",
-        "role_context",
-        "job_description",
-        "core_task_description",
-        "materials_hints",
-    )
-    for field in required_fields:
-        if field not in raw_context:
-            raise ValueError(f"material_synthesis_context_missing:{field}")
-    for field in ("role_focus", "job_description", "core_task_description"):
-        if not isinstance(raw_context[field], str) or not raw_context[field].strip():
-            raise ValueError(f"material_synthesis_context_invalid:{field}")
-    if not isinstance(raw_context["role_context"], dict):
-        raise ValueError("material_synthesis_context_invalid:role_context")
-    materials_hints = raw_context["materials_hints"]
-    if not isinstance(materials_hints, list) or any(
-        not isinstance(item, Mapping)
-        or not isinstance(item.get("name"), str)
-        or not item["name"].strip()
-        or not isinstance(item.get("hint"), str)
-        or not item["hint"].strip()
-        for item in materials_hints
-    ):
-        raise ValueError("material_synthesis_context_invalid:materials_hints")
-    return raw_context
 
 
 def html_material(material: SourcePackMaterial) -> SourcePackMaterial:
@@ -74,75 +24,6 @@ def html_material(material: SourcePackMaterial) -> SourcePackMaterial:
         return material
     content, metadata = convert_material(material.id, material.title, material.content, material.metadata)
     return material.model_copy(update={"content": content, "metadata": metadata})
-
-
-def _persist_worker_synthesized_source_pack(source_pack: Any, generated: Any, *, material_formats: object = None) -> Any:
-    from app.services.jobs import _now
-
-    synthesized_materials = list(generated.synthesized_materials)
-    if not synthesized_materials:
-        raise ValueError("material_synthesis_persist_missing:materials")
-    if any(material.metadata.get("is_placeholder") is True for material in synthesized_materials):
-        raise ValueError("material_synthesis_placeholder_output")
-    synthesized_materials = [html_material(material) for material in synthesized_materials]
-
-    live_source_pack = source_pack_repository.get_pack(source_pack.id)
-    if live_source_pack is None or live_source_pack.tenant_id != source_pack.tenant_id:
-        raise ValueError("material_synthesis_source_pack_missing")
-    if (
-        (live_source_pack.permissions or {}).get("source_pack_origin")
-        != GENERATED_SOURCE_PACK_ORIGIN
-    ):
-        raise ValueError("material_synthesis_source_pack_origin_changed")
-    if live_source_pack.status == "deprecated":
-        raise ValueError("material_synthesis_source_pack_deprecated")
-    live_has_placeholders = any(
-        material.metadata.get("is_placeholder") is True
-        for material in live_source_pack.materials
-    )
-    if live_source_pack.status == "approved" and not live_has_placeholders:
-        raise ValueError("material_synthesis_source_pack_approved")
-    if live_source_pack.materials != source_pack.materials:
-        raise ValueError("material_synthesis_source_pack_changed")
-
-    ai_use_policy = next(
-        (
-            material.model_copy(deep=True)
-            for material in live_source_pack.materials
-            if material.id == "ai_use_policy"
-        ),
-        None,
-    )
-    if ai_use_policy is None:
-        raise ValueError("material_synthesis_persist_missing:ai_use_policy")
-    known_failure_material = next(
-        (material for material in synthesized_materials if material.id == "known_failure_cases"),
-        None,
-    )
-    if known_failure_material is None:
-        raise ValueError("material_synthesis_persist_missing:known_failure_cases")
-    failure_cases = known_failure_material.metadata.get("failure_cases")
-    if not isinstance(failure_cases, list) or not failure_cases:
-        raise ValueError("material_synthesis_persist_incomplete:known_failure_cases")
-
-    permissions = {
-        **(live_source_pack.permissions or {}),
-        "known_failure_cases": [str(item) for item in failure_cases],
-        "generation_notes": "Role materials and reviewer grounding synthesized in the durable generate worker.",
-    }
-    updated_pack = live_source_pack.model_copy(
-        update={
-            "materials": [ai_use_policy, *synthesized_materials],
-            "permissions": permissions,
-            "status": "draft",
-            "review_note": "Worker synthesis completed; named-human review is required before approval.",
-            "approved_by": None,
-            "approved_at": None,
-            "updated_at": _now(),
-        }
-    )
-    source_pack_repository.save_pack(updated_pack)
-    return updated_pack
 
 
 _FORM_B_WORD_SWAPS = {

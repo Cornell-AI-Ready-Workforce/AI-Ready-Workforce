@@ -16,6 +16,7 @@ from tests_tenancy_postgres.staff_identity import provisioned_access_token
 from app.db.session import SessionLocal
 from app.models.entities import ScoreResultModel
 from app.models.jobs import JobRunModel
+from app.services.jobs import process_jobs_until_empty
 
 CODE = "scoring_protocol_retired"
 # The score-bearing job types of the round 5 audit, listed apart from retired_jobs so a dropped type fails here.
@@ -141,3 +142,17 @@ def test_another_tenant_gets_404_for_a_retired_job(client):
     response = client.get(f"/v1/jobs/{job_id}/result", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 404, response.text
+
+
+@pytest.mark.parametrize("job_type", ["redteam", "fairness_smoke_run"])
+def test_a_queued_job_of_a_removed_type_fails_once(client, admin_headers, job_type):
+    job_id = store_job(job_type, create_frozen_session().id, request={}, result=None)
+    with SessionLocal.begin() as db:
+        job = db.get(JobRunModel, job_id)
+        job.status, job.attempt_count, job.completed_at = "pending", 0, None
+
+    process_jobs_until_empty()
+
+    body = client.get(f"/v1/jobs/{job_id}", headers=admin_headers).json()
+    assert (body["status"], body["attempt_count"], body["last_error_code"]) == ("failed_permanent", 1, "validation_error")
+    assert body["last_error_detail"] == "job_type_retired; error_class=ValueError"

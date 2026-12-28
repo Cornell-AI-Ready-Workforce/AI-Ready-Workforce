@@ -68,7 +68,6 @@ class SQLAlchemyCaseRepository:
         return [
             CaseSpec.model_validate(payload)
             for payload in self._store.cases.values_where(tenant_id=tenant_id)
-            if payload["tenant_id"] == tenant_id
         ]
 
     def save_task_family(self, task_family: TaskFamily) -> TaskFamily:
@@ -124,8 +123,6 @@ class SQLAlchemySessionRepository:
     def save_session(
         self,
         session: Session,
-        *,
-        expected_statuses: frozenset[str] | None = None,
     ) -> Session:
         """Insert a session, void one, or rewrite a stored row from a whole snapshot.
 
@@ -151,11 +148,6 @@ class SQLAlchemySessionRepository:
                 and session.status != "void"
             ):
                 raise ValueError("session_void_status_terminal")
-            if (
-                expected_statuses is not None
-                and row.status not in expected_statuses
-            ):
-                raise ValueError("session_status_changed_during_submit")
             if session.status != row.status:
                 transition = transition_session_status(
                     db, session_id=str(session.id), tenant_id=session.tenant_id, from_statuses={row.status},
@@ -435,7 +427,6 @@ class SQLAlchemyBusinessContextRepository:
         return [
             BusinessContextPack.model_validate(payload)
             for payload in self._store.business_context_packs.values_where(tenant_id=tenant_id)
-            if payload["tenant_id"] == tenant_id
         ]
 
 
@@ -457,7 +448,6 @@ class SQLAlchemySourcePackRepository:
         return [
             SourcePack.model_validate(payload)
             for payload in self._store.source_packs.values_where(tenant_id=tenant_id)
-            if payload["tenant_id"] == tenant_id
         ]
 
 

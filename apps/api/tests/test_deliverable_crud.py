@@ -1,4 +1,4 @@
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 """Tests for deliverable CRUD endpoints — TDD: written before implementation."""
 from uuid import UUID, uuid4
@@ -37,6 +37,7 @@ def _setup_session(client: TestClient, admin_headers: dict, *, raw_content_opt_i
     gen = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": str(uuid4())},
+        json=FIXTURE_GENERATE,
     )
     assert gen.status_code == 202
     family_id = _job_result(client, gen.json()["job_id"], admin_headers)["task_family"]["id"]
@@ -75,7 +76,6 @@ def test_deliverable_create_rejects_post_submit_mutation(
     session_id = _setup_session(client, admin_headers)
     session_uuid = UUID(session_id)
     session = session_repository.get_session(session_uuid)
-    assert session is not None
     session_repository.save_session(session.model_copy(update={"status": "submitted"}))
     before_events = session_repository.list_events(session_uuid)
 

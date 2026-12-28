@@ -7,7 +7,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  sanitizeCoachingList,
   sanitizeCoachingText,
   sanitizeQuotingText,
 } from "@/lib/aiw/candidate-feedback-sanitize"
@@ -38,18 +37,8 @@ it("sanitizeQuotingText is the same function as sanitizeCoachingText", () => {
   expect(sanitizeQuotingText).toBe(sanitizeCoachingText)
 })
 
-describe("sanitizeCoachingList", () => {
-  it("drops empty entries and keeps the rest", () => {
-    expect(sanitizeCoachingList(["You framed the tradeoff clearly.", "  ", "", " Add a one-line risk note. "])).toEqual([
-      "You framed the tradeoff clearly.",
-      "Add a one-line risk note.",
-    ])
-  })
-})
-
 it("removes workspace folder prefixes from coaching text and lists", () => {
   const text = "Open sources/space_availability.xlsx and reconcile room capacity against outputs/Follow-up email to Dana"
   const expected = "Open space_availability.xlsx and reconcile room capacity against Follow-up email to Dana"
   expect(sanitizeCoachingText(text)).toBe(expected)
-  expect(sanitizeCoachingList([text])).toEqual([expected])
 })

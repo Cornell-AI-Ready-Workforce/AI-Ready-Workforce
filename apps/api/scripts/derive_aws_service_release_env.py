@@ -125,8 +125,6 @@ LITELLM_TEMPLATE_ENVIRONMENT_NAMES = frozenset({"LITELLM_LOCAL_MODEL_COST_MAP"})
 
 @dataclass(frozen=True)
 class CurrentServiceTask:
-    service: str
-    family: str
     container: dict[str, Any]
     environment: dict[str, str]
     secrets: dict[str, str]
@@ -434,8 +432,6 @@ def _load_current_task(
             f"{service} executionRoleArn and taskRoleArn must be strings"
         )
     return CurrentServiceTask(
-        service=service,
-        family=family,
         container=container,
         environment=environment,
         secrets=secrets,

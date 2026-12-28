@@ -141,14 +141,6 @@ def records_jsonl(rows: list[dict[str, Any]]) -> bytes:
     ).encode("utf-8")
 
 
-def jsonl(
-    rows: list[Any],
-    *,
-    excluded_columns: frozenset[str] = frozenset(),
-) -> bytes:
-    return records_jsonl([serialized_row(row, excluded_columns=excluded_columns) for row in rows])
-
-
 def mapping_jsonl(model: Any, rows: list[dict[str, Any]], *, excluded_columns: frozenset[str] = frozenset()) -> bytes:
     return records_jsonl([serialized_mapping(model, row, excluded_columns=excluded_columns) for row in rows])
 

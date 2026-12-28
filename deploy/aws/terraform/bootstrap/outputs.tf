@@ -23,11 +23,6 @@ output "github_release_role_arn" {
   value       = aws_iam_role.github_release.arn
 }
 
-output "staging_task_permissions_boundary_arn" {
-  description = "Permissions boundary required on every staging ECS role."
-  value       = aws_iam_policy.staging_task_boundary.arn
-}
-
 output "ci_github_connection_arn" {
   description = "Approve this PENDING GitHub connection before creating the CI runner webhook."
   value       = var.enable_codebuild_ci_runner ? aws_codeconnections_connection.ci_github[0].arn : null

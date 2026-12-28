@@ -20,10 +20,6 @@ from app.repositories import tenant_config
 from app.services.org_directory import ensure_organization
 
 
-def _authd(headers: dict[str, str], **extra: str) -> dict[str, str]:
-    return {**headers, **extra}
-
-
 def test_get_tenant_config_missing_fails_without_repair(client):
     for _attempt in range(2):
         with pytest.raises(RuntimeError, match="tenant_config_missing:tenant_missing"):

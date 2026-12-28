@@ -86,14 +86,11 @@ HTMLCanvasElement.prototype.getContext = () => null
 
 // jsdom does not implement scrollIntoView — the cowork workspace scrolls
 // progress and proposal links to their conversation targets.
-if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {}
-}
 
 // jsdom's matchMedia reports no reduced motion; default to
 // prefers-reduced-motion=true so number-tween hooks settle synchronously
 // inside tests and nothing calls Element.animate, which jsdom does not have.
-if (typeof window !== "undefined") {
   window.matchMedia = (query: string) =>
     ({
       matches: query.includes("prefers-reduced-motion"),
@@ -105,4 +102,3 @@ if (typeof window !== "undefined") {
       removeEventListener: () => {},
       dispatchEvent: () => false,
     }) as MediaQueryList
-}

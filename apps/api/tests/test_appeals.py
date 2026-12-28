@@ -7,7 +7,7 @@ PATCH state machine that drives an appeal through resolution.
 
 from __future__ import annotations
 
-from helpers import create_validated_case
+from helpers import FIXTURE_GENERATE, create_validated_case
 from helpers import valid_publish_payload
 
 from app.core.security import issue_access_token
@@ -43,6 +43,7 @@ def _bootstrap_session(client, admin_headers, candidate_id: str = "candidate_1")
     generate = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": f"appeal-gen-{candidate_id}"},
+        json=FIXTURE_GENERATE,
     )
     assert generate.status_code == 202
     generated = _job_result(client, generate.json()["job_id"], admin_headers)

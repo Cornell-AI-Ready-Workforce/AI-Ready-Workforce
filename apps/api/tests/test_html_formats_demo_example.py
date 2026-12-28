@@ -17,14 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 EXAMPLE = ROOT / "examples/assessments/mint-manifests/html-formats-demo"
 
 
-def test_public_html_formats_demo_imports_publishes_and_seeds(client, admin_headers, operator_headers, monkeypatch,
-                                                               tmp_path):
-    from app.services import generation
-
-    def no_provider(**_kwargs):
-        raise AssertionError("authored import must not call a model")
-
-    monkeypatch.setattr(generation, "get_codesign_provider", no_provider)
+def test_public_html_formats_demo_imports_publishes_and_seeds(client, admin_headers, operator_headers, tmp_path):
     authored = tmp_path / "html-formats-demo"
     shutil.copytree(EXAMPLE, authored)
     manifest = authored / "manifest.yaml"

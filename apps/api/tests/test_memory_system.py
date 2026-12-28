@@ -1,4 +1,5 @@
 from helpers import (
+    FIXTURE_GENERATE,
     append_test_scoring_events,
     create_validated_case,
     ensure_session,
@@ -17,7 +18,7 @@ from app.services.memory import (
     MemoryRetrievalService,
     session_digest_service,
 )
-from app.repositories.runtime import case_repository, session_repository
+from app.repositories.runtime import session_repository
 from app.repositories.store import store
 from bound_family import publish_bound
 
@@ -94,6 +95,7 @@ def _create_published_task_family(client, admin_headers, reviewer_headers):
     generate = client.post(
         f"/v1/cases/{case_id}/generate",
         headers={**admin_headers, "Idempotency-Key": "memory-generate-1"},
+        json=FIXTURE_GENERATE,
     )
     assert generate.status_code == 202
     generated = _job_result(client, generate.json()["job_id"], admin_headers)
@@ -202,19 +204,6 @@ def test_session_digest_refresh_and_context_trace_enrichment(client, admin_heade
     assert latest["query_text"]
     assert latest["token_budget"] == 1500
     assert latest["ranking_features"]
-
-
-def test_generation_uses_memory(
-    client,
-    admin_headers,
-    reviewer_headers,
-):
-    _create_active_pack(client, admin_headers)
-    _, task_family_id = _create_published_task_family(client, admin_headers, reviewer_headers)
-
-    generated_task_family = case_repository.get_task_family(UUID(task_family_id))
-    assert generated_task_family is not None
-    assert generated_task_family.generation_diagnostics["memory_entry_ids"]
 
 
 def test_memory_retrieval_filters_and_ranking(client, monkeypatch):

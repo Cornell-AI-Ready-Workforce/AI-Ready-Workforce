@@ -91,16 +91,6 @@ def test_workspace_lists_do_not_scan_other_sessions(client, monkeypatch):
     assert [row["message_id"] for row in workspace_service.list_messages(session_id)] == [message["message_id"]]
 
 
-def test_changeset_decision_and_active_routes_are_removed(client, candidate_headers):
-    session_id = _session()
-    root = f"/v1/sessions/{session_id}/workspace/changesets"
-    assert client.get(f"{root}/active", headers=candidate_headers).status_code == 404
-    for action in ("allow", "deny"):
-        assert client.post(
-            f"{root}/{session_id}/{action}", headers=candidate_headers
-        ).status_code == 404
-
-
 def test_restore_appends_history_replays_and_conflicts_without_direct_edit(client, candidate_headers):
     session_id = _session(policy={"direct_edit_capability_version": None})
     original = _artifact(session_id)
@@ -2683,7 +2673,6 @@ def test_workspace_progress_derives_time_remaining_from_first_session_started_ev
     monkeypatch.setattr(
         "app.services.candidate_workspace._now_utc",
         lambda: started_at + timedelta(minutes=29, seconds=1),
-        raising=False,
     )
 
     response = client.get(
@@ -3008,56 +2997,6 @@ def test_get_session_cowork_brief_does_not_scan_all_artifact_revisions(
     )
 
     assert response.status_code == 200
-
-
-def test_get_session_cowork_brief_degrades_checklist_when_ancestor_is_missing(
-    client,
-    admin_headers,
-    candidate_headers,
-    monkeypatch,
-):
-    payload = _create_cowork_session(client, admin_headers)
-    session_id = payload["id"]
-    action_plan = next(
-        artifact
-        for artifact in workspace_service.list_artifacts(session_id)
-        if artifact["latest_revision"]["metadata"].get("material_id")
-        == "action_plan"
-    )
-    missing_revision_id = action_plan["latest_revision_id"]
-    workspace_service.append_revision(
-        artifact_id=action_plan["artifact_id"],
-        base_revision_id=missing_revision_id,
-        content='{"next_step": "Confirm owner"}',
-        created_by_actor="candidate",
-    )
-    get_revision = workspace_service.get_revision
-
-    def get_revision_with_missing_ancestor(revision_id: str):
-        if revision_id == missing_revision_id:
-            raise WorkspaceConflictError("revision_not_found")
-        return get_revision(revision_id)
-
-    monkeypatch.setattr(
-        workspace_service,
-        "get_revision",
-        get_revision_with_missing_ancestor,
-    )
-
-    response = client.get(
-        f"/v1/sessions/{session_id}",
-        headers=candidate_headers,
-    )
-
-    assert response.status_code == 200
-    assert response.json()["policy"]["cowork_brief"]["deliverables"] == [
-        {"key": "action_plan", "label": "Action plan", "done": False},
-        {
-            "key": "stakeholder_note",
-            "label": "Stakeholder note",
-            "done": False,
-        },
-    ]
 
 
 def test_get_session_cowork_brief_degrades_checklist_when_latest_revision_is_missing(

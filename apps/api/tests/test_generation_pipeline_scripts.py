@@ -8,6 +8,7 @@ import yaml
 
 from app.services.jobs import process_jobs_until_empty
 from family_unit import attach_unit
+from generated_family import AUTHORED_DRAFT
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -356,7 +357,7 @@ def test_data_pack_validation_endpoint_reports_placeholder_failure(
     accepted = client.post(
         f"/v1/business-context/packs/{intake.json()['id']}/draft-task-family",
         headers={**admin_headers, "Idempotency-Key": "validator-report"},
-        json={"variant_count": 5},
+        json=AUTHORED_DRAFT,
     )
     assert accepted.status_code == 202, accepted.text
     process_jobs_until_empty()

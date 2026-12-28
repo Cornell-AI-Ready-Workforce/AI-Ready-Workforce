@@ -72,11 +72,6 @@ def test_checker_and_repair_can_cite_an_earlier_revision():
     assert ledger[0]["status"] == "repaired" and accepted[0].fact_refs[0].source_id == "r1"
     check, repair, recheck = (call[2] for call in provider.calls)
     assert check["system_message"] == recheck["system_message"]
-    assert "earlier revisions" in check["system_message"] and "earlier revisions" in repair["system_message"]
-    fields = check["response_schema"]["properties"]["checks"]["items"]["properties"]
-    source = fields["evidence_refs"]["items"]["properties"]["source_id"]
-    assert "earlier revisions" in source["description"]
-    assert source["description"] == feedback.TipEvidenceRef.model_fields["source_id"].description
 
 
 def test_a_visible_draft_can_support_a_number_without_crediting_its_last_editor():

@@ -221,13 +221,7 @@ def _is_inert(path: str) -> bool:
         is_test_only(path)
         or path.startswith("docs/")
         or path.startswith("packages/aiw-scoring/docs/")
-        or path.startswith("output/")
         or path.startswith(".github/")
-        or path.startswith("memory/")
-        or path.startswith("memories/")
-        or path.startswith("plans/")
-        or path.startswith(".codex/")
-        or path.startswith(".agents/")
         or path.endswith(".md")
         or path
         in {

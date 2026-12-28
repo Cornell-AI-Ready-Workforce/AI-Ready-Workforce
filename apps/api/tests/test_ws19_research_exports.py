@@ -1144,9 +1144,6 @@ def test_raw_export_memory_is_bounded_by_one_session(client, admin_headers, monk
     assert archive.stat().st_size > 10 * largest_session_size
     # Claim and completion bookkeeping add fixed overhead outside the export buffer.
     limit = 3 * largest_session_size + 1024 * 1024
-    print(
-        f"raw_export_peak_bytes={peak} largest_session_event_bytes={largest_session_size} limit_bytes={limit}"
-    )
     assert peak < limit
 
 

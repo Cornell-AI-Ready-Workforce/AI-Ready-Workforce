@@ -56,7 +56,6 @@ def test_first_heavy_turn_preloads_full_attempt_source_pack_without_read_round_t
         "app.providers.litellm_provider._default_completion_fn",
         assistant_completion,
     )
-    invalidate_tenant_provider_cache("tenant_a")
     request_message_id = _post_message(
         client,
         candidate_headers,

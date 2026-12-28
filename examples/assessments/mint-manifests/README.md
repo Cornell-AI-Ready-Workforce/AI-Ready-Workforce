@@ -34,8 +34,8 @@ Copy the sample to a private location and pass its manifest path explicitly. Rep
 
 | Field | Contract |
 | --- | --- |
-| `generation_mode` | Library imports require `authored` and supplied variants. |
-| `authored_content` | One entry for every attempt key and a family-level rubric; allowed only in authored mode. |
+| `generation_mode` | `authored`, the only value. |
+| `authored_content` | One entry for every attempt key and a family-level rubric. |
 | `variant_intent.variant_count` | 1–20 per authored attempt. |
 | `flow_config.attempts` | Ordered attempt keys, each with its own material directory. |
 | `materials_hints` | Real material basenames with extensions, present in every attempt. |
