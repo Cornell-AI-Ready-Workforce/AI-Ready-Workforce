@@ -13,6 +13,20 @@ describe("axisTicks", () => {
     expect(axisTicks(10, "calls")).toEqual([0, 5, 10])
   })
 
+  it("draws only zero and the maximum when a half would print rounded too", () => {
+    // $0.0125 and 1,250 tokens would print as $0.013 and 1.3K.
+    expect(axisTicks(0.025, "spend")).toEqual([0, 0.025])
+    expect(axisTicks(2_500, "tokens")).toEqual([0, 2_500])
+    expect(axisTicks(1, "calls")).toEqual([0, 1])
+  })
+
+  it("keeps a half that prints exactly", () => {
+    expect(axisTicks(250, "tokens")).toEqual([0, 125, 250])
+    expect(axisTicks(25_000, "tokens")).toEqual([0, 12_500, 25_000])
+    // The calls axis prints whole numbers below 10,000.
+    expect(axisTicks(2_500, "calls")).toEqual([0, 1_250, 2_500])
+  })
+
   it("draws only zero and the maximum when the spend maximum is below one cent", () => {
     expect(axisTicks(0.008, "spend")).toEqual([0, 0.008])
   })

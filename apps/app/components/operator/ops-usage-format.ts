@@ -146,19 +146,29 @@ export function niceMax(peak: number): number {
 }
 
 /**
- * Gridlines of the daily chart: quarters of the maximum when the axis can print
- * each one exactly, else halves. The spend axis prints up to three decimals, the
- * compact axis two digits. A spend maximum below one cent gets no step in between, because
- * each one would print the same "<$0.01".
+ * True when the axis prints `value` as it is: spend to three decimals from one
+ * cent up, token counts and calls from 10,000 up to one decimal of their unit.
+ */
+function printsExactly(value: number, metric: UsageMetric): boolean {
+  if (metric === "spend") return value >= 0.01 && Number.isInteger(Number((value * 1000).toFixed(4)))
+  const compact = metric === "tokens" || value >= 10_000
+  const unit = (compact && [1e9, 1e6, 1e3].find((candidate) => value >= candidate)) || 1
+  return Number.isInteger(value) && Number.isInteger(Number(((value / unit) * 10).toFixed(4)))
+}
+
+/**
+ * Gridlines of the daily chart: quarters of the maximum when each one is a whole
+ * number of cents, or a count of two digits, else halves when the axis prints the
+ * half exactly, else the maximum alone.
  */
 export function axisTicks(max: number, metric: UsageMetric): number[] {
-  if (metric === "spend" && max < 0.01) return [0, max]
   const quarter = max / 4
   const exact =
     metric === "spend"
       ? Number.isInteger(Number((quarter * 100).toFixed(4)))
       : Number.isInteger(quarter) && Number(quarter.toPrecision(2)) === quarter
-  return exact ? [0, quarter, quarter * 2, quarter * 3, max] : [0, max / 2, max]
+  if (exact) return [0, quarter, quarter * 2, quarter * 3, max]
+  return printsExactly(max / 2, metric) ? [0, max / 2, max] : [0, max]
 }
 
 // The API sends New York calendar dates ("2026-09-30"); format them as dates,

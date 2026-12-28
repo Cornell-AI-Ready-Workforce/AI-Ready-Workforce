@@ -52,8 +52,10 @@ export function formatScore(value: number): string {
 
 /** Whole percent; a share above zero but below 1 percent is "<1%". */
 export function formatPercent(part: number, whole: number): string {
-  if (part > 0 && part / whole < 0.01) return "<1%"
-  return whole ? `${Math.round((part / whole) * 100)}%` : "—"
+  if (!whole) return "—"
+  // Twelve digits drop the division's rounding error: 0.0007 of 0.07 is 1 percent.
+  const percent = Number(((part / whole) * 100).toPrecision(12))
+  return percent > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`
 }
 
 /** "2 tasks · 60 min"; a scenario without a time limit shows "—". */

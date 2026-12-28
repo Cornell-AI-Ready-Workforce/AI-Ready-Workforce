@@ -68,9 +68,10 @@ remains a label on two-task reports.
   counts. On a chart under 500 px wide the counts sit at the edge away from
   the day.
 - Usage charts label their scale: gridlines are quarters of the maximum, or
-  halves when a quarter would print rounded. Each category chart prints its
-  own maximum and its share of the selected metric; a category without a value
-  prints no maximum. A spend maximum below one cent prints "<$0.01".
+  halves when a quarter would print rounded, or the maximum alone when a half
+  would too. Each category chart prints its own maximum and its share of the
+  selected metric; a category without a value prints no maximum. A spend maximum
+  below one cent prints "<$0.01".
 - A share above zero but below 1 percent prints "<1%".
 - Tables that share a page have fixed column widths, so their columns line up.
   A table alone on its page, such as Team, sizes its columns to its content.
