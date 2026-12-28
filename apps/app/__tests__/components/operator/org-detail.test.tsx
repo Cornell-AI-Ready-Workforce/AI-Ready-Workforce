@@ -53,6 +53,28 @@ describe("EmployeesSection file drop", () => {
     expect(onFileDrop).toHaveBeenCalledExactlyOnceWith(CSV)
   })
 
+  it.each([
+    ["two files", [CSV, new File(["b@northwind.org"], "fall.csv", { type: "text/csv" })]],
+    ["a file that is not a CSV", [new File(["Write to a@northwind.org"], "notes.txt", { type: "text/plain" })]],
+  ])("refuses a drop of %s and says what to drop until the next drag", (_kind, dropped) => {
+    const { onFileDrop } = renderSection()
+    const row = screen.getByText("fall.csv")
+
+    fireEvent.drop(row, { dataTransfer: { types: ["Files"], files: dropped } })
+    expect(onFileDrop).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent("Drop one CSV file.")
+
+    fireEvent.dragOver(row, { dataTransfer: files })
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("takes a CSV that the system gives no CSV type", () => {
+    const { onFileDrop } = renderSection()
+    const file = new File(["a@northwind.org"], "Spring.CSV", { type: "application/vnd.ms-excel" })
+    fireEvent.drop(screen.getByText("fall.csv"), { dataTransfer: { types: ["Files"], files: [file] } })
+    expect(onFileDrop).toHaveBeenCalledExactlyOnceWith(file)
+  })
+
   it("ignores a drag that carries no file", () => {
     const { onFileDrop } = renderSection()
     const row = screen.getByText("fall.csv")

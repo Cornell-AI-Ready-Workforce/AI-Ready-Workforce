@@ -27,7 +27,7 @@ import {
   SectionHead,
   SectionTitle,
 } from "@/components/portal/portal-page"
-import { PendingButton } from "@/components/portal/portal-form"
+import { FieldError, PendingButton } from "@/components/portal/portal-form"
 import { StaffTable, type StaffTableProps } from "@/components/portal/staff-table"
 import { Button } from "@/components/ui/button"
 import { buttonVariants } from "@/components/ui/button-variants"
@@ -107,6 +107,11 @@ export function OrgDetailHeader({
       </RuledBlock>
     </>
   )
+}
+
+// Windows can give a CSV an Excel type, so the name counts too.
+function isCsv(file: File): boolean {
+  return file.type === "text/csv" || /\.csv$/i.test(file.name)
 }
 
 // Stable empty default for the per-row pending sets.
@@ -237,6 +242,7 @@ export function EmployeesSection({
   downloadingBatchIds = NONE,
 }: EmployeesSectionProps) {
   const [dragging, setDragging] = useState(false)
+  const [dropRefused, setDropRefused] = useState(false)
   const numeric = numericCellClassName
 
   return (
@@ -247,6 +253,7 @@ export function EmployeesSection({
         if (!event.dataTransfer.types.includes("Files")) return
         event.preventDefault()
         setDragging(true)
+        setDropRefused(false)
       }}
       onDragLeave={(event) => {
         // Moving between elements inside the section is not a leave.
@@ -256,8 +263,9 @@ export function EmployeesSection({
         if (!event.dataTransfer.types.includes("Files")) return
         event.preventDefault()
         setDragging(false)
-        const file = event.dataTransfer.files[0]
-        if (file) onFileDrop(file)
+        const { files } = event.dataTransfer
+        if (files.length === 1 && isCsv(files[0])) onFileDrop(files[0])
+        else setDropRefused(true)
       }}
     >
       <SectionHead>
@@ -274,12 +282,13 @@ export function EmployeesSection({
               : "border-[var(--color-border-control)] bg-[var(--color-surface-card)]",
           )}
         >
-          <Button variant="quiet" size="portal-sm" className="text-[var(--color-accent)]" onClick={onUpload}>
+          <Button variant="quiet" size="portal-sm" className="text-[var(--color-accent)]" onClick={() => { setDropRefused(false); onUpload() }}>
             <UploadIcon aria-hidden="true" />
             Upload CSV
           </Button>
         </div>
       </SectionHead>
+      {dropRefused ? <FieldError alert>Drop one CSV file.</FieldError> : null}
       <RuledBlock>
         <Table className={cn(portalTableClassName, portalFixedTableClassName, portalEvenRowsClassName)}>
           <TableHeader>
