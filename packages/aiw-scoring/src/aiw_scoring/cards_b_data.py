@@ -290,10 +290,15 @@ def card_steps(cell, tiers) -> list[Step]:
     return [row for row in rows if row.answer != "not_applicable"]
 
 
+def _tier_rank(step: Step) -> int:
+    assert step.tier is not None
+    return TIER_RANK[step.tier]
+
+
 def pick_did_well(steps: list[Step]) -> list[str]:
     """Pick up to three credited steps, hardest first, in rubric order within each tier."""
     yes = [step for step in steps if step.answer == "yes" and step.tier is not None]
-    ranked = [step.step_id for step in sorted(yes, key=lambda step: TIER_RANK[step.tier])]
+    ranked = [step.step_id for step in sorted(yes, key=_tier_rank)]
     acts = {step.step_id: set(step.acts) for step in yes}
     nested = {
         weak: strong
@@ -320,7 +325,7 @@ def pick_next_step(steps: list[Step]) -> str | None:
     missed = [step for step in steps if step.answer == "no" and step.tier is not None]
     if not missed:
         return None
-    return min(missed, key=lambda step: -TIER_RANK[step.tier]).step_id
+    return max(missed, key=_tier_rank).step_id
 
 
 def focus_ref(step_id, cell, facts) -> str | None:
