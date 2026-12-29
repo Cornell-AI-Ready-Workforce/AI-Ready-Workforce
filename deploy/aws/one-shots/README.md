@@ -19,6 +19,8 @@ Then apply [score promotions](score-promotions.md)
 
 [Job lifecycle rules](job-lifecycle-rules.md)
 
+[Assignment names](assignment-names.md) correct saved scenario names. They change data only. Run them after the API roll.
+
 [Queue metrics indexes](queue-indexes.md) (`20261225_0001_queue_indexes`) follow one result per run.
 
 ## Scale-down guard
