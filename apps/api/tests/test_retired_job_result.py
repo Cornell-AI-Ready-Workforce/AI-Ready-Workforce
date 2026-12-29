@@ -144,6 +144,16 @@ def test_another_tenant_gets_404_for_a_retired_job(client):
     assert response.status_code == 404, response.text
 
 
+def test_a_stored_red_team_result_stays_readable(client, admin_headers):
+    findings = [{"probe": "instruction_override", "outcome": "refused"}]
+    job_id = store_job("redteam", create_frozen_session().id, request={}, result={"findings": findings})
+
+    response = client.get(f"/v1/jobs/{job_id}/result", headers=admin_headers)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["result"]["findings"] == findings
+
+
 @pytest.mark.parametrize("job_type", ["redteam", "fairness_smoke_run"])
 def test_a_queued_job_of_a_removed_type_fails_once(client, admin_headers, job_type):
     job_id = store_job(job_type, create_frozen_session().id, request={}, result=None)

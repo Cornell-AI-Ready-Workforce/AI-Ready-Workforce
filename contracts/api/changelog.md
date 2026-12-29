@@ -25,8 +25,8 @@ Last verified: 2026-12-28 (workspace runtime profile removed; Task 2 launch refu
   `POST` and `GET /v1/redteam/runs`, `GET /v1/redteam/runs/{run_id}`, `POST` and
   `GET /v1/fairness/smoke-runs`, `GET /v1/fairness/smoke-runs/{run_id}`,
   `GET` and `PUT /v1/release-gates/{gate_id}/snapshot`.
-  - Stored runs stay in the database and in `GET /v1/operator/candidate-data.zip`. Stored job results stay
-    readable at `GET /v1/jobs/{job_id}/result`.
+  - Stored runs stay in the database. `GET /v1/operator/candidate-data.zip` holds only the runs that target
+    one session. Stored job results stay readable at `GET /v1/jobs/{job_id}/result`.
   - A `redteam` or `fairness_smoke_run` job that is still in the queue fails on its next claim with
     `validation_error` and `job_type_retired`. It does not retry.
 - `GET /v1/meta/version` includes the required boolean `production` from the API runtime mode.

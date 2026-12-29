@@ -159,6 +159,23 @@ def test_revert_rebuilds_a_stored_revision_that_holds_an_ignored_flow_key(client
     assert [row.version for row in revisions(scenario_id)] == [1, 2, 3]
 
 
+@pytest.mark.parametrize(('key', 'value'), [
+    ('model_override', 'retired-model'), ('reasoning_effort', 'high'), ('thinking_budget_tokens', 1024)])
+def test_only_a_revert_accepts_a_retired_model_setting(client, operator_headers, bundle_library, key, value):
+    scenario_id = imported(client, operator_headers)
+    assert push(client, operator_headers, scenario_id, _edited()).status_code == 200
+    stored = smoke_bundle()
+    stored['manifest'][key] = value
+    stored_digest = _store_revision(scenario_id, 1, stored)
+
+    pushed = push(client, operator_headers, scenario_id, stored, expected_version=2)
+    assert (pushed.status_code, pushed.json()['error_code']) == (422, 'bundle_invalid'), pushed.text
+    reverted = client.post(f'{BUNDLES}/{scenario_id}/revert', headers=operator_headers,
+                           json={'version': 1, 'expected_version': 2})
+    assert reverted.status_code == 200, reverted.text
+    assert (reverted.json()['version'], reverted.json()['digest']) == (3, stored_digest)
+
+
 def test_revert_refuses_a_stored_revision_without_a_scoring_section(client, operator_headers, bundle_library):
     scenario_id = imported(client, operator_headers)
     assert push(client, operator_headers, scenario_id, _edited()).status_code == 200

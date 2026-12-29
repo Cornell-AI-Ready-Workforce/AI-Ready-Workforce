@@ -81,8 +81,9 @@ def validate_manifest_mapping(payload: dict[str, Any], *, stored_flow: bool = Fa
     count = variant_intent.get("variant_count")
     if payload.get("generation_mode") != "authored":
         raise ValueError("manifest generation_mode must be 'authored'")
+    # A stored revision can hold these retired keys; nothing reads them, so a revert keeps them.
     for key in ("model_override", "reasoning_effort", "thinking_budget_tokens"):
-        if payload.get(key) is not None:
+        if not stored_flow and payload.get(key) is not None:
             raise ValueError(f"manifest {key} is not allowed: no model writes the content")
     if not isinstance(count, int) or not 1 <= count <= 20:
         raise ValueError(
