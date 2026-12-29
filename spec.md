@@ -241,7 +241,7 @@ Families that freeze `flow_config.scoring_protocol: steps_v1` and a `scoring_bin
 - The bonus is earned when the mean of the 4 levels rises, or when both tasks have every level at 5 (L497).
 - The run CSV keeps `task1_overall_shown` and `task2_overall_shown` empty for `steps_v1`. It adds `scoring_protocol` and one level column for each task and dimension (L498).
 - A staff preview gets the full score and cards. It stays out of research exports and is never the Task 1 of a Task 2 mask.
-- The Feedback assistant of the chat arm explains the card steps the person saw, each with its plain question (S11, L504). Its final review covers each file the AI changed: opened, viewed or saved after the AI's last change and before submitting. A source that contradicts a card line is flagged against the step the line is about.
+- The Feedback assistant of the chat arm explains the card steps the person saw, each with its plain question (S11, L504). Its final review covers each file the AI changed: opened, viewed or saved after the AI's last change and before submitting. The [final file access rule](architecture/scoring.md#final-file-access) excludes opens and views that explicitly show an older revision of that file. A source that contradicts a card line is flagged against the step the line is about.
 
 ## Reports and coaching
 

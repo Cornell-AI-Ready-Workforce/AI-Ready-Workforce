@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-19
+Status: canonical | Last verified: 2026-12-28
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -52,6 +52,14 @@ For an exact replay, use the engine commit recorded as `scorer_version`
 along with the original unit and rubric. The rubric hash alone cannot
 identify code-derived decisions. Missing evidence about the first AI
 revision is a validation error. An explicit null means no AI file exists.
+
+### Final file access
+
+For access after the AI's last change to a file, the scorer excludes an
+open or view that explicitly shows an earlier revision of that file,
+including its starting revision. If the displayed revision is unknown,
+the usual access rule applies. Edits and restores still count. The
+Feedback assistant uses the same evidence for its final review.
 
 ### Old-hash table
 

@@ -78,7 +78,25 @@ def build_code_facts(spec, packet, facts, *, deliverable_labels=None):
             and (i > last[title] if read_policy["side"] == "after" else i < last[title])
             and document_identity(e) == title
         ]
-        reads[doc] = [e["id"] for e in after if e["kind"] in read_kinds]
+        # The renderer names the displayed revision by its packet act. An earlier
+        # revision of this file cannot show the last AI change. Keep unresolved
+        # references under the existing policy and preserve edits and restores.
+        older = set()
+        if title in last and read_policy["side"] == "after":
+            older.update(e["id"] for e in packet.get("starting", ()) if e.get("title") == title)
+            older.update(
+                e["id"] for e in trace[:last[title]]
+                if e["kind"] in ("ai_revision", "person_edit", "person_restore")
+                and e.get("title") == title
+            )
+        reads[doc] = [
+            e["id"] for e in after
+            if e["kind"] in read_kinds
+            and not (
+                e["kind"] in ("opened", "viewed")
+                and e["label"].rpartition(", showing ")[2] in older
+            )
+        ]
         messages[doc] = [e["id"] for e in after if e["kind"] in ("person_message", "person_answer")]
         edits[doc] = [e["id"] for e in after if e["kind"] in edit_kinds]
     bodies = revision_texts(packet) if trigger_on("must_not_share", facts) else {}
