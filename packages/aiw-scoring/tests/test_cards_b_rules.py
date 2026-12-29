@@ -370,3 +370,58 @@ def test_changed_words_credits_no_word_above_the_cap(monkeypatch):
     assert changed_words(body) == "barn"
     monkeypatch.setattr(cards_b_diff, "PAIR_CAP", 1)
     assert changed_words(body) is None
+
+
+@pytest.mark.parametrize(
+    "weak,strong", [("dis_9", "dis_10"), ("dil_1", "dil_9"), ("dil_6", "dil_7")]
+)
+def test_nested_praise_keeps_the_stronger_step_and_refills_in_order(weak, strong):
+    rows = [
+        Step(weak, "yes", ("M1", "M2"), "medium"),
+        Step("other", "yes", ("M1",), "hard"),
+        Step(strong, "yes", ("M2", "M1", "M1"), "medium"),
+        Step("last", "yes", ("M3",), "easy"),
+    ]
+    assert pick_did_well(rows) == ["other", strong, "last"]
+
+
+@pytest.mark.parametrize(
+    "left,right",
+    [((), ()), (("M1",), ()), (("M1",), ("M1", "M2")), (("M1", "M2"), ("M1",))],
+)
+def test_nested_praise_requires_matching_nonempty_evidence(left, right):
+    rows = [Step("dil_6", "yes", left, "easy"), Step("dil_7", "yes", right, "easy")]
+    assert pick_did_well(rows) == ["dil_6", "dil_7"]
+
+
+def test_nested_praise_requires_credit_and_does_not_collapse_the_whole_chain():
+    rows = [Step(key, "yes", ("M1",), "easy") for key in ("dis_8", "dis_9", "dis_10")]
+    assert pick_did_well(rows) == ["dis_8", "dis_10"]
+    rows[-1] = Step("dis_10", "cannot_assess", ("M1",), "easy")
+    assert pick_did_well(rows) == ["dis_8", "dis_9"]
+
+
+@pytest.mark.parametrize(
+    "ranked,expected",
+    [
+        (["a", "b", "dil_6", "dil_7"], ["a", "b", "dil_7"]),
+        (["a", "b", "dil_6", "c", "dil_7"], ["a", "b", "dil_7"]),
+        (["dil_6", "dil_7", "dil_1", "x", "y", "dil_9"], ["dil_7", "x", "dil_9"]),
+        (["dil_1", "x", "dil_6", "dil_7", "y", "dil_9"], ["x", "dil_7", "dil_9"]),
+    ],
+)
+def test_nested_praise_keeps_each_stronger_partner_at_the_limit(ranked, expected):
+    acts = {"dil_6": "M1", "dil_7": "M1", "dil_1": "M2", "dil_9": "M2"}
+    rows = [Step(key, "yes", (acts.get(key, f"M{i + 3}"),), "easy") for i, key in enumerate(ranked)]
+    assert pick_did_well(rows) == expected
+
+
+def test_nested_praise_preserves_distinct_actions_at_the_limit():
+    rows = [
+        Step("dil_6", "yes", ("M1",), "hard"),
+        Step("dil_7", "yes", ("M2",), "hard"),
+        Step("dil_1", "yes", ("M3",), "medium"),
+        Step("other", "yes", ("M4",), "medium"),
+        Step("dil_9", "yes", ("M3",), "easy"),
+    ]
+    assert pick_did_well(rows) == ["dil_6", "dil_7", "dil_9"]

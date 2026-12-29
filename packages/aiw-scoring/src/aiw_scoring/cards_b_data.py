@@ -31,6 +31,9 @@ TIER_RANK = {"hard": 0, "medium": 1, "easy": 2}
 # file -> opens every final file; asks for a named check -> checks it against a source.
 # Owner pick P1 B: the file-opening chain (the easier next step) comes before the source chain.
 CHAINS = (("dis_8", "dis_9", "dis_10"), ("dil_6", "dil_7"), ("dil_1", "dil_9"))
+# Mirror steps_af_phrases.NESTED_IN because the package cannot import apps/api.
+# Starting an issue (dis_8) is a separate achievement, outside the nested pair.
+PRAISE_PAIRS = {"dis_9": "dis_10", "dil_6": "dil_7", "dil_1": "dil_9"}
 # The LIVE page order (apps/api fluency_framework.FRAMEWORK_SCORED_KEYS), copied on purpose:
 # the package does not import apps/api. The top-tip tie-break (owner pick P2 B) reads it.
 PAGE_ORDER = ("delegation", "description", "discernment", "diligence")
@@ -288,10 +291,18 @@ def card_steps(cell, tiers) -> list[Step]:
 
 
 def pick_did_well(steps: list[Step]) -> list[str]:
-    """Owner pick P4 A: one line per yes step, hardest first, rubric order breaks ties, at
-    most 3."""
+    """Pick up to three credited steps, hardest first, in rubric order within each tier."""
     yes = [step for step in steps if step.answer == "yes" and step.tier is not None]
-    return [step.step_id for step in sorted(yes, key=lambda step: TIER_RANK[step.tier])][:3]
+    ranked = [step.step_id for step in sorted(yes, key=lambda step: TIER_RANK[step.tier])]
+    acts = {step.step_id: set(step.acts) for step in yes}
+    nested = {
+        weak: strong
+        for weak, strong in PRAISE_PAIRS.items()
+        if acts.get(weak) and acts[weak] == acts.get(strong)
+    }
+    # Reserve each pair's first slot for its stronger step, then display in rubric rank.
+    picked = list(dict.fromkeys(nested.get(key, key) for key in ranked))[:3]
+    return sorted(picked, key=ranked.index)
 
 
 def pick_next_step(steps: list[Step]) -> str | None:

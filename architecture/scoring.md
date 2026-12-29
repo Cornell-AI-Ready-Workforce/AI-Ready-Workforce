@@ -61,6 +61,17 @@ including its starting revision. If the displayed revision is unknown,
 the usual access rule applies. Edits and restores still count. The
 Feedback assistant uses the same evidence for its final review.
 
+### Card praise
+
+Each card lists up to three credited steps, hardest tier first and in
+rubric order within a tier. The second step is stronger in the pairs
+`dis_9` and `dis_10`, `dil_6` and `dil_7`, `dil_1` and `dil_9`.
+If both steps have credit and cite the same nonempty set of acts, keep
+the stronger step in place of the weaker one even if it ranked below
+third. Fill any vacancy with the next distinct eligible step and list
+the selected steps in the usual order. This affects only praise.
+Scores and top tip selection stay the same.
+
 ### Old-hash table
 
 Owner decision L720 removed unpublished Study 1 results from four package files. Stored scoring
