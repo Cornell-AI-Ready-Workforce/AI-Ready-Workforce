@@ -54,7 +54,7 @@ def test_hoisted_patterns_keep_the_old_source_and_flags():
     assert all(pattern.flags == re.compile("").flags for pattern in assistant.ASSISTANT_OUTPUT_LEAKAGE_PATTERNS)
     assert all(pattern.flags & re.I for pattern, _ in assistant.ASSISTANT_OUTPUT_EVENT_LABELS)
     assert (assistant._STAGE.pattern, assistant._STAGE.flags & re.I) == (r"\bstage_([a-z0-9_]+)\b", re.I)
-    assert (employee_links._EMAIL.pattern, org_portal._HOST_LABEL.pattern) == (_OLD_EMAIL, _OLD_HOST_LABEL)
+    assert (employee_links.EMPLOYEE_EMAIL.pattern, org_portal._HOST_LABEL.pattern) == (_OLD_EMAIL, _OLD_HOST_LABEL)
 
 
 @pytest.mark.parametrize('term,text,expected', [
