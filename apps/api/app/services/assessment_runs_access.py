@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
@@ -43,13 +44,24 @@ def _raise_if_participant_revoked(payload: dict[str, Any] | None) -> None:
         )
 
 
-def assessment_journey_expired(payload: dict[str, Any], *, now: datetime | None = None) -> bool:
+def session_journey_expired(db, session_id: UUID, *, tenant_id: str) -> bool:
+    """Read the current journey in the finalizer's locked transaction."""
+    row = db.scalar(select(AssessmentParticipantModel).where(
+        AssessmentParticipantModel.organization_id == tenant_id,
+        AssessmentParticipantModel.session_id == str(session_id),
+    ))
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="assessment session not found")
+    return assessment_journey_expired(_participant_payload_from_row(row), db=db)
+
+
+def assessment_journey_expired(payload: dict[str, Any], *, now: datetime | None = None, db=None) -> bool:
     if payload.get("is_preview") or not payload.get("run_id"):
         return False
     first = payload
     if payload.get("source_session_id"):
-        with get_session_for_current_tenant() as db:
-            row = db.scalar(
+        with nullcontext(db) if db is not None else get_session_for_current_tenant() as connection:
+            row = connection.scalar(
                 select(AssessmentParticipantModel)
                 .where(AssessmentParticipantModel.organization_id == payload["organization_id"])
                 .where(AssessmentParticipantModel.run_id == payload["run_id"])

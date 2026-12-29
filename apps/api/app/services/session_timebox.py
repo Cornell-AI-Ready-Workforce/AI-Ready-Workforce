@@ -329,10 +329,14 @@ def _finalize_session(
 
     from app.services.session_finalization import finalize_submission
 
-    def still_due(events: list[dict]) -> bool:
+    def still_due(db, events: list[dict]) -> bool:
         if source == "autorevoke":
-            # A resume can change the deadline under the lock, never the journey limit.
-            return session_clock.timebox_started(session, events=events)
+            from app.services.assessment_runs_access import session_journey_expired
+
+            # A reset can move the journey limit before we get the session lock.
+            return session_clock.timebox_started(session, events=events) and session_journey_expired(
+                db, session.id, tenant_id=tenant_id,
+            )
         return session_timebox_state(session, events=events) == "expired"
 
     finalized = finalize_submission(frozen, events=_freeze_events(

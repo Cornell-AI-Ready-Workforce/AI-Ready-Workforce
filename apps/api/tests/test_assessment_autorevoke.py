@@ -362,8 +362,12 @@ def test_staff_retry_keeps_single_system_audit(client, admin_headers, unstarted_
     with SessionLocal() as db:
         audits = db.scalars(select(AuditLogModel).where(
             AuditLogModel.action == "revoke", AuditLogModel.resource_id == participant["id"],
-        )).all()
-        assert [(row.actor_role, row.metadata_json["reason"]) for row in audits] == [("system", "autorevoke_24h")]
+        ).order_by(AuditLogModel.created_at)).all()
+        assert [(row.actor_role, row.metadata_json["reason"]) for row in audits] == [
+            ("system", "autorevoke_24h"), ("admin", "staff retry"),
+        ]
+        row = db.get(AssessmentParticipantModel, participant["id"])
+        assert (row.revoked_by_user_id, row.revoke_reason) == ("admin_1", "staff retry")
 
 
 def test_finished_journey_keeps_task2_debrief_link(client, active_second_attempt, monkeypatch):

@@ -6,6 +6,7 @@ from uuid import UUID
 
 from sqlalchemy import Select, select
 
+from app.core.candidate_session import require_mutable_start
 from app.models.sessions import SessionModel
 from app.repositories.sql_store import SQLStore
 from app.repositories.score_materialization import ScoreMaterializationRepository
@@ -261,6 +262,8 @@ class SQLAlchemySessionRepository:
         return self._store.session_events.append_batch(
             session_id,
             [*candidate_events, *lifecycle_events],
+            session_guard=require_mutable_start,
+            guard_event_types=(),
             unique_event_types=frozenset(
                 {"session_started", "session_timebox_tour_deferred"}
             ),

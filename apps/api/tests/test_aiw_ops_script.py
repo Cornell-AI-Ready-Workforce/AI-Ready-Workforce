@@ -1,4 +1,5 @@
 import json
+import shlex
 import stat
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -335,6 +336,26 @@ def test_links_reset_checks_before_confirmation_and_keeps_email_private(yes, cap
     assert "private@acme.example" not in output.out + output.err
     payload = json.loads(output.out)
     assert (payload if yes else payload["changes"]) == result
+
+
+@pytest.mark.parametrize("emails", [
+    ["--email", "first@acme.example", "--email", "last@acme.example"],
+    ["--email=last@acme.example"],
+    ["--email=first@acme.example", "--em", "last@acme.example"],
+])
+def test_links_reset_confirmation_uses_only_parsed_options(capsys, emails):
+    result = {"dry_run": True, "expires_at": "2027-01-11T00:00:00Z"}
+    seen = []
+    args = ["links", "reset", "org_1", *emails, "--reason=other"]
+    assert cli(args, lambda _: httpx.Response(200, json=result), seen) == core.CONFIRM
+    assert json.loads(seen[0].content) == {"email": "last@acme.example", "reason": "other", "dry_run": True}
+    output = capsys.readouterr()
+    assert "@acme.example" not in output.out + output.err
+    plan = json.loads(output.out)
+    assert plan["changes"] == result
+    assert shlex.split(plan["confirm_command"])[-8:] == [
+        "links", "reset", "org_1", "--email", "<email>", "--reason", "other", "--yes",
+    ]
 
 
 def test_links_reset_refused_plan_returns_api_code(capsys):

@@ -222,6 +222,7 @@ def _update_active_participant(
     expected_session_id: object = _PARTICIPANT_EXPECTATION_UNSET,
     expected_updated_at: str | None = None,
     reentry: bool = False,
+    mark_expired: bool = False,
     active_run_id: UUID | None = None,
     participant_to_add: dict[str, Any] | None = None,
     require_active_organization: bool = False,
@@ -276,9 +277,17 @@ def _update_active_participant(
             != _parse_datetime(expected_updated_at)
         ):
             return _participant_payload_from_row(row), False
+        if (reentry or mark_expired) and row.session_id and row.launch_metadata.get("employee_link"):
+            if session_started_in(db, row.session_id):
+                return _participant_payload_from_row(row), reentry
+        if mark_expired:
+            now = _now()
+            expires = _parse_datetime(row.launch_expires_at)
+            if expires is None or expires > now:
+                return _participant_payload_from_row(row), False
+            row.launch_metadata = {**row.launch_metadata, "expired_at": now.isoformat()}
+            row.updated_at = now
         if reentry:
-            if row.launch_metadata.get("employee_link") and session_started_in(db, row.session_id):
-                return _participant_payload_from_row(row), True
             resume_reset_employee(row, updates["updated_at"])
             row.launch_metadata = {**row.launch_metadata, "replay_attempted_at": updates["updated_at"].isoformat()}
         for field, value in updates.items():
@@ -395,6 +404,20 @@ def revoke_audit_exists(participant):
         AuditLogModel.resource_id == participant.id,
         AuditLogModel.created_at >= participant.revoked_at,
     ).exists()
+
+
+def ensure_autorevoke_audit(db, row: AssessmentParticipantModel, *, new_closure: bool = False) -> bool:
+    """Record a locked automatic closure before a reset or staff revoke can replace it."""
+    if not new_closure and db.scalar(select(revoke_audit_exists(row))):
+        return False
+    store.audit_logs.append_in_session(db, {
+        "tenant_id": row.organization_id, "actor_role": "system", "action": "revoke",
+        "created_at": row.revoked_at if new_closure else _now(),
+        "resource_type": "assessment_participant", "resource_id": row.id,
+        "metadata": {"run_id": row.run_id, "session_id": row.session_id,
+                     "reason": row.revoke_reason, "revoked_by_user_id": row.revoked_by_user_id},
+    })
+    return True
 
 
 def _void_revoked_session(db, participant_payload: dict[str, Any], *, tenant_id: str) -> bool:

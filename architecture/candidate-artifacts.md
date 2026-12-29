@@ -1,6 +1,6 @@
 # Candidate artifacts
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2026-12-29
 
 ## Artifacts and submission
 
@@ -129,11 +129,13 @@ Submit:
 
 [Assessment autorevoke](../apps/api/app/services/assessment_autorevoke.py) enforces L310:
 
-- Rows whose session is `submitted`, `scored`, or `void`, rows whose open session the freeze skips (a retired protocol or a malformed snapshot), and never-launched Task 1 invitations, are not expired. The dry run counts by the same rule; an operator revoke is unchanged. An expired timebox freezes first, so a frozen session keeps its result.
-- An operator or organization admin can [reset an employee's first task](../apps/api/app/services/employee_reset.py) after automatic closure. A staff revocation stays in force. A trusted `session_started` blocks reset even during the 180-second tour window.
+- Rows whose session is `submitted`, `scored`, or `void`, rows whose open session the freeze skips (a retired protocol or a malformed snapshot), and never-launched Task 1 invitations, are not expired. The dry run counts by the same rule.
+- The sweep, request path and study entry recheck the current participant's journey deadline under the session lock before submitting work at that deadline. An expired task timer can still trigger submission before the journey ends.
+- An operator or organization admin can [reset an employee's first task](../apps/api/app/services/employee_reset.py) after automatic closure. A trusted `session_started` blocks reset even during the 180-second tour window. The start append checks the locked session and refuses a void or finished session.
 - A reset keeps the session and personal link. While `employee_reset_pending` is set and `launched_at` is null, the journey expires at the link end, 14 days after reset. The first relaunch or start in an open tab sets `launched_at` and clears the marker in the same transaction. The 24 hours run from that time. Later clicks leave this time unchanged.
+- An expired launch checks the stored link end under the participant lock before adding `expired_at` to the current metadata. Automatic closure keeps the employee link digest in an inactive form in `launch_token_hash`. Reset refuses a mismatch. Older closures discarded the digest, so reset can only derive the link again with the current secret.
 - Each automatic closure commits `revoked_at`, its `revoke` audit record and, for a linked session, its `session_voided` event in one transaction. If staff reset the task before the second transaction, that transaction leaves the reopened task unchanged.
-- The sweep retries open review items on automatically closed sessions and repairs older closures with a missing audit. Repair counts only records created at or after the current `revoked_at`.
+- The sweep retries open review items on automatically closed sessions and repairs older closures with a missing audit. Repair counts only records created at or after the current `revoked_at`. Reset and staff revocation make the same repair before changing the closure. A staff revocation replaces the automatic actor and reason, keeps both audit records and blocks reset.
 
 Run closure serializes against launch and participant creation. Revocation is
 durable and retries heal interrupted session-void, audit, or queue projections.

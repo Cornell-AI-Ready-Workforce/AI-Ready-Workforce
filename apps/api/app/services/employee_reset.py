@@ -1,6 +1,7 @@
 """Reset the first invitation under the same locks as launch and finalization."""
 
 import hmac
+import re
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -17,9 +18,9 @@ from app.repositories.session_writes import reopen_autorevoked_employee_session
 from app.repositories.store import store
 from app.schemas.org_portal import EmployeeResetRequest, EmployeeResetResponse
 from app.services.assessment_launch_insert import require_launchable_family
-from app.services.assessment_launch_tokens import derive_employee_launch_token, hash_assessment_launch_token
+from app.services.assessment_launch_tokens import closed_employee_digest, derive_employee_launch_token, hash_assessment_launch_token
 from app.services.assessment_runs_protocol import _published_task_family
-from app.services.assessment_runs_records import _lock_run_row, lock_participant_session_first
+from app.services.assessment_runs_records import _lock_run_row, ensure_autorevoke_audit, lock_participant_session_first
 from app.services.assessment_runs_tokens import _launch_expires_at
 from app.services.org_portal import active_config, require_active_organization, shared_portal_session
 
@@ -70,8 +71,10 @@ def _lock_invitation(db, tenant_id, email):
 
     token = derive_employee_launch_token(tenant_id=tenant_id, batch_id=link.batch_id, participant_id=row.id)
     digest = hash_assessment_launch_token(token)
-    # Only the sweep deliberately replaced the stable digest with an undisclosed one.
-    if not row.revoked_at and not hmac.compare_digest(row.launch_token_hash, digest):
+    # Older closures stored a random hex digest. They can only rederive the link as before.
+    legacy = row.revoked_at and re.fullmatch(r"[0-9a-f]{64}", row.launch_token_hash)
+    expected = closed_employee_digest(digest) if row.revoked_at else digest
+    if not legacy and not hmac.compare_digest(row.launch_token_hash, expected):
         raise _refusal("employee_link_mismatch")
     return row, digest
 
@@ -88,6 +91,7 @@ def reset_employee_task(tenant_id: str, payload: EmployeeResetRequest, *, actor_
             return result
 
         if row.revoked_at:
+            ensure_autorevoke_audit(db, row)
             if not reopen_autorevoked_employee_session(db, tenant_id, row.session_id, now):
                 raise _refusal("employee_task_unavailable")
             row.revoked_at = row.revoked_by_user_id = row.revoke_reason = None

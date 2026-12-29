@@ -63,7 +63,7 @@ def finalize_submission(
     events: Sequence[dict[str, Any]],
     submit: Mapping[str, Any] | None,
     defense_session: Session | None = None,
-    guard: Callable[[list[dict]], bool] | None = None,
+    guard: Callable[[Any, list[dict]], bool] | None = None,
 ) -> Finalized:
     """Finalize the built submitted session in one transaction.
 
@@ -75,7 +75,7 @@ def finalize_submission(
 
     def write(db, locked=None) -> None:
         refuse_retired_frozen_protocol((locked or lock_session(db, session.tenant_id, session.id)).scoring_protocol)
-        if guard is not None and not guard(list_timebox_events(session.id, db=db)):
+        if guard is not None and not guard(db, list_timebox_events(session.id, db=db)):
             raise _ClockChanged
         lifecycle = list(events)
         if defense_session is not None:

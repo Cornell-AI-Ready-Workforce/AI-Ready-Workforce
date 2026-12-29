@@ -321,7 +321,11 @@ def main(argv=None, client_factory=httpx.Client) -> int:
                     result = {**result, **cred.describe()}
     except Confirm as pending:
         if args.command == 'links' and args.action == 'reset':
-            argv = [part.replace(args.email, '<email>') for part in argv]
+            argv = ['--env', args.env, 'links', 'reset', args.org, '--email', '<email>']
+            if args.reason:
+                argv.extend(['--reason', args.reason])
+            if args.use_login:
+                argv.append('--use-login')
         elif args.command == 'call' and args.operation == 'employee-reset':
             # Raw fields and inline JSON can both contain the employee's address.
             pending.plan.pop('body', None)

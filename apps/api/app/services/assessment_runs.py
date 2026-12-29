@@ -11,7 +11,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 
-from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
+from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES, require_mutable_start
 from app.services.candidate_session_access import require_candidate_session_accessible
 from app.db.router import (
     get_session_for_current_tenant,
@@ -97,6 +97,7 @@ from app.services.source_pack_workspace import (
 from app.repositories.session_writes import transition_session_status
 from app.repositories.store import store
 from app.services.assessment_launch_insert import insert_launch_session, require_launchable_family
+from app.services.assessment_launch_tokens import closed_employee_digest
 from app.services.assessment_reentry import require_launch_accessible, seed_reentered_session
 from app.services.assessment_runs_assignment import _FEEDBACK_CONDITIONS, _assign_randomized_feedback_condition, launch_feedback_condition
 from app.services.assessment_runs_access import (
@@ -136,7 +137,7 @@ from app.services.assessment_runs_records import (
     _get_run_payload,
     _participant_payload_from_row,
     lock_participant_session_first,
-    revoke_audit_exists,
+    ensure_autorevoke_audit,
     _participant_payloads,
     _update_active_participant,
     _update_participant_session_fields,
@@ -1008,9 +1009,10 @@ def revoke_assessment_participant(
                         return _participant_with_runtime_fields(
                             _participant_payload_from_row(row), tenant_id=tenant_id,
                         ), False
-            # Rotation blocks issued and in-flight invites. Only a staff reset after
-            # automatic closure can restore the original employee link.
-            row.launch_token_hash = _hash_token(_new_launch_token())
+            if only_if_expired and row.launch_metadata.get("employee_link"):
+                row.launch_token_hash = closed_employee_digest(row.launch_token_hash)
+            else:
+                row.launch_token_hash = _hash_token(_new_launch_token())
             row.revoked_at = now
             row.revoked_by_user_id = revoked_by_user_id
             row.revoke_reason = normalized_reason
@@ -1022,16 +1024,14 @@ def revoke_assessment_participant(
         if (
             row.revoked_by_user_id == ASSESSMENT_AUTOREVOKE_ACTOR_ID
             and row.revoke_reason == ASSESSMENT_AUTOREVOKE_REASON
-            and (closure_changed or not db.scalar(select(revoke_audit_exists(row))))
         ):
-            # Record the closure before a reset can clear revoked_at, including repair of older gaps.
-            store.audit_logs.append_in_session(db, {
-                "tenant_id": tenant_id, "actor_role": "system", "action": "revoke", "created_at": _now(),
-                "resource_type": "assessment_participant", "resource_id": str(participant_id),
-                "metadata": {"run_id": str(run_id), "session_id": row.session_id,
-                             "reason": row.revoke_reason, "revoked_by_user_id": row.revoked_by_user_id},
-            })
-            closure_changed = True
+            closure_changed = ensure_autorevoke_audit(db, row, new_closure=closure_changed)
+            if not only_if_expired:
+                # The session is already void. Preserve its closure time and void event.
+                row.revoked_by_user_id = revoked_by_user_id
+                row.revoke_reason = normalized_reason
+                row.updated_at = now
+                closure_changed = True
         if closure_changed:
             db.commit()
 
@@ -1141,13 +1141,8 @@ def _launch_assessment_session_for_participant(
             UUID(str(participant_payload["id"])),
             tenant_id=tenant_id,
             expected_token_hash=str(participant_payload["launch_token_hash"]),
-            updates={
-                "launch_metadata": {
-                    **(participant_payload.get("launch_metadata") or {}),
-                    "expired_at": _now().isoformat(),
-                },
-                "updated_at": _now(),
-            },
+            mark_expired=True,
+            updates={},
         )
         _raise_if_participant_revoked(current_payload)
         raise HTTPException(
@@ -1423,6 +1418,8 @@ def _launch_assessment_session_for_participant(
                 },
             ],
             producer="session_lifecycle",
+            session_guard=require_mutable_start,
+            guard_event_types=(),
         )
     try:
         seed_generated_source_pack_workspace(str(session.id), seed_plan)

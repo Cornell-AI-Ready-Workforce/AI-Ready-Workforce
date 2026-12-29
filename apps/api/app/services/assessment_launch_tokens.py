@@ -22,6 +22,11 @@ def hash_assessment_launch_token(token: str) -> str:
     ).hexdigest()
 
 
+def closed_employee_digest(digest: str) -> str:
+    # Keep all 32 bytes in the 64-character credential column. The prefix cannot match a live hex digest.
+    return "closed:" + base64.urlsafe_b64encode(bytes.fromhex(digest)).decode("ascii")
+
+
 def derive_study_entry_launch_token(
     *,
     run_id: UUID,

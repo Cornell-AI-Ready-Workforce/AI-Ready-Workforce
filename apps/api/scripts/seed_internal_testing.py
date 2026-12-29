@@ -16,6 +16,7 @@ REPO_ROOT = SCRIPT_ROOT.parents[2]
 if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
+from app.core.candidate_session import require_mutable_start
 from app.core.dev_cleanup_target import require_local_cleanup_target
 from app.core.principal_context import PrincipalContext, with_principal
 from app.core.runtime_mode import RuntimeMode, is_production, parse_runtime_env
@@ -275,18 +276,6 @@ def _configure_launched_session(
             file=sys.stderr,
         )
         return session_id
-    if session.status != desired_status:
-        session_repository.save_session(
-            session.model_copy(
-                update={
-                    "status": desired_status,
-                    "final_response": (
-                        "Synthetic internal-testing response."
-                    ),
-                    "updated_at": datetime.now(timezone.utc),
-                }
-            )
-        )
     if not any(
         event["event_type"] == "session_submitted"
         for event in session_repository.list_events(session_id)
@@ -310,6 +299,20 @@ def _configure_launched_session(
                 },
             ],
             producer="session_lifecycle",
+            session_guard=require_mutable_start,
+            guard_event_types=(),
+        )
+    if session.status != desired_status:
+        session_repository.save_session(
+            session.model_copy(
+                update={
+                    "status": desired_status,
+                    "final_response": (
+                        "Synthetic internal-testing response."
+                    ),
+                    "updated_at": datetime.now(timezone.utc),
+                }
+            )
         )
     now = datetime.now(timezone.utc)
     updated_participant = {

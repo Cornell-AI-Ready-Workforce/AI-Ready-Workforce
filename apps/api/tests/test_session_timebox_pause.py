@@ -151,6 +151,7 @@ def test_journey_limit_submits_started_work(monkeypatch, entry):
     from types import SimpleNamespace
     from uuid import uuid4
 
+    from app.models.assessments import AssessmentParticipantModel
     from app.repositories.session_writes import SessionTransition
     from app.schemas.sessions import Session
     from app.services import assessment_runs_access as access, session_finalization
@@ -184,7 +185,8 @@ def test_journey_limit_submits_started_work(monkeypatch, entry):
     def submit(key, *, effects, values, **kwargs):
         if entry == "resume_before_lock":
             events.append(resume)
-        effects(None, SimpleNamespace(scoring_protocol="steps_v1"))
+        db = SimpleNamespace(scalar=lambda query: AssessmentParticipantModel(**participant))
+        effects(db, SimpleNamespace(scoring_protocol="steps_v1"))
         session.status = "submitted"
         session.submit_source = values["submit_source"]
         return SessionTransition(applied=True, status=session.status)
