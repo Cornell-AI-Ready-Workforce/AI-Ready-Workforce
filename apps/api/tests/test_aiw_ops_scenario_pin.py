@@ -107,6 +107,24 @@ def test_pin_names_a_binding_that_the_engine_refuses(folder, capsys):
     assert 'binding_schema_invalid' in detail and str(path.relative_to(folder)) in detail
 
 
+def test_pin_does_not_print_an_invalid_task(folder, capsys):
+    path = folder / 'scoring/scenario/generator_smoke-binding.json'
+    binding = json.loads(path.read_text())
+    binding['facts'][0]['task'] = {'private': 'MARKER'}
+    path.write_text(json.dumps(binding))
+    assert pin(folder) == core.INPUT
+    detail = json.loads(capsys.readouterr().err)['detail']
+    assert str(path.relative_to(folder)) in detail and 'MARKER' not in detail
+
+
+@pytest.mark.parametrize(('field', 'value'), [('task', 2), ('things_that_matter', None)])
+def test_pin_names_the_facts_file_when_the_engine_gives_no_location(folder, capsys, field, value):
+    path = folder / 'scoring/scenario/generator_smoke-facts-task1.json'
+    path.write_text(json.dumps({**json.loads(path.read_text()), field: value}))
+    assert pin(folder) == core.INPUT
+    assert str(path.relative_to(folder)) in json.loads(capsys.readouterr().err)['detail']
+
+
 @pytest.mark.parametrize('overlay', ['{}', '{"1": null}'])
 def test_pin_names_an_overlay_without_the_task(folder, capsys, overlay):
     path = folder / 'scoring/scenario/generator_smoke-facts-fields.json'

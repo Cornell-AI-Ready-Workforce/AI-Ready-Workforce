@@ -50,6 +50,8 @@ def _compile(unit: ScoringUnit):
             approved = row['approved']
             name = approved['file']
             facts = _document(files, name, 'facts')
+            if type(row['task']) not in (int, str):
+                raise TypeError
             task = str(row['task'])
             if installed is None and not isinstance(overlay.get(task), dict):
                 raise OpsError(f'overlay_task_missing: scoring/{reference["file"]}: needs an object for task {task}', INPUT)
@@ -66,14 +68,17 @@ def _compile(unit: ScoringUnit):
                        INPUT) from None
     if changed:
         files[unit.binding] = json.dumps(binding, ensure_ascii=False, indent=2) + '\n'
+    # The engine does not always say which file it refused.
+    inputs = ', '.join(f'scoring/{name}' for name in (
+        unit.rubric, unit.binding, *(row['approved']['file'] for row in binding['facts'])))
     try:
         resolved = compile_unit(files, unit.rubric, unit.binding, unit.dimensions)
     except RubricError as exc:
-        location = exc.location or f'check scoring/{unit.rubric} and scoring/{unit.binding}'
+        location = exc.location or f'check {inputs}'
         raise OpsError(f'Scoring unit refused: {exc.code}: {location}', INPUT) from None
     except (TypeError, AttributeError):
         # The engine traverses nested facts before it validates every list and mapping.
-        raise OpsError(f'Scoring unit refused: check the structure of the facts and scoring/{unit.binding}.', INPUT) from None
+        raise OpsError(f'Scoring unit refused: invalid structure: check {inputs}', INPUT) from None
     return resolved, files[unit.binding].encode()
 
 
