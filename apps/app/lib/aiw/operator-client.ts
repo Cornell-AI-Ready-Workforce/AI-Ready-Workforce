@@ -7,6 +7,8 @@ import type {
   AssignedScenario,
   AuthTokenResponse,
   ConditionAssignment,
+  EmployeeResetRequest,
+  EmployeeResetResponse,
   EmployeeUploadBatch,
   FeedbackCondition,
   OperatorAssessmentRunList,
@@ -403,10 +405,12 @@ export async function fetchOperatorAssignedScenarios(token: string, organization
   return response.json()
 }
 
-export async function fetchOperatorEmployeeUploads(token: string, organizationId: string, signal?: AbortSignal): Promise<import("./types").EmployeeUploadListResponse> {
-  const response = await fetch(`/api/operator/organizations/${encodeURIComponent(organizationId)}/employee-uploads`, { headers: { Authorization: `Bearer ${token}` }, signal, cache: "no-store" })
-  if (!response.ok) throw await readError(response)
-  return response.json()
+export function fetchOperatorEmployeeUploads(token: string, organizationId: string, signal?: AbortSignal): Promise<import("./types").EmployeeUploadListResponse> {
+  return operatorRequest(token, organizationPath(organizationId, "/employee-uploads"), "GET", undefined, undefined, signal)
+}
+
+export function resetOperatorEmployee(token: string, organizationId: string, input: EmployeeResetRequest): Promise<EmployeeResetResponse> {
+  return operatorRequest(token, organizationPath(organizationId, "/employee-reset"), "POST", input)
 }
 
 /** Sets a library scenario's Scenario ID and availability; the first call registers it. */

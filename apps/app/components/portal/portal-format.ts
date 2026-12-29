@@ -46,6 +46,20 @@ export function formatDate(iso: string): string {
   return DATE.format(new Date(iso))
 }
 
+const DATE_TIME = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC",
+})
+
+/** API timestamp as "Oct 7, 2026, 2:20 PM UTC", for the end of a link. */
+export function formatDateTime(iso: string): string {
+  return `${DATE_TIME.format(new Date(iso))} UTC`
+}
+
 export function formatScore(value: number): string {
   return value.toFixed(1)
 }

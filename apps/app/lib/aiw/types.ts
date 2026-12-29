@@ -1171,6 +1171,10 @@ export type OrgStaffCreateResponse = ApiSchemas["OrgStaffCreateResponse"]
 
 export type StaffSetupLinkResponse = ApiSchemas["StaffSetupLinkResponse"]
 
+export type EmployeeResetRequest = ApiSchemas["EmployeeResetRequest"]
+
+export type EmployeeResetResponse = ApiSchemas["EmployeeResetResponse"]
+
 export type StaffSetupContext = ApiSchemas["StaffSetupContext"]
 
 export type StaffSetupInspectRequest = ApiSchemas["StaffSetupInspectRequest"]

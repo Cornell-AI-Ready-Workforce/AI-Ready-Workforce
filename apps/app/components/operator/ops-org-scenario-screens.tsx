@@ -14,6 +14,7 @@ import { OrgDetailHeader, OrgStaffSection } from "@/components/operator/ops-orga
 import { detailHref, orgHost, ORGANIZATIONS_HREF } from "@/components/operator/ops-portal-links"
 import { OpsPortalShell, PageAlert } from "@/components/operator/ops-portal-shell"
 import { OrgScenarioSections, ScenarioDetailBody, ScenarioLibraryBody } from "@/components/operator/ops-scenarios"
+import { EmployeeReset } from "@/components/portal/employee-reset"
 import { formatDate } from "@/components/portal/portal-format"
 import { PortalPage } from "@/components/portal/portal-page"
 import { staffAddErrorMessage, staffDisableErrorMessage, useStaffManagement } from "@/hooks/use-staff-management"
@@ -29,6 +30,7 @@ import {
   OperatorApiError,
   operatorErrorMessage,
   replaceOperatorOrganizationEntry,
+  resetOperatorEmployee,
   updateOperatorOrganization,
 } from "@/lib/aiw/operator-client"
 import type { OrgStaffMember } from "@/lib/aiw/types"
@@ -235,6 +237,16 @@ function OrganizationBody({
               refresh={() => void staff.refetch()}
             />
           )
+        }
+        employeeReset={
+          <EmployeeReset
+            onReset={(input) => resetOperatorEmployee(session.token, organizationId, input)}
+            describeFailure={(error) => {
+              const response = error instanceof OperatorApiError ? error : null
+              if (response?.status === 401) session.onSessionExpired()
+              return { status: response?.status ?? 0, code: response?.errorCode ?? "", message: operatorErrorMessage(error) }
+            }}
+          />
         }
       />
     </PortalPage>

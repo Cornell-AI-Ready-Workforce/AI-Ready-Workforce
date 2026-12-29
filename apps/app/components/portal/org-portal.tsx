@@ -4,13 +4,21 @@ import { useState, useTransition, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 
 import type { DashboardRange } from "@/components/portal/dashboard-types"
+import { EmployeeResetSection } from "@/components/portal/employee-reset"
 import { EmployerTeam } from "@/components/portal/employer-team"
 import { dashboardErrorMessage } from "@/components/portal/dashboard-from-dto"
 import { DashboardUnavailable, OrgDashboard } from "@/components/portal/org-dashboard"
 import { EmployerShell, type EmployerShellPage } from "@/components/portal/portal-shell"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { staffAddErrorMessage, staffDisableErrorMessage, useStaffManagement } from "@/hooks/use-staff-management"
-import { STAFF_ROLE_LABELS, type OrgDashboardResponse, type OrgStaffMember, type OrgStaffRole, type StaffSetupLinkResponse } from "@/lib/aiw/types"
+import {
+  STAFF_ROLE_LABELS,
+  type EmployeeResetResponse,
+  type OrgDashboardResponse,
+  type OrgStaffMember,
+  type OrgStaffRole,
+  type StaffSetupLinkResponse,
+} from "@/lib/aiw/types"
 import { PortalRequestError, portalErrorMessage, portalRequest } from "@/lib/portal-client"
 
 // Org-host employer portal (WS23): shell, dashboard and team, wired to the
@@ -105,7 +113,7 @@ export function OrgPortalTeam({
 }: {
   members: OrgStaffMember[]
   emailDomain: string | null
-  /** Only org admins manage teammates. */
+  /** Only org admins manage teammates and reset employee tasks. */
   canManage: boolean
   /** The signed-in member's email. */
   selfEmail: string
@@ -125,7 +133,17 @@ export function OrgPortalTeam({
   return (
     <>
       {staff.actionError ? <PageAlert>{staff.actionError}</PageAlert> : null}
-      <EmployerTeam {...staff.table} readOnly={!canManage} selfEmail={selfEmail} onOpenAdd={staff.openAdd} />
+      <EmployerTeam {...staff.table} readOnly={!canManage} selfEmail={selfEmail} onOpenAdd={staff.openAdd}>
+        {canManage ? (
+          <EmployeeResetSection
+            onReset={(input) => portalRequest<EmployeeResetResponse>("/api/org-portal/employee-reset", { method: "POST", body: input })}
+            describeFailure={(error) => {
+              const response = error instanceof PortalRequestError ? error : null
+              return { status: response?.status ?? 0, code: response?.code ?? "", message: portalErrorMessage(error) }
+            }}
+          />
+        ) : null}
+      </EmployerTeam>
     </>
   )
 }

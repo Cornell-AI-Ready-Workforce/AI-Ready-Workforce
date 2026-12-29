@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { formatDate } from "@/components/portal/portal-format"
+import { formatDate, formatDateTime } from "@/components/portal/portal-format"
 import type { StaffMember, StaffRole, StaffTableProps } from "@/components/portal/staff-table"
 import { STAFF_ROLE_LABELS, type OrgStaffMember, type StaffSetupLinkResponse } from "@/lib/aiw/types"
 
@@ -21,15 +21,6 @@ export interface StaffActions {
   disableErrorMessage: (error: unknown) => string | null
   errorMessage: (error: unknown) => string
 }
-
-const DATE_TIME = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "UTC",
-})
 
 /** Add-form message for a failed staff add (BFF error code), or null for a page-level error. */
 export function staffAddErrorMessage(code: string, emailDomain: string | null): string | null {
@@ -56,7 +47,7 @@ export function staffMemberFromDto(member: OrgStaffMember): StaffMember {
 }
 
 function setupLinkFromDto(link: StaffSetupLinkResponse) {
-  return { email: link.email, url: link.setup_url, expires: `${DATE_TIME.format(new Date(link.expires_at))} UTC` }
+  return { email: link.email, url: link.setup_url, expires: formatDateTime(link.expires_at) }
 }
 
 export function useStaffManagement(members: OrgStaffMember[], emailDomain: string | null, actions: StaffActions) {

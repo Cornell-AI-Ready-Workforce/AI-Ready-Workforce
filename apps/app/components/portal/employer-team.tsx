@@ -1,5 +1,6 @@
 "use client"
 
+import { type ReactNode } from "react"
 import { PlusIcon } from "lucide-react"
 
 import { DecisionMarker } from "@/components/portal/decision-marker"
@@ -9,10 +10,12 @@ import { Button } from "@/components/ui/button"
 
 export type EmployerTeamProps = Omit<StaffTableProps, "showRoleDecision" | "sharedColumns"> & {
   onOpenAdd: () => void
+  /** The section below the staff table. */
+  children?: ReactNode
 }
 
 /** Employer "Team" page body; read only in the operator view. */
-export function EmployerTeam({ onOpenAdd, ...table }: EmployerTeamProps) {
+export function EmployerTeam({ onOpenAdd, children, ...table }: EmployerTeamProps) {
   const readOnly = table.readOnly ?? false
   return (
     <PortalPage>
@@ -37,6 +40,7 @@ export function EmployerTeam({ onOpenAdd, ...table }: EmployerTeamProps) {
         </PageHeadGroup>
       </PageHead>
       <StaffTable {...table} />
+      {children}
     </PortalPage>
   )
 }

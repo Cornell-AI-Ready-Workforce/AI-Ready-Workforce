@@ -370,11 +370,13 @@ export function OrgScenarioSections({
   organizationId,
   emailDomain,
   staff,
+  employeeReset,
 }: {
   session: ActiveOperatorSession
   organizationId: string
   emailDomain: string | null
   staff: ReactNode
+  employeeReset: ReactNode
 }) {
   const queryClient = useQueryClient()
   const assigned = useOperatorQuery(session, ["organization", organizationId, "scenarios"], (signal) =>
@@ -519,20 +521,24 @@ export function OrgScenarioSections({
         />
       )}
       {staff}
-      {uploads.isPending ? (
-        <OperatorLoading label="Loading uploads" />
-      ) : uploads.isError ? (
-        <Notice>{operatorErrorMessage(uploads.error)}</Notice>
-      ) : (
-        <EmployeesSection
-          emailDomain={emailDomain}
-          batches={batches}
-          onUpload={() => filePicker.current?.click()}
-          onFileDrop={(file) => void onPick(file)}
-          onDownloadLinks={(batchId) => void onDownload(batchId)}
-          downloadingBatchIds={downloading}
-        />
-      )}
+      <div className="flex flex-col gap-3.5">
+        {uploads.isPending ? (
+          <OperatorLoading label="Loading uploads" />
+        ) : uploads.isError ? (
+          <Notice>{operatorErrorMessage(uploads.error)}</Notice>
+        ) : (
+          <EmployeesSection
+            emailDomain={emailDomain}
+            batches={batches}
+            onUpload={() => filePicker.current?.click()}
+            onFileDrop={(file) => void onPick(file)}
+            onDownloadLinks={(batchId) => void onDownload(batchId)}
+            downloadingBatchIds={downloading}
+          />
+        )}
+        {/* Outside the section: a failed uploads read must not remove a running reset, and the section takes dropped files. */}
+        {employeeReset}
+      </div>
       <Input
         ref={filePicker}
         type="file"
