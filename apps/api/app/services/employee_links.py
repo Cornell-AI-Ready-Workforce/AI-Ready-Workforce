@@ -135,6 +135,8 @@ def upload_employees(operator, tenant_id, *, scenario_id, file_name, content, id
             raise HTTPException(409, {'error_code': 'scenario_not_assigned', 'detail': 'Assign the scenario before uploading employees.'})
         run = db.scalar(select(AssessmentRunModel).where(AssessmentRunModel.organization_id == tenant_id,
             AssessmentRunModel.id == assignment.run_id).with_for_update())
+        # A library push can rename the assignment until this transaction holds the run.
+        db.refresh(assignment)
         if run.status == 'closed':
             raise HTTPException(409, {'error_code': 'assessment_run_closed', 'detail': 'Assessment run is closed.'})
         run_schema = AssessmentRun.model_validate(store.assessment_runs.get_in_session(db, UUID(run.id)))

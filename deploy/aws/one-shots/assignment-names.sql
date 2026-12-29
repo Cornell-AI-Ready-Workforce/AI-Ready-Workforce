@@ -9,6 +9,9 @@ DECLARE
     item record;
     names integer := 0;
     titles integer := 0;
+    rows text := '';
+    -- The digest of the expected list, as assignment-names-read.sql prints it.
+    approved constant text := '7baafa521ae066b3342b4b1299328abb';
 BEGIN
     -- Forced row level security shows one tenant at a time.
     FOR tenant IN SELECT id FROM public.organizations ORDER BY id LOOP
@@ -33,10 +36,15 @@ BEGIN
                 UPDATE public.assessment_runs SET title = item.current WHERE tenant_id = tenant AND id = item.run_id;
             END IF;
             UPDATE public.scenario_assignments SET scenario_name = item.current WHERE tenant_id = tenant AND id = item.id;
+            rows := rows || format('%s|%s|%s|%s|%s|%s;', tenant, item.id, item.run_id, item.saved, item.current,
+                item.title_follows);
             names := names + 1;
             titles := titles + item.title_follows::integer;
         END LOOP;
     END LOOP;
+    IF names > 0 AND md5(rows) <> approved THEN
+        RAISE EXCEPTION 'assignment-names: the rows differ from the approved list; nothing changed';
+    END IF;
     RAISE NOTICE 'assignment-names: % names, % run titles', names, titles;
 END $$;
 COMMIT;

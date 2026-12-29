@@ -12,6 +12,7 @@ from app.models.instruments import TaskFamilyModel
 from scenario_bundle_fixtures import bundle_library, imported, push, two_attempt_bundle
 from test_scenario_bundle_push import _changed
 from test_scenario_version_reassignment import stored
+from test_ws23_employee_links import upload_employees
 from test_ws23_organizations import create_org
 
 __all__ = ['bundle_library']
@@ -124,6 +125,31 @@ def test_reassignment_at_the_same_version_corrects_a_stale_name_and_run_title(cl
     second = assign(client, operator_headers, org, scenario, key='reassign').json()
     assert (second['run_id'], second['scenario_name']) == (first['run_id'], first['scenario_name'])
     assert stored(AssessmentRunModel, first['run_id'])['title'] == first['scenario_name']
+
+
+def test_upload_keeps_the_name_that_a_push_commits_before_the_run_lock(client, operator_headers, bundle_library):
+    from sqlalchemy import event
+    from app.db.session import engine
+
+    scenario = imported(client, operator_headers)
+    org = create_org(client, operator_headers)
+    first = assign(client, operator_headers, org, scenario).json()
+    renamed = []
+
+    def rename(_connection, _cursor, statement, _parameters, _context, _executemany):
+        if renamed or 'FROM assessment_runs' not in statement or 'FOR UPDATE' not in statement:
+            return
+        renamed.append(True)
+        with SessionLocal.begin() as db:
+            db.get(ScenarioAssignmentModel, first['id']).scenario_name = 'New name'
+
+    event.listen(engine, 'before_cursor_execute', rename)
+    try:
+        batch = upload_employees(client, operator_headers, org, scenario)
+    finally:
+        event.remove(engine, 'before_cursor_execute', rename)
+    assert batch.status_code == 201, batch.text
+    assert renamed and batch.json()['scenario_name'] == 'New name'
 
 
 def test_attempt_change_rolls_back_library_and_copy(client, operator_headers, bundle_library):

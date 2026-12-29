@@ -10,6 +10,7 @@ DECLARE
     item record;
     names integer := 0;
     titles integer := 0;
+    rows text := '';
 BEGIN
     -- Forced row level security shows one tenant at a time.
     FOR tenant IN SELECT id FROM public.organizations ORDER BY id LOOP
@@ -28,10 +29,12 @@ BEGIN
             RAISE NOTICE 'assignment-names-read: tenant % assignment % run % name "%" -> "%"; run title %',
                 tenant, item.id, item.run_id, item.saved, item.current,
                 CASE WHEN item.title_follows THEN 'changes' ELSE 'stays' END;
+            rows := rows || format('%s|%s|%s|%s|%s|%s;', tenant, item.id, item.run_id, item.saved, item.current,
+                item.title_follows);
             names := names + 1;
             titles := titles + item.title_follows::integer;
         END LOOP;
     END LOOP;
-    RAISE NOTICE 'assignment-names-read: % names, % run titles', names, titles;
+    RAISE NOTICE 'assignment-names-read: % names, % run titles, digest %', names, titles, md5(rows);
 END $$;
 ROLLBACK;

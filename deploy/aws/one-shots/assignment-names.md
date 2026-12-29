@@ -10,9 +10,11 @@ Roll the API that carries the fix first. The old API makes a row stale again at 
 
 1. Run `deploy/aws/release_fast_lane.sh schema-one-shot-assignment-names-read <sha>`.
    It is read only. It prints one line for each row that would change: the tenant, assignment, run,
-   old name and new name, and whether the run title changes too.
-2. Show the lines to the owner. Continue only with the owner's approval.
+   old name and new name, and whether the run title changes too. The last line has a digest of the list.
+2. Show the lines to the owner. Continue only with the owner's approval, and only if the digest equals
+   `approved` in `assignment-names.sql`. For another list, commit its digest there and release that commit.
 3. Run `deploy/aws/release_fast_lane.sh schema-one-shot-assignment-names <sha>`.
+   It compares the locked rows with the approved digest. If they differ, it stops and changes nothing.
 4. Repeat step 1. It must report `0 names, 0 run titles`.
 
 A run title changes only when it equals the old saved name. Pinned and removed assignments,

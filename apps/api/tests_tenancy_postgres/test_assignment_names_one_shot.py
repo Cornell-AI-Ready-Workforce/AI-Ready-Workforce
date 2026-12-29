@@ -1,7 +1,9 @@
 """assignment-names.sql corrects only stale active follow-latest names, as a role that forced RLS binds."""
 from pathlib import Path
+import re
 from uuid import uuid4
 
+import psycopg
 import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
@@ -47,8 +49,9 @@ def test_names_follow_the_current_copy_under_forced_rls(owner_engine, runtime_ro
         _assignment(seed, tenants[0], family_a, 'Old', 'Old', mode='pinned')
         _assignment(seed, tenants[0], family_a, 'Old', 'Old', removed=True)
         before = _state(conn, tenants)
+        digests = []
 
-        def run(name):
+        def run(name, approved=''):
             conn.exec_driver_sql(f'SET LOCAL ROLE "{role}"')
             assert conn.scalar(text('SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user')) is False
             # SET TRANSACTION READ ONLY cannot be undone inside this shared transaction.
@@ -56,16 +59,28 @@ def test_names_follow_the_current_copy_under_forced_rls(owner_engine, runtime_ro
             handler = lambda diagnostic: lines.append(diagnostic.message_primary)
             driver.add_notice_handler(handler)
             # The driver call matches the release runner: no parameters, so % needs no escape.
-            driver.execute(_body(name).replace('SET TRANSACTION READ ONLY;\n', ''), prepare=False)
-            driver.remove_notice_handler(handler)
-            conn.exec_driver_sql('RESET ROLE')
+            sql = re.sub(r"(approved constant text := ')[0-9a-f]{32}'", rf"\g<1>{approved}'", _body(name))
+            try:
+                with conn.begin_nested():
+                    driver.execute(sql.replace('SET TRANSACTION READ ONLY;\n', ''), prepare=False)
+            finally:
+                driver.remove_notice_handler(handler)
+                conn.exec_driver_sql('RESET ROLE')
+            digests.append(lines[-1].rsplit(' ', 1)[1])
             return [line for line in lines if any(tenant in line for tenant in tenants)]
 
         expected = [f'tenant {tenants[0]} assignment {stale} run {stale_run} name "Old" -> "Case"; run title changes',
                     f'tenant {tenants[1]} assignment {custom} run {custom_run} name "Old" -> "Case"; run title stays']
         assert run('assignment-names-read.sql') == [f'assignment-names-read: {line}' for line in expected]
         assert _state(conn, tenants) == before
-        assert run('assignment-names.sql') == [f'assignment-names: {line}' for line in expected]
+        approved = digests[0]
+        # A copy renamed after the approval changes the list, so no row changes.
+        conn.execute(text("UPDATE case_specs SET title = 'Later' WHERE tenant_id = :tenant"), {'tenant': tenants[1]})
+        with pytest.raises(psycopg.errors.RaiseException, match='differ from the approved list; nothing changed'):
+            run('assignment-names.sql', approved)
+        assert _state(conn, tenants) == before
+        conn.execute(text("UPDATE case_specs SET title = 'Case' WHERE tenant_id = :tenant"), {'tenant': tenants[1]})
+        assert run('assignment-names.sql', approved) == [f'assignment-names: {line}' for line in expected]
         assert _state(conn, tenants) == {**before, stale: ('Case', 'Case'), custom: ('Case', 'Spring cohort')}
         assert run('assignment-names-read.sql') == []
         transaction.rollback()
