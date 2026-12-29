@@ -29,7 +29,8 @@ BEGIN
             RAISE NOTICE 'assignment-names-read: tenant % assignment % run % name "%" -> "%"; run title %',
                 tenant, item.id, item.run_id, item.saved, item.current,
                 CASE WHEN item.title_follows THEN 'changes' ELSE 'stays' END;
-            rows := rows || format('%s|%s|%s|%s|%s|%s;', tenant, item.id, item.run_id, item.saved, item.current,
+            -- %L quotes each name, so two different lists never give the same text.
+            rows := rows || format('%s|%s|%s|%L|%L|%s;', tenant, item.id, item.run_id, item.saved, item.current,
                 item.title_follows);
             names := names + 1;
             titles := titles + item.title_follows::integer;

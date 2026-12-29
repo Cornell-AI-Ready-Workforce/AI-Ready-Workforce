@@ -80,6 +80,14 @@ def test_names_follow_the_current_copy_under_forced_rls(owner_engine, runtime_ro
             run('assignment-names.sql', approved)
         assert _state(conn, tenants) == before
         conn.execute(text("UPDATE case_specs SET title = 'Case' WHERE tenant_id = :tenant"), {'tenant': tenants[1]})
+        # Two renames that read the same when their names are joined give different digests.
+        for saved, current in (('A', 'B|C'), ('A|B', 'C')):
+            conn.execute(text('UPDATE scenario_assignments SET scenario_name = :saved WHERE id = :id'), {'saved': saved, 'id': custom})
+            conn.execute(text('UPDATE case_specs SET title = :title WHERE tenant_id = :tenant'), {'title': current, 'tenant': tenants[1]})
+            run('assignment-names-read.sql')
+        assert digests[-1] != digests[-2]
+        conn.execute(text("UPDATE scenario_assignments SET scenario_name = 'Old' WHERE id = :id"), {'id': custom})
+        conn.execute(text("UPDATE case_specs SET title = 'Case' WHERE tenant_id = :tenant"), {'tenant': tenants[1]})
         assert run('assignment-names.sql', approved) == [f'assignment-names: {line}' for line in expected]
         assert _state(conn, tenants) == {**before, stale: ('Case', 'Case'), custom: ('Case', 'Spring cohort')}
         assert run('assignment-names-read.sql') == []
