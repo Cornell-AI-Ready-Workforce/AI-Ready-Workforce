@@ -1,6 +1,6 @@
 # Product specification
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## Product scope
 
@@ -33,6 +33,17 @@ upload owns an email across the organization; duplicate and other-domain rows
 are skipped. Repeated downloads return the same 14-day personal links. Opening
 a link validates it without starting a session; Start requires its organization
 host. Expired, revoked, closed-run, and wrong-host links are invalid.
+
+An operator or the organization's admin can check or reset an employee's first
+task by email until the employee accepts the start page. The tour already
+counts as started. A reset gives the same personal link
+14 days from the reset. It keeps the participant and any session. It can undo
+the automatic 24-hour closure, but cannot undo a staff revocation or reopen
+a closed run. The next launch or acceptance of the start page in an open tab
+starts a new 24-hour window, whichever happens first. Staff can reset
+an eligible task more than once. Each reset records the staff principal, time,
+organization, participant and optional reason (`link_expired`, `could_not_start`
+or `other`). A check returns the proposed expiry or refusal without a reset.
 
 On the shared app host, `/tryout` shows the scenario library without creating a participant or session. Each visit to a configured `/tryout/<key>` link starts a new attempt on that scenario. On an organization host, each visit to `/tryout` starts a new attempt on the organization's open-entry scenario. Neither entry path resumes an earlier attempt (L737).
 

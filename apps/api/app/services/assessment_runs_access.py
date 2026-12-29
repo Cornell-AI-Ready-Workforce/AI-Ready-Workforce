@@ -63,6 +63,11 @@ def assessment_journey_expired(payload: dict[str, Any], *, now: datetime | None 
             first = _participant_payload_from_row(row)
     started = _parse_datetime(first.get("launched_at"))
     if first.get("session_id") and started is None:
+        metadata = first.get("launch_metadata") or {}
+        if metadata.get("employee_link") and metadata.get("employee_reset_pending"):
+            expires = _parse_datetime(first.get("launch_expires_at"))
+            if expires is not None:
+                return (now or _now()) >= expires
         raise RuntimeError("assessment_journey_start_missing")
     return bool(
         first.get("session_id") and started is not None

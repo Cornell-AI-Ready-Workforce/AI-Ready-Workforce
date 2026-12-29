@@ -3,7 +3,6 @@
 import csv
 from datetime import datetime, timezone
 from io import StringIO
-import re
 
 from fastapi import HTTPException
 
@@ -11,14 +10,13 @@ from app.core.principal_context import PrincipalContext, with_principal
 from app.models.assessments import AssessmentRunModel
 from app.models.organizations import OrganizationModel
 from app.repositories.session_reads import session_gates
-from app.schemas.org_portal import EmployeeLinkContext
+from app.schemas.org_portal import EMPLOYEE_EMAIL, EmployeeLinkContext
 from app.services.org_portal import (
     active_config, public_organization, org_portal_url, require_active_organization, shared_portal_session,
 )
 
 MAX_CSV_BYTES = 1024 * 1024
 MAX_CSV_ROWS = 10000
-_EMAIL = re.compile(r'[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+')
 
 
 def validate_employee_invitation(payload, org_slug):
@@ -83,7 +81,7 @@ def parse_employee_csv(content: bytes) -> list[str]:
             if len(row) != width:
                 raise HTTPException(422, {**invalid_csv, 'row': len(emails) + 1})
             email = row[email_column].strip().lower()
-            if len(email) > 255 or not _EMAIL.fullmatch(email):
+            if len(email) > 255 or not EMPLOYEE_EMAIL.fullmatch(email):
                 raise HTTPException(422, {**invalid_csv, 'row': len(emails) + 1})
             emails.append(email)
     except csv.Error:

@@ -47,6 +47,12 @@ def _session_started_event(session_id: str, *, events: list[dict[str, Any]] | No
     )
 
 
+def session_started_in(db, session_id: str) -> bool:
+    """Start is final even while the tour defers the timer."""
+    events = list_timebox_events(session_id, event_types=("session_started",), db=db)
+    return _session_started_event(session_id, events=events) is not None
+
+
 def _event_occurred_at(event: dict[str, Any] | None) -> datetime | None:
     if event is None:
         return None

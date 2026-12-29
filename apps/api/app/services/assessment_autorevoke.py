@@ -14,7 +14,7 @@ from app.core.principal_context import PrincipalContext, get_current_principal, 
 from app.db.router import get_session_for_current_tenant
 from app.db.session import SessionLocal
 from app.models.assessments import AssessmentParticipantModel
-from app.models.events import AuditLogModel
+from app.models.entities import ReviewQueueModel
 from app.models.jobs import JobRunModel
 from app.models.organizations import OrganizationModel
 from app.models.sessions import SessionModel
@@ -26,6 +26,7 @@ from app.core.assessment_runs_common import (
 )
 from app.services.assessment_runs_records import (
     _participant_payload_from_row,
+    revoke_audit_exists,
 )
 from app.services.assessment_runs_access import (
     assessment_participant_expired,
@@ -52,11 +53,11 @@ def autorevoke_current_tenant(*, dry_run: bool = False) -> int:
     participant = AssessmentParticipantModel
     first = aliased(AssessmentParticipantModel)
     cutoff = run_common._now() - timedelta(hours=ASSESSMENT_JOURNEY_TTL_HOURS)
-    missing_audit = ~exists(select(AuditLogModel.id).where(
-        AuditLogModel.tenant_id == participant.organization_id,
-        AuditLogModel.action == "revoke",
-        AuditLogModel.resource_type == "assessment_participant",
-        AuditLogModel.resource_id == participant.id,
+    # The review queue can still need repair after the closure and audit commit.
+    open_review = exists(select(ReviewQueueModel.session_id).where(
+        ReviewQueueModel.tenant_id == participant.organization_id,
+        ReviewQueueModel.session_id == participant.session_id,
+        ReviewQueueModel.status == "open",
     ))
     journey_due = or_(
         and_(
@@ -95,7 +96,7 @@ def autorevoke_current_tenant(*, dry_run: bool = False) -> int:
                         participant.revoked_at.is_not(None),
                         participant.revoked_by_user_id == ASSESSMENT_AUTOREVOKE_ACTOR_ID,
                         participant.revoke_reason == ASSESSMENT_AUTOREVOKE_REASON,
-                        or_(missing_audit, and_(
+                        or_(~revoke_audit_exists(participant), open_review, and_(
                             participant.session_id.is_not(None),
                             or_(SessionModel.status != "void", SessionModel.id.is_(None)),
                         )),

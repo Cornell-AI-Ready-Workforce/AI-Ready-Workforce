@@ -27,6 +27,28 @@ PORTAL_FEATURES = list(PortalFeature.__args__)
 RESERVED_SLUGS = {"scenario-library","app", "api", "rf", "www", "mail", "ops", "operator"}
 OrgStaffRole = Literal["org_admin", "org_staff"]
 OrganizationStatus = Literal["active", "suspended", "archived"]
+EMPLOYEE_EMAIL = re.compile(r'[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+')
+
+
+class EmployeeResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str
+    dry_run: bool = Field(strict=True)
+    reason: Literal["link_expired", "could_not_start", "other"] | None = None
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        value = value.strip().lower()
+        if len(value) > 255 or not EMPLOYEE_EMAIL.fullmatch(value):
+            raise ValueError("invalid_email")
+        return value
+
+
+class EmployeeResetResponse(BaseModel):
+    dry_run: bool
+    expires_at: datetime
 
 
 def _email_domain(value: str) -> str:

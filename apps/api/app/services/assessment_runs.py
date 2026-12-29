@@ -13,14 +13,12 @@ from sqlalchemy import func, or_, select
 
 from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
 from app.services.candidate_session_access import require_candidate_session_accessible
-from app.core.security import UserContext
 from app.db.router import (
     get_session_for_current_tenant,
     get_session_for_tenant,
 )
 from app.db.id_array import any_id
 from app.models.events import (
-    AuditLogModel,
     EventLogModel,
 )
 from app.models.jobs import (
@@ -138,6 +136,7 @@ from app.services.assessment_runs_records import (
     _get_run_payload,
     _participant_payload_from_row,
     lock_participant_session_first,
+    revoke_audit_exists,
     _participant_payloads,
     _update_active_participant,
     _update_participant_session_fields,
@@ -937,34 +936,17 @@ def _reconcile_revoked_participant_projection(
     """Serialize projection healing on the session row, then the durable participant row."""
     with get_session_for_current_tenant() as db:
         row = lock_participant_session_first(db, participant_id, tenant_id=tenant_id, run_id=run_id)
-        if row is None or row.revoked_at is None:
+        if row is None:
             raise RuntimeError("revoked_participant_projection_source_missing")
         payload = _participant_payload_from_row(row)
+        if row.revoked_at is None:
+            # A staff reset committed after the closure. Leave the reopened session alone.
+            return payload, False
         changed = _ensure_revoked_session_projection(
             db,
             payload,
             tenant_id=tenant_id,
         )
-        if (
-            row.revoked_by_user_id == ASSESSMENT_AUTOREVOKE_ACTOR_ID
-            and row.revoke_reason == ASSESSMENT_AUTOREVOKE_REASON
-            and db.scalar(select(AuditLogModel.id).where(
-                AuditLogModel.tenant_id == tenant_id,
-                AuditLogModel.action == "revoke",
-                AuditLogModel.resource_type == "assessment_participant",
-                AuditLogModel.resource_id == str(participant_id),
-            ).limit(1)) is None
-        ):
-            from app.repositories.audit import audit
-
-            audit(
-                UserContext(role="system", user_id=ASSESSMENT_AUTOREVOKE_ACTOR_ID,
-                            organization_id=tenant_id, org_slug=""),
-                "revoke", "assessment_participant", str(participant_id),
-                {"run_id": str(run_id), "session_id": row.session_id,
-                 "reason": row.revoke_reason, "revoked_by_user_id": row.revoked_by_user_id},
-            )
-            changed = True
         db.commit()
         return payload, changed
 
@@ -992,7 +974,7 @@ def revoke_assessment_participant(
         if participant and str(participant["run_id"]) == str(run_id):
             freeze_before_autorevoke(participant)
     now = _now()
-    participant_changed = False
+    closure_changed = False
     with get_session_for_current_tenant() as db:
         row = lock_participant_session_first(db, participant_id, tenant_id=tenant_id, run_id=run_id)
         if row is None:
@@ -1026,8 +1008,8 @@ def revoke_assessment_participant(
                         return _participant_with_runtime_fields(
                             _participant_payload_from_row(row), tenant_id=tenant_id,
                         ), False
-            # Rotate to an undisclosed digest so no issued or in-flight invite
-            # token can match after this terminal transition.
+            # Rotation blocks issued and in-flight invites. Only a staff reset after
+            # automatic closure can restore the original employee link.
             row.launch_token_hash = _hash_token(_new_launch_token())
             row.revoked_at = now
             row.revoked_by_user_id = revoked_by_user_id
@@ -1036,8 +1018,22 @@ def revoke_assessment_participant(
             db.flush()
             # Item 32 (J6): the void commits with the revoke, so a submit waiting on the session row meets void (410).
             _void_revoked_session(db, _participant_payload_from_row(row), tenant_id=tenant_id)
+            closure_changed = True
+        if (
+            row.revoked_by_user_id == ASSESSMENT_AUTOREVOKE_ACTOR_ID
+            and row.revoke_reason == ASSESSMENT_AUTOREVOKE_REASON
+            and (closure_changed or not db.scalar(select(revoke_audit_exists(row))))
+        ):
+            # Record the closure before a reset can clear revoked_at, including repair of older gaps.
+            store.audit_logs.append_in_session(db, {
+                "tenant_id": tenant_id, "actor_role": "system", "action": "revoke", "created_at": _now(),
+                "resource_type": "assessment_participant", "resource_id": str(participant_id),
+                "metadata": {"run_id": str(run_id), "session_id": row.session_id,
+                             "reason": row.revoke_reason, "revoked_by_user_id": row.revoked_by_user_id},
+            })
+            closure_changed = True
+        if closure_changed:
             db.commit()
-            participant_changed = True
 
     updated_payload, projection_changed = (
         _reconcile_revoked_participant_projection(
@@ -1050,7 +1046,7 @@ def revoke_assessment_participant(
     return _participant_with_runtime_fields(
         updated_payload,
         tenant_id=tenant_id,
-    ), participant_changed or projection_changed
+    ), closure_changed or projection_changed
 
 
 def _session_feedback_condition(session: Session) -> FeedbackCondition:
@@ -1226,13 +1222,8 @@ def _launch_assessment_session_for_participant(
             tenant_id=tenant_id,
             expected_token_hash=str(participant_payload["launch_token_hash"]),
             expected_session_id=session_id,
-            updates={
-                "launch_metadata": {
-                    **(participant_payload.get("launch_metadata") or {}),
-                    "replay_attempted_at": _now().isoformat(),
-                },
-                "updated_at": _now(),
-            },
+            reentry=True,
+            updates={"updated_at": _now()},
         )
         if not updated:
             _raise_if_participant_revoked(current_payload)

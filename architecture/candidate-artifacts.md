@@ -1,6 +1,6 @@
 # Candidate artifacts
 
-Status: canonical | Last verified: 2026-12-25
+Status: canonical | Last verified: 2026-12-28
 
 ## Artifacts and submission
 
@@ -130,6 +130,10 @@ Submit:
 [Assessment autorevoke](../apps/api/app/services/assessment_autorevoke.py) enforces L310:
 
 - Rows whose session is `submitted`, `scored`, or `void`, rows whose open session the freeze skips (a retired protocol or a malformed snapshot), and never-launched Task 1 invitations, are not expired. The dry run counts by the same rule; an operator revoke is unchanged. An expired timebox freezes first, so a frozen session keeps its result.
+- An operator or organization admin can [reset an employee's first task](../apps/api/app/services/employee_reset.py) after automatic closure. A staff revocation stays in force. A trusted `session_started` blocks reset even during the 180-second tour window.
+- A reset keeps the session and personal link. While `employee_reset_pending` is set and `launched_at` is null, the journey expires at the link end, 14 days after reset. The first relaunch or start in an open tab sets `launched_at` and clears the marker in the same transaction. The 24 hours run from that time. Later clicks leave this time unchanged.
+- Each automatic closure commits `revoked_at`, its `revoke` audit record and, for a linked session, its `session_voided` event in one transaction. If staff reset the task before the second transaction, that transaction leaves the reopened task unchanged.
+- The sweep retries open review items on automatically closed sessions and repairs older closures with a missing audit. Repair counts only records created at or after the current `revoked_at`.
 
 Run closure serializes against launch and participant creation. Revocation is
 durable and retries heal interrupted session-void, audit, or queue projections.

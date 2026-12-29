@@ -19,6 +19,7 @@ from app.models.events import (
 from app.models.sessions import (
     SessionModel,
 )
+from app.repositories.session_writes import resume_reset_employee_on_start
 from app.repositories.sql_store_domains.workspace_tools import SQLWorkspaceToolsMixin
 from app.repositories.sql_store_domains.values import _now, _to_storage_key
 
@@ -237,6 +238,8 @@ class SQLEventMap:
                     ).scalar_one_or_none()
                     if duplicate_type is not None:
                         continue
+                if event.event_type == "session_started" and event.producer == "session_lifecycle":
+                    resume_reset_employee_on_start(db, tenant_id, key, event.occurred_at)
                 if event.event_type == "assistant_turn_failed":
                     invocations = db.execute(
                         select(CandidateWorkspaceToolInvocationModel).where(

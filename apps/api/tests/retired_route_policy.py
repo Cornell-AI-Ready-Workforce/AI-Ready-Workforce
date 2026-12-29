@@ -18,6 +18,8 @@ classification). It may only shrink: PENDING_CEILING equals its size, so each sh
 """
 
 REFUSES = frozenset({
+    "POST /v1/operator/organizations/{organization_id}/employee-reset",
+    "POST /v1/org-portal/employee-reset",
     "POST /v1/assessment-launch",
     "POST /v1/assessment-participants/{participant_id}/regenerate-link",
     "POST /v1/assessment-participants/{participant_id}/send-invite",

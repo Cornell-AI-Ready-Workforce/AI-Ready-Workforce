@@ -32,10 +32,13 @@ from app.schemas.org_portal import (
     OrgDashboardResponse,
     EmployeeLinkContext,
     EmployeeLinkInspectRequest,
+    EmployeeResetRequest,
+    EmployeeResetResponse,
 )
 from app.schemas.common import ErrorResponse
 from app.schemas.assessments import TryoutKey
 from app.services import org_portal, org_staff_list, staff_auth
+from app.services.employee_reset import reset_employee_task
 from app.db.platform_operator_audit import append_platform_operator_audit
 from app.core.staff_identity import WS23_ROLES
 
@@ -103,6 +106,17 @@ def portal_admin(user: Annotated[UserContext, Depends(portal_staff)]):
 
 Staff = Annotated[UserContext, Depends(portal_staff)]
 Admin = Annotated[UserContext, Depends(portal_admin)]
+
+
+@router.post("/v1/org-portal/employee-reset")
+def admin_employee_reset(payload: EmployeeResetRequest, user: Admin) -> EmployeeResetResponse:
+    return reset_employee_task(user.organization_id, payload, actor_id=user.user_id, role=user.role)
+
+
+@router.post("/v1/operator/organizations/{organization_id}/employee-reset")
+def employee_reset(organization_id: str, payload: EmployeeResetRequest, operator: Operator) -> EmployeeResetResponse:
+    with org_portal.operator_target(operator, organization_id):
+        return reset_employee_task(organization_id, payload, actor_id=operator.subject, role="operator")
 
 
 @router.post("/v1/employee-links/inspect")

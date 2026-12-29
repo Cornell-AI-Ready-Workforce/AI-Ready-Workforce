@@ -311,3 +311,43 @@ def test_login_without_an_interactive_terminal_explains_where_to_run_it(monkeypa
     monkeypatch.setattr('builtins.input', closed)
     assert aiw_ops.main(['--env', 'local', '--format', 'json', 'login'], client_factory=mock_factory(catalog, [])) == core.AUTH
     assert 'separate terminal' in json.loads(capsys.readouterr().err)['remediation']
+
+
+@pytest.mark.parametrize("yes", [False, True])
+def test_links_reset_checks_before_confirmation_and_keeps_email_private(yes, capsys):
+    seen = []
+    result = {"dry_run": not yes, "expires_at": "2027-01-11T00:00:00Z"}
+
+    def handler(request):
+        return catalog(request) or httpx.Response(200, json=result)
+
+    args = ["links", "reset", "acme", "--email", "private@acme.example"]
+    if yes:
+        args += ["--yes", "--reason", "could_not_start"]
+    assert cli(args, handler, seen) == (0 if yes else core.CONFIRM)
+    lookup, reset = seen
+    assert lookup.method == "GET"
+    assert (reset.method, reset.url.path) == ("POST", "/v1/operator/organizations/org_1/employee-reset")
+    assert json.loads(reset.content) == {
+        "email": "private@acme.example", "dry_run": not yes, **({"reason": "could_not_start"} if yes else {}),
+    }
+    output = capsys.readouterr()
+    assert "private@acme.example" not in output.out + output.err
+    payload = json.loads(output.out)
+    assert (payload if yes else payload["changes"]) == result
+
+
+def test_links_reset_refused_plan_returns_api_code(capsys):
+    def handler(request):
+        return httpx.Response(409, json={"error_code": "employee_task_started", "detail": "employee_task_started"})
+
+    assert cli(["links", "reset", "org_1", "--email", "private@acme.example"], handler) == core.GENERAL
+    output = capsys.readouterr()
+    assert not output.out and "private@acme.example" not in output.err
+    assert json.loads(output.err)["error_code"] == "employee_task_started"
+
+
+def test_generic_reset_plan_omits_employee_email(capsys):
+    assert cli(["call", "employee-reset", "org_1", "-f", "email=private@acme.example", "-F", "dry_run=false"]) == core.CONFIRM
+    output = capsys.readouterr()
+    assert "private@acme.example" not in output.out + output.err

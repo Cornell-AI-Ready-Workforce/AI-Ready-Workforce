@@ -14,14 +14,16 @@ from app.models.assessments import (
     AssessmentParticipantModel,
     AssessmentRunModel,
 )
+from app.models.events import AuditLogModel, EventLogModel
 from app.models.organizations import (
     OrganizationModel,
 )
 
 from app.repositories.runtime import session_repository
+from app.repositories.session_clock import session_started_in
 from app.repositories.session_reads import get_candidate_assessment, lock_session
 from app.schemas.sessions import Session
-from app.repositories.session_writes import transition_session_status
+from app.repositories.session_writes import resume_reset_employee, transition_session_status
 from app.repositories.store import store
 from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
 from app.core.assessment_runs_common import (
@@ -219,6 +221,7 @@ def _update_active_participant(
     expected_token_hash: str | None = None,
     expected_session_id: object = _PARTICIPANT_EXPECTATION_UNSET,
     expected_updated_at: str | None = None,
+    reentry: bool = False,
     active_run_id: UUID | None = None,
     participant_to_add: dict[str, Any] | None = None,
     require_active_organization: bool = False,
@@ -273,6 +276,11 @@ def _update_active_participant(
             != _parse_datetime(expected_updated_at)
         ):
             return _participant_payload_from_row(row), False
+        if reentry:
+            if row.launch_metadata.get("employee_link") and session_started_in(db, row.session_id):
+                return _participant_payload_from_row(row), True
+            resume_reset_employee(row, updates["updated_at"])
+            row.launch_metadata = {**row.launch_metadata, "replay_attempted_at": updates["updated_at"].isoformat()}
         for field, value in updates.items():
             if field in _PARTICIPANT_DATETIME_FIELDS and isinstance(value, str):
                 value = _parse_datetime(value)
@@ -378,6 +386,17 @@ def lock_participant_session_first(db, participant_id: Any, *, tenant_id: str, r
     raise RuntimeError("participant_session_changed_during_lock")
 
 
+def revoke_audit_exists(participant):
+    """The sweep and the locked repair must both ignore audits from before a reset."""
+    return select(AuditLogModel.id).where(
+        AuditLogModel.tenant_id == participant.organization_id,
+        AuditLogModel.action == "revoke",
+        AuditLogModel.resource_type == "assessment_participant",
+        AuditLogModel.resource_id == participant.id,
+        AuditLogModel.created_at >= participant.revoked_at,
+    ).exists()
+
+
 def _void_revoked_session(db, participant_payload: dict[str, Any], *, tenant_id: str) -> bool:
     """Void the session of a revoked participant and add session_voided, on db under the session row lock."""
     session_id_value = participant_payload.get("session_id")
@@ -407,11 +426,11 @@ def _void_revoked_session(db, participant_payload: dict[str, Any], *, tenant_id:
                                   to_status="void", values={"updated_at": revoked_at})
         changed = True
 
-    void_event_exists = any(
-        event["event_type"] == "session_voided"
-        for event in session_repository.list_events(session_id)
-    )
-    if not void_event_exists:
+    void_event = db.scalar(select(EventLogModel.id).where(
+        EventLogModel.tenant_id == tenant_id, EventLogModel.session_id == str(session_id),
+        EventLogModel.event_type == "session_voided", EventLogModel.created_at >= revoked_at,
+    ).limit(1))
+    if void_event is None:
         from app.events import build_stream_events
 
         store.session_events.append_batch_in(
@@ -420,6 +439,7 @@ def _void_revoked_session(db, participant_payload: dict[str, Any], *, tenant_id:
             build_stream_events([
                 {
                     "event_type": "session_voided",
+                    "occurred_at": revoked_at,
                     "payload": {
                         "reason": participant_payload.get("revoke_reason"),
                         "participant_id": str(participant_payload["id"]),

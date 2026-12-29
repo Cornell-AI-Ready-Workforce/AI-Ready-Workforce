@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import select, update
 
 from app.core.candidate_session import CANDIDATE_MUTABLE_SESSION_STATUSES
+from app.models.assessments import AssessmentParticipantModel
 from app.models.events import EventLogModel
 from app.models.sessions import SessionModel
 from app.models.workspace import CandidateWorkspaceArtifactModel
@@ -61,6 +62,38 @@ def transition_session_status(
     if result.rowcount == 1:
         return SessionTransition(applied=True, status=to_status)
     return SessionTransition(applied=False, status=db.scalar(select(SessionModel.status).where(*row)))
+
+
+def reopen_autorevoked_employee_session(db, tenant_id: str, session_id: str, now: datetime) -> bool:
+    # Only employee reset, after locking the invitation and checking its clock.
+    # Generic status transitions must still treat void as terminal.
+    result = db.execute(
+        update(SessionModel).where(
+            SessionModel.tenant_id == tenant_id, SessionModel.id == session_id,
+            SessionModel.status == "void", SessionModel.is_preview.is_(False), SessionModel.submit_source.is_(None),
+        ).values(status="active", updated_at=now)
+    )
+    return result.rowcount == 1
+
+
+def resume_reset_employee(row: AssessmentParticipantModel, at: datetime) -> None:
+    """The first return through the link or an open tab owns the new journey clock."""
+    if row.launch_metadata.get("employee_reset_pending"):
+        metadata = dict(row.launch_metadata)
+        del metadata["employee_reset_pending"]
+        row.launch_metadata = metadata
+        row.launched_at = row.updated_at = at
+
+
+def resume_reset_employee_on_start(db, tenant_id: str, session_id: str, at: datetime) -> None:
+    # The event append holds the session lock. A link click can still win the participant lock.
+    row = db.scalar(select(AssessmentParticipantModel).where(
+        AssessmentParticipantModel.organization_id == tenant_id,
+        AssessmentParticipantModel.session_id == session_id,
+        AssessmentParticipantModel.launched_at.is_(None),
+    ).with_for_update())
+    if row is not None:
+        resume_reset_employee(row, at)
 
 
 def submit_transition(

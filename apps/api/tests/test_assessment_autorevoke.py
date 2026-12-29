@@ -26,7 +26,7 @@ from test_study_entry import (
     active_second_attempt as _active_second_attempt,
 )
 
-from assessment_run_helpers import freeze_run_time
+from assessment_run_helpers import freeze_run_time, interrupt_autorevoke
 from session_fixture_writes import save_session_in_status
 
 provisioned_second_attempt = _provisioned_second_attempt
@@ -110,8 +110,9 @@ def test_started_task2_uses_task1_clock_and_submits_at_journey_limit(client, act
     assert not store.assessment_participants[UUID(journey["second_participant_id"])]["revoked_at"]
 
 
+@pytest.mark.parametrize("interrupted", [False, True])
 def test_unstarted_attempt_uses_shared_revoke_projection(
-    client, unstarted_attempt, monkeypatch,
+    client, unstarted_attempt, monkeypatch, interrupted,
 ):
     from app.services.assessment_autorevoke import sweep_expired_assessment_participants
 
@@ -123,6 +124,9 @@ def test_unstarted_attempt_uses_shared_revoke_projection(
         "created_at": clock._now().isoformat(), "updated_at": clock._now().isoformat(),
     }
     _age_journey(journey, monkeypatch)
+    if interrupted:
+        interrupt_autorevoke(monkeypatch, journey["first_participant_id"])
+        assert store.review_queue[session_id]["status"] == "open"
     assert sweep_expired_assessment_participants() == 1
     assert session_repository.get_session(session_id).status == "void"
     events = [event for event in session_repository.list_events(session_id) if event["event_type"] == "session_voided"]
@@ -260,24 +264,35 @@ def test_sweep_recovers_interrupted_projection(client, unstarted_attempt, monkey
 
     journey = unstarted_attempt
     _age_journey(journey, monkeypatch)
-    real_projection = runs._ensure_revoked_session_projection
-
-    def interrupted(*args, **kwargs):
-        raise RuntimeError("projection_interrupted")
-
-    monkeypatch.setattr(runs, "_ensure_revoked_session_projection", interrupted)
-    with pytest.raises(RuntimeError, match="assessment_autorevoke_participant_failures:1"):
-        sweep_expired_assessment_participants()
-    participant_id = UUID(journey["first_participant_id"])
-    assert store.assessment_participants[participant_id]["revoked_at"]
+    participant_id = journey["first_participant_id"]
+    interrupt_autorevoke(monkeypatch, participant_id, legacy=True)
     with SessionLocal() as db:
         db.get(SessionModel, journey["first_session_id"]).status = interrupted_status
         db.commit()
-    monkeypatch.setattr(runs, "_ensure_revoked_session_projection", real_projection)
     assert sweep_expired_assessment_participants() == 1
     assert sweep_expired_assessment_participants() == 0
+    with SessionLocal() as db:
+        db.scalars(select(AuditLogModel).filter_by(action="revoke", resource_id=participant_id)).one()
     assert session_repository.get_session(UUID(journey["first_session_id"])).status == "void"
 
+
+def test_autorevoke_audit_failure_rolls_back_closure(client, unstarted_attempt, monkeypatch):
+    from app.services.assessment_autorevoke import sweep_expired_assessment_participants
+
+    _age_journey(unstarted_attempt, monkeypatch)
+    participant_id = UUID(unstarted_attempt["first_participant_id"])
+    session_id = UUID(unstarted_attempt["first_session_id"])
+    before = store.assessment_participants[participant_id]
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("audit unavailable")
+
+    monkeypatch.setattr(store.audit_logs, "append_in_session", fail)
+    with pytest.raises(RuntimeError, match="assessment_autorevoke_participant_failures:1"):
+        sweep_expired_assessment_participants()
+    assert store.assessment_participants[participant_id] == before
+    assert session_repository.get_session(session_id).status == "active"
+    assert not any(e["event_type"] == "session_voided" for e in session_repository.list_events(session_id))
 
 
 def test_submit_wins_between_expiry_check_and_void(client, unstarted_attempt, monkeypatch):
@@ -335,19 +350,9 @@ def test_an_interrupted_autorevoke_commits_nothing_and_the_sweep_heals_an_older_
 
 
 def test_staff_retry_keeps_single_system_audit(client, admin_headers, unstarted_attempt, monkeypatch):
-    from app.services.assessment_autorevoke import sweep_expired_assessment_participants
-
     journey = unstarted_attempt
     _age_journey(journey, monkeypatch)
-    real_projection = runs._ensure_revoked_session_projection
-
-    def fail_projection(*args, **kwargs):
-        raise RuntimeError("interrupted")
-
-    monkeypatch.setattr(runs, "_ensure_revoked_session_projection", fail_projection)
-    with pytest.raises(RuntimeError):
-        sweep_expired_assessment_participants()
-    monkeypatch.setattr(runs, "_ensure_revoked_session_projection", real_projection)
+    interrupt_autorevoke(monkeypatch, journey["first_participant_id"], legacy=True)
     participant = store.assessment_participants[UUID(journey["first_participant_id"])]
     response = client.post(
         f"/v1/assessment-runs/{participant['run_id']}/participants/{participant['id']}/revoke",

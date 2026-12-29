@@ -131,6 +131,15 @@ def run(ops: Ops, args, url: str):
     if c == 'unassign':
         return run_op(ops, args, 'remove-scenario', [args.org, args.scenario])
     if c == 'links':
+        if args.action == 'reset':
+            fields = {'email': args.email, 'dry_run': not args.yes}
+            if args.reason:
+                fields['reason'] = args.reason
+            request = spec.build(spec.operation('employee-reset'), ops, [args.org], extra=fields)
+            result = ops.request('POST', request.path, body=request.body)
+            if not args.yes:
+                raise Confirm(result)
+            return result
         if args.action == 'issue':
             return issue_links(ops, args)
         if args.action == 'batches':
@@ -264,6 +273,9 @@ def build_parser() -> argparse.ArgumentParser:
     emails.add_argument('--email', action='append', help='Repeat for each employee')
     issue.add_argument('--out', type=Path)
     command(links, 'batches', 'org', help_text='List upload batches')
+    reset = command(links, 'reset', 'org', help_text='Check an unstarted first task, or reset it with --yes')
+    reset.add_argument('--email', required=True, help='Employee email from the upload')
+    reset.add_argument('--reason', choices=('link_expired', 'could_not_start', 'other'))
     command(links, 'download', 'org', 'batch', help_text='Save the links of one batch').add_argument('--out', type=Path)
 
     runs = command(sub, 'runs', help_text='Research exports').add_subparsers(dest='action', required=True, parser_class=Parser)
@@ -308,6 +320,14 @@ def main(argv=None, client_factory=httpx.Client) -> int:
                 if args.command == 'whoami':
                     result = {**result, **cred.describe()}
     except Confirm as pending:
+        if args.command == 'links' and args.action == 'reset':
+            argv = [part.replace(args.email, '<email>') for part in argv]
+        elif args.command == 'call' and args.operation == 'employee-reset':
+            # Raw fields and inline JSON can both contain the employee's address.
+            pending.plan.pop('body', None)
+            argv = ['--env', args.env, 'call', args.operation, *args.args, '--json', '-']
+            if args.use_login:
+                argv.append('--use-login')
         envelope = {'status': 'confirmation_required', 'environment': args.env, 'changes': pending.plan,
                     'confirm_command': f'{PROGRAM} {shlex.join(argv)} --yes'}
         print(json.dumps(envelope, indent=2))
