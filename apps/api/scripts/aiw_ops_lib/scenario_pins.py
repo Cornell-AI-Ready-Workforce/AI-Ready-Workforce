@@ -51,8 +51,8 @@ def _compile(unit: ScoringUnit):
             name = approved['file']
             facts = _document(files, name, 'facts')
             task = str(row['task'])
-            if installed is None and task not in overlay:
-                raise OpsError(f'overlay_task_missing: scoring/{reference["file"]}: no entry for task {task}', INPUT)
+            if installed is None and not isinstance(overlay.get(task), dict):
+                raise OpsError(f'overlay_task_missing: scoring/{reference["file"]}: needs an object for task {task}', INPUT)
             # The binding fills missing fields from the overlay. An approved field takes precedence.
             effective = effective_sha256({**overlay[task], **facts})
             sha = hashlib.sha256(files[name].encode()).hexdigest()
@@ -60,7 +60,7 @@ def _compile(unit: ScoringUnit):
                 approved['sha256'], row['effective_sha256'] = sha, effective
                 changed = True
     except RubricError as exc:
-        raise OpsError(f'Scoring unit refused: {exc.code}', INPUT) from None
+        raise OpsError(f'Scoring unit refused: {exc.code}: {exc.location or f"scoring/{unit.binding}"}', INPUT) from None
     except (KeyError, TypeError, AttributeError):
         raise OpsError(f'binding_schema_invalid: scoring/{unit.binding}: check the facts and overlay references.',
                        INPUT) from None
@@ -69,11 +69,11 @@ def _compile(unit: ScoringUnit):
     try:
         resolved = compile_unit(files, unit.rubric, unit.binding, unit.dimensions)
     except RubricError as exc:
-        location = f': {exc.location}' if exc.location else ''
-        raise OpsError(f'Scoring unit refused: {exc.code}{location}', INPUT) from None
+        location = exc.location or f'check scoring/{unit.rubric} and scoring/{unit.binding}'
+        raise OpsError(f'Scoring unit refused: {exc.code}: {location}', INPUT) from None
     except (TypeError, AttributeError):
         # The engine traverses nested facts before it validates every list and mapping.
-        raise OpsError('Scoring unit refused: check the structure of the facts and binding.', INPUT) from None
+        raise OpsError(f'Scoring unit refused: check the structure of the facts and scoring/{unit.binding}.', INPUT) from None
     return resolved, files[unit.binding].encode()
 
 

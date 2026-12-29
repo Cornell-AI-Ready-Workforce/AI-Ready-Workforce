@@ -229,7 +229,8 @@ def _material(item: dict, pulled: bool, original: Path, path: str, warnings: lis
         content = _email(content, bool(meta.get('ai_draft')), path, warnings)
         meta = {**meta, 'artifact_type': 'md'}
     # A pull can intentionally retain Markdown sources as authored.
-    preserve = pulled and (not mode or is_access_marker(mode)) and 'presentation_type' not in meta and 'meta' not in meta
+    preserve = pulled and (not mode or is_access_marker(mode)) and all(
+        meta.get(key) is None for key in ('presentation_type', 'meta'))
     if preserve or converted_mode(item['id'], meta) is None:
         if pulled and markdown:
             warnings.append({'rule': 'unconverted_markdown', 'path': path,

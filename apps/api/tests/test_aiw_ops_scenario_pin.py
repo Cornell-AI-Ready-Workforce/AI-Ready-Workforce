@@ -97,9 +97,20 @@ def test_pin_updates_a_changed_local_overlay_and_passes_check(folder):
     assert aiw_ops.main(['scenarios', 'check', str(folder)]) == 0
 
 
-def test_pin_names_an_overlay_without_the_task(folder, capsys):
+def test_pin_names_a_binding_that_the_engine_refuses(folder, capsys):
+    path = folder / 'scoring/scenario/generator_smoke-binding.json'
+    binding = json.loads(path.read_text())
+    del binding['schema_version']
+    path.write_text(json.dumps(binding))
+    assert pin(folder) == core.INPUT
+    detail = json.loads(capsys.readouterr().err)['detail']
+    assert 'binding_schema_invalid' in detail and str(path.relative_to(folder)) in detail
+
+
+@pytest.mark.parametrize('overlay', ['{}', '{"1": null}'])
+def test_pin_names_an_overlay_without_the_task(folder, capsys, overlay):
     path = folder / 'scoring/scenario/generator_smoke-facts-fields.json'
-    path.write_text('{}')
+    path.write_text(overlay)
     before = snapshot(folder)
     assert pin(folder) == core.INPUT
     assert str(path.relative_to(folder)) in json.loads(capsys.readouterr().err)['detail']

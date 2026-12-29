@@ -12,6 +12,7 @@ from app.core.source_html import static_source_stamp
 from scripts import aiw_ops
 
 __all__ = ['source']
+NULL = object()  # metadata() writes this as a null value; None removes the key.
 
 
 def metadata(root, name, **changes):
@@ -21,7 +22,7 @@ def metadata(root, name, **changes):
         if value is None:
             values.pop(key, None)
         else:
-            values[key] = value
+            values[key] = None if value is NULL else value
     path.write_text(yaml.safe_dump(values))
 
 
@@ -37,7 +38,9 @@ def pull(root, folder):
     (SHEET, '## Sheet: A\nA\tB\n1\t2\n\n## Sheet: B\nC\tD\n3\t4\n', {'artifact_type': 'xlsx'}),
     (TABLE, '# A\n\nText.\n', {'artifact_type': 'md', 'content_mode': 'full', 'source_checked_sha256': None}),
     (TABLE, '# A\n\nText.\n', {'artifact_type': 'md', 'content_mode': 'summary', 'source_checked_sha256': None}),
-], ids=['one_sheet', 'two_sheets', 'full', 'summary'])
+    (TABLE, '# A\n\nText.\n', {'artifact_type': 'md', 'content_mode': 'full', 'source_checked_sha256': None,
+                                'presentation_type': NULL}),
+], ids=['one_sheet', 'two_sheets', 'full', 'summary', 'null_presentation'])
 def test_a_clean_pull_keeps_plain_content_as_authored(source, tmp_path, capsys, name, content, changes):
     initial = tmp_path / 'initial'
     build(source, initial, capsys)
