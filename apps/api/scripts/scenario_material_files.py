@@ -111,6 +111,10 @@ def load_material_groups(
             raise ValueError(
                 f"material metadata is not valid YAML: {metadata_path}: {exc}"
             ) from exc
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                f"material metadata must be UTF-8 text: {metadata_path}"
+            ) from exc
         validate_material_metadata(metadata, metadata_path)
         material_id = str(metadata["id"]).strip()
         title = str(metadata["path"]).strip()

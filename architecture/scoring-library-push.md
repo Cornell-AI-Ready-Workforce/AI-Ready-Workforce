@@ -62,13 +62,14 @@ non-deliverable. A draft needs its deliverable key, `deliverable_label` and
   A wrong cell count in a parsed table stops conversion.
   In a pull, build keeps plain Markdown with no `presentation_type` or
   `meta` and warns for each visible Markdown file it leaves unconverted,
-  except consent and the AI-use policy.
+  except consent and the AI-use policy. This includes Markdown with
+  `content_mode` `full` or `summary`.
   Set `presentation_type: document` to request conversion on a pull.
 * A `.csv` sheet uses `artifact_type: csv` and a CSV display path. Put
   column names in the first row. Build keeps the CSV bytes. One warning per
   file gives the count of uneven rows, the header width and the starting
   lines and widths of the first three uneven rows.
-* For `artifact_type: xlsx` with a `.csv` display path, build converts one sheet to CSV and moves title rows below the data, padding them with empty cells. Uneven data rows stop conversion.
+* For `artifact_type: xlsx` with a `.csv` display path, build converts one sheet to CSV and moves title rows below the data, padding them with empty cells. Uneven data rows stop conversion. Build skips an empty line, and above the header a line of spaces. A line of tabs is a row of empty cells. In a pull, build keeps this sheet as authored and warns for each file.
 * For `artifact_type: xlsx` with a `.xlsx` display path, source and draft workbooks keep their bytes. Start each sheet with `## Sheet: NAME`, use tabs between cells in the header and rows, and leave one blank line between sheets. Build warns if the first line lacks the sheet heading.
 * A `.email.json` file uses `artifact_type: json` and
   `presentation_type: email`. The object needs single-line strings `from`,
@@ -77,6 +78,10 @@ non-deliverable. A draft needs its deliverable key, `deliverable_label` and
   lists lines with an empty line between paragraphs. Optional `attachments`
   lists filenames. Table checks use body line numbers and skip mail headers.
   Build warns if a code fence in the body has no closing line.
+* The system sets the date of an email draft. In a Markdown email draft, build
+  stops on a `Date:` line in the mail fields. A `Date:` line stays in the body
+  if a blank line separates it from the mail fields above it and no other mail
+  field follows it, with or without a blank line between them.
 * Omit `content_mode` for plain inputs. The converter writes
   `source_html_v1` or `output_html_v1` under the same name. A finished HTML
   body keeps its original stamp unless a recorded edit changes the body.

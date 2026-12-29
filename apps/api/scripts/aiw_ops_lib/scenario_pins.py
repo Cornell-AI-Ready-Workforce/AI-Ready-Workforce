@@ -50,8 +50,11 @@ def _compile(unit: ScoringUnit):
             approved = row['approved']
             name = approved['file']
             facts = _document(files, name, 'facts')
+            task = str(row['task'])
+            if installed is None and task not in overlay:
+                raise OpsError(f'overlay_task_missing: scoring/{reference["file"]}: no entry for task {task}', INPUT)
             # The binding fills missing fields from the overlay. An approved field takes precedence.
-            effective = effective_sha256({**overlay[str(row['task'])], **facts})
+            effective = effective_sha256({**overlay[task], **facts})
             sha = hashlib.sha256(files[name].encode()).hexdigest()
             if (approved.get('sha256'), row.get('effective_sha256')) != (sha, effective):
                 approved['sha256'], row['effective_sha256'] = sha, effective
@@ -59,7 +62,8 @@ def _compile(unit: ScoringUnit):
     except RubricError as exc:
         raise OpsError(f'Scoring unit refused: {exc.code}', INPUT) from None
     except (KeyError, TypeError, AttributeError):
-        raise OpsError('binding_schema_invalid: check the facts and overlay references.', INPUT) from None
+        raise OpsError(f'binding_schema_invalid: scoring/{unit.binding}: check the facts and overlay references.',
+                       INPUT) from None
     if changed:
         files[unit.binding] = json.dumps(binding, ensure_ascii=False, indent=2) + '\n'
     try:

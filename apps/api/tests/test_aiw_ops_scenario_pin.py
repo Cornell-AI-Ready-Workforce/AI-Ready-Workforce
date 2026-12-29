@@ -97,6 +97,15 @@ def test_pin_updates_a_changed_local_overlay_and_passes_check(folder):
     assert aiw_ops.main(['scenarios', 'check', str(folder)]) == 0
 
 
+def test_pin_names_an_overlay_without_the_task(folder, capsys):
+    path = folder / 'scoring/scenario/generator_smoke-facts-fields.json'
+    path.write_text('{}')
+    before = snapshot(folder)
+    assert pin(folder) == core.INPUT
+    assert str(path.relative_to(folder)) in json.loads(capsys.readouterr().err)['detail']
+    assert snapshot(folder) == before
+
+
 def test_pin_names_the_engine_refusal_location(folder, capsys):
     extra = folder / 'scoring/scenario/unreferenced.json'
     extra.write_text('{}')

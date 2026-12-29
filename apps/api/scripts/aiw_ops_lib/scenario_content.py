@@ -12,6 +12,7 @@ from markdown_it.rules_block.table import escapedSplit
 from aiw_ops_lib.core import INPUT, OpsError
 from aiw_ops_lib.scenario_bundles import _dump
 from aiw_ops_lib.scenario_folder import METADATA
+from app.content.formats.registry import is_access_marker
 from app.content.material_blocks import _FIELD_LINE, _MARKDOWN
 from app.content.material_conversion import MARKDOWN_TYPES, convert_material, converted_mode, reanchored_catalog
 from app.content.source_html_rules import SOURCE_EMAIL_FIELDS, STAMP_KEY
@@ -73,13 +74,16 @@ def _sheet(content: str, metadata: dict, path: str, warnings: list[dict]) -> tup
         titles = []
         width = None
         for number, line in enumerate(lines[1:], 2):
-            if not line.strip():
+            if not line:
                 continue
             row = line.split('\t')
             if width is None:
                 if len(row) == 1:
-                    titles.append(row)
+                    if line.strip():
+                        titles.append(row)
                     continue
+                if not line.strip():
+                    raise ValueError(f'CSV column names missing on line {number}')
                 width = len(row)
             if len(row) != width:
                 raise ValueError(f'Sheet row has the wrong number of cells on line {number}')
@@ -124,13 +128,31 @@ def _width(line: str) -> int:
     return len(cells)
 
 
-def _mail_body(content: str) -> str:
+def _body_start(lines: list[str]) -> int:
     # Markdown mail accepts blank lines between the leading fields.
-    lines = content.split('\n')
     for index, line in enumerate(lines):
         if line.strip() and not _FIELD_LINE.fullmatch(line.strip()):
-            return '\n'.join(lines[index:])
-    return ''
+            return index
+    return len(lines)
+
+
+def _mail_body(content: str) -> str:
+    lines = content.split('\n')
+    return '\n'.join(lines[_body_start(lines):])
+
+
+def _keep_body_date(content: str) -> str:
+    # The converter drops the date field of a draft, and the parser also reads a field after a blank line.
+    lines = content.split('\n')
+    fields = [index for index in range(_body_start(lines)) if lines[index].strip()]
+    for index in fields:
+        if not lines[index].strip().lower().startswith('date:'):
+            continue
+        if index == fields[0] or index != fields[-1] or lines[index - 1].strip():
+            raise ValueError(f'the system sets the draft date; remove the date on line {index + 1}, '
+                             'or write Date\\: to keep it in the body')
+        lines[index] = lines[index].lstrip().replace(':', '\\:', 1)
+    return '\n'.join(lines)
 
 
 def _check_markdown(content: str, path: str, warnings: list[dict], *, email: bool) -> None:
@@ -187,7 +209,8 @@ def _material(item: dict, pulled: bool, original: Path, path: str, warnings: lis
         return content, meta
     if not mode and item['file'].endswith('.email.json') and meta.get('presentation_type') != 'email':
         raise ValueError('a plain email needs presentation_type: email')
-    if meta['artifact_type'] == 'csv' or (meta['artifact_type'] == 'xlsx' and item['title'].lower().endswith('.csv')):
+    workbook_text = meta['artifact_type'] == 'xlsx' and item['title'].lower().endswith('.csv')
+    if meta['artifact_type'] == 'csv' or (workbook_text and not pulled):
         return _sheet(content, meta, path, warnings)
     if meta['artifact_type'] == 'xlsx' and item['title'].lower().endswith('.xlsx'):
         if not content.startswith('## Sheet:'):
@@ -206,13 +229,18 @@ def _material(item: dict, pulled: bool, original: Path, path: str, warnings: lis
         content = _email(content, bool(meta.get('ai_draft')), path, warnings)
         meta = {**meta, 'artifact_type': 'md'}
     # A pull can intentionally retain Markdown sources as authored.
-    preserve = pulled and not mode and 'presentation_type' not in meta and 'meta' not in meta
+    preserve = pulled and (not mode or is_access_marker(mode)) and 'presentation_type' not in meta and 'meta' not in meta
     if preserve or converted_mode(item['id'], meta) is None:
         if pulled and markdown:
             warnings.append({'rule': 'unconverted_markdown', 'path': path,
                              'detail': 'This visible Markdown file stays as authored in the pull.'})
+        if workbook_text:
+            warnings.append({'rule': 'unconverted_sheet', 'path': path,
+                             'detail': 'This visible workbook text with a CSV path stays as authored in the pull.'})
         return content, meta
     if markdown:
+        if email and converted_mode(item['id'], meta) == 'output_html_v1':
+            content = _keep_body_date(content)
         _check_markdown(_mail_body(content) if email else content, path, warnings, email=email)
     body, converted = convert_material(item['id'], item['title'], content, meta)
     source = converted['content_mode'] == 'source_html_v1'
@@ -249,7 +277,11 @@ def convert(root: Path, source: Path, groups: dict, *, pulled: bool) -> list[dic
             if metadata != item['metadata']:
                 target.with_name(target.name + METADATA).write_text(_dump({'id': item['id'], **metadata}))
         for item in items:
-            if texts and (updated := reanchored_catalog(item['metadata'], texts)) is not None:
-                path = root / attempt / (item['file'] + METADATA)
+            path = root / attempt / (item['file'] + METADATA)
+            try:
+                updated = reanchored_catalog(item['metadata'], texts) if texts else None
+            except ValueError as exc:
+                raise OpsError(f'{path}: {exc}', INPUT) from None
+            if updated is not None:
                 path.write_text(_dump({'id': item['id'], **updated}))
     return warnings

@@ -183,6 +183,10 @@ def printed(report: dict) -> str:
 def _stage(source: Path, root: Path, out: Path) -> dict:
     try:
         shutil.copytree(source, root, symlinks=True)
+        # The source can change after a check. Nothing else writes to the copy.
+        inside = root.resolve()
+        for entry in root.rglob('*'):
+            scoring_folder.plain(entry, inside)
         edits, warnings = scenario_edits.apply(root)
         warnings.extend(_prepare(root, source))
         result = _report(source, root, out, edits, warnings)
@@ -207,11 +211,6 @@ def build(source: Path, out: Path) -> dict:
             raise OpsError(f'build_source_missing: {source}', INPUT)
         if any(parent.exists() and os.path.samefile(parent, source) for parent in out.resolve().parents):
             raise OpsError('build_output_inside_source', INPUT)
-        inside = source.resolve()
-        for entry in source.rglob('*'):
-            scoring_folder.plain(entry, inside)
-            if not entry.is_dir() and not entry.is_file():
-                raise OpsError(f'Expected a regular file: {entry}', INPUT)
         with tempfile.TemporaryDirectory(dir=out.parent, prefix='.aiw-build-') as temporary:
             return _stage(source, Path(temporary) / 'bundle', out)
     except (OSError, ValueError) as exc:

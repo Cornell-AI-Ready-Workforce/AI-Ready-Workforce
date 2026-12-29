@@ -6,7 +6,7 @@ import shutil
 import pytest
 import yaml
 
-from test_aiw_ops_scenario_build import MAIL, SHEET, TABLE, TASK, build, edit, snapshot, source
+from test_aiw_ops_scenario_build import BINDING, MAIL, SHEET, TABLE, TASK, build, edit, snapshot, source
 from aiw_ops_lib import core, scenario_build, scenario_bundles, scenario_edits
 from app.core.source_html import static_source_stamp
 from scripts import aiw_ops
@@ -25,14 +25,38 @@ def metadata(root, name, **changes):
     path.write_text(yaml.safe_dump(values))
 
 
+def pull(root, folder):
+    bundle = scenario_bundles.read_folder(root)
+    scenario_bundles._write(folder, {'bundle': bundle, 'digest': scenario_bundles.digest(bundle),
+                                    'scenario_id': '11111111-1111-1111-1111-111111111111', 'version': 1}, 'local')
+    return folder
+
+
+@pytest.mark.parametrize(('name', 'content', 'changes'), [
+    (SHEET, '## Sheet: A\nZ\nA\tB\n1\t2\t3\n', {'artifact_type': 'xlsx'}),
+    (SHEET, '## Sheet: A\nA\tB\n1\t2\n\n## Sheet: B\nC\tD\n3\t4\n', {'artifact_type': 'xlsx'}),
+    (TABLE, '# A\n\nText.\n', {'artifact_type': 'md', 'content_mode': 'full', 'source_checked_sha256': None}),
+    (TABLE, '# A\n\nText.\n', {'artifact_type': 'md', 'content_mode': 'summary', 'source_checked_sha256': None}),
+], ids=['one_sheet', 'two_sheets', 'full', 'summary'])
+def test_a_clean_pull_keeps_plain_content_as_authored(source, tmp_path, capsys, name, content, changes):
+    initial = tmp_path / 'initial'
+    build(source, initial, capsys)
+    metadata(initial, name, **changes)
+    (initial / name).write_text(content)
+    pulled = pull(initial, tmp_path / 'pulled')
+    out = tmp_path / 'out'
+    report = build(pulled, out, capsys)
+    assert report['changed'] == []
+    assert snapshot(out) == snapshot(pulled)
+    kept = {(w['rule'], w['path']) for w in report['warnings'] if w['rule'].startswith('unconverted_')}
+    assert kept == {('unconverted_markdown' if name == TABLE else 'unconverted_sheet', name)}
+
+
 def test_a_pull_keeps_an_old_stamp_until_the_body_changes(source, tmp_path, capsys):
     initial = tmp_path / 'initial'
     build(source, initial, capsys)
     metadata(initial, TABLE, source_checked_sha256='0' * 64)
-    bundle = scenario_bundles.read_folder(initial)
-    pulled = tmp_path / 'pulled'
-    scenario_bundles._write(pulled, {'bundle': bundle, 'digest': scenario_bundles.digest(bundle),
-                                    'scenario_id': '11111111-1111-1111-1111-111111111111', 'version': 1}, 'local')
+    pulled = pull(initial, tmp_path / 'pulled')
     out = tmp_path / 'out'
     assert build(pulled, out, capsys)['changed'] == []
     assert snapshot(pulled) == snapshot(out)
@@ -57,6 +81,40 @@ def test_errors_show_the_source_path(source, tmp_path, capsys, name):
     (source / name).write_text('unknown: true' if name == 'look.yaml' else '[')
     detail = build(source, tmp_path / 'out', capsys, error=str(source))
     assert '.aiw-build-' not in detail
+
+
+def test_a_metadata_file_that_is_not_utf8_names_itself(source, tmp_path, capsys):
+    path = source / (TABLE + '.metadata.yaml')
+    path.write_bytes(path.read_bytes() + b'note: \xff\n')
+    assert str(path) in build(source, tmp_path / 'out', capsys, error='UTF-8')
+
+
+def test_an_empty_binding_names_its_file(source, tmp_path, capsys):
+    (source / BINDING).write_text('{}')
+    build(source, tmp_path / 'out', capsys, error=f'binding_schema_invalid: {BINDING}')
+
+
+def test_a_catalog_quote_with_no_match_names_the_metadata_file(source, tmp_path, capsys):
+    source_id = yaml.safe_load((source / (TABLE + '.metadata.yaml')).read_text())['id']
+    metadata(source, SHEET, price_catalog={'services': {'lunch': {'source_id': source_id, 'source_quote': 'Z'}}})
+    assert SHEET + '.metadata.yaml' in build(source, tmp_path / 'out', capsys, error='catalog_quote:lunch')
+
+
+def test_a_file_that_becomes_a_link_before_the_copy_cannot_direct_an_edit_outside(source, tmp_path, capsys, monkeypatch):
+    outside = tmp_path / 'outside'
+    outside.write_text('| A |')
+    (source / 'edits.json').write_text(json.dumps([edit([TABLE], 'A', 'Z')]))
+    copytree = shutil.copytree
+
+    def swap(src, dst, **kwargs):
+        monkeypatch.setattr(shutil, 'copytree', copytree)
+        (src / TABLE).unlink()
+        (src / TABLE).symlink_to(outside)
+        return copytree(src, dst, **kwargs)
+
+    monkeypatch.setattr(shutil, 'copytree', swap)
+    assert str(source / TABLE) in build(source, tmp_path / 'out', capsys, error='symbolic link')
+    assert outside.read_text() == '| A |'
 
 
 def test_output_cannot_be_inside_the_source(source, tmp_path, capsys):
@@ -233,6 +291,56 @@ def test_conversion_cannot_make_a_ragged_csv(source, tmp_path, capsys):
     metadata(source, SHEET, artifact_type='xlsx')
     (source / SHEET).write_text('## Sheet: A\nZ\nA\tB\n1\t2\t3\n')
     assert SHEET in build(source, tmp_path / 'out', capsys, error='line 4')
+
+
+@pytest.mark.parametrize(('rows', 'error'), [
+    ('A\tB\n\t\t\n1\t2\n', 'line 3'), ('A\tB\n \n1\t2\n', 'line 3'), ('\t\nA\tB\n1\t2\n', 'line 2'),
+])
+def test_conversion_cannot_skip_a_row_of_empty_cells(source, tmp_path, capsys, rows, error):
+    metadata(source, SHEET, artifact_type='xlsx')
+    (source / SHEET).write_text('## Sheet: A\n' + rows)
+    assert SHEET in build(source, tmp_path / 'out', capsys, error=error)
+
+
+def test_conversion_keeps_an_empty_row_and_skips_an_empty_line(source, tmp_path, capsys):
+    metadata(source, SHEET, artifact_type='xlsx')
+    (source / SHEET).write_text('## Sheet: A\n\n  \nA\tB\n\t\n\n1\t2\n')
+    out = tmp_path / 'out'
+    build(source, out, capsys)
+    assert (out / SHEET).read_text() == 'A,B\n,\n1,2\n'
+
+
+def markdown_draft(source, content):
+    name = f'{TASK}/templates/decision_memo.md'
+    metadata(source, name, artifact_type='md', content_mode=None, presentation_type='email')
+    (source / name).write_text(content)
+    return name
+
+
+@pytest.mark.parametrize('line', ['Date: 5 May is the deadline', '    date: 5 May is the deadline'])
+def test_a_mail_draft_keeps_a_date_line_that_starts_the_body(source, tmp_path, capsys, line):
+    name = markdown_draft(source, f'To: B\n\nSubject: C\n\n{line}\n\nX')
+    out = tmp_path / 'out'
+    build(source, out, capsys)
+    assert f'>{line.strip()}</p>' in (out / name).read_text()
+
+
+def test_a_mail_source_keeps_its_date(source, tmp_path, capsys):
+    metadata(source, TABLE, presentation_type='email')
+    (source / TABLE).write_text('From: A\nTo: B\nSubject: C\nDate: 5 May\n\nX')
+    out = tmp_path / 'out'
+    build(source, out, capsys)
+    assert '5 May' in (out / TABLE).read_text()
+
+
+@pytest.mark.parametrize('content', [
+    'To: B\n\nDate: 5 May\nSubject: C\n\nX', 'To: B\n\nDate: 5 May\n\nSubject: C\n\nX',
+    'To: B\nSubject: C\nDate: 5 May\n\nX', 'Date: 5 May\n\nX\n',
+])
+def test_a_mail_draft_date_in_the_mail_fields_names_its_line(source, tmp_path, capsys, content):
+    name = markdown_draft(source, content)
+    number = content.split('\n').index('Date: 5 May') + 1
+    assert name in build(source, tmp_path / 'out', capsys, error=f'on line {number}')
 
 
 def test_a_visible_email_needs_its_presentation_type(source, tmp_path, capsys):
