@@ -343,8 +343,10 @@ def test_admin_failure_hides_credentials_in_the_whole_log(suite, failure, role_w
         url = make_url(url).set(host="127.0.0.1", port=1).render_as_string(hide_password=False)
     # A separate process: importing either conftest here would change this worker's database URL.
     env = {key: value for key, value in os.environ.items() if not key.startswith(("PYTEST_", "AIW_"))}
+    # In a fixed order, the first test uses the shared database fixture. Some tests create their own database.
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-x", "-p", "no:xdist", "-p", "no:cacheprovider", f"apps/api/{suite}"],
+        [sys.executable, "-m", "pytest", "-x", "-p", "no:xdist", "-p", "no:cacheprovider", "-p", "no:randomly",
+         f"apps/api/{suite}"],
         cwd=ROOT, text=True, capture_output=True, timeout=120,
         env={**env, "AIW_TEST_ADMIN_URL": url, "AIW_TENANCY_TEST_ADMIN_URL": url,
              "AIW_TEST_REQUIRE_DB": "1", "AIW_TENANCY_TEST_REQUIRE_DB": "1"},
