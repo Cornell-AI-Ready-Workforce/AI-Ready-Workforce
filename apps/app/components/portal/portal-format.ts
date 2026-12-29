@@ -46,18 +46,20 @@ export function formatDate(iso: string): string {
   return DATE.format(new Date(iso))
 }
 
-const DATE_TIME = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "UTC",
-})
+const DATE_TIME_PARTS = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" } as const
+const DATE_TIME = new Intl.DateTimeFormat("en-US", { ...DATE_TIME_PARTS, timeZone: "UTC" })
 
 /** API timestamp as "Oct 7, 2026, 2:20 PM UTC", for the end of a link. */
 export function formatDateTime(iso: string): string {
   return `${DATE_TIME.format(new Date(iso))} UTC`
+}
+
+/**
+ * API timestamp as "Jan 11, 2027, 11:14 PM EST" in the reader's time zone. Use it only for
+ * content that first renders after an action in the browser: the server has another time zone.
+ */
+export function formatLocalDateTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-US", { ...DATE_TIME_PARTS, timeZoneName: "short" })
 }
 
 export function formatScore(value: number): string {

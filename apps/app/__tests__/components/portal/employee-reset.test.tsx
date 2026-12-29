@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { Activity } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
@@ -7,12 +8,14 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 import { OrgPortalTeam } from "@/components/portal/org-portal"
 
 const EMAIL = "robin.ames@acme.example"
+const NOT_FOUND = "No first task found for this email."
+const STARTED = "This employee already started the task."
 const REFUSED = "This task cannot be reset. Contact AI-Ready Workforce."
 const DONE = "Task reset. Ask the employee to open the same link."
 const UNAVAILABLE = "The service is unavailable. Try again in a minute."
 
 const fetchMock = vi.fn<(path: string, init: RequestInit) => Promise<Response>>()
-const allowed = (dryRun: boolean) => Response.json({ dry_run: dryRun, expires_at: "2027-01-11T12:00:00Z" })
+const allowed = (dryRun: boolean) => Response.json({ dry_run: dryRun, expires_at: "2027-01-12T04:14:00Z" })
 const failed = (status: number, code: string) => Response.json({ code, detail: "Rejected", request_id: "r1" }, { status })
 const sentBodies = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init.body)))
 
@@ -29,13 +32,17 @@ beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal("fetch", fetchMock)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 describe("employee reset on the Team page", () => {
   it.each([
     ["with a reason", "Could not start", { reason: "could_not_start" }],
     ["without a reason", null, {}],
   ])("checks, confirms and writes %s", async (_case, choice, sentReason) => {
+    vi.stubEnv("TZ", "America/New_York")
     const user = userEvent.setup()
     fetchMock.mockResolvedValueOnce(allowed(true)).mockResolvedValueOnce(allowed(false))
     renderTeam()
@@ -43,7 +50,7 @@ describe("employee reset on the Team page", () => {
     await submitEmail(user)
 
     const dialog = await screen.findByRole("dialog", { name: "Reset this task?" })
-    expect(dialog).toHaveAccessibleDescription("The same link works again until Jan 11, 2027, 12:00 PM UTC.")
+    expect(dialog).toHaveAccessibleDescription("The same link works again until Jan 11, 2027, 11:14 PM EST.")
     expect(dialog).not.toHaveTextContent(EMAIL)
     expect(sentBodies()).toEqual([{ email: EMAIL, dry_run: true }])
     if (choice) {
@@ -103,8 +110,9 @@ describe("employee reset on the Team page", () => {
   })
 
   it.each([
-    [404, "employee_task_not_found", REFUSED],
-    [409, "employee_task_started", REFUSED],
+    [404, "employee_task_not_found", NOT_FOUND],
+    [409, "employee_task_started", STARTED],
+    [409, "employee_link_mismatch", REFUSED],
     [409, "organization_suspended", REFUSED],
     [422, "validation_error", "Enter a work email."],
   ])("shows a %s %s check next to the field until the email changes", async (status, code, message) => {
@@ -121,16 +129,20 @@ describe("employee reset on the Team page", () => {
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
-  it("closes the dialog when the write refuses a task that passed the check", async () => {
+  it.each([
+    [404, "employee_task_not_found", NOT_FOUND],
+    [409, "employee_task_started", STARTED],
+    [409, "assessment_run_closed", REFUSED],
+  ])("closes the dialog when the write gets a %s %s after an allowed check", async (status, code, message) => {
     const user = userEvent.setup()
-    fetchMock.mockResolvedValueOnce(allowed(true)).mockResolvedValueOnce(failed(409, "employee_task_started"))
+    fetchMock.mockResolvedValueOnce(allowed(true)).mockResolvedValueOnce(failed(status, code))
     renderTeam()
 
     await submitEmail(user)
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Reset task" }))
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
-    expect(screen.getByLabelText("Employee email")).toHaveAccessibleDescription(REFUSED)
+    expect(screen.getByLabelText("Employee email")).toHaveAccessibleDescription(message)
     expect(screen.queryByText(DONE)).toBeNull()
   })
 
@@ -186,6 +198,47 @@ describe("employee reset on the Team page", () => {
 
     await screen.findByText(DONE)
     expect(scroll.mock.contexts.at(-1)).toBe(screen.getByText(DONE))
+    scroll.mockRestore()
+  })
+
+  it("scrolls a refusal into view", async () => {
+    const user = userEvent.setup()
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
+    fetchMock.mockResolvedValueOnce(failed(409, "employee_task_started"))
+    renderTeam()
+
+    await submitEmail(user)
+
+    const refusal = await screen.findByText(STARTED)
+    expect(scroll).toHaveBeenCalledOnce()
+    expect(scroll.mock.contexts[0]).toContainElement(refusal)
+    scroll.mockRestore()
+  })
+
+  it("does not scroll to an old result when a kept page shows again", async () => {
+    const user = userEvent.setup()
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
+    fetchMock.mockImplementation((_path, init) => Promise.resolve(allowed(JSON.parse(String(init.body)).dry_run)))
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <OrgPortalTeam members={[]} emailDomain="acme.example" canManage selfEmail="pat.lind@acme.example" />
+      </Activity>
+    )
+    const { rerender } = render(page("visible"))
+    const reset = async () => {
+      await submitEmail(user)
+      await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Reset task" }))
+      await screen.findByText(DONE)
+    }
+
+    await reset()
+    expect(scroll).toHaveBeenCalledOnce()
+    rerender(page("hidden"))
+    rerender(page("visible"))
+    expect(screen.getByText(DONE)).toBeVisible()
+    expect(scroll).toHaveBeenCalledOnce()
+    await reset()
+    expect(scroll).toHaveBeenCalledTimes(2)
     scroll.mockRestore()
   })
 

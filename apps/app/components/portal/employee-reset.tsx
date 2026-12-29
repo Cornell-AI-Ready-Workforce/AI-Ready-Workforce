@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 
 import { DialogCancelButton, PortalDialog, PortalDialogForm } from "@/components/portal/portal-dialog"
 import { FieldError, PendingButton, PortalField, portalInputClassName } from "@/components/portal/portal-form"
-import { formatDateTime } from "@/components/portal/portal-format"
+import { formatLocalDateTime } from "@/components/portal/portal-format"
 import { PortalSection, RuledBlock, SectionTitle } from "@/components/portal/portal-page"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -20,6 +20,8 @@ const TEXT = {
   email: "Employee email",
   reset: "Reset task",
   invalidEmail: "Enter a work email.",
+  notFound: "No first task found for this email.",
+  started: "This employee already started the task.",
   refused: "This task cannot be reset. Contact AI-Ready Workforce.",
   confirmTitle: "Reset this task?",
   confirmBody: (end: string) => `The same link works again until ${end}.`,
@@ -61,15 +63,11 @@ interface Confirm {
 
 /** The message that belongs to the email field: a refused reset or an invalid email. Null for any other failure. */
 function fieldMessage({ status, code }: EmployeeResetFailure): string | null {
-  // One text for every refusal: it must not say whether the employee started or finished.
-  if (status === 409 || code === "employee_task_not_found") return TEXT.refused
+  if (code === "employee_task_not_found") return TEXT.notFound
+  if (code === "employee_task_started") return TEXT.started
+  if (status === 409) return TEXT.refused
   if (status === 422) return TEXT.invalidEmail
   return null
-}
-
-/** On the operator page a notice is the last content, so it can open below the window. */
-function showNotice(node: HTMLElement | null) {
-  node?.scrollIntoView({ block: "nearest" })
 }
 
 /** Team page section around the reset; the operator page has its own Employees section. */
@@ -88,7 +86,16 @@ export function EmployeeReset({ onReset, describeFailure }: EmployeeResetProps) 
   const [checking, setChecking] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [confirm, setConfirm] = useState<Confirm>({ open: false, email: "", expiresAt: "", pending: false, error: null })
+  const scrolledNotice = useRef<Notice | null>(null)
   const fieldError = notice?.kind === "field" ? notice.message : null
+
+  // On the operator page a notice is the last content, so it can open below the window.
+  // A kept page attaches its refs again when it returns, so each notice scrolls only once.
+  function showNotice(node: HTMLElement | null) {
+    if (!node || scrolledNotice.current === notice) return
+    scrolledNotice.current = notice
+    node.scrollIntoView({ block: "nearest" })
+  }
 
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -149,9 +156,11 @@ export function EmployeeReset({ onReset, describeFailure }: EmployeeResetProps) 
               </PendingButton>
             </div>
             {fieldError ? (
-              <FieldError id="employee-reset-error" alert>
-                {fieldError}
-              </FieldError>
+              <div ref={showNotice}>
+                <FieldError id="employee-reset-error" alert>
+                  {fieldError}
+                </FieldError>
+              </div>
             ) : null}
           </PortalField>
         </form>
@@ -201,7 +210,7 @@ function ConfirmForm({ confirm, onConfirm }: { confirm: Confirm; onConfirm: (rea
       }
     >
       <DialogDescription className="m-0 text-portal-body text-[var(--color-heading)]">
-        {TEXT.confirmBody(formatDateTime(confirm.expiresAt))}
+        {TEXT.confirmBody(formatLocalDateTime(confirm.expiresAt))}
       </DialogDescription>
       <PortalField label={TEXT.reason} htmlFor="employee-reset-reason">
         <Select

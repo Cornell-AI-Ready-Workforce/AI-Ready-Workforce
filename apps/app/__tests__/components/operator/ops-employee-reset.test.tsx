@@ -84,7 +84,9 @@ it("checks and resets a task with the operator bearer", async () => {
 })
 
 it.each([
-  ["a refusal", () => Promise.resolve(failed(409, "employee_link_mismatch", "Rejected")), "This task cannot be reset. Contact AI-Ready Workforce."],
+  ["a missing first task", () => Promise.resolve(failed(404, "employee_task_not_found", "Rejected")), "No first task found for this email."],
+  ["a started task", () => Promise.resolve(failed(409, "employee_task_started", "Rejected")), "This employee already started the task."],
+  ["any other refusal", () => Promise.resolve(failed(409, "employee_link_mismatch", "Rejected")), "This task cannot be reset. Contact AI-Ready Workforce."],
   ["a service failure", () => Promise.resolve(failed(503, "unavailable", "Portal API is unavailable")), "Portal API is unavailable"],
   ["a lost connection", () => Promise.reject(new TypeError("fetch failed")), "Could not reach the operator API. Check your connection and try again."],
 ])("shows %s of the check", async (_case, respond, message) => {
