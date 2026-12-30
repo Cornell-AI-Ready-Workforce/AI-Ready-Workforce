@@ -76,12 +76,13 @@ def test_a_unit_session_scores_on_its_unit_and_its_cards_and_chat_take_the_unit_
     [data] = [row for row in sent if row["dimension"] == "diligence"]
     questions = {row["step_id"]: row["question"] for row in data["steps"]}
     assert (questions[WEAK], questions[STRONG]) == (WORDING[WEAK]["question"], WORDING[STRONG]["question"])
-    assert questions["dil_9"] == step_questions()["dil_9"] and data["did_well_steps"] == ["dil_9", STRONG, "dil_1"]
+    # The same single act earns dil_1 and dil_9. The stronger check leaves room for the next unit step.
+    assert questions["dil_9"] == step_questions()["dil_9"] and data["did_well_steps"] == ["dil_9", STRONG, WEAK]
     served = _served(pair["t1"])
     debrief = served[1]["debrief"]
     [section] = [row for row in debrief["fluency_sections"] if row["key"] == "diligence"]
     assert debrief["card_check"] == {"status": "ok"}
-    assert [line["line_id"] for line in section["did_well"]] == ["dil_9", STRONG, "dil_1"]
+    assert [line["line_id"] for line in section["did_well"]] == ["dil_9", STRONG, WEAK]
     # Chat: the move of the unit step takes the unit question as its rule.
     moves = {move["move_id"]: move for move in
              feedback_chat._session_record(pair["t1"], tenant_id="tenant_a", served=served)["feedback_bundle"]["moves"]}
