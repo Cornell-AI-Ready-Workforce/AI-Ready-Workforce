@@ -75,6 +75,22 @@ with the next eligible step and list the selected steps in the usual
 order. This affects only praise.
 Scores and top tip selection stay the same.
 
+### Confidentiality feedback
+
+When a task scores Diligence and its sharing gate (`dil_10`) confirms
+that the person sent protected content to the AI, the Diligence card
+selects that disclosure as its next step. This also applies when the
+level was already below 5. The card cites the gate's evidence once.
+An omitted gate, an unknown result or a request from the AI alone
+cannot trigger this step. The score calculation and the separate rule
+for protected content in final work stay unchanged.
+
+The card writer and feedback chat use the task's bound source list.
+They receive a `must_not_share_with_ai` flag on each file whose full
+attachment counts as sharing. The flag describes the file policy.
+It adds no scored item. The workspace assistant and attachment controls
+do not receive this feedback metadata.
+
 ### Old-hash table
 
 Owner decision L720 removed unpublished Study 1 results from four package files. Stored scoring

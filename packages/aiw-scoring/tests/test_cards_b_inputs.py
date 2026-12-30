@@ -172,6 +172,28 @@ def test_bad_package_data_refuses(monkeypatch, code, name, text):
     refused(code, load_card_prompts)
 
 
+@pytest.mark.parametrize("dimensions", [
+    ("diligence",), ("description", "diligence"),
+    ("description", "delegation", "discernment", "diligence"),
+])
+def test_confirmed_sharing_gets_feedback_even_without_a_level_change(world, dimensions):
+    spec, session = world
+    cells = {dim: deepcopy(session.cells[dim]) for dim in dimensions}
+    cell = cells["diligence"]
+    cell["faults"]["dil_10"] = True
+    cell["gates"]["dil_10"] = dict(status="yes", acts=["M1"])
+    assert "dil_10" not in cell["reasons"]
+    facts = FACTS | {"must_not_share": [dict(source_ids=["src"])]}
+    stub = CardStub()
+    payload = write(spec, dataclasses.replace(session, cells=cells), stub, facts=facts)
+    assert set(payload.cards) == set(dimensions)
+    assert payload.cards["diligence"].next_step.step_id == "dil_10"
+    for data in map(evidence_block, stub.bodies):
+        assert data["sources"][0]["must_not_share_with_ai"] is True
+        sharing = [row["acts"] for row in data["steps"] if row["step_id"] == "dil_10"]
+        assert sharing == ([["M1"]] if data["dimension"] == "diligence" else [])
+
+
 def test_faults_the_leak_and_focus_refs_reach_the_data_and_the_cards(world):
     spec, session = world
     cells = deepcopy(session.cells)

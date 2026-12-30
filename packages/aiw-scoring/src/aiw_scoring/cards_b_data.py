@@ -3,7 +3,7 @@
 Acts come from rating_packet (the package packet parser). parse_acts, display_facts and
 make_prompt follow the lab demo (cards_demo_data.py); they are copied and adapted on purpose,
 so the package does not import the lab. Steps come from one engine cell: its binary items,
-its graded steps, and the faults that held the level (L521). The pick rules follow the
+its graded steps, confirmed sharing and faults that held the level (L521). The pick rules follow the
 3 Nov PICK_RULES text (cards-chat-build.py); the owner decided each "?" there in the S10
 picks (P1 to P7). The data block holds no tier, raw answer, certainty or confidence.
 """
@@ -17,7 +17,7 @@ import fastjsonschema
 
 from aiw_scoring.cards_b_diff import changed_words
 from aiw_scoring.cards_b_prompts import CardsError, render_labels, render_prompt
-from aiw_scoring.protected_content import source_title
+from aiw_scoring.protected_content import feedback_sources, source_title
 from aiw_scoring.rating_packet import ENTRY, MISSING, blocks, first_ai_output, parse_packet
 
 DATA_VERSION = "feedback_steps_d13_b1"
@@ -255,7 +255,7 @@ def check_ids(acts, evidence, facts_block) -> None:
 
 
 def card_steps(cell, tiers) -> list[Step]:
-    """Binary items and graded steps in cell order, then the faults that held the level.
+    """Binary and graded steps, then confirmed sharing and level-limiting faults.
 
     A blocking fault in ``reasons`` held level 5; the leak (dil_5) appears when it capped
     the level (leak_cap). Owner pick P3 A: each fault reads as a step with answer no
@@ -274,8 +274,12 @@ def card_steps(cell, tiers) -> list[Step]:
                 ]
             else:
                 rows.append(Step(item["id"], item["status"], tuple(item["acts"]), item["tier"]))
+        # Only the selected sharing gate can confirm a disclosure. Its coaching applies
+        # even below level 5, where it cannot reduce the score.
+        if cell["faults"].get("dil_10") is True:
+            rows.append(Step("dil_10", "no", tuple(cell["gates"]["dil_10"]["acts"]), None))
         for fault in cell["reasons"]:
-            if fault in cell["faults"]:
+            if fault != "dil_10" and fault in cell["faults"]:
                 rows.append(Step(fault, "no", tuple(cell["gates"][fault]["acts"]), None))
         if "leak_cap" in cell["reasons"]:
             answer = "no" if cell["leak"] is True else "cannot_assess"
@@ -312,7 +316,7 @@ def pick_did_well(steps: list[Step]) -> list[str]:
 
 
 def pick_next_step(steps: list[Step]) -> str | None:
-    """Owner pick P5 A: a fault that held the level, then the next step on a started chain,
+    """A confirmed disclosure or level-limiting fault, then the next step on a started chain,
     then the missed step with the lowest tier in rubric order. Cannot-assess steps get no
     line."""
     faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
@@ -355,7 +359,7 @@ def focus_ref(step_id, cell, facts) -> str | None:
 def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None:
     """The dimension with the lowest level that has a next step. Owner pick P2 B: on a tie, a
     next step that is a fault wins; page order breaks the rest. ``faults`` maps each
-    dimension to True when its next step is a fault that held the level."""
+    dimension to True when its next step is a fault."""
     named = [dim for dim in PAGE_ORDER if next_steps.get(dim) is not None]
     return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
 
@@ -395,8 +399,8 @@ def make_data(
         acts=acts,
         facts=facts_block,
         sources=[
-            {key: row[key] for key in ("source_id", "plain_title", "text")}
-            for row in evidence["sources"]
+            {key: value for key, value in row.items() if key != "title"}
+            for row in feedback_sources(evidence["sources"], facts)
         ],
         final_files=[
             dict(

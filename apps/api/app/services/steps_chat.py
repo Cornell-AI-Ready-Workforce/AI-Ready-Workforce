@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from aiw_scoring.engine_api import final_reads
+from aiw_scoring.engine_api import check_facts, facts_overlay, feedback_sources, final_reads
 
 from app.services.feedback_assistant import feedback_reader_input
 from app.services.feedback_prompts import STEPS_CHAT_VERSION
@@ -58,14 +58,16 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
         raise ValueError(str(error)) from None
     instrument = next(row["instrument_snapshot"] for row in records.sessions if row["id"] == str(session_id))
     resolved = resolve_session_binding(instrument)
-    evidence = cards_evidence(instrument, records, resolved.facts[1])
+    facts = check_facts(resolved.rubric, 1, resolved.facts[1], facts_overlay(resolved.rubric.binding))
+    evidence = cards_evidence(instrument, records, facts)
     debrief = served[1]["debrief"]
     cards = {section["key"]: {"did_well": section["did_well"], "improve": section["improve"]}
              for section in debrief["fluency_sections"]}
     messages = _messages(records.workspace_messages)
     events = sorted(records.events, key=lambda row: row["stream_position"])
     final_files = _final_files(evidence["final_files"], records.artifact_revisions)
-    sources = [{**source, "version": score.task_family_version} for source in evidence["sources"]]
+    sources = [{**source, "version": score.task_family_version}
+               for source in feedback_sources(evidence["sources"], facts)]
     moves = _card_moves(cards, steps_wording(unit_wording(instrument)).questions)
     if any(move["move_id"] in FINAL_READ_STEPS for move in moves):
         review = _final_review(final_reads(records, facts=resolved.facts[1], rubric=resolved.rubric), final_files)

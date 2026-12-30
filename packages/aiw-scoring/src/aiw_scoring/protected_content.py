@@ -46,6 +46,15 @@ def protected_source_titles(facts):
             if source["id"] in ids}
 
 
+def feedback_sources(sources: list[dict], facts: dict) -> list[dict]:
+    """Mark whole files that the task forbids sending to AI. Do not expose matching rules."""
+    protected = protected_source_titles(facts)
+    return [
+        {**row, "must_not_share_with_ai": True} if row["title"] in protected else row
+        for row in sources
+    ]
+
+
 def source_shared(entry, act, facts):
     ids = set(entry.get("source_ids", ()))
     label = act.get("label", "")

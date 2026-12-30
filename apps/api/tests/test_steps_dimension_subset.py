@@ -96,6 +96,20 @@ def test_the_chat_bundle_of_a_subset_report_has_no_overall(steps):
     assert {move["move_id"][:3] for move in bundle["moves"]} <= {"des"}
 
 
+def test_two_dimensions_without_protected_content_have_no_disclosure_tip(steps):
+    unit = library_named("description", "diligence")
+    pair = steps("ai_feedback_chat", unit, reference(unit))
+    _first_attempt(pair)
+    record = _score(pair["t1"]).session_record
+    assert set(record.dimensions) == {"description", "diligence"}
+    assert "dil_10" not in record.dimensions["diligence"].faults
+    served = _served(pair["t1"])
+    bundle = feedback_chat._session_record(pair["t1"], tenant_id="tenant_a", served=served)["feedback_bundle"]
+    assert set(bundle["scores"]) == {"description", "diligence"}
+    assert all(move["move_id"] != "dil_10" for move in bundle["moves"])
+    assert all("must_not_share_with_ai" not in source for source in bundle["sources"])
+
+
 def test_a_subset_task2_is_refused_before_any_call(steps):
     unit = library_named("description")
     pair = steps("ai_feedback", unit, reference(unit))

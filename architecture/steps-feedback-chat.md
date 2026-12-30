@@ -1,6 +1,6 @@
 # Steps feedback chat
 
-Status: canonical | Last verified: 2026-12-18
+Status: canonical | Last verified: 2026-12-29
 
 The feedback reader and reply worker each use one repeatable-read snapshot
 for the first served feedback, its exact score and the evidence packet.
@@ -33,6 +33,7 @@ Feedback chat (`feedback_assistant_chat`, medium effort):
 - The first AI file revision separates setup messages from later messages. A chat answer, a participant edit, a failed turn or an empty change does not move this boundary.
 - Each participant message before submission lists the submitted files that the AI had already changed (`ai_changed_files`). Chat uses the event stream order and matches each applied revision by artifact ID. A change to an unsubmitted file starts the later window but leaves the list empty if the AI has changed no submitted file. Messages without a place in the stream carry no timing claim. These fields appear only in the chat request.
 - The chat sees titles for .xlsx, .xls, .csv and .tsv sources. Quote verification and the checker can use source bodies. The chat identifies a title-only source when the visible record leaves a reason unresolved.
+- The chat, tip checker and repair receive the same [protected file flags](scoring.md#confidentiality-feedback) as the card writer, including for title-only sources. Only steps on the served cards enter the chat as moves.
 - When the person asks how sure the feedback is, the chat says in one sentence that the feedback gives no certainty rating, then answers the rest (L276).
 - Every source carries a plain title: the title without a known file extension, with underscores and hyphens read as spaces. After every check passes, code replaces a source's file name with its plain title outside double-quoted spans in the chat answer and its example; quotes and fact reference spans stay exact (L263).
 - The prompt asks for a short first line, at most two hyphen bullets on their own lines, and one closing line, in about 80 words of the reply's own text (L142). Code logs an overrun and does not rewrite it.

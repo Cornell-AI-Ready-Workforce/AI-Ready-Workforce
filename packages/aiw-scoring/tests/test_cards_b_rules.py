@@ -124,6 +124,15 @@ def test_card_steps_expand_graded_steps_and_add_the_faults_that_held_the_level()
     assert card_steps(built, TIERS)[-1].answer == "no"
 
 
+def test_sharing_requires_a_confirmed_fault_and_appears_only_once():
+    gates = {"dil_10": {"acts": ["F1"]}}
+    for faults in ({}, {"dil_10": False}, {"dil_10": "cannot_assess"}):
+        assert card_steps(cell(faults=faults, gates=gates), TIERS) == []
+    for reasons in (["band"], ["band", "dil_10"]):
+        built = cell(faults={"dil_10": True}, gates=gates, reasons=reasons)
+        assert card_steps(built, TIERS) == [Step("dil_10", "no", ("F1",), None)]
+
+
 @pytest.mark.parametrize(
     "built",
     [

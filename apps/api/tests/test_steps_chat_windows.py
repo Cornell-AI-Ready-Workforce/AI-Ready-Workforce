@@ -7,6 +7,35 @@ import pytest
 
 from app.services import feedback_chat, steps_chat
 from steps_chat_bundle import steps_chat_bundle, steps_chat_record
+from steps_unit import compiled, demo_unit
+from test_steps_packet_readback import protected_unit
+
+
+def chat_input(monkeypatch, records, resolved, evidence):
+    monkeypatch.setattr(steps_chat, "steps_packet_inputs", lambda **kw: (records, None))
+    monkeypatch.setattr(steps_chat, "resolve_session_binding", lambda _: resolved)
+    monkeypatch.setattr(steps_chat, "unit_wording", lambda _: None)
+    monkeypatch.setattr(steps_chat, "cards_evidence", lambda *_: evidence)
+    monkeypatch.setattr(steps_chat, "_final_files", lambda items, _: items)
+    served = ({}, {"debrief": {"fluency_sections": [], "overall_score_out_of_5": 2}})
+    score = SimpleNamespace(scorer_version="fixture", task_family_version="fixture")
+    record = steps_chat.steps_chat_record(score, tenant_id="tenant_a", session_id="s", served=served)
+    prompt = feedback_chat.build_chat_prompt("", record, [])
+    return record, json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
+
+
+def test_chat_and_tip_checks_use_protected_sources_from_the_bound_overlay(monkeypatch):
+    resolved, _, title, _ = protected_unit()
+    records = SimpleNamespace(sessions=[dict(id="s", instrument_snapshot={})], workspace_messages=[],
+                              events=[], artifact_revisions=[])
+    evidence = steps_chat_bundle()
+    evidence["sources"].append({**evidence["sources"][0], "title": title.removeprefix("sources/"),
+                                "source_id": "restricted"})
+    record, data = chat_input(monkeypatch, records, resolved, evidence)
+    tips = steps_chat.feedback_reader_input(record["feedback_bundle"], reader="tips")
+    for reader in (data, tips):
+        assert [s["source_id"] for s in reader["sources"] if s.get("must_not_share_with_ai")] == ["restricted"]
+        assert reader["moves"] == []
 
 
 @pytest.mark.parametrize(("first", "window", "files"), [
@@ -44,16 +73,7 @@ def test_steps_chat_times_messages_by_file_in_stream_order(monkeypatch, first, w
                 for i, key in enumerate(("c1", "a1", "c2", "start", "c3", "c4", "late", "unplaced"))]
     records = SimpleNamespace(sessions=[dict(id="s", instrument_snapshot={})], workspace_messages=messages,
                               events=rows[::-1], artifact_revisions=[])
-    monkeypatch.setattr(steps_chat, "steps_packet_inputs", lambda **kw: (records, None))
-    monkeypatch.setattr(steps_chat, "resolve_session_binding", lambda _: SimpleNamespace(facts={1: {}}))
-    monkeypatch.setattr(steps_chat, "unit_wording", lambda _: None)
-    monkeypatch.setattr(steps_chat, "cards_evidence", lambda *_: steps_chat_bundle())
-    monkeypatch.setattr(steps_chat, "_final_files", lambda items, _: items)
-    served = ({}, {"debrief": {"fluency_sections": [], "overall_score_out_of_5": 2}})
-    score = SimpleNamespace(scorer_version="fixture", task_family_version="fixture")
-    record = steps_chat.steps_chat_record(score, tenant_id="tenant_a", session_id="s", served=served)
-    prompt = feedback_chat.build_chat_prompt("", record, [])
-    data = json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
+    record, data = chat_input(monkeypatch, records, compiled(demo_unit()), steps_chat_bundle())
     assert [(row["message_id"], row.get("window"), row.get("ai_changed_files")) for row in data["messages"]] == [
         ("c1", "setup", []), ("a1", None, None), ("c2", "setup", []), ("c3", window, files),
         ("c4", "later", ["email", "plan"]), ("late", None, None), ("unplaced", None, None),
