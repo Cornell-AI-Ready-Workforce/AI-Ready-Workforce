@@ -144,6 +144,11 @@ one measured count.
 
 ## Rubric library
 
+Snapshot `s4` uses Draft 16 (L798). Only the Discernment rule for `dis_4`
+changes. A reason can name another part that already gives the same content.
+Feedback uses the question from the session’s frozen snapshot.
+No scenario uses `s4` yet. The library builder and CLI still default to `s3`.
+
 `del_5` is `held` (L627): rubric selection for a scenario does not offer a held entry. No code enforces this.
 
 [Judged unit items](scoring-judged-item.md).

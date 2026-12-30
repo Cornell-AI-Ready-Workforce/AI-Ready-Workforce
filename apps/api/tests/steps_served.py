@@ -35,7 +35,10 @@ def serve_steps(session_id, *, levels=None, tenant_id="tenant_a") -> ScoreResult
     content = steps_content(
         score, None, task=task, prior=_steps_prior_record(session) if task == 2 else None, rubric=rubric,
         feedback_condition=condition, improvement_bonus=bool(session.policy.get("improvement_bonus", False)),
-        task1_only=False, wording=steps_wording(unit_wording(session.instrument_snapshot)),
+        task1_only=False, wording=steps_wording(
+            unit_wording(session.instrument_snapshot),
+            library_questions=resolve_session_binding(session.instrument_snapshot).library_questions,
+        ),
     )
     serve_feedback_instance(session_id=session_uuid, tenant_id=tenant_id, score=score, feedback_condition=condition,
                             content=content)

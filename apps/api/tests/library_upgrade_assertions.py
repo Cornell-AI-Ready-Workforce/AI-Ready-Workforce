@@ -13,7 +13,7 @@ def assert_upgraded_rubric(source, output):
     package = files('aiw_scoring')
     engines = [json.loads(package.joinpath(path.removeprefix(PREFIX)).read_bytes())
                for path in ENGINE_RUBRICS]
-    expected = engines[-1]
+    expected = engines[ENGINE_RUBRICS.index(load_snapshot('s3')['engine_rubric']['file'])]
     original = json.loads(source['files'][source['rubric']])
     custom = [row for row in original['items']
               if row['id'] not in {item['id'] for engine in engines for item in engine['items']}]

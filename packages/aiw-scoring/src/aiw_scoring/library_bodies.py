@@ -18,6 +18,12 @@ def resolve_body(entry, snapshot):
             if body_name not in bodies:
                 raise RubricError(f"library_entry_body_missing:{entry['id']}")
             entry.update(bodies[body_name])
+        if entry["id"] in snapshot.get("names", {}):
+            entry["name"] = snapshot["names"][entry["id"]]
+        if entry["id"] in snapshot.get("questions", {}):
+            entry["question"] = snapshot["questions"][entry["id"]]
+            source = f"schemas/library/snapshots/{snapshot['id']}.json"
+            entry["policy"] = {**entry["policy"], "question_source": source}
     return entry
 
 

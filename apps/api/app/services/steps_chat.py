@@ -68,7 +68,7 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     final_files = _final_files(evidence["final_files"], records.artifact_revisions)
     sources = [{**source, "version": score.task_family_version}
                for source in feedback_sources(evidence["sources"], facts)]
-    moves = _card_moves(cards, steps_wording(unit_wording(instrument)).questions)
+    moves = _card_moves(cards, steps_wording(unit_wording(instrument), library_questions=resolved.library_questions).questions)
     for move in moves:
         move.update(feedback_step_constraints(move["move_id"], facts))
     if any(move["move_id"] in FINAL_READ_STEPS for move in moves):

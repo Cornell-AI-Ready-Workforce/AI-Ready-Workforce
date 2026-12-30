@@ -23,7 +23,7 @@ def rubric():
 def test_new_engine_af_and_chat_each_name_only_the_scored_step(item):
     spec = rubric()
     assert set(spec.inventory()['scored']['discernment']) == set(SIX)
-    wording = steps_wording(None)
+    wording = steps_wording(None, library_questions={})
     changed = af_steps(*records(spec, [item]), spec, wording)
     assert [row['step_id'] for row in changed] == [item]
     assert AF_PHRASES[item] in af_steps_line(changed, wording)

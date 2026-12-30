@@ -11,6 +11,7 @@ from pathlib import Path
 from aiw_scoring.binding_resolution import resolve_binding, shipped_pins
 from aiw_scoring.library_checks import check_entry_selection, entry_context
 from aiw_scoring.library_layout import refine
+from aiw_scoring.library_runtime import CANDIDATE_DRAFTS
 from aiw_scoring.library_selection import GATE_PARENTS
 from aiw_scoring.rubric import DIMENSIONS, RubricError, load_package_rubric, read_json
 from aiw_scoring.rubric_generation import generation_plan, selected_bytes
@@ -56,15 +57,16 @@ def snapshot_rubric(snapshot):
     prefix = "src/aiw_research/schemas/rubrics/"
     if not pin["file"].startswith(prefix):
         raise RubricError("library_engine_rubric_pin_mismatch")
-    if snapshot.get("entry_body") == "draft_15":
+    if snapshot["id"] in CANDIDATE_DRAFTS:
         from aiw_scoring.scenario_binding import load_package_binding
 
         package = files("aiw_scoring")
         outside = {f"rating/facts-sheet-v1-task{task}.json":
                    package.joinpath(f"rating/facts-sheet-v1-task{task}.json").read_bytes()
                    for task in (1, 2)}
+        draft = CANDIDATE_DRAFTS[snapshot["id"]]
         binding = load_package_binding(
-            "src/aiw_research/schemas/rubrics/study1-binding-d15.json", outside_pins=outside)
+            f"{prefix}study1-binding-d{draft}.json", outside_pins=outside)
         return load_package_rubric(
             pin["file"].removeprefix(prefix), outside_pins={}, binding=binding)
     pins = shipped_pins("study1")
@@ -365,7 +367,7 @@ def main(argv=None) -> int:
         command.add_argument("--snapshot", default="s3")
     args = parser.parse_args(argv)
     try:
-        if args.command == 'catalogue' and args.snapshot not in ('s2', 's3'):
+        if args.command == 'catalogue' and args.snapshot not in ('s2', *CANDIDATE_DRAFTS):
             raise RubricError('library_catalogue_snapshot_unsupported')
         snapshot = load_snapshot(args.snapshot)
         entries = load_entries(snapshot=snapshot)

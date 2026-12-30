@@ -208,8 +208,8 @@ def write_cards(
     ``rubric`` is the bound rubric the session was scored with; ``facts`` are the effective
     facts score_session used. ``evidence`` has the fixed S10 shape (check_evidence); each
     final file text comes from the packet body of its final revision. ``step_questions``
-    gives the plain question of each step id: the package step_questions() merged with
-    the scenario unit wording (L537).
+    gives each step its package question with replacements from the frozen library
+    snapshot and additions from the scenario unit wording (L537).
     ``writing_standard`` and ``card_rewrite_request`` are the LIVE apps/api texts.
     ``reasoning_effort`` is the card call effort the caller chooses. ``jitter`` and
     ``jitter_seed`` follow score_session (engine_score.jitter_sources). With max_workers > 1

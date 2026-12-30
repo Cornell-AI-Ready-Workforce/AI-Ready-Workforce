@@ -51,7 +51,7 @@ def test_v3_task2_refuses_a_prior_engine_before_calls(monkeypatch, label):
     # Wording ships in C5. This boundary test supplies presence only and renders nothing.
     ids = {step for step in steps_scoring.step_tiers(spec.rubric)}
     monkeypatch.setattr(steps_scoring, 'unit_wording', lambda _: None)
-    monkeypatch.setattr(steps_scoring, 'steps_wording', lambda _: SimpleNamespace(
+    monkeypatch.setattr(steps_scoring, 'steps_wording', lambda _, *, library_questions: SimpleNamespace(
         questions=dict.fromkeys(ids), phrases=dict.fromkeys(ids)))
     monkeypatch.setattr(steps_scoring, 'steps_packet_inputs', lambda **_: (
         SimpleNamespace(task=2), None))

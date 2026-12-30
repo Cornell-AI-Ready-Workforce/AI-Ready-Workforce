@@ -33,7 +33,7 @@ from app.schemas.source_packs import SourcePackMaterial
 from app.schemas.task_families import TaskFamilyFlowConfig
 from app.services.feedback_labels import check_task_feedback_labels
 from app.services.scoring_unit_dimensions import check_dimensions
-from app.services.scoring_unit_library import check_judged_wording, check_library, engine_refusal
+from app.services.scoring_unit_library import check_judged_wording, check_library, check_library_required, engine_refusal
 from app.services.scoring_unit_validation import ScoringUnitError, check_binding
 from app.services.steps_af_phrases import AF_PHRASES
 from app.services.steps_binding import RECOVERY_DAY_PINS
@@ -165,6 +165,7 @@ def _facts(unit: ScoringUnit) -> None:
 def _candidates_engine(data: Any) -> dict | None:
     if not isinstance(data, dict) or 'candidates_contract' not in data:
         return None
+    # Both candidates engines have the same locked item prefix. The compiler checks the full contract.
     engine = json.loads(files('aiw_scoring').joinpath(
         ENGINE_RUBRICS[-1].removeprefix(PACKAGE_PREFIX)).read_bytes())
     items = data.get('items')
@@ -239,6 +240,7 @@ def _compile(unit: ScoringUnit) -> ResolvedBinding:
 
 
 def _compiled(unit: ScoringUnit, resolved: ResolvedBinding) -> None:
+    check_library_required(resolved)
     spec = resolved.binding.specification
     facts = {row['approved']['file'] for row in spec['facts']}
     for path, text in unit.files.items():
@@ -276,7 +278,7 @@ def _wording(unit: ScoringUnit, resolved: ResolvedBinding, new: list[dict]) -> N
         if row.get('nested_in') == item:
             raise ScoringUnitError(f'scoring_item_nesting_invalid:{item}')
     # The rows above pass every steps_wording rule, so the merge raises nothing.
-    wording = steps_wording(decoded)
+    wording = steps_wording(decoded, library_questions=resolved.library_questions)
     for item, stronger in wording.nested_in.items():
         if item not in own:
             continue

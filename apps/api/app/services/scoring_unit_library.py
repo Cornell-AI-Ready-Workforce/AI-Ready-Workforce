@@ -32,6 +32,16 @@ def check_judged_wording(resolved: ResolvedBinding, questions: Mapping[str, str]
             raise ScoringUnitError(f'scoring_judged_question_mismatch:{item}')
 
 
+def check_library_required(resolved: ResolvedBinding) -> None:
+    """Draft 16 needs the frozen question. The builder compiles before it selects a library."""
+    spec = resolved.rubric.specification
+    derivation = spec.get('derivation', {})
+    contract = derivation.get('candidates_contract')
+    if (contract and contract['generation']['file'].endswith('/study1-draft16-generation.json')
+            and not spec.get('library', derivation.get('library'))):
+        raise ScoringUnitError('scoring_draft16_library_required')
+
+
 def check_library(unit: ScoringUnit) -> None:
     try:
         data = json.loads(unit.files.get(unit.rubric, 'null'))

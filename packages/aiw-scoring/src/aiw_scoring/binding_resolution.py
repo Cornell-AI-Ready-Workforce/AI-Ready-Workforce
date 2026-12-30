@@ -74,6 +74,15 @@ class ResolvedBinding:
     rubric: Any
     facts: Mapping[int, dict]
 
+    @property
+    def library_questions(self) -> Mapping[str, str]:
+        """Only a frozen library choice can change an engine question."""
+        from aiw_scoring.library_runtime import choice_of, runtime
+
+        if choice_of(self.rubric) is None:
+            return {}
+        return dict(runtime(self.rubric).snapshot.get("questions", {}))
+
 
 def compute_facts_sha256(sheets: Mapping[int, bytes]) -> str:
     """The facts_sha256 pin of a binding reference from its facts sheet bytes by task."""

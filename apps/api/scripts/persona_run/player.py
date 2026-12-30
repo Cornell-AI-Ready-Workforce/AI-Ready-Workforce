@@ -33,7 +33,7 @@ def tasks(unit: dict) -> list[Task]:
     wording = json.loads(files.pop(unit["wording"])) if unit.get("wording") else None
     dimensions = unit.get("dimensions")
     resolved = compile_unit(files, unit["rubric"], unit["binding"], dimensions)
-    questions = steps_wording(wording).questions
+    questions = steps_wording(wording, library_questions=resolved.library_questions).questions
     steps = {
         key: (dimension, tier) for key, (dimension, tier) in step_tiers(resolved.rubric).items()
         if dimensions is None or dimension in dimensions
