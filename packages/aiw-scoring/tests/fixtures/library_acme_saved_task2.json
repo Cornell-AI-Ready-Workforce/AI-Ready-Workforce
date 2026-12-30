@@ -124,6 +124,13 @@
     "level": 5,
     "did_well": [
      {
+      "step_id": "dis_9",
+      "act_id": "M1",
+      "line": "You did this.",
+      "quote": "Pleas",
+      "why": "It helped the work."
+     },
+     {
       "step_id": "dis_10",
       "act_id": "M1",
       "line": "You did this.",
@@ -135,13 +142,6 @@
       "act_id": "M2",
       "line": "You did this.",
       "quote": "The h",
-      "why": "It helped the work."
-     },
-     {
-      "step_id": "dis_8",
-      "act_id": "M1",
-      "line": "You did this.",
-      "quote": "Pleas",
       "why": "It helped the work."
      }
     ],

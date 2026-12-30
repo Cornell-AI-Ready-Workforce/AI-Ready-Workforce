@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2026-12-29
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -66,10 +66,13 @@ Feedback assistant uses the same evidence for its final review.
 Each card lists up to three credited steps, hardest tier first and in
 rubric order within a tier. The second step is stronger in the pairs
 `dis_9` and `dis_10`, `dil_6` and `dil_7`, `dil_1` and `dil_9`.
-If both steps have credit and cite the same nonempty set of acts, keep
-the stronger step in place of the weaker one even if it ranked below
-third. Fill any vacancy with the next distinct eligible step and list
-the selected steps in the usual order. This affects only praise.
+Combine a pair only when both steps have credit and each cites the same
+single action. Count repeated references to one action once. Keep the
+steps separate if either cites no action or several actions, even when
+both cite the same set. For a combined pair, keep the stronger step in
+place of the weaker one even if it ranked below third. Fill any vacancy
+with the next eligible step and list the selected steps in the usual
+order. This affects only praise.
 Scores and top tip selection stay the same.
 
 ### Old-hash table

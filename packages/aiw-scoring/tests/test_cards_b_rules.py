@@ -377,9 +377,9 @@ def test_changed_words_credits_no_word_above_the_cap(monkeypatch):
 )
 def test_nested_praise_keeps_the_stronger_step_and_refills_in_order(weak, strong):
     rows = [
-        Step(weak, "yes", ("M1", "M2"), "medium"),
+        Step(weak, "yes", ("M2",), "medium"),
         Step("other", "yes", ("M1",), "hard"),
-        Step(strong, "yes", ("M2", "M1", "M1"), "medium"),
+        Step(strong, "yes", ("M2", "M2"), "medium"),
         Step("last", "yes", ("M3",), "easy"),
     ]
     assert pick_did_well(rows) == ["other", strong, "last"]
@@ -387,9 +387,16 @@ def test_nested_praise_keeps_the_stronger_step_and_refills_in_order(weak, strong
 
 @pytest.mark.parametrize(
     "left,right",
-    [((), ()), (("M1",), ()), (("M1",), ("M1", "M2")), (("M1", "M2"), ("M1",))],
+    [
+        ((), ()),
+        (("M1",), ()),
+        (("M1",), ("M2",)),
+        (("M1",), ("M1", "M2")),
+        (("M1", "M2"), ("M1",)),
+        (("F1", "F2"), ("F2", "F1")),
+    ],
 )
-def test_nested_praise_requires_matching_nonempty_evidence(left, right):
+def test_nested_praise_requires_a_single_shared_act(left, right):
     rows = [Step("dil_6", "yes", left, "easy"), Step("dil_7", "yes", right, "easy")]
     assert pick_did_well(rows) == ["dil_6", "dil_7"]
 

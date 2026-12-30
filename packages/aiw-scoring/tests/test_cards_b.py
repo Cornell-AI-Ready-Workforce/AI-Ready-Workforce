@@ -64,8 +64,8 @@ def test_the_payload_holds_four_typed_cards_and_the_code_picks(world):
     assert picks == {
         "description": (["des_2", "des_1"], "des_3", 3),
         "delegation": (["del_6"], "del_5", 2),
-        "discernment": (["dis_10", "dis_4", "dis_8"], "dis_2", 5),
-        "diligence": (["dil_2", "dil_8", "dil_7"], "dil_1", 4),
+        "discernment": (["dis_9", "dis_10", "dis_4"], "dis_2", 5),
+        "diligence": (["dil_2", "dil_8", "dil_6"], "dil_1", 4),
     }
     assert payload.top_tip == "delegation"
     card = payload.cards["description"]
@@ -223,7 +223,7 @@ def test_one_rewrite_fixes_a_failed_answer(world):
     payload = write(spec, session, stub)
     card = payload.cards["discernment"]
     assert card.rewritten and card.first_failed_checks == ("steps",)
-    assert [line.step_id for line in card.did_well] == ["dis_10", "dis_4", "dis_8"]
+    assert [line.step_id for line in card.did_well] == ["dis_9", "dis_10", "dis_4"]
     assert len(stub.bodies) == 5
 
 

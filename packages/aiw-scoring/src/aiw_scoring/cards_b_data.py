@@ -300,10 +300,11 @@ def pick_did_well(steps: list[Step]) -> list[str]:
     yes = [step for step in steps if step.answer == "yes" and step.tier is not None]
     ranked = [step.step_id for step in sorted(yes, key=_tier_rank)]
     acts = {step.step_id: set(step.acts) for step in yes}
+    # With more than one act the writer can cite a different example for each line.
     nested = {
         weak: strong
         for weak, strong in PRAISE_PAIRS.items()
-        if acts.get(weak) and acts[weak] == acts.get(strong)
+        if weak in acts and len(acts[weak]) == 1 and acts[weak] == acts.get(strong)
     }
     # Reserve each pair's first slot for its stronger step, then display in rubric rank.
     picked = list(dict.fromkeys(nested.get(key, key) for key in ranked))[:3]
