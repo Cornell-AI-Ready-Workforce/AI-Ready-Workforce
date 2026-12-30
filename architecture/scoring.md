@@ -97,6 +97,15 @@ An omitted gate, an unknown result or a request from the AI alone
 cannot trigger this step. The score calculation and the separate rule
 for protected content in final work stay unchanged.
 
+Once the sharing gate confirms a disclosure, praise for a named check
+(`dil_1`), a general check (`dil_2`) or a source check (`dil_9`) needs
+an independent person message, answer or edit before the disclosure.
+A message and its attachments count as one turn. The writer can cite
+only earlier evidence for those checks. The card fills vacant lines
+from the remaining eligible steps. The trace cannot establish which
+files the AI used for every later check, so this can omit a legitimate
+check from praise. It changes no mark, level or correction.
+
 The card writer and feedback chat use the task's bound source list.
 They receive a `must_not_share_with_ai` flag on each file whose full
 attachment counts as sharing. The flag describes the file policy.

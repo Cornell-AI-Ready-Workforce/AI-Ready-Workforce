@@ -227,6 +227,55 @@ def test_confirmed_sharing_gets_feedback_even_without_a_level_change(world, dime
         assert sharing == ([["M1"]] if data["dimension"] == "diligence" else [])
 
 
+@pytest.mark.parametrize("checkpoint", [False, True])
+@pytest.mark.parametrize("earlier_check", [False, True])
+def test_a_shared_file_cannot_supply_praise_for_same_turn_or_later_checks(
+    world, checkpoint, earlier_check
+):
+    from aiw_scoring.cards_b_data import card_steps
+
+    spec, session = world
+    cell = deepcopy(session.cells["diligence"])
+    # The message precedes its attachments. A later check uses a different act id.
+    text = session.packet.text.replace(
+        "**F1**",
+        "**M3** · 00:11 · Person message\n\n```text\nCheck the totals.\n```\n\n"
+        "**F3** · 00:11 · Person added sources/request.md to the chat\n\n"
+        "**A4** · 00:11 · AI message\n\n```text\nThe totals match.\n```\n\n"
+        "**M4** · 00:12 · Person message\n\n```text\nCheck the plan again.\n```\n\n**F1**",
+    )
+    checks = {"dil_1": ["M3", "A4"], "dil_9": ["M3"], "dil_2": ["M4"]}
+    if earlier_check:
+        text = text.replace("The hall.", "The hall. Check the seat count.")
+        checks["dil_1"].append("M2")
+    packet = session.packet._replace(text=text)
+    for item in cell["items"]:
+        if item["id"] in checks:
+            item.update(status="yes", acts=checks[item["id"]])
+    cell["gates"]["dil_10"] = dict(status="yes", acts=["F3"])
+    cell["faults"]["dil_10"] = True
+    if checkpoint:
+        cell = {
+            "level": cell["level"],
+            "card_steps": [dataclasses.asdict(s) for s in card_steps(cell, spec.tiers)],
+            "card_focus_refs": {},
+        }
+    before = deepcopy(cell)
+    facts = FACTS | {"must_not_share": [dict(source_ids=["src"])]}
+    stub = CardStub()
+    scored = dataclasses.replace(session, packet=packet, cells={"diligence": cell})
+    card = write(spec, scored, stub, facts=facts).cards["diligence"]
+    assert cell == before and card.level == before["level"]
+    assert card.next_step.step_id == "dil_10"
+    data = evidence_block(stub.bodies[0])
+    assert {s["step_id"] for s in data["steps"] if s["answer"] == "yes"} >= checks.keys()
+    expected = ["dil_1", "dil_8", "dil_6"] if earlier_check else ["dil_8", "dil_6", "dil_7"]
+    assert [line.step_id for line in card.did_well] == expected
+    if earlier_check:
+        assert card.did_well[0].act_id == "M2"
+        assert next(s["acts"] for s in data["steps"] if s["step_id"] == "dil_1") == ["M2"]
+
+
 def test_faults_the_leak_and_focus_refs_reach_the_data_and_the_cards(world):
     spec, session = world
     cells = deepcopy(session.cells)

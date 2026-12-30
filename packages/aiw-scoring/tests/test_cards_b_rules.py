@@ -152,6 +152,28 @@ def steps(*rows):
     return [Step(step_id, answer, (), tier) for step_id, answer, tier in rows]
 
 
+def test_sharing_limits_only_checks_with_no_independent_person_action():
+    from aiw_scoring.feedback_constraints import check_praise_acts
+
+    acts = [
+        {"id": "F1", "kind": "opened"},
+        {"id": "M1", "kind": "person_message"},
+        {"id": "F2", "kind": "added_to_chat"},
+        {"id": "F3", "kind": "added_to_chat"},
+        {"id": "M2", "kind": "person_message"},
+    ]
+    checks = [
+        Step("dil_9", "yes", ("F1", "M1"), "hard"),
+        Step("dil_2", "yes", ("M2",), "medium"),
+        Step("dil_6", "yes", ("F1",), "easy"),
+    ]
+    # A file open and an attachment alone do not establish disclosure.
+    assert check_praise_acts(checks, acts) == {}
+    # Use event order, including the message before both attachments.
+    disclosure = Step("dil_10", "no", ("M2", "F3"), None)
+    assert check_praise_acts([*checks, disclosure], acts) == {"dil_9": (), "dil_2": ()}
+
+
 def test_did_well_lists_yes_steps_hardest_first_at_most_three():
     rows = steps(
         ("e1", "yes", "easy"),

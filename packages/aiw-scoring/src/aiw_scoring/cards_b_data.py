@@ -17,7 +17,7 @@ import fastjsonschema
 
 from aiw_scoring.cards_b_diff import changed_words
 from aiw_scoring.cards_b_prompts import CardsError, render_labels, render_prompt
-from aiw_scoring.feedback_constraints import feedback_step_constraints
+from aiw_scoring.feedback_constraints import check_praise_acts, feedback_step_constraints
 from aiw_scoring.protected_content import feedback_sources, source_title
 from aiw_scoring.rating_packet import ENTRY, MISSING, blocks, first_ai_output, parse_packet
 
@@ -377,6 +377,8 @@ def make_data(
     if any(step.step_id not in questions for step in steps):
         raise CardsError("cards_question_missing")
     next_id = pick_next_step(steps)
+    check_acts = check_praise_acts(steps, acts)
+    praise = [s for s in steps if s.step_id not in check_acts or check_acts[s.step_id]]
     return dict(
         version=DATA_VERSION,
         dimension=dimension,
@@ -388,12 +390,16 @@ def make_data(
                 step_id=step.step_id,
                 question=questions[step.step_id],
                 answer=step.answer,
-                acts=[act for act in dict.fromkeys(step.acts) if act in people],
+                acts=[
+                    act
+                    for act in dict.fromkeys(check_acts.get(step.step_id, step.acts))
+                    if act in people
+                ],
                 **feedback_step_constraints(step.step_id, facts),
             )
             for step in steps
         ],
-        did_well_steps=pick_did_well(steps),
+        did_well_steps=pick_did_well(praise),
         next_step=None
         if next_id is None
         else dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts)),

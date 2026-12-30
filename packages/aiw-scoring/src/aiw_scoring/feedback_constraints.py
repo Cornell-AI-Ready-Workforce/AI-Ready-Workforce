@@ -3,6 +3,40 @@
 from collections.abc import Mapping
 
 
+def check_praise_acts(steps, acts) -> dict[str, tuple[str, ...]]:
+    """Limit check praise to independent evidence. Keep the scored steps intact.
+
+    A named check can cite the request, an open file, the AI reply and a later
+    closer. An open or a reply alone cannot establish an earlier check. The
+    record does not identify every source the AI used after a disclosure.
+    """
+    shared = {
+        ref
+        for step in steps
+        if step.step_id == "dil_10" and step.answer == "no"
+        for ref in step.acts
+    }
+    if not shared:
+        return {}
+    end = next(i for i, act in enumerate(acts) if act["id"] in shared)
+    if acts[end]["kind"] == "added_to_chat":
+        # The store appends a sent message first, then its attached sources.
+        while end and acts[end - 1]["kind"] == "added_to_chat":
+            end -= 1
+        if end and acts[end - 1]["kind"] in ("person_message", "person_answer"):
+            end -= 1
+    earlier = {
+        act["id"]
+        for act in acts[:end]
+        if act["kind"] in ("person_message", "person_answer", "person_edit")
+    }
+    return {
+        step.step_id: tuple(ref for ref in step.acts if ref in earlier)
+        for step in steps
+        if step.answer == "yes" and step.step_id in ("dil_1", "dil_2", "dil_9")
+    }
+
+
 def feedback_step_constraints(step_id: str, facts: Mapping) -> dict:
     """Description's content steps exclude decisions even in units without Delegation.
 
