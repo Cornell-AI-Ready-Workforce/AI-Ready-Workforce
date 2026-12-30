@@ -11,17 +11,34 @@ from steps_unit import compiled, demo_unit
 from test_steps_packet_readback import protected_unit
 
 
-def chat_input(monkeypatch, records, resolved, evidence):
+def chat_input(monkeypatch, records, resolved, evidence, *, sections=()):
     monkeypatch.setattr(steps_chat, "steps_packet_inputs", lambda **kw: (records, None))
     monkeypatch.setattr(steps_chat, "resolve_session_binding", lambda _: resolved)
     monkeypatch.setattr(steps_chat, "unit_wording", lambda _: None)
     monkeypatch.setattr(steps_chat, "cards_evidence", lambda *_: evidence)
     monkeypatch.setattr(steps_chat, "_final_files", lambda items, _: items)
-    served = ({}, {"debrief": {"fluency_sections": [], "overall_score_out_of_5": 2}})
+    served = ({}, {"debrief": {"fluency_sections": sections, "overall_score_out_of_5": 2}})
     score = SimpleNamespace(scorer_version="fixture", task_family_version="fixture")
     record = steps_chat.steps_chat_record(score, tenant_id="tenant_a", session_id="s", served=served)
     prompt = feedback_chat.build_chat_prompt("", record, [])
     return record, json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
+
+
+def test_chat_and_tip_readers_exclude_the_tasks_open_choices_from_new_content(monkeypatch):
+    resolved = compiled(demo_unit())
+    records = SimpleNamespace(sessions=[dict(id="s", instrument_snapshot={})], workspace_messages=[],
+                              events=[], artifact_revisions=[])
+    card = dict(key="description", score_out_of_5=3, did_well=[], improve=[dict(line_id="des_3")])
+    record, data = chat_input(monkeypatch, records, resolved, steps_chat_bundle(), sections=[card])
+    tips = steps_chat.feedback_reader_input(record["feedback_bundle"], reader="tips")
+    choices = resolved.facts[1]["open_choices"]
+    assert choices
+    for reader in (data, tips):
+        [move] = reader["moves"]
+        assert move["move_id"] == "des_3" and not move["made"]
+        assert move["credit_conditions"]["excluded_decisions"] == [
+            {"name": item["name"], "principal_part": item["principal_part"]} for item in choices
+        ]
 
 
 def test_chat_and_tip_checks_use_protected_sources_from_the_bound_overlay(monkeypatch):

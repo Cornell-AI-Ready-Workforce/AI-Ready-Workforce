@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-29
+Status: canonical | Last verified: 2026-12-30
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -60,6 +60,18 @@ open or view that explicitly shows an earlier revision of that file,
 including its starting revision. If the displayed revision is unknown,
 the usual access rule applies. Edits and restores still count. The
 Feedback assistant uses the same evidence for its final review.
+
+### Advice on content
+
+The card writer and [feedback chat](steps-feedback-chat.md) receive
+`credit_conditions` on the two Description steps for specific content.
+Both require a direction before the AI first revises the target file.
+Picking an AI option or deciding one of the task's open choices does
+not earn either step. The list of excluded decisions comes from the
+bound facts, even if the task omits Delegation. Only `des_3` requires
+content beyond the brief. A requirement the brief gives can earn
+`des_20`. One message can contain both a decision and a separate
+content direction. These conditions do not change the scored answers.
 
 ### Card praise
 

@@ -1,6 +1,6 @@
 # Steps feedback chat
 
-Status: canonical | Last verified: 2026-12-29
+Status: canonical | Last verified: 2026-12-30
 
 The feedback reader and reply worker each use one repeatable-read snapshot
 for the first served feedback, its exact score and the evidence packet.
@@ -20,7 +20,7 @@ Tip check:
 
 - Chat accepts the Steps record for the served score run. The writer receives the served cards, messages, sources, files, events and shown scores. The tip checker and repair receive the relevant steps, messages, sources and files.
 - The model schemas exclude plan items and their IDs. An unexpected response field fails validation. The saved feedback and event contracts keep their existing nullable fields.
-- Only the new-content step (`des_3`) requires an addition beyond the task brief. A source detail that the brief does not request can count. Each other Description example follows its own step.
+- The chat, tip checker and repair see the same [content conditions](scoring.md#advice-on-content) as the card writer on each relevant move. Only the new-content step (`des_3`) requires an addition beyond the task brief. An unrequested source detail can count. Selecting an open choice cannot count as that addition.
 - The checker and repair can cite earlier revisions. Text in a revision can establish what a file said then. Only the participant's additions count as their own words.
 - A claim that a file omits or misstates a requirement needs a final file and an exact quote from a message or source body. A title alone, a prior draft or a task heading cannot supply that citation. For a misstatement the checker must also quote the incorrect final text. A missing or invalid requirement reference gets one recheck only when it is the sole failure.
 - The repair receives the checker's phrases and evidence references for each failed tip. A tip that still fails, or for which the checker returned no valid check after the recheck, is dropped.

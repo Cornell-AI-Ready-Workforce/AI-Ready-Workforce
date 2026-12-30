@@ -17,6 +17,7 @@ import fastjsonschema
 
 from aiw_scoring.cards_b_diff import changed_words
 from aiw_scoring.cards_b_prompts import CardsError, render_labels, render_prompt
+from aiw_scoring.feedback_constraints import feedback_step_constraints
 from aiw_scoring.protected_content import feedback_sources, source_title
 from aiw_scoring.rating_packet import ENTRY, MISSING, blocks, first_ai_output, parse_packet
 
@@ -388,6 +389,7 @@ def make_data(
                 question=questions[step.step_id],
                 answer=step.answer,
                 acts=[act for act in dict.fromkeys(step.acts) if act in people],
+                **feedback_step_constraints(step.step_id, facts),
             )
             for step in steps
         ],

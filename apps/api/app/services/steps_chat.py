@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from aiw_scoring.engine_api import check_facts, facts_overlay, feedback_sources, final_reads
+from aiw_scoring.engine_api import check_facts, facts_overlay, feedback_sources, feedback_step_constraints, final_reads
 
 from app.services.feedback_assistant import feedback_reader_input
 from app.services.feedback_prompts import STEPS_CHAT_VERSION
@@ -69,6 +69,8 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     sources = [{**source, "version": score.task_family_version}
                for source in feedback_sources(evidence["sources"], facts)]
     moves = _card_moves(cards, steps_wording(unit_wording(instrument)).questions)
+    for move in moves:
+        move.update(feedback_step_constraints(move["move_id"], facts))
     if any(move["move_id"] in FINAL_READ_STEPS for move in moves):
         review = _final_review(final_reads(records, facts=resolved.facts[1], rubric=resolved.rubric), final_files)
         for move in moves:

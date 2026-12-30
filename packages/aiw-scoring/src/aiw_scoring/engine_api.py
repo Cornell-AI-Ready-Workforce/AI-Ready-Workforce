@@ -26,6 +26,7 @@ step_tiers gives the dimension and rubric tier of each step, in rubric order. fi
 gives the acts behind the steps dil_6 and dil_7 that the feedback chat shows as
 final_review. source_title gives the title that matches a workspace source file to a facts
 source. feedback_sources marks protected files for the post-task feedback readers.
+feedback_step_constraints gives the card and chat readers the same step boundaries.
 effective_sha256 hashes a task's effective facts after the overlay fills missing fields.
 read_json parses JSON and rejects duplicate keys and non-finite numbers.
 library_choice_for builds the library snapshot pin and chosen item hashes for a compiled unit.
@@ -53,6 +54,7 @@ from aiw_scoring.engine_score import (
     session_dimension_order,
 )
 from aiw_scoring.evidence_derivation import validate_derivation_facts
+from aiw_scoring.feedback_constraints import feedback_step_constraints
 from aiw_scoring.judge_checkpoint import (
     card_assets_digest,
     checkpoint_digest,
@@ -97,6 +99,7 @@ __all__ = (
     'entry_sha256',
     'facts_overlay',
     'feedback_sources',
+    'feedback_step_constraints',
     'final_reads',
     'item_names',
     'judged_item_titles',

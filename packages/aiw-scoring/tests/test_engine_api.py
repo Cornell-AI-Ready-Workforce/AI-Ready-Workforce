@@ -100,6 +100,7 @@ SIGNATURES = dict(
     "-> aiw_scoring.engine_score.SessionScore",
     session_dimension_order="(session_id: str) -> tuple[str, ...]",
     feedback_sources="(sources: list[dict], facts: dict) -> list[dict]",
+    feedback_step_constraints="(step_id: str, facts: collections.abc.Mapping) -> dict",
     source_title="(title: str) -> str",
     session_entry="(session_id: str, task: int, *, order_rule: str, "
     "dimension_order: collections.abc.Sequence[str], packet_sha256: str, "
