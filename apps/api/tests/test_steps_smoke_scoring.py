@@ -135,7 +135,7 @@ def test_production_mode_refuses_smoke_scoring(steps, monkeypatch):  # noqa: F81
 
 @pytest.mark.parametrize("body, quote", [("ok", None), ("www.example.com/plan", "www"), ("Draft the plan.", "Draft")])
 def test_a_smoke_card_quotes_a_span_that_card_writer_b_accepts(steps, body, quote):  # noqa: F811
-    """dil_1 and dil_9 cite the person message. Card writer B refuses a quote under 3 characters or with a URL."""
+    """One message earns dil_1 and dil_9. The single praise line omits quotes under 3 characters or with a URL."""
     steps.answers["steps_judge"] = named_check
     pair = steps()
     with SessionLocal.begin() as db:
@@ -144,4 +144,4 @@ def test_a_smoke_card_quotes_a_span_that_card_writer_b_accepts(steps, body, quot
     debrief = _served(pair["t1"])[1]["debrief"]
     [section] = [row for row in debrief["fluency_sections"] if row["key"] == "diligence"]
     assert debrief["card_check"] == {"status": "ok"}
-    assert [(line["line_id"], line["quote"]) for line in section["did_well"]] == [("dil_9", quote), ("dil_1", quote)]
+    assert [(line["line_id"], line["quote"]) for line in section["did_well"]] == [("dil_9", quote)]
