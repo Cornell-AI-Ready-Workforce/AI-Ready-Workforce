@@ -38,11 +38,20 @@ def check_praise_acts(steps, acts) -> dict[str, tuple[str, ...]]:
 
 
 def feedback_step_constraints(step_id: str, facts: Mapping) -> dict:
-    """Description's content steps exclude decisions even in units without Delegation.
+    """What a tip for a content step or for the reasoned-judgment step must meet.
 
+    Description's content steps exclude decisions even in units without Delegation.
     Keep these boundaries on the step so the card, chat and tip readers use the same
     task facts. A decision and a separate content direction can share a message id.
     """
+    if step_id == "dis_4":
+        return {
+            "credit_conditions": {
+                "judges_text_the_ai_wrote": True,
+                "gives_the_persons_reason": True,
+                "asking_to_repair_the_persons_own_edit_counts": False,
+            }
+        }
     if step_id not in ("des_3", "des_20"):
         return {}
     return {
@@ -50,6 +59,7 @@ def feedback_step_constraints(step_id: str, facts: Mapping) -> dict:
             "requires_content_beyond_brief": step_id == "des_3",
             "before_first_ai_revision_of_target_file": True,
             "choosing_an_ai_option_counts": False,
+            "setting_length_form_or_style_counts": False,
             "excluded_decisions": [
                 {"name": choice["name"], "principal_part": choice["principal_part"]}
                 for choice in facts["open_choices"]

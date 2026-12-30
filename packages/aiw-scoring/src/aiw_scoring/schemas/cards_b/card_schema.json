@@ -56,11 +56,11 @@
             },
             "quote": {
               "type": ["string", "null"],
-              "description": "The shortest exact span of the person_text of act_id that the advice answers. Give null when act_id is null or the act has no person_text."
+              "description": "The shortest exact span of the person_text of act_id that the advice answers. Give null when act_id is null, the act has no person_text, or the step is dil_10."
             },
             "why": {
               "type": "string",
-              "description": "One sentence on what the action could change in the work."
+              "description": "One sentence on what the action could change in the work. For dil_10, one sentence on what the person shared and the label or rule that limits sharing."
             },
             "try_message": {
               "type": ["string", "null"],

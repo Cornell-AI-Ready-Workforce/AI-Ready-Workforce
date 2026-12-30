@@ -27,10 +27,11 @@ RUBRICS = PACKAGE / "schemas" / "rubrics"
 # L547: rules names the files by the {deliverables_or} token; its Recovery Day render is unchanged
 # (apps/api test_configurable_deliverables.py pins the rendered bytes).
 # Rule A (owner picks, 11 Nov): rules adds the why-from-shown-acts rule; examples add 2 near misses.
+# Owner pick A (30 Dec): the disclosure reason says what the person shared and which rule limits it.
 SHA256 = dict(
-    rules="212d4a0bcd07aed6fce62268e8303e5dcddc7dca844b047bbe579a059cbd1f1b",
+    rules="4fa651955bcd5ba3815a2d68a56f7ff4ef2acdb7fc0787b010323d34b139b463",
     definitions="50060346522f7b5921eb58b9cd370a6b8681b40c9f68dfa115873375bc0ccf36",
-    examples="085dd663be1c15becfa335e468bad4b6e53a79bb0a3cc997ce52123b54b32b63",
+    examples="a3f8bb900999cc47a1adcf305dd36157f99c855ad6f00f7e4856d4dca6ce9313",
     output="6c8179b62832856154d2b78531c47f96b50505ea8fbc299c9a9c6b47d0f4aa19",
     request="d43b7e5367259d50dcd2bdee80da79d4f97b8be06408c484ee2b8e5ddc1ae6bd",
 )
@@ -38,8 +39,8 @@ SHA256 = dict(
 # Owner-picked package text outside the five text files (S10 picks G4, W3, W6, W10, W12,
 # W15, W17 and W19), pinned by file bytes. rewrite_fixes.json adds the unfinished fix (#556).
 FILE_SHA256 = {
-    "rewrite_fixes.json": "e4c14ec485e9dff6b95bec8b527d2b809dd2ae4ed0c1ddc785aac376cbcda5fe",
-    "card_schema.json": "47bb35795be98afdedd898f1b515f1ab86f629642ae5a6c59b4d2fe6ce2f6432",
+    "rewrite_fixes.json": "a9e1f895368864fe9d2a7f13c4c0657ee8b429410d722de2bd49623f88ba567e",
+    "card_schema.json": "9384db90ae9d9d9b45315796e8bedadb46abe53cccf3a91f51b5c31f15160dd2",
     "step_questions.json": "2eb2991509ebee34637e3d2309d8eca21bf3b117d063c3c27788810a42100c9a",
 }
 NEW_QUESTIONS = {

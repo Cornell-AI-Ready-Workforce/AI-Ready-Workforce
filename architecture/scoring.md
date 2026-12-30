@@ -75,13 +75,17 @@ The scorer and quote checks still read the original text.
 
 The card writer and [feedback chat](steps-feedback-chat.md) receive
 `credit_conditions` on the two Description steps for specific content.
-Both require a direction before the AI first revises the target file.
+Both content steps require a direction before the AI first revises the target file.
 Picking an AI option or deciding one of the task's open choices does
 not earn either step. The list of excluded decisions comes from the
 bound facts, even if the task omits Delegation. Only `des_3` requires
 content beyond the brief. A requirement the brief gives can earn
 `des_20`. One message can contain both a decision and a separate
-content direction. These conditions do not change the scored answers.
+content direction. Setting a length, a form or a style earns neither.
+The reasoned-judgment step (`dis_4`) also carries conditions: the tip
+must judge text the AI wrote and ask for the person's reason. Asking the
+AI to repair the person's own edit does not count.
+These conditions do not change the scored answers.
 
 ### Card praise
 
@@ -103,6 +107,9 @@ When a task scores Diligence and its sharing gate (`dil_10`) confirms
 that the person sent protected content to the AI, the Diligence card
 selects that disclosure as its next step. This also applies when the
 level was already below 5. The card cites the gate's evidence once.
+The line says what to keep out of the chat. The reason says what the
+person shared and which label or rule limits it. Typed, pasted or
+selected words appear only as a kind of information, never as a quote.
 An omitted gate, an unknown result or a request from the AI alone
 cannot trigger this step. The score calculation and the separate rule
 for protected content in final work stay unchanged.

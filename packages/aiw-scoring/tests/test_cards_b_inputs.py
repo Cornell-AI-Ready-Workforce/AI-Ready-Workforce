@@ -197,8 +197,28 @@ def test_content_tip_excludes_decisions_even_with_only_description_selected(worl
         {"name": "Breaks", "principal_part": "the length of each break"}
     ]
     assert conditions["choosing_an_ai_option_counts"] is False
+    assert conditions["setting_length_form_or_style_counts"] is False
     assert conditions["requires_content_beyond_brief"] is (target == "des_3")
     assert conditions["before_first_ai_revision_of_target_file"]
+
+
+def test_reasoned_judgment_tip_excludes_repairs_of_the_persons_own_edit(world):
+    spec, session = world
+    cell = deepcopy(session.cells["discernment"])
+    cell["items"] = [
+        dict(id="dis_1", status="yes", tier="easy", acts=["M1"]),
+        dict(id="dis_4", status="no", tier="medium", acts=[]),
+    ]
+    stub = CardStub()
+    write(spec, dataclasses.replace(session, cells={"discernment": cell}), stub)
+    [body] = stub.bodies
+    question, judgment = evidence_block(body)["steps"]
+    assert "credit_conditions" not in question
+    assert judgment["credit_conditions"] == dict(
+        judges_text_the_ai_wrote=True,
+        gives_the_persons_reason=True,
+        asking_to_repair_the_persons_own_edit_counts=False,
+    )
 
 
 @pytest.mark.parametrize(

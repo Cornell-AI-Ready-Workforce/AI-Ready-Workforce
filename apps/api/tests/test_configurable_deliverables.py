@@ -185,9 +185,10 @@ def test_chat_final_review_example_counts_the_deliverables():
 
 # Recovery Day renders and request text for the served cards, chat and tip checks.
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
+# card_system and chat_system carry the disclosure wording (owner pick A, 30 Dec).
 RD_RENDER_SHA256 = {
-    "card_system": "8bcaf39661761332469a9631c582a802d5b3aed0e64639acd150132195220524",
-    "chat_system": "4c1e6885eaa2c2d00b4e46dfd1884489907ab05d5c5cdcccf98756afd264baa0",
+    "card_system": "3170ddc6c09aaec5fcf8f09e33bbb282a2f7305569be66ebe8e3cdc3d0b68729",
+    "chat_system": "fb940be4f2b6f5cf625241ad4d2d944fad6e17050d2a138d229fbe48022f3d4c",
     "tip_check": "bbad0c01ea95bc649cfebefd5c9ac78dd6c52466e09fbc03374872018f57cd19",
     "new_content_check": "53418c9755005606f4432f5319ab25a34b614adcbbef589a795597244b167423",
     "tip_repair": "1b0965ac5f0f24fa591d85f7b119685e731bac9b60656859f7c331fc4ae879bb",
