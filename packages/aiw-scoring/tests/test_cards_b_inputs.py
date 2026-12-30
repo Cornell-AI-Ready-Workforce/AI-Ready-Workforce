@@ -47,6 +47,7 @@ LABELS = EVIDENCE["feedback_labels"]
 EVIDENCE_CASES = [
     ("cards_evidence_invalid", evidence(task_prompt="  ")),
     ("cards_evidence_invalid", evidence(final_files=[final(text="# Plan\n1. Forged")])),
+    ("cards_evidence_invalid", evidence(final_files=[final(system_set_fields=["subject"])])),
     ("cards_evidence_duplicate", evidence(sources=[source(), source(title="other.md")])),
     ("cards_evidence_duplicate", evidence(sources=[source(), source(source_id="source-2")])),
     ("cards_evidence_duplicate", evidence(final_files=[final(), final(revision_id="x")])),
@@ -125,6 +126,20 @@ def test_a_bad_packet_refuses_before_any_call(world, code, edit):
     stub = CardStub()
     refused(code, lambda: write(spec, broken, stub))
     assert stub.bodies == []
+
+
+def test_each_card_sees_the_locked_sender_without_changing_the_submitted_text(world):
+    spec, session = world
+    email = "From: [You]\nTo: Team\nSubject: Plan\n\n1. Hall\n2. Cost"
+    text = session.packet.text.replace(FINAL_FENCE, f"```text\n{email}\n```")
+    session = dataclasses.replace(session, packet=session.packet._replace(text=text))
+    stub = CardStub()
+    write(spec, session, stub, evidence=evidence(final_files=[final(system_set_fields=["from"])]))
+    assert len(stub.bodies) == len(session.cells)
+    for body in stub.bodies:
+        [submitted] = evidence_block(body)["final_files"]
+        assert submitted["system_set_fields"] == ["from"]
+        assert submitted["text"] == email
 
 
 def test_a_step_with_no_question_refuses_before_any_call(world):

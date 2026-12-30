@@ -11,10 +11,29 @@ from datetime import datetime
 from difflib import SequenceMatcher
 
 from app.content.formats import resolve_format
+from app.core.output_html import parse_output
 
 
 def document_text(content, *, metadata=None):
     return resolve_format(None, {'content': content, 'metadata': metadata}).document_text(content)
+
+
+def feedback_field_limits(revision: dict) -> dict:
+    """Match decorateMail in cowork/profiles/email.ts on the stored output header.
+
+    Markdown alone cannot distinguish an email's locked From from a body line.
+    The editor uses the display name and leaves other senders editable.
+    """
+    if revision["content"] is None or resolve_format(None, revision).format_id != "output_html_v1":
+        return {}
+    root = parse_output(revision["content"], size_guard=False)
+    if root.get("data-profile") != "email":
+        return {}
+    sender = root.find("body/main/header/p[@data-field='from']")
+    value = " ".join("".join(sender.itertext()).split())
+    parts = re.fullmatch(r"(.*?) ?<([^<>]*)>", value)
+    name = (parts[1] or parts[2]) if parts else value
+    return {"system_set_fields": ["from"]} if name == "[You]" else {}
 
 
 def _time(row):

@@ -257,6 +257,49 @@ def test_cards_evidence_names_each_final_file_by_its_role():
 
 
 
+@pytest.mark.parametrize("sender", ["[You]", "  [You]  &lt;team@example.test&gt;"])
+def test_feedback_marks_only_the_system_sender_on_each_email_revision(sender):
+    from types import SimpleNamespace
+
+    from app.services import steps_chat
+    from app.services.steps_scoring import cards_evidence
+    from steps_chat_bundle import steps_chat_bundle
+
+    def revision(slot, number, name):
+        body = '<p data-id="p1">From: [You]</p>'
+        profile = "document" if name is None else "email"
+        if profile == "email":
+            body = (f'<header data-email><p data-field="from" data-id="from">{name}</p>'
+                    '<p data-field="to" data-id="to">Team</p><p data-field="subject" data-id="subject">Plan</p>'
+                    f'</header><section data-body>{body}</section>')
+        content = (f'<!DOCTYPE html><html lang="en" data-doc-version="1" data-profile="{profile}">'
+                   f'<head><meta charset="utf-8"><title>Plan</title></head><body><main data-doc>{body}</main></body></html>')
+        return dict(artifact_id=slot, revision_id=f"{slot}-{number}", created_by_actor="candidate",
+                    created_at=f"2026-12-01T00:0{number}:00Z", content=content, metadata={"content_mode": "output_html_v1"})
+
+    revisions = [revision("onboarding_plan", 1, None), revision("welcome_email", 1, "Sam"),
+                 revision("leader_note", 1, sender), revision("welcome_email", 2, sender),
+                 revision("leader_note", 2, "Alex")]
+    finals = [dict(deliverable_key=row["artifact_id"], revision_id=row["revision_id"])
+              for row in (revisions[0], revisions[3], revisions[4])]
+    records = SimpleNamespace(artifacts=[], artifact_revisions=revisions, events=[
+        dict(event_type="session_submitted", payload=dict(workspace_deliverables=finals))])
+    instrument = dict(task_prompt="Build the onboarding program.",
+                      **_snapshot(ACME_FLOW, list(ACME_FLOW["deliverable_roles"])))
+    files = cards_evidence(instrument, records, dict(sources=[]))["final_files"]
+    submitted = steps_chat._final_files(files, revisions)
+    history = steps_chat._revisions(records, [], [], submitted)
+    bundle = dict(steps_chat_bundle(), final_files=submitted, revisions=history)
+    expected = [None, ["from"], None]
+    assert [row.get("system_set_fields") for row in files] == expected
+    for reader in ("chat", "tips"):
+        data = steps_chat.feedback_reader_input(bundle, reader=reader)
+        assert [row.get("system_set_fields") for row in data["final_files"]] == expected
+        assert data["final_files"][1]["text"].startswith("From: ")
+        assert {row["revision_id"] for row in data["revisions"] if row.get("system_set_fields") == ["from"]} == {
+            "leader_note-1", "welcome_email-2"}
+
+
 def test_each_task_labels_its_own_deliverables():
     """L547: task 1's main deliverable may be a plan and task 2's a pitch deck. No served text compares the
     two tasks under one label: the chat is Task 1 only, and cards and tips read the session's own task."""

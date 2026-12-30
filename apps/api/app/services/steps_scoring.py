@@ -69,7 +69,7 @@ from app.services.feedback_assistant import CARD_REWRITE_REQUEST
 from app.services.feedback_instances import first_served_feedback, serve_feedback_instance
 from app.services.feedback_labels import feedback_labels_from_snapshot
 from app.services.feedback_prose import WRITING_STANDARD
-from app.services.session_evidence import document_text
+from app.services.session_evidence import document_text, feedback_field_limits
 from app.services.steps_binding import (
     RECOVERY_DAY_PINS, resolve_session_binding, session_version_label, unit_dimensions, unit_wording,
 )
@@ -118,12 +118,16 @@ def cards_evidence(instrument: Mapping[str, Any], records: SessionRecords, facts
         raise ValueError("steps_evidence_source_missing")
     roles = (instrument.get("flow_config") or {}).get("deliverable_roles") or {}
     submitted = next((row for row in records.events if row["event_type"] == "session_submitted"), None)
+    revisions = {row["revision_id"]: row for row in records.artifact_revisions}
     final_files = []
     for item in ((submitted or {}).get("payload") or {}).get("workspace_deliverables") or []:
         role = roles.get(item["deliverable_key"])
         if role is None:
             raise ValueError("steps_evidence_role_missing")
-        final_files.append(dict(slot_id=item["deliverable_key"], revision_id=item["revision_id"], role=role))
+        final = dict(slot_id=item["deliverable_key"], revision_id=item["revision_id"], role=role)
+        if item["revision_id"] in revisions:
+            final.update(feedback_field_limits(revisions[item["revision_id"]]))
+        final_files.append(final)
     return dict(task_prompt=str(instrument["task_prompt"]), feedback_labels=feedback_labels_from_snapshot(dict(instrument)),
                 sources=sources, final_files=final_files)
 

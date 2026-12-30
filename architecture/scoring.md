@@ -61,6 +61,16 @@ including its starting revision. If the displayed revision is unknown,
 the usual access rule applies. Edits and restores still count. The
 Feedback assistant uses the same evidence for its final review.
 
+### System-set fields
+
+The card writer and [feedback chat](steps-feedback-chat.md) receive
+`system_set_fields: ["from"]` for an output email whose sender name is
+`[You]`. The editor shows this sender as “me” and locks the field.
+The flag comes from the email header of the submitted revision. A named
+sender stays editable. A matching line in the body sets no flag.
+The editor supplies the date separately and the file text omits it.
+The scorer and quote checks still read the original text.
+
 ### Advice on content
 
 The card writer and [feedback chat](steps-feedback-chat.md) receive

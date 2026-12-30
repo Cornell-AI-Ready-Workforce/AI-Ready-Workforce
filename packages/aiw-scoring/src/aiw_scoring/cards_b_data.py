@@ -62,7 +62,8 @@ def check_evidence(evidence) -> None:
                 for row in evidence["sources"]
             )
             and all(
-                set(row) == FINAL_KEYS
+                set(row) - {"system_set_fields"} == FINAL_KEYS
+                and ("system_set_fields" not in row or row["system_set_fields"] == ["from"])
                 and all(isinstance(row[k], str) for k in FINAL_KEYS)
                 for row in evidence["final_files"]
             )
@@ -417,6 +418,10 @@ def make_data(
                     "the {" + _label(row) + "}", evidence["feedback_labels"]
                 ),
                 text=final_texts[row["slot_id"]],
+                **(
+                    {"system_set_fields": row["system_set_fields"]}
+                    if "system_set_fields" in row else {}
+                ),
             )
             for row in evidence["final_files"]
         ],

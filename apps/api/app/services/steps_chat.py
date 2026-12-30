@@ -21,7 +21,7 @@ from aiw_scoring.engine_api import check_facts, facts_overlay, feedback_sources,
 from app.services.feedback_assistant import feedback_reader_input
 from app.services.feedback_prompts import STEPS_CHAT_VERSION
 from app.services.scoring import ScoringEvidenceOverflow
-from app.services.session_evidence import _time, bounded_evidence, document_text
+from app.services.session_evidence import _time, bounded_evidence, document_text, feedback_field_limits
 from app.services.steps_binding import resolve_session_binding, unit_wording
 from app.services.steps_records import StepsRecordsError, steps_packet_inputs
 from app.services.steps_scoring import cards_evidence
@@ -167,8 +167,11 @@ def _final_files(items: list[dict], revisions: list[dict]) -> list[dict[str, Any
         row = by_id.get(item["revision_id"])
         if row is None or row["content"] is None:
             raise ValueError("feedback_chat_steps_final_file_missing")
-        files.append(dict(slot_id=item["slot_id"], artifact_id=row["artifact_id"], revision_id=item["revision_id"],
-                          text=document_text(row["content"], metadata=row.get("metadata"))))
+        final = dict(slot_id=item["slot_id"], artifact_id=row["artifact_id"], revision_id=item["revision_id"],
+                     text=document_text(row["content"], metadata=row.get("metadata")))
+        if "system_set_fields" in item:
+            final["system_set_fields"] = item["system_set_fields"]
+        files.append(final)
     return files
 
 
@@ -191,6 +194,7 @@ def _revisions(records: Any, messages: list[dict], sources: list[dict], final_fi
             raise ValueError("feedback_chat_steps_revision_purged")
         row = {key: revision.get(key) for key in ("revision_id", "artifact_id", "parent_revision_id", "created_by_actor")}
         row["created_at"] = _time(revision).isoformat()
+        row.update(feedback_field_limits(revision))
         content = document_text(revision["content"], metadata=revision.get("metadata"))
         if content in texts:
             row["content_ref"] = texts[content]
