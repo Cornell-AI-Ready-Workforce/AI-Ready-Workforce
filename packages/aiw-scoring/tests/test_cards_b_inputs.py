@@ -243,7 +243,7 @@ def test_confirmed_sharing_gets_feedback_even_without_a_level_change(world, dime
 
 
 @pytest.mark.parametrize("checkpoint", [False, True])
-@pytest.mark.parametrize("earlier_check", [False, True])
+@pytest.mark.parametrize("earlier_check", [None, "named", "source"])
 def test_a_shared_file_cannot_supply_praise_for_same_turn_or_later_checks(
     world, checkpoint, earlier_check
 ):
@@ -261,8 +261,10 @@ def test_a_shared_file_cannot_supply_praise_for_same_turn_or_later_checks(
     )
     checks = {"dil_1": ["M3", "A4"], "dil_9": ["M3"], "dil_2": ["M4"]}
     if earlier_check:
-        text = text.replace("The hall.", "The hall. Check the seat count.")
+        text = text.replace("The hall.", "The hall. Check the seat count against the request.")
         checks["dil_1"].append("M2")
+        if earlier_check == "source":
+            checks["dil_9"] = ["M2"]
     packet = session.packet._replace(text=text)
     for item in cell["items"]:
         if item["id"] in checks:
@@ -284,7 +286,9 @@ def test_a_shared_file_cannot_supply_praise_for_same_turn_or_later_checks(
     assert card.next_step.step_id == "dil_10"
     data = evidence_block(stub.bodies[0])
     assert {s["step_id"] for s in data["steps"] if s["answer"] == "yes"} >= checks.keys()
-    expected = ["dil_1", "dil_8", "dil_6"] if earlier_check else ["dil_8", "dil_6", "dil_7"]
+    # A disclosure can leave just one shared action for both checks.
+    first = "dil_9" if earlier_check == "source" else "dil_1"
+    expected = [first, "dil_8", "dil_6"] if earlier_check else ["dil_8", "dil_6", "dil_7"]
     assert [line.step_id for line in card.did_well] == expected
     if earlier_check:
         assert card.did_well[0].act_id == "M2"

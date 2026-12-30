@@ -11,7 +11,7 @@ picks (P1 to P7). The data block holds no tier, raw answer, certainty or confide
 import re
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import fastjsonschema
 
@@ -379,7 +379,12 @@ def make_data(
         raise CardsError("cards_question_missing")
     next_id = pick_next_step(steps)
     check_acts = check_praise_acts(steps, acts)
-    praise = [s for s in steps if s.step_id not in check_acts or check_acts[s.step_id]]
+    # Rank nested checks using only the actions the writer can still cite.
+    praise = [
+        replace(s, acts=check_acts[s.step_id]) if s.step_id in check_acts else s
+        for s in steps
+        if s.step_id not in check_acts or check_acts[s.step_id]
+    ]
     return dict(
         version=DATA_VERSION,
         dimension=dimension,

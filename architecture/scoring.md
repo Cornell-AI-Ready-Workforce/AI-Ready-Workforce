@@ -111,7 +111,8 @@ Once the sharing gate confirms a disclosure, praise for a named check
 (`dil_1`), a general check (`dil_2`) or a source check (`dil_9`) needs
 an independent person message, answer or edit before the disclosure.
 A message and its attachments count as one turn. The writer can cite
-only earlier evidence for those checks. The card fills vacant lines
+only earlier evidence for those checks. The single-action rule uses
+those same eligible actions. The card fills vacant lines
 from the remaining eligible steps. The trace cannot establish which
 files the AI used for every later check, so this can omit a legitimate
 check from praise. It changes no mark, level or correction.
