@@ -14,6 +14,10 @@ from aiw_scoring.rubric import DIMENSIONS, RubricError
 GATE_PARENTS = {"dil_5": "dil_4", "dil_10": "dil_4"}
 
 
+def gate_parents(snapshot):
+    return {} if snapshot["id"] == "s4" else GATE_PARENTS
+
+
 def library_choice(spec):
     return choice_of(spec)
 
@@ -37,9 +41,10 @@ def library_choice_for(resolved) -> dict:
             raise RubricError("unit_library_plan_mismatch")
     else:
         snapshot = snapshot_for()
+    parents = gate_parents(snapshot)
     chosen = set(step_tiers(resolved.rubric))
     chosen.update(row["id"] for row in resolved.rubric.specification["gates"]
-                  if GATE_PARENTS.get(row["id"]) is None or GATE_PARENTS[row["id"]] in chosen)
+                  if row["id"] not in parents or parents[row["id"]] in chosen)
     resource = library_root() / "snapshots" / f"{snapshot['id']}.json"
     return {
         "snapshot": {"file": LIBRARY_SNAPSHOT_PATH.format(name=snapshot["id"]),
@@ -65,7 +70,7 @@ def select_library(value, dimensions=DIMENSIONS):
         entry = entries[item]
         if item not in snapshot["items"] or entry["kind"] not in ("gate", "code_fault"):
             continue
-        parent = GATE_PARENTS.get(item)
+        parent = gate_parents(snapshot).get(item)
         if parent is not None:
             if (item in chosen) != (parent in chosen):
                 raise RubricError(f"unit_gate_parent_missing:{item}")

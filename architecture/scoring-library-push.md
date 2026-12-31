@@ -1,6 +1,6 @@
 # Library unit admission and push review
 
-Status: canonical | Last verified: 2026-12-30
+Status: canonical | Last verified: 2026-12-31
 
 Code: `apps/api/app/services/scoring_unit_library.py`, `apps/api/scripts/build_library_unit.py`. Tests: `apps/api/tests/test_scoring_unit_library.py`, `apps/api/tests/test_scoring_unit_judged.py`, `apps/api/tests/test_scoring_unit_copy_preservation.py`, `apps/api/tests/test_scoring_unit_dimensions.py`, `packages/aiw-scoring/tests/test_unit_dimension_rules.py`.
 
@@ -119,7 +119,10 @@ Use `catalogue --snapshot s4 --check` to verify the Draft 16 catalogue in
 `build_library_unit.py` reads registered package rubrics from the installed engine.
 It writes the upgraded rubric to `scenario/library-rubric.json` in the output unit,
 defaults to `--snapshot s3` and updates the binding and manifest pins.
-Use `--snapshot s4` for Draft 16, including upgrades from `s3`. The builder refuses
+Use `--snapshot s4` for Draft 16, including upgrades from `s3`. Add `--omit-dil-4`
+to leave out the removal step in a unit that includes Diligence. The builder
+keeps both leak gates and restores them if the source omitted all three items.
+The builder refuses
 the same snapshot and a move from `s4` to `s3`. Admission requires a library choice
 for Draft 16 (`scoring_draft16_library_required`). The source bundle
 and package files stay unchanged. A scenario-local rubric keeps its path in the copy.

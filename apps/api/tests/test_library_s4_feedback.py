@@ -126,3 +126,42 @@ def test_upgrade_matches_direct_s4(source_bundle, tmp_path, subset):
     assert (direct / "scoring" / path).read_bytes() == (upgraded / "scoring" / path).read_bytes()
     with pytest.raises(builder.build.BuildRefusal, match="build_library_source_already_library"):
         builder.build.convert(upgraded / "scoring", "acme_hr_v10", "s4")
+
+
+@pytest.mark.parametrize("description_only", [False, True])
+def test_s4_upgrade_selection(source_bundle, tmp_path, description_only):
+    from test_scoring_unit_dimensions import one_task_bundle
+
+    if description_only:
+        source_bundle = one_task_bundle(source_bundle, tmp_path / "one", ["description"])
+    s3, s4 = tmp_path / "s3", tmp_path / "s4"
+    assert builder.build.main([str(source_bundle), str(s3), builder.LABEL]) == 0
+    options = [] if description_only else ["--omit-dil-4"]
+    assert builder.build.main([str(s3), str(s4), "acme_hr_v9", "--snapshot", "s4", *options]) == 0
+    unit = builder.unit_at(s4)
+    admit(s4, unit)
+    choice = json.loads(unit["files"][unit["rubric"]])["library"]
+    assert choice["snapshot"]["file"].endswith("/s4.json")
+    if description_only:
+        assert unit["dimensions"] == ["description"]
+        assert all(key.startswith("des_") for key in choice["items"])
+    else:
+        assert "dil_4" not in choice["items"]
+        assert {"dil_5", "dil_10"} <= choice["items"].keys()
+
+
+def test_s4_restores_gates_for_s3_source_without_removals(source_bundle, tmp_path):
+    s3, s4 = tmp_path / "s3", tmp_path / "s4"
+    assert builder.build.main([str(source_bundle), str(s3), builder.LABEL]) == 0
+    path = s3 / "scoring" / builder.unit_at(s3)["rubric"]
+    data = json.loads(path.read_bytes())
+    for key in ("dil_4", "dil_5", "dil_10"):
+        del data["library"]["items"][key]
+    path.write_text(json.dumps(data))
+    assert builder.build.main([str(s3), str(s4), "acme_hr_v9", "--snapshot", "s4"]) == 0
+    unit = builder.unit_at(s4)
+    items = json.loads(unit["files"][unit["rubric"]])["library"]["items"]
+    assert "dil_4" not in items
+    assert {"dil_5", "dil_10"} <= items.keys()
+    with pytest.raises(builder.build.BuildRefusal, match="build_library_omit_dil_4_requires_s4_diligence"):
+        builder.build.convert(source_bundle / "scoring", builder.LABEL, omit_dil_4=True)

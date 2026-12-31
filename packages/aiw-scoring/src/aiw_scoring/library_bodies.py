@@ -24,6 +24,10 @@ def resolve_body(entry, snapshot):
             entry["question"] = snapshot["questions"][entry["id"]]
             source = f"schemas/library/snapshots/{snapshot['id']}.json"
             entry["policy"] = {**entry["policy"], "question_source": source}
+    if snapshot and entry["id"] in snapshot.get("opportunity_needs", {}):
+        entry["opportunity_need"] = snapshot["opportunity_needs"][entry["id"]]
+    if entry["id"] == "dil_9" and snapshot and "source_exclusions" in snapshot:
+        entry["item"] = dict(entry["item"], exclude=snapshot["source_exclusions"])
     return entry
 
 

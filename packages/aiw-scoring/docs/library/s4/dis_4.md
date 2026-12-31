@@ -1,4 +1,4 @@
-# dis_4: Rejects, corrects or chooses among AI output, and gives a reason from outside the part it judges
+# dis_4: Rejects, corrects, shortens or changes what the AI wrote, or chooses among its options, and says why: a fact, a comparison of options, an effect on the people or the task, or a problem with the output, such as repetition, length, tone or an off-topic part
 
 ## Fields
 
@@ -28,5 +28,5 @@
 
 | Field | Value |
 | --- | --- |
-| question | Rejects, corrects or chooses among AI output, and gives a reason from outside the part it judges: the brief, the request email, a source, another deliverable, a comparison of options, an effect on the people or the task, or a named part of the same deliverable that already gives the content |
+| question | Rejects, corrects, shortens or changes what the AI wrote, or chooses among its options, and says why: a fact, a comparison of options, an effect on the people or the task, or a problem with the output, such as repetition, length, tone or an off-topic part |
 | phrase | gave a reason when you rejected, corrected, chose among or criticised the AI's work |

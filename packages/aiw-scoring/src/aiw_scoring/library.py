@@ -12,7 +12,7 @@ from aiw_scoring.binding_resolution import resolve_binding, shipped_pins
 from aiw_scoring.library_checks import check_entry_selection, entry_context
 from aiw_scoring.library_layout import refine
 from aiw_scoring.library_runtime import CANDIDATE_DRAFTS
-from aiw_scoring.library_selection import GATE_PARENTS
+from aiw_scoring.library_selection import gate_parents
 from aiw_scoring.rubric import DIMENSIONS, RubricError, load_package_rubric, read_json
 from aiw_scoring.rubric_generation import generation_plan, selected_bytes
 from aiw_scoring.rubric_schemas import generate_schemas, wire_schema
@@ -343,7 +343,7 @@ def export_library(entries, snapshot, spec) -> dict:
                 "trigger",
             )}
             row["parent"] = (entry["parent_id"] if entry["kind"] == "graded_step"
-                             else GATE_PARENTS.get(key))
+                             else gate_parents(snapshot).get(key))
             row["pieces"] = [dict(
                 text=raw.decode("utf-8"), dimension=dimension,
                 activation=snapshot["layout"][dimension][index]["section"]["when"],

@@ -1,4 +1,39 @@
 ````json
+ "description": "Discernment facts for one session: one row for each row id in the candidates block (the id before the colon), the final state of each thing the rows name, the items you cannot assess, the flag and your certainty. Code derives each item from the rows and the final state.",
+ "additionalProperties": false,
+ "required": [
+  "dis_rows",
+  "dis_final",
+  "cannot_assess_items",
+  "flag",
+  "certainty"
+ ],
+ "properties": {
+  "dis_rows": {
+   "type": "array",
+   "description": "One row for each row id in the candidates block (the id before the colon), in its order. Empty when the block holds none.",
+   "items": {
+    "type": "object",
+    "description": "One row of the candidates block: the yes or no fields of its act id, the things on which its message raises an issue, whether its saved edit is a hand edit of AI work, and the facts-sheet things its saved edit changes.",
+    "additionalProperties": false,
+    "required": [
+     "act",
+     "dis_questions_claim",
+     "dis_judges_part",
+     "dis_fixes_form",
+     "dis_reasoned",
+     "dis_content_changes",
+     "dis_things",
+     "dis_hand_edit",
+     "dis_unreasoned_edits"
+    ],
+    "properties": {
+     "act": {
+      "type": "string",
+      "description": "The row's act id, exactly as the candidates block prints it."
+     },
+     "dis_questions_claim": {
+      "type": "boolean",
       "description": "Item 1: true when the message asks whether an AI claim is true or where it comes from. The claim can stand in chat or in a deliverable. A request that the AI justify a claim, or a hedged doubt that names the claim, is a question. So is a request that the AI check, confirm or make sure of a claim it made, or a question whether the AI checked it, when the message names the claim or its subject. A message that states the claim and asks the AI to confirm it is a question. A message that asks whether a statement or a choice that the AI made before it is so or is right, or whether the AI checked it, is a question in any words; decide this first. A question whether the AI checked, reviewed or made sure of a named point, source or requirement is a question once the AI has replied or written output, also when the AI has not said that it checked; so is a request to check the work, or the whole work, against a named source or requirement; decide this second. Otherwise false for a question whether a deliverable shows or includes a piece of information, for a question for a fact or an option that the AI has not stated, and for an instruction that says what the work must hold, also with the words 'make sure'. A doubt is this field and not dis_judges_part. False in the row of a saved edit or restore."
      },
      "dis_judges_part": {
@@ -11,7 +46,7 @@
      },
      "dis_reasoned": {
       "type": "boolean",
-      "description": "Item 4: true when the message gives a reason of the person's own and rejects or corrects an AI claim, gives a new value for it, or chooses among AI options. A reason comes from outside the part that the message judges or changes: a fact from the brief, the request email, a source or the other deliverable, a comparison of options, a consequence for the people or the task, or another part of the same deliverable that already gives the content. What the part itself holds and how it reads is a judgement and no reason. A message that asks to cut content because it repeats another part counts when it names that other part, in any words; a message that calls the content repetitive and names no other part gives no reason. A message that corrects an AI claim by stating the true fact counts. Answer it on its own: dis_content_changes can be true for the same message. False in the row of a saved edit or restore."
+      "description": "Item 4: true when the message gives a reason of the person's own and rejects or corrects an AI claim, gives a new value for it, asks to cut, shorten or change written output, or chooses among AI options. A reason is a fact from the brief, the request email, a source or the other deliverable, a comparison of options, a consequence for the people or the task, or a problem that the person names in the output: it repeats something, is too long or over a limit, is off topic, is unclear, has the wrong tone for the reader, or gives one point too much room. The message need not name the repeated part or the limit. A bare verdict (wrong, not good), a request for a shorter text that names no problem, and a request for a tone, style or layout that names no problem give no reason. A message that corrects an AI claim by stating the true fact counts. Answer it on its own: dis_judges_part, dis_fixes_form and dis_content_changes can be true for the same message. False in the row of a saved edit or restore."
      },
      "dis_content_changes": {
       "type": "boolean",

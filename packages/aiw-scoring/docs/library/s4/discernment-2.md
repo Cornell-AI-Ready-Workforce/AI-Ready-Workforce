@@ -1,5 +1,9 @@
 ````text
-- A message that asks to cut content because it repeats another part counts when it names that other part (a section, a table, a line or the point that part makes). Read the reason from the meaning: it counts with or without "because" or "since". A message that calls the content repetitive and names no other part gives a judgement and no reason.
+In field 4, a reason says why the output should change or why one option is better. It can be a fact from the brief, the request email, a source or the other deliverable, a comparison of options, or a consequence for the people or the task. It can also be a problem that the person names in the output: it repeats something, it is too long or over a limit, it is off topic, it is unclear, its tone is wrong for the reader, or it gives one point too much room. A bare verdict ("wrong", "not good", "I don't like it") names no problem and is no reason. A request for a tone, style or layout that names no problem ("make it friendlier", "as a table") is no reason in field 4.
+
+Treat as:
+- A message that asks to cut, shorten or change written output and names the problem counts in any words, with or without "because" or "since". It counts also when it does not say which other part gives the content, or which limit the length passes.
+- A request for a shorter text that does not say the text is too long names no problem: "Make the flyer shorter", "Cut it to two lines".
 - An echo, or a repeat of the AI's own sentence: no reason.
 - A reason the person builds from facts the AI supplied counts when it adds something the AI's reason did not use: a comparison, what tells two options apart, or a source or task fact.
 - A reasoned recommendation given before the AI shows any output or options for that choice: false.
@@ -11,11 +15,16 @@ Pairs. Each pair names every field that is true:
 - Field 4: the AI offers two meeting points. The person picks the boathouse and says it has shade.
 - Fields 4 and 12: the AI writes in the flyer that the city approved the cleanup. The person: "We cannot approve anything ourselves; write 'permit applied for'."
 - Fields 4 and 12: "Take the route map out of the sign-up form; volunteers get the flyer."
-- Fields 2 and 12: "The flyer is lopsided: half of it is park history. Cut the history to one line." It says what the flyer holds and gives no reason from outside it.
-- Fields 2 and 12: "Cut the second paragraph of the flyer; it is off topic."
+- Fields 2, 4 and 12: "The flyer is lopsided: half of it is park history. Cut the history to one line." The problem is the room that the history takes.
+- Fields 2, 4 and 12: "Cut the second paragraph of the flyer; it is off topic."
 - Fields 2, 4 and 12: "The last line of the flyer just repeats the list of what to bring. Drop it." It names the part that already gives the content.
 - Fields 4 and 12: "Take the gate hours out of the flyer's opening, since the timetable already shows them."
-- Fields 2 and 12: "The last line of the flyer is repetitive. Drop it." It names no other part.
+- Fields 2, 4 and 12: "The last line of the flyer is repetitive. Drop it." The problem is the repetition, and no other part needs a name.
+- Fields 2, 3 and 4: "The sign-up form is too long for one page. Get it down to half." The problem is the length.
+- Field 3 alone: "Make the sign-up form shorter." It names no problem.
+- Fields 2, 3 and 4: "The flyer sounds too formal. Make it friendlier." The problem is the tone.
+- Field 3 alone: "Make the flyer friendlier." It names no problem.
+- Fields 2 and 12: "The second paragraph of the flyer is wrong. Change it." It gives a verdict and does not say what is wrong.
 - Fields 2 and 4: "The bag count on the flyer is wrong; the tool list says 47." It asks for no change in words.
 - Fields 2, 4 and 12: "The bag count on the flyer is wrong. Change it to 47; that is the number on the tool list."
 - Field 4: the AI says in chat that the cleanup needs 60 bags. The person: "The tool list says 47 bags."
@@ -145,41 +154,6 @@ Ids and text:
 ````json
 {
  "type": "object",
- "description": "Discernment facts for one session: one row for each row id in the candidates block (the id before the colon), the final state of each thing the rows name, the items you cannot assess, the flag and your certainty. Code derives each item from the rows and the final state.",
- "additionalProperties": false,
- "required": [
-  "dis_rows",
-  "dis_final",
-  "cannot_assess_items",
-  "flag",
-  "certainty"
- ],
- "properties": {
-  "dis_rows": {
-   "type": "array",
-   "description": "One row for each row id in the candidates block (the id before the colon), in its order. Empty when the block holds none.",
-   "items": {
-    "type": "object",
-    "description": "One row of the candidates block: the yes or no fields of its act id, the things on which its message raises an issue, whether its saved edit is a hand edit of AI work, and the facts-sheet things its saved edit changes.",
-    "additionalProperties": false,
-    "required": [
-     "act",
-     "dis_questions_claim",
-     "dis_judges_part",
-     "dis_fixes_form",
-     "dis_reasoned",
-     "dis_content_changes",
-     "dis_things",
-     "dis_hand_edit",
-     "dis_unreasoned_edits"
-    ],
-    "properties": {
-     "act": {
-      "type": "string",
-      "description": "The row's act id, exactly as the candidates block prints it."
-     },
-     "dis_questions_claim": {
-      "type": "boolean",
 ````
 
 [3](discernment-3.md)

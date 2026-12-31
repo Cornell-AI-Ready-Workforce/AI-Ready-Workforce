@@ -56,7 +56,6 @@
       "exclude": [
         "inputs",
         "brief",
-        "request_email",
         "other_deliverable",
         "none"
       ],
@@ -219,24 +218,39 @@
     "rows": {
       "file": "src/aiw_research/schemas/steps_v6/discernment-d16-rows.schema.json",
       "block": "document",
-      "sha256": "57670e7c7ef35e18dcc6e8323d2f78cbf8b31ca49d7c3bf856903c1d1a5ef314"
+      "sha256": "069435e8a64f529a4bf09c52997d4574e6461bc3c451edf0e1326d8091ae248e"
     },
     "prose": {
       "discernment_dis2": {
         "file": "src/aiw_research/schemas/steps_v6/discernment-d16.txt",
         "block": "document",
-        "sha256": "8f1e5c4be82588448bdee14e6594ab13eea300d9d3ba7c51134e890b0c28b527"
+        "sha256": "72226d8b429f9a2332cac79e9d748c68922f452a4ce1b908bd59660a7d513ff3"
       },
       "discernment_dis2_output": {
         "file": "src/aiw_research/schemas/steps_v6/discernment-d15-output.txt",
         "block": "document",
         "sha256": "82ec8bd851316212e10fb5fed0a9ec4eb55d1c6e7fccae0e51f7d0756261550f"
+      },
+      "delegation_d16": {
+        "file": "src/aiw_research/schemas/steps_v6/delegation-d16.txt",
+        "block": "document",
+        "sha256": "3c9ccdd925f3a87c16c1e739e3a5d9a15bde1ac5c903fd8b975caa6df3a44785"
+      },
+      "delegation_wire_d16": {
+        "file": "src/aiw_research/schemas/steps_v6/delegation-d16.schema.json",
+        "block": "document",
+        "sha256": "c35c796935be7cd139c18325530c0d2250076ce999bec23517ddd60f81cbb02e"
+      },
+      "description_no_discernment": {
+        "file": "src/aiw_research/schemas/steps_v6/description-no-discernment-block.txt",
+        "block": "document",
+        "sha256": "70404101f12fa1640de1de1d78db77b7e58e27af39e0146c601c28599fdc6174"
       }
     },
     "generation": {
       "file": "src/aiw_research/schemas/rubrics/study1-draft16-generation.json",
       "block": "document",
-      "sha256": "3b4beaa25ceab7d2c92ea28fcf2fcf0222f62db3356371388aba34c35e491875"
+      "sha256": "519ab8d43de08574c9103f75edaae42a40a7e5583f33bea196d7132c64aaff09"
     }
   },
   "exclude_items": [

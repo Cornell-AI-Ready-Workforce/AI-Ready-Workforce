@@ -5,8 +5,8 @@ items, retire output gates, classify a fault, and expose a code-only flag.
 It can also replace the level rule, make a fault information only and add a
 code-detected fault (L521). Its description_contract section replaces the
 Description prompt and wire schema and adds judge-read faults that block
-level 5 (L523). It cannot change other prompts, correction policies or
-calibration.
+level 5 (L523). Draft 16 also pins Delegation and selects Description timing
+from the unit dimensions.
 """
 
 import hashlib
@@ -29,6 +29,7 @@ from aiw_scoring.rubric import (
     load_base,
     read_json,
 )
+from aiw_scoring.rubric_candidates import is_draft16
 from aiw_scoring.rubric_checks import check_level_bands
 
 
@@ -59,9 +60,8 @@ def thaw(value):
 def bind_derivation(data, binding):
     """The derivation rows of one scenario (O4). The binding names the allowed revision
     and tier source, maps its material_gaps suffixes onto the rubric gap kinds and
-    replaces the rubric dil_9 exclude list with its own source exclusions. The rubric
-    entries that are not Study 1 source ids (inputs, brief, ...) are never in the basis
-    set (facts source ids and F packet ids), so Study 1 scores the same."""
+    supplies source exclusions. Draft 16 retains the rubric exclusions and admits
+    request_email. Older engines replace the rubric list with the binding list."""
     spec = binding.specification
     if spec["rubric_revision"] != data["revision"]:
         raise RubricError("binding_revision_mismatch")
@@ -84,7 +84,12 @@ def bind_derivation(data, binding):
         if "judge" in row:
             continue
         if row["reduce"] == "named_basis":
-            row["exclude"] = list(spec["source_exclusions"])
+            exclusions = list(spec["source_exclusions"])
+            if row["id"] == "dil_9" and is_draft16(data):
+                # A copied scenario binding may still carry the old email exclusion.
+                row["exclude"].extend(key for key in exclusions if key != "request_email")
+            else:
+                row["exclude"] = exclusions
     return result
 
 
@@ -188,6 +193,11 @@ def compile_derivation(data, raw, root, binding=None, *, description_contract=Tr
         raise RubricError("description_contract_fault")
     base = load_base(_safe_path(root, data["base"]["file"]), root, binding, contract,
                      candidates=data.get("candidates_contract"))
+    if ("description_no_discernment" in base.prose and "description" in dimensions
+            and "discernment" not in dimensions):
+        from aiw_scoring.rubric_candidates import description_without_discernment
+
+        base = description_without_discernment(base)
     if binding is not None:
         # The rubric is generic; the binding, not the base scenario_id, names the scenario.
         data = bind_derivation(data, binding)

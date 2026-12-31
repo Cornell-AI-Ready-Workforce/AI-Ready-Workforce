@@ -17,7 +17,7 @@
 | nested_in | null |
 | chain | null |
 | focus | false |
-| opportunity_need | Gate, not rated: it follows dil_4 and checks the chat for content that must not be shared when the facts sheet lists such content. |
+| opportunity_need | Code checks person chat acts against the protected markers even when dil_4 is absent. |
 | passes | [{"lock":"L554","scenario":"acme_hr","unit_label":"acme_hr_v7"}] |
 
 ## Judge text

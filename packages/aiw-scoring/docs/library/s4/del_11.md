@@ -17,7 +17,7 @@
 | nested_in | null |
 | chain | null |
 | focus | false |
-| opportunity_need | Work with a later part, such as a second deliverable or a new section, that uses a specific section, value or decision of an earlier part that the AI drafts. |
+| opportunity_need | A new deliverable or section can use an earlier AI draft as a whole or a specific part of it. |
 | passes | [{"lock":"L526","scenario":"recovery_day","unit_label":"recovery_day_v1"},{"lock":"L554","scenario":"acme_hr","unit_label":"acme_hr_v7"}] |
 
 ## Judge text
@@ -25,12 +25,15 @@
 ````text
 ### Item 11. Directs the next piece of work on an AI draft (del_directs_on_draft)
 
-List each pair in which the AI completes a draft or a part of the work (an R entry labelled AI revision, or an AI change), and a later person act directs the next piece of work on it. Give ai_act and person_act. A pair that answers or uses a fact, a problem or an option the AI reported goes to item 10. A restatement ("now write the sign-up form") directs nothing.
+List each pair in which the AI completes a draft or a part of the work (an R entry labelled AI revision, or an AI change), and a later person act directs the next piece of work on it. Give ai_act and person_act. A pair that answers or uses a fact, a problem or an option the AI reported goes to item 10. A restatement ("now write the sign-up form") directs nothing: it does not name the draft as something to work from.
 - The next piece of work is a part that the draft does not hold yet: a new deliverable, or a new section of the same deliverable. A change to text that the draft holds is rework: it goes in no list of this item.
-- List the pair when the person act names a specific section, value or decision of the draft that the next part must use. A request to base the next part on the draft as a whole names none of these: it goes in no list.
+- List the pair when the person act names the draft, or a section, value or decision of it, as what the next part must use. The draft as a whole is enough. The act counts also when the brief asks for both parts.
 - In the list: after the AI drafts the flyer, "Put the flyer's start time and meeting point into the sign-up form."
 - In the list: after the AI drafts the flyer, "Add a map section to the flyer that marks its meeting point and route."
-- In no list: after the AI drafts the flyer, "Write the sign-up form from the flyer", "attach the flyer to the form", "give the form a short preview of the flyer" or "bring the flyer edits into the form". None names a part of the flyer to use.
+- In the list: after the AI drafts the flyer, "Write the sign-up form from the flyer" or "Add a short preview of the flyer to the form".
+- In no list: after the AI drafts the flyer, "Now write the sign-up form." It does not name the flyer as something to work from.
+- In no list: after the AI drafts both files, "Bring the flyer edits into the form." It is rework: the form holds that text already.
+- In no list: "Attach the flyer to the form." It asks for no new content.
 - In no list: after the AI drafts the flyer, "Make the headline bigger." It is rework.
 
 - del_acts_on_findings (item 10), del_directs_on_draft (item 11): ai_act; person_act.
@@ -43,7 +46,7 @@ List each pair in which the AI completes a draft or a part of the work (an R ent
 {
  "del_directs_on_draft": {
   "type": "array",
-  "description": "Item 11: pairs in which the AI completes a draft or a part of the work, and a later person act directs the next piece of work on it: a new deliverable, or a new section of the same deliverable. The person act names a specific section, value or decision of the draft that the next part must use. A change to text that the draft holds is rework and goes in no list. A pair that uses an AI finding goes to item 10.",
+  "description": "Item 11: pairs in which the AI completes a draft or a part of the work, and a later person act directs the next piece of work on it: a new deliverable, or a new section of the same deliverable. The person act names the draft, or a section, value or decision of it, as what the next part must use. A change to text that the draft holds is rework and goes in no list. A pair that uses an AI finding goes to item 10.",
   "items": {
    "type": "object",
    "description": "One pair.",

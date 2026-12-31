@@ -451,7 +451,7 @@
     "prose": "delegation",
     "range": [
      0,
-     8187
+     8275
     ],
     "when": "always"
    },
@@ -462,8 +462,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     8187,
-     9068
+     8275,
+     9156
     ],
     "when": "always"
    },
@@ -477,8 +477,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     9068,
-     11880
+     9156,
+     11968
     ],
     "when": "always"
    },
@@ -491,8 +491,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     11880,
-     13875
+     11968,
+     14480
     ],
     "when": "always"
    },
@@ -505,8 +505,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     13875,
-     15322
+     14480,
+     16203
     ],
     "when": "always"
    },
@@ -519,8 +519,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     15322,
-     15995
+     16203,
+     16876
     ],
     "when": "always"
    },
@@ -533,8 +533,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     15995,
-     16574
+     16876,
+     17455
     ],
     "when": "always"
    },
@@ -545,8 +545,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16574,
-     16675
+     17455,
+     17556
     ],
     "when": "always"
    },
@@ -559,8 +559,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16675,
-     16761
+     17556,
+     17642
     ],
     "when": "always"
    },
@@ -573,8 +573,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16761,
-     16847
+     17642,
+     17728
     ],
     "when": "always"
    },
@@ -588,8 +588,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16847,
-     16911
+     17728,
+     17792
     ],
     "when": "always"
    },
@@ -602,8 +602,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16911,
-     17775
+     17792,
+     18656
     ],
     "when": "always"
    },
@@ -650,7 +650,7 @@
     "prose": "discernment_dis2",
     "range": [
      709,
-     7119
+     7362
     ],
     "when": "always"
    },
@@ -670,8 +670,8 @@
    "section": {
     "prose": "discernment_dis2",
     "range": [
-     7119,
-     7220
+     7362,
+     7463
     ],
     "when": "no_must_not_share"
    },
@@ -682,8 +682,8 @@
    "section": {
     "prose": "discernment_dis2",
     "range": [
-     7220,
-     32415
+     7463,
+     33504
     ],
     "when": "always"
    },

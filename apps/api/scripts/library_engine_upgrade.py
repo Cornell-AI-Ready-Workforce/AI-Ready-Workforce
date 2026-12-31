@@ -14,7 +14,7 @@ DIMENSION_OF = {'des': 'description', 'del': 'delegation', 'dis': 'discernment',
 SNAPSHOTS = ("s3", "s4")
 
 
-def upgrade(raw, metadata, resolved, snapshot):
+def upgrade(raw, metadata, resolved, snapshot, *, omit_dil_4=False):
     package = files('aiw_scoring')
     engines = [json.loads(package.joinpath(path.removeprefix(PREFIX)).read_bytes())
                for path in ENGINE_RUBRICS]
@@ -71,6 +71,13 @@ def upgrade(raw, metadata, resolved, snapshot):
     choice = library_choice_for(plain)
     choice['items'] = {key: value for key, value in choice['items'].items()
                        if key.startswith('dis_') or key in chosen}
+    if snapshot == 's4':
+        # An s3 source without dil_4 also lacks the two gates. Restore them before
+        # restricting the selection to declared dimensions.
+        for gate in ('dil_5', 'dil_10'):
+            choice['items'][gate] = target['items'][gate]
+        if omit_dil_4:
+            choice['items'].pop('dil_4', None)
     # L760: a unit that declares a subset carries only the items and gates of those dimensions.
     if metadata.get('dimensions') is not None:
         choice['items'] = {key: value for key, value in choice['items'].items()

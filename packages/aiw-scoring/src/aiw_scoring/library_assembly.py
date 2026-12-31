@@ -37,22 +37,43 @@ def assemble(spec, pieces=None, facts=None, selected=None):
     enabled &= selected
     result = {}
     for dimension, rows in pieces.items():
-        fixed = (runtime(spec).snapshot or {}).get("fixed_dimensions", ()) if choice else ()
+        snapshot = runtime(spec).snapshot if choice else {}
+        fixed = snapshot.get("fixed_dimensions", ())
         dimension_facts = facts if dimension in fixed else effective
+        if (dimension == "discernment" and snapshot.get("id") == "s4"
+                and "dil_4" not in choice["items"]):
+            dimension_facts = effective
+        # P6 and P7 describe protected facts and scope without requesting a removal list.
+        gates_only = (dimension == "diligence" and choice and "dil_5" in choice["items"]
+                      and "dil_4" not in choice["items"] and active("must_not_share", facts))
         parts = []
         for index, piece in enumerate(rows):
             addition = prompt_insert(spec, dimension, index)
             if addition:
                 parts.append(addition)
+            if gates_only and piece["section"].get("block") in ("P6", "P7"):
+                parts.append(selected_bytes(spec, piece["section"]))
+                continue
+            # Each of these blocks immediately precedes its unprotected variant.
+            if gates_only and index and rows[index - 1]["section"].get("block") in ("P6", "P7"):
+                continue
             if not active(piece["section"]["when"], dimension_facts):
                 continue
             if piece["owners"] and not set(piece["owners"]) & enabled:
                 continue
             raw = selected_bytes(spec, piece["section"])
+            if (piece["section"].get("prose") == "description_d13"
+                    and spec.specification.get("description_any_time")):
+                # P2 is a separate piece between the two headings in protected units.
+                source = spec.prose["description_d13"]
+                start = source.index(b"Fixes and new directions (Description and Discernment)")
+                end = source.index(b"Limits on the AI (Description and Delegation):", start)
+                raw = raw.replace(source[start:end], spec.prose["description_no_discernment"])
             parts.append(slot_text(raw, enabled) if piece["kind"] == "slot" else raw)
         if not parts:
             raise RubricError("generation_empty_dimension")
-        result[dimension] = fill_calculation_slot(b"".join(parts), calculation_fields(spec))
+        text = b"".join(parts)
+        result[dimension] = fill_calculation_slot(text, calculation_fields(spec))
     return result
 
 

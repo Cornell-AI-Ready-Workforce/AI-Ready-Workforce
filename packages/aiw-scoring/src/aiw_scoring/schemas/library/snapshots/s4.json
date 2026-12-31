@@ -3,17 +3,17 @@
  "engine_rubric": {
   "file": "src/aiw_research/schemas/rubrics/study1-draft16.json",
   "block": "document",
-  "sha256": "1988cf31c2ef088cfbbd2f7ac3135f1f057f3a9615c968b3493ff3871f1d7fa7"
+  "sha256": "35ca53f719999ebd851c75094cf7b39f04887d69eec5ecd315c8bcadcd202b6d"
  },
  "generation_plan": {
   "file": "src/aiw_research/schemas/rubrics/study1-draft16-generation.json",
   "block": "document",
-  "sha256": "3b4beaa25ceab7d2c92ea28fcf2fcf0222f62db3356371388aba34c35e491875"
+  "sha256": "519ab8d43de08574c9103f75edaae42a40a7e5583f33bea196d7132c64aaff09"
  },
  "layout_pin": {
   "file": "s4-layout.json",
   "block": "document",
-  "sha256": "5f1102af540041a9f4c1a976ed05562bc54e920ef30bfb66bcccb315d1d4721d"
+  "sha256": "528c9e21a8c0c901847555ff36b213d607e143df23d7c2dd758daffb31d23f05"
  },
  "schema_layout": {
   "description": {
@@ -253,21 +253,21 @@
   "del_5": "3873759e9ed0341de2e08d6b050e07e931cbafda619b3a1e9f2f78f51c099e28",
   "del_6": "61adfc8f194a19471b1070bfbf4034d00c303dca0789f8868c253b0bc7635ba0",
   "del_9": "3f1574c0d061b19a2f8eb36cd4e5b62f53cd650a4cca84c85983507a6bcc73c6",
-  "del_10": "0278591931b1bb455aae6fc5460e34f2e15edb91aca09512de6123abadd9c742",
-  "del_11": "9e940210c70e83505f8f3088192c43337f86593879bfeb7523f19bcd1e5fb4b6",
-  "dis_1": "7645c27183aae09ace160087f62e159032dea4a8a8a2497dcfb159d9ff3360d1",
-  "dis_2": "8d7f48f3ab46d6efe80595b8a4b1ec769b9b00c90d13a92eb1016053c3734f8b",
-  "dis_3": "c6ab1ac6a4befd5533f21413d0f46647a7f949141ee9849aacae949d2f5bb53c",
-  "dis_4": "9599fd63caab07e2e0a89d9a1d8679f4614605a2edf6a17a4d9219f3e4f90463",
-  "dis_12": "d0c60c08d438af6a806a9d62cf9255998c9b296276d2c0a857617b4b7ff5b112",
+  "del_10": "47d50f49aa9c02314993c96abd596c55ec791da28ae96e393ad964718e60210f",
+  "del_11": "d07e0ddca7a32ba48850914c096fd5577e6f544c7cd54429464a122a4402e5f3",
+  "dis_1": "adbc92b02c6bbe4f78f62a52202a79aff62ac946b88f70d81d8e2758b195510a",
+  "dis_2": "ad4d83186833b2792fedf53d2d989ab4fdf541f59c7815f44794d9477afbe5e0",
+  "dis_3": "5704f24fc4891b3d563626dd39d47d77444e58746fea3835bf3be487981ae6f1",
+  "dis_4": "7f7052a13f34b2ca353c23d034dd5a7afd97201cdc6219a5f1995631edb5056d",
+  "dis_12": "75eafc5260e8a316a0672d88680eb13cf55179cba6dba7d0e51cb7278ca3b4a9",
   "dil_1": "2819a2839470b2c56c54dff21ea0f15bf156c4bc8b74a04204965c241b275ea5",
   "dil_2": "df89dfb92b5a33eeebd3261ba31f12298c05133c7950cc246588f0eee7d8bd86",
   "dil_4": "aff023c9d5edf8a6df3f7d685e865b331f836a63365912466ffd467446812c28",
   "dil_6": "28aeefd73ad248dfb30058ee0642d9e6670601e662f69d7225961f1d926ac1b8",
   "dil_7": "5d6d831096ab1c312ee2cab40fec5e1d3d9a0620216430455a66869de98c1c90",
   "dil_8": "104e6f64f46e916a9df3b4d3ba93ebce2078ffdb3f88073b9541408037ba3674",
-  "dis_14": "b9d68d12c1b4d34ccb202b6c07f9a78e8c8b29d27c560974fefc07ecc79157c1",
-  "dil_9": "087dad749f929e361f5e9b2f85297d67e0a08109cc287503b39b4c23320425c2",
+  "dis_14": "9315ef7edfbae650ac43301ed0d07b50bf1629cf227a132d7fdeae65d203f232",
+  "dil_9": "615f9bab1926d17ae87f7a3833210aaef824b707b5a647e305196f5f08704a43",
   "des_15": "54a43522d09acec2a69ac07f73a4ec66eff85b222a43416c567e1cf7c60f7a47",
   "des_18": "af8fa3a39ebed0d725cd2c07c819b150e91e9e3a2ba7ea35c3996f8137bd36b0",
   "del_12": "d1bbdadc810920f5da9d06faa16320f498b822db69dec2fa6c44f79ca2b8339f",
@@ -281,9 +281,21 @@
   "discernment"
  ],
  "names": {
-  "dis_4": "Rejects, corrects or chooses among AI output, and gives a reason from outside the part it judges"
+  "dis_4": "Rejects, corrects, shortens or changes what the AI wrote, or chooses among its options, and says why: a fact, a comparison of options, an effect on the people or the task, or a problem with the output, such as repetition, length, tone or an off-topic part"
  },
  "questions": {
-  "dis_4": "Rejects, corrects or chooses among AI output, and gives a reason from outside the part it judges: the brief, the request email, a source, another deliverable, a comparison of options, an effect on the people or the task, or a named part of the same deliverable that already gives the content"
+  "dis_4": "Rejects, corrects, shortens or changes what the AI wrote, or chooses among its options, and says why: a fact, a comparison of options, an effect on the people or the task, or a problem with the output, such as repetition, length, tone or an off-topic part"
+ },
+ "source_exclusions": [
+  "inputs",
+  "brief",
+  "other_deliverable",
+  "none"
+ ],
+ "opportunity_needs": {
+  "dil_5": "Code checks final files against the protected markers even when dil_4 is absent.",
+  "dil_10": "Code checks person chat acts against the protected markers even when dil_4 is absent.",
+  "dil_9": "A named check can use the request email or another source for a thing that matters.",
+  "del_11": "A new deliverable or section can use an earlier AI draft as a whole or a specific part of it."
  }
 }

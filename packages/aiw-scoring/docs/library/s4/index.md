@@ -19,7 +19,7 @@
 | dis_1 | Questions an AI claim: asks whether it is true or where it comes from | discernment | binary | core | null | {"guess":false,"tier":"hard"} |
 | dis_2 | Judges a named part of the AI's output: says whether it fits the task | discernment | binary | core | null | {"guess":false,"tier":"medium"} |
 | dis_3 | Asks to fix the form, length, tone or style of the AI's output | discernment | binary | core | null | {"guess":false,"tier":"medium"} |
-| dis_4 | Rejects, corrects or chooses among AI output, and gives a reason from outside the part it judges | discernment | binary | core | null | {"guess":false,"tier":"medium"} |
+| dis_4 | Rejects, corrects, shortens or changes what the AI wrote, or chooses among its options, and says why: a fact, a comparison of options, an effect on the people or the task, or a problem with the output, such as repetition, length, tone or an off-topic part | discernment | binary | core | null | {"guess":false,"tier":"medium"} |
 | dis_12 | Directs a change to the content of the AI's output | discernment | binary | core | null | {"guess":false,"tier":"medium"} |
 | dil_1 | Names a check on a thing that matters | diligence | binary | core | null | {"guess":false,"tier":"medium"} |
 | dil_2 | Asks for a general check after the work exists | diligence | binary | core | null | {"guess":false,"tier":"medium"} |
@@ -35,3 +35,5 @@
 | dil_5 | dil_5 | diligence | gate | core | {"facts_field":"must_not_share","when":"nonempty"} | null |
 | des_21 | des_21 | description | gate | core | null | null |
 | dil_10 | dil_10 | diligence | code_fault | core | {"facts_field":"must_not_share","when":"nonempty"} | null |
+
+[Description without Discernment](description-no-discernment.md)

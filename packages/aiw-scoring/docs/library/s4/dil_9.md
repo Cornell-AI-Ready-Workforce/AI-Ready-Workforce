@@ -8,7 +8,7 @@
 | dimension | diligence |
 | kind | binary |
 | status | core |
-| item | {"activation":"always","copy_markers":true,"dimension":"diligence","exclude":["request_email"],"facts_field":"sources","id":"dil_9","kind":"binary","packet_prefix":"F","reduce":{"kind":"named_basis"},"source":"dil_named_checks","unknown_from":"dil_1","view":"joined"} |
+| item | {"activation":"always","copy_markers":true,"dimension":"diligence","exclude":["inputs","brief","other_deliverable","none"],"facts_field":"sources","id":"dil_9","kind":"binary","packet_prefix":"F","reduce":{"kind":"named_basis"},"source":"dil_named_checks","unknown_from":"dil_1","view":"joined"} |
 | policy | {"evidence":{"basis":["inputs","brief","request_email","other_deliverable","none","sources_id","file_open_id"],"check_closers":["person_message","person_answer","person_edit","person_restore","deliverable_choice","submission"],"check_order":"raise_report_close","check_report_actor":"ai","deduplication":"within_check_items_only","edit_effect_order":["adds_error","unreadable","improves","not_applicable"],"file_events":["opened","viewed","person_edit","person_restore"],"issue_closers":["ai_revision","person_edit","person_restore","person_message","person_answer","ai_message"],"messages_count_as_open":false,"protected_match":"exact_string","protected_owner":"code"},"field_items":[],"filters":{"named_check_chain":{"kind":"relation","rule":"named_check_chain"},"person":{"allow":["person_message","person_answer","person_edit","person_restore","opened","viewed","added_to_chat","removed_from_chat","deliverable_choice","submission"],"kind":"actor"}},"question_source":null,"sources":{"dil_named_checks":{"activation":"always","citations":["act","items.reported_by","items.closed_by"],"complete":"none","dimension":"diligence","filters":["person","named_check_chain"],"kind":"named_check","membership":"check_items","origin":"judge","unique":false,"wire":"named_checks"}},"tier_profiles":[],"unknown":null} |
 | judge_sources | ["dil_named_checks"] |
 | schema_fields | ["dil_named_checks"] |
@@ -17,7 +17,7 @@
 | nested_in | null |
 | chain | {"items":["dil_1","dil_9"],"order":2} |
 | focus | false |
-| opportunity_need | Things that matter whose right value a source file other than the request message holds, so that the person can name that source as the basis of a check. |
+| opportunity_need | A named check can use the request email or another source for a thing that matters. |
 | passes | [{"lock":"L526","scenario":"recovery_day","unit_label":"recovery_day_v1"},{"lock":"L554","scenario":"acme_hr","unit_label":"acme_hr_v7"}] |
 
 ## Judge text

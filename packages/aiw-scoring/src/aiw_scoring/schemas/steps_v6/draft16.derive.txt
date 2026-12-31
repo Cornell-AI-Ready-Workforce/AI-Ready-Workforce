@@ -1,0 +1,13 @@
+Draft 16 derivation changes
+
+The existing row and pair reducers still score dis_4, del_10 and del_11. Their judge contracts change. The frozen snapshot supplies the dis_4 question.
+
+For dil_9, read the joined named checks. Require a thing that matters. Accept a source id, a file-open id or request_email. Exclude inputs, brief, other_deliverable and none. Keep scenario source exclusions other than request_email. Keep the uncertainty inherited from dil_1.
+
+When the unit declares Description without Discernment, remove before_file from the eight timed Description rows before selecting items. The correction loop keeps late acts. Timing facts still record the actual file history. Units with both dimensions keep their per-file filters.
+
+For s4 Diligence, keep both leak gates when dil_4 is absent. With protected facts, retain the protected definition and facts line. Omit the removal question, output field and unknown marker for that step.
+dil_5 uses protected_content_in_final. Match the protected markers against present final bodies in scope under the unit match policy. A match caps the level at 3. The existing missing-file rule still applies.
+dil_10 uses mns_chat_acts when must_not_share is nonempty. Check person messages, answers and chat additions before submission, including a protected source added to chat. Exclude recognized unshared quotations. A hit blocks level 5.
+
+With protected facts and dil_4 selected, the Description timing change keeps the protected removal border (P2). Without dil_4, Discernment uses its ordinary cut rule even when the facts list protected content. Both leak gates still read the actual facts when Diligence is declared.

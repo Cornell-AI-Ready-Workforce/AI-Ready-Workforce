@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-30
+Status: canonical | Last verified: 2026-12-31
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -144,10 +144,28 @@ one measured count.
 
 ## Rubric library
 
-Snapshot `s4` uses Draft 16 (L798). Only the Discernment rule for `dis_4`
-changes. A reason can name another part that already gives the same content.
-Feedback uses the question from the session’s frozen snapshot.
-No scenario uses `s4` yet. The library builder and CLI still default to `s3`.
+Snapshot `s4` uses Draft 16. Feedback reads the `dis_4` question from the frozen
+snapshot. A reason may name a problem in the output itself. A request to shorten
+text without identifying a problem gives no reason. Delegation uses separate
+Draft 16 files. A reasoned change to a stated value can count for `del_10`.
+A new section or deliverable that uses a whole draft can count for `del_11`.
+A named check on a thing that matters can use `request_email` for `dil_9`,
+even if the source binding excluded it.
+
+The unit declaration controls Description timing. When the unit includes
+Description and omits Discernment, the compiler removes the `before_file`
+filter from the eight timed Description items. The judge receives the matching
+section and schema sentences. A unit with both dimensions keeps per-file timing.
+
+With protected facts and the removal step selected, the Description replacement
+keeps the separate protected-content rule. When the unit omits the removal step,
+`s4` Discernment treats a request to remove protected content as an ordinary cut.
+
+Every `s4` Diligence selection includes both leak gates. The optional removal
+step `dil_4` alone requests the removal list. Code checks protected markers in
+final files for `dil_5` (maximum level 3) and person chat acts before submission
+for `dil_10` (blocks level 5). Snapshot `s3` still couples both gates to `dil_4`.
+The builder and CLI default to `s3`.
 
 `del_5` is `held` (L627): rubric selection for a scenario does not offer a held entry. No code enforces this.
 

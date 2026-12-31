@@ -165,14 +165,14 @@ def _facts(unit: ScoringUnit) -> None:
 def _candidates_engine(data: Any) -> dict | None:
     if not isinstance(data, dict) or 'candidates_contract' not in data:
         return None
-    # Both candidates engines have the same locked item prefix. The compiler checks the full contract.
-    engine = json.loads(files('aiw_scoring').joinpath(
-        ENGINE_RUBRICS[-1].removeprefix(PACKAGE_PREFIX)).read_bytes())
+    # Draft 16 changes the locked dil_9 row. Compilation checks the full contract.
     items = data.get('items')
-    if (data.get('base') != engine['base'] or not isinstance(items, list)
-            or items[:len(engine['items'])] != engine['items']):
-        raise ScoringUnitError('scoring_unit_invalid:unit_rubric_locked')
-    return engine
+    for path in ENGINE_RUBRICS:
+        engine = json.loads(files('aiw_scoring').joinpath(path.removeprefix(PACKAGE_PREFIX)).read_bytes())
+        if ('candidates_contract' in engine and data.get('base') == engine['base']
+                and isinstance(items, list) and items[:len(engine['items'])] == engine['items']):
+            return engine
+    raise ScoringUnitError('scoring_unit_invalid:unit_rubric_locked')
 
 
 def _rubric(unit: ScoringUnit) -> list[dict]:

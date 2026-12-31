@@ -56,8 +56,23 @@ def catalogue(entries, snapshot, spec) -> dict[str, bytes]:
         lines += ["", "## Locks", ""] + [f"- {lock}" for lock in entry["locks"]]
         result[f"{entry['id']}.md"] = ("\n".join(lines).rstrip() + "\n").encode("utf-8")
     result["index.md"] = ("\n".join(index) + "\n").encode("utf-8")
-    return result
+    if snapshot["id"] == "s4":
+        from aiw_scoring.rubric_candidates import description_without_discernment
 
+        variant = description_without_discernment(spec.base)
+        schema = json.loads(variant.templates["description_wire"])
+        lines = ["# Description without Discernment", "",
+                 "The unit declaration selects this variant. These fields omit `before_file`.",
+                 "", "## Replacement section", "", "````text",
+                 variant.prose["description_no_discernment"].decode(), "````", "",
+                 "## Schema descriptions", ""]
+        for name, field in schema["properties"].items():
+            if "File timing applies:" in field.get("description", ""):
+                lines.append(f"- `{name}` {field['description']}")
+        result["description-no-discernment.md"] = ("\n".join(lines) + "\n").encode()
+        result["index.md"] += (
+            b"\n[Description without Discernment](description-no-discernment.md)\n")
+    return result
 
 
 def shared_pages(name, raw):

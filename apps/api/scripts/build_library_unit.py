@@ -1,6 +1,6 @@
 """Copy a bundle with a checked library scoring unit (L618, D18, L630).
 
-Usage: uv run python apps/api/scripts/build_library_unit.py SOURCE_BUNDLE OUTPUT_BUNDLE VERSION_LABEL [--snapshot {s3,s4}]
+Usage: uv run python apps/api/scripts/build_library_unit.py SOURCE_BUNDLE OUTPUT_BUNDLE VERSION_LABEL [--snapshot {s3,s4}] [--omit-dil-4]
 """
 
 import argparse
@@ -27,7 +27,7 @@ class BuildRefusal(Exception):
     """A named builder refusal without source content."""
 
 
-def convert(source: Path, version_label: str, snapshot: str = "s3") -> tuple[dict, dict[str, bytes]]:
+def convert(source: Path, version_label: str, snapshot: str = "s3", *, omit_dil_4: bool = False) -> tuple[dict, dict[str, bytes]]:
     raw = {path.relative_to(source).as_posix(): path.read_bytes()
            for path in source.rglob("*") if path.is_file()}
     metadata = yaml.safe_load(raw["unit.yaml"])
@@ -49,7 +49,9 @@ def convert(source: Path, version_label: str, snapshot: str = "s3") -> tuple[dic
     # A fixed library source already limits its choice to the declared dimensions (L760).
     resolved = compile_unit({path: text for path, text in unit_files.items() if path != metadata.get("wording")},
                             metadata["rubric"], metadata["binding"], dimensions)
-    upgrade(raw, metadata, resolved, snapshot)
+    if omit_dil_4 and (snapshot != "s4" or "diligence" not in metadata.get("dimensions", ["diligence"])):
+        raise BuildRefusal("build_library_omit_dil_4_requires_s4_diligence")
+    upgrade(raw, metadata, resolved, snapshot, omit_dil_4=omit_dil_4)
     metadata["version_label"] = version_label
     raw["unit.yaml"] = yaml.safe_dump(metadata, sort_keys=False).encode("utf-8")
     unit = {**metadata, "files": {path: value.decode("utf-8") for path, value in raw.items() if path != "unit.yaml"}}
@@ -87,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("output", type=Path)
     parser.add_argument("version_label")
     parser.add_argument("--snapshot", choices=SNAPSHOTS, default="s3")
+    parser.add_argument("--omit-dil-4", action="store_true")
     args = parser.parse_args(argv)
     try:
         source, output = args.source.resolve(), args.output.resolve()
@@ -96,7 +99,8 @@ def main(argv: list[str] | None = None) -> int:
             raise BuildRefusal("build_library_output_exists")
         if not (args.source / "manifest.yaml").is_file() or not (args.source / "scoring/unit.yaml").is_file():
             raise BuildRefusal("build_library_source_not_bundle")
-        unit, raw = convert(args.source / "scoring", args.version_label, args.snapshot)
+        unit, raw = convert(args.source / "scoring", args.version_label, args.snapshot,
+                            omit_dil_4=args.omit_dil_4)
         with tempfile.TemporaryDirectory(prefix="aiw-library-check-") as temporary:
             staging = Path(temporary) / "bundle"
             shutil.copytree(args.source, staging)

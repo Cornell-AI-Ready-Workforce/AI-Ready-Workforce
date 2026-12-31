@@ -48,7 +48,5 @@
     "_format": "choice_gap",
     "_reason": "reason_gap"
   },
-  "source_exclusions": [
-    "request_email"
-  ]
+  "source_exclusions": []
 }

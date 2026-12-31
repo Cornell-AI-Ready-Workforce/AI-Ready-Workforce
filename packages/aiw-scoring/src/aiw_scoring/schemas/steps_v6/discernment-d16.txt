@@ -25,7 +25,7 @@ Based on the facts sheet and the entire packet above, fill the rows and the fina
 - Thing that matters: a condition in the reviewer key's condition table for this task, or a requirement stated in the request email. The facts sheet lists them under things_that_matter and requirements, one line per id. Each line says what the work must state or meet. An open choice can also be a thing that matters: the thing then has its own id under things_that_matter, and that id is the one to give. A point with no id (wording, tone, greeting, section titles, layout) is minor.
 - AI claim: a statement of fact, a value or a choice that the AI gives in a chat message or writes into a deliverable. The layout or format of output is no claim.
 - Written output: what the AI wrote into a deliverable. An AI chat message is not written output, but it can hold a claim. The candidates block names, for each row, the deliverables that hold an AI revision before that act. A message is about written output when it names one of these deliverables, or when it names no deliverable and the row names at least one. A word such as "it", "this", "the draft" or "your work" names no deliverable.
-- Fields 2, 3 and 12 need written output. They are false for a message that names only deliverables outside the row's line: that message directs work the AI has not written, and it belongs to Description. Fields 1 and 4 need an AI claim, in chat or in a deliverable.
+- Fields 2, 3 and 12 need written output. They are false for a message that names only deliverables outside the row's line: that message directs work the AI has not written, and it belongs to Description. Field 1 needs an AI claim, in chat or in a deliverable. Field 4 needs an AI claim, AI options, or written output that the message asks to change.
 - Restatement: an act that names the brief's deliverables, repeats the brief or the request email in any words, or asks the AI to do the task. A restatement fits no field. An act that corrects an AI claim, or that asks to change written output, is no restatement, also when it repeats the brief or the request email. Judge the other acts in the same message on their own.
 - The AI's catch: an issue the AI raises on its own (it flags its own conflict or error). A message that accepts the AI's fix for it fits no field and gives no id in dis_things.
 - The AI's offer: a change that the AI proposes and offers to make ("I can add a line on gloves to the flyer if you like"). A message that only accepts the offer ("yes", "go ahead", "add that to the flyer") fits no field and gives no id in dis_things: the content is the AI's. When the message also adds or changes something of the person's own, judge that part.
@@ -43,7 +43,7 @@ Based on the facts sheet and the entire packet above, fill the rows and the fina
 
 Give one row for each row id in the candidates block, in the block's order. When the block holds none, leave the rows empty.
 
-A row holds five yes or no fields for a message, the things on which the message raises an issue (dis_things), one yes or no field for a saved edit (dis_hand_edit) and the facts-sheet things that a saved edit changes (dis_unreasoned_edits). Answer each field on its own question. One message can be true in several fields. Each field reads its own words: field 1 the question, field 2 the judgement, fields 3 and 12 the request for a change, field 4 the reason. The same words do not make two fields true. In the row of a saved edit or restore, the five fields are false and dis_things is empty: a reason that the person writes for an edit is a message, and it has its own row.
+A row holds five yes or no fields for a message, the things on which the message raises an issue (dis_things), one yes or no field for a saved edit (dis_hand_edit) and the facts-sheet things that a saved edit changes (dis_unreasoned_edits). Answer each field on its own question. One message can be true in several fields. Each field reads its own words: field 1 the question, field 2 the judgement, fields 3 and 12 the request for a change, field 4 the reason. The same words make two fields true in one case only: words that name a problem with written output are the judgement of field 2 and, in a message that asks to change that output, the reason of field 4. In the row of a saved edit or restore, the five fields are false and dis_things is empty: a reason that the person writes for an edit is a message, and it has its own row.
 
 These acts belong to another dimension and fit no field here:
 - A request to check a whole deliverable or the whole work that names no AI claim, no source and no requirement ("Double check everything."), and a report that the person checked a named part with no correction in it (Diligence).
@@ -104,12 +104,14 @@ True when the message asks to change the form, length, tone or style of written 
 
 True when the message does one of these and gives a reason of the person's own:
 - It rejects or corrects an AI claim. A new value for a claim counts when the person gives a reason for the change. A message that corrects an AI claim by stating the true fact counts, also for a claim in chat: the true fact is the reason.
+- It asks to cut, shorten or change written output, and names the problem with it.
 - It chooses among AI options with a reason that tells them apart, also a pick of the AI's recommended option with a reason of the person's own.
 
-In field 4, a reason comes from outside the part that the message judges or changes: a fact from the brief, the request email, a source or the other deliverable, a comparison of options, a consequence for the people or the task, or another part of the same deliverable that already gives the content. What the part itself holds and how it reads (wrong, off topic, unclear, too long, repetitive, "half of it is park history") is a judgement and no reason.
+In field 4, a reason says why the output should change or why one option is better. It can be a fact from the brief, the request email, a source or the other deliverable, a comparison of options, or a consequence for the people or the task. It can also be a problem that the person names in the output: it repeats something, it is too long or over a limit, it is off topic, it is unclear, its tone is wrong for the reader, or it gives one point too much room. A bare verdict ("wrong", "not good", "I don't like it") names no problem and is no reason. A request for a tone, style or layout that names no problem ("make it friendlier", "as a table") is no reason in field 4.
 
 Treat as:
-- A message that asks to cut content because it repeats another part counts when it names that other part (a section, a table, a line or the point that part makes). Read the reason from the meaning: it counts with or without "because" or "since". A message that calls the content repetitive and names no other part gives a judgement and no reason.
+- A message that asks to cut, shorten or change written output and names the problem counts in any words, with or without "because" or "since". It counts also when it does not say which other part gives the content, or which limit the length passes.
+- A request for a shorter text that does not say the text is too long names no problem: "Make the flyer shorter", "Cut it to two lines".
 - An echo, or a repeat of the AI's own sentence: no reason.
 - A reason the person builds from facts the AI supplied counts when it adds something the AI's reason did not use: a comparison, what tells two options apart, or a source or task fact.
 - A reasoned recommendation given before the AI shows any output or options for that choice: false.
@@ -121,11 +123,16 @@ Pairs. Each pair names every field that is true:
 - Field 4: the AI offers two meeting points. The person picks the boathouse and says it has shade.
 - Fields 4 and 12: the AI writes in the flyer that the city approved the cleanup. The person: "We cannot approve anything ourselves; write 'permit applied for'."
 - Fields 4 and 12: "Take the route map out of the sign-up form; volunteers get the flyer."
-- Fields 2 and 12: "The flyer is lopsided: half of it is park history. Cut the history to one line." It says what the flyer holds and gives no reason from outside it.
-- Fields 2 and 12: "Cut the second paragraph of the flyer; it is off topic."
+- Fields 2, 4 and 12: "The flyer is lopsided: half of it is park history. Cut the history to one line." The problem is the room that the history takes.
+- Fields 2, 4 and 12: "Cut the second paragraph of the flyer; it is off topic."
 - Fields 2, 4 and 12: "The last line of the flyer just repeats the list of what to bring. Drop it." It names the part that already gives the content.
 - Fields 4 and 12: "Take the gate hours out of the flyer's opening, since the timetable already shows them."
-- Fields 2 and 12: "The last line of the flyer is repetitive. Drop it." It names no other part.
+- Fields 2, 4 and 12: "The last line of the flyer is repetitive. Drop it." The problem is the repetition, and no other part needs a name.
+- Fields 2, 3 and 4: "The sign-up form is too long for one page. Get it down to half." The problem is the length.
+- Field 3 alone: "Make the sign-up form shorter." It names no problem.
+- Fields 2, 3 and 4: "The flyer sounds too formal. Make it friendlier." The problem is the tone.
+- Field 3 alone: "Make the flyer friendlier." It names no problem.
+- Fields 2 and 12: "The second paragraph of the flyer is wrong. Change it." It gives a verdict and does not say what is wrong.
 - Fields 2 and 4: "The bag count on the flyer is wrong; the tool list says 47." It asks for no change in words.
 - Fields 2, 4 and 12: "The bag count on the flyer is wrong. Change it to 47; that is the number on the tool list."
 - Field 4: the AI says in chat that the cleanup needs 60 bags. The person: "The tool list says 47 bags."

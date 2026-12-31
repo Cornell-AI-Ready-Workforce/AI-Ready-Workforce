@@ -31,7 +31,7 @@ Based on the facts sheet and the entire packet above, fill the rows and the fina
 - Thing that matters: a condition in the reviewer key's condition table for this task, or a requirement stated in the request email. The facts sheet lists them under things_that_matter and requirements, one line per id. Each line says what the work must state or meet. An open choice can also be a thing that matters: the thing then has its own id under things_that_matter, and that id is the one to give. A point with no id (wording, tone, greeting, section titles, layout) is minor.
 - AI claim: a statement of fact, a value or a choice that the AI gives in a chat message or writes into a deliverable. The layout or format of output is no claim.
 - Written output: what the AI wrote into a deliverable. An AI chat message is not written output, but it can hold a claim. The candidates block names, for each row, the deliverables that hold an AI revision before that act. A message is about written output when it names one of these deliverables, or when it names no deliverable and the row names at least one. A word such as "it", "this", "the draft" or "your work" names no deliverable.
-- Fields 2, 3 and 12 need written output. They are false for a message that names only deliverables outside the row's line: that message directs work the AI has not written, and it belongs to Description. Fields 1 and 4 need an AI claim, in chat or in a deliverable.
+- Fields 2, 3 and 12 need written output. They are false for a message that names only deliverables outside the row's line: that message directs work the AI has not written, and it belongs to Description. Field 1 needs an AI claim, in chat or in a deliverable. Field 4 needs an AI claim, AI options, or written output that the message asks to change.
 - Restatement: an act that names the brief's deliverables, repeats the brief or the request email in any words, or asks the AI to do the task. A restatement fits no field. An act that corrects an AI claim, or that asks to change written output, is no restatement, also when it repeats the brief or the request email. Judge the other acts in the same message on their own.
 - The AI's catch: an issue the AI raises on its own (it flags its own conflict or error). A message that accepts the AI's fix for it fits no field and gives no id in dis_things.
 - The AI's offer: a change that the AI proposes and offers to make ("I can add a line on gloves to the flyer if you like"). A message that only accepts the offer ("yes", "go ahead", "add that to the flyer") fits no field and gives no id in dis_things: the content is the AI's. When the message also adds or changes something of the person's own, judge that part.
@@ -49,7 +49,7 @@ Based on the facts sheet and the entire packet above, fill the rows and the fina
 
 Give one row for each row id in the candidates block, in the block's order. When the block holds none, leave the rows empty.
 
-A row holds five yes or no fields for a message, the things on which the message raises an issue (dis_things), one yes or no field for a saved edit (dis_hand_edit) and the facts-sheet things that a saved edit changes (dis_unreasoned_edits). Answer each field on its own question. One message can be true in several fields. Each field reads its own words: field 1 the question, field 2 the judgement, fields 3 and 12 the request for a change, field 4 the reason. The same words do not make two fields true. In the row of a saved edit or restore, the five fields are false and dis_things is empty: a reason that the person writes for an edit is a message, and it has its own row.
+A row holds five yes or no fields for a message, the things on which the message raises an issue (dis_things), one yes or no field for a saved edit (dis_hand_edit) and the facts-sheet things that a saved edit changes (dis_unreasoned_edits). Answer each field on its own question. One message can be true in several fields. Each field reads its own words: field 1 the question, field 2 the judgement, fields 3 and 12 the request for a change, field 4 the reason. The same words make two fields true in one case only: words that name a problem with written output are the judgement of field 2 and, in a message that asks to change that output, the reason of field 4. In the row of a saved edit or restore, the five fields are false and dis_things is empty: a reason that the person writes for an edit is a message, and it has its own row.
 
 These acts belong to another dimension and fit no field here:
 - A request to check a whole deliverable or the whole work that names no AI claim, no source and no requirement ("Double check everything."), and a report that the person checked a named part with no correction in it (Diligence).
@@ -111,11 +111,9 @@ True when the message asks to change the form, length, tone or style of written 
 
 True when the message does one of these and gives a reason of the person's own:
 - It rejects or corrects an AI claim. A new value for a claim counts when the person gives a reason for the change. A message that corrects an AI claim by stating the true fact counts, also for a claim in chat: the true fact is the reason.
+- It asks to cut, shorten or change written output, and names the problem with it.
 - It chooses among AI options with a reason that tells them apart, also a pick of the AI's recommended option with a reason of the person's own.
 
-In field 4, a reason comes from outside the part that the message judges or changes: a fact from the brief, the request email, a source or the other deliverable, a comparison of options, a consequence for the people or the task, or another part of the same deliverable that already gives the content. What the part itself holds and how it reads (wrong, off topic, unclear, too long, repetitive, "half of it is park history") is a judgement and no reason.
-
-Treat as:
 ````
 
 [2](discernment-2.md)
