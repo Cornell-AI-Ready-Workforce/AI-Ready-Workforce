@@ -159,13 +159,16 @@ function SubmitConfirmDialog({
         </AlertDialogHeader>
         {deliverables.length > 0 ? (
           <ul className="flex flex-col gap-1 text-[14px] leading-[1.4] text-[var(--color-body)]">
-            {deliverables.map((deliverable) => (
-              <li key={deliverable.key}>
-                <span className="font-medium text-[var(--color-heading)]">{deliverable.label}</span>
-                {" — "}
-                {deliverable.selectedArtifactTitle ? artifactBasename(deliverable.selectedArtifactTitle) : null}
-              </li>
-            ))}
+            {deliverables.map((deliverable) => {
+              const linkedName = deliverable.selectedArtifactTitle ? artifactBasename(deliverable.selectedArtifactTitle) : null
+              return (
+                <li key={deliverable.key}>
+                  <span className="font-medium text-[var(--color-heading)]">{deliverable.label}</span>
+                  {/* A linked file named as its slot shows the name once, as in DeliverableSlot (L743). */}
+                  {linkedName === deliverable.label ? null : <>{" — "}{linkedName}</>}
+                </li>
+              )
+            })}
           </ul>
         ) : null}
         {error ? (

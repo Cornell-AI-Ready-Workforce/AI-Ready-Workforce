@@ -490,6 +490,8 @@ in both themes (WCAG AA).
 A deliverable slot whose linked file has the slot's name shows one line: the
 file icon and the name. A slot linked to a file with another name shows the
 label and, under it, the file; an unlinked slot shows the label (L743).
+The submit confirmation also shows a matching name once. When the names
+differ, it shows the label and file name separated by an em dash.
 
 For a deck, the file pane opens at half the workspace width.
 The candidate drags the handles for more space. Separators use the shared
