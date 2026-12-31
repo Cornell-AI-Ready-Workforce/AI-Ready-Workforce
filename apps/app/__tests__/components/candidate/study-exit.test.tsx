@@ -42,7 +42,7 @@ describe("study exit", () => {
     vi.useFakeTimers()
     mockSubmitSelfAssessment.mockReset()
     mockRefresh.mockReset()
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 200 })))
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('<svg class="wf" />', { headers: { "content-type": "image/svg+xml" } })))
   })
 
   afterEach(() => {
@@ -51,7 +51,10 @@ describe("study exit", () => {
   })
 
   it("asks for the self-assessment with no feedback, report or scoring text, and does not poll", async () => {
-    render(<SessionFeedbackView sessionId="session-2" snapshot={RATE} />)
+    await act(async () => {
+      render(<SessionFeedbackView sessionId="session-2" snapshot={RATE} />)
+    })
+    expect(screen.getByTestId("wait-film")).toBeInTheDocument()
 
     const question = "How well do you think you did on the task?"
     expect(screen.getByRole("heading", { level: 1, name: question })).toBeInTheDocument()
@@ -60,7 +63,7 @@ describe("study exit", () => {
     expect(screen.getByRole("main")).not.toHaveTextContent(/feedback|report|evaluating|reviewing/i)
 
     await act(() => vi.advanceTimersByTimeAsync(60_000))
-    expect(fetch).not.toHaveBeenCalled()
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/wait-films/recovery-day-study-exit.svg")
     expect(mockRefresh).not.toHaveBeenCalled()
   })
 
@@ -74,7 +77,7 @@ describe("study exit", () => {
 
     expect(mockSubmitSelfAssessment).toHaveBeenCalledExactlyOnceWith("session-2", { rating: 4, comment: null })
     expect(mockRefresh).toHaveBeenCalledOnce()
-    expect(fetch).not.toHaveBeenCalled()
+    expect(vi.mocked(fetch).mock.calls.every(([url]) => url === "/wait-films/recovery-day-study-exit.svg")).toBe(true)
   })
 
   it("shows the rating read error with Refresh, then the form once a read succeeds", async () => {

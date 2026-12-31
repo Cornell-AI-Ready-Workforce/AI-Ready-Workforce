@@ -200,9 +200,11 @@ Rules: `apps/app/lib/error-page-copy.ts`, `apps/app/lib/error-page-html.ts`, `ap
 
 ### Transfer study exit
 
-The time-up dialog and submitted footer for a transfer study exit both use **Continue** to open the session’s `/feedback` page. The page shows the self-assessment alone in a centered card. Its question is the page heading. Saving returns the participant to the post-survey. Omit the scoring steps, report instructions, report and feedback reaction.
+The time-up dialog and submitted footer for a transfer study exit both use **Continue** to open the session’s `/feedback` page. Both arms see the same four-scene Recovery Day film above the centered self-assessment card. Fit the film and Save on a 1280 × 720 screen. A failed film load leaves the form usable. Omit the film on a rating read error. Its question is the page heading. Saving returns the participant to the post-survey. Omit the scoring steps, report instructions, report and feedback reaction.
 
 ### Moves report
+
+Wait films are local, script-free SVGs with a 608 × 342 frame and no external references. Scope names to `wf-`. Pause motion under `wf-paused` and show the first frame under reduced motion. The study exit film contains no text, scores, judgments or answer cues.
 
 Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/components/candidate/steps-report-parts.test.tsx`, `apps/app/__tests__/components/candidate/wait-film.test.tsx`.
 

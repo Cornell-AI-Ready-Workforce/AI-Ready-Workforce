@@ -67,7 +67,7 @@ function WaitFilmFrame({ markup }: { markup: Promise<string | null> }) {
 // technology. The server and the hydration render draw only the empty frame,
 // so the file is read in the browser alone. A failed read leaves the wrapper
 // empty, and an empty wrapper takes no space in the card.
-function WaitFilmSlot({ url }: { url: string }) {
+export function WaitFilmSlot({ url }: { url: string }) {
   const hydrated = useHydrated()
   const placeholder = <div aria-hidden="true" className={FRAME_CLASS} />
   return (

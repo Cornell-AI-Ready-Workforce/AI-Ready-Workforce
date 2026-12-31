@@ -1,7 +1,10 @@
 "use client"
 
 import { SelfAssessmentForm, SelfAssessmentPart } from "@/components/candidate/self-assessment-form"
+import { WaitFilmSlot } from "@/components/candidate/wait-film"
+import { STUDY_EXIT_FILM_URL } from "@/components/candidate/wait-film-urls"
 import { noteScoreWait } from "@/lib/aiw/page-timings"
+import { cn } from "@/lib/utils"
 
 // The self-assessment of a study run that ends without a report. The score wait
 // card's headline, stepper and footer promise a report, so none of them shows.
@@ -17,7 +20,17 @@ export function StudyExitSelfAssessment({ sessionId, onRefresh }: { sessionId: s
       }}
       className="min-h-dvh bg-[var(--color-canvas)] text-[var(--color-heading)]"
     >
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 overflow-x-hidden px-4 py-12 sm:px-8">
+      <section
+        className={cn(
+          "mx-auto flex w-full max-w-2xl flex-col overflow-x-hidden px-4 sm:px-8",
+          onRefresh ? "gap-4 py-12" : "gap-3 py-3",
+        )}
+      >
+        {onRefresh ? null : (
+          <div className="mx-auto w-full max-w-[min(100%,max(300px,calc((100dvh-396px)*1.77778)))] has-[>:empty]:hidden">
+            <WaitFilmSlot url={STUDY_EXIT_FILM_URL} />
+          </div>
+        )}
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-card)] p-8 shadow-[var(--shadow-ambient)]">
           {onRefresh ? (
             // No status region sits above the part here, so its top rule goes.

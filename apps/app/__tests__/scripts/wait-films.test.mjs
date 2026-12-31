@@ -16,7 +16,7 @@ it("has one film for each film name the wait card knows, and no other", () => {
   expect(entries.filter((m) => m[1] !== m[2])).toEqual([])
 })
 
-describe.each(Object.entries(films))("wait film %s", (name, build) => {
+describe.each(Object.entries(films))("generated wait film %s", (name, build) => {
   const svg = build()
 
   it("is the file the wait card serves", () => {
@@ -27,6 +27,11 @@ describe.each(Object.entries(films))("wait film %s", (name, build) => {
   it("builds the same film twice", () => {
     expect(build()).toBe(svg)
   })
+})
+
+// The study film is drawn directly in SVG. It follows the same playback and isolation rules.
+describe.each([...Object.keys(films), "recovery-day-study-exit"])("wait film %s", (name) => {
+  const svg = readFileSync(join(filmsDir, `${name}.svg`), "utf8")
 
   it("is one standalone SVG with the film root", () => {
     expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" class="wf" viewBox="0 0 608 342" aria-hidden="true"')).toBe(true)
