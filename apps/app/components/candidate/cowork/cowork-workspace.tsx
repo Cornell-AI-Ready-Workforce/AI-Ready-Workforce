@@ -115,7 +115,7 @@ function DiscardDraftDialog({ open, onKeep, onDiscard }: {
 // the scroll syncing. The compiled file measurement ref changes identity when
 // the artifact view's openId, loading, artifact or error changes, including
 // when the detail read lands.
-export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directEditEnabled = false, dictationMode = "off", feedbackCondition, onSubmit, attemptOneTourSeenKey = null, onAttemptOneTourTerminate, timeLimitMinutes, measureLoad = false, initialTimebox }: {
+export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directEditEnabled = false, dictationMode = "off", feedbackCondition, studyExit, onSubmit, attemptOneTourSeenKey = null, onAttemptOneTourTerminate, timeLimitMinutes, measureLoad = false, initialTimebox }: {
   snapshot: CoworkWorkspaceSnapshot
   sessionId?: string
   timeLimitMinutes?: number | null
@@ -126,6 +126,8 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
   // It decides where the terminal submitted footer sends the candidate. Required
   // with no default: a missing arm is a wiring error, never a silent journey.
   feedbackCondition: FeedbackCondition
+  // The last sitting of a transfer-study run, from the session policy.
+  studyExit?: boolean
   onSubmit?: () => Promise<CoworkSubmitResult>
   // When set (attempt 1 only, decided by the caller), the one-time onboarding
   // tour is eligible to show; the key namespaces its localStorage seen-flag.
@@ -297,7 +299,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
             locked={deliverableSelection.pendingKey !== null || timebox.pending === "pause"}
           />
         )
-      : <SubmittedSessionFooter sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} />
+      : <SubmittedSessionFooter sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} studyExit={studyExit} />
     : undefined
   return (
     <PausableWorkspace timebox={timebox} sectionRef={endLoadOnWorkspace} onPasteCapture={onTelemetryPaste}>
@@ -382,7 +384,7 @@ export function CoworkWorkspace({ snapshot, sessionId, api: providedApi, directE
         onKeep={() => setPendingArtifactOpen(null)}
         onDiscard={discardDraftAndOpen}
       />
-      <TimeUpDialog timeUp={timeUp} sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} />
+      <TimeUpDialog timeUp={timeUp} sessionId={feedbackSessionId} feedbackCondition={feedbackCondition} studyExit={studyExit} />
       {/* Defer the tour until the Files pane is open: it snapshots its visible
           anchors once at mount, and two of them live in the Files pane, so
           mounting while it is collapsed would strand the tour at a shortened

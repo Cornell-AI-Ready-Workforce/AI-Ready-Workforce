@@ -353,25 +353,21 @@ describe("CoworkWorkspaceSession — real candidate route", () => {
     expect(assignSpy).toHaveBeenCalledWith(`/session/${SESSION_ID}/feedback?score_job_id=job-1`)
   })
 
-  // Feedback-condition RCT: the terminal footer of a reopened submitted session
-  // follows the frozen arm. The control arm is never handed a Task 1 debrief link
-  // (its feedback is withheld); a session minted before the RCT carries no
-  // condition and keeps the AI-feedback journey it actually ran.
-  it.each<[string, string | undefined, string, string]>([
-    ["the control arm", "self_reflection", "Continue", `/session/${SESSION_ID}/reflection`],
-    ["the treatment arm", "ai_feedback", "View your feedback", `/session/${SESSION_ID}/feedback`],
-    ["a pre-RCT session", undefined, "View your feedback", `/session/${SESSION_ID}/feedback`],
-  ])("routes the submitted footer for %s", async (_arm, feedbackCondition, label, href) => {
+  it.each<[string, Partial<CandidateSession["policy"]>, string, string]>([
+    ["a pre-RCT session", {}, "View your feedback", "feedback"],
+    ["the treatment arm", { feedback_condition: "ai_feedback" }, "View your feedback", "feedback"],
+    ["a Task 2 study exit in the chat arm", { attempt_index: 2, feedback_condition: "ai_feedback_chat", study_exit: true }, "Continue", "feedback"],
+    ["a Task 2 study exit in the control arm", { attempt_index: 2, feedback_condition: "self_reflection", study_exit: true }, "Continue", "feedback"],
+    ["Task 1 in the chat arm", { attempt_index: 1, feedback_condition: "ai_feedback_chat" }, "View your feedback", "feedback"],
+    ["Task 1 in the control arm", { attempt_index: 1, feedback_condition: "self_reflection" }, "Continue", "reflection"],
+    ["a non-study Task 2 in the chat arm", { attempt_index: 2, feedback_condition: "ai_feedback_chat" }, "View your feedback", "feedback"],
+  ])("routes the submitted footer from the session policy for %s", async (_case, policy, label, page) => {
     installFetchRouter()
     const base = proIntakeSession()
-    const session = {
-      ...base,
-      status: "submitted",
-      policy: { ...base.policy, feedback_condition: feedbackCondition } as CandidateSession["policy"],
-    }
+    const session: CandidateSession = { ...base, status: "submitted", policy: { ...base.policy, ...policy } }
     render(<CoworkWorkspaceSession session={session} />)
 
-    expect(await screen.findByRole("link", { name: label })).toHaveAttribute("href", href)
+    expect(await screen.findByRole("link", { name: label })).toHaveAttribute("href", `/session/${SESSION_ID}/${page}`)
     expect(screen.queryByRole("button", { name: /^submit$/i })).toBeNull()
   })
 })

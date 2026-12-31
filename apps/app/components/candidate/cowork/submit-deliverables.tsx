@@ -55,16 +55,18 @@ export interface LinkedDeliverables {
 export function SubmittedSessionFooter({
   sessionId,
   feedbackCondition,
+  studyExit,
 }: {
   sessionId: string
   feedbackCondition: FeedbackCondition
+  studyExit?: boolean
 }) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-[15px] font-medium text-[var(--color-heading)]">
         Submitted — your work can&apos;t be changed.
       </p>
-      <SubmittedSessionLink sessionId={sessionId} feedbackCondition={feedbackCondition} />
+      <SubmittedSessionLink sessionId={sessionId} feedbackCondition={feedbackCondition} studyExit={studyExit} />
     </div>
   )
 }
@@ -74,19 +76,23 @@ export function SubmittedSessionFooter({
 export function SubmittedSessionLink({
   sessionId,
   feedbackCondition,
+  studyExit = false,
 }: {
   sessionId: string
   feedbackCondition: FeedbackCondition
+  studyExit?: boolean
 }) {
   // Control arm: Task 1 feedback is withheld, so the terminal action carries the
   // candidate to their own reflection instead of a debrief they must not see.
-  const selfReflection = feedbackCondition === "self_reflection"
+  // A study exit shows no feedback in either arm: its /feedback page holds the
+  // final rating and the return to the survey.
+  const toReflection = feedbackCondition === "self_reflection" && !studyExit
   return (
     <a
-      href={`/session/${sessionId}/${selfReflection ? "reflection" : "feedback"}`}
+      href={`/session/${sessionId}/${toReflection ? "reflection" : "feedback"}`}
       className={buttonVariants({ variant: "primary" })}
     >
-      {selfReflection ? "Continue" : "View your feedback"}
+      {toReflection || studyExit ? "Continue" : "View your feedback"}
     </a>
   )
 }

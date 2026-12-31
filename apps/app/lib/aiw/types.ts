@@ -467,6 +467,7 @@ export interface CandidateSession {
     preflight_acknowledged?: boolean
     /** Frozen RCT arm; absent on sessions minted before the RCT. */
     feedback_condition?: FeedbackCondition
+    study_exit?: boolean
     direct_edit_capability_version?: string
     dictation_mode?: WorkspaceDictationMode
   }

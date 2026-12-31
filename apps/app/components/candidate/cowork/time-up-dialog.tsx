@@ -58,10 +58,12 @@ export function TimeUpDialog({
   timeUp,
   sessionId,
   feedbackCondition,
+  studyExit,
 }: {
   timeUp: ReturnType<typeof useTimeUpDialog>
   sessionId: string
   feedbackCondition: FeedbackCondition
+  studyExit?: boolean
 }) {
   return (
     <Dialog
@@ -73,7 +75,7 @@ export function TimeUpDialog({
       <DialogContent showCloseButton={false} className="text-center">
         <DialogTitle>Your saved work was submitted.</DialogTitle>
         <DialogFooter className="sm:justify-center">
-          <SubmittedSessionLink sessionId={sessionId} feedbackCondition={feedbackCondition} />
+          <SubmittedSessionLink sessionId={sessionId} feedbackCondition={feedbackCondition} studyExit={studyExit} />
         </DialogFooter>
       </DialogContent>
     </Dialog>

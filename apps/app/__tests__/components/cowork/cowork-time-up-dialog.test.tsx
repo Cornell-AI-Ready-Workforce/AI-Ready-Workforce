@@ -23,11 +23,13 @@ function setup({
   polls,
   status = "in_progress",
   feedbackCondition = "ai_feedback",
+  studyExit,
   onSubmit = vi.fn<() => Promise<CoworkSubmitResult>>(),
 }: {
   polls: Poll[]
   status?: CoworkTaskStatus
   feedbackCondition?: FeedbackCondition
+  studyExit?: boolean
   onSubmit?: () => Promise<CoworkSubmitResult>
 }) {
   const base = buildCoworkSnapshot("active")
@@ -54,6 +56,7 @@ function setup({
     <QueryClientProvider client={queryClient}>
       <CoworkWorkspace
         feedbackCondition={feedbackCondition}
+        studyExit={studyExit}
         snapshot={snapshot}
         sessionId="session-1"
         api={buildCoworkApi({ getWorkspaceProgress })}
@@ -110,6 +113,28 @@ describe("Cowork Workspace time-up dialog", () => {
     const link = within(dialog).getByRole("link")
     expect(link).toHaveAccessibleName("Continue")
     expect(link).toHaveAttribute("href", "/session/session-1/reflection")
+  })
+
+  it.each<[string, FeedbackCondition, boolean | undefined, string]>([
+    ["a study exit in the chat arm", "ai_feedback_chat", true, "Continue"],
+    ["a study exit in the control arm", "self_reflection", true, "Continue"],
+    ["the chat arm without a study exit", "ai_feedback_chat", undefined, "View your feedback"],
+  ])("sends %s to the feedback page", async (_case, feedbackCondition, studyExit, label) => {
+    const { getWorkspaceProgress, nextPoll } = setup({
+      feedbackCondition,
+      studyExit,
+      polls: [
+        { timebox_state: "running", time_remaining_minutes: 1 },
+        { timebox_state: "expired", time_remaining_minutes: 0 },
+      ],
+    })
+    await firstPollLanded(getWorkspaceProgress)
+
+    await nextPoll()
+    const dialog = await screen.findByRole("dialog", { name: DIALOG_NAME })
+    const link = within(dialog).getByRole("link")
+    expect(link).toHaveAccessibleName(label)
+    expect(link).toHaveAttribute("href", "/session/session-1/feedback")
   })
 
   it("does not open after a manual Submit", async () => {

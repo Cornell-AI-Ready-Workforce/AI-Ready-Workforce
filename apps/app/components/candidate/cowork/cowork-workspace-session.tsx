@@ -106,6 +106,7 @@ export function CoworkWorkspaceSession({ session }: { session: CandidateSession 
         directEditEnabled={session.policy.direct_edit_capability_version === "1.0"}
         dictationMode={session.policy.dictation_mode ?? "off"}
         feedbackCondition={feedbackCondition}
+        studyExit={session.policy.study_exit}
         onSubmit={handleSubmit}
         attemptOneTourSeenKey={attemptOneTourSeenKey}
         onAttemptOneTourTerminate={reportTourTermination}

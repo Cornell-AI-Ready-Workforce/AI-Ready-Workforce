@@ -64,6 +64,10 @@ def test_transfer_study_round_trip(client, admin_headers, monkeypatch, arm):
     launch = "/v1/assessment-launch"
     first = client.post(launch, json={"token": token}).json()
     sid = UUID(first["session_id"])
+    first_headers = {"Authorization": f"Bearer {first['access_token']}"}
+    first_read = client.get(f"/v1/sessions/{sid}", headers=first_headers)
+    assert first_read.status_code == 200
+    assert "study_exit" not in first_read.json()["policy"]
     assert client.post(launch, json={"token": token}).json()["session_id"] == str(sid)
     source = session_repository.get_session(sid)
     assert source.policy["feedback_condition"] == arm and source.policy["improvement_bonus"]
@@ -77,11 +81,17 @@ def test_transfer_study_round_trip(client, admin_headers, monkeypatch, arm):
     assert second.status_code == 201, second.text
     assert draws == [("self_reflection", "ai_feedback_chat")]
     second_id = second.json()["session_id"]
+    headers = {"Authorization": f"Bearer {second.json()['access_token']}"}
+    second_read = client.get(f"/v1/sessions/{second_id}", headers=headers)
+    assert second_read.status_code == 200
+    assert second_read.json()["policy"]["study_exit"] is True
     target = session_repository.get_session(UUID(second_id))
     assert target.policy["feedback_condition"] == arm and target.policy["improvement_bonus"]
     session_repository.save_session(target.model_copy(update={"status": "submitted"}))
     persist_assessment_submission(UUID(second_id), tenant_id="tenant_a")
-    headers = {"Authorization": f"Bearer {second.json()['access_token']}"}
+    reopened = client.get(f"/v1/sessions/{second_id}", headers=headers)
+    assert reopened.status_code == 200
+    assert reopened.json()["policy"]["study_exit"] is True
     base = f"/v1/assessment-sessions/{second_id}"
     rating = f"{base}/self-assessment"
     assert client.get(f"{base}/debrief", headers=headers).json()["detail"] == "study_exit"

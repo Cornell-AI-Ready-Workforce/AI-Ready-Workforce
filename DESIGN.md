@@ -200,7 +200,7 @@ Rules: `apps/app/lib/error-page-copy.ts`, `apps/app/lib/error-page-html.ts`, `ap
 
 ### Transfer study exit
 
-The final task in a transfer study shows the self-assessment alone in a centered card. Its question is the page heading. Saving returns the participant to the post-survey. Omit the scoring steps, report instructions, report and feedback reaction.
+The time-up dialog and submitted footer for a transfer study exit both use **Continue** to open the session’s `/feedback` page. The page shows the self-assessment alone in a centered card. Its question is the page heading. Saving returns the participant to the post-survey. Omit the scoring steps, report instructions, report and feedback reaction.
 
 ### Moves report
 

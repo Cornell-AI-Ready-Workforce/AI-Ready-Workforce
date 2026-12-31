@@ -185,7 +185,7 @@ export function useWorkspaceBackend({
 
   // WS19 P-3: a mutation past the attempt deadline is not a workspace error — the
   // session is being frozen server-side. Set the terminal flag synchronously so the
-  // surface flips read-only to the submitted footer ("View your feedback") right
+  // surface flips read-only to the submitted footer right
   // away, then re-read (best-effort) to enrich the frozen state. The flip never
   // depends on the re-read succeeding. This hook is not compiled, so useCallback
   // keeps one identity for the compiled consumers (useWorkspaceContext memoizes
