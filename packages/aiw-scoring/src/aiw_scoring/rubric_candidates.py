@@ -75,4 +75,10 @@ def description_without_discernment(base):
         b"File timing applies: list an act before and after the AI writes the file.",
         templates["description_wire"],
     )
+    templates["description_wire"] = re.sub(
+        rb"An act that tells the AI to ask first[^.]*\. "
+        rb"An act on the style of the AI's replies[^.]*\.",
+        b"An act counts before and after the AI writes the file.",
+        templates["description_wire"],
+    )
     return replace(base, specification=_freeze(data), templates=_freeze(templates))

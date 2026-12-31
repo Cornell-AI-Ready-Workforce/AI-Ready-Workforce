@@ -10,3 +10,10 @@ def test_library_feedback_wording_matches_live_api_tables():
     assert {key: e["phrase"] for key, e in entries.items() if e["phrase"] is not None} == AF_PHRASES
     assert {key: e["nested_in"] for key, e in entries.items() if e["nested_in"] is not None} == NESTED_IN
     assert PRAISE_PAIRS == NESTED_IN
+
+
+def test_approved_delegation_phrases_in_every_snapshot():
+    for name in ("s1", "s2", "s3", "s4"):
+        entries = load_entries(snapshot=load_snapshot(name))
+        assert entries["del_10"]["phrase"] == "made a decision on something the AI found or wrote"
+        assert entries["del_11"]["phrase"] == "told the AI to use its draft for the next piece of work"

@@ -72,7 +72,7 @@ List each pair in which the AI completes a draft or a part of the work (an R ent
 | Field | Value |
 | --- | --- |
 | question | Directs the next piece of work on an AI draft |
-| phrase | told the AI which part of its draft the next piece of work should use |
+| phrase | told the AI to use its draft for the next piece of work |
 
 ## Used by
 

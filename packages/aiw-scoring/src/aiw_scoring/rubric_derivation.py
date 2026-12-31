@@ -193,6 +193,12 @@ def compile_derivation(data, raw, root, binding=None, *, description_contract=Tr
         raise RubricError("description_contract_fault")
     base = load_base(_safe_path(root, data["base"]["file"]), root, binding, contract,
                      candidates=data.get("candidates_contract"))
+    if is_draft16(data):
+        # Only the judge can distinguish reply style from an instruction to ask first.
+        base_data = thaw(base.specification)
+        ask = next(row for row in base_data["items"] if row["id"] == "des_13")
+        ask["filters"].remove("before_file")
+        base = replace(base, specification=_freeze(base_data))
     if ("description_no_discernment" in base.prose and "description" in dimensions
             and "discernment" not in dimensions):
         from aiw_scoring.rubric_candidates import description_without_discernment

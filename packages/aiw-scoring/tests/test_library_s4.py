@@ -91,6 +91,7 @@ def s4_unit(protected, dimensions=None, removed=()):
     data = json.loads(files[RUBRIC])
     engine = json.loads((ROOT / "rubrics/study1-draft16.json").read_bytes())
     data["candidates_contract"] = engine["candidates_contract"]
+    data["description_contract"] = engine["description_contract"]
     data["items"] = engine["items"]
     data["owner_locks"] = engine["owner_locks"]
     data.pop("library")
@@ -110,6 +111,7 @@ def s4_unit(protected, dimensions=None, removed=()):
 
 
 def test_frozen_older_schema_tree_and_served_s3_requests():
+    # The tree includes the two approved shared report phrases. Judge pins stay frozen.
     paths = (
         path
         for path in sorted(ROOT.rglob("*"))
@@ -121,7 +123,7 @@ def test_frozen_older_schema_tree_and_served_s3_requests():
         and path.name != "description-no-discernment-block.txt"
     )
     assert sha(b"".join(str(p.relative_to(ROOT)).encode() + p.read_bytes() for p in paths)) == (
-        "833bc26860f3ef4c25ad4a83523bf9361ee4a531e27885ca18995e2841d2a7bb"
+        "85ddfb35b73137a2cd1a0f0fcd3e7a5f91fb9f845807c05b3a140c8d62416385"
     )
     requests = []
     for protected in (False, True):
@@ -159,7 +161,7 @@ def test_d16_file_timing(both):
     result = score(unit.rubric, "description", case)
     assert result["item_statuses"]["des_3"] == ("no" if both else "yes")
     actual = request(unit, "description", task=1)
-    old = request(compile_unit(selected_files(), RUBRIC, BINDING), "description", task=1)
+    old = request(s4_unit(False), "description", task=1)
     if both:
         assert old == actual
         return
@@ -175,7 +177,9 @@ def test_d16_file_timing(both):
     schema = json.dumps(actual["response_format"])
     assert "File timing applies: list an act when" not in schema
     sentence = "File timing applies: list an act before and after the AI writes the file."
-    assert schema.count(sentence) == 8
+    assert schema.count(sentence) == 7
+    assert "An act counts before and after the AI writes the file." in schema
+    assert "An act on the style of the AI's replies" not in schema
 
 
 @pytest.mark.parametrize(("leak", "level"), [("final", 3), ("chat", 4), ("none", 5)])
@@ -247,6 +251,7 @@ def test_s4_catalogue_and_export_name():
 @pytest.mark.parametrize(
     ("dim", "body", "schema"),
     [
+        ("description", "description-d16.txt", "description-d16.schema.json"),
         ("delegation", "delegation-d16.txt", "delegation-d16.schema.json"),
         ("discernment", "discernment-d16.txt", "discernment-d16-rows.schema.json"),
     ],
@@ -283,7 +288,7 @@ def test_protected_description_keeps_removal_border():
     unit = s4_unit(True, ["description", "diligence"])
     actual = request(unit, "description", task=1)["messages"][0]["content"]
     full = request(s4_unit(True), "description", task=1)["messages"][0]["content"]
-    source = unit.rubric.prose["description_d13"].decode()
+    source = unit.rubric.prose["description_d16"].decode()
     section = source[source.index("Fixes and new directions") : source.index("Limits on the AI")]
     block = unit.rubric.prose["description_no_discernment"].decode()
     border = selected_bytes(unit.rubric, {"prose": "protected", "block": "P2"}).decode()
@@ -324,3 +329,17 @@ def test_frozen_s3_subset_requests():
         sha(b"".join(requests))
         == "cd5fee1d43836592520adfe40478e71b6baf7bd1f9f76281c060633464f8c1bf"
     )
+
+
+@pytest.mark.parametrize("dimensions", [None, ["description"]])
+def test_late_ask_first_and_specific_requirement(dimensions):
+    from test_engine_draft13 import case_for, score
+
+    unit = s4_unit(False, dimensions)
+    case = case_for("description", 1)
+    trace = {row["id"]: row for row in case["packet"]["trace"]}
+    trace["M4"]["body"] = "Ask me first."
+    case["answers"]["description"].update(des_ask_first=["M4"], des_specific_requirements=["M5"])
+    statuses = score(unit.rubric, "description", case)["item_statuses"]
+    assert statuses["des_13"] == "yes"
+    assert statuses["des_20"] == ("no" if dimensions is None else "yes")

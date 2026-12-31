@@ -159,36 +159,36 @@
   ],
   "description_contract": {
     "prose": {
-      "description_d13": {
-        "file": "src/aiw_research/schemas/steps_v6/description-d13.txt",
-        "block": "document",
-        "sha256": "5616cc18e6b45f5db09780b1c8fead355f4f9e7fcf66ff1bd3066987134605ef"
-      },
       "description_d13_output": {
         "file": "src/aiw_research/schemas/steps_v6/description-d13-output.txt",
         "block": "document",
         "sha256": "a3181a7264531c93af5016f669fcf6778664d5f337cbfab46b0c9eb3e54adf49"
+      },
+      "description_d16": {
+        "file": "src/aiw_research/schemas/steps_v6/description-d16.txt",
+        "block": "document",
+        "sha256": "9edbb6ce3a81000cd3b300f4a6478ac1164c654aaeb828f9546b9d67497f6b87"
       }
     },
     "wire": {
-      "file": "src/aiw_research/schemas/steps_v6/description-d13.schema.json",
+      "file": "src/aiw_research/schemas/steps_v6/description-d16.schema.json",
       "block": "document",
-      "sha256": "8cbb56d1c30649890260d27fb7a79a556d11e2d2f384a7dc9c8592f870414757"
+      "sha256": "9b3f616c0bad764f06eb820b0144ea94b1178ef63956aa43fe77ae6bd3eff680"
     },
     "generation": {
-      "file": "src/aiw_research/schemas/rubrics/study1-draft13-generation.json",
+      "file": "src/aiw_research/schemas/rubrics/study1-draft16-description-generation.json",
       "block": "document",
-      "sha256": "e5fdec349e418e366a39ff67e6beed2d0a7a805aed31eefeb171c934d5118b3c"
+      "sha256": "9cc78d653c906ddba98e0a98140bfc9d23964d0126ef50fd65cbf3f4545cfd54"
     },
     "derive": {
-      "file": "src/aiw_research/schemas/steps_v6/description-d13.derive.txt",
+      "file": "src/aiw_research/schemas/steps_v6/draft16.derive.txt",
       "block": "document",
-      "sha256": "c07682ae768f54dd0dbb9265f6c477a9f250bc63d9e4278389bf59b5f72dc171"
+      "sha256": "3832edea10e4954f3d77701d0aa8b8584f1787d988aeda6c4201a1c6838eb4fa"
     },
     "coverage": {
-      "file": "src/aiw_research/schemas/steps_v6/description-d13.coverage.txt",
+      "file": "src/aiw_research/schemas/steps_v6/draft16.coverage.txt",
       "block": "document",
-      "sha256": "931a3a94f5a23b1746b5f32774e4e0481bf2134c52a4b49577007110b40f2c94"
+      "sha256": "4486c5cff8f14c4cb4b17a67995712f67740663fbee34f5693bff53fda262877"
     },
     "changes": {
       "file": "src/aiw_research/schemas/steps_v6/changes-d13.txt",
@@ -203,7 +203,7 @@
         "effect": {
           "kind": "block_level_5"
         },
-        "prose": "description_d13"
+        "prose": "description_d16"
       }
     ]
   },
@@ -250,7 +250,7 @@
     "generation": {
       "file": "src/aiw_research/schemas/rubrics/study1-draft16-generation.json",
       "block": "document",
-      "sha256": "519ab8d43de08574c9103f75edaae42a40a7e5583f33bea196d7132c64aaff09"
+      "sha256": "2bddd3f0813801eab1151b80949cbdf6332cba598b6763c5f424cda261046996"
     }
   },
   "exclude_items": [

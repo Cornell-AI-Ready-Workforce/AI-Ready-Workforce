@@ -67,7 +67,7 @@ def catalogue(entries, snapshot, spec) -> dict[str, bytes]:
                  variant.prose["description_no_discernment"].decode(), "````", "",
                  "## Schema descriptions", ""]
         for name, field in schema["properties"].items():
-            if "File timing applies:" in field.get("description", ""):
+            if name == "des_ask_first" or "File timing applies:" in field.get("description", ""):
                 lines.append(f"- `{name}` {field['description']}")
         result["description-no-discernment.md"] = ("\n".join(lines) + "\n").encode()
         result["index.md"] += (

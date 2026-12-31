@@ -127,7 +127,7 @@
   "tier": "hard"
  },
  "question": "Directs the next piece of work on an AI draft",
- "phrase": "told the AI which part of its draft the next piece of work should use",
+ "phrase": "told the AI to use its draft for the next piece of work",
  "nested_in": null,
  "chain": null,
  "focus": false,

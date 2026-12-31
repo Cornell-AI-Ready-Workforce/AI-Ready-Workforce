@@ -28,6 +28,13 @@ def resolve_body(entry, snapshot):
         entry["opportunity_need"] = snapshot["opportunity_needs"][entry["id"]]
     if entry["id"] == "dil_9" and snapshot and "source_exclusions" in snapshot:
         entry["item"] = dict(entry["item"], exclude=snapshot["source_exclusions"])
+    if snapshot and snapshot["id"] == "s4":
+        if entry["id"] == "des_13":
+            entry["item"]["filters"].remove("before_file")
+            del entry["policy"]["filters"]["before_file"]
+            entry["policy"]["tier_profiles"] = []
+        if entry["id"] == "des_21":
+            entry["item"]["prose"] = "description_d16"
     return entry
 
 

@@ -152,10 +152,15 @@ A new section or deliverable that uses a whole draft can count for `del_11`.
 A named check on a thing that matters can use `request_email` for `dil_9`,
 even if the source binding excluded it.
 
-The unit declaration controls Description timing. When the unit includes
-Description and omits Discernment, the compiler removes the `before_file`
-filter from the eight timed Description items. The judge receives the matching
-section and schema sentences. A unit with both dimensions keeps per-file timing.
+Draft 16 pins its own Description prompt and schema. Code never drops an
+instruction to ask first, list assumptions, flag doubt or push back (`des_13`)
+because of file timing. When the unit scores Discernment, the judge applies
+file timing to reply style within that item. Code keeps the `before_file`
+filter on the other seven timed Description items. Without Discernment,
+all eight accept acts before and after the AI writes the file.
+
+The shared report phrases for `del_10` and `del_11` cover decisions on draft
+content and use of a whole draft. They apply across snapshots.
 
 With protected facts and the removal step selected, the Description replacement
 keeps the separate protected-content rule. When the unit omits the removal step,

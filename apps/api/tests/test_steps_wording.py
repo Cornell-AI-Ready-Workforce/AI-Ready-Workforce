@@ -30,7 +30,7 @@ UNIT = {WEAK: {"question": "Checks the vendor list twice", "phrase": "checked th
 # sha256 of the af_steps rows and af_steps_line of every 1, 2 and 3 new study1 tiered steps, computed with the
 # engine phrases before the wording overlay.
 # Regenerate: print the digest in the test below; it also locks the engine questions, AF_PHRASES and NESTED_IN.
-ENGINE_AF_SHA256 = "db7b1427e842ff455fd729e534f3297bf2dbf713c2fd16ed8394795cf12bb49b"
+ENGINE_AF_SHA256 = "4dad2945cdea0e42a640d92cff01e54b2a21c7a913668676c83e3b9bbf888277"
 
 
 def records(rubric, new):

@@ -75,7 +75,7 @@ List each pair in which the AI reports a fact, a problem or an option, in a mess
 | Field | Value |
 | --- | --- |
 | question | Acts on something the AI found |
-| phrase | made a decision on something the AI found |
+| phrase | made a decision on something the AI found or wrote |
 
 ## Used by
 

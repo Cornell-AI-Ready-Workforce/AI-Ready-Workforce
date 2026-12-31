@@ -59,8 +59,15 @@ def check_library(unit: ScoringUnit) -> None:
             resource = files('aiw_scoring').joinpath('schemas/library/snapshots', f'{path.stem}.json')
             if not resource.is_file():
                 raise ScoringUnitError(f'scoring_library_snapshot_unknown:{path}')
-            if hashlib.sha256(resource.read_bytes()).hexdigest() != pin.get('sha256'):
+            raw = resource.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != pin.get('sha256'):
                 raise ScoringUnitError(f'scoring_library_snapshot_pin_mismatch:{path}')
+            # Draft 16 has its own Description plan. Detect a mixed engine before
+            # the compiler compares the individual dimensions of the two plans.
+            contract = data.get('candidates_contract')
+            plan = json.loads(raw).get('generation_plan')
+            if plan and isinstance(contract, dict) and contract.get('generation') != plan:
+                raise ScoringUnitError('scoring_library_plan_mismatch')
     try:
         compile_unit({path: text for path, text in unit.files.items() if path != unit.wording},
                      unit.rubric, unit.binding, unit.dimensions)
