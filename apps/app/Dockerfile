@@ -23,7 +23,21 @@ ENV NEXT_PUBLIC_AIW_TELEMETRY_ENABLED=${NEXT_PUBLIC_AIW_TELEMETRY_ENABLED}
 
 RUN --mount=type=cache,target=/app/.next/cache npm run build
 
-FROM ${NODE_IMAGE} AS runner
+FROM ${NODE_IMAGE} AS runtime-files
+
+# Install only the server libraries, certificates and Alpine package records.
+# Neither the build tools nor a shell belong in the running image.
+RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp && \
+    apk --root /runtime --initdb --no-cache --keys-dir /etc/apk/keys \
+        --repositories-file /etc/apk/repositories add \
+        alpine-release alpine-baselayout-data ca-certificates-bundle libstdc++ libgcc musl
+
+FROM scratch AS runner
+
+COPY --from=runtime-files /runtime/ /
+COPY --from=runtime-files /usr/local/bin/node /nodejs/bin/node
+
+ENV PATH=/nodejs/bin
 
 ARG GIT_SHA
 ARG BUILD_ID
@@ -49,5 +63,5 @@ EXPOSE 3000
 ENV KEEP_ALIVE_TIMEOUT=310000
 
 USER 65532:65532
-ENTRYPOINT ["/usr/local/bin/node"]
+ENTRYPOINT ["/nodejs/bin/node"]
 CMD ["server.js"]

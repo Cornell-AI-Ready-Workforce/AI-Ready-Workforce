@@ -138,10 +138,13 @@ def test_api_and_app_dockerfiles_are_production_shaped():
         app_dockerfile, re.MULTILINE,
     )
     assert app_dockerfile.count("FROM ${NODE_IMAGE} AS base") == 1
-    assert app_dockerfile.count("FROM ${NODE_IMAGE} AS runner") == 1
+    assert "FROM ${NODE_IMAGE} AS runtime-files" in app_dockerfile
+    assert "FROM scratch AS runner" in app_dockerfile
     runner = app_dockerfile.split("AS runner", 1)[1]
+    assert "COPY --from=runtime-files /runtime/ /" in runner
+    assert "COPY --from=runtime-files /usr/local/bin/node /nodejs/bin/node" in runner
     assert "USER 65532:65532" in runner
-    assert 'ENTRYPOINT ["/usr/local/bin/node"]' in runner
+    assert 'ENTRYPOINT ["/nodejs/bin/node"]' in runner
     assert "npm ci" in app_dockerfile
     # Keep-alive must exceed the ALB idle timeout (300s): a target that closes
     # idle connections first produces intermittent ELB-generated 502s.
