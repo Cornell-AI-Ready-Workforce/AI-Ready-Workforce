@@ -23,9 +23,9 @@ NUL = SECRET + "\u0000"
 # Stored statuses outside the declared sets: each must print as other, its text absent.
 STRANGE = ("alice_smith", "carol_jones")
 EXPECTED = [
-    P + "report on a completed current run, no served feedback 15; required 8, not_required 2, preview 2, unread 1, "
+    P + "report on a completed current run, no served feedback 16; required 8, not_required 3, preview 2, unread 1, "
         "other_protocol 2",
-    P + "  not_required, session scored, current run score job completed: 2; judge checkpoints held 0",
+    P + "  not_required, session scored, current run score job completed: 3; judge checkpoints held 0",
     P + "  other_protocol, session scored, current run score job completed: 2; judge checkpoints held 0",
     P + "  preview, session scored, current run score job completed: 2; judge checkpoints held 0",
     P + "  required, session other, current run score job completed: 1; judge checkpoints held 0",
@@ -130,6 +130,7 @@ def _seed(conn) -> list[str]:
         # not_required: self_reflection Task 1, and a self_reflection preview, which steps_records reads as Task 1.
         seed.scored("tenant_a", policy=reflection, jobs=["completed"], task=1),
         seed.scored("tenant_a", policy=reflection, jobs=["completed"], task=2, preview=True),
+        seed.scored("tenant_a", policy={"study_exit": True}, jobs=["completed"], task=2),
         # preview: an ai_feedback staff family preview, marked on the participant row or on the session row only.
         seed.scored("tenant_a", jobs=["completed"], task=1, preview=True),
         seed.scored("tenant_a", jobs=["completed"], session_preview=True),

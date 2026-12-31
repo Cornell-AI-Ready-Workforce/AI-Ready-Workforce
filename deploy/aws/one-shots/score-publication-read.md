@@ -1,6 +1,6 @@
 # Score publication read (no schema change)
 
-Last verified: 2026-12-25
+Last verified: 2026-12-31
 
 `score-publication-read.sql` is read only and ends in `ROLLBACK`. It counts
 the sessions whose score is available while its feedback is unpublished: the
@@ -38,7 +38,7 @@ buckets follow the serve decision in `steps_scoring.score_steps`.
 | --- | --- |
 | `other_protocol` | `score_results.scoring_protocol` is not `steps_v1`. Before `steps_v1`, the served event was written only when the candidate opened the debrief, and the serving code refuses these sessions, so the repair cannot serve them. |
 | `unread` | The stored `sessions.policy` text holds a `\u0000` escape. The file does not parse it: a parse fails and can quote the value. |
-| `not_required` | `sessions.policy` `feedback_condition` is `self_reflection`, and no non-preview `assessment_participants` row of the session has `attempt_index` 2 (Task 1). Task 1 of the self-reflection condition serves no feedback instance by design. |
+| `not_required` | The session policy sets `study_exit` to true, or the condition is `self_reflection` and no non-preview participant row has `attempt_index` 2. Both cases omit feedback by design. |
 | `preview` | A staff family preview: the session's `assessment_participants` row or its `sessions` row has `is_preview`, as `session_timebox_sweep` reads it. An open-entry tryout session is not a preview and stays in `required`. |
 | `required` | Every other session. A missing `feedback_condition` is `ai_feedback`, as `_session_feedback_condition` reads it. |
 
@@ -132,8 +132,8 @@ shape (one breakdown line per bucket, session status and job status, in
 byte order):
 
 ```text
-score-publication-read: report on a completed current run, no served feedback 15; required 8, not_required 2, preview 2, unread 1, other_protocol 2
-score-publication-read:   not_required, session scored, current run score job completed: 2; judge checkpoints held 0
+score-publication-read: report on a completed current run, no served feedback 16; required 8, not_required 3, preview 2, unread 1, other_protocol 2
+score-publication-read:   not_required, session scored, current run score job completed: 3; judge checkpoints held 0
 score-publication-read:   other_protocol, session scored, current run score job completed: 2; judge checkpoints held 0
 score-publication-read:   preview, session scored, current run score job completed: 2; judge checkpoints held 0
 score-publication-read:   required, session other, current run score job completed: 1; judge checkpoints held 0

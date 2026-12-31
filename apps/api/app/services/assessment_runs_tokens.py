@@ -9,6 +9,9 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from uuid import UUID
 
+from fastapi import HTTPException
+
+from app.schemas.sessions import Session
 from app.core.config import get_settings
 from app.core.token_secrets import get_assessment_token_secret
 
@@ -63,6 +66,36 @@ def _completion_code(session_id: UUID | str) -> str:
     return f"{COMPLETION_CODE_PREFIX}-{body[:4]}-{body[4:8]}"
 
 
+def _study_completion(tenant_id: str | None, run_id: UUID | str | None) -> tuple[str | None, str | None] | None:
+    from app.repositories.org_study_completion import org_study_completion
+
+    if not run_id:
+        return None
+    configured = org_study_completion(tenant_id, run_id) if tenant_id else None
+    if configured is not None:
+        return configured
+    settings = get_settings()
+    if settings.study_entry_run_id:
+        try:
+            if UUID(str(run_id)) == UUID(settings.study_entry_run_id):
+                return settings.study_completion_redirect_url, settings.study_completion_code
+        except ValueError:
+            return None
+    return None
+
+
+def _require_survey_url(url: str | None) -> str:
+    parts = urlsplit(url or "")
+    if not url or parts.scheme != "https" or not parts.hostname:
+        raise HTTPException(503, "study_redirect_unavailable")
+    return url
+
+
+def require_transfer_study_return(tenant_id: str, run_id: UUID) -> None:
+    completion = _study_completion(tenant_id, run_id)
+    _require_survey_url(completion[0] if completion else None)
+
+
 def panel_completion_for_session(
     *,
     session_id: UUID | str,
@@ -86,25 +119,12 @@ def panel_completion_for_session(
         return None, None
     if attempt_role == ASSESSMENT_ATTEMPT_ROLE_BASELINE:
         return None, None
-    settings = get_settings()
-    from app.repositories.org_study_completion import org_study_completion
-
-    org_completion = org_study_completion(tenant_id, run_id) if tenant_id and run_id else None
-    redirect_url = settings.study_completion_redirect_url
-    configured_code = settings.study_completion_code
-    is_study_run = False
-    if org_completion is not None:
-        is_study_run = True
-        redirect_url, configured_code = org_completion
-    elif settings.study_entry_run_id is not None and run_id is not None:
-        try:
-            is_study_run = UUID(str(run_id)) == UUID(settings.study_entry_run_id)
-        except ValueError:
-            is_study_run = False
+    completion = _study_completion(tenant_id, run_id)
     terminal = attempt_role == ASSESSMENT_ATTEMPT_ROLE_FINAL_MEMO or (
         attempt_role == ASSESSMENT_ATTEMPT_ROLE_SINGLE and task_count == 1
     )
-    if is_study_run and terminal:
+    if completion is not None and terminal:
+        redirect_url, configured_code = completion
         if redirect_url:
             parts = urlsplit(redirect_url)
             dynamic_query_keys = {
@@ -133,6 +153,19 @@ def panel_completion_for_session(
             )
         return configured_code or _completion_code(session_id), None
     return _completion_code(session_id), None
+
+
+def transfer_study_redirect(session: Session, participant: dict[str, Any]) -> str:
+    # A minted code cannot replace the post-survey or reconnect its two responses.
+    ref = (participant.get("launch_metadata") or {}).get("external_ref") or {}
+    if not all(ref.get(key) for key in ("participant_id", "assignment_id", "project_id")):
+        raise HTTPException(409, "study_reference_missing")
+    _, url = panel_completion_for_session(
+        session_id=session.id, policy=session.policy, run_id=participant["run_id"],
+        attempt_role=participant["attempt_role"], task_count=2, external_ref=ref,
+        tenant_id=session.tenant_id,
+    )
+    return _require_survey_url(url)
 
 
 def _launch_link_expired(payload: dict[str, Any]) -> bool:

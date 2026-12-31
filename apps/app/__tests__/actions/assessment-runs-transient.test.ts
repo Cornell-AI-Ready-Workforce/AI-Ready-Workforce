@@ -94,6 +94,45 @@ describe("debrief loader", () => {
     expect(await loadAssessmentDebrief(SESSION)).toEqual(RETRYABLE_DEBRIEF)
   })
 
+  it.each([false, true])("reads the study exit without waiting for a score (saved=%s)", async (saved) => {
+    bindCookies()
+    const status = {
+      session_id: SESSION, attempt_index: 2, study_exit: true, required: !saved,
+      recorded: saved ? { rating: 3 } : null,
+      completion_redirect_url: saved ? "https://survey.example.test/return" : undefined,
+    }
+    client.mockReturnValue({
+      getAssessmentDebrief: vi.fn().mockRejectedValue(apiError(409, "study_exit")),
+      getSelfAssessment: vi.fn().mockResolvedValue(status),
+    })
+    expect(await loadAssessmentDebrief(SESSION)).toMatchObject({
+      state: "self_assessment", debrief: null, selfAssessment: status, studyExitUrl: status.completion_redirect_url,
+    })
+  })
+
+  it("keeps a failed study return read out of the report wait", async () => {
+    bindCookies()
+    client.mockReturnValue({
+      getAssessmentDebrief: vi.fn().mockRejectedValue(apiError(409, "study_exit")),
+      getSelfAssessment: vi.fn().mockRejectedValue(apiError(503, "study_redirect_unavailable")),
+    })
+    const snapshot = await loadAssessmentDebrief(SESSION)
+    expect(snapshot).toMatchObject({ state: "error", studyExitReadFailed: true, error: null })
+    expect(snapshot.retryable).toBeUndefined()
+  })
+
+  it.each([null, "http://example.test"])("refuses an invalid study return %s", async (url) => {
+    bindCookies()
+    client.mockReturnValue({
+      getAssessmentDebrief: vi.fn().mockRejectedValue(apiError(409, "study_exit")),
+      getSelfAssessment: vi.fn().mockResolvedValue({
+        session_id: SESSION, attempt_index: 2, study_exit: true, required: false,
+        recorded: { rating: 3 }, completion_redirect_url: url,
+      }),
+    })
+    expect((await loadAssessmentDebrief(SESSION)).state).toBe("error")
+  })
+
   // The rating read beside the scoring-job read during the wait.
   const waitingRead = (
     getSelfAssessment: () => Promise<unknown>,

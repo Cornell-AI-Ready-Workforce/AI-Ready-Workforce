@@ -1,6 +1,6 @@
 # Product specification
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2026-12-31
 
 ## Product scope
 
@@ -127,7 +127,9 @@ boxes; its report is a terminal report.
 
 One **Begin Task 2** action records the reflection and usefulness answer, then launches Task 2. It requires valid answers and a selected option. Treatment receives its scored report first; control waits for the Task 1 score only when the bonus flag is enabled. Reloads reuse recorded answers; score readiness never launches the next task automatically. The bonus flag defaults off. With the flag enabled, both arms show the approved reminder and control shows its rounded overall score. On a `steps_v1` family, control shows its rounded overall score with the flag on or off; the wait for the score applies only with the flag on.
 
-All arms receive Task 2 cards, followed by the Adaptive Flexibility line when available. Task 2 feedback uses only Task 2 evidence and has no top tip. Comparison headings say **Change after feedback** for treatment and **Change between tasks** for control. Terminal reports ask **How useful was the feedback on this page?** using the same five choices and their own Submit action.
+By default all arms receive Task 2 cards, followed by the Adaptive Flexibility line when available. Task 2 feedback uses only Task 2 evidence and has no top tip. Comparison headings say **Change after feedback** for treatment and **Change between tasks** for control. Terminal reports ask **How useful was the feedback on this page?** using the same five choices and their own Submit action.
+
+Panel runs with `transfer_study_project_id` require two tasks, randomized assignment and the improvement bonus. The policy is fixed at creation. Entry requires the matching Connect project and a configured HTTPS survey return. Each participant has an equal chance of `self_reflection` or `ai_feedback_chat`. Both groups see their Task 1 overall score and reflect. After Task 2, saving the self-assessment returns the participant to the survey with the three stored Connect identifiers and the final session ID. Reloading repeats the return. Scoring continues for research and bonus calculation. The participant receives no Task 2 score, report, chat or usefulness question.
 
 Implementation: [reflection form](apps/app/components/candidate/self-reflection-form.tsx),
 [reflection view](apps/app/components/candidate/session-reflection-view.tsx),

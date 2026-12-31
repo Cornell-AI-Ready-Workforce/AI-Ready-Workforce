@@ -42,9 +42,6 @@ from app.schemas.assessments import (
     AssessmentRunScoreRetryItem,
     AssessmentRunScoreRetryResponse,
 )
-from app.schemas.run_arms import (
-    FeedbackCondition,
-)
 from app.schemas.score_protocols import SCORING_PROTOCOL_RETIRED, StepsSessionRecord, frozen_scoring_protocol
 from app.schemas.contracts import ScoreResult
 from app.schemas.sessions import (
@@ -99,7 +96,12 @@ from app.repositories.store import store
 from app.services.assessment_launch_insert import insert_launch_session, require_launchable_family
 from app.services.assessment_launch_tokens import closed_employee_digest
 from app.services.assessment_reentry import require_launch_accessible, seed_reentered_session
-from app.services.assessment_runs_assignment import _FEEDBACK_CONDITIONS, _assign_randomized_feedback_condition, launch_feedback_condition
+from app.services.assessment_runs_assignment import (
+    _assigned_feedback_condition,
+    _assign_randomized_feedback_condition,
+    _session_feedback_condition,
+    launch_feedback_condition,
+)
 from app.services.assessment_runs_access import (
     _raise_if_participant_revoked,
     assessment_participant_expired,
@@ -149,6 +151,7 @@ from app.services.assessment_runs_tokens import (
     _launch_link_expired,
     _new_launch_token,
     panel_completion_for_session,
+    transfer_study_redirect,
 )
 # Submit creates the score job. The age gate gives submit time to finish before
 # recovery checks for a missing job.
@@ -1049,21 +1052,6 @@ def revoke_assessment_participant(
     ), closure_changed or projection_changed
 
 
-def _session_feedback_condition(session: Session) -> FeedbackCondition:
-    value = (
-        session.policy.get("feedback_condition")
-        if isinstance(session.policy, dict)
-        else None
-    )
-    # Sessions minted before the feedback-condition RCT ran the AI-feedback
-    # journey, so runtime gates preserve that behavior when the key is absent.
-    if value is None:
-        return "ai_feedback"
-    if value in _FEEDBACK_CONDITIONS:
-        return value
-    raise ValueError(f"unsupported feedback condition: {value}")
-
-
 def _session_attempt_index(
     session: Session,
     participant_payload: dict[str, Any],
@@ -1072,30 +1060,6 @@ def _session_attempt_index(
     if value is None:
         value = participant_payload.get("attempt_index")
     return int(value) if value is not None else None
-
-
-def _assigned_feedback_condition(
-    *,
-    participant_payload: dict[str, Any],
-    run_payload: dict[str, Any] | None,
-    run_policy: AssessmentRunPolicy,
-    tenant_id: str,
-) -> str:
-    source_session_id = participant_payload.get("source_session_id")
-    if source_session_id:
-        source_session = session_repository.get_session(UUID(str(source_session_id)))
-        if source_session is None or source_session.tenant_id != tenant_id:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Task 2 source session is unavailable for condition inheritance.",
-            )
-        return _session_feedback_condition(source_session)
-    if run_policy.condition_assignment == "fixed" or run_payload is None:
-        return run_policy.feedback_condition
-    assignment = participant_payload.get("feedback_condition")
-    if assignment not in _FEEDBACK_CONDITIONS:
-        raise RuntimeError("randomized_feedback_condition_assignment_missing")
-    return assignment
 
 
 def _launch_assessment_session_for_participant(
@@ -1300,6 +1264,7 @@ def _launch_assessment_session_for_participant(
             participant_id=UUID(str(participant_payload["id"])),
             tenant_id=tenant_id,
             two_tasks=len(selected_attempts) > 1,
+            transfer_study=run_policy.transfer_study_project_id is not None,
         )
         participant_payload = {
             **participant_payload,
@@ -1347,6 +1312,7 @@ def _launch_assessment_session_for_participant(
         source_session = session_repository.get_session(UUID(str(participant_payload["source_session_id"])))
         # Source existence and tenant ownership were checked during condition inheritance.
         improvement_bonus = bool(source_session.policy.get("improvement_bonus", False))
+    study_exit = run_policy.transfer_study_project_id is not None and attempt_role == ASSESSMENT_ATTEMPT_ROLE_FINAL_MEMO
     session = Session(
         tenant_id=tenant_id,
         task_family_id=task_family.id,
@@ -1364,15 +1330,16 @@ def _launch_assessment_session_for_participant(
             "feedback_condition": feedback_condition,
             "improvement_bonus": improvement_bonus,
             "panel_study": bool((run_payload or {}).get("panel_study")),
+            **({"study_exit": True} if study_exit else {}),
             "is_preview": is_preview,
             "workspace_runtime": "candidate_workspace",
             "direct_edit_capability_version": "1.0",
             "dictation_mode": "internal_test" if is_preview else "participant",
             "cowork_brief": cowork_brief,
             "preflight_inherited_from_attempt_1": bool(inherited_preflight),
-            "candidate_feedback_visibility": candidate_feedback_visibility,
+            "candidate_feedback_visibility": "none" if study_exit else candidate_feedback_visibility,
             # COPY? Provisional candidate-facing feedback timing detail.
-            "candidate_feedback_visibility_detail": (
+            "candidate_feedback_visibility_detail": None if study_exit else (
                 "Private developmental feedback is available after scoring; "
                 "staff can access the internal report."
             ),
@@ -1590,6 +1557,8 @@ def _steps_prior_record(session: Session) -> StepsSessionRecord | None:
 def get_assessment_debrief(*, session_id: UUID, tenant_id: str, candidate_id: str) -> AssessmentDebrief:
     participant_payload, session = _candidate_assessment(session_id, tenant_id=tenant_id, candidate_id=candidate_id)
     refuse_retired_session(session)
+    if session.policy.get("study_exit"):
+        raise HTTPException(409, "study_exit")
     feedback_condition = _session_feedback_condition(session)
     if (
         feedback_condition == "self_reflection"
@@ -1749,6 +1718,7 @@ def _self_assessment_attempt_index(session: Session, participant_payload: dict[s
 
 def _self_assessment_status(
     *, participant_payload: dict[str, Any], session: Session, events: list[dict[str, Any]],
+    survey_url: str | None = None,
 ) -> SelfAssessmentStatus:
     recorded_event = next(
         (event for event in events if event.get("event_type") == "self_assessment_submitted"), None,
@@ -1759,8 +1729,13 @@ def _self_assessment_status(
         and attempt_index == 1
         and any(event.get("event_type") == "self_reflection_submitted" for event in events)
     )
+    study_exit = bool(session.policy.get("study_exit"))
     return SelfAssessmentStatus(
         session_id=session.id,
+        study_exit=study_exit,
+        completion_redirect_url=(
+            (survey_url or transfer_study_redirect(session, participant_payload)) if study_exit and recorded_event else None
+        ),
         # Zero marks an unresolved legacy attempt without adding a rating gate.
         attempt_index=attempt_index if attempt_index is not None else 0,
         required=attempt_index is not None and recorded_event is None and not opened,
@@ -1804,6 +1779,8 @@ def record_self_assessment(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="self_assessment_already_recorded")
     if not current.required:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="self_assessment_closed")
+    # Resolve once before the write so a configuration failure leaves the rating retryable.
+    survey_url = transfer_study_redirect(session, participant_payload) if current.study_exit else None
     inserted = session_repository.append_events(
         session_id,
         [{"event_type": "self_assessment_submitted", "payload": {"rating": rating, "comment": comment}}],
@@ -1814,6 +1791,7 @@ def record_self_assessment(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="self_assessment_already_recorded")
     return _self_assessment_status(
         participant_payload=participant_payload, session=session, events=session_repository.list_events(session_id),
+        survey_url=survey_url,
     )
 
 
@@ -2050,6 +2028,8 @@ def record_feedback_reaction(
         )
     require_candidate_session_accessible(session)
     refuse_retired_session(session)
+    if session.policy.get("study_exit"):
+        raise HTTPException(409, "feedback_reaction_not_available")
     # The scored report must be ready.
     if (
         session.status not in {"submitted", "scored"}

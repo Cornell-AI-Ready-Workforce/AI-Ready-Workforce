@@ -10,7 +10,7 @@
 -- not lift FORCE ROW LEVEL SECURITY, so it sees registered tenants only.
 -- Buckets, first match: other_protocol is a score result whose scoring_protocol is not steps_v1 (the serve refuses
 -- it); unread is a session whose stored policy text holds a \u0000 escape, which is not parsed; not_required is a
--- self_reflection session (sessions.policy feedback_condition) on Task 1 (no non-preview participant row with
+-- transfer study exit or a self_reflection session on Task 1 (no non-preview participant row with
 -- attempt_index 2); preview is a staff family preview (a preview participant row or sessions.is_preview); required is
 -- every other session, open-entry tryout sessions included.
 -- The job is the score job of the current run (score_runs.job_id), which a requeue would run again.
@@ -86,6 +86,7 @@ BEGIN
         tenants := tenants + 1;
         FOR item IN SELECT CASE WHEN x.scoring_protocol IS DISTINCT FROM 'steps_v1' THEN 'other_protocol'
                     WHEN x.unread THEN 'unread'
+                    WHEN x.study_exit THEN 'not_required'
                     WHEN x.feedback_condition = 'self_reflection' AND NOT x.task2 THEN 'not_required'
                     WHEN x.preview THEN 'preview'
                     ELSE 'required' END AS bucket,
@@ -97,6 +98,7 @@ BEGIN
                     WHEN 'retrying' THEN 'retrying' WHEN 'running' THEN 'running' ELSE 'other' END END AS job_status,
                 count(*) AS n, count(*) FILTER (WHERE x.held) AS held, count(*) FILTER (WHERE x.held_any) AS held_any
             FROM (SELECT s.status, res.scoring_protocol, strpos(s.policy::text, nul) > 0 AS unread,
+                    CASE WHEN strpos(s.policy::text, nul) = 0 THEN s.policy ->> 'study_exit' = 'true' END AS study_exit,
                     CASE WHEN strpos(s.policy::text, nul) = 0 THEN s.policy ->> 'feedback_condition' END
                         AS feedback_condition,
                     -- The Task index of steps_records._packet_inputs: preview and single sessions are Task 1.

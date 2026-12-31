@@ -8,7 +8,7 @@
  "apps/api/app/repositories/sql_store.py": 33316,
  "apps/api/app/schemas/contracts.py": 54410,
  "apps/api/app/services/ai_collaboration_signals.py": 45960,
- "apps/api/app/services/assessment_runs.py": 77467,
+ "apps/api/app/services/assessment_runs.py": 76927,
  "apps/api/app/services/assistant.py": 26698,
  "apps/api/app/services/calibration_sample.py": 21854,
  "apps/api/app/services/candidate_workspace.py": 52286,

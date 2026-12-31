@@ -761,6 +761,8 @@ export interface SelfAssessmentRecord {
 }
 
 export interface SelfAssessmentStatus {
+  study_exit?: boolean
+  completion_redirect_url?: string | null
   session_id: string
   attempt_index: number
   required: boolean

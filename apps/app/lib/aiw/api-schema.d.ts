@@ -4555,6 +4555,8 @@ export interface components {
              */
             oral_defense_required: boolean;
             pilot_findings?: components["schemas"]["PilotFindingsNarrative"] | null;
+            /** Transfer Study Project Id */
+            transfer_study_project_id?: string | null;
         };
         /** AssessmentRunPolicyPatch */
         AssessmentRunPolicyPatch: {
@@ -10622,6 +10624,8 @@ export interface components {
         SelfAssessmentStatus: {
             /** Attempt Index */
             attempt_index: number;
+            /** Completion Redirect Url */
+            completion_redirect_url?: string | null;
             recorded: components["schemas"]["SelfAssessmentRecord"] | null;
             /** Required */
             required: boolean;
@@ -10630,6 +10634,11 @@ export interface components {
              * Format: uuid
              */
             session_id: string;
+            /**
+             * Study Exit
+             * @default false
+             */
+            study_exit: boolean;
         };
         /** SelfReflectionAnswers */
         SelfReflectionAnswers: {

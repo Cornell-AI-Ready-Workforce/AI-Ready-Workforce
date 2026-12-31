@@ -81,7 +81,7 @@ function candidateErrorResponse(
     if (upstreamCode) {
       errorCode = upstreamCode
     }
-    if (payload.detail === "feedback_withheld" || payload.detail === "self_assessment_required") {
+    if (payload.detail === "feedback_withheld" || payload.detail === "self_assessment_required" || payload.detail === "study_exit") {
       errorCode = payload.detail
     }
     // L541-2: the stored score is retired. The state is final; the raw detail

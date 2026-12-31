@@ -16,7 +16,7 @@ A failed card call before the last attempt fails the job with
 steps_cards_call_failed, which the worker retries; a card call stopped by the job deadline fails it
 with job_runtime_exceeded. Any other CardsError, or a failed or deadline-stopped call on the last
 attempt, serves the levels with empty cards and card_check "failed". A self_reflection
-Task 1 gets no cards and no served feedback. Each gateway reply that names its model leaves one
+Task 1 and a transfer study exit get no cards and no served feedback. Each gateway reply that names its model leaves one
 llm_calls row without prompt or answer text, so no certainty or confidence value reaches
 llm_calls. The row is priced from its token counts with the LIVE provider's catalog.
 """
@@ -66,6 +66,7 @@ from app.schemas.score_protocols import (
 )
 from app.schemas.sessions import Session
 from app.services.feedback_assistant import CARD_REWRITE_REQUEST
+from app.services.score_publication import feedback_required
 from app.services.feedback_instances import first_served_feedback, serve_feedback_instance
 from app.services.feedback_labels import feedback_labels_from_snapshot
 from app.services.feedback_prose import WRITING_STANDARD
@@ -263,7 +264,8 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
     kind = "four dimension levels" if len(order) == 4 else "levels of " + ", ".join(order)
     interpretation = Interpretation(summary=f"steps_v1 {label}: {kind} from binary steps.")
     condition = _session_feedback_condition(session)
-    if records.task == 1 and condition == "self_reflection":
+    if not feedback_required(feedback_condition=condition, attempt_index=records.task,
+                             study_exit=session.policy.get("study_exit", False)):
         return result, interpretation, None
     _persist_score_job_stage(job, "summarizing")
     cards = _write_cards(scored, resolved, records, session.instrument_snapshot, context, job, wording)
@@ -331,7 +333,10 @@ def resumed_steps_report(job: JobRunModel, session: Session, *, attempt_index: i
     served = first_served_feedback(tenant_id=job.tenant_id, session_id=session.id)
     if served is not None and served[0]["score_run_id"] != current["id"]:
         raise ValueError("steps_served_run_mismatch")
-    if served is None and not (attempt_index == 1 and _session_feedback_condition(session) == "self_reflection"):
+    if served is None and feedback_required(
+        feedback_condition=_session_feedback_condition(session), attempt_index=attempt_index,
+        study_exit=session.policy.get("study_exit", False),
+    ):
         if session.status == "submitted":
             return None
         raise RuntimeError("steps_feedback_not_served")

@@ -23,6 +23,7 @@ export default async function SessionFeedbackPage({
 
   const [{ id }, { score_job_id }] = await Promise.all([params, searchParams])
   const snapshot = await loadAssessmentDebrief(id, score_job_id)
+  if (snapshot.studyExitUrl) redirect(snapshot.studyExitUrl)
   if (snapshot.debrief?.next_attempt_session_id) {
     redirect(`/session/${snapshot.debrief.next_attempt_session_id}`)
   }

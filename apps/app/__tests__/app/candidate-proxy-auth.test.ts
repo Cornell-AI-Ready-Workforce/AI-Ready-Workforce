@@ -123,7 +123,7 @@ describe("candidate API proxy authentication", () => {
     })
   })
 
-  it.each(["feedback_withheld", "self_assessment_required"])("preserves the debrief gate %s", async (detail) => {
+  it.each(["feedback_withheld", "self_assessment_required", "study_exit"])("preserves the debrief gate %s", async (detail) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ detail }, { status: 409 })))
     const response = await getCandidateDebrief(new Request("https://app.test/api/candidate/session-1/debrief"), {
       params: Promise.resolve({ sessionId: "session-1" }),

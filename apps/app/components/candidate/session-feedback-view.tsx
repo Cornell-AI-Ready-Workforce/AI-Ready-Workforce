@@ -18,6 +18,7 @@ import { stepsChatFor } from "@/components/candidate/card-report"
 import { StepsReportLayout } from "@/components/candidate/steps-report-layout"
 import { StepsReportSections, StepsReportTop } from "@/components/candidate/steps-report"
 import { FeedbackWait } from "@/components/candidate/feedback-wait"
+import { StudyExitSelfAssessment } from "@/components/candidate/study-exit"
 import { REACTION_FAILED_ERROR, TerminalReactionStep } from "@/components/candidate/terminal-reaction-step"
 import { useScoreWait } from "@/components/candidate/use-score-wait"
 import { Button } from "@/components/ui/button"
@@ -349,6 +350,16 @@ export function SessionFeedbackView({
   // a slow/failed refresh can't surface a stale completion state.
 
   if (snapshot.state === "retired") return <FeedbackRetired page="feedback" />
+
+  // `restart` also releases the held error read, so the refreshed read can show.
+  if (snapshot.state === "error" && snapshot.studyExitReadFailed) {
+    return <StudyExitSelfAssessment sessionId={sessionId} onRefresh={wait.restart} />
+  }
+
+  const rating = snapshot.selfAssessment
+  if (snapshot.state === "self_assessment" && rating?.study_exit) {
+    return <StudyExitSelfAssessment sessionId={sessionId} />
+  }
 
   if (snapshot.state === "pending" || snapshot.state === "self_assessment") {
     return <FeedbackWait snapshot={snapshot} sessionId={sessionId} wait={wait} />

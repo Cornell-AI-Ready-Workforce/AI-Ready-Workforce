@@ -49,7 +49,8 @@ def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: s
     epoch = func.floor(cast(cast(func.pg_snapshot_xmax(func.pg_current_snapshot()), String), Numeric) / 4294967296)
     with get_session_for_tenant(tenant_id) as db:
         query = select(session.policy["source_session_id"].as_string(),
-                       session.policy["assessment_participant_id"].as_string()).where(
+                       session.policy["assessment_participant_id"].as_string(),
+                       session.policy["study_exit"].as_boolean()).where(
             session.tenant_id == tenant_id, session.id == session_id,
             session.status.in_(["submitted", "scored"]),
         )
@@ -63,7 +64,10 @@ def post_submit_poll_version(session_id: str, *, tenant_id: str, candidate_id: s
         # Active sessions need lazy finalization; unpublished debriefs return 409.
         if context is None:
             return None
-        source_id, participant_id = context
+        source_id, participant_id, study_exit = context
+        # The study exit contains a live survey redirect. Always resolve it on reload.
+        if study_exit and endpoint == "self-assessment":
+            return None
         links = db.execute(select(participant.id, participant.run_id, participant.source_session_id,
                                   participant.launch_metadata["next_attempt_participant_id"].as_string(),
                                   participant.revoked_at).where(

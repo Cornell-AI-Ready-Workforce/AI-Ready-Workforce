@@ -35,9 +35,9 @@ class ScorePublication:
         return self.score_available and self.feedback != "unpublished"
 
 
-def feedback_required(*, feedback_condition: str, attempt_index: int | None) -> bool:
-    """A self-reflection Task 1 serves no feedback instance; every other scored session serves one."""
-    return not (feedback_condition == "self_reflection" and attempt_index == 1)
+def feedback_required(*, feedback_condition: str, attempt_index: int | None, study_exit: bool = False) -> bool:
+    """Control baselines and the transfer study exit receive scores without feedback cards."""
+    return not study_exit and not (feedback_condition == "self_reflection" and attempt_index == 1)
 
 
 def score_publication(
@@ -78,7 +78,8 @@ def session_score_publication(
     job_status: str | None,
 ) -> ScorePublication:
     """The publication state of one session; reads the served event only when a served feedback can decide."""
-    required = feedback_required(feedback_condition=feedback_condition, attempt_index=attempt_index)
+    required = feedback_required(feedback_condition=feedback_condition, attempt_index=attempt_index,
+                                 study_exit=session.policy.get("study_exit", False))
     served = score_available and required and feedback_served(tenant_id=session.tenant_id, session_id=session.id)
     return score_publication(score_available=score_available, served=served, required=required, job_status=job_status)
 

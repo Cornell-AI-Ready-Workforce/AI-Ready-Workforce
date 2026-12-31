@@ -1,0 +1,99 @@
+/**
+ * The study exit on /feedback: a run that ends without a report asks for the
+ * Task 2 self-assessment with no promise of feedback, then refreshes once so
+ * the server page can redirect to the survey. It never polls for a score.
+ */
+
+import { act } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
+
+const { mockSubmitSelfAssessment, mockRefresh } = vi.hoisted(() => ({
+  mockSubmitSelfAssessment: vi.fn(),
+  mockRefresh: vi.fn(),
+}))
+
+vi.mock("next/navigation", () => {
+  const router = { push: vi.fn(), refresh: mockRefresh }
+  return { useRouter: () => router }
+})
+
+vi.mock("@/actions/assessment-runs", () => ({
+  launchNextAssessmentAttemptAction: vi.fn(),
+  submitFeedbackReactionAction: vi.fn(),
+  submitSelfReflectionAction: vi.fn(),
+  submitSelfAssessmentAction: mockSubmitSelfAssessment,
+}))
+
+import type { AssessmentDebriefSnapshot } from "@/actions/assessment-runs"
+import { SessionFeedbackView } from "@/components/candidate/session-feedback-view"
+
+const RATE: AssessmentDebriefSnapshot = {
+  state: "self_assessment",
+  debrief: null,
+  selfAssessment: { session_id: "session-2", attempt_index: 2, required: true, recorded: null, study_exit: true },
+  participantId: null,
+  organizationId: null,
+  error: null,
+}
+
+describe("study exit", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    mockSubmitSelfAssessment.mockReset()
+    mockRefresh.mockReset()
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 200 })))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it("asks for the self-assessment with no feedback, report or scoring text, and does not poll", async () => {
+    render(<SessionFeedbackView sessionId="session-2" snapshot={RATE} />)
+
+    const question = "How well do you think you did on the task?"
+    expect(screen.getByRole("heading", { level: 1, name: question })).toBeInTheDocument()
+    expect(screen.getByRole("radiogroup", { name: question })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save self-assessment" })).toBeEnabled()
+    expect(screen.getByRole("main")).not.toHaveTextContent(/feedback|report|evaluating|reviewing/i)
+
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(fetch).not.toHaveBeenCalled()
+    expect(mockRefresh).not.toHaveBeenCalled()
+  })
+
+  it("saves the rating, then refreshes once and does not poll", async () => {
+    mockSubmitSelfAssessment.mockResolvedValue({ ok: true, status: null, error: null })
+    render(<SessionFeedbackView sessionId="session-2" snapshot={RATE} />)
+
+    fireEvent.click(screen.getByRole("radio", { name: "4" }))
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save self-assessment" })))
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+
+    expect(mockSubmitSelfAssessment).toHaveBeenCalledExactlyOnceWith("session-2", { rating: 4, comment: null })
+    expect(mockRefresh).toHaveBeenCalledOnce()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("shows the rating read error with Refresh, then the form once a read succeeds", async () => {
+    const failed: AssessmentDebriefSnapshot = { ...RATE, state: "error", selfAssessment: null, studyExitReadFailed: true }
+    const { rerender } = render(<SessionFeedbackView sessionId="session-2" snapshot={failed} />)
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Your self-assessment couldn’t be loaded. Refresh and try again.")
+    expect(screen.getByRole("main")).not.toHaveTextContent(/feedback|report|evaluating|reviewing|unavailable/i)
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(fetch).not.toHaveBeenCalled()
+    expect(mockRefresh).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
+    expect(mockRefresh).toHaveBeenCalledOnce()
+
+    rerender(<SessionFeedbackView sessionId="session-2" snapshot={RATE} />)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save self-assessment" })).toBeEnabled()
+  })
+})

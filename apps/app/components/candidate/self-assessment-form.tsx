@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { cn } from "@/lib/utils"
 
 // The self-assessment both arms answer in the score wait card (owner mock-up
 // 2026-10-16, layout A, wording W1). The report, or the control arm's score,
@@ -82,8 +83,19 @@ export function SelfAssessmentPart({
 
 // `ready` changes only the button text. The wait card keeps this form at one
 // place in its tree, so a choice or comment survives the 3 s refresh polls and
-// the move from grading to ready.
-export function SelfAssessmentForm({ sessionId, ready }: { sessionId: string; ready: boolean }) {
+// the move from grading to ready. `standalone` is the form as a page's only
+// content: the question is the page heading, and no rule separates it from a
+// status region above.
+export function SelfAssessmentForm({
+  sessionId,
+  ready,
+  standalone = false,
+}: {
+  sessionId: string
+  ready: boolean
+  standalone?: boolean
+}) {
+  const Question = standalone ? "h1" : "p"
   const router = useRouter()
   const id = useId()
   const [rating, setRating] = useState<number | null>(null)
@@ -125,11 +137,11 @@ export function SelfAssessmentForm({ sessionId, ready }: { sessionId: string; re
   }
 
   return (
-    <div className="mt-2 flex flex-col gap-4 border-t border-[var(--color-border-default)] pt-6">
+    <div className={cn("flex flex-col gap-4", !standalone && "mt-2 border-t border-[var(--color-border-default)] pt-6")}>
       <div className="flex flex-col gap-2">
-        <p id={questionId} className="text-[17px] font-medium leading-[1.4] text-[var(--color-heading)]">
+        <Question id={questionId} className="text-[17px] font-medium leading-[1.4] text-[var(--color-heading)]">
           {QUESTION}
-        </p>
+        </Question>
         <RadioGroup
           value={rating}
           onValueChange={(value) => setRating(value as number)}

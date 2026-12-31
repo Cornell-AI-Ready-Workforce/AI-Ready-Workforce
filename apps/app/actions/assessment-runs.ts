@@ -14,6 +14,7 @@ import {
   getScoringJobForSession,
   isTransientReadError,
   scoringStageOf,
+  studyExitDestination,
   waitingSelfAssessment,
   type AssessmentDebriefSnapshot,
   type ScoringStage,
@@ -231,12 +232,15 @@ export async function loadAssessmentDebrief(
           reflectionPath: `/session/${sessionId}/reflection`,
         }
       }
-      if (error.errorDetail === "self_assessment_required" && client && jwt) {
+      const studyExit = error.errorDetail === "study_exit"
+      if ((error.errorDetail === "self_assessment_required" || studyExit) && client && jwt) {
         try {
+          const selfAssessment = await client.getSelfAssessment(jwt, sessionId)
           return {
             state: "self_assessment",
             debrief: null,
-            selfAssessment: await client.getSelfAssessment(jwt, sessionId),
+            selfAssessment,
+            studyExitUrl: studyExit ? studyExitDestination(selfAssessment, sessionId) : undefined,
             participantId: null,
             organizationId: null,
             error: null,
@@ -244,10 +248,17 @@ export async function loadAssessmentDebrief(
           }
         } catch (readError) {
           if (isScoringProtocolRetired(readError)) return RETIRED_DEBRIEF
+          const message = loaderError(readError)
+          if (studyExit && (isTransientReadError(readError) || !(readError instanceof AiwApiError))) {
+            return {
+              state: "error", debrief: null, selfAssessment: null, studyExitReadFailed: true,
+              participantId: null, organizationId: null, error: null,
+            }
+          }
           if (isTransientReadError(readError)) return RETRYABLE_DEBRIEF
           return {
             state: "error", debrief: null, selfAssessment: null,
-            participantId: null, organizationId: null, error: loaderError(readError),
+            participantId: null, organizationId: null, error: message,
           }
         }
       }

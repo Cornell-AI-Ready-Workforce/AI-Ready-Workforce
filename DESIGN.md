@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2026-12-31
 
 ## 0. Sources and precedence
 
@@ -197,6 +197,10 @@ border that shifts layout. Matrices retain their keyboard grid behavior.
 ### Error pages
 
 Rules: `apps/app/lib/error-page-copy.ts`, `apps/app/lib/error-page-html.ts`, `apps/app/__tests__/app/not-found-page.test.tsx`.
+
+### Transfer study exit
+
+The final task in a transfer study shows the self-assessment alone in a centered card. Its question is the page heading. Saving returns the participant to the post-survey. Omit the scoring steps, report instructions, report and feedback reaction.
 
 ### Moves report
 

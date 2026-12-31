@@ -105,6 +105,7 @@ class AssessmentRunPolicy(BaseModel):
     condition_assignment: ConditionAssignment = "randomized"
     # On for every new run (owner decision 2026-09-08); frozen per session at launch.
     improvement_bonus: bool = True
+    transfer_study_project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class AssessmentRunPolicyPatch(BaseModel):
@@ -308,6 +309,8 @@ class SelfAssessmentStatus(BaseModel):
     attempt_index: int
     required: bool
     recorded: SelfAssessmentRecord | None
+    study_exit: bool = Field(default=False, exclude_if=lambda value: not value)
+    completion_redirect_url: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class SelfReflectionRequest(BaseModel):

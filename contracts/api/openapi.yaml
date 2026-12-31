@@ -11040,6 +11040,12 @@ components:
           type: boolean
           title: Improvement Bonus
           default: true
+        transfer_study_project_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Transfer Study Project Id
       type: object
       title: AssessmentRunPolicy
     AssessmentRunPolicyPatch:
@@ -21920,6 +21926,15 @@ components:
           anyOf:
           - $ref: '#/components/schemas/SelfAssessmentRecord'
           - type: 'null'
+        study_exit:
+          type: boolean
+          title: Study Exit
+          default: false
+        completion_redirect_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Completion Redirect Url
       type: object
       required:
       - session_id

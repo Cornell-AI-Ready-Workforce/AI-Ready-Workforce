@@ -13,7 +13,18 @@ export function isTransientReadError(error: unknown): boolean {
   return error instanceof AiwApiError ? error.status >= 500 : error instanceof AiwTransportError
 }
 
-export type SelfAssessmentReadResult = SelfAssessmentStatus | { state: "error" }
+export type SelfAssessmentReadResult = SelfAssessmentStatus | { state: "error"; study_exit?: never }
+
+export function studyExitDestination(status: SelfAssessmentStatus, sessionId: string): string | undefined {
+  if (!status.study_exit || status.session_id !== sessionId || status.attempt_index !== 2 ||
+    status.required === Boolean(status.recorded)) {
+    throw new Error("invalid_study_exit")
+  }
+  if (!status.recorded) return undefined
+  const url = status.completion_redirect_url
+  if (!url || !url.startsWith("https://") || !URL.canParse(url)) throw new Error("invalid_study_redirect")
+  return url
+}
 
 export interface AssessmentDebriefSnapshot {
   /**
@@ -32,6 +43,8 @@ export interface AssessmentDebriefSnapshot {
   scoringStage?: ScoringStage | null
   /** Set only on `withheld`. */
   reflectionPath?: string | null
+  studyExitUrl?: string
+  studyExitReadFailed?: true
   /** Set only on an `error` from a transient read (isTransientReadError): the view keeps polling (issue #395). */
   retryable?: true
   // Undefined means the loader does not know the slug for this render.

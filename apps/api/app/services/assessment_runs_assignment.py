@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import secrets
+from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -13,6 +14,9 @@ from app.models.assessments import (
     AssessmentParticipantModel,
 )
 
+from app.repositories.runtime import session_repository
+from app.schemas.contracts import AssessmentRunPolicy
+from app.schemas.sessions import Session
 from app.schemas.run_arms import (
     ConditionAssignment,
     FeedbackCondition,
@@ -44,6 +48,7 @@ def _assign_randomized_feedback_condition(
     participant_id: UUID,
     tenant_id: str,
     two_tasks: bool,
+    transfer_study: bool,
 ) -> FeedbackCondition:
     with get_session_for_current_tenant() as db:
         rows = db.execute(
@@ -74,7 +79,8 @@ def _assign_randomized_feedback_condition(
             )
 
         # Stored randomized one-task runs retain ai_feedback (L550).
-        assignment: FeedbackCondition = secrets.choice(_FEEDBACK_CONDITIONS) if two_tasks else "ai_feedback"
+        arms: tuple[FeedbackCondition, ...] = ("self_reflection", "ai_feedback_chat") if transfer_study else _FEEDBACK_CONDITIONS
+        assignment: FeedbackCondition = secrets.choice(arms) if two_tasks else "ai_feedback"
 
         updated = db.execute(
             update(AssessmentParticipantModel)
@@ -93,3 +99,42 @@ def _assign_randomized_feedback_condition(
             )
         db.commit()
         return assignment
+
+
+def _session_feedback_condition(session: Session) -> FeedbackCondition:
+    value = (
+        session.policy.get("feedback_condition")
+        if isinstance(session.policy, dict)
+        else None
+    )
+    # Sessions minted before the feedback-condition RCT ran the AI-feedback
+    # journey, so runtime gates preserve that behavior when the key is absent.
+    if value is None:
+        return "ai_feedback"
+    if value in _FEEDBACK_CONDITIONS:
+        return value
+    raise ValueError(f"unsupported feedback condition: {value}")
+
+
+def _assigned_feedback_condition(
+    *,
+    participant_payload: dict[str, Any],
+    run_payload: dict[str, Any] | None,
+    run_policy: AssessmentRunPolicy,
+    tenant_id: str,
+) -> str:
+    source_session_id = participant_payload.get("source_session_id")
+    if source_session_id:
+        source_session = session_repository.get_session(UUID(str(source_session_id)))
+        if source_session is None or source_session.tenant_id != tenant_id:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Task 2 source session is unavailable for condition inheritance.",
+            )
+        return _session_feedback_condition(source_session)
+    if run_policy.condition_assignment == "fixed" or run_payload is None:
+        return run_policy.feedback_condition
+    assignment = participant_payload.get("feedback_condition")
+    if assignment not in _FEEDBACK_CONDITIONS:
+        raise RuntimeError("randomized_feedback_condition_assignment_missing")
+    return assignment

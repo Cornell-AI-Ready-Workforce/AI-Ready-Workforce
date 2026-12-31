@@ -68,6 +68,7 @@ from app.services.assessment_runs_records import (
     _update_active_participant,
 )
 from app.services.assessment_runs_tokens import (
+    require_transfer_study_return,
     _hash_token,
     _launch_expires_at,
     _new_launch_token,
@@ -120,6 +121,11 @@ def create_assessment_run(
     with (get_session_for_current_tenant() if owns_transaction else nullcontext(db)) as db:
         task_family = _published_task_family(task_family_id, tenant_id=tenant_id, db=db)
         selected_attempts = _selected_attempt_keys(task_family, attempt_keys)
+        if policy.transfer_study_project_id is not None and not (
+            panel_study and len(selected_attempts) == 2
+            and policy.condition_assignment == "randomized" and policy.improvement_bonus
+        ):
+            raise HTTPException(409, "transfer_study_requires_two_randomized_panel_tasks_with_bonus")
         refusal = run_arm_refusal(len(selected_attempts), policy.condition_assignment, policy.feedback_condition)
         if refusal:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=refusal)
@@ -165,6 +171,8 @@ def update_assessment_run(
                     detail="assessment run is closed",
                 )
             current_policy = AssessmentRunPolicy.model_validate(row.policy or {})
+            if current_policy.transfer_study_project_id is not None:
+                raise HTTPException(409, "transfer_study_policy_locked")
             changes = policy_patch.model_dump(exclude_none=True)
             policy = current_policy.model_copy(update=changes)
             if {"feedback_condition", "condition_assignment"} & changes.keys():
@@ -301,6 +309,11 @@ def create_assessment_participant(
     if run_payload is None or run_payload.get("tenant_id", run_payload.get("organization_id")) != tenant_id:
         raise HTTPException(404, "Assessment run not found")
     run = AssessmentRun.model_validate(run_payload)
+    project = run.policy.transfer_study_project_id
+    if project is not None:
+        if (external_ref or {}).get("project_id") != str(project):
+            raise HTTPException(404, "assessment link not found")
+        require_transfer_study_return(tenant_id, run_id)
     if run.status == "closed":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="assessment run is closed")
     task_family = (_published_task_family(UUID(str(run.task_family_id)), tenant_id=tenant_id, db=db) if db is not None else _task_family_for_run(run_payload, tenant_id=tenant_id))
