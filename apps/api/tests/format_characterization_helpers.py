@@ -77,6 +77,7 @@ def selected(artifact):
                "payload": {"deliverable_key": "output", "actor_type": "candidate", "artifact_id": artifact["artifact_id"],
                            "artifact_revision_id": artifact["latest_revision_id"]}}]
     with patch("app.services.cowork_brief.workspace_service.list_artifacts", return_value=[current]), \
+            patch("app.services.workspace_deliverable_artifacts.get_session_for_tenant"), \
             patch("app.services.workspace_deliverable_artifacts.read_workspace_artifact_lineage", return_value=([], {origin_id: origin})):
         return select_cowork_submission_snapshot(snapshot, session_id=SESSION_ID, tenant_id="tenant_a", events=events)[0]
 
