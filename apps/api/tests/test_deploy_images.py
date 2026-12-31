@@ -134,14 +134,14 @@ def test_api_and_app_dockerfiles_are_production_shaped():
         "uvicorn"
     )
     assert re.search(
-        r"^ARG NODE_IMAGE=public\.ecr\.aws/docker/library/node:26\.15\.1-bookworm-slim@sha256:[0-9a-f]{64}$",
+        r"^ARG NODE_IMAGE=public\.ecr\.aws/docker/library/node:26\.15\.1-alpine@sha256:[0-9a-f]{64}$",
         app_dockerfile, re.MULTILINE,
     )
     assert app_dockerfile.count("FROM ${NODE_IMAGE} AS base") == 1
-    assert re.search(
-        r"^FROM gcr\.io/distroless/nodejs26-debian13:nonroot@sha256:[0-9a-f]{64} AS runner$",
-        app_dockerfile, re.MULTILINE,
-    )
+    assert app_dockerfile.count("FROM ${NODE_IMAGE} AS runner") == 1
+    runner = app_dockerfile.split("AS runner", 1)[1]
+    assert "USER 65532:65532" in runner
+    assert 'ENTRYPOINT ["/usr/local/bin/node"]' in runner
     assert "npm ci" in app_dockerfile
     # Keep-alive must exceed the ALB idle timeout (300s): a target that closes
     # idle connections first produces intermittent ELB-generated 502s.

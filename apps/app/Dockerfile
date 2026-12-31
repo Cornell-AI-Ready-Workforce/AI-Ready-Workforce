@@ -1,4 +1,4 @@
-ARG NODE_IMAGE=public.ecr.aws/docker/library/node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
+ARG NODE_IMAGE=public.ecr.aws/docker/library/node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 
 FROM ${NODE_IMAGE} AS base
 
@@ -23,7 +23,7 @@ ENV NEXT_PUBLIC_AIW_TELEMETRY_ENABLED=${NEXT_PUBLIC_AIW_TELEMETRY_ENABLED}
 
 RUN --mount=type=cache,target=/app/.next/cache npm run build
 
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runner
+FROM ${NODE_IMAGE} AS runner
 
 ARG GIT_SHA
 ARG BUILD_ID
@@ -48,4 +48,6 @@ EXPOSE 3000
 # server has already closed (intermittent ELB 502s otherwise).
 ENV KEEP_ALIVE_TIMEOUT=310000
 
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/node"]
 CMD ["server.js"]
