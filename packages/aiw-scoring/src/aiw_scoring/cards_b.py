@@ -28,11 +28,10 @@ from aiw_scoring.cards_b_data import (
     check_ids,
     display_facts,
     make_data,
-    make_prompt,
     parse_acts,
     top_tip,
 )
-from aiw_scoring.cards_b_prompts import CardsError, load_card_prompts, render_prompt
+from aiw_scoring.cards_b_prompts import CardsError, load_card_prompts, make_prompt, render_prompt
 from aiw_scoring.engine_runner import Transport, _Cell, _failure
 from aiw_scoring.engine_score import SessionScore, jitter_sources, run_parallel
 from aiw_scoring.prompts import calculation_fields
@@ -362,15 +361,15 @@ def write_cards(
         total,
         within / total if total else 1.0,
     )
+    next_steps = {
+        dim: block["next_step"]["step_id"] if block["next_step"] else None
+        for dim, block in data.items()
+    }
     faults = {
-        dim: data[dim]["next_step"] is not None
-        and data[dim]["next_step"]["step_id"]
-        in {row.step_id for row in card_steps(session.cells[dim], rubric.tiers) if row.tier is None}
+        dim: next_steps[dim] in {
+            row.step_id for row in card_steps(session.cells[dim], rubric.tiers) if row.tier is None
+        }
         for dim in order
     }
-    tip = top_tip(
-        {dim: data[dim]["level"] for dim in order},
-        {dim: data[dim]["next_step"] for dim in order},
-        faults,
-    )
+    tip = top_tip({dim: data[dim]["level"] for dim in order}, next_steps, faults)
     return CardsPayload(version=DATA_VERSION, cards=cards, top_tip=tip)

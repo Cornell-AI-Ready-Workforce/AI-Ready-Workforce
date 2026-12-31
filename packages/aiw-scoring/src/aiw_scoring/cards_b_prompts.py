@@ -13,8 +13,11 @@ caller passes them in, so each text keeps one source.
 import json
 import re
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from importlib.resources import files
+
+import fastjsonschema
 
 CHECKS = (
     "steps",
@@ -138,4 +141,47 @@ def render_prompt(rules: str, data, task: str) -> str:
         + json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str)
         + "\n## Task\n"
         + task
+    )
+
+
+def make_prompt(data, prompts, writing_standard: str) -> dict:
+    """System text, user text, the step-specialized schema and its validator."""
+    labels = data["feedback_labels"]
+    system = render_labels(
+        "\n".join(
+            (
+                "## Rules",
+                prompts.rules,
+                writing_standard,
+                "## Definitions",
+                prompts.definitions,
+                "## Examples",
+                prompts.examples,
+                "## Output",
+                prompts.output,
+            )
+        ),
+        labels,
+    )
+    schema = deepcopy(prompts.schema)
+    step_ids = [step["step_id"] for step in data["steps"]]
+
+    def replace(node):
+        if isinstance(node, list):
+            for item in node:
+                replace(item)
+        elif isinstance(node, dict):
+            if isinstance(node.get("description"), str):
+                node["description"] = render_labels(node["description"], labels)
+            if "step_id" in node.get("properties", {}):
+                node["properties"]["step_id"]["enum"] = list(step_ids)
+            for item in node.values():
+                replace(item)
+
+    replace(schema)
+    return dict(
+        system=system,
+        user=render_prompt("", data, prompts.request),
+        schema=schema,
+        validate=fastjsonschema.compile(deepcopy(schema), use_default=False),
     )

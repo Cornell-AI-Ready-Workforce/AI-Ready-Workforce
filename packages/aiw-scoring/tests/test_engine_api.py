@@ -51,6 +51,7 @@ FIELDS = dict(
     TransportError=("name", "timeout", "certificate"),
 )
 SIGNATURES = dict(
+    affected_files="(evidence, revisions, cited) -> dict",
     read_json="(raw)",
     effective_sha256="(facts: collections.abc.Mapping) -> str",
     recovery_day_v2_pins="() -> dict[str, str]",
@@ -134,7 +135,8 @@ SEND = (
 
 def test_the_surface_exports_exactly_the_pinned_names_and_signatures():
     errors = ("BindingResolutionError", "CardsError", "RubricError", "ScoreVersionRefusal")
-    names = (*sorted(FIELDS), *errors, "ENGINE_RUBRICS", "LIBRARY_SNAPSHOT_PATH", "Transport",
+    names = (*sorted(FIELDS), *errors, "ENGINE_RUBRICS", "HAND_EDIT_STEPS",
+             "LIBRARY_SNAPSHOT_PATH", "Transport",
              *sorted(SIGNATURES))
     assert engine_api.__all__ == tuple(sorted(names))
     assert sorted(name for name in vars(engine_api) if not name.startswith("_")) == sorted(names)

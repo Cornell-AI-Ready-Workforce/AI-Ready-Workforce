@@ -11,7 +11,7 @@ from functools import lru_cache
 import logging
 from time import perf_counter
 
-from aiw_scoring.engine_api import render_prompt
+from aiw_scoring.engine_api import HAND_EDIT_STEPS, render_prompt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings
@@ -209,6 +209,16 @@ def feedback_response_schema(model, bundle):
             for child in node.values():
                 constrain(child)
     constrain(schema)
+    suggestion = schema["properties"].get("suggestion")
+    if suggestion:
+        allowed = [key for key in move_ids if key not in HAND_EDIT_STEPS]
+        if allowed:
+            for option in suggestion["anyOf"]:
+                if option["type"] == "object":
+                    option["properties"]["move_id"]["enum"] = allowed
+        else:
+            del suggestion["anyOf"]
+            suggestion["type"] = "null"
     return schema
 
 

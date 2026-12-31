@@ -16,7 +16,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from aiw_scoring.engine_api import check_facts, facts_overlay, feedback_sources, feedback_step_constraints, final_reads
+from aiw_scoring.engine_api import (
+    affected_files, check_facts, facts_overlay, feedback_sources, feedback_step_constraints, final_reads, prepare_session,
+)
 
 from app.services.feedback_assistant import feedback_reader_input
 from app.services.feedback_prompts import STEPS_CHAT_VERSION
@@ -36,7 +38,7 @@ FINAL_READ_STEPS = ("dil_6", "dil_7")
 FINAL_ACTS = {"opened": "opened", "viewed": "viewed", "person_edit": "saved", "person_restore": "saved"}
 
 def tip_kind(move_id: str) -> str:
-    """A tip on a final-read step is an action in the workspace; every other tip is a message to the AI."""
+    """Only final reads are actions in the workspace."""
     return "action" if move_id in FINAL_READ_STEPS else "message"
 
 
@@ -71,6 +73,12 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     moves = _card_moves(cards, steps_wording(unit_wording(instrument)).questions)
     for move in moves:
         move.update(feedback_step_constraints(move["move_id"], facts))
+        if move["move_id"] == "dil_5":
+            prepared = prepare_session(records, rubric=resolved.rubric, effective=facts,
+                                       dimension_order=tuple(cards))
+            revisions = {row["revision_uuid"]: row["revision_id"] for row in prepared.parsed["final"]}
+            groups = prepared.context["code_facts"]["mns_final_acts"]
+            move.update(affected_files(evidence, revisions, {act for group in groups.values() for act in group}))
     if any(move["move_id"] in FINAL_READ_STEPS for move in moves):
         review = _final_review(final_reads(records, facts=resolved.facts[1], rubric=resolved.rubric), final_files)
         for move in moves:

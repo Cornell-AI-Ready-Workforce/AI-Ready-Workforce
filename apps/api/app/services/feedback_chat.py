@@ -11,6 +11,7 @@ from copy import deepcopy
 import re
 from uuid import uuid4
 
+from aiw_scoring.engine_api import HAND_EDIT_STEPS
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import case, select, func
@@ -133,15 +134,20 @@ class ChatCheckFailure:
     span: str | None = None
 
 
+def _prompt_bundle(record):
+    """Keep timing on the model input copy. Quote checks read message bodies only."""
+    bundle = deepcopy(_validated_chat_bundle(record))
+    windows = record["message_windows"]
+    for message in bundle["messages"]:
+        if message["role"] == "candidate" and message["message_id"] in windows:
+            message.update(windows[message["message_id"]])
+    return bundle
+
+
 def build_chat_prompt(served_text: str, record, history: list[dict]) -> str:
     from app.services.steps_chat import steps_reader_input
 
-    bundle = _validated_chat_bundle(record)
-    windows = record["message_windows"]
-    data = steps_reader_input(bundle, served_text, record.get("cards", {}))
-    for message in data["messages"]:
-        if message["role"] == "candidate" and message["message_id"] in windows:
-            message.update(windows[message["message_id"]])
+    data = steps_reader_input(_prompt_bundle(record), served_text, record.get("cards", {}))
     data["history"] = [{key: message[key] for key in ("id", "role", "text")} for message in history[:-1]]
     question = {key: history[-1][key] for key in ("id", "role", "text")} if history else None
     return render_prompt("", data, CHAT_REQUEST + "\n" + json.dumps(question, ensure_ascii=False))
@@ -207,7 +213,10 @@ def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, 
                     regex_requested, model_suggested)
     outcome = ExampleOutcome()
     replacement_counts = [0]
-    if reply.suggestion:
+    if reply.suggestion and reply.suggestion.move_id in HAND_EDIT_STEPS:
+        reply.suggestion = None
+        outcome = ExampleOutcome(first="local", result="withheld")
+    elif reply.suggestion:
         tip, outcome = check_example(reply.suggestion, bundle, provider, context, replacement_counts)
         reply.suggestion = ChatTip.model_validate(tip.model_dump()) if tip else None
         if tip and tip.move_id not in reply.move_ids:
@@ -297,7 +306,7 @@ def _check_reply(content, *, bundle, history, call_id) -> ChatReply | ChatCheckF
            for line in card.get("did_well", []) + card.get("improve", [])):
         logger.warning("feedback_chat_check_failed failure_code=filtered check=repeats_card_line reply_id=%s", call_id)
         return ChatCheckFailure("repeats_card_line", "filtered")
-    if reply.suggestion and reply.suggestion.move_id not in moves:
+    if reply.suggestion and reply.suggestion.move_id not in moves and reply.suggestion.move_id not in HAND_EDIT_STEPS:
         logger.warning("feedback_chat_check_failed failure_code=invalid_reference check=suggestion_move_unknown reply_id=%s", call_id)
         return ChatCheckFailure("suggestion_move_unknown", "invalid_reference")
     return reply
@@ -482,7 +491,7 @@ def _reply_inputs(db, *, session_id, tenant_id, message_id):
     delivered_history = [{"id": row.id, "role": row.role, "text": row.text} for row in history
                          if row.status == "delivered" and row.created_at <= message.created_at]
     prompt = build_chat_prompt(served[1]["text"], record, delivered_history)
-    bundle = deepcopy(_validated_chat_bundle(record))
+    bundle = _prompt_bundle(record)
     bundle["served_feedback"] = {"text": served[1]["text"], "cards": record.get("cards", {})}
     return prompt, bundle, delivered_history
 

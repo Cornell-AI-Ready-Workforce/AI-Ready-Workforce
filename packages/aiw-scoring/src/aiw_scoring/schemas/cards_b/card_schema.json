@@ -56,15 +56,15 @@
             },
             "quote": {
               "type": ["string", "null"],
-              "description": "The shortest exact span of the person_text of act_id that the advice answers. Give null when act_id is null, the act has no person_text, or the step is dil_10."
+              "description": "The shortest exact span of the person_text of act_id that the advice answers. Give null when act_id is null, the act has no person_text, or the step is dil_5 or dil_10."
             },
             "why": {
               "type": "string",
-              "description": "One sentence on what the action could change in the work. For dil_10, one sentence on what the person shared and the label or rule that limits sharing."
+              "description": "One sentence on what the action could change in the work. For dil_10, one sentence on what the person shared and the label or rule that limits sharing. For dil_5, one sentence on the kind of information that the final file holds and that label or rule."
             },
             "try_message": {
               "type": ["string", "null"],
-              "description": "One or two sentences, each of at most 20 words, that you could send to the AI. Give null when the action is something to do in the workspace."
+              "description": "One or two sentences, each of at most 20 words, that you could send to the AI. Give null when the action is something to do in the workspace, or the step is dil_5 or dil_10."
             }
           },
           "required": ["step_id", "line", "act_id", "quote", "why", "try_message"],

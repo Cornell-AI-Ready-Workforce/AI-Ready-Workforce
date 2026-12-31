@@ -40,6 +40,7 @@ from aiw_scoring.binding_resolution import (
     resolve_binding,
 )
 from aiw_scoring.cards_b import CardsPayload, write_cards
+from aiw_scoring.cards_b_data import HAND_EDIT_STEPS, affected_files
 from aiw_scoring.cards_b_prompts import CardsError, label_lists, render_prompt, step_questions
 from aiw_scoring.engine_facts import effective_sha256
 from aiw_scoring.engine_final_reads import final_reads
@@ -81,6 +82,7 @@ __all__ = (
     'CardsError',
     'CardsPayload',
     'ENGINE_RUBRICS',
+    'HAND_EDIT_STEPS',
     'LIBRARY_SNAPSHOT_PATH',
     'ResolvedBinding',
     'Response',
@@ -91,6 +93,7 @@ __all__ = (
     'Task1Context',
     'Transport',
     'TransportError',
+    'affected_files',
     'card_assets_digest',
     'check_facts',
     'checkpoint_digest',

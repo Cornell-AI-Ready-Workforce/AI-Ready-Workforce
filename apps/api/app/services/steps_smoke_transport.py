@@ -111,7 +111,8 @@ def card_answer(body: bytes) -> Response:
     step = data["next_step"]
     card = dict(did_well=did_well, next_step=None if step is None else dict(
         step_id=step["step_id"], line="Do this next.", act_id=None, quote=None, why="It could help the work.",
-        try_message="Check the plan against the request."))
+        try_message=None if step["step_id"] in ("dil_5", "dil_10") else
+        "Check the plan against the request."))
     return _reply({"card": card, "review_conflicts": []})
 
 

@@ -121,3 +121,81 @@ def test_chat_tags_person_messages_from_the_event_stream():
     assert data["messages"][1]["answers"] == "platform-reply"
     assert data["messages"][3]["ai_changed_files"] == ["email"]
     assert all("window" not in row for row in record["feedback_bundle"]["messages"])
+
+
+@pytest.mark.parametrize("key", ["dis_13", "dis_14", "dil_8"])
+def test_chat_explains_hand_edits_without_suggesting_them(key):
+    from test_feedback_assistant import tip
+    from test_feedback_chat import ChatProvider, reply
+
+    bundle = steps_chat_bundle()
+    edit = dict(bundle["moves"][0], move_id=key)
+    bundle["moves"].append(edit)
+    output = reply()
+    output.update(move_ids=[key], suggestion=tip(move_id=key).model_dump())
+    provider = ChatProvider(output)
+    result = feedback_chat.generate_reply("fixture", tenant_id="tenant_a", session_id="s", call_id="c",
+                                          provider=provider, bundle=bundle, history=[dict(id="q", role="candidate", text="")])
+    assert result.status == "delivered" and result.text == output["answer"]
+    assert result.example_omitted and result.reply.move_ids == [key] and len(provider.calls) == 1
+    props = provider.calls[0][2]["response_schema"]["properties"]
+    assert key in props["move_ids"]["items"]["enum"] and key in props["flagged_move_id"]["enum"]
+    options = props["suggestion"]["anyOf"][0]["properties"]["move_id"]["enum"]
+    assert "del_6" in options and key not in options
+    bundle["moves"] = [edit]
+    schema = feedback_chat.feedback_response_schema(feedback_chat.ChatReply, bundle)
+    assert schema["properties"]["suggestion"]["type"] == "null"
+
+
+@pytest.mark.parametrize("citation,expected", [("R2", ["the plan"]), ("R3", ["the email"]), ("R1", None)])
+def test_chat_names_only_cited_final_files(monkeypatch, citation, expected):
+    records = SimpleNamespace(sessions=[dict(id="s", instrument_snapshot={})], workspace_messages=[],
+                              events=[], artifact_revisions=[])
+    evidence = steps_chat_bundle()
+    for row, role in zip(evidence["final_files"], ("primary", "email"), strict=True):
+        row["role"] = role
+    prepared = SimpleNamespace(context={"code_facts": {"mns_final_acts": {"m": [citation]}}},
+                               parsed={"final": [dict(revision_uuid="r2", revision_id="R2"),
+                                                 dict(revision_uuid="r3", revision_id="R3")]})
+    monkeypatch.setattr(steps_chat, "prepare_session", lambda *a, **kw: prepared, raising=False)
+    card = dict(key="diligence", score_out_of_5=2, did_well=[], improve=[dict(line_id="dil_5")])
+    _, data = chat_input(monkeypatch, records, compiled(demo_unit()), evidence, sections=[card])
+    assert data["moves"][0].get("affected_files") == expected
+    assert ("affected_files" in data["moves"][0]) == bool(expected)
+
+
+def test_every_example_stage_sees_chat_timing(monkeypatch):
+    from unittest.mock import Mock
+
+    from test_feedback_assistant import CONTEXT, ObservedSmoke, call_data, tip
+
+    record = steps_chat_record()
+    monkeypatch.setattr(feedback_chat, "_lock_purged", lambda *args: False)
+    monkeypatch.setattr(feedback_chat, "first_served_feedback", lambda **kw: ({}, {"text": ""}))
+    monkeypatch.setattr(feedback_chat, "_session_record", lambda *args, **kw: record)
+    question = SimpleNamespace(id="q", role="candidate", text="", status="delivered", created_at=1)
+    monkeypatch.setattr(feedback_chat, "_history", lambda *args: [question])
+    prompt, bundle, history = feedback_chat._reply_inputs(Mock(), session_id="s", tenant_id="t", message_id="q")
+    checks = 0
+
+    def mutate(purpose, payload):
+        nonlocal checks
+        if purpose.endswith("_chat"):
+            payload["suggestion"] = tip().model_dump()
+        elif purpose.endswith("_check"):
+            checks += 1
+            if checks == 1:
+                payload["checks"] = []
+            elif checks == 2:
+                payload["checks"][0]["options_allowed"] = "fail"
+
+    provider = ObservedSmoke(mutate)
+    feedback_chat.generate_reply(prompt, tenant_id=CONTEXT.tenant_id, session_id=CONTEXT.session_id,
+                                 call_id="fixture", provider=provider, bundle=bundle, history=history)
+    assert len(provider.calls) == 5
+    expected = call_data(provider.calls[0])["messages"]
+    assert any("window" in row for row in expected)
+    for call in provider.calls[1:]:
+        assert call_data(call)["bundle"]["messages"] == expected
+    assert all(call[2]["system_message"].count("Window: setup") == 1 for call in provider.calls)
+    assert all("window" not in row for row in record["feedback_bundle"]["messages"])

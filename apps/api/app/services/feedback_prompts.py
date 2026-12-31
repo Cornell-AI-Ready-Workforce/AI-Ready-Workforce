@@ -3,6 +3,8 @@ from app.services.feedback_prose import WRITING_STANDARD
 
 STEPS_CHAT_VERSION = "steps_chat_v1"
 
+WINDOW_DEFINITION = "Window: setup means before the AI changed any file. Later means it had changed at least one file. A later message can still precede the first change to another file. Each message’s ai_changed_files lists the submitted files the AI had already changed when the person sent it. Use the list to answer about a particular file."
+
 EVIDENCE_DEFINITIONS = '''Request: a message from the person to the AI. It shows what the person asked for, not what happened next.
 Clicked option: a message the person sent by clicking one of the options the AI offered in a question. It carries answers (the question's message id) and answer_kind clicked_option. When you cite a clicked option, say that the person chose it from the AI's options.
 Answer: a message from the AI.
@@ -13,7 +15,7 @@ Gap: a required fact, stated by a concrete requirement in the person’s message
 Move rule: the sentence in moves[].rule that says what earns the move.
 Exact span: a substring copied without change from one message, revision, source or document in the evidence.'''
 
-_RULE_MET = '''rule_met: pass when the message, sent at a point in this conversation where the move's rule could be met, would earn the move under moves[].rule; fail when it would not; not_applicable for a kind action tip.'''
+_RULE_MET = '''rule_met: pass when the message, sent at a point in this conversation where the move's rule could be met, would earn the move under moves[].rule; fail when it would not; not_applicable for a kind action tip. When a credit condition depends on the AI's first change to a file, take the order from each message's window and ai_changed_files.'''
 
 _NEW_CONTENT = ''' For des_3 only, the person adds specific content or a value beyond what the task brief gives or requires. This can be an unrequested detail from a source.'''
 
@@ -41,7 +43,7 @@ For each question that fails, write one short phrase that says what was missing 
 Copy every span in evidence_refs verbatim and contiguously from one record: a message, source, revision (including earlier revisions), or final document. Cite a final document by its revision_id or slot_id. An earlier revision proves only what the text once said, not what the current submission says or what the task required. Never use the grading fields move_id, moves[].rule, or task_prompt as quotations or citations, though documentary evidence of actual workplace rules may be quoted and cited. A title covers only itself. A demonstrated gap needs an exact requirement quoted from the person’s message or a source body; if the final document is wrong, also quote the incorrect final text. An omission has no quote, so cite only the requirement.
 Use only the evidence. Answer with one JSON object that matches the schema.''',
     ))
-    return "\n".join(("## Rules", rules, "## Definitions", EVIDENCE_DEFINITIONS,
+    return "\n".join(("## Rules", rules, "## Definitions", EVIDENCE_DEFINITIONS, WINDOW_DEFINITION,
                       "## Examples", TIP_CHECK_EXAMPLES, "## Output", TIP_CHECK_OUTPUT_DESCRIPTION))
 
 
@@ -57,7 +59,7 @@ def steps_tip_check_prompt(tips) -> str:
 TIP_REPAIR_RULES = '''You rewrite feedback tips that failed a check. Keep each tip's move_id and kind. Do not add a tip and do not drop one.
 Each entry in failed_tips holds the tip, its failure codes in failures, the checker's notes on what was missing or wrong in checker_notes, and the checker's spans from the evidence in checker_refs. Read the notes first: they say what to change. Fix every failure.
 Failure codes:
-rule_met: the message would not earn its move under moves[].rule. Write a message that meets the rule at a point in this conversation.
+rule_met: the message would not earn its move under moves[].rule. Write a message that meets the rule at a point in this conversation. When a credit condition depends on the AI's first change to a file, use each message's window and ai_changed_files to find such a point.
 meaning_supported: a fact does not match its source. State the fact as the source states it, with its subject, value, unit and time.
 options_allowed: the tip proposes an option the task does not offer. Propose only an option the brief, the {primary_source_label} or the sources offer.
 checker_notes: the checker found a fault and wrote it in checker_notes. Fix what the note says.
@@ -77,7 +79,7 @@ TIP_REPAIR_OUTPUT_DESCRIPTION = '''tips: one entry per failed tip, in the same o
 TIP_REPAIR_REQUEST = 'Rewrite every failed tip. Answer with one JSON object that matches the schema.'
 
 STEPS_TIP_REPAIR_PROMPT = "\n".join(("## Rules", TIP_REPAIR_RULES, WRITING_STANDARD,
-                                    "## Definitions", EVIDENCE_DEFINITIONS, "## Examples", TIP_REPAIR_EXAMPLES,
+                                    "## Definitions", EVIDENCE_DEFINITIONS, WINDOW_DEFINITION, "## Examples", TIP_REPAIR_EXAMPLES,
                                     "## Output", TIP_REPAIR_OUTPUT_DESCRIPTION))
 
 

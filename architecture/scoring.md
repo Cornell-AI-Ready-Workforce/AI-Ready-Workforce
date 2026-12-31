@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-30
+Status: canonical | Last verified: 2026-12-31
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -87,13 +87,29 @@ must judge text the AI wrote and ask for the person's reason. Asking the
 AI to repair the person's own edit does not count.
 These conditions do not change the scored answers.
 
+The chat reply, example checker, recheck and repair use the same
+message windows. Each timed person message lists the submitted files
+the AI had already changed. These fields appear only in prompt inputs.
+They supply no quotable text or score evidence.
+
+### Card next step
+
+Hand edits (`dis_13`, `dis_14` and `dil_8`) retain credit, praise and chat
+explanations but cannot appear as next steps or chat suggestions.
+After privacy warnings and other level-limiting faults,
+prefer the next missed step in a started chain, then the easiest missed
+step in rubric order. If none qualifies, the card has no next step.
+Only final reads (`dil_6` and `dil_7`) carry final review evidence.
+
 ### Card praise
 
 Each card lists up to three credited steps, hardest tier first and in
 rubric order within a tier. The second step is stronger in the pairs
 `dis_9` and `dis_10`, `dil_6` and `dil_7`, `dil_1` and `dil_9`.
 Combine a pair only when both steps have credit and each cites the same
-single action. Count repeated references to one action once. Keep the
+single person action. Use the actions visible to the writer after the
+disclosure limits below. Ignore AI and other non-person references.
+Count repeated references to one action once. Keep the
 steps separate if either cites no action or several actions, even when
 both cite the same set. For a combined pair, keep the stronger step in
 place of the weaker one even if it ranked below third. Fill any vacancy
@@ -102,6 +118,20 @@ order. This affects only praise.
 Scores and top tip selection stay the same.
 
 ### Confidentiality feedback
+
+A confirmed disclosure to the AI (`dil_10`) takes priority over protected
+content in a final file (`dil_5`). Both precede other faults. A confirmed
+final-file leak adds one missed step even when the level did not fall.
+An unknown leak retains its unassessable step only if it capped the level.
+Neither an omitted nor an inapplicable gate adds a warning. Both warnings
+leave the quote and example message fields empty. The card writer and chat
+receive the names of final files whose revisions the scorer cited for `dil_5`,
+in file order, when those revisions match submitted files.
+Describe the kind of information and the rule that limits sharing without repeating protected words.
+
+On a full first task, either warning makes Diligence the top tip at any
+level. Otherwise choose the lowest level with a next step. Break ties by
+fault, then page order. Subset and second-task reports have no top tip.
 
 When a task scores Diligence and its sharing gate (`dil_10`) confirms
 that the person sent protected content to the AI, the Diligence card

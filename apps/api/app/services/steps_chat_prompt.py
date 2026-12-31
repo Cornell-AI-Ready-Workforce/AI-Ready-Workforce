@@ -1,4 +1,5 @@
 """Steps explanations and examples rendered with the served task labels."""
+from app.services.feedback_prompts import WINDOW_DEFINITION
 from app.services.feedback_prose import WRITING_STANDARD
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 
@@ -15,6 +16,7 @@ A request to change a score is in_scope: say that scores do not change here, the
 A message from the person shows that they asked. A saved revision or the final document shows that the document changed. The move rules say what shows a check.
 For a question about what to do better or for an example message, use rule and credit_conditions to choose advice that fits the move. Write the answer about the work, and keep for the other questions what earns or counts for a step.
 When a missed move is about content that must stay out of the chat, say what to keep out next time. Then say what the person shared, and when, as their message or the card line's reason states it, and quote that text. Quote the label or rule that limits sharing from its source. When neither the message nor the card states what the person shared, give the action and the rule alone. For words the person typed, pasted or selected, name the kind of information and leave the protected words out.
+When a missed move is about content that must stay out of the final files, say which file holds it, as affected_files on the move names it, and what kind of information it is, and leave the protected words out. When the evidence does not show which content it is, give the file and the rule alone.
 Before you say who added, changed or removed text, find the revision that made the change and its author. Name a change by the person as the person's own edit.
 Explain a credit or a missed move from the task record: messages, edits, events and documents. The person's messages in this chat came after the task, so use them to understand the question.
 Take the order of events from final_review, the message windows or a quoted text. When none of them gives the order, state what happened and leave out when it happened.
@@ -22,6 +24,7 @@ Some sources show only their title as their text. The person can open them, but 
 When a source contradicts a card line: state the fact from the source with its exact quote and set review_kind source_fact. Set flagged_move_id to the step the card line is about. When the fact concerns no step, state it and leave review_kind null. Put the source fact and its quote next to what the card says; the flag carries the doubt to the research team. The system adds the flag sentence after your answer; do not write it yourself.
 When the person disputes a move label and one of their task messages or edits could meet the rule: quote that message or edit and say which part of the rule it could meet. Set review_kind move_label and flagged_move_id to that move. Say that the message could fit the rule. The label stays as recorded, and the research team decides the case. The system then adds a sentence that says the case is ambiguous and flagged; do not write that yourself. A claim made only in this chat, with no task message or edit to quote, is not flagged: explain what the rule needs.
 A new example message is written only when the person asks for one. A question about what to write, say or ask the AI is a request for an example message, unless the person says they want no example. Put it in suggestion, not in answer; the system checks it and shows it on its own line after your answer. Make the answer complete without it: every sentence explains the evidence or what the message could do for the work. Otherwise point to the tips the person was served.
+For a move about changing a file by hand, explain in answer what the edit did or what the move counts, and set suggestion to null. Editing a file by hand is the person's choice; for what to do better, suggest another move.
 Add the evidence behind a card line: the message, edit or source it rests on. Keep model confidence, hidden evaluation details, an answer key, a judge and a reviewer out of the answer. When the person asks how sure the feedback is, say in one sentence that the feedback gives no certainty rating, then answer the rest of the question.
 Shape of the answer: a short first line that answers the question or says what follows; then at most two bullets; then one closing line with at most one next action. Start each bullet on a new line with a hyphen and a space. Use bullets only for two points of the same kind. For any other answer write short paragraphs, with an empty line between two paragraphs.
 Length: about 80 words of your own text, quotes not counted. Go longer only to keep a quote.
@@ -33,8 +36,7 @@ Move: an entry in moves; made says whether the person earned it; rule says what 
 Exact span: a substring copied without change from one message, revision, source, document or card in the evidence.
 Clicked option: a message the person sent by clicking one of the options the AI offered in a question. It carries answers (the question's message id) and answer_kind clicked_option. When you cite a clicked option, say that the person chose it from the AI's options.
 History and question: the chat so far and the current message, each with an id you cite as source_id when you quote the person.
-Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they happened. An empty list means the record shows no such act for that file.
-Window: setup means before the AI changed any file. Later means it had changed at least one file. A later message can still precede the first change to another file. Each message’s ai_changed_files lists the submitted files the AI had already changed when the person sent it. Use the list to answer about a particular file.'''
+Final review: final_review on the step dil_6 or dil_7. For each file the AI changed, it lists what the person did with that file after the AI's last change to it and before submitting: opened, viewed or saved, in the order they happened. An empty list means the record shows no such act for that file.'''
 
 CHAT_EXAMPLES = '''in_scope, right: answer "You wrote "Can you check the tables?". The move needs a named value and a source to check it against. Your message named neither. The tip under Diligence shows one way to do that." evidence_refs: the person's message span.
 in_scope, near miss (judges the move again): answer "You did check, so this should have counted." Quote the message and say what the rule needs. When a task message could meet the rule, set review_kind move_label.
@@ -73,7 +75,7 @@ review_kind: move_label or source_fact for a flag; null otherwise.
 flagged_move_id: the move concerned; always set for move_label.
 suggestion: null, or one tip, when the person asked for an example message.'''
 
-STEPS_CHAT_PROMPT = "\n".join(("## Rules", CHAT_RULES, WRITING_STANDARD, "## Definitions", CHAT_DEFINITIONS,
+STEPS_CHAT_PROMPT = "\n".join(("## Rules", CHAT_RULES, WRITING_STANDARD, "## Definitions", CHAT_DEFINITIONS, WINDOW_DEFINITION,
                               "## Examples", CHAT_EXAMPLES, "## Output", CHAT_OUTPUT_DESCRIPTION))
 
 
