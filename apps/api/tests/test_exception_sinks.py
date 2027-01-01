@@ -41,23 +41,6 @@ def test_worker_failure_logs_are_sanitized(monkeypatch, error_logs, sink):
     error_logs("RuntimeError", frames=sink != "slot")
 
 
-def test_webhook_exception_details_are_sanitized(client, monkeypatch, error_logs):
-    from app.api.v1.endpoints import webhooks
-    from test_resend_webhooks import WEBHOOK_SECRET, _signed_webhook
-
-    monkeypatch.setattr(webhooks.get_settings(), "resend_webhook_secret", WEBHOOK_SECRET)
-
-    def fail(**kwargs):
-        raise webhooks.UnsupportedResendEventType(SENTINEL)
-
-    monkeypatch.setattr(webhooks, "parse_verified_resend_event", fail)
-    body, headers = _signed_webhook(svix_id="msg_sentinel", event_type="email.delivered", provider_message_id="email_sentinel")
-    response = client.post("/v1/webhooks/resend", content=body, headers=headers)
-    assert response.status_code == 200
-    assert SENTINEL not in response.text
-    error_logs("UnsupportedResendEventType")
-
-
 def test_batch_invite_and_failure_audit_logs_are_sanitized(client, admin_headers, monkeypatch, error_logs):
     from test_assessment_invite_delivery import (
         _configure_invites, _create_run_with_participants, _restore_invite_settings,

@@ -142,7 +142,6 @@ def test_stored_job_details_replace_unknown_exception_class():
 
 @pytest.mark.parametrize("detail,expected", [
     ("parent_score_finalize_failed", "parent_score_finalize_failed"),
-    ("webhook verification secret is not configured", "email_check=webhook_secret_missing"),
     ("worker health is degraded: workers=0, stale_leases=2", "workers=0; stale_leases=2"),
 ])
 def test_fixed_diagnostics_do_not_invent_exception_class(detail, expected):

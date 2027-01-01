@@ -74,16 +74,12 @@ def test_dedicated_email_runtime_is_split_by_process():
     api_env = compose["services"]["api"]["environment"]
     worker_env = compose["services"]["worker"]["environment"]
 
-    assert api_env["AIW_RESEND_WEBHOOK_SECRET"] == (
-        "${AIW_RESEND_WEBHOOK_SECRET}"
-    )
     for runtime_env in (api_env, worker_env):
         assert runtime_env["AIW_EMAIL_PROVIDER"] == "${AIW_EMAIL_PROVIDER}"
         assert runtime_env["AIW_SES_REGION"] == "${AIW_SES_REGION}"
     assert worker_env["AIW_RESEND_API_KEY"] == "${AIW_RESEND_API_KEY}"
     assert worker_env["AIW_EMAIL_FROM"] == "${AIW_EMAIL_FROM}"
     assert worker_env["AIW_APP_BASE_URL"] == "${AIW_APP_BASE_URL}"
-    assert "AIW_RESEND_WEBHOOK_SECRET" not in worker_env
 
 
 def test_api_and_app_dockerfiles_are_production_shaped():

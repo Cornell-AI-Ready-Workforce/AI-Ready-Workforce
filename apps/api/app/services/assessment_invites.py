@@ -73,24 +73,17 @@ class InviteDeliveryConfigError(InviteDeliveryError):
     error_class = "config"
 
 
-def invite_delivery_webhook_routing_supported(
-    tenant_id: str,
-    provider: EmailProvider,
-) -> bool:
-    if provider != "resend":
-        return True
-    from app.repositories.tenant_config import get_tenant_config
-
-    return get_tenant_config(tenant_id).isolation_tier != "isolated_data"
-
-
 def ensure_invite_delivery_routing_supported(
     tenant_id: str,
     provider: EmailProvider,
 ) -> None:
-    if not invite_delivery_webhook_routing_supported(tenant_id, provider):
+    if provider != "resend":
+        return
+    from app.repositories.tenant_config import get_tenant_config
+
+    if get_tenant_config(tenant_id).isolation_tier == "isolated_data":
         raise InviteDeliveryConfigError(
-            "Resend webhook routing is unavailable for isolated-data tenants"
+            "Resend delivery is unavailable for isolated-data tenants"
         )
 
 
@@ -171,11 +164,11 @@ def _email_provider(settings: Settings) -> EmailProvider:
     provider = (settings.email_provider or "").strip().lower()
     if not provider:
         raise InviteDeliveryConfigError("AIW_EMAIL_PROVIDER is not configured")
-    if provider not in {"resend", "ses"}:
-        raise InviteDeliveryConfigError(
-            "AIW_EMAIL_PROVIDER must be one of: resend, ses"
-        )
-    return provider
+    if provider == "resend":
+        return "resend"
+    if provider == "ses":
+        return "ses"
+    raise InviteDeliveryConfigError("AIW_EMAIL_PROVIDER must be one of: resend, ses")
 
 
 def email_provider_audit_label(settings: Settings | None = None) -> str:
@@ -339,12 +332,12 @@ def _ses_client(config: InviteDeliveryConfig) -> Any:
 
 def _classify_ses_error(exc: ClientError) -> InviteDeliveryError:
     response = exc.response if isinstance(exc.response, dict) else {}
-    error = response.get("Error") if isinstance(response.get("Error"), dict) else {}
-    metadata = (
-        response.get("ResponseMetadata")
-        if isinstance(response.get("ResponseMetadata"), dict)
-        else {}
-    )
+    error = response.get("Error")
+    if not isinstance(error, dict):
+        error = {}
+    metadata = response.get("ResponseMetadata")
+    if not isinstance(metadata, dict):
+        metadata = {}
     provider_error_type = str(error.get("Code") or "unknown")
     raw_status = metadata.get("HTTPStatusCode")
     provider_status = int(raw_status) if isinstance(raw_status, int) else None

@@ -76,7 +76,6 @@ class Settings(BaseSettings):
     email_provider: str | None = None
     resend_api_key: str | None = None
     email_from: str | None = None
-    resend_webhook_secret: str | None = None
     ses_region: str | None = None
     app_base_url: str | None = None
     # WS3/D16: external IRB/protocol consent copy injected by deployment/config.

@@ -58,6 +58,11 @@ Shutdown:
 
 ## Outbound email
 
+AWS staging runs without an outbound email provider. Its task definitions omit
+sender settings and its runtime policies grant no SES sending permission.
+Email readiness reports `unconfigured` without a provider. Delivery webhooks
+are `not_applicable` for all providers.
+
 `AIW_EMAIL_PROVIDER` has no default and selects exactly one of Resend or SES.
 Resend uses its provider idempotency key. SESv2 lacks an equivalent request
 token, so a provider-accepted send followed by an ambiguous local commit keeps a

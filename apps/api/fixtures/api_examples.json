@@ -111,7 +111,7 @@
       "status": "healthy",
       "checks": {
         "transport": "ready",
-        "webhook": "ready",
+        "webhook": "not_applicable",
         "worker": "ready"
       },
       "request_id": "req-email-readiness-001",

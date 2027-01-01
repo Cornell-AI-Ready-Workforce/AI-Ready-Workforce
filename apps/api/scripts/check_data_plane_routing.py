@@ -43,7 +43,6 @@ ALLOWED_SHARED_SESSIONLOCAL: dict[str, str] = {
     "app/services/org_portal.py": "GLOBAL_SHARED registries and IDENTITY staff; shared-only writes check/lock tier in the same session; other tenant reads are routed",
     "app/db/platform_operator_audit.py": "GLOBAL_SHARED platform-operator audit ledger",
     "app/services/platform_operator_reads.py": "GLOBAL_SHARED organization metadata and IDENTITY staff counts; this file also holds routed tenant sessions",
-    "app/services/resend_webhooks.py": "shared pre-tenant webhook lookup through the provider-message RLS policy",
     "app/services/scenarios.py": "GLOBAL_SHARED organization/scenario registries; this file also holds routed tenant sessions",
     "app/services/scenario_bundles.py": "GLOBAL_SHARED library and organization registry lookups; library writes use shared_portal_session",
     "app/services/slo.py": "shared database health probe",

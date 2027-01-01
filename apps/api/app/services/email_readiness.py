@@ -3,12 +3,12 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy.exc import SQLAlchemyError
-from standardwebhooks.webhooks import EmptyWebhookSecretError
-from svix.webhooks import Webhook
 
 from app.core.config import get_settings
 from app.schemas.email import (
+    EmailDeliveryReadinessCheck,
     EmailDeliveryReadinessChecks,
+    EmailDeliveryReadinessStatus,
     EmailDeliveryReadinessResponse,
 )
 from app.schemas.jobs import (
@@ -17,7 +17,7 @@ from app.schemas.jobs import (
 from app.services.assessment_invites import (
     InviteDeliveryConfig,
     InviteDeliveryConfigError,
-    invite_delivery_webhook_routing_supported,
+    ensure_invite_delivery_routing_supported,
 )
 from app.services.email_operator_errors import (
     log_email_readiness_check_failure,
@@ -42,7 +42,8 @@ def get_email_delivery_readiness(
     settings = get_settings()
 
     try:
-        InviteDeliveryConfig.from_settings(settings)
+        config = InviteDeliveryConfig.from_settings(settings)
+        ensure_invite_delivery_routing_supported(tenant_id, config.provider)
     except InviteDeliveryConfigError as exc:
         transport_config_ready = False
         log_email_readiness_check_failure(
@@ -54,54 +55,11 @@ def get_email_delivery_readiness(
     else:
         transport_config_ready = True
 
-    transport_ready = transport_config_ready
-
-    email_provider = (settings.email_provider or "").strip().lower()
-    webhook_secret = (settings.resend_webhook_secret or "").strip()
-    if email_provider == "ses":
-        webhook_status = "not_applicable"
-        webhook_satisfied = True
+    check_reasons = None
+    if (settings.email_provider or "").strip().lower() == "ses":
         check_reasons = {
             "webhook": "SES delivery-event ingestion is not wired for this provider."
         }
-    elif email_provider == "resend" and not invite_delivery_webhook_routing_supported(
-        tenant_id,
-        "resend",
-    ):
-        webhook_status = "unavailable"
-        webhook_satisfied = False
-        check_reasons = {
-            "webhook": (
-                "Resend event routing is unavailable for isolated-data tenants."
-            )
-        }
-    elif not webhook_secret:
-        webhook_status = "unavailable"
-        webhook_satisfied = False
-        check_reasons = None
-        log_email_readiness_check_failure(
-            request_id=request_id,
-            tenant_id=tenant_id,
-            check="webhook",
-            error_detail="webhook verification secret is not configured",
-        )
-    else:
-        try:
-            Webhook(webhook_secret)
-        except (ValueError, EmptyWebhookSecretError) as exc:
-            webhook_status = "unavailable"
-            webhook_satisfied = False
-            check_reasons = None
-            log_email_readiness_check_failure(
-                request_id=request_id,
-                tenant_id=tenant_id,
-                check="webhook",
-                error_detail=job_error_detail(exc),
-            )
-        else:
-            webhook_status = "ready"
-            webhook_satisfied = True
-            check_reasons = None
 
     try:
         worker_health = get_worker_health(tenant_id)
@@ -127,19 +85,19 @@ def get_email_delivery_readiness(
                 ),
             )
 
-    if not transport_ready:
-        status = "unconfigured"
-    elif webhook_satisfied and worker_ready:
-        status = "healthy"
+    if not transport_config_ready:
+        status = EmailDeliveryReadinessStatus.UNCONFIGURED
+    elif worker_ready:
+        status = EmailDeliveryReadinessStatus.HEALTHY
     else:
-        status = "degraded"
+        status = EmailDeliveryReadinessStatus.DEGRADED
 
     return EmailDeliveryReadinessResponse(
         status=status,
         checks=EmailDeliveryReadinessChecks(
-            transport="ready" if transport_ready else "unavailable",
-            webhook=webhook_status,
-            worker="ready" if worker_ready else "unavailable",
+            transport=EmailDeliveryReadinessCheck.READY if transport_config_ready else EmailDeliveryReadinessCheck.UNAVAILABLE,
+            webhook=EmailDeliveryReadinessCheck.NOT_APPLICABLE,
+            worker=EmailDeliveryReadinessCheck.READY if worker_ready else EmailDeliveryReadinessCheck.UNAVAILABLE,
         ),
         check_reasons=check_reasons,
         request_id=request_id,

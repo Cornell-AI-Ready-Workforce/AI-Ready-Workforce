@@ -4953,15 +4953,6 @@ paths:
                 $ref: '#/components/schemas/TenantPublicProfile'
       security:
       - HTTPBearer: []
-  /v1/webhooks/resend:
-    post:
-      tags:
-      - webhooks
-      summary: Ingest Resend Webhook
-      operationId: ingest_resend_webhook_v1_webhooks_resend_post
-      responses:
-        '200':
-          description: Successful Response
   /v1/business-context/packs:
     get:
       tags:

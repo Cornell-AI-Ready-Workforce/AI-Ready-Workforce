@@ -3667,23 +3667,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/webhooks/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ingest Resend Webhook */
-        post: operations["ingest_resend_webhook_v1_webhooks_resend_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/workers/health": {
         parameters: {
             query?: never;
@@ -22763,24 +22746,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TenantPublicProfile"];
                 };
-            };
-        };
-    };
-    ingest_resend_webhook_v1_webhooks_resend_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

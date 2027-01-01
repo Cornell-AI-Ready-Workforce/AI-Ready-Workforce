@@ -117,7 +117,6 @@ NOT_APPLICABLE = frozenset({
     "PATCH /v1/team/members/{membership_id}",
     "GET /v1/tenant/by-slug/{org_slug}",
     "GET /v1/tenant/public-profile",
-    "POST /v1/webhooks/resend",
     "GET /v1/workers/health",
 })
 # The size check cannot see an equal-size swap (one route out, another in); that needs an edit of this

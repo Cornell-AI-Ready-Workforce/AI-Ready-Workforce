@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
 
 from sqlalchemy import select
 
-from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.models.email import EmailDeliveryModel
 from app.models.jobs import JobAttemptModel, JobRunModel
@@ -20,7 +18,6 @@ from test_email_delivery_pipeline import (
     _queue_assessment_invite,
     _restore_email,
 )
-from test_resend_webhooks import WEBHOOK_SECRET, _signed_webhook
 
 
 class _ReclaimDuringSend:
@@ -71,11 +68,3 @@ def test_superseded_attempt_does_not_fail_a_delivery_that_a_later_attempt_sent(c
     # The refused attempt records no failure for an email that attempt 2 sent.
     assert not [item for item in store.audit_logs
                 if item.get("action") == "send_email_failed" and item.get("resource_id") == queued["id"]]
-
-    monkeypatch.setattr(get_settings(), "resend_webhook_secret", WEBHOOK_SECRET)
-    body, headers = _signed_webhook(
-        svix_id=f"msg_{uuid4().hex}", event_type="email.delivered", provider_message_id="email_reclaimed",
-    )
-    assert client.post("/v1/webhooks/resend", content=body, headers=headers).status_code == 200
-    with SessionLocal() as db:
-        assert db.get(EmailDeliveryModel, queued["id"]).status == "delivered"

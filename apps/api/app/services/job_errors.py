@@ -85,9 +85,7 @@ _EMAIL_CHECKS = {
     )},
     "SES invite delivery credentials unavailable: NoCredentialsError": "ses_credentials_missing",
     "SES invite delivery credentials unavailable: PartialCredentialsError": "ses_credentials_incomplete",
-    "Resend webhook routing is unavailable for isolated-data tenants": "webhook_routing_unavailable",
-    "webhook verification secret is not configured": "webhook_secret_missing",
-    "webhook secret may not be empty": "webhook_secret_invalid",
+    "Resend delivery is unavailable for isolated-data tenants": "delivery_routing_unavailable",
     "unknown email template:": "template_unknown",
     **{f"{template} email template {message}": f"{template}_template_{check}"
        for template in ("assessment_invite", "org_invite")
@@ -101,7 +99,7 @@ _EMAIL_CHECKS = {
 
 
 def email_provider_error_fields(exc: Exception) -> dict[str, int | str]:
-    fields = {}
+    fields: dict[str, int | str] = {}
     status = getattr(exc, "provider_status", None)
     if isinstance(status, int) and 400 <= status <= 599:
         fields["provider_status"] = status
@@ -124,7 +122,7 @@ def _email_check_detail(message: str) -> list[str]:
     return [f"workers={match[1]}", f"stale_leases={match[2]}"] if match else []
 
 
-def _subclasses(base):
+def _subclasses[T](base: type[T]) -> set[type[T]]:
     classes = {base}
     pending = [base]
     while pending:
@@ -344,9 +342,9 @@ def stored_job_error_detail(detail: str | None) -> str | None:
     parts.extend(_email_check_detail(detail))
     match = re.search(r"(?:^|; )email_fields=([a-z_,]+)(?:;|$)", detail)
     if match:
-        fields = sorted(_EMAIL_FIELDS.intersection(match[1].split(",")))
-        if fields:
-            parts.append("email_fields=" + ",".join(fields))
+        email_fields = sorted(_EMAIL_FIELDS.intersection(match[1].split(",")))
+        if email_fields:
+            parts.append("email_fields=" + ",".join(email_fields))
     for field, allowed in (("table", {*JobRunModel.metadata.tables, "unknown"}),
                            ("statement", {"SELECT", "INSERT", "UPDATE", "DELETE", "unknown"})):
         match = re.search(rf"(?:^|; ){field}=(\w+)(?:;|$)", detail)

@@ -43,7 +43,6 @@ from app.api.v1.endpoints import (
     task_families,
     team,
     tenant,
-    webhooks,
     workers,
 )
 
@@ -65,7 +64,6 @@ api_router.include_router(memory.router)
 api_router.include_router(admin_policies.router)
 api_router.include_router(admin_tenant.router)
 api_router.include_router(tenant.router)
-api_router.include_router(webhooks.router)
 api_router.include_router(business_context.router)
 api_router.include_router(generator_conversations.router)
 api_router.include_router(assessment_templates.router)

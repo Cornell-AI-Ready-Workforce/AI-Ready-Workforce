@@ -107,7 +107,9 @@ def main() -> int:
             "api-examples: email readiness response has invalid `status`"
         )
     readiness_checks = _expect(readiness_response, "checks")
-    for required in ("transport", "webhook", "worker"):
+    if readiness_checks.get("webhook") != "not_applicable":
+        raise RuntimeError("api-examples: email webhooks are not supported")
+    for required in ("transport", "worker"):
         if readiness_checks.get(required) not in {"ready", "unavailable"}:
             raise RuntimeError(
                 "api-examples: email readiness checks "

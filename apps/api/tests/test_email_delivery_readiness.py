@@ -14,11 +14,6 @@ from app.repositories.store import store
 from app.services.workers import touch_worker_heartbeat
 
 
-WEBHOOK_SECRET = (
-    "whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zaWduaW5nLXNlY3JldA=="
-)
-
-
 def _configure_transport(monkeypatch) -> None:
     settings = get_settings()
     monkeypatch.setattr(settings, "resend_api_key", "re_test_key")
@@ -40,10 +35,9 @@ def test_email_readiness_reports_unconfigured_without_leaking_configuration(
     monkeypatch,
 ) -> None:
     settings = get_settings()
-    monkeypatch.setattr(settings, "resend_api_key", None)
+    monkeypatch.setattr(settings, "email_provider", None)
     monkeypatch.setattr(settings, "email_from", None)
     monkeypatch.setattr(settings, "app_base_url", None)
-    monkeypatch.setattr(settings, "resend_webhook_secret", None)
     touch_worker_heartbeat("worker-ready")
     request_id = "opt-009-readiness-unconfigured"
 
@@ -58,7 +52,7 @@ def test_email_readiness_reports_unconfigured_without_leaking_configuration(
         "status": "unconfigured",
         "checks": {
             "transport": "unavailable",
-            "webhook": "unavailable",
+            "webhook": "not_applicable",
             "worker": "ready",
         },
         "request_id": request_id,
@@ -169,7 +163,6 @@ def test_email_readiness_requires_valid_invite_token_signing_material(
     _configure_transport(monkeypatch)
     settings = get_settings()
     monkeypatch.setattr(settings, "assessment_token_secret", "not-64-hex")
-    monkeypatch.setattr(settings, "resend_webhook_secret", WEBHOOK_SECRET)
     touch_worker_heartbeat("worker-ready")
     request_id = "opt-009-readiness-token-secret"
 
@@ -187,63 +180,12 @@ def test_email_readiness_requires_valid_invite_token_signing_material(
     assert request_id in caplog.text
 
 
-def test_email_readiness_treats_malformed_webhook_secret_as_degraded(
-    client,
-    admin_headers,
-    monkeypatch,
-    caplog,
-) -> None:
-    _configure_transport(monkeypatch)
-    monkeypatch.setattr(
-        get_settings(),
-        "resend_webhook_secret",
-        "whsec_%%%",
-    )
-    touch_worker_heartbeat("worker-ready")
-    request_id = "opt-009-readiness-malformed-webhook"
-
-    with caplog.at_level(logging.ERROR, logger="aiw.email_delivery"):
-        response = client.get(
-            "/v1/meta/email-readiness",
-            headers={**admin_headers, "X-Request-ID": request_id},
-        )
-
-    assert response.status_code == 200
-    assert response.json()["status"] == "degraded"
-    assert response.json()["checks"]["webhook"] == "unavailable"
-    assert "webhook secret may not be empty" not in response.text
-    assert '"error_detail": "error_class=EmptyWebhookSecretError; email_check=webhook_secret_invalid"' in caplog.text
-    assert request_id in caplog.text
-
-
-def test_email_readiness_reports_degraded_for_webhook_or_worker(
+def test_email_readiness_reports_degraded_for_missing_worker(
     client,
     admin_headers,
     monkeypatch,
 ) -> None:
     _configure_transport(monkeypatch)
-    settings = get_settings()
-    monkeypatch.setattr(settings, "resend_webhook_secret", None)
-    touch_worker_heartbeat("worker-ready")
-
-    missing_webhook = client.get(
-        "/v1/meta/email-readiness",
-        headers=admin_headers,
-    )
-
-    assert missing_webhook.status_code == 200
-    assert missing_webhook.json()["status"] == "degraded"
-    assert missing_webhook.json()["checks"] == {
-        "transport": "ready",
-        "webhook": "unavailable",
-        "worker": "ready",
-    }
-
-    monkeypatch.setattr(
-        settings,
-        "resend_webhook_secret",
-        WEBHOOK_SECRET,
-    )
     store.worker_heartbeats.clear()
     missing_worker = client.get(
         "/v1/meta/email-readiness",
@@ -254,7 +196,7 @@ def test_email_readiness_reports_degraded_for_webhook_or_worker(
     assert missing_worker.json()["status"] == "degraded"
     assert missing_worker.json()["checks"] == {
         "transport": "ready",
-        "webhook": "ready",
+        "webhook": "not_applicable",
         "worker": "unavailable",
     }
 
@@ -270,7 +212,6 @@ def test_ses_readiness_reports_delivery_events_not_applicable(
     monkeypatch.setattr(settings, "email_provider", "ses")
     monkeypatch.setattr(settings, "ses_region", "us-east-1")
     monkeypatch.setattr(settings, "resend_api_key", None)
-    monkeypatch.setattr(settings, "resend_webhook_secret", WEBHOOK_SECRET)
     touch_worker_heartbeat("worker-ready")
 
     with caplog.at_level(logging.ERROR, logger="aiw.email_delivery"):
@@ -299,7 +240,6 @@ def test_email_readiness_rejects_stale_only_worker_fleet(
 ) -> None:
     _configure_transport(monkeypatch)
     settings = get_settings()
-    monkeypatch.setattr(settings, "resend_webhook_secret", WEBHOOK_SECRET)
     store.worker_heartbeats.clear()
     store.worker_heartbeats["worker-stale"] = {
         "worker_id": "worker-stale",
@@ -326,12 +266,6 @@ def test_email_readiness_is_healthy_and_never_sends(
     monkeypatch,
 ) -> None:
     _configure_transport(monkeypatch)
-    settings = get_settings()
-    monkeypatch.setattr(
-        settings,
-        "resend_webhook_secret",
-        WEBHOOK_SECRET,
-    )
     touch_worker_heartbeat("worker-ready")
 
     def _forbid_send(*_args, **_kwargs):
@@ -351,42 +285,25 @@ def test_email_readiness_is_healthy_and_never_sends(
     assert response.json()["status"] == "healthy"
     assert response.json()["checks"] == {
         "transport": "ready",
-        "webhook": "ready",
+        "webhook": "not_applicable",
         "worker": "ready",
     }
 
 
-def test_email_readiness_fails_closed_without_isolated_resend_routing(
-    client,
-    admin_headers,
-    monkeypatch,
-) -> None:
+def test_email_readiness_rejects_unsupported_delivery(client, admin_headers, monkeypatch):
+    from app.services.assessment_invites import InviteDeliveryConfigError
+
     _configure_transport(monkeypatch)
-    settings = get_settings()
-    monkeypatch.setattr(settings, "resend_webhook_secret", WEBHOOK_SECRET)
-    monkeypatch.setattr(
-        "app.services.email_readiness.invite_delivery_webhook_routing_supported",
-        lambda _tenant_id, _provider: False,
-    )
     touch_worker_heartbeat("worker-ready")
 
-    response = client.get(
-        "/v1/meta/email-readiness",
-        headers=admin_headers,
-    )
+    def reject(_tenant_id, _provider):
+        raise InviteDeliveryConfigError("Resend delivery is unavailable for isolated-data tenants")
 
+    monkeypatch.setattr("app.services.email_readiness.ensure_invite_delivery_routing_supported", reject)
+    response = client.get("/v1/meta/email-readiness", headers=admin_headers)
     assert response.status_code == 200
-    assert response.json()["status"] == "degraded"
-    assert response.json()["checks"] == {
-        "transport": "ready",
-        "webhook": "unavailable",
-        "worker": "ready",
-    }
-    assert response.json()["check_reasons"] == {
-        "webhook": (
-            "Resend event routing is unavailable for isolated-data tenants."
-        )
-    }
+    assert response.json()["status"] == "unconfigured"
+    assert response.json()["checks"]["transport"] == "unavailable"
 
 
 def test_email_readiness_is_hiring_staff_only(
@@ -426,11 +343,6 @@ def test_email_readiness_maps_operational_worker_failure_to_degraded_log(
     caplog,
 ) -> None:
     _configure_transport(monkeypatch)
-    monkeypatch.setattr(
-        get_settings(),
-        "resend_webhook_secret",
-        WEBHOOK_SECRET,
-    )
     request_id = "opt-009-readiness-check-failure"
 
     def _fail_worker_check(_tenant_id: str):
@@ -472,11 +384,6 @@ def test_email_readiness_does_not_hide_programming_failures(
     monkeypatch,
 ) -> None:
     _configure_transport(monkeypatch)
-    monkeypatch.setattr(
-        get_settings(),
-        "resend_webhook_secret",
-        WEBHOOK_SECRET,
-    )
 
     def _fail_worker_check(_tenant_id: str):
         raise RuntimeError("worker readiness programming defect")
@@ -494,3 +401,7 @@ def test_email_readiness_does_not_hide_programming_failures(
             tenant_id="tenant_a",
             request_id="opt-009-programming-defect",
         )
+
+
+def test_unused_delivery_webhook_is_not_exposed(client):
+    assert client.post("/v1/webhooks/resend", content=b"{}").status_code == 404

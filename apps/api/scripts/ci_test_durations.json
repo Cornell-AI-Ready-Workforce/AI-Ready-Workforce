@@ -491,7 +491,6 @@
   "apps/api/tests/test_research_export_score_versions.py": 1.46,
   "apps/api/tests/test_research_export_telemetry.py": 0.58,
   "apps/api/tests/test_research_export_thought_heading.py": 0.29,
-  "apps/api/tests/test_resend_webhooks.py": 1.07,
   "apps/api/tests/test_retired_copies_exports.py": 2.74,
   "apps/api/tests/test_retired_copies_reads.py": 2.2,
   "apps/api/tests/test_retired_job_result.py": 5.28,

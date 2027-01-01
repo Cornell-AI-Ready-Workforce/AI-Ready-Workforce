@@ -1264,7 +1264,7 @@ def test_assessment_invite_rejects_unsupported_routing_before_rotating_link(
 
     def _reject_routing(_tenant_id, _provider):
         raise InviteDeliveryConfigError(
-            "Resend webhook routing is unavailable for isolated-data tenants"
+            "Resend delivery is unavailable for isolated-data tenants"
         )
 
     monkeypatch.setattr(
