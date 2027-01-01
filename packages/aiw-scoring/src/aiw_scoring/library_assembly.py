@@ -63,7 +63,7 @@ def assemble(spec, pieces=None, facts=None, selected=None):
                 continue
             raw = selected_bytes(spec, piece["section"])
             if (piece["section"].get("prose") == "description_d16"
-                    and spec.specification.get("description_any_time")):
+                    and spec.specification.get("description_without_discernment")):
                 # P2 is a separate piece between the two headings in protected units.
                 source = spec.prose["description_d16"]
                 start = source.index(b"Fixes and new directions (Description and Discernment)")

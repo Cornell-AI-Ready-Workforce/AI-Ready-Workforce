@@ -278,7 +278,10 @@ def _wording(unit: ScoringUnit, resolved: ResolvedBinding, new: list[dict]) -> N
         if row.get('nested_in') == item:
             raise ScoringUnitError(f'scoring_item_nesting_invalid:{item}')
     # The rows above pass every steps_wording rule, so the merge raises nothing.
-    wording = steps_wording(decoded, library_questions=resolved.library_questions)
+    wording = steps_wording(
+        decoded,
+        library_questions=resolved.library_questions, library_phrases=resolved.library_phrases,
+    )
     for item, stronger in wording.nested_in.items():
         if item not in own:
             continue

@@ -54,31 +54,3 @@ def merge_candidates_contract(data, contract, root, receipts):
             raise RubricError("candidates_contract_template")
         data["templates"].append(dict(id=name, kind=kind, dimension="discernment",
                                       pin=deepcopy(contract[key])))
-
-
-def description_without_discernment(base):
-    """Apply the unit's timing rule to both admission and scoring before selection."""
-    import re
-    from dataclasses import replace
-
-    from aiw_scoring.rubric import _freeze
-    from aiw_scoring.rubric_derivation import thaw
-
-    data = thaw(base.specification)
-    data["description_any_time"] = True
-    for row in data["items"]:
-        if row["dimension"] == "description" and "before_file" in row["filters"]:
-            row["filters"].remove("before_file")
-    templates = dict(base.templates)
-    templates["description_wire"] = re.sub(
-        rb"File timing applies: list an act when[^.]*\.",
-        b"File timing applies: list an act before and after the AI writes the file.",
-        templates["description_wire"],
-    )
-    templates["description_wire"] = re.sub(
-        rb"An act that tells the AI to ask first[^.]*\. "
-        rb"An act on the style of the AI's replies[^.]*\.",
-        b"An act counts before and after the AI writes the file.",
-        templates["description_wire"],
-    )
-    return replace(base, specification=_freeze(data), templates=_freeze(templates))

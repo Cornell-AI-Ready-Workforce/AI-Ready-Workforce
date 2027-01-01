@@ -76,12 +76,18 @@ class ResolvedBinding:
 
     @property
     def library_questions(self) -> Mapping[str, str]:
-        """Only a frozen library choice can change an engine question."""
+        return self._library_wording("questions")
+
+    @property
+    def library_phrases(self) -> Mapping[str, str]:
+        return self._library_wording("phrases")
+
+    def _library_wording(self, key: str) -> Mapping[str, str]:
         from aiw_scoring.library_runtime import choice_of, runtime
 
         if choice_of(self.rubric) is None:
             return {}
-        return dict(runtime(self.rubric).snapshot.get("questions", {}))
+        return dict(runtime(self.rubric).snapshot.get(key, {}))
 
 
 def compute_facts_sha256(sheets: Mapping[int, bytes]) -> str:

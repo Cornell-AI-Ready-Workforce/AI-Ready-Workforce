@@ -27,7 +27,10 @@ class StepsWording:
     nested_in: dict[str, str]
 
 
-def steps_wording(unit: Mapping[str, Any] | None, *, library_questions: Mapping[str, str]) -> StepsWording:
+def steps_wording(
+    unit: Mapping[str, Any] | None, *, library_questions: Mapping[str, str],
+    library_phrases: Mapping[str, str] | None = None,
+) -> StepsWording:
     """The engine wording, with the unit wording added when there is one. None adds no scenario steps.
 
     Error codes (ValueError): steps_wording_invalid, steps_wording_invalid:<id>,
@@ -35,6 +38,7 @@ def steps_wording(unit: Mapping[str, Any] | None, *, library_questions: Mapping[
     """
     questions, phrases, nested_in = step_questions(), dict(AF_PHRASES), dict(NESTED_IN)
     questions.update(library_questions)
+    phrases.update(library_phrases or {})
     if unit is None:
         return StepsWording(questions, phrases, nested_in)
     if not isinstance(unit, Mapping):

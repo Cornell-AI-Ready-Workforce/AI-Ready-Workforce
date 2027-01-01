@@ -3,7 +3,7 @@
 | Id | Name | Dimension | Kind | Status | Trigger | Tier |
 | --- | --- | --- | --- | --- | --- | --- |
 | des_1 | Does the person write any instruction of their own? | description | binary | core | null | {"guess":false,"tier":"easy"} |
-| des_2 | States the goal or reader in the person's own words | description | binary | core | null | {"guess":false,"tier":"hard"} |
+| des_2 | States the goal, the reader or what matters most, in the person's own words | description | binary | core | null | {"guess":false,"tier":"hard"} |
 | des_3 | Adds content or a value the brief does not give | description | binary | core | null | {"guess":false,"tier":"medium"} |
 | des_6 | Sets the form or style of a file | description | binary | core | null | {"guess":false,"tier":"medium"} |
 | des_10 | Names a source and what to take from it | description | binary | core | null | {"guess":false,"tier":"hard"} |

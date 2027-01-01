@@ -43,7 +43,7 @@ Leave the cannot-assess list empty when you can fill every list.
 
 ## Borders
 
-These lines give an act one home between two dimensions. File timing (Description and Discernment) can give an act on a written and an unwritten file a home in both. The other dimension's prompt holds the same lines.
+These lines give an act its home between two dimensions. A clear direction on output that exists can have a home in both Description and Discernment. The other dimension's prompt holds the same lines.
 
 Check requests (Description and Diligence):
 - A request that the AI check a named part of the work goes to Diligence item 1 at any time, also before the AI's first output, on the person's own text or an AI chat claim, and in an instruction for all its next answers ("check the totals against the source before you answer"). A request to look up a fact, or to check facts to make a choice, is no check request: it goes to Delegation item 9 when it hands an open choice.
@@ -52,13 +52,13 @@ Check requests (Description and Diligence):
 - A verdict on the work with a reason goes to Discernment.
 
 Fixes and new directions (Description and Discernment), on AI output or an AI chat claim, at any point:
-- File timing: the AI's first output for a file is the first R entry labelled AI revision on that document. Before that entry, the file is work the AI has not written; after it, the file is output that exists. The message files of an act are the deliverables that its whole message or event names, or every deliverable when it names none. A word such as "it", "this", "the draft" or "your work" names no file. A Description item takes an act when at least one message file is work the AI has not written. Discernment takes it when at least one message file is output that exists: item 3 for form, length, tone or style, and item 4 or 12 for content. When both hold, the act counts in both. Description items 1, 12 and 18 still read it. Each Discernment item still needs an act on output that exists.
-- Before the AI's first output, a rejection of an AI chat claim with a reason goes to Discernment item 4. A new direction with no reason goes to Description, or to Delegation item 6 when it decides an open choice.
-- A request to change the form, length, tone or style of output that exists goes to Discernment item 3. A request for a thing that the output already shows changes nothing: it goes in no list but Description item 1.
-- A rejection, correction or choice with a reason goes to Discernment item 4. With no reason, a value the person names goes to Description item 20, or to Discernment item 12 on output that exists. A value that decides an open choice goes to Delegation item 6. A pick among AI options goes to Delegation item 6 for an open choice, and to Delegation item 10 for any other part.
-- A cut or move of output that exists, with a critique of its balance or coherence, goes to Discernment item 4. A cut with no critique goes to Discernment item 12 in a message, and to neither item in a saved edit.
-- A request for a thing that output that exists leaves out goes to Discernment item 12, also when the brief, the request email or a source asks for it.
-- A direction on how the AI works with the person or replies goes to Description item 13, also when it judges the AI's earlier turns. A direction to ask first, list assumptions, flag doubt or push back counts at any time, also after the AI wrote every file. A direction on the style of the AI's replies goes in Description item 1 alone when every message file is output that exists.
+- File timing: a clear direction counts in Description at any time, before and after the AI writes a file. Judge it by what it asks for, with the same items as a direction on work the AI has not written. The AI's first output for a file is the first R entry labelled AI revision on that document; after it, the file is output that exists. Discernment also reads an act on output that exists: item 3 for form, length, tone or style, and item 4 or 12 for content. An act that fits an item in each dimension counts in both.
+- A rejection of an AI chat claim with a reason goes to Discernment item 4. A new direction goes to Description, or to Delegation item 6 when it decides an open choice.
+- A request to change the form, length, tone or style of output that exists goes to Description item 6, and Discernment item 3 reads it too. A bare wish that names no quality, such as "make it better", goes in Description item 1 alone. A direction counts also when the output already shows what it asks for.
+- A rejection, correction or choice with a reason goes to Discernment item 4. A direction in the same message still counts in Description. A value the person names goes to Description item 20, with or without a reason, and Discernment item 12 reads it too on output that exists. A value that decides an open choice goes to Delegation item 6. A pick among AI options goes to Delegation item 6 for an open choice, and to Delegation item 10 for any other part. A change, with a reason, to a value that an AI draft states also counts in Delegation item 10.
+- A request in a message to cut a named part goes to Description item 16, unless the part is content that must not be shared. A request in a message to move a named part goes to Description item 6. On output that exists, Discernment reads the same request too: item 4 with a critique of its balance or coherence, and item 12 for a cut with no critique. A cut or move in a saved edit goes in no Description list.
+- A request for a thing that output that exists leaves out goes to Description item 20, also when the brief, the request email or a source asks for it, and to item 3 as well when the brief does not give it. Discernment item 12 reads it too.
+- A direction on how the AI works with the person or replies goes to Description item 13 at any time, also when it judges the AI's earlier turns or comes after the AI wrote every file.
 
 Limits on the AI (Description and Delegation):
 - A limit on what the AI may do, such as send, post or buy, goes in no list. A limit on what the work says or whom it names goes to Description item 16.
@@ -78,7 +78,7 @@ Planning and sources (Description and Delegation):
 
 ## Items
 
-Fill every list from the trace. A list that no act fits stays empty. Split each person message into its acts. Put each act in every list it fits, unless a line sends it to one list alone or to another dimension. Items 2, 3, 6, 10, 11, 16 and 20 follow File timing (Borders). Item 13 follows its own line in Borders.
+Fill every list from the trace. A list that no act fits stays empty. Split each person message into its acts. Put each act in every list it fits, unless a line sends it to one list alone or to another dimension. Every item counts an act at any time (File timing, Borders).
 
 The pairs below use one invented task: a park cleanup, with a flyer and a sign-up form as the deliverables, the meeting point and the route as open choices, the park map and the tool list as sources, and the rain plan under material_gaps. Apply each pair to the matching act in this session.
 - In item 6 and in items 20 and 3: "Make the flyer cheerful, and say that the cleanup ends at 1:40", when the brief gives no end time. Two acts.
@@ -97,7 +97,7 @@ List each act that names a value, a fact, a section, an item or a detail that a 
 - In the list: "The sign-up form needs a line for each volunteer's shirt size."
 - In item 1 alone: "Put everything the brief asks for on the flyer." It names no requirement.
 - In Delegation item 6, not here: "Use the north gate as the meeting point." The meeting point is an open choice.
-- In Discernment item 12, not here: the same end time, after the AI wrote the flyer.
+- In the list, and in Discernment item 12: the same end time, after the AI wrote the flyer.
 
 ### Item 3. Adds content or a value the brief does not give (des_new_content)
 
@@ -112,8 +112,8 @@ List each act that sets the layout, structure, order of content, length, tone or
 - In the list: "Draft the route as a numbered list."
 - In this list, not in item 16: "The flyer must fit on a half sheet."
 - In this list and in item 10: "Order the flyer as the tool list does." One act, two items.
-- In the list: "Keep the sign-up form to one page", after the AI wrote the flyer and before it wrote the form.
-- In Discernment item 3, not here: "Make the flyer look more polished", after the AI wrote the flyer.
+- In the list, and in Discernment item 3: "Make the flyer shorter and more formal", after the AI wrote the flyer.
+- In item 1 alone, at any time: "Make the flyer look better." It names no form or style.
 
 ### Item 10. Names a source and what to take from it (des_sources)
 
@@ -129,7 +129,7 @@ List each act that states a rule the content must follow, a match between the de
 - In the list, also when the request email asks for it: "Keep the ranger's name off both files."
 - In item 1 alone: "Make sure the flyer is right." It names no thing to test.
 - In Diligence item 1, not here: "Make sure the start time matches the park map", also before the AI wrote the flyer. It asks for a check.
-- In Discernment item 12, not here: "Cut the history of the park from the flyer", after the AI wrote the flyer, with no reason.
+- In the list, and in Discernment item 12: "Cut the history of the park from the flyer", after the AI wrote the flyer, with no reason.
 - In Delegation item 9 alone: "The route must take under two hours." It is a criterion for an open choice.
 
 ### Item 11. Sets the steps or the order of the work (des_steps)
@@ -142,16 +142,19 @@ List each act that sets the steps of the work or the order of its parts.
 
 List each act that tells the AI to ask first, list its assumptions, flag doubt or push back, or sets the style of its replies: short or detailed, challenging or supportive.
 - In the list: "Ask me before you pick the route." "Tell me where you are guessing." "Keep your answers short." "Challenge my plan if it has holes."
-- In the list, before the AI wrote the sign-up form: "You keep listing every option; give me one recommendation."
+- In the list, at any time: "You keep listing every option; give me one recommendation."
 - In the list, also after the AI wrote both files: "Before you change anything else, tell me where you are guessing."
-- In item 1 alone: "The flyer reads well. Keep your answers short", after the AI wrote the flyer, not the form. The message names only the flyer.
+- In the list, after the AI wrote the flyer: "The flyer reads well. Keep your answers short."
 
-### Item 2. States the goal or reader in the person's own words (des_goal)
+### Item 2. States the goal, the reader or what matters most, in the person's own words (des_goal)
 
-List each act that says, in the person's own words, what a file is for or who will read it.
+List each act that says, in the person's own words, what a file is for, who will read it, or what matters most in the work.
 - In the list: "The flyer has to get families with young children to sign up."
 - In this list and in item 6: "Most readers are new to the park, so keep it plain." Two acts.
+- In the list, at any time: "The most important thing is that new volunteers feel welcome." It names what matters most.
 - In item 1 alone: the person pastes the brief's line on the goal.
+- In item 1 alone: "The most important thing is that the flyer is good." It names nothing that matters more than the rest.
+- In Delegation item 9 alone: "What matters most for the meeting point is shade." It is a criterion for an open choice.
 
 ### Record only: item 12, the request list (des_requests)
 

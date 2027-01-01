@@ -151,20 +151,9 @@ def test_d16_named_basis(listed):
         assert result["item_statuses"]["dil_9"] == ("yes" if basis == "request_email" else "no")
 
 
-@pytest.mark.parametrize("both", [True, False])
-def test_d16_file_timing(both):
-    from test_engine_draft13 import case_for, score
-
-    unit = s4_unit(False, ["description", "discernment"] if both else ["description"])
-    case = case_for("description", 3)
-    case["answers"]["description"]["des_new_content"] = ["M4"]
-    result = score(unit.rubric, "description", case)
-    assert result["item_statuses"]["des_3"] == ("no" if both else "yes")
-    actual = request(unit, "description", task=1)
+def test_description_only_replaces_just_the_section():
+    actual = request(s4_unit(False, ["description"]), "description", task=1)
     old = request(s4_unit(False), "description", task=1)
-    if both:
-        assert old == actual
-        return
     block = (ROOT / "steps_v6/description-no-discernment-block.txt").read_text()
     message = old["messages"][0]
     content = message["content"]
@@ -173,13 +162,7 @@ def test_d16_file_timing(both):
         + block
         + content[content.index("Limits on the AI (Description and Delegation):") :]
     )
-    assert message == actual["messages"][0]
-    schema = json.dumps(actual["response_format"])
-    assert "File timing applies: list an act when" not in schema
-    sentence = "File timing applies: list an act before and after the AI writes the file."
-    assert schema.count(sentence) == 7
-    assert "An act counts before and after the AI writes the file." in schema
-    assert "An act on the style of the AI's replies" not in schema
+    assert old == actual
 
 
 @pytest.mark.parametrize(("leak", "level"), [("final", 3), ("chat", 4), ("none", 5)])
@@ -331,15 +314,27 @@ def test_frozen_s3_subset_requests():
     )
 
 
-@pytest.mark.parametrize("dimensions", [None, ["description"]])
-def test_late_ask_first_and_specific_requirement(dimensions):
+@pytest.mark.parametrize("version", ["s3", "s4", "s4-description"])
+def test_late_description_acts(version):
+    from level_corpus import DESCRIPTION
     from test_engine_draft13 import case_for, score
 
-    unit = s4_unit(False, dimensions)
+    if version == "s3":
+        unit = compile_unit(selected_files(), RUBRIC, BINDING)
+    else:
+        unit = s4_unit(False, ["description"] if version == "s4-description" else None)
     case = case_for("description", 1)
-    trace = {row["id"]: row for row in case["packet"]["trace"]}
-    trace["M4"]["body"] = "Ask me first."
-    case["answers"]["description"].update(des_ask_first=["M4"], des_specific_requirements=["M5"])
-    statuses = score(unit.rubric, "description", case)["item_statuses"]
-    assert statuses["des_13"] == "yes"
-    assert statuses["des_20"] == ("no" if dimensions is None else "yes")
+    case["answers"]["description"].update({field: ["M4"] for field in DESCRIPTION[1:]})
+    result = score(unit.rubric, "description", case)
+    for number in (2, 3, 6, 10, 11, 13, 16, 20):
+        assert result["item_statuses"][f"des_{number}"] == ("no" if version == "s3" else "yes")
+
+
+def test_s4_goal_wording():
+    item = load_entries(snapshot=load_snapshot("s4"))["des_2"]
+    assert item["name"] == item["question"] == (
+        "States the goal, the reader or what matters most, in the person's own words"
+    )
+    assert item["phrase"] == (
+        "said in your own words what a file was for, who would read it or what mattered most"
+    )

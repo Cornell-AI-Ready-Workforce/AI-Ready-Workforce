@@ -18,6 +18,9 @@ def resolve_body(entry, snapshot):
             if body_name not in bodies:
                 raise RubricError(f"library_entry_body_missing:{entry['id']}")
             entry.update(bodies[body_name])
+    if snapshot:
+        if entry["id"] in snapshot.get("phrases", {}):
+            entry["phrase"] = snapshot["phrases"][entry["id"]]
         if entry["id"] in snapshot.get("names", {}):
             entry["name"] = snapshot["names"][entry["id"]]
         if entry["id"] in snapshot.get("questions", {}):
@@ -29,7 +32,8 @@ def resolve_body(entry, snapshot):
     if entry["id"] == "dil_9" and snapshot and "source_exclusions" in snapshot:
         entry["item"] = dict(entry["item"], exclude=snapshot["source_exclusions"])
     if snapshot and snapshot["id"] == "s4":
-        if entry["id"] == "des_13":
+        if (entry["dimension"] == "description"
+                and "before_file" in entry["item"].get("filters", ())):
             entry["item"]["filters"].remove("before_file")
             del entry["policy"]["filters"]["before_file"]
             entry["policy"]["tier_profiles"] = []

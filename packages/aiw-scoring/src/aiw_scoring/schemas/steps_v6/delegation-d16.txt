@@ -48,7 +48,7 @@ Fill every list as usual, also for an item in the cannot-assess list. Leave the 
 
 ## Borders
 
-These lines give an act one home between two dimensions. File timing (Description and Discernment) can give an act on a written and an unwritten file a home in both. The other dimension's prompt holds the same lines.
+These lines give an act its home between two dimensions. A clear direction on output that exists can have a home in both Description and Discernment. The other dimension's prompt holds the same lines.
 
 Limits on the AI (Description and Delegation):
 - A limit on what the AI may do, such as send, post or buy, goes in no list. A limit on what the work says or whom it names goes to Description item 16.

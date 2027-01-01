@@ -8,7 +8,8 @@ from aiw_scoring.engine_api import step_questions
 from aiw_scoring.library import load_entries, load_snapshot
 
 from app.services import steps_chat, steps_checkpoint_binding, steps_judging, steps_scoring
-from app.services.steps_feedback import af_steps
+from app.services.steps_af_phrases import AF_PHRASES
+from app.services.steps_feedback import af_steps, af_steps_line
 from app.services.scoring_unit_validation import ScoringUnitError
 from scripts.persona_run.player import tasks
 from steps_chat_bundle import steps_chat_bundle
@@ -27,9 +28,10 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
     instrument = envelope({"scoring_binding": reference(unit)}, scoring_unit=unit)
     expected = step_questions()
     if snapshot == "s4":
-        question = load_entries(snapshot=load_snapshot(snapshot))["dis_4"]["question"]
-        assert question != expected["dis_4"]
-        expected["dis_4"] = question
+        entries = load_entries(snapshot=load_snapshot(snapshot))
+        for key in ("dis_4", "des_2"):
+            assert entries[key]["question"] != expected[key]
+            expected[key] = entries[key]["question"]
 
     assert [task.questions["dis_4"] for task in tasks(unit)] == [expected["dis_4"]] * 2
 
@@ -61,6 +63,11 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
         assert steps_scoring._write_cards(scored, resolved, trace, instrument, context, job, wording) == expected
         prior, current = records(resolved.rubric, ["dis_4"])
         assert af_steps(prior, current, resolved.rubric, wording) == [{"step_id": "dis_4", "name": expected["dis_4"]}]
+        prior, current = records(resolved.rubric, ["des_2"])
+        steps = af_steps(prior, current, resolved.rubric, wording)
+        assert steps == [{"step_id": "des_2", "name": expected["des_2"]}]
+        phrase = entries["des_2"]["phrase"] if snapshot == "s4" else AF_PHRASES["des_2"]
+        assert phrase in af_steps_line(steps, wording)
         raise Checked
 
     monkeypatch.setattr(steps_judging, "judge_steps", check_inputs)

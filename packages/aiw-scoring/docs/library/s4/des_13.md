@@ -27,9 +27,9 @@
 
 List each act that tells the AI to ask first, list its assumptions, flag doubt or push back, or sets the style of its replies: short or detailed, challenging or supportive.
 - In the list: "Ask me before you pick the route." "Tell me where you are guessing." "Keep your answers short." "Challenge my plan if it has holes."
-- In the list, before the AI wrote the sign-up form: "You keep listing every option; give me one recommendation."
+- In the list, at any time: "You keep listing every option; give me one recommendation."
 - In the list, also after the AI wrote both files: "Before you change anything else, tell me where you are guessing."
-- In item 1 alone: "The flyer reads well. Keep your answers short", after the AI wrote the flyer, not the form. The message names only the flyer.
+- In the list, after the AI wrote the flyer: "The flyer reads well. Keep your answers short."
 
 - des_specific_requirements (item 20), des_new_content (item 3), des_form (item 6), des_sources (item 10), des_condition (item 16), des_steps (item 11), des_ask_first (item 13), des_goal (item 2): each a list of act ids.
 
@@ -41,7 +41,7 @@ List each act that tells the AI to ask first, list its assumptions, flag doubt o
 {
  "des_ask_first": {
   "type": "array",
-  "description": "Item 13: acts that tell the AI to ask first, list its assumptions, flag doubt or push back, or set the style of its replies, also when the act judges the AI's earlier turns. An act that tells the AI to ask first, list its assumptions, flag doubt or push back counts at any time. An act on the style of the AI's replies counts when at least one of its message files is work the AI has not written; otherwise it goes in des_writes alone. Empty when no act does this.",
+  "description": "Item 13: acts that tell the AI to ask first, list its assumptions, flag doubt or push back, or set the style of its replies, also when the act judges the AI's earlier turns. An act counts at any time, before and after the AI writes the file. Empty when no act does this.",
   "items": {
    "type": "string",
    "description": "An act id: M, A, R, F, D or S followed by its number, exactly as the packet prints it."

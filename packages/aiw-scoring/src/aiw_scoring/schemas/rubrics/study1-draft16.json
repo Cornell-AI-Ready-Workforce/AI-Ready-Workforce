@@ -167,28 +167,28 @@
       "description_d16": {
         "file": "src/aiw_research/schemas/steps_v6/description-d16.txt",
         "block": "document",
-        "sha256": "9edbb6ce3a81000cd3b300f4a6478ac1164c654aaeb828f9546b9d67497f6b87"
+        "sha256": "3af12c67bb3fe370c8cbfcdd31d6ed419b0f4cea50039d2df1f9863d580e3b5c"
       }
     },
     "wire": {
       "file": "src/aiw_research/schemas/steps_v6/description-d16.schema.json",
       "block": "document",
-      "sha256": "9b3f616c0bad764f06eb820b0144ea94b1178ef63956aa43fe77ae6bd3eff680"
+      "sha256": "db270b5eb6db5e172d7946aa6d7e39da6c177820e3b1309ecb5fd3de9e8c3608"
     },
     "generation": {
       "file": "src/aiw_research/schemas/rubrics/study1-draft16-description-generation.json",
       "block": "document",
-      "sha256": "9cc78d653c906ddba98e0a98140bfc9d23964d0126ef50fd65cbf3f4545cfd54"
+      "sha256": "1296bbf5e397192e2b4f560470db86e03d1396764ecaa4def377fa0749f23496"
     },
     "derive": {
       "file": "src/aiw_research/schemas/steps_v6/draft16.derive.txt",
       "block": "document",
-      "sha256": "3832edea10e4954f3d77701d0aa8b8584f1787d988aeda6c4201a1c6838eb4fa"
+      "sha256": "16a9665cf0d508bbe82db72200e05b0088b0dcbd6f1038e378044d66d530e90d"
     },
     "coverage": {
       "file": "src/aiw_research/schemas/steps_v6/draft16.coverage.txt",
       "block": "document",
-      "sha256": "4486c5cff8f14c4cb4b17a67995712f67740663fbee34f5693bff53fda262877"
+      "sha256": "0c9cd31b42b516429e13e8460d8486f40a37eec3e16670aa84420a39fa8a251c"
     },
     "changes": {
       "file": "src/aiw_research/schemas/steps_v6/changes-d13.txt",
@@ -234,7 +234,7 @@
       "delegation_d16": {
         "file": "src/aiw_research/schemas/steps_v6/delegation-d16.txt",
         "block": "document",
-        "sha256": "3c9ccdd925f3a87c16c1e739e3a5d9a15bde1ac5c903fd8b975caa6df3a44785"
+        "sha256": "7217c29554a3fcf46b285e2a907e74a41f1e2bcba4a6dbb8d4c21da4f819432a"
       },
       "delegation_wire_d16": {
         "file": "src/aiw_research/schemas/steps_v6/delegation-d16.schema.json",
@@ -244,13 +244,13 @@
       "description_no_discernment": {
         "file": "src/aiw_research/schemas/steps_v6/description-no-discernment-block.txt",
         "block": "document",
-        "sha256": "70404101f12fa1640de1de1d78db77b7e58e27af39e0146c601c28599fdc6174"
+        "sha256": "89cf23d551630fde9edd8a1d20e9dd1725a75010cec09fe7ea507459bff92059"
       }
     },
     "generation": {
       "file": "src/aiw_research/schemas/rubrics/study1-draft16-generation.json",
       "block": "document",
-      "sha256": "e9cbd3b091008d147cf960338623974e2e5f97f3de0cba321c30290f9404047f"
+      "sha256": "a89b0b1baa80273174547ae5af9f12f048a05b4e8afd78fddf4e8fb060502588"
     }
   },
   "exclude_items": [

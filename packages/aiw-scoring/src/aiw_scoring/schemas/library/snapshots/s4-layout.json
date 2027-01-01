@@ -41,7 +41,7 @@
     "prose": "description_d16",
     "range": [
      712,
-     8497
+     8515
     ],
     "when": "always"
    },
@@ -63,8 +63,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     8497,
-     8544
+     8515,
+     8562
     ],
     "when": "always"
    },
@@ -75,8 +75,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     8544,
-     10971
+     8562,
+     10946
     ],
     "when": "always"
    },
@@ -98,8 +98,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     10971,
-     11263
+     10946,
+     11238
     ],
     "when": "no_must_not_share"
    },
@@ -111,8 +111,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     11263,
-     11409
+     11238,
+     11384
     ],
     "when": "always"
    },
@@ -123,8 +123,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     11409,
-     11746
+     11384,
+     11721
     ],
     "when": "always"
    },
@@ -137,8 +137,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     11746,
-     12516
+     11721,
+     12498
     ],
     "when": "always"
    },
@@ -151,8 +151,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     12516,
-     12979
+     12498,
+     12961
     ],
     "when": "always"
    },
@@ -165,8 +165,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     12979,
-     13696
+     12961,
+     13668
     ],
     "when": "always"
    },
@@ -179,8 +179,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     13696,
-     14144
+     13668,
+     14116
     ],
     "when": "always"
    },
@@ -193,8 +193,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     14144,
-     15241
+     14116,
+     15220
     ],
     "when": "always"
    },
@@ -207,8 +207,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     15241,
-     15522
+     15220,
+     15501
     ],
     "when": "always"
    },
@@ -221,8 +221,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     15522,
-     16291
+     15501,
+     16193
     ],
     "when": "always"
    },
@@ -235,8 +235,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     16291,
-     16700
+     16193,
+     17021
     ],
     "when": "always"
    },
@@ -249,8 +249,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     16700,
-     17060
+     17021,
+     17381
     ],
     "when": "always"
    },
@@ -263,8 +263,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     17060,
-     17072
+     17381,
+     17393
     ],
     "when": "always"
    },
@@ -279,8 +279,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     17072,
-     17340
+     17393,
+     17661
     ],
     "when": "always"
    },
@@ -293,8 +293,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     17340,
-     18669
+     17661,
+     18990
     ],
     "when": "always"
    },
@@ -307,8 +307,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     18669,
-     19020
+     18990,
+     19341
     ],
     "when": "always"
    },
@@ -321,8 +321,8 @@
    "section": {
     "prose": "description_d16",
     "range": [
-     19020,
-     19348
+     19341,
+     19669
     ],
     "when": "always"
    },
@@ -451,7 +451,7 @@
     "prose": "delegation",
     "range": [
      0,
-     8275
+     8259
     ],
     "when": "always"
    },
@@ -462,8 +462,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     8275,
-     9156
+     8259,
+     9140
     ],
     "when": "always"
    },
@@ -477,8 +477,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     9156,
-     11968
+     9140,
+     11952
     ],
     "when": "always"
    },
@@ -491,8 +491,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     11968,
-     14480
+     11952,
+     14464
     ],
     "when": "always"
    },
@@ -505,8 +505,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     14480,
-     16203
+     14464,
+     16187
     ],
     "when": "always"
    },
@@ -519,8 +519,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16203,
-     16876
+     16187,
+     16860
     ],
     "when": "always"
    },
@@ -533,8 +533,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     16876,
-     17455
+     16860,
+     17439
     ],
     "when": "always"
    },
@@ -545,8 +545,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     17455,
-     17556
+     17439,
+     17540
     ],
     "when": "always"
    },
@@ -559,8 +559,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     17556,
-     17642
+     17540,
+     17626
     ],
     "when": "always"
    },
@@ -573,8 +573,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     17642,
-     17728
+     17626,
+     17712
     ],
     "when": "always"
    },
@@ -588,8 +588,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     17728,
-     17792
+     17712,
+     17776
     ],
     "when": "always"
    },
@@ -602,8 +602,8 @@
    "section": {
     "prose": "delegation",
     "range": [
-     17792,
-     18656
+     17776,
+     18640
     ],
     "when": "always"
    },

@@ -57,17 +57,14 @@ def catalogue(entries, snapshot, spec) -> dict[str, bytes]:
         result[f"{entry['id']}.md"] = ("\n".join(lines).rstrip() + "\n").encode("utf-8")
     result["index.md"] = ("\n".join(index) + "\n").encode("utf-8")
     if snapshot["id"] == "s4":
-        from aiw_scoring.rubric_candidates import description_without_discernment
-
-        variant = description_without_discernment(spec.base)
-        schema = json.loads(variant.templates["description_wire"])
+        schema = json.loads(spec.templates["description_wire"])
         lines = ["# Description without Discernment", "",
-                 "The unit declaration selects this variant. These fields omit `before_file`.",
+                 "All draft 16 units use the same Description schema.",
                  "", "## Replacement section", "", "````text",
-                 variant.prose["description_no_discernment"].decode(), "````", "",
+                 spec.prose["description_no_discernment"].decode(), "````", "",
                  "## Schema descriptions", ""]
         for name, field in schema["properties"].items():
-            if name == "des_ask_first" or "File timing applies:" in field.get("description", ""):
+            if "An act counts at any time" in field.get("description", ""):
                 lines.append(f"- `{name}` {field['description']}")
         result["description-no-discernment.md"] = ("\n".join(lines) + "\n").encode()
         result["index.md"] += (
