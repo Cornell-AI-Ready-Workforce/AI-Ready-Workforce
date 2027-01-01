@@ -9,8 +9,10 @@ const ELLIPSIS = "…"
 const LAST_WORD_MAX = 20
 const END_CHARACTERS = 12
 // The cut counts whole characters, so it never splits an emoji or an accent
-// from its letter.
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+// from its letter. Firefox before 125, which includes the 115 release that old
+// systems stay on, has no Intl.Segmenter: there the cut counts code points.
+// Without the check, this module throws and the whole workspace fails to open.
+const graphemes = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null
 
 // L741: a file name in the Files & activity rail stays on one line. A name
 // wider than the panel shows its start, "…", then the kept end: the text after
@@ -20,7 +22,7 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
 // or null when even "…" and the kept end are too wide.
 export function cutFileName(name: string, measure: (text: string) => number, width: number): string | null {
   if (width <= 0 || measure(name) <= width) return name
-  const characters = Array.from(graphemes.segment(name), (part) => part.segment)
+  const characters = graphemes ? Array.from(graphemes.segment(name), (part) => part.segment) : Array.from(name)
   const space = characters.lastIndexOf(" ")
   const lastWord = space < 0 ? 0 : characters.length - space - 1
   const endCount = lastWord > 0 && lastWord <= LAST_WORD_MAX ? lastWord : END_CHARACTERS

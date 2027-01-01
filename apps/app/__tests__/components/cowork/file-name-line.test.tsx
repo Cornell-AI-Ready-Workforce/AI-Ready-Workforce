@@ -92,3 +92,16 @@ it("marks the row of the open file, and no row when no file is open (L787)", () 
   rerender(<RightRail steps={[]} artifacts={artifacts} openArtifactId={null} onArtifactOpen={vi.fn()} />)
   expect(screen.queryAllByRole("button", { current: true })).toEqual([])
 })
+
+it("loads and cuts a name in a browser without Intl.Segmenter", async () => {
+  const segmenter = Object.getOwnPropertyDescriptor(Intl, "Segmenter")!
+  vi.resetModules()
+  Reflect.deleteProperty(Intl, "Segmenter")
+  try {
+    const old = await import("@/components/candidate/cowork/file-name-line")
+    expect(old.cutFileName(LONG_NAME, measure, 300)).toBe("AI review agent…Excavating.pdf")
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", segmenter)
+    vi.resetModules()
+  }
+})
