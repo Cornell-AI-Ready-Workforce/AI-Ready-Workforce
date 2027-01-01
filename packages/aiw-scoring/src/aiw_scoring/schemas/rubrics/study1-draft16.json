@@ -224,7 +224,7 @@
       "discernment_dis2": {
         "file": "src/aiw_research/schemas/steps_v6/discernment-d16.txt",
         "block": "document",
-        "sha256": "72226d8b429f9a2332cac79e9d748c68922f452a4ce1b908bd59660a7d513ff3"
+        "sha256": "1e1253a550277e2d738125f9a3fe5e448772ac0e43ad30780cc6dc9a007ed8a0"
       },
       "discernment_dis2_output": {
         "file": "src/aiw_research/schemas/steps_v6/discernment-d15-output.txt",
@@ -250,7 +250,7 @@
     "generation": {
       "file": "src/aiw_research/schemas/rubrics/study1-draft16-generation.json",
       "block": "document",
-      "sha256": "2bddd3f0813801eab1151b80949cbdf6332cba598b6763c5f424cda261046996"
+      "sha256": "e9cbd3b091008d147cf960338623974e2e5f97f3de0cba321c30290f9404047f"
     }
   },
   "exclude_items": [

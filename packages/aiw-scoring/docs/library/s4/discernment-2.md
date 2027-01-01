@@ -1,4 +1,6 @@
 ````text
+- It chooses among AI options with a reason that tells them apart, also a pick of the AI's recommended option with a reason of the person's own.
+
 In field 4, a reason says why the output should change or why one option is better. It can be a fact from the brief, the request email, a source or the other deliverable, a comparison of options, or a consequence for the people or the task. It can also be a problem that the person names in the output: it repeats something, it is too long or over a limit, it is off topic, it is unclear, its tone is wrong for the reader, or it gives one point too much room. A bare verdict ("wrong", "not good", "I don't like it") names no problem and is no reason. A request for a tone, style or layout that names no problem ("make it friendlier", "as a table") is no reason in field 4.
 
 Treat as:
