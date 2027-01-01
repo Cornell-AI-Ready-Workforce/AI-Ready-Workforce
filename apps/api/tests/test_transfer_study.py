@@ -10,6 +10,8 @@ from app.core.config import get_settings
 from app.core.security import issue_access_token
 from app.db.session import SessionLocal
 from app.models.sessions import SessionModel
+from app.models.jobs import JobRunModel
+from app.services import jobs
 from app.repositories.runtime import scoring_repository, session_repository
 from app.services import assessment_runs, score_job, steps_scoring
 from app.services.assessment_bonus import STEPS_LEVEL_COLUMNS
@@ -149,11 +151,9 @@ def test_transfer_study_task_two_keeps_cards_private_and_releases_only_overall(s
     session_repository.save_session(session)
     job = running_job(session)
     score_job._handle_score_session(job)
-    assert {row.purpose for row in _calls(session.id)} == {"steps_judge", "steps_cards"}
+    assert {row.purpose for row in _calls(session.id)} == {"steps_judge"}
     score = scoring_repository.get_report(session.id).score_result
-    content = read_feedback_content(tenant_id="tenant_a", session_id=str(session.id), instance_id=str(score.score_run_id))
-    assert content["debrief"]["card_check"] == {"status": "ok"}
-    assert len(content["debrief"]["fluency_sections"]) == 4
+    assert read_feedback_content(tenant_id="tenant_a", session_id=str(session.id), instance_id=str(score.score_run_id)) is None
     assert _served(session.id) is None
     completed = session_repository.get_session(session.id)
     assert completed.status == "scored"
@@ -168,6 +168,19 @@ def test_transfer_study_task_two_keeps_cards_private_and_releases_only_overall(s
     saved = client.post(rating, headers=headers, json={"rating": 5}).json()
     assert set(saved) == set(before) | {"score_state", "overall_score_out_of_5", "completion_redirect_url"}
     assert saved["score_state"] == "ready"
+    private = _private_job(score)
+    assert client.get(f"/v1/jobs/{private.id}", headers=headers).status_code == 404
+    before_calls = {row.id for row in _calls(session.id)}
+    assert jobs.process_jobs_once()
+    assert _private_job(score).status == "completed"
+    after = [row for row in _calls(session.id) if row.id not in before_calls]
+    assert len(after) == 4 and all(row.purpose == "steps_cards" and row.score_run_id == str(score.score_run_id)
+                                   for row in after)
+    assert {row.purpose for row in _calls(session.id)} == {"steps_judge", "steps_cards"}
+    assert _served(session.id) is None
+    content = read_feedback_content(tenant_id="tenant_a", session_id=str(session.id), instance_id=str(score.score_run_id))
+    assert content["debrief"]["card_check"] == {"status": "ok"}
+    assert len(content["debrief"]["fluency_sections"]) == 4
     assert saved["overall_score_out_of_5"] == content["debrief"]["overall_score_out_of_5"]
     assert client.get(rating, headers=headers).json() == saved
     assert client.get(f"/v1/assessment-sessions/{session.id}/debrief", headers=headers).status_code == 409
@@ -177,7 +190,13 @@ def test_transfer_study_task_two_keeps_cards_private_and_releases_only_overall(s
     assert all(row["bonus_status"] == "not_improved" and all(row[col] for col in STEPS_LEVEL_COLUMNS) for row in rows)
 
 
-def test_private_study_cards_and_score_roll_back_together(steps, monkeypatch):
+def _private_job(score):
+    with SessionLocal() as db:
+        return db.query(JobRunModel).filter_by(tenant_id="tenant_a", job_type="private_feedback",
+                                               target_id=str(score.score_run_id)).one()
+
+
+def test_private_writer_failure_cannot_roll_back_score(steps, monkeypatch):
     from app.repositories import feedback_content
 
     pair = steps("self_reflection")
@@ -192,10 +211,61 @@ def test_private_study_cards_and_score_roll_back_together(steps, monkeypatch):
         db.flush()
         raise RuntimeError("private_feedback_interrupted")
 
+    score_job._handle_score_session(running_job(session))
+    saved = scoring_repository.get_report(session.id).score_result
     monkeypatch.setattr(feedback_content, "retain_feedback_content", interrupt)
-    with pytest.raises(RuntimeError, match="private_feedback_interrupted"):
-        score_job._handle_score_session(running_job(session))
-    assert scoring_repository.get_report(session.id) is None
+    assert jobs.process_jobs_once()
+    queued = _private_job(saved)
+    assert queued.status == "retrying"
+    assert scoring_repository.get_report(session.id).score_result == saved
     assert _served(session.id) is None
     with SessionLocal() as db:
         assert not db.get(SessionModel, str(session.id)).feedback_instance_content
+    monkeypatch.setattr(feedback_content, "retain_feedback_content", retain)
+    with SessionLocal.begin() as db:
+        db.get(JobRunModel, queued.id).next_attempt_at = queued.created_at
+    assert jobs.process_jobs_once()
+    assert _private_job(saved).status == "completed"
+    assert len([r for r in _calls(session.id) if r.purpose == "steps_judge"]) == 4
+    assert scoring_repository.get_report(session.id).score_result == saved
+
+
+@pytest.mark.parametrize("block", ["purge", "consent", "tenant", "stale"])
+def test_private_cards_require_retained_evidence_and_owned_job(steps, block):
+    from datetime import UTC, datetime
+    from app.models.judge_checkpoints import StepsJudgeCheckpointModel as Checkpoint
+    from app.services import private_feedback
+
+    pair = steps("self_reflection")
+    score_job._handle_score_session(running_job(session_repository.get_session(pair["t1"])))
+    session = session_repository.get_session(pair["t2"])
+    session.policy["study_exit"] = True
+    if block == "consent":
+        session.policy["raw_content_opt_in"] = False
+    session_repository.save_session(session)
+    score_job._handle_score_session(running_job(session))
+    saved = scoring_repository.get_report(session.id).score_result
+    if block == "consent":
+        with SessionLocal() as db:
+            assert not db.query(JobRunModel).filter_by(job_type="private_feedback", target_id=str(saved.score_run_id)).count()
+    else:
+        job = _private_job(saved)
+        if block == "purge":
+            with SessionLocal.begin() as db:
+                db.get(SessionModel, str(session.id)).raw_content_purged_at = datetime.now(UTC)
+            assert jobs.process_jobs_once()
+            assert _private_job(saved).status == "completed"
+            with SessionLocal() as db:
+                assert not db.query(Checkpoint).filter_by(job_id=job.id).count()
+        elif block == "tenant":
+            ensure_organization("tenant_b")
+            job.tenant_id = "tenant_b"
+            with pytest.raises(ValueError, match="private_feedback_session_invalid"):
+                jobs._execute_job_with_principal(job)
+        else:
+            job.lease_owner = "expired"
+            with pytest.raises(RuntimeError, match="job_ownership_lost"):
+                private_feedback.write(job)
+    assert {row.purpose for row in _calls(session.id)} == {"steps_judge"}
+    assert scoring_repository.get_report(session.id).score_result == saved
+    assert _served(session.id) is None

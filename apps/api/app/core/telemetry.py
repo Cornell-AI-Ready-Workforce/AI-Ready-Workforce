@@ -28,7 +28,7 @@ from app.core.telemetry_request import count_query
 _runtime: TelemetryRuntime | None = None
 _ATTRIBUTES = {"http.route", "http.request.method", "http.response.status_code", "operation", "outcome", "job.type"}
 _JOB_TYPES = {
-    "generate", "score", "annotate_segments", "redteam", "export",
+    "generate", "score", "private_feedback", "annotate_segments", "redteam", "export",
     "evidence_packet", "quality_evaluate", "interpretation_generate", "candidate_debrief_summary",
     "fairness_smoke_run", "memory_reindex", "session_digest_refresh", "send_email", "feedback_chat_reply",
     "assessment_autorevoke", "research_export", "session_timebox_sweep",

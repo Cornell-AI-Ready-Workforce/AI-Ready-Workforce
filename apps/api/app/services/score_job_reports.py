@@ -56,7 +56,6 @@ def persist_score_report(
     interpretation: Interpretation,
     *,
     score_persisted: bool,
-    private_feedback: dict[str, Any] | None = None,
 ) -> tuple[ScoreResult, ScoreMaterialization]:
     from app.services.jobs import _now
 
@@ -128,7 +127,7 @@ def persist_score_report(
             stream_position=projection_stream_position,
             employer_session_view_payload=employer_view.model_dump(mode="json"),
             review_item=review_item,
-            fence=lambda db: _checkpoint_finalize(db, job, attempt.id, private_feedback),
+            fence=lambda db: _checkpoint_finalize(db, job, attempt.id),
         )
     return score_result, ScoreMaterialization(
         materialization_stream,
@@ -228,17 +227,12 @@ def complete_score_session(
     )
 
 
-def _checkpoint_finalize(db: Any, job: JobRunModel, run_id: str, private_feedback: dict[str, Any] | None) -> None:
+def _checkpoint_finalize(db: Any, job: JobRunModel, run_id: str) -> None:
     from app.models.entities import ScoreRunModel
-    from app.repositories.feedback_content import retain_feedback_content
     from app.services.steps_checkpoint_store import finalize
     run = db.get(ScoreRunModel, run_id)
     if run is not None:
         finalize(db, job, run)
-        if private_feedback is not None:
-            # The score and private cards commit together. No served instance or chat entitlement.
-            retain_feedback_content(db, tenant_id=job.tenant_id, session_id=run.session_id,
-                                    instance_id=run_id, content=private_feedback)
 
 
 def _checkpoint_finish(db: Any, job: JobRunModel, run_id: str) -> None:

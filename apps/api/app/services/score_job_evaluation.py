@@ -39,7 +39,6 @@ def evaluate_and_persist(
             score_result,
             interpretation,
             score_persisted=score_persisted,
-            private_feedback=content if private else None,
         )
         score_persisted = True
         if content is not None and not private:

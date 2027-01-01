@@ -1,6 +1,6 @@
 # Durable jobs
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2027-01-01
 
 ## Claims, leases, and retries
 
@@ -10,11 +10,15 @@ Claims:
 - In one tenant, a claim takes chat replies first, then research exports, then all other work, oldest first in each group.
 - A worker with a concurrency above one starts one extra slot. The job and its lease heartbeat can use two threads and two database connections at once. The extra slot claims only the jobs that call no model: `send_email`, `research_export`, `session_timebox_sweep` and `assessment_autorevoke`.
 
-The [job catalog](../apps/api/app/services/job_catalog.py) registers seventeen
+The [job catalog](../apps/api/app/services/job_catalog.py) registers eighteen
 [JobType records](../apps/api/app/services/job_types.py). Each record owns its
 handler, steps, progress, read policies, and callbacks at named execution positions:
 
 - The core runner in `jobs.py` owns dispatch, leases, retries, ownership checks, and job reads and writes. `job_claim.py` owns the claim transaction: the ready-job select, the lease update, and the attempt row. [Job lifecycle](../apps/api/app/services/job_lifecycle.py) owns the return to `pending`, operator requeue, the closing of attempts that lost their lease, and the attempt check for scope writes. `job_types.py` defines the adapter contract and documents failure ordering and transaction ownership.
+
+The [private feedback job](../apps/api/app/services/private_feedback.py)
+targets a completed score run. It uses a model slot. Its result contains
+only the retention status. Participants cannot read the job.
 
 Stored lifecycle states:
 

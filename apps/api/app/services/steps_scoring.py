@@ -267,7 +267,7 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
     kind = "four dimension levels" if len(order) == 4 else "levels of " + ", ".join(order)
     interpretation = Interpretation(summary=f"steps_v1 {label}: {kind} from binary steps.")
     condition = _session_feedback_condition(session)
-    if not write_feedback_cards(feedback_condition=condition, attempt_index=records.task):
+    if session.policy.get("study_exit") or not write_feedback_cards(feedback_condition=condition, attempt_index=records.task):
         return result, interpretation, None
     _persist_score_job_stage(job, "summarizing")
     cards = _write_cards(scored, resolved, records, session.instrument_snapshot, context, job, wording)
@@ -319,7 +319,7 @@ def resumed_steps_report(job: JobRunModel, session: Session, *, attempt_index: i
     """The persisted report of this job's current run, when an earlier attempt of the job wrote it.
 
     None means score afresh: no earlier attempt of this job finished a run, or it stopped before
-    it served required feedback. Private cards commit with the score. A run whose required feedback is
+    it served required feedback. Private cards run in a separate job. A run whose required feedback is
     still unserved after the session left "submitted" fails with steps_feedback_not_served.
     """
     from app.services.assessment_runs import _session_feedback_condition

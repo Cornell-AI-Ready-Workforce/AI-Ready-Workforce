@@ -1,4 +1,4 @@
-"""Register the seventeen job adapters and ordered scope-owned error rules.
+"""Register the job adapters and ordered scope-owned error rules.
 
 The catalog is the only core composition module that imports job scopes.
 Shared runner helpers and the evaluator provider patch seam resolve at call time.
@@ -14,6 +14,7 @@ from app.services import (
     score_job_lifecycle,
     evaluation_job_errors,
     score_job,
+    private_feedback,
     assessment_autorevoke_job,
     generate_job,
     quality_evaluate_job,
@@ -43,6 +44,11 @@ def build_job_catalog() -> dict[str, JobType]:
                 before_retry_exhausted=score_job_lifecycle._terminalize_score_runs_before_retry_exhausted,
                 lock_scope_before_ownership=score_job_lifecycle._lock_score_session_for_job,
                 after_terminal_fields=score_job_lifecycle._clear_score_input_after_terminal_fields),
+        JobType(private_feedback.JOB_TYPE, private_feedback.write,
+                ("load_score", "write_private_feedback", "retain_feedback"),
+                max_attempts=JOB_MAX_ATTEMPTS[private_feedback.JOB_TYPE], suppress_log_detail=True,
+                before_requeue=private_feedback.refuse_requeue,
+                before_success_write=private_feedback.discard, after_terminal_fields=private_feedback.discard),
         JobType("annotate_segments", evaluation_jobs._handle_annotate_segments,
                 max_attempts=JOB_MAX_ATTEMPTS["annotate_segments"], log_failure_detail=True,
                 permanent_error=evaluation_job_errors._segments_permanent_error),

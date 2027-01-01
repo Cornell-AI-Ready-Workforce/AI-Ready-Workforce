@@ -12,7 +12,18 @@ check still requires the Task 1 score when the improvement bonus is enabled.
 
 ## Transfer study exit
 
-Both Task 2 arms run the card writer. The [score transaction](../apps/api/app/services/score_job_reports.py) stores private feedback in the session’s retained feedback content under the score run ID. The same opt-in and purge rules apply as for served feedback. A retry can reuse the committed score without a served instance. The worker emits no `feedback_instance_served` event, so the cards cannot open feedback chat.
+In both transfer-study arms, score publication queues a separate
+[private feedback job](../apps/api/app/services/private_feedback.py)
+for retained Task 2 work. The same transaction moves the text-free judge
+checkpoints to that job. The score is available before writing starts.
+
+The job restores the original event boundaries and checks the score run,
+checkpoint hashes, packet and prior score. It writes no grades. It checks
+ownership, consent and the evidence again before storing the private
+report under the score run ID. A purge removes checkpoints and retained
+text. A retry skips a saved report. Completion or terminal failure clears
+the checkpoints. A terminal job cannot be requeued without those inputs.
+No private job emits a served event or grants chat access.
 
 The debrief stays closed. Only a recorded self-assessment releases the score state and survey URL. A ready score adds the rounded four-dimension mean, using the Task 1 rule. The self-assessment response contains no report details.
 

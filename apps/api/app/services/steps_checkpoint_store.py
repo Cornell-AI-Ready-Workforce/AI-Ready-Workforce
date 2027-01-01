@@ -232,7 +232,10 @@ def finalize(db: Any, job: JobRunModel, run: Any, *, completed: bool = False) ->
 
 
 def finish_publication(db: Any, *, job: JobRunModel, run_id: str) -> None:
+    from app.services.private_feedback import enqueue
+
     session, run = _lock(db, job, run_id, completed=True)
+    enqueue(db, session, run)
     # Report finalization and serving already checked protected inputs. Recovery
     # finishes that same completed result, without re-publishing checkpoint data.
     clear(db, tenant_id=job.tenant_id, session_id=session.id, job_id=run.job_id)
