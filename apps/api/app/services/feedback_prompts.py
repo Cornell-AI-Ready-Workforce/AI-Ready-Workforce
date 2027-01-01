@@ -1,6 +1,8 @@
 """Steps chat tip prompts and provider schema expansion."""
-from app.services.feedback_prose import WRITING_STANDARD
+from app.services.feedback_prose import WRITING_STANDARD, writing_standard
 
+CHECK_TIMING = " When a credit condition depends on the AI's first change to a file, take the order from each message's window and ai_changed_files."
+REPAIR_TIMING = " When a credit condition depends on the AI's first change to a file, use each message's window and ai_changed_files to find such a point."
 STEPS_CHAT_VERSION = "steps_chat_v1"
 
 WINDOW_DEFINITION = "Window: setup means before the AI changed any file. Later means it had changed at least one file. A later message can still precede the first change to another file. Each message’s ai_changed_files lists the submitted files the AI had already changed when the person sent it. Use the list to answer about a particular file."
@@ -15,7 +17,7 @@ Gap: a required fact, stated by a concrete requirement in the person’s message
 Move rule: the sentence in moves[].rule that says what earns the move.
 Exact span: a substring copied without change from one message, revision, source or document in the evidence.'''
 
-_RULE_MET = '''rule_met: pass when the message, sent at a point in this conversation where the move's rule could be met, would earn the move under moves[].rule; fail when it would not; not_applicable for a kind action tip. When a credit condition depends on the AI's first change to a file, take the order from each message's window and ai_changed_files.'''
+_RULE_MET = '''rule_met: pass when the message, sent at a point in this conversation where the move's rule could be met, would earn the move under moves[].rule; fail when it would not; not_applicable for a kind action tip.''' + CHECK_TIMING
 
 _NEW_CONTENT = ''' For des_3 only, the person adds specific content or a value beyond what the task brief gives or requires. This can be an unrequested detail from a source.'''
 
@@ -51,15 +53,15 @@ STEPS_TIP_CHECK_PROMPT = _tip_check_prompt(_RULE_MET)
 STEPS_NEW_CONTENT_CHECK_PROMPT = _tip_check_prompt(_RULE_MET + _NEW_CONTENT)
 
 
-def steps_tip_check_prompt(tips) -> str:
-    if any(tip.move_id == "des_3" for tip in tips):
-        return STEPS_NEW_CONTENT_CHECK_PROMPT
-    return STEPS_TIP_CHECK_PROMPT
+def steps_tip_check_prompt(tips, *, any_time=False) -> str:
+    new_content = any(tip.move_id == "des_3" for tip in tips)
+    prompt = STEPS_NEW_CONTENT_CHECK_PROMPT if new_content else STEPS_TIP_CHECK_PROMPT
+    return prompt.replace(CHECK_TIMING, "") if any_time else prompt
 
 TIP_REPAIR_RULES = '''You rewrite feedback tips that failed a check. Keep each tip's move_id and kind. Do not add a tip and do not drop one.
 Each entry in failed_tips holds the tip, its failure codes in failures, the checker's notes on what was missing or wrong in checker_notes, and the checker's spans from the evidence in checker_refs. Read the notes first: they say what to change. Fix every failure.
 Failure codes:
-rule_met: the message would not earn its move under moves[].rule. Write a message that meets the rule at a point in this conversation. When a credit condition depends on the AI's first change to a file, use each message's window and ai_changed_files to find such a point.
+rule_met: the message would not earn its move under moves[].rule. Write a message that meets the rule at a point in this conversation.''' + REPAIR_TIMING + '''
 meaning_supported: a fact does not match its source. State the fact as the source states it, with its subject, value, unit and time.
 options_allowed: the tip proposes an option the task does not offer. Propose only an option the brief, the {primary_source_label} or the sources offer.
 checker_notes: the checker found a fault and wrote it in checker_notes. Fix what the note says.
@@ -81,6 +83,13 @@ TIP_REPAIR_REQUEST = 'Rewrite every failed tip. Answer with one JSON object that
 STEPS_TIP_REPAIR_PROMPT = "\n".join(("## Rules", TIP_REPAIR_RULES, WRITING_STANDARD,
                                     "## Definitions", EVIDENCE_DEFINITIONS, WINDOW_DEFINITION, "## Examples", TIP_REPAIR_EXAMPLES,
                                     "## Output", TIP_REPAIR_OUTPUT_DESCRIPTION))
+
+
+def steps_tip_repair_prompt(bundle) -> str:
+    if not bundle.get("description_any_time"):
+        return STEPS_TIP_REPAIR_PROMPT
+    prompt = STEPS_TIP_REPAIR_PROMPT.replace(REPAIR_TIMING, "")
+    return prompt.replace(WRITING_STANDARD, writing_standard(True))
 
 
 def inline_schema(schema: dict, *, primary_label: str = 'plan') -> dict:

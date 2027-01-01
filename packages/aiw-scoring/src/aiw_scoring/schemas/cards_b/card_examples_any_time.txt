@@ -1,0 +1,4 @@
+next_step, right (des_16): line "Tell the AI to keep the seat count in the booking note equal to the Trip list." why "A rule for the seat count could keep the note correct when the AI changes it." try_message "The coach company books from this note. Keep the seat count equal to the Trip list."
+next_step, near miss (des_16, asks for a check): try_message "Check the seat count against the Trip list." This asks for a check. State the rule that the note must follow, as in the right example.
+next_step, near miss (des_16, the goal without the rule): try_message "This note is for the coach company." It gives the reader and no rule. Add the rule, as in the right example.
+next_step, near miss (a direction tied to the start of the work): line "Give the seat count rule in your first message next time." The person can send this direction at any point. Write what it adds to the work, as in the right example.

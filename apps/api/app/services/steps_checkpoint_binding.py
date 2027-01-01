@@ -70,7 +70,7 @@ def evidence_digest(records: Any, task1: Any) -> str:
 
 def binding_manifest(*, job: Any, inputs: Any, prepared: Any, effective: dict, wording: Any,
                      records: Any, task1: Any, prior: Any, pins: dict, engine_sha: str,
-                     route: str, evidence: dict, writing: str, rewrite: str,
+                     route: str, evidence: dict, writing: str, rewrite: str, any_time: bool,
                      judge_effort: str, card_effort: str) -> dict:
     return dict(
         version=2, tenant_id=job.tenant_id, session_id=records.session_id, job_id=job.id,
@@ -81,7 +81,7 @@ def binding_manifest(*, job: Any, inputs: Any, prepared: Any, effective: dict, w
         packet_sha256=checkpoint_digest(prepared.packet.text), context_sha256=checkpoint_digest(prepared.context),
         facts_sha256=checkpoint_digest(effective), scorer_pins={**pins, "engine_sha": engine_sha,
             "model_route": route, "reasoning_effort": judge_effort},
-        card_effort=card_effort, card_assets_sha256=card_assets_digest(),
+        card_effort=card_effort, card_assets_sha256=card_assets_digest(any_time=any_time),
         wording_sha256=checkpoint_digest(asdict(wording)), writing_sha256=checkpoint_digest(writing),
         rewrite_sha256=checkpoint_digest(rewrite), card_evidence_sha256=checkpoint_digest(evidence),
         input_sha256=evidence_digest(records, task1),

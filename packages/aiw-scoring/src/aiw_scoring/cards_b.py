@@ -247,7 +247,8 @@ def write_cards(
         if type(cell.get("level")) is not int or not 1 <= cell["level"] <= 5:
             raise CardsError(f"cards_level_invalid:{dim}")
     check_evidence(evidence)
-    prompts = load_card_prompts()
+    any_time = rubric.description_any_time
+    prompts = load_card_prompts(any_time=any_time)
     acts, final_texts = parse_acts(session.packet.text, evidence)
     facts_block = display_facts(facts, evidence, calculation_fields(rubric))
     check_ids(acts, evidence, facts_block)
@@ -261,6 +262,7 @@ def write_cards(
             evidence=evidence,
             questions=step_questions,
             tiers=rubric.tiers,
+            any_time=any_time,
             facts=facts,
         )
         for dim in order

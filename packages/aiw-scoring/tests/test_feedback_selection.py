@@ -89,3 +89,60 @@ def test_writer_names_cited_files_without_exposing_ai_acts(refs, expected):
     assert data["steps"][0]["acts"] == [] and not data["did_well_steps"]
     assert data["next_step"].get("affected_files") == expected
     assert ("affected_files" in data["next_step"]) == bool(expected)
+
+
+@pytest.mark.parametrize("missed, early, anytime", [
+    ([3, 6, 16, 20], 3, 16),
+    ([3, 6, 20], 3, 20),
+    ([3, 6], 3, 6),
+    ([3], 3, 3),
+    ([6, 16], 6, 16),
+    ([], None, None),
+])
+def test_description_priority(missed, early, anytime):
+    steps = [Step(f"des_{key}", "no", (), "medium") for key in missed]
+    steps.append(Step("des_1", "cannot_assess", (), "easy"))
+    steps.append(Step("des_2", "not_applicable", (), "hard"))
+    for policy, expected in ((False, early), (True, anytime)):
+        assert pick_next_step(steps, any_time=policy) == (f"des_{expected}" if expected else None)
+
+
+def test_any_time_respects_tiers_and_faults():
+    steps = [Step("des_2", "no", (), "hard"), Step("des_16", "no", (), "medium")]
+    assert pick_next_step(steps, any_time=True) == "des_16"
+    steps.append(Step("des_1", "no", (), "easy"))
+    assert pick_next_step(steps, any_time=True) == "des_1"
+    steps.append(Step("des_18", "no", (), None))
+    assert pick_next_step(steps, any_time=True) == "des_18"
+
+
+@pytest.mark.parametrize("removed", [(), ("des_3", "des_20")])
+def test_any_time_writer(tmp_path, removed):
+    from test_library_s4 import s4_unit
+
+    rubric = s4_unit(False, removed=removed).rubric
+    _, session = build_world(tmp_path)
+    cell = session.cells["description"]
+    cell["items"] = [dict(id=key, status="no", tier="medium", acts=[])
+                     for key in ("des_3", "des_6", "des_16", "des_20") if key not in removed]
+    stub = CardStub({"description": [lambda data: "{}"]})
+    write(rubric, replace(session, cells={"description": cell}), stub)
+    initial, rewrite = stub.bodies
+    for body in (initial, rewrite):
+        assert b"before_first_ai_revision_of_target_file" not in body
+        assert b"put your own example in your first message" not in body
+        system = json.loads(body)["messages"][0]["content"]
+        assert "next_step, right (des_16)" in system
+        assert "When next_step is des_16" in system
+    data = evidence_block(initial)
+    assert data["next_step"]["step_id"] == "des_16"
+    conditions = {row["step_id"]: row.get("credit_conditions") for row in data["steps"]}
+    rule = conditions["des_16"]
+    assert rule["names_the_thing_the_work_must_meet"]
+    assert not rule["asking_for_a_check_counts"]
+    assert not rule["setting_a_criterion_for_an_open_decision_counts"]
+    assert rule["excluded_decisions"]
+    if not removed:
+        for key in ("des_3", "des_20"):
+            assert conditions[key]["excluded_decisions"] == rule["excluded_decisions"]
+            assert conditions[key]["requires_content_beyond_brief"] == (key == "des_3")

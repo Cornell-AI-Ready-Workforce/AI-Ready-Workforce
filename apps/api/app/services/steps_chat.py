@@ -70,9 +70,15 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     final_files = _final_files(evidence["final_files"], records.artifact_revisions)
     sources = [{**source, "version": score.task_family_version}
                for source in feedback_sources(evidence["sources"], facts)]
-    moves = _card_moves(cards, steps_wording(unit_wording(instrument), library_questions=resolved.library_questions).questions)
+    wording = steps_wording(
+        unit_wording(instrument),
+        library_questions=resolved.library_questions,
+        library_phrases=resolved.library_phrases,
+    )
+    moves = _card_moves(cards, wording.questions)
+    any_time = resolved.rubric.description_any_time
     for move in moves:
-        move.update(feedback_step_constraints(move["move_id"], facts))
+        move.update(feedback_step_constraints(move["move_id"], facts, any_time=any_time))
         if move["move_id"] == "dil_5":
             prepared = prepare_session(records, rubric=resolved.rubric, effective=facts,
                                        dimension_order=tuple(cards))
@@ -98,6 +104,8 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
                    {"overall": {"shown": debrief["overall_score_out_of_5"]}})},
         served_feedback=None,
     )
+    if any_time:
+        bundle["description_any_time"] = True
     return {"feedback_bundle": bundle, "message_windows": _prompt_windows(messages, events, final_files), "cards": cards}
 
 

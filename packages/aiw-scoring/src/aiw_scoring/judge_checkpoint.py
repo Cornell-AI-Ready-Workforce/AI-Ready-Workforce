@@ -27,8 +27,8 @@ def checkpoint_digest(value: object) -> str:
                                      ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def card_assets_digest() -> str:
-    return checkpoint_digest(asdict(load_card_prompts()))
+def card_assets_digest(*, any_time: bool = False) -> str:
+    return checkpoint_digest(asdict(load_card_prompts(any_time=any_time)))
 
 
 def project_dimension(dimension: str, cell: dict, *, rubric, prepared, facts) -> dict:

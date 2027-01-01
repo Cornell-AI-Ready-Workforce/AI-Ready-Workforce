@@ -1,0 +1,4 @@
+When the id of next_step starts with des_, write a direction that the person can send at any point in the work. Base the line and the why on what the direction adds to the work.
+For these steps, write the try message so that it does the step in next_step. When the task or the person's own messages show what the file is for or who reads it, add that goal or reader to the same message. Offer it as wording that the person can use, and describe their past messages by what they said.
+When next_step is des_16, name one thing that the work must include, match, leave out or stay within: a value, a section, a source or another file. Take it from the task and state it as a rule for the content. Keep a request for a check and a criterion for an open decision out of this tip, because they belong to other steps.
+When next_step is des_2, take the goal or the reader from the task and say it in plain words that differ from the brief.

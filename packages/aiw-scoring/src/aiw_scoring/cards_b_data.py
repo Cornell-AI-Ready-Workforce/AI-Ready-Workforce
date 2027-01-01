@@ -327,10 +327,9 @@ def pick_did_well(steps: list[Step]) -> list[str]:
     return sorted(picked, key=ranked.index)
 
 
-def pick_next_step(steps: list[Step]) -> str | None:
+def pick_next_step(steps: list[Step], *, any_time: bool = False) -> str | None:
     """A confirmed disclosure or level-limiting fault, then the next step on a started chain,
-    then the missed step with the lowest tier in rubric order. Cannot-assess steps get no
-    line."""
+    then the easiest miss. Only medium any-time Description tips override rubric order."""
     faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
     for priority in ("dil_10", "dil_5"):
         if priority in faults:
@@ -348,7 +347,12 @@ def pick_next_step(steps: list[Step]) -> str | None:
     ]
     if not missed:
         return None
-    return max(missed, key=_tier_rank).step_id
+    first = max(missed, key=_tier_rank)
+    priority = ("des_16", "des_20", "des_6", "des_3")
+    if any_time and first.tier == "medium" and first.step_id in priority:
+        medium = {step.step_id for step in missed if step.tier == "medium"}
+        return next(key for key in priority if key in medium)
+    return first.step_id
 
 
 def focus_ref(step_id, cell, facts) -> str | None:
@@ -385,7 +389,8 @@ def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None
 
 
 def make_data(
-    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts
+    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts,
+    any_time=False,
 ):
     """The data block of one dimension, and its code picks."""
     steps = card_steps(cell, tiers)
@@ -395,7 +400,7 @@ def make_data(
         raise CardsError("cards_step_act_unknown")
     if any(step.step_id not in questions for step in steps):
         raise CardsError("cards_question_missing")
-    next_id = pick_next_step(steps)
+    next_id = pick_next_step(steps, any_time=any_time)
     next_step = None
     if next_id:
         next_step = dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts))
@@ -427,7 +432,7 @@ def make_data(
                 question=questions[step.step_id],
                 answer=step.answer,
                 acts=list(step.acts),
-                **feedback_step_constraints(step.step_id, facts),
+                **feedback_step_constraints(step.step_id, facts, any_time=any_time),
             )
             for step in visible
         ],

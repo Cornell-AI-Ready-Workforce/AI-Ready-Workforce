@@ -18,6 +18,15 @@ A list of short items beats a long sentence.
 Quote the person's words exactly; never reword them into technical terms. A quote field, and a double-quoted span copied from the evidence, may hold any words the person or the source wrote. Choose a quote span with no email address and no URL.
 """
 
+def writing_standard(any_time: bool) -> str:
+    if not any_time:
+        return WRITING_STANDARD
+    return WRITING_STANDARD.replace(
+        'Say "your first message", not "setup message" or "later message".',
+        'Name a message by its place or its topic, such as "your first message" or "your message about the form", in place of "setup message" or "later message".',
+    )
+
+
 _FILLER = re.compile(r"\b(?:leverage|delve|foster|proactively|seamlessly|robust|utilize|it is important to note)\b", re.I)
 _INSTRUCTION_START = re.compile(
     r"^(?:[-*]\s+)?(?:please\s+)?(?:ask|add|check|choose|compare|confirm|describe|do|draft|explain|give|include|"

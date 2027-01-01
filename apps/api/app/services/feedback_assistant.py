@@ -19,7 +19,7 @@ from app.providers.hedged_call import HedgeOutcome, hedged_call
 from app.schemas.task_families import ModelInvocationTrace
 from app.services.feedback_prose import balanced_quote_spans, verified_quote_spans
 from app.services.feedback_prompts import (
-    STEPS_TIP_REPAIR_PROMPT, TIP_CHECK_REQUEST, TIP_REPAIR_REQUEST, inline_schema, steps_tip_check_prompt,
+    steps_tip_repair_prompt, TIP_CHECK_REQUEST, TIP_REPAIR_REQUEST, inline_schema, steps_tip_check_prompt,
 )
 from app.services.feedback_labels import feedback_labels_for_bundle, render_feedback_labels
 
@@ -305,7 +305,7 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
     data = feedback_reader_input(bundle, reader="tips")
     _card_hedge_executor()
     try:
-        rules = steps_tip_check_prompt(checked)
+        rules = steps_tip_check_prompt(checked, any_time=bundle.get("description_any_time", False))
         response = call_structured(provider, context, "feedback_assistant_tip_check", rules,
             {"bundle": data, "tips": [tip.model_dump() for tip in checked]}, TipChecks, TIP_CHECK_REQUEST, traces, effort=effort)
         if len(response.checks) != len(checked) or {check.move_id for check in response.checks} != {tip.move_id for tip in checked}:
@@ -365,7 +365,7 @@ def validate_and_repair_tips(tips, bundle, provider, context, traces, *, first_c
     if failed:
         _card_hedge_executor()
         try:
-            repair = call_structured(provider, context, "feedback_assistant_tip_repair", STEPS_TIP_REPAIR_PROMPT,
+            repair = call_structured(provider, context, "feedback_assistant_tip_repair", steps_tip_repair_prompt(bundle),
                 {"bundle": feedback_reader_input(bundle, reader="tips"),
                  "failed_tips": [{"tip": tip.model_dump(),
                      "failures": [code for code in final[tip.move_id] if code != "check_reference"],

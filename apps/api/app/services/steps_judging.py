@@ -29,7 +29,9 @@ def judge_steps(*, job: Any, inputs: Any, run_id: str, resolved: Any, records: A
                 steps.cards_evidence(inputs.session.instrument_snapshot, records, resolved.facts[records.task]))
     binding = binding_manifest(job=job, inputs=inputs, prepared=prepared, effective=effective, wording=wording,
                              records=records, task1=task1, prior=prior, pins=pins, engine_sha=engine_sha,
-                             route=transport.route, evidence=evidence, writing=steps.WRITING_STANDARD,
+                             route=transport.route, evidence=evidence,
+                             writing=steps.writing_standard(resolved.rubric.description_any_time),
+                             any_time=resolved.rubric.description_any_time,
                              rewrite=steps.CARD_REWRITE_REQUEST, judge_effort=steps.JUDGE_EFFORT, card_effort=steps.CARDS_EFFORT)
     protected = evidence_digest(records, task1)
     restore = partial(restore_dimension, rubric=resolved.rubric, prepared=prepared, facts=effective)

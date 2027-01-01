@@ -63,9 +63,15 @@ def _read(name: str) -> str:
     return files(__package__).joinpath("schemas", "cards_b", name).read_text(encoding="utf-8")
 
 
-def load_card_prompts() -> CardPrompts:
+def load_card_prompts(*, any_time: bool = False) -> CardPrompts:
     """Read and check the writer B package data. Each call returns new objects."""
     texts = {key: _read(name).removesuffix("\n") for key, name in TEXT_FILES.items()}
+    if any_time:
+        for key in ("rules", "examples"):
+            addition = _read(f"card_{key}_any_time.txt").removesuffix("\n")
+            if not addition.strip():
+                raise CardsError("cards_prompt_text_missing")
+            texts[key] += "\n" + addition
     if any(not text.strip() for text in texts.values()):
         raise CardsError("cards_prompt_text_missing")
     fixes = json.loads(_read("rewrite_fixes.json"))

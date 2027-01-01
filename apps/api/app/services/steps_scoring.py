@@ -68,7 +68,7 @@ from app.schemas.sessions import Session
 from app.services.feedback_assistant import CARD_REWRITE_REQUEST
 from app.services.feedback_instances import first_served_feedback, serve_feedback_instance
 from app.services.feedback_labels import feedback_labels_from_snapshot
-from app.services.feedback_prose import WRITING_STANDARD
+from app.services.feedback_prose import writing_standard
 from app.services.session_evidence import document_text, feedback_field_limits
 from app.services.steps_binding import (
     RECOVERY_DAY_PINS, resolve_session_binding, session_version_label, unit_dimensions, unit_wording,
@@ -178,7 +178,8 @@ def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument
         return write_cards(
             scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence,
             step_questions=wording.questions, transport=transport,
-            model=transport.route, reasoning_effort=CARDS_EFFORT, writing_standard=WRITING_STANDARD,
+            model=transport.route, reasoning_effort=CARDS_EFFORT,
+            writing_standard=writing_standard(resolved.rubric.description_any_time),
             card_rewrite_request=CARD_REWRITE_REQUEST, sleep=transport.sleep, record=rows.append,
             observe_call=partial(_observe_call, context),
         )

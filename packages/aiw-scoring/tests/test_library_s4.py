@@ -120,7 +120,11 @@ def test_frozen_older_schema_tree_and_served_s3_requests():
         and "d16" not in path.name
         and "draft16" not in path.name
         and not path.name.startswith("s4")
-        and path.name != "description-no-discernment-block.txt"
+        and path.name not in {
+            "description-no-discernment-block.txt",
+            "card_rules_any_time.txt",
+            "card_examples_any_time.txt",
+        }
     )
     assert sha(b"".join(str(p.relative_to(ROOT)).encode() + p.read_bytes() for p in paths)) == (
         "ff54d185a10267e6632d67744f82f5a38dc8956e9832a34637bdfb71fd568192"

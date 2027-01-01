@@ -42,12 +42,24 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
         monkeypatch.setattr(module, "cards_evidence", lambda *_: steps_chat_bundle())
     monkeypatch.setattr(steps_chat, "_final_files", lambda items, _: items)
     section = dict(key="discernment", score_out_of_5=3, did_well=[], improve=[dict(line_id="dis_4")])
-    served = ({}, {"debrief": {"fluency_sections": [section], "overall_score_out_of_5": 2}})
+    description = dict(key="description", score_out_of_5=2, did_well=[],
+                       improve=[dict(line_id=key) for key in ("des_2", "des_3", "des_16", "des_20")])
+    served = ({}, {"debrief": {"fluency_sections": [section, description], "overall_score_out_of_5": 2}})
     score = SimpleNamespace(scorer_version="fixture", task_family_version="fixture")
     chat = steps_chat.steps_chat_record(score, tenant_id="tenant_a", session_id="s", served=served)
     for reader in ("chat", "tips"):
         data = steps_chat.feedback_reader_input(chat["feedback_bundle"], reader=reader)
-        assert data["moves"][0]["rule"] == expected["dis_4"]
+        moves = {move["move_id"]: move for move in data["moves"]}
+        assert moves["dis_4"]["rule"] == expected["dis_4"]
+        assert moves["des_2"]["rule"] == expected["des_2"]
+        assert chat["feedback_bundle"].get("description_any_time", False) == (snapshot == "s4")
+        assert ("credit_conditions" in moves["des_16"]) == (snapshot == "s4")
+        for key in ("des_3", "des_20"):
+            conditions = moves[key]["credit_conditions"]
+            if snapshot == "s3":
+                assert conditions["before_first_ai_revision_of_target_file"]
+            else:
+                assert "before_first_ai_revision_of_target_file" not in json.dumps(data)
 
     monkeypatch.setattr(steps_checkpoint_binding, "clip_event_records", lambda *_: (trace, None))
     monkeypatch.setattr(steps_scoring, "steps_engine_sha", lambda: "fixture")
@@ -172,3 +184,25 @@ def test_s4_restores_gates_for_s3_source_without_removals(source_bundle, tmp_pat
     assert {"dil_5", "dil_10"} <= items.keys()
     with pytest.raises(builder.build.BuildRefusal, match="build_library_omit_dil_4_requires_s4_diligence"):
         builder.build.convert(source_bundle / "scoring", builder.LABEL, omit_dil_4=True)
+
+
+@pytest.mark.parametrize("any_time", [False, True])
+def test_description_prompts(any_time):
+    from app.services import feedback_prompts, steps_chat_prompt
+
+    bundle = steps_chat_bundle()
+    if any_time:
+        bundle["description_any_time"] = True
+    chat = steps_chat_prompt.chat_system_message(bundle)
+    repair = feedback_prompts.steps_tip_repair_prompt(bundle)
+    assert ("put your own example in your first message" in chat) != any_time
+    assert ("A direction to the AI can come at any point" in chat) == any_time
+    assert ("Tell the AI one thing the plan must include or leave out" in chat) == any_time
+    check = feedback_prompts.steps_tip_check_prompt([SimpleNamespace(move_id="des_3")], any_time=any_time)
+    assert (feedback_prompts.CHECK_TIMING in check) != any_time
+    assert (feedback_prompts.REPAIR_TIMING in repair) != any_time
+    assert "For des_3 only" in check
+    for prompt in (chat, repair):
+        assert ("Name a message by its place or its topic" in prompt) == any_time
+        assert ('Say "your first message"' in prompt) != any_time
+        assert "before_first_ai_revision_of_target_file" not in prompt
