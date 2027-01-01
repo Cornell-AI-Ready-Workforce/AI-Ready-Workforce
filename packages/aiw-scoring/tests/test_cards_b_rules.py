@@ -30,7 +30,7 @@ RUBRICS = PACKAGE / "schemas" / "rubrics"
 # Owner pick A (30 Dec): the disclosure reason says what the person shared and which rule limits it.
 SHA256 = dict(
     review_request="d74efcb5747631feb2a869decb2e1b2dc692bc65174a722ef2368e4f49b3b8d5",
-    review_rules="fcfe2fb9fa8ac7dcedc342b9fc4298bfd4702b810c433a66ff6ccd5ab68edddf",
+    review_rules="2909c507921f655620f0947a0108605be5742515492a1f5a0e5c2f144eec10f5",
     rules="6b30cd2b0e7d5398b6a3643b9e0bbeea86c0fd1f5d1210ce962ab96394290918",
     definitions="50060346522f7b5921eb58b9cd370a6b8681b40c9f68dfa115873375bc0ccf36",
     examples="43898300ae5aa7a7cefcf1585c85307d54827969b14f151386a90ea9d29319e2",

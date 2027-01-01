@@ -155,6 +155,10 @@ checks all proposed praise and ordinary tips together. With no such lines
 there is no review. Disclosure warnings stay outside the review.
 The reviewer cannot change judgments, levels, scores or skill coverage.
 This adds no deliverable grade to the report.
+The reviewer checks examples across cards for reuse of a known error or
+a correction that the submission already contains. It keeps the most
+specific praise for a repeated action and preserves distinct actions
+from the same message.
 
 A mark can support a description of an action even when the result was
 wrong. Check each line separately, including its quote and reason.
