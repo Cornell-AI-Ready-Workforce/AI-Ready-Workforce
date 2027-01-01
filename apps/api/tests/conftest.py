@@ -7,6 +7,9 @@ from urllib.parse import urlparse, urlunparse
 
 collect_ignore = ["private"]
 
+# Use the same bundled price catalog as the API and worker during cost checks.
+os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+
 # ---------------------------------------------------------------------------
 # Postgres-only test harness (modernization slice F).
 #
