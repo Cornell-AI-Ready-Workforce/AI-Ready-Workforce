@@ -1,6 +1,6 @@
 # UI contract
 
-Status: canonical | Last verified: 2026-12-31
+Status: canonical | Last verified: 2027-01-01
 
 ## 0. Sources and precedence
 
@@ -212,6 +212,9 @@ Rules: `apps/app/components/candidate/steps-report.tsx`, `apps/app/__tests__/com
   pays a bonus shows it, and the score box is the same without it.
 - Each dimension card shows its level as an `N/5` chip. The five drawn steps
   beside the chip repeat it and are hidden from screen readers.
+- When one card's written feedback fails, that card keeps its heading and level
+  and shows the error in place of both columns. When every card fails, only the
+  summary box shows the error.
 
 ### Feedback chat window
 

@@ -44,10 +44,18 @@ const navLinkClass =
   "pill rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-4 py-1.5 text-[13px] font-medium text-[var(--color-label)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
 
 type CardsState = "ready" | "failed"
+type CardLines = CardsState | "card_failed"
 
 // The card writer failed: the cards keep their levels and show no lines.
 function cardsState(debrief: AssessmentDebrief): CardsState {
   return debrief.card_check?.status === "failed" ? "failed" : "ready"
+}
+
+// One card's writer failed while others are ready: only that card carries the error.
+function cardLines(debrief: AssessmentDebrief, key: string): CardLines {
+  const state = cardsState(debrief)
+  const failed: readonly string[] = debrief.card_check?.failed_dimensions ?? []
+  return state === "ready" && failed.includes(key) ? "card_failed" : state
 }
 
 // A null task is a one-task session: the header names no task (L568).
@@ -333,9 +341,10 @@ function LineColumn({
 // chip (L502), then "What you did well" and "Ways to improve", and, while the
 // arm 3 chat takes messages, the talk row. With the lines ready, "What you did
 // well" always shows, with one plain "Not observed in this task" line when it
-// has no items (L313); "Ways to improve" shows only with items. When the card
-// check failed the lines are left out (the summary box carries the error). The
-// levels stand in every case.
+// has no items (L313); "Ways to improve" shows only with items. When this card's
+// writer failed, the error replaces both columns. When the whole card check
+// failed the lines are left out (the summary box carries the error). The levels
+// stand in every case.
 function StepsDimensionCard({
   section,
   anchorId,
@@ -344,7 +353,7 @@ function StepsDimensionCard({
 }: {
   section: FluencyDimensionSection
   anchorId: string
-  lines: CardsState
+  lines: CardLines
   /** Index into `section.improve` of the one line marked as the top tip. */
   topTipLineIndex: number | null
 }) {
@@ -353,7 +362,7 @@ function StepsDimensionCard({
   return (
     <Card size="report" id={anchorId} className="scroll-mt-4">
       <CardContent className="flex flex-col gap-5 px-6 pt-5 pb-6">
-        <div className={`flex items-start justify-between gap-3 ${lines === "ready" ? "border-b border-[var(--color-border-default)] pb-4" : ""}`}>
+        <div className={`flex items-start justify-between gap-3 ${lines !== "failed" ? "border-b border-[var(--color-border-default)] pb-4" : ""}`}>
           <CardHeading label={section.label} definition={section.definition} subtitle={section.subtitle} />
           {level == null ? null : (
             <div className="flex shrink-0 items-center gap-3">
@@ -375,6 +384,8 @@ function StepsDimensionCard({
               <LineColumn label={WAYS_TO_IMPROVE_LABEL} items={improve} kind="improve" topTipIndex={topTipLineIndex} />
             ) : null}
           </div>
+        ) : lines === "card_failed" ? (
+          <p className={detailClass}>{CARDS_FAILED_ERROR}</p>
         ) : null}
         <FeedbackChatTalkRow dimensionLabel={section.label} />
       </CardContent>
@@ -462,7 +473,7 @@ export function StepsReportSections({
                 key={section.key}
                 section={section}
                 anchorId={anchors.section(section.key)}
-                lines={state}
+                lines={cardLines(debrief, section.key)}
                 topTipLineIndex={topTip?.sectionKey === section.key ? topTip.lineIndex : null}
               />
             ))}
