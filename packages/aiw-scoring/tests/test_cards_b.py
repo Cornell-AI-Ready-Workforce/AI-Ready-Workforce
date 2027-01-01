@@ -231,10 +231,11 @@ def test_rows_reach_record_without_text(world):
     spec, session = world
     rows = []
     write(spec, session, CardStub({"diligence": [bad_quote]}), record=rows.append)
-    assert len(rows) == 5
+    assert len(rows) == 6
     results = sorted((row["dimension"], row["stage"], row["result"]) for row in rows)
     assert ("diligence", "initial", "invalid") in results
     assert ("diligence", "rewrite", "accepted") in results
+    assert ("review", "review", "accepted") in results
     assert "words the person never wrote" not in json.dumps(rows)
 
 
@@ -322,7 +323,7 @@ def test_a_session_with_no_line_logs_a_full_share(world, caplog):
     stub = CardStub()
     with caplog.at_level("INFO", logger="aiw_scoring.cards_b"):
         payload = write(spec, dataclasses.replace(session, cells=cells), stub)
-    assert (len(stub.bodies), payload.top_tip) == (0, None)
+    assert (len(stub.bodies), len(stub.reviews), payload.top_tip) == (0, 0, None)
     assert [record.getMessage() for record in caplog.records] == [
         "feedback_plain_language purpose=feedback_assistant_cards within=0 total=0 share=1.000 "
         "target=0.80"

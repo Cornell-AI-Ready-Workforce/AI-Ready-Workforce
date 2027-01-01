@@ -43,18 +43,23 @@ def model_calls(job):
     def send(dimension, kind):
         nonce = str(uuid4())
         context = LLMCallContext(tenant_id=job.tenant_id, job_id=job.id, purpose=kind)
-        steps_scoring._observe_call(context, dimension, "initial", nonce)
+        review = dimension == "review"
+        steps_scoring._observe_call(context, dimension, "review" if review else "initial", nonce)
         body = {"metadata": {"nonce": nonce}}
         if kind == "steps_judge":
             body["response_format"] = {"json_schema": {"schema": {"type": "object", "properties": {}}}}
         else:
-            evidence = dict(acts=[], steps=[], did_well_steps=[], next_step=None)
+            schema = "feedback_assistant_review" if review else "feedback_assistant_cards"
+            body["response_format"] = {"json_schema": {"name": schema}}
+            evidence = (dict(cards=[dict(dimension="description", did_well=[], next_step=dict(step_id="des_6"))])
+                        if review else dict(acts=[], steps=[], did_well_steps=[], next_step=dict(step_id="des_6")))
             body["messages"] = [{}, {"content": "\n## Evidence\n" + json.dumps(evidence) + "\n## Task\n"}]
         return SmokeStepsTransport(kind).send(json.dumps(body).encode())
 
     for kind in ("steps_judge", "steps_cards"):
         with ThreadPoolExecutor(max_workers=4) as pool:
             assert all(reply.status == 200 for reply in pool.map(lambda dim: send(dim, kind), JUDGE_DIMENSIONS))
+    assert send("review", "steps_cards").status == 200
 
 
 def test_worker_delays_hold_slots_and_record_queue_wait(client, monkeypatch, caplog, worker_patches, distributions):
@@ -94,8 +99,8 @@ def test_worker_delays_hold_slots_and_record_queue_wait(client, monkeypatch, cap
     assert max(slots) == 2 and slots[-1] == 0
     scores = [row for row in events if row["event"] == "scale_score_job"]
     assert len(scores) == 3
-    assert all([call["delay_seconds"] for call in row["calls"]] == pytest.approx([.03] * 8) for row in scores)
-    assert all(row["succeeded"] and row["feedback_served_ms"] >= 60 for row in scores)
+    assert all([call["delay_seconds"] for call in row["calls"]] == pytest.approx([.03] * 9) for row in scores)
+    assert all(row["succeeded"] and row["feedback_served_ms"] >= 90 for row in scores)
 
 
 def test_worker_failure_releases_slot_and_records_failed_attempt(monkeypatch, caplog, worker_patches, distributions):
@@ -144,11 +149,13 @@ def test_worker_installs_boundary_and_persistence_hooks_without_outer_sleep(monk
     jobs.record_queue_wait(ready_at=now, claimed_at=now, job_type="score")
     job = SimpleNamespace(id="job", tenant_id="test", job_type="score", target_id="same", attempt_count=1, created_at=now)
     assert jobs._execute_job(job) == {"ok": True}
-    assert sorted(sleeps) == [1] * 4 + [2] * 4
+    assert sorted(sleeps) == [1] * 4 + [2] * 5
     assert persisted == served == ["job"]
     events = [json.loads(record.message) for record in caplog.records if record.name == "aiw.scale"]
     score = next(row for row in events if row["event"] == "scale_score_job")
-    assert score["succeeded"] and len(score["calls"]) == 8
+    assert score["succeeded"] and len(score["calls"]) == 9
+    review, = [call for call in score["calls"] if call["stage"] == "review"]
+    assert review["kind"] == "card" and review["dimension"] == "review"
     assert 0 <= score["score_stored_ms"] <= score["feedback_served_ms"] <= score["finished_ms"]
 
 

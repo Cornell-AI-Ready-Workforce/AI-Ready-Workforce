@@ -1,9 +1,10 @@
 """Coaching choices on validated grades."""
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
-from cards_b_fixture import CardStub, build_world, evidence_block, good_answer, write
+from cards_b_fixture import FACTS, CardStub, build_world, evidence_block, good_answer, write
 
 from aiw_scoring.cards_b_checks import validate_answer
 from aiw_scoring.cards_b_data import Step, card_steps, pick_did_well, pick_next_step, top_tip
@@ -83,10 +84,11 @@ def test_writer_names_cited_files_without_exposing_ai_acts(refs, expected):
         primary_label="plan", email_label="email", primary_source_label="request"),
         final_files=[dict(slot_id="a", role="primary", revision_id="r2"),
                      dict(slot_id="b", role="email", revision_id="r3")])
-    data = make_data("diligence", cell, any_time=False,
+    data = make_data("diligence", cell,
                      acts=[dict(id=k, kind="ai_revision") for k in refs],
                      final_texts={"a": ("", "R2"), "b": ("", "R3")}, evidence=evidence,
-                     facts_block={}, questions=step_questions(), tiers={}, facts={})
+                     facts_block={}, questions=step_questions(),
+                     rubric=SimpleNamespace(tiers={}, description_any_time=False), facts={})
     assert data["steps"][0]["acts"] == [] and not data["did_well_steps"]
     assert data["next_step"].get("affected_files") == expected
     assert ("affected_files" in data["next_step"]) == bool(expected)
@@ -167,3 +169,104 @@ def test_s3_without_description_keeps_early_policy():
     rubric = compile_unit(selected_files(removed), RUBRIC, BINDING, dimensions).rubric
     assert all(row["dimension"] != "description" for row in rubric.specification["items"])
     assert rubric.description_any_time is False
+
+
+@pytest.mark.parametrize("target", ["des_3", "des_20"])
+@pytest.mark.parametrize("early", [True, False])
+def test_content_tip_uses_bound_timing_and_excludes_decisions(tmp_path, target, early):
+    spec, session = build_world(tmp_path)
+    if not early:
+        from test_library_s4 import s4_unit
+        spec = s4_unit(False).rubric
+    cell = session.cells["description"]
+    cell["items"] = [
+        dict(id="des_1", status="yes", tier="easy", acts=["M1"]),
+        dict(id=target, status="no", tier="medium", acts=[]),
+    ]
+    # The choice is absent from the brief. Deciding it still cannot earn either content step.
+    choice = {
+        **FACTS["open_choices"][0],
+        "name": "Breaks",
+        "principal_part": "the length of each break",
+    }
+    facts = {**FACTS, "open_choices": [choice]}
+    stub = CardStub()
+    result = write(
+        spec, replace(session, cells={"description": cell}), stub, facts=facts
+    )
+    [body] = stub.bodies
+    data = evidence_block(body)
+    assert result.cards["description"].next_step.step_id == target
+    instruction, content = data["steps"]
+    assert "credit_conditions" not in instruction
+    conditions = content["credit_conditions"]
+    assert conditions["excluded_decisions"] == [
+        {"name": "Breaks", "principal_part": "the length of each break"}
+    ]
+    assert conditions["choosing_an_ai_option_counts"] is False
+    assert conditions["setting_length_form_or_style_counts"] is False
+    assert conditions["requires_content_beyond_brief"] is (target == "des_3")
+    assert conditions.get("before_first_ai_revision_of_target_file") is (True if early else None)
+
+
+def _praise_refs(dim, case):
+    from copy import deepcopy
+
+    from test_engine_draft13 import RUBRIC, score
+
+    from aiw_scoring.judge_checkpoint import project_dimension
+    from aiw_scoring.rubric import load_rubric
+
+    rubric = load_rubric(RUBRIC)
+    cell = score(rubric, dim, case)
+    before = deepcopy(cell)
+    saved = project_dimension(
+        dim, cell, rubric=rubric,
+        prepared=SimpleNamespace(parsed=case["packet"]), facts=case["facts"],
+    )
+    assert card_steps(saved, rubric.tiers) == card_steps(cell, rubric.tiers)
+    assert cell == before
+    return {s.step_id: set(s.acts) for s in card_steps(saved, rubric.tiers) if s.answer == "yes"}
+
+
+def test_raised_and_closed_issues_have_distinct_evidence():
+    from draft7_fixture import issue
+    from test_engine_draft13 import case_for
+
+    case = case_for("discernment")
+    case["answers"]["discernment"]["dis_issues"] = [
+        issue(raised="M4", closed="M5"),
+        issue(item="T2", raised="M1"),
+    ]
+    refs = _praise_refs("discernment", case)
+    assert refs["dis_9"] == {"M4", "M5"}
+    assert refs["dis_8"] == {"M1", "M4"}
+    assert "dis_10" not in refs
+
+
+def test_same_message_can_raise_an_open_issue_and_a_closed_one():
+    from draft7_fixture import issue
+    from test_engine_draft13 import case_for
+
+    case = case_for("discernment")
+    case["answers"]["discernment"]["dis_issues"] = [
+        issue(raised="M2", closed="R2"),
+        issue(item="T2", raised="M2"),
+    ]
+    refs = _praise_refs("discernment", case)
+    assert "M2" in refs["dis_8"] & refs["dis_9"]
+
+
+def test_a_neutral_edit_cannot_stand_for_an_improvement():
+    from test_engine_draft13 import case_for
+
+    case = case_for("diligence", 5)
+    trace = case["packet"]["trace"]
+    edit = next(row for row in trace if row["id"] == "R3")
+    trace.insert(trace.index(edit), dict(edit, id="R4", body="Reformatted heading"))
+    case["answers"]["diligence"]["dil_hand_edits"].append(
+        dict(act="R4", effect="neither", tie=None)
+    )
+    refs = _praise_refs("diligence", case)
+    assert refs["dil_8"] == {"R3"}
+    assert {"R3", "R4"} <= refs["dil_6"]

@@ -35,9 +35,13 @@ calls, score jobs and feedback replies. Read only; ends in `ROLLBACK`. Accepts
 deploy/aws/release_fast_lane.sh schema-one-shot-scoring-latency-census-read <sha>
 ```
 
-Scorer HTTP counts and calls per run exclude calls whose reply named no model:
-`_record_calls` did not store them. Those judge/card calls appear only in
-`steps_judge_call` log lines. Feedback call counts include all purposes linked
+Scorer HTTP counts include all stored calls by purpose. Only `steps_cards`
+calls with dimension `review` form the `steps_cards_review` group in
+`scorer_call` and `scorer_run`. Each run with a review contributes its review
+count to that distribution. `over_one_call` counts runs with multiple reviews.
+The `steps_cards` distribution and `over_four_calls` count writers only.
+Replies that name no model appear only in `steps_judge_call` logs because
+`_record_calls` skips them. Feedback call counts include all purposes linked
 to both the reply id and its session.
 
 First-claim wait uses the earliest attempt 1 per job across all history, then

@@ -29,9 +29,11 @@ RUBRICS = PACKAGE / "schemas" / "rubrics"
 # Rule A (owner picks, 11 Nov): rules adds the why-from-shown-acts rule; examples add 2 near misses.
 # Owner pick A (30 Dec): the disclosure reason says what the person shared and which rule limits it.
 SHA256 = dict(
-    rules="dd5022de32bea8c9e0e7344f17aceefec21de51ec902c7a7a718d88b4b6c13fc",
+    review_request="d74efcb5747631feb2a869decb2e1b2dc692bc65174a722ef2368e4f49b3b8d5",
+    review_rules="fcfe2fb9fa8ac7dcedc342b9fc4298bfd4702b810c433a66ff6ccd5ab68edddf",
+    rules="6b30cd2b0e7d5398b6a3643b9e0bbeea86c0fd1f5d1210ce962ab96394290918",
     definitions="50060346522f7b5921eb58b9cd370a6b8681b40c9f68dfa115873375bc0ccf36",
-    examples="5aab7435f006a74cd50291b3713ee9638bab7ca503e2118418a8d6a1c5a4a0df",
+    examples="43898300ae5aa7a7cefcf1585c85307d54827969b14f151386a90ea9d29319e2",
     output="6c8179b62832856154d2b78531c47f96b50505ea8fbc299c9a9c6b47d0f4aa19",
     request="d43b7e5367259d50dcd2bdee80da79d4f97b8be06408c484ee2b8e5ddc1ae6bd",
 )
@@ -39,8 +41,9 @@ SHA256 = dict(
 # Owner-picked package text outside the five text files (S10 picks G4, W3, W6, W10, W12,
 # W15, W17 and W19), pinned by file bytes. rewrite_fixes.json adds the unfinished fix (#556).
 FILE_SHA256 = {
-    "rewrite_fixes.json": "dc699ce9d199e02868fa897cce343ec40be1b0f06df51a0c96bd52ed7e62b686",
-    "card_schema.json": "ecf6d2107601eab3a98a584eb9304b4bbd88b175c02ef9797565bda1a32c36da",
+    "review_schema.json": "79dab1723a3a5b4d8e9edaf65c2e8717e395effa6e410e14fda4290e9a2624c5",
+    "rewrite_fixes.json": "b7b7d2a8d396b7ba1e0afd8ef82ef3f90e23db53642035f5f8ae8dc3cb313012",
+    "card_schema.json": "7849e7c3f262f3ceef6b90e15c28c052c3fe9281aa06f50cc45e55d070a93291",
     "step_questions.json": "2eb2991509ebee34637e3d2309d8eca21bf3b117d063c3c27788810a42100c9a",
 }
 NEW_QUESTIONS = {
@@ -375,6 +378,18 @@ def diff(before, after):
 )
 def test_changed_words_keeps_only_the_words_a_person_edit_added(before, after, expected):
     assert changed_words(diff(before, after)) == expected
+
+
+@pytest.mark.parametrize("after,expected", [
+    ("Label retained. Package will ship on Friday for pickup.",
+     "Package will ship on Friday for pickup."),
+    ("New depot. Label retained. Use the freight gate after noon.",
+     "New depot.\nUse the freight gate after noon."),
+    ("Open early. Close late.", "Open early. Close late."),
+])
+def test_a_large_rewrite_does_not_credit_an_unchanged_sentence(after, expected):
+    before = "Label retained. Schedule a meeting in the office."
+    assert changed_words(diff([before], [after])) == expected
 
 
 def table(rows, cost):

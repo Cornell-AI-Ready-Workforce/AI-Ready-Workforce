@@ -1,0 +1,1 @@
+Check every proposed line against the evidence. Return one verdict per listed step and at most one priority.

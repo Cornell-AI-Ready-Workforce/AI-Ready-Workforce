@@ -66,7 +66,9 @@ def test_a_subset_unit_judges_and_stores_only_its_dimensions(steps):
     assert score.overall_score is None
     calls = _calls(pair["t1"])
     assert {row.dimension for row in calls if row.purpose == "steps_judge"} == {"description"}
-    assert {row.dimension for row in calls if row.purpose == "steps_cards"} == {"description"}
+    assert {(row.dimension, row.stage) for row in calls if row.purpose == "steps_cards"} == {
+        ("description", "initial"), ("review", "review"),
+    }
 
 
 def test_a_subset_report_has_one_card_no_overall_and_no_top_tip(steps):

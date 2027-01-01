@@ -115,6 +115,7 @@ BEGIN
                 SELECT session_id, purpose, score_run_id, job_id, latency_ms, prompt_tokens, completion_tokens,
                     CASE
                         WHEN dimension IN ('delegation', 'description', 'discernment', 'diligence') THEN dimension
+                        WHEN purpose = 'steps_cards' AND dimension = 'review' THEN 'review'
                         WHEN dimension IS NULL THEN 'none'
                         ELSE 'other'
                     END AS dim,
@@ -126,10 +127,11 @@ BEGIN
                 FROM public.llm_call_records
                 WHERE tenant_id = tenant AND created_at >= window_start AND created_at < window_end
             ), scorer_runs AS (
-                SELECT purpose, score_run_id, count(*)::numeric AS n
+                SELECT CASE WHEN dim = 'review' THEN 'steps_cards_review' ELSE purpose END AS run_group,
+                    score_run_id, count(*)::numeric AS n
                 FROM calls
                 WHERE purpose IN ('steps_judge', 'steps_cards') AND score_run_id IS NOT NULL
-                GROUP BY purpose, score_run_id
+                GROUP BY run_group, score_run_id
             ), feedback_call_counts AS (
                 SELECT to_jsonb(job_id) AS message_id, session_id, count(*)::numeric AS n
                 FROM calls WHERE job_id IS NOT NULL AND session_id IS NOT NULL
@@ -187,7 +189,7 @@ BEGIN
                 ) AS v(metric, value)
                 WHERE purpose IN ('steps_judge', 'steps_cards')
                 UNION ALL
-                SELECT 'scorer_run', purpose, 'calls', n FROM scorer_runs
+                SELECT 'scorer_run', run_group, 'calls', n FROM scorer_runs
                 UNION ALL
                 SELECT 'score_job', 'all', 'attempts', coalesce(a.n, 0)
                 FROM jobs AS j LEFT JOIN attempt_counts AS a ON a.job_id = j.id
@@ -237,8 +239,10 @@ BEGIN
                 WHERE purpose IN ('steps_judge', 'steps_cards')
                 GROUP BY purpose, dim, v.metric
                 UNION ALL
-                SELECT 'scorer_run', purpose, 'over_four_calls', count(*) FILTER (WHERE n > 4)
-                FROM scorer_runs GROUP BY purpose
+                SELECT 'scorer_run', run_group,
+                    CASE WHEN run_group = 'steps_cards_review' THEN 'over_one_call' ELSE 'over_four_calls' END,
+                    count(*) FILTER (WHERE n > CASE WHEN run_group = 'steps_cards_review' THEN 1 ELSE 4 END)
+                FROM scorer_runs GROUP BY run_group
                 UNION ALL
                 SELECT 'scorer_http', purpose || '_' || coalesce(CASE
                     WHEN jsonb_typeof(params -> 'http_status') = 'number' THEN CASE

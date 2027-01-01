@@ -30,7 +30,7 @@
               },
               "why": {
                 "type": "string",
-                "description": "One sentence on what the act did for the work."
+                "description": "One short sentence with an observed result or a specific possible benefit."
               }
             },
             "required": ["step_id", "act_id", "line", "quote", "why"],
@@ -48,7 +48,7 @@
             },
             "line": {
               "type": "string",
-              "description": "One future action in one sentence of at most 20 words."
+              "description": "One future action of at most 20 words that the person can use again on a different task. Name the kind of detail it concerns."
             },
             "act_id": {
               "type": ["string", "null"],
@@ -60,7 +60,7 @@
             },
             "why": {
               "type": "string",
-              "description": "One sentence on what the action could change in the work. For dil_10, one sentence on what the person shared and the label or rule that limits sharing. For dil_5, one sentence on the kind of information that the final file holds and that label or rule."
+              "description": "One sentence comparing a current error with its source, or giving a specific benefit when no error fits this step. For dil_10, one sentence on what the person shared and the label or rule that limits sharing. For dil_5, one sentence on the kind of information that the final file holds and that label or rule."
             },
             "try_message": {
               "type": ["string", "null"],

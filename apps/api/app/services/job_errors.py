@@ -232,7 +232,10 @@ def job_log_error(
                        r"attempt_budget_exhausted|invalid_response|invalid_answer|rate_limited|route_fallback|"
                        r"read_timeout|transport|http_error)")
             pair = f"{dimension}:{failure}"
-            match = re.fullmatch(re.escape(code) + f":({pair}(?:,{pair})*)", message)
+            details = f"{pair}(?:,{pair})*"
+            if code == "steps_cards_call_failed":
+                details += f"|review:{failure}"
+            match = re.fullmatch(re.escape(code) + f":({details})", message)
             if match:
                 detail = f"{code}:{match[1]}"[:200]
         return {"error_code": code, "error_detail": detail}

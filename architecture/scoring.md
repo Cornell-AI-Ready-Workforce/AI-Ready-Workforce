@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-31
+Status: canonical | Last verified: 2027-01-01
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -75,15 +75,25 @@ The scorer and quote checks still read the original text.
 
 The card writer and [feedback chat](steps-feedback-chat.md) receive
 `credit_conditions` on the two Description steps for specific content.
-Both content steps require a direction before the AI first revises the target file.
+The compiled item's `before_file` filter determines whether the person
+must give the direction before the AI first revises the target file.
+Drafts 13 and 15 keep that filter even on a Description-only task.
+Draft 16 removes it for these steps when the unit omits Discernment.
+In that case a direction can also count after a draft.
 Picking an AI option or deciding one of the task's open choices does
 not earn either step. The list of excluded decisions comes from the
 bound facts, even if the task omits Delegation. Only `des_3` requires
 content beyond the brief. A requirement the brief gives can earn
 `des_20`. One message can contain both a decision and a separate
 content direction. Setting a length, a form or a style earns neither.
-The reasoned-judgment step (`dis_4`) also carries conditions: the tip
-must judge text the AI wrote and ask for the person's reason. Asking the
+For new work from a draft (`del_11`), the person directs the AI to create
+a new section or deliverable based on its draft. Editing existing text
+does not qualify. Draft 15 requires a specific section, value or decision
+as the basis. Draft 16 also accepts the draft as a whole. The generation
+pin determines this rule independently of Description timing.
+For a judgment (`dis_2`), the person assesses a specific part or feature
+of the AI's work. A request for a change alone does not qualify. The
+reasoned judgment (`dis_4`) also requires the person's reason. Asking the
 AI to repair the person's own edit does not count.
 These conditions do not change the scored answers.
 
@@ -107,6 +117,23 @@ Only final reads (`dil_6` and `dil_7`) carry final review evidence.
 
 ### Card praise
 
+The writer and its retry checkpoint use the acts that support each
+credited step. Raising an issue (`dis_8`) cites the act that raised it.
+Following an issue to a fix (`dis_9`) cites only acts from closed issues.
+One message can raise both an open issue and a closed one. An improving
+edit (`dil_8`) cites only edits marked as improvements. Other edits can
+still show file access. The full score keeps its original citations.
+
+An edit quote must occur in the added words and in one continuous
+addition. The validator rejects a quote that lies wholly inside a
+retained phrase in the same replacement. It keeps a new statement
+intact when only part of it matches. A value in an unchanged line
+elsewhere does not disqualify a new use. The comparison can miss a
+reordered phrase or omit words the editor typed again.
+Inline quotes and conflict citations cannot join separate changes or
+fields. When the packet reports a missing parent revision, the writer
+receives the file text without attributing it to the editor.
+
 Each card lists up to three credited steps, hardest tier first and in
 rubric order within a tier. The second step is stronger in the pairs
 `dis_9` and `dis_10`, `dil_6` and `dil_7`, `dil_1` and `dil_9`.
@@ -121,6 +148,60 @@ with the next eligible step and list the selected steps in the usual
 order. This affects only praise.
 Scores and top tip selection stay the same.
 
+### Reviewing the cards
+
+After all writers and any rewrites finish, one [review](../packages/aiw-scoring/src/aiw_scoring/cards_review.py)
+checks all proposed praise and ordinary tips together. With no such lines
+there is no review. Disclosure warnings stay outside the review.
+The reviewer cannot change judgments, levels, scores or skill coverage.
+This adds no deliverable grade to the report.
+
+A mark can support a description of an action even when the result was
+wrong. Check each line separately, including its quote and reason.
+A request establishes what the person asked. An assurance establishes
+what the AI said. Neither proves that a check took place.
+
+Remove praise for an unsafe choice or an unsupported action. Keep an
+independent useful action in the same message. When only the reason
+overstates the result, the reviewer can replace it with a possible
+benefit. Only this repair uses a fixed opening, “This could”, followed
+by a benefit. Code checks the opening and the presence of text. The
+reviewer must check that no clause claims an unobserved result. The
+action, step, quoted words and attribution stay fixed.
+
+An observation needs an exact passage from a submitted file or from a
+later AI response. Use the reply or question for what the AI said.
+A draft shows its own version. A revision can show one continuous
+addition. An unavailable parent cannot establish an addition. The
+reviewer checks meaning and authorship. Order alone cannot prove cause.
+
+A claim of a correct or contradictory result and a proposed priority
+need a task requirement, an exact quote from one of its sources and
+one or more exact passages from one of its submitted files. A title,
+a restricted file or an earlier draft cannot serve as the source.
+For priority alone, a required literal absent from a nonblank submission
+can replace the file quotes. Ignore case, spacing and punctuation when
+testing absence. Code checks these references and spans. The reviewer
+judges meaning, consequence and whether an action fits the step.
+
+Every replacement passes the card checks again before omissions.
+The overview still shows only the action line. The writer names a reusable
+action, its target and timing. Task values belong in the example unless
+the action needs them for clarity. The reason gives the source mismatch
+or omission for a relevant unresolved error, otherwise a specific benefit.
+A general check covers the entire draft. The AI lists each gap with its
+supporting passage. A specific check shows both values or identifies
+missing content. A claim with no second value calls for its basis.
+The person decides what to change. If there is no example message, the
+action or reason carries the detail the person needs.
+Equivalent wording is allowed unless the task needs exact words. The
+example and the action must each satisfy the step.
+Only one material conflict can redirect the tip to another
+eligible missed step within the same skill. Fixed choices and faults
+cannot switch. A tie or uncertain evidence leaves the usual order in
+place. Omit a tip if there is no sound action for that step. An invalid
+review fails the [whole card batch](scoring-lifecycle.md#feedback-review).
+
 ### Confidentiality feedback
 
 A confirmed disclosure to the AI (`dil_10`) takes priority over protected
@@ -133,9 +214,15 @@ receive the names of final files whose revisions the scorer cited for `dil_5`,
 in file order, when those revisions match submitted files.
 Describe the kind of information and the rule that limits sharing without repeating protected words.
 
+The card checks apply the task's protected-value matching rule to each
+line, quote, reason and example, including replacements. The checks
+report only the error code and affected field.
+
 On a full first task, either warning makes Diligence the top tip at any
-level. Otherwise choose the lowest level with a next step. Break ties by
-fault, then page order. Subset and second-task reports have no top tip.
+level. Next prefer a supported correction that would change a decision
+or prevent use of the work. Otherwise choose the lowest level with a
+next step. Break ties by fault, then page order. Subset and second-task
+reports have no top tip.
 
 When a task scores Diligence and its sharing gate (`dil_10`) confirms
 that the person sent protected content to the AI, the Diligence card

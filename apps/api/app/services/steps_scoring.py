@@ -1,17 +1,15 @@
-"""The steps_v1 branch of the score job: AI Fluency Scorer levels, then writer B cards.
+"""The steps_v1 score job computes levels, then writes and reviews feedback.
 
 steps_records reads the session records and, for Task 2, the Task 1 context. The engine
-scores the session's dimensions (the 4, or its unit's subset, L760) through steps_transport at reasoning effort high (L320). The
-transport ends every call at the job deadline, so the engine gets no attempt budget of its
-own. A dimension without an accepted answer fails the job with steps_judge_failed, which
+scores the four dimensions or the unit's subset (L760) at high effort (L320). The job
+deadline bounds every attempt. A missing judge answer fails the job with steps_judge_failed, which
 the worker retries. The record pins the 6 shas of the session's binding (unit_pins of its
 scoring unit, or of the package binding for a session without a unit), the engine commit
 (AIW_GIT_SHA, 12 characters) and the route, under the session's version label (L537). The
 labels recovery_day_v1 and recovery_day_v2 name their Recovery Day pins, so other pins
-under either label are refused. The step
-wording is the engine wording merged with the unit's (steps_wording); a tiered step without a
-question or a phrase is refused before any model call. Card writer B then writes the cards at
-reasoning effort medium.
+under either label are refused. After merging engine and unit wording, a tiered step without
+a question or phrase is refused before any call. Card writer B and its batch review
+use medium effort. A failed review never serves the writer drafts.
 A failed card call before the last attempt fails the job with
 steps_cards_call_failed, which the worker retries; a card call stopped by the job deadline fails it
 with job_runtime_exceeded. Any other CardsError, or a failed or deadline-stopped call on the last
@@ -157,7 +155,8 @@ def _record_calls(context: LLMCallContext, transport: StepsTransport | SmokeStep
             context=replace(context, dimension=dimensions.get(call.nonce, call.dimension)), request_fingerprint=call.nonce,
             request_params={"route": call.route, "reasoning_effort": effort, "timeout_seconds": call.timeout_seconds,
                             "http_status": call.status, "reasoning_tokens": call.cost_reasoning_tokens},
-            stage=stages.get(call.nonce),
+            # A deadline can interrupt send before the engine records the review verdict.
+            stage=stages.get(call.nonce, "review" if call.dimension == "review" else None),
             raw_response_body="", latency_ms=int((call.ended_at - call.started_at).total_seconds() * 1000),
             prompt_tokens=call.prompt_tokens, completion_tokens=call.completion_tokens,
             first_chunk_ms=call.first_chunk_ms, first_output_ms=call.first_output_ms,
@@ -185,10 +184,12 @@ def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument
             observe_call=partial(_observe_call, context),
         )
     except CardsError as exc:
-        code = str(exc).partition(":")[0]
+        code, _, detail = str(exc).partition(":")
         if code == "cards_call_failed" and job.attempt_count < job.max_attempts:
             raise RuntimeError(f"steps_{exc}") from exc
-        logger.warning("steps_cards_failed error_code=%s job_id=%s session_id=%s", code, context.job_id, context.session_id)
+        stage = " stage=review" if detail.startswith("review:") else ""
+        logger.warning("steps_cards_failed error_code=%s%s job_id=%s session_id=%s",
+                       code, stage, context.job_id, context.session_id)
         return None
     except JobRuntimeExceeded:
         # The job deadline ends a card call as cards_call_failed does: retried, or the levels on the last attempt.

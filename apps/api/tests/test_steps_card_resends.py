@@ -31,7 +31,11 @@ def test_card_first_resend_answers_within_120_second_header_limit(caplog):
     assert all(sock.closed for sock in route.sockets)
 
 
-def test_diagnostic_cards_inherit_production_resends(tmp_path):
+@pytest.mark.parametrize("schema,dimension,stage", [
+    ("feedback_assistant_cards", "delegation", "initial"),
+    ("feedback_assistant_review", "review", "review"),
+])
+def test_diagnostic_cards_inherit_production_resends(tmp_path, schema, dimension, stage):
     from scripts.scoring_diagnostics.observation import Journal, ObservedTransport, record_verdict
     from scripts.scoring_diagnostics.report import summarize
     from scripts.scoring_diagnostics.streaming import StreamingStepsTransport
@@ -45,8 +49,9 @@ def test_diagnostic_cards_inherit_production_resends(tmp_path):
     journal = Journal(path)
     journal.append('setup')
     try:
-        assert isinstance(ObservedTransport(transport, journal).send(body('feedback_assistant_cards')), Response)
-        record_verdict(journal, dict(nonce='synthetic-nonce', dimension='delegation', validation='passed', errors=[]))
+        assert isinstance(ObservedTransport(transport, journal).send(body(schema, 'medium')), Response)
+        record_verdict(journal, dict(nonce='synthetic-nonce', dimension=dimension, stage=stage,
+                                     validation='passed', errors=[]))
     finally:
         journal.close()
     assert route.starts == [0, 30, 150]
@@ -58,6 +63,9 @@ def test_diagnostic_cards_inherit_production_resends(tmp_path):
     assert [row['resend'] for row in report['calls']] == [0, 1, 2]
     assert [row['resend'] for row in report['known_call_failures']] == [0, 1]
     assert report['unclassified_call_nonces'] == []
+    verdict, = report['engine_verdicts']
+    assert (verdict['dimension'], verdict['stage']) == (dimension, stage)
+    assert "synthetic-input" not in path.read_text() and "synthetic-output" not in path.read_text()
 
 
 def test_card_two_header_stalls_then_unlimited_final_headers_and_gap(caplog):
@@ -89,12 +97,13 @@ def test_card_first_resend_keeps_60_second_gap_limit(caplog):
     assert (row['resend'], row['stall'], row['stall_limit_ms'], row['total_ms']) == (1, 'gap', 60000, 160000)
 
 
-def test_card_three_failures_return_final_error_and_log_without_fourth_attempt(caplog):
+@pytest.mark.parametrize("schema", ["feedback_assistant_cards", "feedback_assistant_review"])
+def test_card_three_failures_return_final_error_and_log_without_fourth_attempt(caplog, schema):
     caplog.set_level('INFO', logger='aiw.llm')
     route = Route([(31, HEAD)], [(121, HEAD)], [(121, HEAD), (1, b'data: {synthetic-bad}\n\n')],
                   [(0, HEAD), (0, stream())])
     transport = route.transport()
-    assert transport.send(body('feedback_assistant_cards')) == TransportError('StreamMalformed')
+    assert transport.send(body(schema, 'medium')) == TransportError('StreamMalformed')
     assert route.starts == [0, 30, 150]
     assert len(route.attempts) == 1
     assert [r.transport_error for r in transport.records()] == ['stall_headers', 'stall_headers', 'StreamMalformed']

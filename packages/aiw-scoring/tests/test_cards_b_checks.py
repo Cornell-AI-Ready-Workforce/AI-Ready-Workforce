@@ -1,4 +1,4 @@
-"""The 10 card checks, one bad answer per sub-condition, on the description data block of A1.
+"""Card checks with one bad answer per condition on the description data block of A1.
 
 Data block facts: M1 says "Draft the plan for the offsite."; M2 "The hall."; P1 is a person
 act with no person_text; A1 is an AI act; the final plan reads "# Plan\\n1. Hall\\n2. Cost";
@@ -8,6 +8,7 @@ the facts hold choice c1 "Venue", condition T1 "Seats twelve" and calc "12 x 30"
 import difflib
 import json
 from copy import deepcopy
+from dataclasses import replace
 
 import fastjsonschema
 import pytest
@@ -312,3 +313,127 @@ def test_unfinished_names_the_field(block, edit, field):
     edit(answer, data)
     _, failures = validate_answer(json.dumps(answer), data, block[1])
     assert failures == [{"field": field, "error": "unfinished"}]
+
+
+def test_a_missing_parent_does_not_make_all_the_words_the_editors(tmp_path):
+    spec, session = build_world(tmp_path)
+    start = session.packet.text.index("@@ -2,3 +2,2 @@")
+    fence = session.packet.text.rindex("```diff", 0, start)
+    end = session.packet.text.index("```", start)
+    text = (session.packet.text[:fence] + "MISSING: parent r2 content; diff from empty\n\n"
+            + "```diff\n@@ -0,0 +1,3 @@\n+# Plan\n+1. Hall\n+2. Cost\n" + session.packet.text[end:])
+    stub = CardStub()
+    write(spec, replace(session, packet=session.packet._replace(text=text)), stub)
+    data = evidence_block(stub.bodies[0])
+    edit = next(act for act in data["acts"] if act["id"] == "R3")
+    assert edit["person_text"] is edit["added"] is None
+    assert "1. Hall" in edit["text"]
+    assert "1. Hall" in data["final_files"][0]["text"]
+
+
+@pytest.mark.parametrize("quote,expected", [
+    ("Copper\nBridge", ("quote_field",)), ("Copper", ()), ("Bridge", ()),
+])
+def test_edit_quote_cannot_join_separate_word_changes(block, quote, expected):
+    def change(answer, data):
+        edit = next(act for act in data["acts"] if act["id"] == "R3")
+        removed, added = "North path to Ridge", "Copper path to Bridge"
+        words = changed_words(["-" + removed, "+" + added])
+        edit.update(added=added, removed=removed, person_text=words)
+        nxt(act_id="R3", quote=quote)(answer, data)
+
+    assert run(block, change) == expected
+
+
+@pytest.mark.parametrize("adjacent", [False, True])
+def test_card_rewrite_checks_real_edit_boundaries(tmp_path, adjacent):
+    spec, session = build_world(tmp_path)
+    start = session.packet.text.index("@@ -2,3 +2,2 @@")
+    end = session.packet.text.index("```", start)
+    added = "+Amber\n+River\n 1. Hall" if adjacent else "+Amber\n 1. Hall\n+River"
+    diff = f"@@ -2,3 +2,3 @@\n{added}\n-2. Budget\n-Note\n"
+    final = "\n".join(line[1:] for line in added.splitlines())
+    tail = session.packet.text[end:].replace("1. Hall\n2. Cost", final)
+    text = session.packet.text[:start] + diff + tail
+
+    def joined(data):
+        answer = good_answer(data)
+        nxt(act_id="R3", quote="Amber\nRiver", why='"Amber\nRiver".')(answer, data)
+        conflict(("R3", "Amber\nRiver"))(answer, data)
+        return answer
+
+    stub = CardStub({"description": [joined, good_answer]})
+    scored = replace(session, packet=session.packet._replace(text=text),
+                     cells={"description": session.cells["description"]})
+    card = write(spec, scored, stub).cards["description"]
+    assert card.rewritten is not adjacent
+    if not adjacent:
+        fields = {row["field"] for row in evidence_block(stub.bodies[1])["failed_checks"]}
+        assert fields == {"card.next_step.quote", "card.next_step.why",
+                          "review_conflicts[0].fact_refs[0]"}
+
+
+@pytest.mark.parametrize("source,quote", [("c1", "Venue\nthe venue"), ("M1", " ")])
+def test_conflict_needs_a_nonblank_span_from_one_field(block, source, quote):
+    assert run(block, conflict((source, quote))) == ("fact_ref",)
+
+
+@pytest.mark.parametrize("before,after,inherited,new", [
+    ("Guests need badges — retain wet goods only in the main room by midday",
+     "Guests need badges — I independently checked whether a larger group could join "
+     "next Monday instead.", "Guests need badges", "I independently checked"),
+    ("Cables from stock go downstairs | return code amber | compare all arrival dates",
+     "Published item totals | return code amber | changed shelf labels for the warehouse",
+     "return code amber", "changed shelf labels"),
+    ("Load received on weekdays under cost cap 850 before delivery to the central office",
+     "Dispatch bikes after sunrise cost cap 850 use spare boxes from storage",
+     "cost cap 850", "Dispatch bikes after sunrise"),
+    ("Waterproof items for the east coast|fee limit|close all boxes by the counter",
+     "Updated packing list|fee limit|send replacement crates after the next call",
+     "fee limit", "send replacement crates"),
+    ("The safety inspection covered each appliance in the depot. Findings cover the past day.",
+     "Each percentage shows the share of all 80 appliances in the depot with a new defect.",
+     "in the depot", None),
+    ("In one category deliveries arrive late; results do not cover all regions.",
+     "41 arrive in one category and 9 in two.", "in one category", None),
+])
+def test_praise_quote_requires_new_words_even_on_a_heavily_rewritten_line(
+    tmp_path, before, after, inherited, new
+):
+    spec, session = build_world(tmp_path)
+    if new is None:
+        new = after
+    text = session.packet.text.replace("+Note\n", "+" + before + "\n")
+    text = text.replace("-Note\n", "-" + before + "\n").replace("2. Cost", after)
+    scored = replace(session, packet=session.packet._replace(text=text),
+                     cells={"diligence": session.cells["diligence"]})
+
+    def quoting(span):
+        def respond(data):
+            answer = good_answer(data)
+            praise = next(row for row in answer["card"]["did_well"] if row["step_id"] == "dil_8")
+            assert praise["act_id"] == "R3"
+            praise["quote"] = span
+            return answer
+        return respond
+
+    fresh = CardStub({"diligence": [quoting(new), good_answer]})
+    assert not write(spec, scored, fresh).cards["diligence"].rewritten
+    stub = CardStub({"diligence": [quoting(inherited), quoting(new)]})
+    card = write(spec, scored, stub).cards["diligence"]
+    assert card.rewritten
+    assert next(line for line in card.did_well if line.step_id == "dil_8").quote == new
+    checks = evidence_block(stub.bodies[1])["failed_checks"]
+    index = next(i for i, line in enumerate(card.did_well) if line.step_id == "dil_8")
+    assert [row["field"] for row in checks] == [f"card.did_well[{index}].quote"]
+
+
+@pytest.mark.parametrize("before,after,new", [
+    ("Rate 720\nRoom 400", "Rate 720\nRoom 720", "720"),
+    ("Minimum fee 600\nTail", "Minimum fee 600\nNew bid includes minimum fee 600\nTail",
+     "New bid includes minimum fee 600"),
+])
+def test_a_value_already_elsewhere_can_be_added_to_a_new_location(before, after, new):
+    from aiw_scoring.engine_api import feedback_edit_words
+
+    assert new in feedback_edit_words(before, after)

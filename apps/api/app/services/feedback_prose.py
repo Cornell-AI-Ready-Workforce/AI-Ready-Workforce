@@ -2,6 +2,8 @@
 import re
 import logging
 
+from aiw_scoring.engine_api import protected_match
+
 from app.content.file_extensions import KNOWN_FILE_EXTENSIONS
 
 WRITING_STANDARD = """Writing standard for your own text, in every field except quote:
@@ -87,6 +89,17 @@ def verified_quote_spans(text, evidence_texts):
     return [span for span in balanced_quote_spans(text)
             if quote_is_admissible(text[span["start"] + 1:span["end"] - 1])
             and any(text[span["start"] + 1:span["end"] - 1] in evidence for evidence in evidence_texts)]
+
+
+def protected_feedback(text, bundle):
+    """Check generated text and its displayed form before any example check or repair."""
+    rules = bundle.get("_protection")
+    if not rules:
+        return False
+    if protected_match(text, **rules):
+        return True
+    plain = replace_source_titles(text, bundle["sources"])
+    return plain != text and protected_match(plain, **rules)
 
 
 def replace_source_titles(text, sources, *, counts=None):

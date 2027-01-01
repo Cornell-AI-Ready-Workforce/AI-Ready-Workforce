@@ -15,7 +15,8 @@ The card reply writes one did-well line for each did-well step, quoting the firs
 characters of the step's first act (no quote when the act has no such span), and the next step.
 The apps/api steps tests use the same replies as their fake gateways. The card reply
 copies good_answer of the package card fixture (packages/aiw-scoring/tests/cards_b_fixture.py),
-which apps/api cannot import.
+which apps/api cannot import. The batch review keeps every submitted praise line and ordinary
+tip. Disclosure tips stay outside review.
 
 The transport makes no gateway call, so it keeps no call records and the job writes no llm_calls
 row. Its route names the smoke evaluator, so no smoke record names a live model.
@@ -29,6 +30,8 @@ from collections.abc import Callable
 from typing import Any
 
 from aiw_scoring.engine_api import Response
+
+from app.services.steps_stream import CARD_SCHEMA, REVIEW_SCHEMA
 
 SMOKE_ROUTE = "smoke-evaluator-v1"
 # card writer B refuses a short part of a line (cards_b_checks MIN_QUOTE) and a quote with an email or URL;
@@ -98,9 +101,23 @@ def judge_answer(body: bytes) -> Response:
 
 
 def card_answer(body: bytes) -> Response:
-    """A valid card writer B card for the evidence block of the card request."""
-    user = json.loads(body)["messages"][1]["content"]
+    """One writer answer or the neutral review of the whole report."""
+    request = json.loads(body)
+    schema = request.get("response_format", {}).get("json_schema", {}).get("name")
+    if schema not in (CARD_SCHEMA, REVIEW_SCHEMA):
+        raise RuntimeError(SCHEMA_UNSUPPORTED)
+    user = request["messages"][1]["content"]
     data = json.loads(user.split("\n## Evidence\n", 1)[1].rsplit("\n## Task\n", 1)[0])
+    if schema == REVIEW_SCHEMA:
+        return _reply({
+            "praise": [dict(step_id=line["step_id"], verdict="action", evidence=None,
+                            observation=None, replacement_why=None)
+                       for card in data["cards"] for line in card["did_well"]],
+            "tips": [dict(step_id=tip["step_id"], verdict="keep", replacement=None)
+                     for card in data["cards"] if (tip := card["next_step"]) is not None
+                     and tip["step_id"] not in ("dil_5", "dil_10")],
+            "priority": None,
+        })
     acts, steps = {act["id"]: act for act in data["acts"]}, {step["step_id"]: step for step in data["steps"]}
     did_well = []
     for step_id in data["did_well_steps"]:

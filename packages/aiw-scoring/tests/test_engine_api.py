@@ -100,9 +100,13 @@ SIGNATURES = dict(
     "on_validated: collections.abc.Callable[[str, dict], None] | None = None) "
     "-> aiw_scoring.engine_score.SessionScore",
     session_dimension_order="(session_id: str) -> tuple[str, ...]",
+    feedback_edit_evidence="(before: str, after: str) -> tuple[str, list[str]]",
+    feedback_edit_words="(before: str, after: str) -> str",
+    feedback_protection="(facts, *, rubric) -> dict",
+    protected_match="(text, markers, policy='exact_string')",
     feedback_sources="(sources: list[dict], facts: dict) -> list[dict]",
     feedback_step_constraints="(step_id: str, facts: collections.abc.Mapping, "
-    "*, any_time: bool) -> dict",
+    "*, rubric) -> dict",
     source_title="(title: str) -> str",
     session_entry="(session_id: str, task: int, *, order_rule: str, "
     "dimension_order: collections.abc.Sequence[str], packet_sha256: str, "

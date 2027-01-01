@@ -17,7 +17,8 @@ from collections.abc import Mapping
 from typing import Any
 
 from aiw_scoring.engine_api import (
-    affected_files, check_facts, facts_overlay, feedback_sources, feedback_step_constraints, final_reads, prepare_session,
+    affected_files, check_facts, facts_overlay, feedback_edit_evidence, feedback_sources, feedback_step_constraints,
+    feedback_protection, final_reads, prepare_session,
 )
 
 from app.services.feedback_assistant import feedback_reader_input
@@ -78,7 +79,7 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     moves = _card_moves(cards, wording.questions)
     any_time = resolved.rubric.description_any_time
     for move in moves:
-        move.update(feedback_step_constraints(move["move_id"], facts, any_time=any_time))
+        move.update(feedback_step_constraints(move["move_id"], facts, rubric=resolved.rubric))
         if move["move_id"] == "dil_5":
             prepared = prepare_session(records, rubric=resolved.rubric, effective=facts,
                                        dimension_order=tuple(cards))
@@ -106,6 +107,10 @@ def steps_chat_record(score: Any, *, tenant_id: str, session_id: Any, served: tu
     )
     if any_time:
         bundle["description_any_time"] = True
+    protection = feedback_protection(facts, rubric=resolved.rubric)
+    if protection["markers"]:
+        # Local checks only. Both reader projections select public fields explicitly.
+        bundle["_protection"] = protection
     return {"feedback_bundle": bundle, "message_windows": _prompt_windows(messages, events, final_files), "cards": cards}
 
 
@@ -192,13 +197,14 @@ def _final_files(items: list[dict], revisions: list[dict]) -> list[dict[str, Any
 
 
 def _revisions(records: Any, messages: list[dict], sources: list[dict], final_files: list[dict]) -> list[dict[str, Any]]:
-    """The person's edits and the AI's change set outputs. added_lines come from session_evidence.bounded_evidence."""
+    """Bound the evidence, then attribute only changed words in the visible document."""
     try:
         projected = bounded_evidence(messages, records.events, records.artifact_revisions, [],
                                      task_prompt="", final_response="", items=[])[2]
     except ScoringEvidenceOverflow:
         raise ValueError("feedback_chat_steps_evidence_overflow") from None
     added = {row["revision_id"]: row["added_lines"] for row in projected if "added_lines" in row}
+    by_id = {row["revision_id"]: row for row in records.artifact_revisions}
     texts = {source["text"]: source["source_id"] for source in sources}
     texts.update({item["text"]: item["revision_id"] for item in final_files})
     rows = []
@@ -219,5 +225,14 @@ def _revisions(records: Any, messages: list[dict], sources: list[dict], final_fi
             texts[content] = revision["revision_id"]
         if revision["revision_id"] in added:
             row["added_lines"] = added[revision["revision_id"]]
+            if row["added_lines"] and row["parent_revision_id"] is not None:
+                parent = by_id[row["parent_revision_id"]]
+                if parent["content"] is None:
+                    row["added_lines"] = ""
+                else:
+                    before = document_text(parent["content"], metadata=parent.get("metadata"))
+                    row["added_lines"], retained = feedback_edit_evidence(before, content)
+                    if retained:
+                        row["_retained"] = retained
         rows.append(row)
     return rows

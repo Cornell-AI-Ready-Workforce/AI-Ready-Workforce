@@ -73,11 +73,14 @@ def test_a_unit_session_scores_on_its_unit_and_its_cards_and_chat_take_the_unit_
     statuses = record.dimensions["diligence"].item_statuses
     assert [statuses[step] for step in ("dil_1", "dil_9", WEAK, STRONG)] == ["yes"] * 4
     # Cards: card writer B gets the unit question of each unit step and writes a line on the stronger one.
-    [data] = [row for row in sent if row["dimension"] == "diligence"]
+    [data] = [row for row in sent if row.get("dimension") == "diligence"]
     questions = {row["step_id"]: row["question"] for row in data["steps"]}
     assert (questions[WEAK], questions[STRONG]) == (WORDING[WEAK]["question"], WORDING[STRONG]["question"])
     # The same single act earns dil_1 and dil_9. The stronger check leaves room for the next unit step.
     assert questions["dil_9"] == step_questions()["dil_9"] and data["did_well_steps"] == ["dil_9", STRONG, WEAK]
+    review, = [row for row in sent if "cards" in row]
+    draft, = [card for card in review["cards"] if card["dimension"] == "diligence"]
+    assert [line["step_id"] for line in draft["did_well"]] == data["did_well_steps"]
     served = _served(pair["t1"])
     debrief = served[1]["debrief"]
     [section] = [row for row in debrief["fluency_sections"] if row["key"] == "diligence"]

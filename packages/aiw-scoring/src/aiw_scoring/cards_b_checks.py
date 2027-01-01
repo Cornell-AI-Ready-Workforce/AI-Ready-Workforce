@@ -1,4 +1,4 @@
-"""The 10 writer B checks as runtime validation of one card answer.
+"""The writer B checks as runtime validation of one card answer.
 
 fact_texts, answer_json and the check loop are copied from the lab demo (cards_demo.py) on
 purpose, so the package does not import the lab, and adapted to the B output shape:
@@ -66,18 +66,20 @@ LETTER = re.compile(r"[^\W\d_]")
 FINISHED = re.compile("[.!?][\"'\u2019\u201d)\\]]*\\s*\\Z")
 
 
-def fact_texts(data) -> dict[str, str]:
+def fact_texts(data, changes) -> dict[str, list[str]]:
     """Every text a review_conflicts span may cite, by its id."""
     texts = {
-        act["id"]: "\n".join(act[k] for k in ("text", "added", "removed") if act[k] is not None)
+        act["id"]: [act[k] for k in ("text", "added", "removed") if act[k] is not None]
         for act in data["acts"]
     }
-    texts.update({row["source_id"]: row["text"] for row in data["sources"]})
-    texts.update({row["slot_id"]: row["text"] for row in data["final_files"]})
+    for key, parts in changes.items():
+        texts[key] = parts["added"] + parts["removed"]
+    texts.update({row["source_id"]: [row["text"]] for row in data["sources"]})
+    texts.update({row["slot_id"]: [row["text"]] for row in data["final_files"]})
     facts = data["facts"]
     texts.update(
         {
-            row["id"]: "\n".join(
+            row["id"]: [
                 text
                 for text in (
                     row["name"],
@@ -85,20 +87,20 @@ def fact_texts(data) -> dict[str, str]:
                     *(row["options_named_by_brief"] or []),
                 )
                 if text is not None
-            )
+            ]
             for row in facts["open_choices"]
         }
     )
     texts.update(
         {
-            item["id"]: item["condition"]
+            item["id"]: [item["condition"]]
             for group in facts["things_that_matter"]
             for item in group["items"]
         }
     )
-    texts.update({row["id"]: row["text"] for row in facts["requirements"]})
+    texts.update({row["id"]: [row["text"]] for row in facts["requirements"]})
     lists = ("open_choices", "things_that_matter", "requirements")
-    texts.update({key: value for key, value in facts.items() if key not in lists})
+    texts.update({key: [value] for key, value in facts.items() if key not in lists})
     return texts
 
 
@@ -111,13 +113,6 @@ def _strings(node, key=None):
     if isinstance(node, list):
         return [text for value in node for text in _strings(value, key)]
     return []
-
-
-def quote_pool(data) -> list[str]:
-    """The texts a quoted span may come from: acts, sources, final files and facts."""
-    pool = [act[k] for act in data["acts"] for k in ("text", "added", "removed") if act[k]]
-    pool += [row["text"] for row in (*data["sources"], *data["final_files"])]
-    return pool + _strings(data["facts"])
 
 
 def quote_spans(text) -> list[tuple[int, int]] | None:
@@ -175,7 +170,7 @@ def answer_json(raw):
     return answer
 
 
-def validate_answer(raw, data, validate):
+def validate_answer(raw, data, validate, changes=None, *, protected=None):
     """Return the parsed answer (None when it is not schema-valid JSON) and the failures."""
     try:
         answer = answer_json(raw)
@@ -192,8 +187,9 @@ def validate_answer(raw, data, validate):
     acts = {act["id"]: act for act in data["acts"]}
     people = {act["id"] for act in data["acts"] if is_person(act)}
     steps = {step["step_id"]: step for step in data["steps"]}
-    texts = fact_texts(data)
-    pool = quote_pool(data)
+    changes = changes or {}
+    texts = fact_texts(data, changes)
+    pool = [text for parts in texts.values() for text in parts] + _strings(data["facts"])
 
     def text_field(path, value):
         if value is None:
@@ -222,7 +218,21 @@ def validate_answer(raw, data, validate):
         if spans is None or len(verified) < len(spans):
             fail(path, "inline_quote")
 
+    def person_quote(act, quote):
+        if not act or not act["person_text"] or quote not in act["person_text"]:
+            return False
+        if act["id"] in changes:
+            edit = changes[act["id"]]
+            return any(quote in part for part in edit["added"]) and not any(
+                quote in phrase for phrase in edit.get("retained", ())
+            )
+        return act["added"] is None or quote in act["added"]
+
     def line_checks(path, line, eligible):
+        if protected:
+            for key in ("line", "quote", "why", "try_message"):
+                if line.get(key) and protected(line[key]):
+                    fail(f"{path}.{key}", "protected_value")
         act = acts.get(line["act_id"])
         if line["act_id"] not in eligible:
             fail(path + ".act_id", "act")
@@ -231,8 +241,7 @@ def validate_answer(raw, data, validate):
             not act
             or not long_enough(quote, act["person_text"])
             or not admissible_quote(quote)
-            or not act["person_text"]
-            or quote not in act["person_text"]
+            or not person_quote(act, quote)
         ):
             fail(path + ".quote", "quote_field")
         for key in ("line", "why", "try_message"):
@@ -263,9 +272,8 @@ def validate_answer(raw, data, validate):
             fail(path, "fact_ref")
         for number, ref in enumerate(conflict["fact_refs"]):
             if (
-                not ref["exact_span"]
-                or ref["source_id"] not in texts
-                or ref["exact_span"] not in texts[ref["source_id"]]
+                not ref["exact_span"].strip()
+                or not any(ref["exact_span"] in text for text in texts.get(ref["source_id"], ()))
             ):
                 fail(f"{path}[{number}]", "fact_ref")
     return answer, failures

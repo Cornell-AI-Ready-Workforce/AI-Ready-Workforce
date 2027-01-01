@@ -29,6 +29,7 @@ def test_engine_sends_hydrogen_judges_at_high_effort(gateways):
     ('description_steps', 'high', 'judge'), ('delegation_steps', 'high', 'judge'),
     ('discernment_steps', 'high', 'judge'), ('diligence_steps', 'high', 'judge'),
     ('feedback_assistant_cards', 'medium', 'card'),
+    ('feedback_assistant_review', 'medium', 'card'),
 ])
 def test_stream_wire_and_envelope(schema, effort, kind, caplog):
     caplog.set_level('INFO', logger='aiw.llm')

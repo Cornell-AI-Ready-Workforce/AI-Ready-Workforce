@@ -41,7 +41,7 @@ def record_verdict(journal, row):
         kind = "validation"
     if kind is None and errors:
         kind = "rejected"
-    receipt = dict(dimension=row.get("dimension"), validation=row.get("validation"),
+    receipt = dict(dimension=row.get("dimension"), stage=row.get("stage"), validation=row.get("validation"),
                    failed=bool(errors), failure_kind=kind)
     if "nonce" in row:
         journal.append("engine_verdict", nonce=row["nonce"], **receipt)

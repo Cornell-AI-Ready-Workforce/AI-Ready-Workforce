@@ -1,20 +1,22 @@
-"""Writer B data block: acts, display facts, steps and the code picks for one dimension.
+"""Build the writer's evidence and select steps for one skill.
 
-Acts come from rating_packet (the package packet parser). parse_acts and display_facts
-follow the lab demo (cards_demo_data.py). They are copied and adapted on purpose,
-so the package does not import the lab. Steps come from one engine cell: its binary items,
-its graded steps, confirmed sharing and faults that held the level (L521). The pick rules follow the
-3 Nov PICK_RULES text (cards-chat-build.py); the owner decided each "?" there in the S10
-picks (P1 to P7). The data block holds no tier, raw answer, certainty or confidence.
+The package uses rating_packet and adapts cards_demo_data.py to avoid a
+dependency on the lab. Each cell supplies items, graded steps, disclosures
+and faults that limited the level (L521). S10 decisions P1 to P7 set the
+selection rules. Omit tiers, raw answers, certainty and confidence.
 """
 
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
-from aiw_scoring.cards_b_diff import changed_words
+from aiw_scoring.cards_b_diff import changed_words, diff_spans, retained_phrases
 from aiw_scoring.cards_b_prompts import CardsError, render_labels
-from aiw_scoring.feedback_constraints import check_praise_acts, feedback_step_constraints
+from aiw_scoring.feedback_constraints import (
+    check_praise_acts,
+    feedback_step_constraints,
+    praise_citations,
+)
 from aiw_scoring.protected_content import feedback_sources, source_title
 from aiw_scoring.rating_packet import ENTRY, MISSING, blocks, first_ai_output, parse_packet
 
@@ -142,9 +144,8 @@ def _act(act_id, time, kind, header, body, body_kind):
     return act
 
 
-def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, tuple[str, str]]]:
-    """Acts of the starting deliverables and the trace, with plain document names, and the
-    text and revision act of each final file by slot."""
+def parse_acts(packet_text: str, evidence):
+    """Return acts, final text and revision by file, and diff spans for validation only."""
     try:
         parsed = parse_packet(packet_text)
         packet_blocks = blocks(packet_text)
@@ -197,11 +198,14 @@ def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, tuple[
         )
         for row in parsed["starting"]
     ]
+    changes = {}
     for row in parsed["trace"]:
         if row["id"] == "?":
             continue
         # rating_packet._entry splits the same header line: time, then the rest.
         header = headers[row["id"]].partition(" · ")[2]
+        if row["body_kind"] == "diff":
+            changes[row["id"]] = diff_spans(row["body"])
         acts.append(
             _act(
                 row["id"],
@@ -212,9 +216,16 @@ def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, tuple[
                 row["body_kind"],
             )
         )
+        # A diff against an unavailable parent shows the whole file as new.
+        if row["body_kind"] == "diff" and any(
+            note.startswith("MISSING: parent ") for note in row["notes"]
+        ):
+            acts[-1].update(text=acts[-1]["added"], added=None, removed=None, person_text=None)
+        elif row["body_kind"] == "diff" and acts[-1]["person_text"]:
+            changes[row["id"]]["retained"] = retained_phrases(row["body"].splitlines())
     if not acts:
         raise CardsError("cards_packet_invalid")
-    return acts, final_texts
+    return acts, final_texts, changes
 
 
 def display_facts(facts, evidence, calc_fields) -> dict:
@@ -296,6 +307,7 @@ def card_steps(cell, tiers) -> list[Step]:
         if cell.get("leak") is True or "leak_cap" in cell["reasons"]:
             answer = "no" if cell["leak"] is True else "cannot_assess"
             rows.append(Step("dil_5", answer, tuple(cell["gates"]["dil_5"]["acts"]), None))
+        rows = [replace(row, acts=praise_citations(row, cell)) for row in rows]
     except KeyError, TypeError, AttributeError:
         raise CardsError("cards_cell_invalid") from None
     if any(
@@ -389,18 +401,17 @@ def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None
 
 
 def make_data(
-    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts,
-    any_time,
+    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, rubric, facts,
 ):
-    """The data block of one dimension, and its code picks."""
-    steps = card_steps(cell, tiers)
+    """One skill and its selected steps."""
+    steps = card_steps(cell, rubric.tiers)
     known = {act["id"] for act in acts}
     people = {act["id"] for act in acts if is_person(act)}
     if any(act not in known for step in steps for act in step.acts):
         raise CardsError("cards_step_act_unknown")
     if any(step.step_id not in questions for step in steps):
         raise CardsError("cards_question_missing")
-    next_id = pick_next_step(steps, any_time=any_time)
+    next_id = pick_next_step(steps, any_time=rubric.description_any_time)
     next_step = None
     if next_id:
         next_step = dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts))
@@ -432,7 +443,7 @@ def make_data(
                 question=questions[step.step_id],
                 answer=step.answer,
                 acts=list(step.acts),
-                **feedback_step_constraints(step.step_id, facts, any_time=any_time),
+                **feedback_step_constraints(step.step_id, facts, rubric=rubric),
             )
             for step in visible
         ],

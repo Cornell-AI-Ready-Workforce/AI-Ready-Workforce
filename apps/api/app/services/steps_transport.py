@@ -3,11 +3,11 @@
 score_session (aiw_scoring.engine_api) calls StepsTransport.send from up to 4 threads at
 once, one per dimension, so send is thread-safe. send posts the engine's body bytes, with
 the stream controls of steps_stream added and no other byte changed, to the gateway and key
-the platform provider uses, at the exact route for the judge or card writer. The body keeps the reasoning
+the platform provider uses, at the exact route for the judge or cards (writer and review). The body keeps the reasoning
 effort that the engine request sets (L320). One card send makes at most 3 HTTP attempts;
 a judge send makes at most 2. Each resend runs only after a stall (steps_stream), at once
 and with the same bytes. Only the last attempt has no header or gap limit (L632, L692).
-The engine runner owns every other retry (MAX_CALLS 6 per dimension), and the
+The engine runner owns every other retry (MAX_CALLS 6 per dimension or batch review), and the
 x-litellm-num-retries header turns gateway retries off. Below, a call is one HTTP attempt.
 
 A call ends at the lab's 600 s or at the job deadline, whichever comes first. The limit
@@ -155,7 +155,9 @@ class StepsTransport:
             wire = steps_stream.stream_body(body, payload)
         except steps_stream.StreamProtocolError as exc:
             return TransportError(self._refusal(str(exc), nonce=nonce))
-        dimension = next((dim for dim in JUDGE_DIMENSIONS if schema_name == f"{dim}_steps"), None)
+        dimension = schema_name.removesuffix("_steps") if kind == "judge" else None
+        if schema_name == steps_stream.REVIEW_SCHEMA:
+            dimension = "review"
         attempt = None
         if dimension is not None:
             with self._lock:

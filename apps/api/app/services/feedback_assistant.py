@@ -17,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.core.config import get_settings
 from app.providers.hedged_call import HedgeOutcome, hedged_call
 from app.schemas.task_families import ModelInvocationTrace
-from app.services.feedback_prose import balanced_quote_spans, verified_quote_spans
+from app.services.feedback_evidence import gap_references
+from app.services.feedback_prose import balanced_quote_spans, protected_feedback, verified_quote_spans
 from app.services.feedback_prompts import (
     steps_tip_repair_prompt, TIP_CHECK_REQUEST, TIP_REPAIR_REQUEST, inline_schema, steps_tip_check_prompt,
 )
@@ -31,6 +32,7 @@ CHAT_SPREADSHEET_SUFFIXES = {"xlsx", "xls", "csv", "tsv"}
 def feedback_reader_input(bundle, *, reader):
     """Select the frozen Steps evidence each reader can use."""
     bundle = {**bundle, "feedback_labels": feedback_labels_for_bundle(bundle),
+              "revisions": [{k: v for k, v in row.items() if k != "_retained"} for row in bundle["revisions"]],
               "moves": [{key: value for key, value in move.items() if key != "closest_message"}
                         for move in bundle["moves"]]}
     shared = ("version", "rule_version", "task_version", "task_prompt", "feedback_labels", "messages", "sources", "final_files")
@@ -147,14 +149,22 @@ def _source_titles(source_id, bundle):
 
 def valid_ref(ref, bundle, *, candidate=False, fact=False):
     ref = _dict(ref)
-    if not candidate and ref["exact_span"] and any(ref["exact_span"] in title
-                                                for title in _source_titles(ref["source_id"], bundle)):
+    key, span = ref["source_id"], ref["exact_span"]
+    if not span.strip():
+        return False
+    if not candidate and any(span in title for title in _source_titles(key, bundle)):
         return True
     if fact:
-        return bool(ref["exact_span"] and ref["exact_span"] in fact_texts(bundle).get(ref["source_id"], ""))
-    entry = evidence_texts(bundle).get(ref["source_id"])
-    return bool(entry and ref["exact_span"] and ref["exact_span"] in entry[0]
-                and (not candidate or entry[1] == "candidate"))
+        return span in fact_texts(bundle).get(key, "")
+    entry = evidence_texts(bundle).get(key)
+    if not entry or span not in entry[0]:
+        return False
+    if not candidate:
+        return True
+    if entry[1] != "candidate" or span not in fact_texts(bundle)[key]:
+        return False
+    return not any(span in phrase for row in bundle.get("revisions", []) if row["revision_id"] == key
+                   for phrase in row.get("_retained", ()))
 
 
 def _unsupported_tokens(text, bundle, records):
@@ -173,9 +183,11 @@ def local_tip_failures(tip, bundle):
 
     failures = []
     text = tip.action if tip.kind == "action" else tip.message
-    if (not text or tip.kind != tip_kind(tip.move_id)
+    if (not text or not text.strip() or tip.kind != tip_kind(tip.move_id)
             or (tip.message is not None) == (tip.action is not None)):
         return ["type"]
+    if protected_feedback(text, bundle):
+        return ["protected_value"]
     records = quote_texts(bundle).values()
     if balanced_quote_spans(text) != verified_quote_spans(text, records):
         failures.append("quote")
@@ -286,15 +298,6 @@ def normalize_tip(tip):
         tip.message, tip.action = (None, text) if tip.kind == "action" else (text, None)
 
 
-def _has_gap_requirement(refs, data):
-    bodies = {row["message_id"]: row.get("body") or "" for row in data["messages"] if row["role"] == "candidate"}
-    bodies.update({row["source_id"]: row["text"] for row in data["sources"]
-                   if row["text"] not in {row["title"], row.get("plain_title")}})
-    return bool(data["final_files"]) and any(
-        ref["claim_field"] == "gap_exists" and ref["exact_span"].strip()
-        and ref["exact_span"] in bodies.get(ref["source_id"], "") for ref in refs)
-
-
 def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effort="low"):
     for tip in tips:
         normalize_tip(tip)
@@ -323,8 +326,10 @@ def check_tips(tips, bundle, provider, context, traces, *, diagnoses=None, effor
             # File evidence includes unchanged text.
             refs = [ref.model_dump() for ref in check.evidence_refs
                     if valid_ref(ref, data, fact=True)]
-            needs_requirement = check.gap_exists == "pass"
-            if len(refs) != len(check.evidence_refs) or (needs_requirement and not _has_gap_requirement(refs, data)):
+            supported = True
+            if check.gap_exists == "pass":
+                refs, supported = gap_references(refs, data)
+            if len(refs) != len(check.evidence_refs) or not supported:
                 reasons.append("check_reference")
             if diagnoses is not None:
                 diagnoses[check.move_id] = {"checker_notes": check.failed_conditions, "checker_refs": refs}
@@ -359,7 +364,7 @@ def validate_and_repair_tips(tips, bundle, provider, context, traces, *, first_c
                "status": "passed" if not final[tip.move_id] else "failed"} for tip in tips]
     entries = {entry["move_id"]: entry for entry in ledger}
     survivors = {tip.move_id: tip for tip in tips if not final[tip.move_id]}
-    drop_codes = {"type", "action_unavailable", "gap_exists", "check_unavailable"}
+    drop_codes = {"type", "action_unavailable", "gap_exists", "check_unavailable", "protected_value"}
     failed = [tip for tip in tips if final[tip.move_id] and not drop_codes.intersection(final[tip.move_id])
               and failures[tip.move_id] != ["check_reference"] and final[tip.move_id] != ["check_reference"]]
     if failed:

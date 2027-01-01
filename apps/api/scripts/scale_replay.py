@@ -17,13 +17,18 @@ def draw_delay(seed, target, dimension, kind, stage, distribution):
 
 
 def structural_floors(calls):
-    """Sum each dimension's serial stages before taking either scheduling floor; omit local work and backoff."""
+    """The batch review waits for all writers under either schedule. Omit local work and backoff."""
     dimensions = {}
+    review_ms = 0.0
     for call in calls:
+        if call["stage"] == "review":
+            review_ms += call["delay_seconds"] * 1000
+            continue
         totals = dimensions.setdefault(call["dimension"], {"judge": 0.0, "card": 0.0})
         totals[call["kind"]] += call["delay_seconds"] * 1000
-    return {"barrier_ms": sum(max((row[kind] for row in dimensions.values()), default=0) for kind in ("judge", "card")),
-            "per_dimension_ms": max((sum(row.values()) for row in dimensions.values()), default=0)}
+    barrier = sum(max((row[kind] for row in dimensions.values()), default=0) for kind in ("judge", "card"))
+    return {"barrier_ms": barrier + review_ms,
+            "per_dimension_ms": max((sum(row.values()) for row in dimensions.values()), default=0) + review_ms}
 
 
 class ReplayBench:

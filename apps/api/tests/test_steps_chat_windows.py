@@ -1,6 +1,7 @@
 """The order of requests and AI revisions in feedback chat."""
 
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -24,8 +25,15 @@ def chat_input(monkeypatch, records, resolved, evidence, *, sections=()):
     return record, json.loads(prompt.split("## Evidence\n")[1].split("\n## Task")[0])
 
 
-def test_chat_and_tip_readers_exclude_the_tasks_open_choices_from_new_content(monkeypatch):
+@pytest.mark.parametrize("early", [True, False])
+def test_chat_and_tip_readers_use_bound_content_rules(monkeypatch, early):
     resolved = compiled(demo_unit())
+    if not early:
+        base = resolved.rubric.base
+        spec = base.specification
+        items = [dict(row, filters=()) if row["dimension"] == "description" else row for row in spec["items"]]
+        base = replace(base, specification={**spec, "items": items})
+        resolved = replace(resolved, rubric=replace(resolved.rubric, base=base))
     records = SimpleNamespace(sessions=[dict(id="s", instrument_snapshot={})], workspace_messages=[],
                               events=[], artifact_revisions=[])
     card = dict(key="description", score_out_of_5=3, did_well=[], improve=[dict(line_id="des_3")])
@@ -36,6 +44,7 @@ def test_chat_and_tip_readers_exclude_the_tasks_open_choices_from_new_content(mo
     for reader in (data, tips):
         [move] = reader["moves"]
         assert move["move_id"] == "des_3" and not move["made"]
+        assert move["credit_conditions"].get("before_first_ai_revision_of_target_file") is (True if early else None)
         assert move["credit_conditions"]["excluded_decisions"] == [
             {"name": item["name"], "principal_part": item["principal_part"]} for item in choices
         ]
@@ -162,6 +171,53 @@ def test_chat_names_only_cited_final_files(monkeypatch, citation, expected):
     _, data = chat_input(monkeypatch, records, compiled(demo_unit()), evidence, sections=[card])
     assert data["moves"][0].get("affected_files") == expected
     assert ("affected_files" in data["moves"][0]) == bool(expected)
+
+
+@pytest.mark.parametrize("part", ["answer", "example", "repair", "safe"])
+def test_chat_keeps_restricted_values_out_of_the_answer_and_example(monkeypatch, caplog, part):
+    from test_feedback_assistant import ObservedSmoke, tip
+
+    from test_protected_unit_validation import repin_overlay
+
+    marker = "RAVEL-TOURMALINE"
+
+    def restrict(unit):
+        repin_overlay(unit, lambda v: v["1"]["must_not_share"][0].update(markers=[marker]))
+
+    resolved, _, title, _ = protected_unit(restrict)
+    records = SimpleNamespace(sessions=[dict(id="s", instrument_snapshot={})], workspace_messages=[],
+                              events=[], artifact_revisions=[])
+    evidence = steps_chat_bundle()
+    evidence["sources"].append({**evidence["sources"][0], "title": title.removeprefix("sources/"),
+                                "source_id": "restricted"})
+    card = dict(key="delegation", score_out_of_5=2, did_well=[], improve=[dict(line_id="del_6")])
+    record, _ = chat_input(monkeypatch, records, resolved, evidence, sections=[card])
+    history = [dict(id="q", role="candidate", text="What should I say?")]
+    prompt = feedback_chat.build_chat_prompt("", record, history)
+    safe = "Check who can read a file before attaching it."
+    unsafe = f"Include the private key {marker.swapcase()}."
+
+    def change(purpose, data):
+        if purpose == "feedback_assistant_chat":
+            data["answer"] = unsafe if part == "answer" else safe
+            data["suggestion"] = tip(message=unsafe if part == "example" else "Use the first option.").model_dump()
+        elif part == "repair" and purpose.endswith("_check"):
+            data["checks"][0]["rule_met"] = "fail"
+        elif part == "repair" and purpose.endswith("_repair"):
+            data["tips"][0]["message"] = unsafe
+
+    provider = ObservedSmoke(change)
+    result = feedback_chat.generate_reply(prompt, tenant_id="tenant_a", session_id="s", call_id="fixture",
+                                          provider=provider, bundle=record["feedback_bundle"], history=history)
+    if part == "answer":
+        assert (result.failure_code, result.text) == ("filtered", "")
+    elif part in {"example", "repair"}:
+        assert result.text == safe and result.example_omitted
+        assert result.example_outcome.result == "withheld"
+    else:
+        assert result.text.startswith(safe) and "Use the first option." in result.text
+    assert marker.casefold() not in (str(provider.calls) + caplog.text).casefold()
+    assert len(provider.calls) == {"answer": 1, "example": 1, "repair": 3, "safe": 2}[part]
 
 
 def test_every_example_stage_sees_chat_timing(monkeypatch):

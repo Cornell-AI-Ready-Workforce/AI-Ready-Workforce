@@ -9,12 +9,62 @@ fails quote_field. When attribution is uncertain, it credits less.
 import difflib
 import re
 from collections import Counter
+from itertools import groupby
 
 # The most added x removed line pairs that changed_words compares (500 x 500). Above it,
 # changed_words credits no word, so a large edit costs nothing and attributes nothing.
 PAIR_CAP = 250_000
 # Punctuation stripped from both ends of a word before words compare.
 EDGE = ".,;:!?\"'()"
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])(?=\s)")
+TOKEN = re.compile(r"\w+|[^\w\s]")
+
+
+def feedback_edit_words(before: str, after: str) -> str:
+    """Apply the card writer's authorship check to the chat reader's document text."""
+    return feedback_edit_evidence(before, after)[0]
+
+
+def feedback_edit_evidence(before: str, after: str) -> tuple[str, list[str]]:
+    """Changed text for the reader and retained phrases for local quote checks."""
+    diff = difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm="", n=1)
+    lines = list(diff)[2:]
+    words = changed_words(lines) or ""
+    return words, retained_phrases(lines) if words else []
+
+
+def retained_phrases(lines) -> list[str]:
+    """Identify spans carried over in a replacement, without cutting new statements.
+
+    Keep only text visible in the new revision. A repeated value in an unchanged
+    line elsewhere supplies no evidence against the person who added it here.
+    """
+    retained = []
+    removed = []
+    for sign, group in groupby(lines, key=lambda line: line[:1]):
+        if sign == "-":
+            removed = [line[1:] for line in group]
+        elif sign == "+" and removed:
+            after = "\n".join(line[1:] for line in group)
+            old = TOKEN.findall("\n".join(removed).casefold())
+            tokens = list(TOKEN.finditer(after))
+            new = [token[0].casefold() for token in tokens]
+            for _, start, size in difflib.SequenceMatcher(None, old, new).get_matching_blocks():
+                if size >= 2:
+                    retained.append(after[tokens[start].start() : tokens[start + size - 1].end()])
+        else:
+            removed = []
+    return retained
+
+
+def diff_spans(body: str) -> dict[str, list[str]]:
+    """Contiguous runs on either side of a diff, for exact quote validation."""
+    parts: dict[str, list[str]] = {"added": [], "removed": []}
+    for sign, lines in groupby(body.splitlines(), key=lambda line: line[:1]):
+        if sign in ("+", "-"):
+            key = "added" if sign == "+" else "removed"
+            parts[key].append("\n".join(line[1:] for line in lines))
+    return parts
 
 
 def _word(word) -> str:
@@ -69,6 +119,7 @@ def changed_words(lines) -> str | None:
     words then pairs again with an unused removed line, pass after pass, until no piece
     changes, so a join keeps only the words the person added. Each pass that changes a
     piece uses at least one removed line, so the loop ends within len(removed) + 1 passes.
+    Exclude intact sentences even when a line changed too much to find a partner.
     After the passes, a kept span whose words all occur in the removed lines is dropped
     (fail closed). None when nothing was added, and above PAIR_CAP added x removed line
     pairs, where no word is credited.
@@ -80,6 +131,7 @@ def changed_words(lines) -> str | None:
         return None
     bags = [_bag(line) for line in removed]
     known = {word for line in removed for word in _words(line)}
+    inherited = {part.strip() for line in removed for part in SENTENCE_BREAK.split(line)}
     spans = []
     for index, line in enumerate(added):
         kept, used, first = _kept("", line), set(), True
@@ -97,5 +149,11 @@ def changed_words(lines) -> str | None:
             if pieces == kept:
                 break
             kept, first = pieces, False
-        spans += [span for span in kept if not set(_words(span)) <= known]
+        for piece in kept:
+            sentences = SENTENCE_BREAK.split(piece)
+            for old, parts in groupby(sentences, key=lambda part: part.strip() in inherited):
+                if not old:
+                    span = "".join(parts).strip()
+                    if not set(_words(span)) <= known:
+                        spans.append(span)
     return "\n".join(spans) or None

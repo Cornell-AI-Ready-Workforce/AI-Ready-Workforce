@@ -73,15 +73,16 @@ def test_frozen_unit_debrief_chat_and_retry_keep_score_rows(steps, monkeypatch, 
     assert json.loads(before)
     assert _debrief(sid).scoring_protocol == "steps_v1"
     served = _served(sid)
-    calls = len(_calls(sid))
-    assert calls == 8  # Four judge and four card replies came from the fake gateways.
+    calls = _calls(sid)
+    assert len(calls) == 9  # Four judges, four writers and one review.
+    assert sum(row.stage == "review" for row in calls) == 1
     monkeypatch.setattr(steps_binding, "_UNITS", {})
     record = feedback_chat._session_record(sid, tenant_id="tenant_a", served=served)
     assert record["feedback_bundle"]["moves"]
     assert unit_pins(steps_binding.resolve_session_binding(frozen)) == expected
     score_job._handle_score_session(job)
     assert score_rows(sid) == before
-    assert len(_calls(sid)) == calls
+    assert {row.id for row in _calls(sid)} == {row.id for row in calls}
     assert _served(sid) == served
     assert session_repository.get_session(sid).instrument_snapshot == frozen
 

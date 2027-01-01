@@ -111,7 +111,7 @@ def s4_unit(protected, dimensions=None, removed=()):
 
 
 def test_frozen_older_schema_tree_and_served_s3_requests():
-    # The tree includes the two approved shared report phrases. Judge pins stay frozen.
+    # Shared card instructions and schemas are part of this tree. Judge requests stay pinned.
     paths = (
         path
         for path in sorted(ROOT.rglob("*"))
@@ -127,7 +127,7 @@ def test_frozen_older_schema_tree_and_served_s3_requests():
         }
     )
     assert sha(b"".join(str(p.relative_to(ROOT)).encode() + p.read_bytes() for p in paths)) == (
-        "ff54d185a10267e6632d67744f82f5a38dc8956e9832a34637bdfb71fd568192"
+        "119fddfd2f9c0fc9c68873b02a769b4af7ce677cc72d309e58e10cf2d20a1438"
     )
     requests = []
     for protected in (False, True):

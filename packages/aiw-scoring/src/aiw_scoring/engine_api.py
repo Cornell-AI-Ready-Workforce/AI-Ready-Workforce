@@ -26,7 +26,10 @@ step_tiers gives the dimension and rubric tier of each step, in rubric order. fi
 gives the acts behind the steps dil_6 and dil_7 that the feedback chat shows as
 final_review. source_title gives the title that matches a workspace source file to a facts
 source. feedback_sources marks protected files for the post-task feedback readers.
+feedback_protection binds the local protected_match check to a task.
 feedback_step_constraints gives the card and chat readers the same step boundaries.
+feedback_edit_words identifies additions. feedback_edit_evidence also supplies
+retained phrases for local quote validation in feedback chat.
 effective_sha256 hashes a task's effective facts after the overlay fills missing fields.
 read_json parses JSON and rejects duplicate keys and non-finite numbers.
 library_choice_for builds the library snapshot pin and chosen item hashes for a compiled unit.
@@ -41,6 +44,7 @@ from aiw_scoring.binding_resolution import (
 )
 from aiw_scoring.cards_b import CardsPayload, write_cards
 from aiw_scoring.cards_b_data import HAND_EDIT_STEPS, affected_files
+from aiw_scoring.cards_b_diff import feedback_edit_evidence, feedback_edit_words
 from aiw_scoring.cards_b_prompts import CardsError, label_lists, render_prompt, step_questions
 from aiw_scoring.engine_facts import effective_sha256
 from aiw_scoring.engine_final_reads import final_reads
@@ -65,7 +69,12 @@ from aiw_scoring.judge_checkpoint import (
 from aiw_scoring.library_judged import judged_item_titles
 from aiw_scoring.library_runtime import LIBRARY_SNAPSHOT_PATH
 from aiw_scoring.library_selection import library_choice_for
-from aiw_scoring.protected_content import feedback_sources, source_title
+from aiw_scoring.protected_content import (
+    feedback_protection,
+    feedback_sources,
+    protected_match,
+    source_title,
+)
 from aiw_scoring.rubric import RubricError, load_package_rubric, read_json
 from aiw_scoring.scenario_binding import load_package_binding
 from aiw_scoring.score_versions_chunks import (
@@ -101,6 +110,9 @@ __all__ = (
     'effective_sha256',
     'entry_sha256',
     'facts_overlay',
+    'feedback_edit_evidence',
+    'feedback_edit_words',
+    'feedback_protection',
     'feedback_sources',
     'feedback_step_constraints',
     'final_reads',
@@ -112,6 +124,7 @@ __all__ = (
     'load_package_rubric',
     'prepare_session',
     'project_dimension',
+    'protected_match',
     'read_json',
     'recovery_day_v2_pins',
     'render_prompt',

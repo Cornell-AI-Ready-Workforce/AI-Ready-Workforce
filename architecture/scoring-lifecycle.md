@@ -1,6 +1,6 @@
 # Scoring input and serving reads
 
-Status: canonical | Last verified: 2026-12-18
+Status: canonical | Last verified: 2027-01-01
 
 ## Input and call flow
 
@@ -11,6 +11,24 @@ candidate excerpts, and source references. Assistant work and untrusted client
 observations cannot become candidate judgment evidence.
 
 What a stored `moves_v1` row returns, and the live feedback chat, are in [Steps feedback chat](steps-feedback-chat.md).
+
+## Feedback review
+
+After the skill writers finish, one batch review checks the report if it
+has praise or an ordinary tip. Disclosure tips stay outside review and
+retain priority. Task 1 self-reflection skips both writing and review.
+Review cannot change marks, levels or the set of scored skills.
+A reason can change without changing the action or its supporting quote.
+The service publishes only the [checked card text](scoring.md#reviewing-the-cards).
+Evidence references and review decisions stay out of the report.
+
+The review uses the writers' `steps_cards` purpose, model, effort and
+streaming limits. Its schema is `feedback_assistant_review`. Call records
+use `review` for both dimension and stage. The job deadline bounds retries.
+On a retry, the job can restore validated judge checkpoints. It runs the
+writers and review again. Failed validation or a final failed card call
+leaves the levels with empty cards and a failed card check. The job
+never publishes drafts after a failed review.
 
 ## Attempts and serving reads
 

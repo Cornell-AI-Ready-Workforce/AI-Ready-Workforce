@@ -41,12 +41,18 @@ def test_phase_logs_join_replies_and_failures_even_when_the_phase_raises(
                 "nto.gemini-4-hydrogen",
                 "high" if context.purpose == "steps_judge" else "medium",
             )
-            dimension = (payload["response_format"]["json_schema"]["name"].removesuffix("_steps")
-                         if context.purpose == "steps_judge" else
-                         re.search(r'"dimension":\s*"([a-z]+)"', payload["messages"][1]["content"])[1])
+            schema = payload["response_format"]["json_schema"]["name"]
+            if schema == "feedback_assistant_review":
+                assert context.purpose == "steps_cards"
+                dimension = "review"
+            elif context.purpose == "steps_judge":
+                dimension = schema.removesuffix("_steps")
+            else:
+                assert schema == "feedback_assistant_cards"
+                dimension = re.search(r'"dimension":\s*"([a-z]+)"', payload["messages"][1]["content"])[1]
             with lock:
                 calls += 1
-                expected[payload["metadata"]["nonce"]] = (dimension, "initial")
+                expected[payload["metadata"]["nonce"]] = (dimension, "review" if dimension == "review" else "initial")
                 number = calls
             fail = (dimension == "diligence" if outcome == "failed" else
                     number == (1 if outcome == "timeout" else 2))
@@ -85,6 +91,8 @@ def test_phase_logs_join_replies_and_failures_even_when_the_phase_raises(
     }
     assert any(row["status"] == 200 for row in calls)
     assert any(row["transport_error"] is not None for row in calls)
+    if phase == "steps_cards" and outcome == "timeout":
+        assert sum(label["stage"] == "review" for label in labels) == 1
     for call in calls:
         (label,) = [row for row in labels if row["nonce"] == call["nonce"]]
         assert (label["dimension"], label["stage"]) == expected[call["nonce"]]

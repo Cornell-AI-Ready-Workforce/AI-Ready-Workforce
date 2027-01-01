@@ -33,8 +33,12 @@ from app.schemas.score_protocols import ScoringProtocolRetiredError, StepsSessio
 from app.services.feedback_assistant import (EvidenceRef, Tip, valid_ref, evidence_texts, fact_texts, quote_texts,
     render_prompt, feedback_response_schema)
 from app.services.candidate_feedback_safety import quote_is_admissible
+from app.services.feedback_evidence import source_bodies
 from app.services.feedback_prompts import STEPS_CHAT_VERSION
-from app.services.feedback_prose import replace_source_titles, log_plain_language, balanced_quote_spans, without_quote_spans, verified_quote_spans, without_hidden_markup
+from app.services.feedback_prose import (
+    balanced_quote_spans, log_plain_language, protected_feedback, replace_source_titles,
+    verified_quote_spans, without_hidden_markup, without_quote_spans,
+)
 from app.services.feedback_instances import first_served_feedback
 from app.services.feedback_chat_examples import ExampleOutcome, check_example
 from app.services.feedback_chat_gates import (_chat_task, _closed, _conflict, _lock_open, _lock_purged, _purged,
@@ -75,8 +79,6 @@ LABEL_FLAG_ACK = "This case is ambiguous and has been flagged to the research te
 FACT_FLAG_ACK = "This has been flagged to the research team."
 CHAT_REQUEST = 'Answer the current question about this feedback. The question follows as JSON with its id, role and text. Answer with one JSON object that matches the schema.'
 
-# Same rule as the frontend sanitizer: a span stays on one line, holds no other quote mark, and a straight mark
-# next to a letter or digit opens or closes nothing.
 _EXAMPLE_REQUEST = re.compile(
     r"\b(?:(?:an|one|another)\s+example|example\s+(?:message|prompt))\b"
     r"|^(?!\s*(?:why|did|was|were)\b).*\b(?:better|good|stronger)\s+(?:prompt|message|wording|phrasing)\b"
@@ -194,7 +196,7 @@ def generate_reply(prompt, *, tenant_id, session_id, call_id, provider, bundle, 
             if reply_call:
                 logger.info("feedback_chat_repair_result outcome=delivered check=none reply_id=%s", call_id)
             break
-        if reply_call or output.attempts >= CHAT_MAX_REPLY_CALLS:
+        if checked.check == "protected_value" or reply_call or output.attempts >= CHAT_MAX_REPLY_CALLS:
             if reply_call:
                 logger.info("feedback_chat_repair_result outcome=failed check=%s reply_id=%s", checked.check, call_id)
             return ChatResult(failure_code=checked.failure_code)
@@ -244,6 +246,8 @@ def _check_reply(content, *, bundle, history, call_id) -> ChatReply | ChatCheckF
         return ChatCheckFailure("invalid_json", "invalid_output")
     if reply.branch == "off_topic":
         return reply
+    if protected_feedback(reply.answer, bundle):
+        return ChatCheckFailure("protected_value", "filtered")
     evidence = _chat_evidence(bundle, history)
     moves = {move["move_id"]: move for move in bundle["moves"]}
     if not set(reply.move_ids) <= moves.keys():
@@ -288,10 +292,11 @@ def _check_reply(content, *, bundle, history, call_id) -> ChatReply | ChatCheckF
         elif reply.review_kind == "move_label" and (moves[move_id]["made"] or
                 not any(ref.exact_span in quoted and valid_ref(ref, bundle, candidate=True) for ref in reply.evidence_refs)):
             flag_failure_code = "invalid_reference"
-        elif reply.review_kind == "source_fact" and not any(
-                evidence_texts(bundle).get(ref.source_id, (None, None))[1] == "source" and ref.exact_span in quoted
-                for ref in reply.evidence_refs):
-            flag_failure_code = "invalid_reference"
+        elif reply.review_kind == "source_fact":
+            sources = source_bodies(bundle)
+            if not any(ref.exact_span.strip() and ref.exact_span in quoted
+                       and ref.exact_span in sources.get(ref.source_id, "") for ref in reply.evidence_refs):
+                flag_failure_code = "invalid_reference"
         if flag_failure_code is None and move_id is not None and move_id not in reply.move_ids:
             reply.move_ids.append(move_id)
     elif reply.flagged_move_id is not None:

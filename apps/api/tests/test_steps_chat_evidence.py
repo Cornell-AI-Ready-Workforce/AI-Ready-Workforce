@@ -212,6 +212,30 @@ def test_failed_gap_without_requirement_never_invents_a_reference_or_starts_repa
     assert entry["final_failures"] == ["gap_exists"]
 
 
+def test_failed_gap_stays_out_of_another_tips_repair():
+    data = steps_chat_bundle()
+    old = "Unused early draft."
+    data["revisions"] = [dict(revision_id="old", created_by_actor="assistant", content=old)]
+    stale = _ref("old", old)
+    current = _ref("plan", data["final_files"][0]["text"], "meaning_supported")
+    first = tip(move_id="dis_1")
+    second = tip(move_id="del_6")
+
+    def verdict(purpose, payload):
+        if purpose.endswith("_check") and len(payload["checks"]) == 2:
+            rejected, repairable = payload["checks"]
+            rejected.update(gap_exists="fail", rule_met="fail", evidence_refs=[stale])
+            repairable.update(meaning_supported="fail", evidence_refs=[current])
+
+    provider = ObservedSmoke(verdict)
+    accepted, ledger = feedback.validate_and_repair_tips([first, second], data, provider, CONTEXT, [])
+    assert accepted == [second] and ledger[0]["status"] == "dropped"
+    assert "gap_exists" in ledger[0]["final_failures"]
+    assert len(provider.calls) == 3
+    failed, = call_data(provider.calls[1])["failed_tips"]
+    assert failed["tip"]["move_id"] == second.move_id and failed["checker_refs"] == [current]
+
+
 @pytest.mark.parametrize("item", [None, "", "date"])
 def test_chat_model_response_rejects_a_plan_item_field(item):
     from test_feedback_chat import reply
@@ -247,3 +271,99 @@ def test_steps_gap_without_a_plan_item_reaches_the_checker():
     provider = ObservedSmoke()
     _, ledger = feedback.validate_and_repair_tips([example], data, provider, CONTEXT, [])
     assert ledger[0]['initial_failures'] == [] and [call[0] for call in provider.calls] == ['feedback_assistant_tip_check']
+
+
+@pytest.mark.parametrize("extra", ["earlier", "assistant", "title", "blank"])
+def test_a_valid_requirement_does_not_make_another_gap_citation_valid(extra):
+    bundle = steps_chat_bundle()
+    source = bundle["sources"][0]
+    source["text"] = "The display must hold exactly 12 books."
+    earlier = "The display has 10 books."
+    bundle["final_files"][0]["text"] = "The display has 12 books."
+    bundle["revisions"] = [dict(revision_id="old", created_by_actor="assistant", content=earlier)]
+    bundle["messages"][1]["body"] = earlier
+    other = {
+        "earlier": _ref("old", earlier),
+        "assistant": _ref("a1", earlier),
+        "title": _ref(SOURCE_ID, source["title"]),
+        "blank": _ref("plan", " "),
+    }[extra]
+    claim = tip(move_id="dis_1", message="The display has 10 books. Is that right?")
+    refs = [_ref(SOURCE_ID, source["text"]), other]
+    accepted, entry, calls = _gap(bundle, refs, example=claim)
+    assert not accepted and entry["final_failures"] == ["check_reference"]
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("origin", ["title", "plain_title", "blank", "text"])
+def test_source_conflict_requires_a_quoted_source_fact(origin):
+    from test_feedback_chat import generate, reply
+
+    data = steps_chat_bundle()
+    source = data["sources"][0]
+    span = " " if origin == "blank" else source[origin]
+    output = reply(f'The source says "{span}".')
+    output.update(review_kind="source_fact", flagged_move_id="del_6",
+                  evidence_refs=[_ref(SOURCE_ID, span, "answer")])
+    result = generate(output, data)
+    assert result.status == "delivered"
+    assert result.reply.review_kind == ("source_fact" if origin == "text" else None)
+    assert result.reply.flagged_move_id == ("del_6" if origin == "text" else None)
+
+
+def test_only_current_gap_citations_reach_repair_and_its_recheck():
+    data = steps_chat_bundle()
+    earlier = "The display has 11 books."
+    data["revisions"] = [dict(revision_id="old", created_by_actor="assistant", content=earlier)]
+    data["sources"][0]["text"] = "Exactly 12 books are required."
+    requirement = _ref(SOURCE_ID, data["sources"][0]["text"])
+    final = data["final_files"][0]
+    current = _ref(final["revision_id"], final["text"])
+    stale = _ref("old", earlier)
+    checks = 0
+
+    def mutate(purpose, payload):
+        nonlocal checks
+        if purpose.endswith("_check"):
+            checks += 1
+            verdict = payload["checks"][0]
+            verdict.update(gap_exists="pass", evidence_refs=[requirement, stale if checks < 3 else current])
+            if checks == 1:
+                verdict["rule_met"] = "fail"
+
+    provider = ObservedSmoke(mutate)
+    accepted, ledger = feedback.validate_and_repair_tips([tip()], data, provider, CONTEXT, [])
+    assert len(accepted) == 1 and ledger[0]["status"] == "repaired"
+    assert ledger[0]["initial_failures"] == ["rule_met", "check_reference"]
+    assert call_data(provider.calls[1])["failed_tips"][0]["checker_refs"] == [requirement]
+    assert checks == 3
+
+
+@pytest.mark.parametrize("overrides", [
+    {"message": "  \t"},
+    {"move_id": "dil_6", "kind": "action", "message": None, "action": "\n "},
+])
+def test_blank_tip_is_dropped_before_the_checker(overrides):
+    provider = ObservedSmoke()
+    accepted, ledger = feedback.validate_and_repair_tips([tip(**overrides)], steps_chat_bundle(), provider, CONTEXT, [])
+    assert not accepted and not provider.calls
+    assert ledger[0]["final_failures"] == ["type"]
+
+
+@pytest.mark.parametrize("source_id", ["c1", SOURCE_ID, "r2"])
+def test_whitespace_does_not_establish_a_fact(source_id):
+    ref = dict(source_id=source_id, exact_span=" ", claim_field="message")
+    assert feedback.local_tip_failures(tip(fact_refs=[ref]), steps_chat_bundle()) == ["fact_ref"]
+
+
+def test_empty_repair_does_not_start_another_check():
+    def blank(purpose, payload):
+        if purpose.endswith("_check"):
+            payload["checks"][0]["meaning_supported"] = "fail"
+        else:
+            payload["tips"][0]["message"] = " \n "
+
+    provider = ObservedSmoke(blank)
+    accepted, ledger = feedback.validate_and_repair_tips([tip()], steps_chat_bundle(), provider, CONTEXT, [])
+    assert not accepted and ledger[0]["final_failures"] == ["type"]
+    assert [call[0] for call in provider.calls] == ["feedback_assistant_tip_check", "feedback_assistant_tip_repair"]

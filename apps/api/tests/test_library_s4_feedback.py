@@ -41,10 +41,12 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
         monkeypatch.setattr(module, "steps_packet_inputs", lambda **kw: (trace, None))
         monkeypatch.setattr(module, "cards_evidence", lambda *_: steps_chat_bundle())
     monkeypatch.setattr(steps_chat, "_final_files", lambda items, _: items)
-    section = dict(key="discernment", score_out_of_5=3, did_well=[], improve=[dict(line_id="dis_4")])
+    section = dict(key="discernment", score_out_of_5=3, did_well=[],
+                   improve=[dict(line_id="dis_4"), dict(line_id="dis_2")])
+    delegation = dict(key="delegation", score_out_of_5=3, did_well=[], improve=[dict(line_id="del_11")])
     description = dict(key="description", score_out_of_5=2, did_well=[],
                        improve=[dict(line_id=key) for key in ("des_2", "des_3", "des_16", "des_20")])
-    served = ({}, {"debrief": {"fluency_sections": [section, description], "overall_score_out_of_5": 2}})
+    served = ({}, {"debrief": {"fluency_sections": [section, description, delegation], "overall_score_out_of_5": 2}})
     score = SimpleNamespace(scorer_version="fixture", task_family_version="fixture")
     chat = steps_chat.steps_chat_record(score, tenant_id="tenant_a", session_id="s", served=served)
     for reader in ("chat", "tips"):
@@ -52,6 +54,10 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
         moves = {move["move_id"]: move for move in data["moves"]}
         assert moves["dis_4"]["rule"] == expected["dis_4"]
         assert moves["des_2"]["rule"] == expected["des_2"]
+        basis = moves["del_11"]["credit_conditions"]
+        assert basis["whole_draft_as_basis_counts"] is (snapshot == "s4")
+        assert not basis["editing_existing_text_counts"]
+        assert not moves["dis_2"]["credit_conditions"]["a_request_alone_counts"]
         assert chat["feedback_bundle"].get("description_any_time", False) == (snapshot == "s4")
         assert ("credit_conditions" in moves["des_16"]) == (snapshot == "s4")
         for key in ("des_3", "des_20"):

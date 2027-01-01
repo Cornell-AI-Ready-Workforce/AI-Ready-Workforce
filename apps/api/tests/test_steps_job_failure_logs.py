@@ -74,6 +74,9 @@ def test_steps_failure_logs_retain_codes_without_changing_policy(
 @pytest.mark.parametrize("message,expected", [
     ("steps_judge_failed:description:read_timeout,discernment:transport", "steps_judge_failed:description:read_timeout,discernment:transport"),
     ("steps_cards_call_failed:description:rate_limited", "steps_cards_call_failed:description:rate_limited"),
+    ("steps_cards_call_failed:review:read_timeout", "steps_cards_call_failed:review:read_timeout"),
+    ("steps_judge_failed:review:read_timeout", None),
+    (f"steps_cards_call_failed:review:transport:{PRIVATE}", None),
     (f"steps_judge_failed:description:{PRIVATE}", None),
     (f"steps_judge_failed:{PRIVATE}:read_timeout", None),
     (f"steps_cards_call_failed:description:transport:{PRIVATE}", None),

@@ -168,40 +168,6 @@ def test_the_step_questions_come_from_the_caller(world):
     assert stub.bodies == []
 
 
-@pytest.mark.parametrize("target", ["des_3", "des_20"])
-def test_content_tip_excludes_decisions_even_with_only_description_selected(world, target):
-    spec, session = world
-    cell = deepcopy(session.cells["description"])
-    cell["items"] = [
-        dict(id="des_1", status="yes", tier="easy", acts=["M1"]),
-        dict(id=target, status="no", tier="medium", acts=[]),
-    ]
-    # The choice is absent from the brief. Deciding it still cannot earn either content step.
-    choice = {
-        **FACTS["open_choices"][0],
-        "name": "Breaks",
-        "principal_part": "the length of each break",
-    }
-    facts = {**FACTS, "open_choices": [choice]}
-    stub = CardStub()
-    result = write(
-        spec, dataclasses.replace(session, cells={"description": cell}), stub, facts=facts
-    )
-    [body] = stub.bodies
-    data = evidence_block(body)
-    assert result.cards["description"].next_step.step_id == target
-    instruction, content = data["steps"]
-    assert "credit_conditions" not in instruction
-    conditions = content["credit_conditions"]
-    assert conditions["excluded_decisions"] == [
-        {"name": "Breaks", "principal_part": "the length of each break"}
-    ]
-    assert conditions["choosing_an_ai_option_counts"] is False
-    assert conditions["setting_length_form_or_style_counts"] is False
-    assert conditions["requires_content_beyond_brief"] is (target == "des_3")
-    assert conditions["before_first_ai_revision_of_target_file"]
-
-
 def test_reasoned_judgment_tip_excludes_repairs_of_the_persons_own_edit(world):
     spec, session = world
     cell = deepcopy(session.cells["discernment"])

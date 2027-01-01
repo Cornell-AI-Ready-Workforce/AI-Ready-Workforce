@@ -1,9 +1,9 @@
-"""Card writer B (draft 13; L483, L503): one card call per dimension behind the engine transport.
+"""Card writer B (draft 13; L483, L503): one writer per dimension and one batch review.
 
 write_cards builds one data block per scored dimension (the 4, or a unit's subset, L760)
-from one SessionScore before any call, then runs one
-call per dimension through the engine Transport (the S9 protocol), with the call policy of
-engine_runner (_Cell: retries, rate limits, route fallback, fatal 401, 403 and TLS). A card
+from one SessionScore before any call. The writers and the single review of eligible drafts
+use the engine transport and call policy (_Cell: retries, rate limits, route fallback,
+fatal 401, 403 and TLS). A card
 whose answer fails a check gets one rewrite with CARD_REWRITE_REQUEST. The writer never
 fills a line in code or returns a partial payload. In parallel, a run stop takes priority,
 then unexpected exceptions, then failed calls, then failed checks. Ties follow session
@@ -18,6 +18,7 @@ import logging
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from functools import partial
 from typing import Literal
 
 from aiw_scoring.cards_b_checks import answer_json, check_names, validate_answer
@@ -32,9 +33,11 @@ from aiw_scoring.cards_b_data import (
     top_tip,
 )
 from aiw_scoring.cards_b_prompts import CardsError, load_card_prompts, make_prompt, render_prompt
+from aiw_scoring.cards_review import DISCLOSURES, make_review
 from aiw_scoring.engine_runner import Transport, _Cell, _failure
 from aiw_scoring.engine_score import SessionScore, jitter_sources, run_parallel
 from aiw_scoring.prompts import calculation_fields
+from aiw_scoring.protected_content import feedback_protection, protected_match
 from aiw_scoring.rubric import DIMENSIONS
 from aiw_scoring.step_scorer_control import RunControl
 from aiw_scoring.step_scorer_retry import AttemptBudget
@@ -108,6 +111,7 @@ class _Request:
     dimension: str
     model: str
     reasoning_effort: str
+    schema_name: str = SCHEMA_NAME
 
 
 class _CardCell(_Cell):
@@ -119,11 +123,32 @@ class _CardCell(_Cell):
             "messages": messages,
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": SCHEMA_NAME, "schema": self.schema, "strict": True},
+                "json_schema": {
+                    "name": self.request.schema_name, "schema": self.schema, "strict": True
+                },
             },
             "reasoning_effort": self.request.reasoning_effort,
             "metadata": {"nonce": nonce},
         }
+
+    def finish(self, row, accepted):
+        dim = self.request.dimension
+        control = self.control
+        row["result"] = "accepted" if accepted is not None else "failed"
+        if accepted is None and control.cancelled.is_set():
+            # As engine_runner _Cell.run: a stop of the run (a fatal 401, 403 or TLS failure
+            # in any dimension, or the circuit breaker) outranks a failed check.
+            row["errors"] = [*row["errors"], {"field": "$run", "error": control.reason}]
+            self.keep(row)
+            raise CardsError(f"cards_call_failed:{dim}:{control.reason}")
+        self.keep(row)
+        if accepted is not None:
+            return accepted
+        if row["validation"] == "failed":
+            failures = _failed_checks(row)
+            names = failures[0]["error"] if dim == "review" else ",".join(check_names(failures))
+            raise CardsError(f"cards_check_failed:{dim}:{names}")
+        raise CardsError(f"cards_call_failed:{dim}:{_failure(row, self.budget, control)}")
 
 
 def _failed_checks(row):
@@ -214,7 +239,8 @@ def write_cards(
     ``jitter_seed`` follow score_session (engine_score.jitter_sources). With max_workers > 1
     the dimensions run at the same time, so ``transport``, ``sleep`` and ``record`` must be
     thread-safe. ``record`` receives each call row (no prompt or answer text).
-    ``observe_call`` receives dimension, stage and nonce before each send; its errors propagate.
+    ``observe_call`` receives dimension, stage and nonce before each send. The single
+    report review uses "review" as both dimension and stage. Observer errors propagate.
 
     Error codes: cards_binding_required, cards_argument_invalid, cards_cell_missing:<dim>,
     cards_level_invalid:<dim>, cards_evidence_invalid, cards_evidence_duplicate,
@@ -249,7 +275,7 @@ def write_cards(
     check_evidence(evidence)
     any_time = rubric.description_any_time
     prompts = load_card_prompts(any_time=any_time)
-    acts, final_texts = parse_acts(session.packet.text, evidence)
+    acts, final_texts, changes = parse_acts(session.packet.text, evidence)
     facts_block = display_facts(facts, evidence, calculation_fields(rubric))
     check_ids(acts, evidence, facts_block)
     data = {
@@ -261,13 +287,18 @@ def write_cards(
             facts_block=facts_block,
             evidence=evidence,
             questions=step_questions,
-            tiers=rubric.tiers,
-            any_time=any_time,
+            rubric=rubric,
             facts=facts,
         )
         for dim in order
     }
     control = RunControl()
+
+    protected = partial(protected_match, **feedback_protection(facts, rubric=rubric))
+
+    def check_card(content, block, check):
+        answer, failures = validate_answer(content, block, check, changes, protected=protected)
+        return (None if failures else answer), failures
 
     def run(dim):
         block = data[dim]
@@ -282,8 +313,7 @@ def write_cards(
         prompt = make_prompt(block, prompts, writing_standard)
 
         def validate(content):
-            answer, failures = validate_answer(content, block, prompt["validate"])
-            return (None if failures else answer), failures
+            return check_card(content, block, prompt["validate"])
 
         cell = _CardCell(
             _Request(dim, model, reasoning_effort),
@@ -318,20 +348,7 @@ def write_cards(
             row, content, accepted = cell.call(
                 "rewrite", [system, {"role": "user", "content": user}]
             )
-        row["result"] = "accepted" if accepted is not None else "failed"
-        if accepted is None and control.cancelled.is_set():
-            # As engine_runner _Cell.run: a stop of the run (a fatal 401, 403 or TLS failure
-            # in any dimension, or the circuit breaker) outranks a failed check.
-            row["errors"] = [*row["errors"], {"field": "$run", "error": control.reason}]
-            cell.keep(row)
-            raise CardsError(f"cards_call_failed:{dim}:{control.reason}")
-        cell.keep(row)
-        if accepted is not None:
-            return _card(dim, block["level"], accepted, rewritten, first)
-        if row["validation"] == "failed":
-            names = ",".join(check_names(_failed_checks(row)))
-            raise CardsError(f"cards_check_failed:{dim}:{names}")
-        raise CardsError(f"cards_call_failed:{dim}:{_failure(row, cell.budget, control)}")
+        return _card(dim, block["level"], cell.finish(row, accepted), rewritten, first)
 
     futures = None if max_workers == 1 else run_parallel(run, order, max_workers)
     if futures is not None:
@@ -352,6 +369,28 @@ def write_cards(
         if first_call is not None:
             raise first_call
     cards = {dim: run(dim) if futures is None else futures[dim].result() for dim in order}
+    review = make_review(
+        cards, data, facts, evidence, rubric, prompts, writing_standard, check_card, changes=changes
+    )
+    priority = None
+    if review is not None:
+        review_call = _CardCell(
+            _Request("review", model, reasoning_effort, "feedback_assistant_review"),
+            review["schema"],
+            transport,
+            AttemptBudget(),
+            control,
+            sleep,
+            jitters[order[0]],
+            review["validate"],
+            record,
+            observe_call,
+        )
+        row, _, accepted = review_call.call("review", [
+            {"role": "system", "content": review["system"]},
+            {"role": "user", "content": review["user"]},
+        ])
+        cards, priority = review_call.finish(row, accepted)
     # The LIVE log line (apps/api feedback_prose.log_plain_language): one line per session,
     # with the counts of the 4 cards summed.
     counts = [plain_language(cards[dim]) for dim in order]
@@ -364,8 +403,7 @@ def write_cards(
         within / total if total else 1.0,
     )
     next_steps = {
-        dim: block["next_step"]["step_id"] if block["next_step"] else None
-        for dim, block in data.items()
+        dim: card.next_step.step_id if card.next_step else None for dim, card in cards.items()
     }
     faults = {
         dim: next_steps[dim] in {
@@ -374,4 +412,6 @@ def write_cards(
         for dim in order
     }
     tip = top_tip({dim: data[dim]["level"] for dim in order}, next_steps, faults)
+    if priority and next_steps.get("diligence") not in DISCLOSURES:
+        tip = next(dim for dim, step in next_steps.items() if step == priority)
     return CardsPayload(version=DATA_VERSION, cards=cards, top_tip=tip)

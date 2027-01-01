@@ -31,9 +31,13 @@ def test_real_engine_drives_installed_replay_boundary_and_milestones(steps, monk
     bench.finish(job.id, succeeded=True)
     record = events[-1]
     assert record["event"] == "scale_score_job" and record["succeeded"]
-    assert {(call["dimension"], call["kind"], call["stage"]) for call in record["calls"]} == {
-        (dimension, kind, "initial") for dimension in steps_transport.JUDGE_DIMENSIONS for kind in ("judge", "card")}
-    assert len(record["calls"]) == len(sleeps) == 8
+    initial = [call for call in record["calls"] if call["stage"] == "initial"]
+    assert {(call["dimension"], call["kind"]) for call in initial} == {
+        (dimension, kind) for dimension in steps_transport.JUDGE_DIMENSIONS for kind in ("judge", "card")}
+    review, = [call for call in record["calls"] if call["stage"] == "review"]
+    assert (review["dimension"], review["kind"]) == ("review", "card")
+    assert max(call["end_ms"] for call in initial) <= review["start_ms"]
+    assert len(record["calls"]) == len(sleeps) == 9
     for call in record["calls"]:
         assert call["delay_seconds"] == draw_delay(406, "synthetic-target", call["dimension"], call["kind"],
                                                    call["stage"], distributions[call["kind"]])

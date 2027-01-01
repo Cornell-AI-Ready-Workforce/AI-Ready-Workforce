@@ -58,7 +58,8 @@ def test_boundary_waits_for_each_stage_and_preserves_smoke_replies():
     for stage in ("initial", "rewrite"):
         bench.observe(SimpleNamespace(job_id="job", purpose="steps_cards"), "description", stage, "card-" + stage)
         evidence = dict(acts=[], steps=[], did_well_steps=[], next_step=None)
-        body = json.dumps({"metadata": {"nonce": "card-" + stage}, "messages": [{}, {
+        body = json.dumps({"metadata": {"nonce": "card-" + stage},
+            "response_format": {"json_schema": {"name": "feedback_assistant_cards"}}, "messages": [{}, {
             "content": "\n## Evidence\n" + json.dumps(evidence) + "\n## Task\n"}]}).encode()
         assert bench.send(original, card, body) == original(card, body)
     assert sleeps == [2, 2, 2, 3, 3]
@@ -107,6 +108,13 @@ def test_floors_sum_all_stages_within_each_dimension():
     assert structural_floors(rows) == {"barrier_ms": 18000, "per_dimension_ms": 10000}
     rows.append(dict(dimension="description", kind="judge", stage="repair", delay_seconds=2))
     assert structural_floors(rows) == {"barrier_ms": 20000, "per_dimension_ms": 12000}
+
+
+def test_review_and_its_retry_follow_the_slowest_writer_in_both_schedules():
+    rows = calls()
+    rows.extend(dict(dimension="review", kind="card", stage="review", delay_seconds=seconds)
+                for seconds in (2, 5))
+    assert structural_floors(rows) == {"barrier_ms": 25000, "per_dimension_ms": 17000}
 
 
 def test_report_aggregates_phases_and_keeps_draws_and_overheads():

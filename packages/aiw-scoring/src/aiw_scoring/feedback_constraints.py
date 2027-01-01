@@ -2,6 +2,30 @@
 
 from collections.abc import Mapping
 
+from aiw_scoring.evidence_primitives import issue_chain
+from aiw_scoring.rubric_candidates import is_draft16
+
+
+def praise_citations(step, cell) -> tuple[str, ...]:
+    """Keep only the witnesses to this credit before checkpointing the card.
+
+    The score stores a shared citation list for a graded chain and the full
+    edit history for edit precedence. Neither identifies a particular success.
+    """
+    if step.answer != "yes":
+        return step.acts
+    if step.step_id == "dil_8":
+        edits = cell["joined_answer"]["dil_hand_edits"]
+        eligible = {edit["act"] for edit in edits if edit["effect"] == "improves"}
+    elif step.step_id == "dis_8":
+        eligible = {issue["raised_by"] for issue in cell["joined_answer"]["dis_issues"]}
+    elif step.step_id == "dis_9":
+        _, closed = issue_chain(cell["joined_answer"]["dis_issues"], "any_closed")
+        eligible = {act for issue in closed for act in (issue["raised_by"], issue["closed_by"])}
+    else:
+        return step.acts
+    return tuple(ref for ref in step.acts if ref in eligible)
+
 
 def check_praise_acts(steps, acts) -> dict[str, tuple[str, ...]]:
     """Limit check praise to independent evidence. Keep the scored steps intact.
@@ -37,13 +61,25 @@ def check_praise_acts(steps, acts) -> dict[str, tuple[str, ...]]:
     }
 
 
-def feedback_step_constraints(step_id: str, facts: Mapping, *, any_time: bool) -> dict:
+def feedback_step_constraints(step_id: str, facts: Mapping, *, rubric) -> dict:
     """Credit conditions for feedback on a selected step.
 
     Description's content steps exclude decisions even in units without Delegation.
     Keep these boundaries on the step so the card, chat and tip readers use the same
     task facts. A decision and a separate content direction can share a message id.
     """
+    if step_id == "del_11":
+        rules = rubric.specification.get("derivation", {})
+        return {"credit_conditions": {
+            "new_section_or_deliverable_uses_ai_draft": True,
+            "editing_existing_text_counts": False,
+            "whole_draft_as_basis_counts": is_draft16(rules),
+        }}
+    if step_id == "dis_2":
+        return {"credit_conditions": {
+            "person_judges_a_feature_of_ai_output": True,
+            "a_request_alone_counts": False,
+        }}
     if step_id == "dis_4":
         return {
             "credit_conditions": {
@@ -52,6 +88,7 @@ def feedback_step_constraints(step_id: str, facts: Mapping, *, any_time: bool) -
                 "asking_to_repair_the_persons_own_edit_counts": False,
             }
         }
+    any_time = rubric.description_any_time
     if step_id not in ("des_3", "des_20") and not (any_time and step_id == "des_16"):
         return {}
     decisions = [

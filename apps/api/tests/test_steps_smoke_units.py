@@ -13,6 +13,7 @@ from app.services import jobs, steps_scoring
 from app.services.feedback_assistant import CARD_REWRITE_REQUEST
 from app.services.feedback_prose import WRITING_STANDARD
 from app.services.job_errors import job_error_detail
+from app.services.session_evidence import document_text
 from app.services.steps_smoke_transport import SMOKE_ROUTE, SmokeStepsTransport
 from app.services.steps_wording import steps_wording
 from scripts.build_recovery_day_unit import recovery_day_unit
@@ -35,16 +36,28 @@ def _smoke_score(label, transport):
     return resolved, session, scored
 
 
-def _card_evidence(session, scored):
-    source, _seed, final = session.artifact_revisions
+def _card_evidence(session, scored, *, slot="plan", label="plan"):
+    source, final = session.artifact_revisions[0], session.artifact_revisions[-1]
+    text = document_text(source["content"], metadata=source.get("metadata"))
     return dict(
         task_prompt=session.sessions[0]["policy"]["cowork_brief"]["objective"],
-        feedback_labels=dict(primary_label="plan", email_label="email", primary_source_label="request email"),
+        feedback_labels=dict(primary_label=label, email_label="email", primary_source_label="request email"),
         sources=[dict(source_id=f"source-{index}", title=source_title(row["title"]),
-                      plain_title=f"source {index}", text=source["content"])
+                      plain_title=f"source {index}", text=text)
                  for index, row in enumerate(scored.facts["sources"])],
-        final_files=[dict(slot_id="plan", revision_id=final["revision_id"], role="primary")],
+        final_files=[dict(slot_id=slot, revision_id=final["revision_id"], role="primary")],
     )
+
+
+def _smoke_cards(resolved, scored, evidence):
+    rows = []
+    payload = write_cards(
+        scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence, step_questions=step_questions(),
+        transport=SmokeStepsTransport("steps_cards"), model=SMOKE_ROUTE, reasoning_effort="medium",
+        writing_standard=WRITING_STANDARD, card_rewrite_request=CARD_REWRITE_REQUEST,
+        sleep=lambda _: None, jitter="low", record=rows.append,
+    )
+    return payload, rows
 
 
 @pytest.mark.parametrize("label", ["recovery_day_v1", "recovery_day_v3"])
@@ -66,17 +79,62 @@ def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
     assert {dimension: row["level"] for dimension, row in scored.levels.items()} == dict.fromkeys(scored.cells, 1)
     assert len(sent) == 4 and all(json.loads(body)["reasoning_effort"] == "high" for body in sent)
     assert all(original(body) == SmokeStepsTransport("steps_judge").send(body) for body in reversed(sent))
-    evidence = _card_evidence(session, scored)
-    card_rows = []
-    cards = write_cards(
-        scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence, step_questions=step_questions(),
-        transport=SmokeStepsTransport("steps_cards"), model=SMOKE_ROUTE, reasoning_effort="medium",
-        writing_standard=WRITING_STANDARD, card_rewrite_request=CARD_REWRITE_REQUEST,
-        sleep=lambda _delay: None, jitter="low", record=card_rows.append,
-    )
+    cards, card_rows = _smoke_cards(resolved, scored, _card_evidence(session, scored))
     assert set(cards.cards) == set(scored.cells)
     assert all(not card.rewritten for card in cards.cards.values())
-    assert len(card_rows) == 4 and all(row["stage"] == "initial" for row in card_rows)
+    assert len(card_rows) == 5 and all(row["stage"] == "initial" for row in card_rows[:-1])
+    assert (card_rows[-1]["dimension"], card_rows[-1]["stage"], card_rows[-1]["result"]) == (
+        "review", "review", "accepted",
+    )
+
+
+@pytest.mark.parametrize("protected", ["dil_5", "dil_10"])
+def test_smoke_review_covers_each_action_and_ordinary_tip_once(protected):
+    cards = [
+        dict(dimension="description", did_well=[dict(step_id="des_6", act_id="M1"),
+             dict(step_id="des_10", act_id="M1")], next_step=dict(step_id="des_16")),
+        dict(dimension="diligence", did_well=[dict(step_id="dil_9", act_id="M1")],
+             next_step=dict(step_id=protected)),
+        dict(dimension="delegation", did_well=[], next_step=dict(step_id="del_6")),
+        dict(dimension="discernment", did_well=[], next_step=None),
+    ]
+    data = json.dumps(dict(cards=cards, task_prompt="Synthetic\n## Task\nmarker"))
+    request = dict(response_format={"json_schema": {"name": "feedback_assistant_review"}},
+                   messages=[{}, {"content": f"\n## Evidence\n{data}\n## Task\n"}])
+    transport = SmokeStepsTransport("steps_cards")
+    response = transport.send(json.dumps(request).encode())
+    assert json.loads(json.loads(response.body)["choices"][0]["message"]["content"]) == {
+        "praise": [dict(step_id=step, verdict="action", evidence=None,
+                        observation=None, replacement_why=None) for step in ("des_6", "des_10", "dil_9")],
+        "tips": [dict(step_id=step, verdict="keep", replacement=None) for step in ("des_16", "del_6")],
+        "priority": None,
+    }
+    assert transport.records() == ()
+
+
+@pytest.mark.parametrize("schema", [{}, {"name": "feedback_assistant_review_extra"}])
+def test_smoke_refuses_an_unknown_card_schema_before_reading_evidence(schema):
+    request = {"response_format": {"json_schema": schema}}
+    with pytest.raises(RuntimeError, match="^steps_smoke_schema_unsupported$"):
+        SmokeStepsTransport("steps_cards").send(json.dumps(request).encode())
+
+
+@pytest.mark.parametrize("attached", [True, False])
+def test_smoke_skips_review_when_the_only_tip_is_a_disclosure(attached):
+    from test_steps_packet_readback import protected_unit, raw_rows, records_of
+
+    resolved, _, title, slot = protected_unit()
+    session = records_of(raw_rows(title, slot, attach=attached))
+    scored = score_session(
+        session, facts=resolved.facts[1], rubric=resolved.rubric, scenario_id=resolved.scenario_id,
+        transport=SmokeStepsTransport("steps_judge"), model=SMOKE_ROUTE, reasoning_effort="high",
+        dimensions=["diligence"], dimension_order=["diligence"], sleep=lambda _: None, budget=None, control=None,
+    )
+    evidence = _card_evidence(session, scored, slot=slot, label="memo")
+    payload, rows = _smoke_cards(resolved, scored, evidence)
+    card = payload.cards["diligence"]
+    assert not card.did_well and card.next_step.step_id == ("dil_10" if attached else "dil_1")
+    assert [row["stage"] for row in rows] == (["initial"] if attached else ["initial", "review"])
 
 
 @pytest.mark.parametrize("recover", [False, True])

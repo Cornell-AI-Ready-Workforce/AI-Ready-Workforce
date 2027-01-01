@@ -34,6 +34,16 @@ def protected_match(text, markers, policy="exact_string"):
     return False
 
 
+def feedback_protection(facts, *, rubric) -> dict:
+    """Bind the local text check to this task. Keep its markers out of reader inputs."""
+    return {
+        "markers": tuple(
+            marker for row in facts.get("must_not_share", ()) for marker in row.get("markers", ())
+        ),
+        "policy": rubric.policies["evidence"]["protected_match"],
+    }
+
+
 def source_title(title: str) -> str:
     """The title that matches a workspace source file to a facts source: no ``sources/``."""
     return title.removeprefix("sources/")

@@ -30,6 +30,7 @@ line = partial(census_line, prefix=SCORING_PREFIX)
 
 def assert_metrics(lines):
     for tenant, number in (("tenant_a", 5), ("tenant_b", 4)):
+        assert not any(f"tenant={tenant} " in row and "steps_cards_review" in row for row in lines)
         values = lambda value: [value] * 4 if number >= 5 else None
         for purpose, count in (("steps_judge", 5), ("steps_cards", 4)):
             assert line(tenant, "scorer_call", purpose + "_diligence", "latency_ms", number * count, [100] * 4) in lines
@@ -67,6 +68,55 @@ def test_forced_rls_role_matches_superuser(plane):
     command.upgrade(plane.cfg, HEAD)
     lines, seed = compare_rls_roles(plane, FILE, ("llm_call_records", "job_runs", "job_attempts", "event_logs"))
     assert_metrics(lines)
+    assert_safe_output(lines, SCORING_PREFIX, seed)
+
+
+def test_writer_and_review_retries_have_independent_run_counts_under_forced_rls(plane):
+    command.upgrade(plane.cfg, HEAD)
+    with plane.engine.begin() as conn:
+        seed = LatencySeed(conn)
+        session = seed.session_for("batch")
+        for index in range(5):
+            run = seed.score_run("batch", session)
+            call = partial(seed.call, "batch", session, purpose="steps_cards", score_run=run)
+            if index == 0:
+                call(dimension="diligence", params={"http_status": 429})
+            for dimension in ("delegation", "description", "discernment", "diligence"):
+                call(dimension=dimension, params={"http_status": 200})
+            if index == 1:
+                call(dimension="review", latency=700, params={"http_status": 503})
+            call(dimension="review", latency=700, params={"http_status": 200})
+    lines, legacy = compare_rls_roles(plane, FILE, ("llm_call_records",))
+    assert_metrics(lines)
+    assert line("batch", "scorer_run", "steps_cards", "over_four_calls", 1) in lines
+    assert line("batch", "scorer_run", "steps_cards", "calls", 5, [4, 4.6, 4.8, 5]) in lines
+    assert line("batch", "scorer_run", "steps_cards_review", "over_one_call", 1) in lines
+    assert line("batch", "scorer_run", "steps_cards_review", "calls", 5, [1, 1.6, 1.8, 2]) in lines
+    assert not any("group=steps_cards_review metric=over_four_calls" in row for row in lines)
+    assert line("batch", "scorer_call", "steps_cards_review", "latency_ms", 6, [700] * 4) in lines
+    for status, count in ((200, 25), (429, 1), (503, 1)):
+        assert line("batch", "scorer_http", f"steps_cards_{status}", "calls", count) in lines
+    assert_safe_output(lines, SCORING_PREFIX, seed)
+    assert_safe_output(lines, SCORING_PREFIX, legacy)
+
+
+def test_only_card_reviews_split_from_other_and_unlinked_calls_never_create_runs(capsys, plane):
+    command.upgrade(plane.cfg, HEAD)
+    with plane.engine.begin() as conn:
+        seed = LatencySeed(conn)
+        session = seed.session_for("tenant_a")
+        run = seed.score_run("tenant_a", session)
+        call = partial(seed.call, "tenant_a", session, params={"http_status": 200})
+        call(purpose="steps_judge", dimension="review", score_run=run)
+        call(purpose="steps_cards", dimension="review_extra", score_run=run)
+        call(purpose="steps_cards", dimension=None, score_run=run)
+        call(purpose="steps_cards", dimension="review")
+    lines = notices(capsys, plane, FILE)
+    for group in ("steps_judge_other", "steps_cards_other", "steps_cards_none", "steps_cards_review"):
+        assert line("tenant_a", "scorer_call", group, "calls", 1) in lines
+    assert line("tenant_a", "scorer_call", "steps_cards_review", "score_run_missing", 1) in lines
+    assert line("tenant_a", "scorer_http", "steps_cards_200", "calls", 3) in lines
+    assert not any("section=scorer_run group=steps_cards_review " in row for row in lines)
     assert_safe_output(lines, SCORING_PREFIX, seed)
 
 

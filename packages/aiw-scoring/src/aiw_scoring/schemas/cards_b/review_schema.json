@@ -1,0 +1,213 @@
+{
+  "type": "object",
+  "properties": {
+    "praise": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "action",
+              "observed",
+              "verified",
+              "unsupported",
+              "contradicted"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "item_id": {
+                "type": "string"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "source_quote": {
+                "type": "string"
+              },
+              "slot_id": {
+                "type": "string"
+              },
+              "file_quotes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "item_id",
+              "source_id",
+              "source_quote",
+              "slot_id",
+              "file_quotes"
+            ],
+            "additionalProperties": false
+          },
+          "observation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "record_id": {
+                "type": "string"
+              },
+              "exact_span": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_id",
+              "exact_span"
+            ],
+            "additionalProperties": false
+          },
+          "replacement_why": {
+            "description": "Only for action when the original reason overstates the evidence. Give one possible benefit beginning with \"This could \" or return null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "step_id",
+          "verdict",
+          "evidence",
+          "observation",
+          "replacement_why"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "replace",
+              "omit"
+            ]
+          },
+          "replacement": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "line": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "try_message": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "line",
+              "why",
+              "try_message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "step_id",
+          "verdict",
+          "replacement"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "priority": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "source_quote": {
+              "type": "string"
+            },
+            "slot_id": {
+              "type": "string"
+            },
+            "file_quotes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_literal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "item_id",
+            "source_id",
+            "source_quote",
+            "slot_id",
+            "file_quotes",
+            "missing_literal"
+          ],
+          "additionalProperties": false
+        },
+        "impact": {
+          "type": "string",
+          "enum": [
+            "blocks_use",
+            "changes_decision"
+          ]
+        }
+      },
+      "required": [
+        "step_id",
+        "evidence",
+        "impact"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "praise",
+    "tips",
+    "priority"
+  ],
+  "additionalProperties": false
+}

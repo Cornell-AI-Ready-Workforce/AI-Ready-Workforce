@@ -59,6 +59,7 @@ def steps_tip_check_prompt(tips, *, any_time: bool) -> str:
     return prompt.replace(CHECK_TIMING, "") if any_time else prompt
 
 TIP_REPAIR_RULES = '''You rewrite feedback tips that failed a check. Keep each tip's move_id and kind. Do not add a tip and do not drop one.
+Keep a concrete example of the action. Use the task details to show what to check, ask or decide and when. A claim about an error still in the work needs the submitted file and the requirement. Respect credit_conditions and leave system_set_fields alone.
 Each entry in failed_tips holds the tip, its failure codes in failures, the checker's notes on what was missing or wrong in checker_notes, and the checker's spans from the evidence in checker_refs. Read the notes first: they say what to change. Fix every failure.
 Failure codes:
 rule_met: the message would not earn its move under moves[].rule. Write a message that meets the rule at a point in this conversation.''' + REPAIR_TIMING + '''
