@@ -187,11 +187,11 @@ def test_chat_final_review_example_counts_the_deliverables():
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
 # card_system and chat_system carry the disclosure wording (owner pick A, 30 Dec).
 RD_RENDER_SHA256 = {
-    "card_system": "3170ddc6c09aaec5fcf8f09e33bbb282a2f7305569be66ebe8e3cdc3d0b68729",
-    "chat_system": "fb940be4f2b6f5cf625241ad4d2d944fad6e17050d2a138d229fbe48022f3d4c",
-    "tip_check": "bbad0c01ea95bc649cfebefd5c9ac78dd6c52466e09fbc03374872018f57cd19",
-    "new_content_check": "53418c9755005606f4432f5319ab25a34b614adcbbef589a795597244b167423",
-    "tip_repair": "1b0965ac5f0f24fa591d85f7b119685e731bac9b60656859f7c331fc4ae879bb",
+    "card_system": "47256ef7d36ff24fb831b6a32bb670e9193916f949ed1a4013d940673c100de6",
+    "chat_system": "3819fcc14211f23e66c2b79d580e27cbb305d08b5c9c8734dbe69e856b91c3da",
+    "tip_check": "2c500c5bc123aa815345a4bec20867c824733ae0021c06b96c10bb285071ca4b",
+    "new_content_check": "f7a7c91550312a5e12a65a66ffc00741a7bf1f4a41abe1bd8f7666e0b33b7e6d",
+    "tip_repair": "7b387e5dbb08edc6305beacd97f5e385b6d2057713312fdb76d8b6394e9c8a82",
     "chat_request": "afd50b2d978525c188f5c50538eaf102322a6dbf08b0a8da2b41f32caf3c4bc6",
     "tip_check_request": "3a7f91efbf1cef51a7a1277c9900b4486fd8f2bd0e2a87da87c1e189e6a67667",
     "tip_repair_request": "931fb9aa112b0c721f7b5aa314eb60369373d6f46f1eebfe919818e641160146",
@@ -217,11 +217,11 @@ def test_recovery_day_renders_stay_byte_identical():
     from app.services.steps_chat_prompt import chat_system_message
     from app.services.steps_scoring import CARD_REWRITE_REQUEST
 
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     bundle = {"version": STEPS_CHAT_VERSION, "feedback_labels": RD_LABELS, "moves": [{"move_id": "dil_6"}]}
 
     def tip_check(move_id):
-        rules = steps_tip_check_prompt([Tip.model_construct(move_id=move_id)])
+        rules = steps_tip_check_prompt([Tip.model_construct(move_id=move_id)], any_time=False)
         return render_feedback_labels(rules, RD_LABELS)
 
     renders = {

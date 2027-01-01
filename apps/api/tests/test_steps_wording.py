@@ -30,7 +30,7 @@ UNIT = {WEAK: {"question": "Checks the vendor list twice", "phrase": "checked th
 # sha256 of the af_steps rows and af_steps_line of every 1, 2 and 3 new study1 tiered steps, computed with the
 # engine phrases before the wording overlay.
 # Regenerate: print the digest in the test below; it also locks the engine questions, AF_PHRASES and NESTED_IN.
-ENGINE_AF_SHA256 = "db7b1427e842ff455fd729e534f3297bf2dbf713c2fd16ed8394795cf12bb49b"
+ENGINE_AF_SHA256 = "4dad2945cdea0e42a640d92cff01e54b2a21c7a913668676c83e3b9bbf888277"
 
 
 def records(rubric, new):
@@ -77,11 +77,11 @@ def unit_rubric():
 
 
 def test_no_unit_wording_is_the_engine_wording():
-    assert steps_wording(None) == StepsWording(step_questions(), dict(AF_PHRASES), dict(NESTED_IN))
+    assert steps_wording(None, library_questions={}) == StepsWording(step_questions(), dict(AF_PHRASES), dict(NESTED_IN))
 
 
 def test_no_unit_wording_keeps_every_af_card_byte_identical():
-    engine, rows = steps_wording(None), []
+    engine, rows = steps_wording(None, library_questions={}), []
     for size in (1, 2, 3):
         for new in combinations(step_tiers(STUDY1), size):
             steps = af_steps(*records(STUDY1, new), STUDY1, engine)
@@ -92,7 +92,7 @@ def test_no_unit_wording_keeps_every_af_card_byte_identical():
 
 
 def test_unit_wording_adds_each_new_item_to_the_engine_wording():
-    merged, engine = steps_wording(UNIT), steps_wording(None)
+    merged, engine = steps_wording(UNIT, library_questions={}), steps_wording(None, library_questions={})
     assert merged.questions == {**engine.questions, WEAK: UNIT[WEAK]["question"], STRONG: UNIT[STRONG]["question"]}
     assert merged.phrases == {**engine.phrases, WEAK: UNIT[WEAK]["phrase"], STRONG: UNIT[STRONG]["phrase"]}
     assert merged.nested_in == {**engine.nested_in, WEAK: STRONG}
@@ -102,7 +102,7 @@ def test_unit_wording_adds_each_new_item_to_the_engine_wording():
 def test_unit_wording_never_overrides_an_engine_id(step):
     # dil_9 has a question and a phrase, des_15 only a question, dis_9 also nests in dis_10.
     with pytest.raises(ValueError, match=f"^steps_wording_engine_override:{step}$"):
-        steps_wording({**UNIT, step: UNIT[STRONG]})
+        steps_wording({**UNIT, step: UNIT[STRONG]}, library_questions={})
 
 
 @pytest.mark.parametrize("row", [
@@ -115,12 +115,12 @@ def test_unit_wording_never_overrides_an_engine_id(step):
 ])
 def test_unit_wording_refuses_an_entry_it_cannot_merge(row):
     with pytest.raises(ValueError, match=f"^steps_wording_invalid:{STRONG}$"):
-        steps_wording({WEAK: UNIT[WEAK], STRONG: row})
+        steps_wording({WEAK: UNIT[WEAK], STRONG: row}, library_questions={})
 
 
 def test_unit_wording_refuses_a_wording_that_is_not_a_mapping():
     with pytest.raises(ValueError, match="^steps_wording_invalid$"):
-        steps_wording([UNIT])  # type: ignore[arg-type]
+        steps_wording([UNIT], library_questions={})  # type: ignore[arg-type]  # Exercise malformed input.
 
 
 @pytest.mark.parametrize(("unit", "code"), [
@@ -129,7 +129,7 @@ def test_unit_wording_refuses_a_wording_that_is_not_a_mapping():
 ])
 def test_a_score_job_keeps_each_wording_refusal_code(unit, code):
     with pytest.raises(ValueError) as raised:
-        steps_wording(unit)
+        steps_wording(unit, library_questions={})
     assert job_error_code(raised.value) == code
 
 
@@ -139,7 +139,7 @@ def test_a_score_job_keeps_each_wording_refusal_code(unit, code):
 ])
 def test_a_new_unit_pair_names_only_the_stronger_step(new, shown):
     # study1 tiers: dil_6, dil_7 easy, dil_9 hard. The two unit items follow dil_9 in rubric order.
-    rubric, wording = unit_rubric(), steps_wording(UNIT)
+    rubric, wording = unit_rubric(), steps_wording(UNIT, library_questions={})
     steps = af_steps(*records(rubric, new), rubric, wording)
     assert steps == [{"step_id": step, "name": wording.questions[step]} for step in shown]
     if new == (WEAK, STRONG):
@@ -151,7 +151,7 @@ def test_a_new_unit_pair_names_only_the_stronger_step(new, shown):
 
 
 def test_the_task2_card_and_the_chat_name_unit_steps_by_the_unit_wording():
-    rubric, wording = unit_rubric(), steps_wording(UNIT)
+    rubric, wording = unit_rubric(), steps_wording(UNIT, library_questions={})
     prior, now = records(rubric, (STRONG,))
     content = steps_content(scored(3, 3, 3, 3).model_copy(update={"session_record": now}), None, task=2, prior=prior,
                             rubric=rubric, feedback_condition="ai_feedback", improvement_bonus=True,
@@ -162,4 +162,4 @@ def test_the_task2_card_and_the_chat_name_unit_steps_by_the_unit_wording():
     cards = {"diligence": {"did_well": [dict(line_id=STRONG, quote="Check it twice.", line="L")], "improve": []}}
     assert steps_chat._card_moves(cards, wording.questions)[0]["rule"] == UNIT[STRONG]["question"]
     with pytest.raises(ValueError, match="^feedback_chat_steps_question_missing$"):
-        steps_chat._card_moves(cards, steps_wording(None).questions)
+        steps_chat._card_moves(cards, steps_wording(None, library_questions={}).questions)

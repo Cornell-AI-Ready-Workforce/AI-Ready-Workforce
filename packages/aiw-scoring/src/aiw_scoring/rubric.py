@@ -302,6 +302,14 @@ class CompiledRubric:
     base: Any = None
     binding: Any = None
 
+    @property
+    def description_any_time(self) -> bool:
+        # The base retains optional items omitted from the unit's selection.
+        items = (self.base or self).specification["items"]
+        return not any(
+            "before_file" in row["filters"] for row in items if row["dimension"] == "description"
+        )
+
     def inventory(self, *, must_not_share=False):
         data = self.specification
         removed = data["calibration"]["removal"]

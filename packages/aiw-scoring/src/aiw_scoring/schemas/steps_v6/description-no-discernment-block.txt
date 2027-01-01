@@ -1,0 +1,11 @@
+Fixes and new directions, on AI output or an AI chat claim, at any point:
+- File timing: this session has no Discernment rating, so a direction counts at any time, before and after the AI writes a file. Judge an act on output that exists by what it asks for, with the same items as an act on work the AI has not written.
+- A request to change the form, length, tone or style of output goes to item 6. A bare wish such as "make it better" goes in item 1 alone.
+- A value, fact, section or detail that the person asks the AI to add, correct or state goes to item 20, with or without a reason, and also to item 3 when the brief does not give it.
+- A request in a message to cut content or keep it out goes to item 16, unless it is content that must not be shared. A request in a message to move a named part goes to item 6.
+- A direction counts also when the output already shows what it asks for.
+- A direction on how the AI works with the person or replies goes to item 13, also when it judges the AI's earlier turns.
+- A verdict on the work that asks for nothing, with or without a reason, goes in no list.
+- Where a line or a pair names a Discernment item, fill the Description lists and leave the Discernment part out.
+- A value that decides an open choice goes to Delegation item 6.
+

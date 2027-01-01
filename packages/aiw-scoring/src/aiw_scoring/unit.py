@@ -11,8 +11,8 @@ resolve_binding returns for a package binding: pass it to score_session and unit
 unit_sha256 is the sha256 of the canonical JSON of the whole unit (plan section 12).
 
 The rubric is one of ENGINE_RUBRICS by its package path, or a derivation that changes
-only UNIT_FIELDS, including protected_match and exclude_items. Its base pin selects the
-engine. Its derivation items start with that engine's items, unchanged and in order;
+only UNIT_FIELDS, including protected_match and exclude_items. Its candidates contract or base
+pin selects the engine. Its derivation items start with that engine's items, unchanged and in order;
 new items follow them (L537). exclude_items removes scored items after compilation (L554).
 Every other field, including the Description contract and level 5 rule, equals that engine. A unit
 file can only be the rubric, the binding, the binding overlay, a binding facts sheet, the
@@ -35,13 +35,15 @@ from types import MappingProxyType
 from aiw_scoring.binding_resolution import ResolvedBinding, compute_facts_sha256
 from aiw_scoring.candidates_final import SIX_ITEMS
 from aiw_scoring.library_judged import unit_roles
+from aiw_scoring.library_runtime import CANDIDATE_DRAFTS
 from aiw_scoring.rubric import DIMENSIONS, PackageRoot, RubricError, _load_bytes, _read, read_json
 from aiw_scoring.scenario_binding import _compile as _compile_binding
 
 ENGINE_RUBRIC = "src/aiw_research/schemas/rubrics/study1-draft13.json"
-CANDIDATES_ENGINE = "src/aiw_research/schemas/rubrics/study1-draft15.json"
+CANDIDATES_ENGINES = tuple(f"src/aiw_research/schemas/rubrics/study1-draft{draft}.json"
+                           for draft in CANDIDATE_DRAFTS.values())
 ENGINE_RUBRICS = (ENGINE_RUBRIC, "src/aiw_research/schemas/rubrics/study1-draft13-l630.json",
-                  CANDIDATES_ENGINE)
+                  *CANDIDATES_ENGINES)
 UNIT_FIELDS = frozenset({"items", "tiers", "scenario_id", "revision", "owner_locks",
                          "protected_match", "exclude_items", "library"})
 
@@ -117,10 +119,15 @@ def compile_unit(files: Mapping[str, str], rubric: str, binding: str,
     engines = [read_json(_read(root, path)) for path in ENGINE_RUBRICS]
     contract = data.get("candidates_contract")
     if contract:
-        engine = engines[-1]
+        engine = next((candidate for candidate in engines
+                       if candidate.get("candidates_contract") == contract), None)
+        if engine is None:
+            raise RubricError("unit_rubric_locked: candidates_contract",
+                              location="candidates_contract")
     else:
         engine = next(
-            (candidate for candidate in engines[:-1] if candidate["base"] == data.get("base")),
+            (candidate for candidate in engines if not candidate.get("candidates_contract")
+             and candidate["base"] == data.get("base")),
             engines[0],
         )
     roles = {rubric, binding, bound.specification["overlay"]["file"], data["tiers"]["file"]}
@@ -140,7 +147,7 @@ def compile_unit(files: Mapping[str, str], rubric: str, binding: str,
     if "L630" in data.get("owner_locks", []) and "L630" not in engine["owner_locks"]:
         locked = sorted([*locked, "owner_locks"])
     if (set(data.get("owner_locks", [])) & {f"L{number}" for number in range(664, 672)}
-            and engine is not engines[-1]):
+            and not contract):
         locked = sorted(set(locked) | {"owner_locks"})
     if locked:
         raise RubricError(f"unit_rubric_locked: {', '.join(locked)}", location=", ".join(locked))

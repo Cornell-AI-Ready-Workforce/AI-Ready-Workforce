@@ -80,7 +80,7 @@ def test_the_request_body_and_data_block(world):
     spec, session = world
     stub = CardStub()
     write(spec, session, stub, max_workers=1)
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     body = json.loads(stub.bodies[0])
     assert list(body) == ["model", "messages", "response_format", "reasoning_effort", "metadata"]
     assert (body["model"], body["reasoning_effort"]) == ("synthetic-model", "medium")
@@ -179,7 +179,7 @@ def test_a_check_failed_twice_refuses_with_its_code(world, check):
     user = json.loads(second)["messages"][1]["content"]
     assert user.endswith("\n## Task\n" + REWRITE)
     rewrite = evidence_block(second)
-    fixes = load_card_prompts().fixes
+    fixes = load_card_prompts(any_time=False).fixes
     assert {entry["fix"] for entry in rewrite["failed_checks"]} == {fixes[check]}
     if check == "invalid_json_or_shape":
         assert "previous_answer" not in rewrite

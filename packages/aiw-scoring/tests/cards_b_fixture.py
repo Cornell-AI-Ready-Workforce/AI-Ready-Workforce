@@ -110,7 +110,9 @@ def good_answer(data):
                 act_id=None,
                 quote=None,
                 why="It could help the work.",
-                try_message="Check the plan against the request.",
+                try_message=None
+                if nxt["step_id"] in ("dil_5", "dil_10")
+                else "Check the plan against the request.",
             ),
         ),
         review_conflicts=[],

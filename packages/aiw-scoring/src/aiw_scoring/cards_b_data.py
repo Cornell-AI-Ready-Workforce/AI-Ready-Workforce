@@ -1,7 +1,7 @@
 """Writer B data block: acts, display facts, steps and the code picks for one dimension.
 
-Acts come from rating_packet (the package packet parser). parse_acts, display_facts and
-make_prompt follow the lab demo (cards_demo_data.py); they are copied and adapted on purpose,
+Acts come from rating_packet (the package packet parser). parse_acts and display_facts
+follow the lab demo (cards_demo_data.py). They are copied and adapted on purpose,
 so the package does not import the lab. Steps come from one engine cell: its binary items,
 its graded steps, confirmed sharing and faults that held the level (L521). The pick rules follow the
 3 Nov PICK_RULES text (cards-chat-build.py); the owner decided each "?" there in the S10
@@ -10,13 +10,10 @@ picks (P1 to P7). The data block holds no tier, raw answer, certainty or confide
 
 import re
 from collections.abc import Mapping
-from copy import deepcopy
 from dataclasses import dataclass, replace
 
-import fastjsonschema
-
 from aiw_scoring.cards_b_diff import changed_words
-from aiw_scoring.cards_b_prompts import CardsError, render_labels, render_prompt
+from aiw_scoring.cards_b_prompts import CardsError, render_labels
 from aiw_scoring.feedback_constraints import check_praise_acts, feedback_step_constraints
 from aiw_scoring.protected_content import feedback_sources, source_title
 from aiw_scoring.rating_packet import ENTRY, MISSING, blocks, first_ai_output, parse_packet
@@ -38,6 +35,7 @@ PRAISE_PAIRS = {"dis_9": "dis_10", "dil_6": "dil_7", "dil_1": "dil_9"}
 # The LIVE page order (apps/api fluency_framework.FRAMEWORK_SCORED_KEYS), copied on purpose:
 # the package does not import apps/api. The top-tip tie-break (owner pick P2 B) reads it.
 PAGE_ORDER = ("delegation", "description", "discernment", "diligence")
+HAND_EDIT_STEPS = frozenset({"dis_13", "dis_14", "dil_8"})
 UUID = re.compile(r"`[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}`")
 
 
@@ -97,6 +95,19 @@ def _label(final_file) -> str:
     return final_file["role"] + "_label"
 
 
+def _file_name(row, evidence):
+    return render_labels("the {" + _label(row) + "}", evidence["feedback_labels"])
+
+
+def affected_files(evidence, revisions, cited) -> dict:
+    """Match packet revision acts to submitted files in display order."""
+    names = [
+        _file_name(row, evidence) for row in evidence["final_files"]
+        if revisions.get(row["revision_id"]) in cited
+    ]
+    return {"affected_files": names} if names else {}
+
+
 def is_person(act) -> bool:
     """B_DEFS: an M, P or F act, an R act of kind person_edit, or the S act."""
     head = act["id"][0]
@@ -131,9 +142,9 @@ def _act(act_id, time, kind, header, body, body_kind):
     return act
 
 
-def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, str]]:
+def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, tuple[str, str]]]:
     """Acts of the starting deliverables and the trace, with plain document names, and the
-    text of each final file (slot_id -> the packet body of its final revision)."""
+    text and revision act of each final file by slot."""
     try:
         parsed = parse_packet(packet_text)
         packet_blocks = blocks(packet_text)
@@ -149,7 +160,7 @@ def parse_acts(packet_text: str, evidence) -> tuple[list[dict], dict[str, str]]:
         body = finals[revision]["body"]
         if body is None or body.startswith(MISSING):
             raise CardsError("cards_final_file_missing")
-        final_texts[row["slot_id"]] = body
+        final_texts[row["slot_id"]] = (body, finals[revision]["revision_id"])
     names = {"sources/" + row["title"]: row["plain_title"] for row in evidence["sources"]}
     for revision, row in slots.items():
         label = "the {" + _label(row) + "}"
@@ -259,9 +270,8 @@ def check_ids(acts, evidence, facts_block) -> None:
 def card_steps(cell, tiers) -> list[Step]:
     """Binary and graded steps, then confirmed sharing and level-limiting faults.
 
-    A blocking fault in ``reasons`` held level 5; the leak (dil_5) appears when it capped
-    the level (leak_cap). Owner pick P3 A: each fault reads as a step with answer no
-    (cannot_assess for an unknown leak). Not-applicable steps are left out.
+    Confirmed privacy faults apply at any level. Owner pick P3 A: each fault reads as a step
+    with answer no (cannot_assess for an unknown leak). Not-applicable steps are left out.
     """
     if "card_steps" in cell:
         return [Step(row["step_id"], row["answer"], tuple(row["acts"]), row["tier"])
@@ -283,7 +293,7 @@ def card_steps(cell, tiers) -> list[Step]:
         for fault in cell["reasons"]:
             if fault != "dil_10" and fault in cell["faults"]:
                 rows.append(Step(fault, "no", tuple(cell["gates"][fault]["acts"]), None))
-        if "leak_cap" in cell["reasons"]:
+        if cell.get("leak") is True or "leak_cap" in cell["reasons"]:
             answer = "no" if cell["leak"] is True else "cannot_assess"
             rows.append(Step("dil_5", answer, tuple(cell["gates"]["dil_5"]["acts"]), None))
     except KeyError, TypeError, AttributeError:
@@ -317,11 +327,13 @@ def pick_did_well(steps: list[Step]) -> list[str]:
     return sorted(picked, key=ranked.index)
 
 
-def pick_next_step(steps: list[Step]) -> str | None:
+def pick_next_step(steps: list[Step], *, any_time: bool) -> str | None:
     """A confirmed disclosure or level-limiting fault, then the next step on a started chain,
-    then the missed step with the lowest tier in rubric order. Cannot-assess steps get no
-    line."""
+    then the easiest miss. Only medium any-time Description tips override rubric order."""
     faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
+    for priority in ("dil_10", "dil_5"):
+        if priority in faults:
+            return priority
     if faults:
         return faults[0]
     answers = {step.step_id: step.answer for step in steps}
@@ -329,10 +341,18 @@ def pick_next_step(steps: list[Step]) -> str | None:
         for earlier, later in zip(chain, chain[1:], strict=False):
             if answers.get(earlier) == "yes" and answers.get(later) == "no":
                 return later
-    missed = [step for step in steps if step.answer == "no" and step.tier is not None]
+    missed = [
+        step for step in steps
+        if step.answer == "no" and step.tier is not None and step.step_id not in HAND_EDIT_STEPS
+    ]
     if not missed:
         return None
-    return max(missed, key=_tier_rank).step_id
+    first = max(missed, key=_tier_rank)
+    priority = ("des_16", "des_20", "des_6", "des_3")
+    if any_time and first.tier == "medium" and first.step_id in priority:
+        medium = {step.step_id for step in missed if step.tier == "medium"}
+        return next(key for key in priority if key in medium)
+    return first.step_id
 
 
 def focus_ref(step_id, cell, facts) -> str | None:
@@ -359,15 +379,18 @@ def focus_ref(step_id, cell, facts) -> str | None:
 
 
 def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None:
-    """The dimension with the lowest level that has a next step. Owner pick P2 B: on a tie, a
-    next step that is a fault wins; page order breaks the rest. ``faults`` maps each
+    """Privacy first, then the dimension with the lowest level that has a next step.
+    Owner pick P2 B: on a tie, a fault wins. Page order breaks the rest. ``faults`` maps each
     dimension to True when its next step is a fault."""
+    if next_steps.get("diligence") in ("dil_10", "dil_5"):
+        return "diligence"
     named = [dim for dim in PAGE_ORDER if next_steps.get(dim) is not None]
     return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
 
 
 def make_data(
-    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts
+    dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts,
+    any_time,
 ):
     """The data block of one dimension, and its code picks."""
     steps = card_steps(cell, tiers)
@@ -377,14 +400,26 @@ def make_data(
         raise CardsError("cards_step_act_unknown")
     if any(step.step_id not in questions for step in steps):
         raise CardsError("cards_question_missing")
-    next_id = pick_next_step(steps)
+    next_id = pick_next_step(steps, any_time=any_time)
+    next_step = None
+    if next_id:
+        next_step = dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts))
+        if next_id == "dil_5":
+            cited = next(step.acts for step in steps if step.step_id == next_id)
+            revisions = {
+                row["revision_id"]: final_texts[row["slot_id"]][1]
+                for row in evidence["final_files"]
+            }
+            next_step.update(affected_files(evidence, revisions, cited))
     check_acts = check_praise_acts(steps, acts)
-    # Rank nested checks using only the actions the writer can still cite.
-    praise = [
-        replace(s, acts=check_acts[s.step_id]) if s.step_id in check_acts else s
-        for s in steps
-        if s.step_id not in check_acts or check_acts[s.step_id]
+    # Compare exactly the person actions that the writer may cite.
+    visible = [
+        replace(step, acts=tuple(
+            ref for ref in dict.fromkeys(check_acts.get(step.step_id, step.acts)) if ref in people
+        ))
+        for step in steps
     ]
+    praise = [s for s in visible if s.step_id not in check_acts or s.acts]
     return dict(
         version=DATA_VERSION,
         dimension=dimension,
@@ -396,19 +431,13 @@ def make_data(
                 step_id=step.step_id,
                 question=questions[step.step_id],
                 answer=step.answer,
-                acts=[
-                    act
-                    for act in dict.fromkeys(check_acts.get(step.step_id, step.acts))
-                    if act in people
-                ],
-                **feedback_step_constraints(step.step_id, facts),
+                acts=list(step.acts),
+                **feedback_step_constraints(step.step_id, facts, any_time=any_time),
             )
-            for step in steps
+            for step in visible
         ],
         did_well_steps=pick_did_well(praise),
-        next_step=None
-        if next_id is None
-        else dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts)),
+        next_step=next_step,
         first_ai_output=first_ai_output(acts),
         acts=acts,
         facts=facts_block,
@@ -419,10 +448,8 @@ def make_data(
         final_files=[
             dict(
                 slot_id=row["slot_id"],
-                name=render_labels(
-                    "the {" + _label(row) + "}", evidence["feedback_labels"]
-                ),
-                text=final_texts[row["slot_id"]],
+                name=_file_name(row, evidence),
+                text=final_texts[row["slot_id"]][0],
                 **(
                     {"system_set_fields": row["system_set_fields"]}
                     if "system_set_fields" in row else {}
@@ -430,47 +457,4 @@ def make_data(
             )
             for row in evidence["final_files"]
         ],
-    )
-
-
-def make_prompt(data, prompts, writing_standard: str) -> dict:
-    """System text, user text, the step-specialized schema and its validator."""
-    labels = data["feedback_labels"]
-    system = render_labels(
-        "\n".join(
-            (
-                "## Rules",
-                prompts.rules,
-                writing_standard,
-                "## Definitions",
-                prompts.definitions,
-                "## Examples",
-                prompts.examples,
-                "## Output",
-                prompts.output,
-            )
-        ),
-        labels,
-    )
-    schema = deepcopy(prompts.schema)
-    step_ids = [step["step_id"] for step in data["steps"]]
-
-    def replace(node):
-        if isinstance(node, list):
-            for item in node:
-                replace(item)
-        elif isinstance(node, dict):
-            if isinstance(node.get("description"), str):
-                node["description"] = render_labels(node["description"], labels)
-            if "step_id" in node.get("properties", {}):
-                node["properties"]["step_id"]["enum"] = list(step_ids)
-            for item in node.values():
-                replace(item)
-
-    replace(schema)
-    return dict(
-        system=system,
-        user=render_prompt("", data, prompts.request),
-        schema=schema,
-        validate=fastjsonschema.compile(deepcopy(schema), use_default=False),
     )

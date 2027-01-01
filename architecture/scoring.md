@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2026-12-30
+Status: canonical | Last verified: 2026-12-31
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -87,13 +87,33 @@ must judge text the AI wrote and ask for the person's reason. Asking the
 AI to repair the person's own edit does not count.
 These conditions do not change the scored answers.
 
+The chat reply, example checker, recheck and repair use the same
+message windows. Each timed person message lists the submitted files
+the AI had already changed. These fields appear only in prompt inputs.
+They supply no quotable text or score evidence.
+
+### Card next step
+
+Hand edits (`dis_13`, `dis_14` and `dil_8`) retain credit, praise and chat
+explanations but cannot appear as next steps or chat suggestions.
+After privacy warnings and other level-limiting faults,
+prefer the next missed step in a started chain, then the easiest missed
+step. Rubric order breaks ties, with one exception. In units that accept
+Description directions at any time, rank missed medium Description steps
+by condition or limit (`des_16`) first, then specific requirement (`des_20`),
+form or style (`des_6`) and content beyond the brief (`des_3`).
+If no selected step qualifies, the card has no next step.
+Only final reads (`dil_6` and `dil_7`) carry final review evidence.
+
 ### Card praise
 
 Each card lists up to three credited steps, hardest tier first and in
 rubric order within a tier. The second step is stronger in the pairs
 `dis_9` and `dis_10`, `dil_6` and `dil_7`, `dil_1` and `dil_9`.
 Combine a pair only when both steps have credit and each cites the same
-single action. Count repeated references to one action once. Keep the
+single person action. Use the actions visible to the writer after the
+disclosure limits below. Ignore AI and other non-person references.
+Count repeated references to one action once. Keep the
 steps separate if either cites no action or several actions, even when
 both cite the same set. For a combined pair, keep the stronger step in
 place of the weaker one even if it ranked below third. Fill any vacancy
@@ -102,6 +122,20 @@ order. This affects only praise.
 Scores and top tip selection stay the same.
 
 ### Confidentiality feedback
+
+A confirmed disclosure to the AI (`dil_10`) takes priority over protected
+content in a final file (`dil_5`). Both precede other faults. A confirmed
+final-file leak adds one missed step even when the level did not fall.
+An unknown leak retains its unassessable step only if it capped the level.
+Neither an omitted nor an inapplicable gate adds a warning. Both warnings
+leave the quote and example message fields empty. The card writer and chat
+receive the names of final files whose revisions the scorer cited for `dil_5`,
+in file order, when those revisions match submitted files.
+Describe the kind of information and the rule that limits sharing without repeating protected words.
+
+On a full first task, either warning makes Diligence the top tip at any
+level. Otherwise choose the lowest level with a next step. Break ties by
+fault, then page order. Subset and second-task reports have no top tip.
 
 When a task scores Diligence and its sharing gate (`dil_10`) confirms
 that the person sent protected content to the AI, the Diligence card
@@ -143,6 +177,34 @@ one measured count.
 - Only `_pin` (`aiw_scoring.rubric`) reads the old-hash table in [pin_hashes.py](../packages/aiw-scoring/src/aiw_scoring/pin_hashes.py). A new entry needs an owner decision.
 
 ## Rubric library
+
+Snapshot `s4` uses Draft 16. Feedback reads the `dis_4` question from the frozen
+snapshot. A reason may name a problem in the output itself. A request to shorten
+text without identifying a problem gives no reason. Delegation uses separate
+Draft 16 files. A reasoned change to a stated value can count for `del_10`.
+A new section or deliverable that uses a whole draft can count for `del_11`.
+A named check on a thing that matters can use `request_email` for `dil_9`,
+even if the source binding excluded it.
+
+Draft 16 accepts Description directions before and after the AI writes
+a file, including directions on reply style. This applies with or without
+Discernment. Feedback uses the same timing rule. It checks the bound
+rubric before optional steps are removed. If no Description item has the
+`before_file` filter, cards, chat, tip checks and repairs use the any-time
+policy. An older unit keeps its early policy even if it omits Description.
+
+The shared report phrases for `del_10` and `del_11` cover decisions on draft
+content and use of a whole draft. They apply across snapshots.
+
+With protected facts and the removal step selected, the Description replacement
+keeps the separate protected-content rule. When the unit omits the removal step,
+`s4` Discernment treats a request to remove protected content as an ordinary cut.
+
+Every `s4` Diligence selection includes both leak gates. The optional removal
+step `dil_4` alone requests the removal list. Code checks protected markers in
+final files for `dil_5` (maximum level 3) and person chat acts before submission
+for `dil_10` (blocks level 5). Snapshot `s3` still couples both gates to `dil_4`.
+The builder and CLI default to `s3`.
 
 `del_5` is `held` (L627): rubric selection for a scenario does not offer a held entry. No code enforces this.
 

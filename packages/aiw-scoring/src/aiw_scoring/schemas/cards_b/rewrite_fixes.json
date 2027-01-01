@@ -1,8 +1,8 @@
 {
   "steps": "Copy did_well_steps into did_well, one entry per id, in the same order.",
-  "selection": "Set next_step.step_id to the step_id of next_step in the data block. Set next_step to null when next_step in the data block is null.",
+  "selection": "Set next_step.step_id to the step_id of next_step in the data block. Set next_step to null when next_step in the data block is null. In next_step for dil_5 and dil_10, set try_message to null.",
   "act": "Choose act_id from the person acts the step cites; for next_step, choose a person act or null.",
-  "quote_field": "Copy quote without change from the person_text of act_id: the shortest span that shows the step or that the advice answers. Set quote to null when act_id is null or the act has no person_text. In next_step for dil_10, set quote to null.",
+  "quote_field": "Copy quote without change from the person_text of act_id: the shortest span that shows the step or that the advice answers. Set quote to null when act_id is null or the act has no person_text. In next_step for dil_5 and dil_10, set quote to null.",
   "inline_quote": "Copy each span in double or single quotation marks without change from one act, source or final file in the data block, or remove the quotation marks and say it in your own words. Choose a span with no email address and no URL.",
   "fact_ref": "Cite the id and an exact span of the text that shows the conflict.",
   "empty": "Write line and why as full sentences. Write try_message as one or two sentences, or set it to null.",

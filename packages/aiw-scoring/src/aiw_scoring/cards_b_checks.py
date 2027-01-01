@@ -252,6 +252,11 @@ def validate_answer(raw, data, validate):
         fail("card.next_step", "selection")
     if line is not None:
         line_checks("card.next_step", line, {None, *people})
+        if line["step_id"] in ("dil_5", "dil_10"):
+            if line["quote"] is not None:
+                fail("card.next_step.quote", "quote_field")
+            if line["try_message"] is not None:
+                fail("card.next_step.try_message", "selection")
     for index, conflict in enumerate(answer["review_conflicts"]):
         path = f"review_conflicts[{index}].fact_refs"
         if not conflict["fact_refs"]:

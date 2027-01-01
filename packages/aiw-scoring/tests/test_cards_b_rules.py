@@ -29,9 +29,9 @@ RUBRICS = PACKAGE / "schemas" / "rubrics"
 # Rule A (owner picks, 11 Nov): rules adds the why-from-shown-acts rule; examples add 2 near misses.
 # Owner pick A (30 Dec): the disclosure reason says what the person shared and which rule limits it.
 SHA256 = dict(
-    rules="4fa651955bcd5ba3815a2d68a56f7ff4ef2acdb7fc0787b010323d34b139b463",
+    rules="dd5022de32bea8c9e0e7344f17aceefec21de51ec902c7a7a718d88b4b6c13fc",
     definitions="50060346522f7b5921eb58b9cd370a6b8681b40c9f68dfa115873375bc0ccf36",
-    examples="a3f8bb900999cc47a1adcf305dd36157f99c855ad6f00f7e4856d4dca6ce9313",
+    examples="5aab7435f006a74cd50291b3713ee9638bab7ca503e2118418a8d6a1c5a4a0df",
     output="6c8179b62832856154d2b78531c47f96b50505ea8fbc299c9a9c6b47d0f4aa19",
     request="d43b7e5367259d50dcd2bdee80da79d4f97b8be06408c484ee2b8e5ddc1ae6bd",
 )
@@ -39,8 +39,8 @@ SHA256 = dict(
 # Owner-picked package text outside the five text files (S10 picks G4, W3, W6, W10, W12,
 # W15, W17 and W19), pinned by file bytes. rewrite_fixes.json adds the unfinished fix (#556).
 FILE_SHA256 = {
-    "rewrite_fixes.json": "a9e1f895368864fe9d2a7f13c4c0657ee8b429410d722de2bd49623f88ba567e",
-    "card_schema.json": "9384db90ae9d9d9b45315796e8bedadb46abe53cccf3a91f51b5c31f15160dd2",
+    "rewrite_fixes.json": "dc699ce9d199e02868fa897cce343ec40be1b0f06df51a0c96bd52ed7e62b686",
+    "card_schema.json": "ecf6d2107601eab3a98a584eb9304b4bbd88b175c02ef9797565bda1a32c36da",
     "step_questions.json": "2eb2991509ebee34637e3d2309d8eca21bf3b117d063c3c27788810a42100c9a",
 }
 NEW_QUESTIONS = {
@@ -54,7 +54,7 @@ def read(path):
 
 
 def test_the_prompt_texts_keep_their_pinned_bytes():
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     for key, digest in SHA256.items():
         assert hashlib.sha256(getattr(prompts, key).encode()).hexdigest() == digest
 
@@ -84,11 +84,11 @@ def test_every_draft13_step_and_fault_has_one_question():
     faults |= {row["id"] for row in draft["code_faults"]}
     faults |= {row["id"] for row in draft["description_contract"]["faults"]}
     steps = set(read(RUBRICS / "study1-draft13-tiers.json"))
-    assert set(load_card_prompts().questions) - {"dis_14"} == steps | faults
+    assert set(load_card_prompts(any_time=False).questions) - {"dis_14"} == steps | faults
 
 
 def test_the_rewrite_fixes_and_schema_hold_no_confidence_words():
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     text = json.dumps([prompts.schema, prompts.fixes]).lower()
     assert "confidence" not in text and "certainty" not in text
 
@@ -214,7 +214,7 @@ def test_did_well_lists_yes_steps_hardest_first_at_most_three():
     ],
 )
 def test_the_next_step_pick(rows, expected):
-    assert pick_next_step(steps(*rows)) == expected
+    assert pick_next_step(steps(*rows), any_time=False) == expected
 
 
 FACTS = dict(open_choices=[dict(id="c2"), dict(id="c1"), dict(id="c3")])

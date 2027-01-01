@@ -51,11 +51,12 @@ FIELDS = dict(
     TransportError=("name", "timeout", "certificate"),
 )
 SIGNATURES = dict(
+    affected_files="(evidence, revisions, cited) -> dict",
     read_json="(raw)",
     effective_sha256="(facts: collections.abc.Mapping) -> str",
     recovery_day_v2_pins="() -> dict[str, str]",
     render_prompt="(rules: str, data, task: str) -> str",
-    card_assets_digest="() -> str",
+    card_assets_digest="(*, any_time: bool) -> str",
     checkpoint_digest="(value: object) -> str",
     project_dimension="(dimension: str, cell: dict, *, rubric, prepared, facts) -> dict",
     restore_dimension="(dimension: str, value: dict, *, rubric, prepared, facts) -> dict",
@@ -100,7 +101,8 @@ SIGNATURES = dict(
     "-> aiw_scoring.engine_score.SessionScore",
     session_dimension_order="(session_id: str) -> tuple[str, ...]",
     feedback_sources="(sources: list[dict], facts: dict) -> list[dict]",
-    feedback_step_constraints="(step_id: str, facts: collections.abc.Mapping) -> dict",
+    feedback_step_constraints="(step_id: str, facts: collections.abc.Mapping, "
+    "*, any_time: bool) -> dict",
     source_title="(title: str) -> str",
     session_entry="(session_id: str, task: int, *, order_rule: str, "
     "dimension_order: collections.abc.Sequence[str], packet_sha256: str, "
@@ -134,7 +136,8 @@ SEND = (
 
 def test_the_surface_exports_exactly_the_pinned_names_and_signatures():
     errors = ("BindingResolutionError", "CardsError", "RubricError", "ScoreVersionRefusal")
-    names = (*sorted(FIELDS), *errors, "ENGINE_RUBRICS", "LIBRARY_SNAPSHOT_PATH", "Transport",
+    names = (*sorted(FIELDS), *errors, "ENGINE_RUBRICS", "HAND_EDIT_STEPS",
+             "LIBRARY_SNAPSHOT_PATH", "Transport",
              *sorted(SIGNATURES))
     assert engine_api.__all__ == tuple(sorted(names))
     assert sorted(name for name in vars(engine_api) if not name.startswith("_")) == sorted(names)

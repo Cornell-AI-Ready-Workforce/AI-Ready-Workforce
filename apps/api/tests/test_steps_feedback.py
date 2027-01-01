@@ -28,7 +28,7 @@ from test_score_protocols import dimension, record, steps_result
 
 KEYS = ("delegation", "description", "discernment", "diligence")
 RUBRIC = resolve_session_binding(envelope({"scoring_binding": shipped_pins("study1")})).rubric
-ENGINE = steps_wording(None)
+ENGINE = steps_wording(None, library_questions={})
 
 
 def scored(*levels, statuses=None):

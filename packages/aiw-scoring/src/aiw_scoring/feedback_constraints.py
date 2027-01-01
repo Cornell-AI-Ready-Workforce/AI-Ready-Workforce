@@ -37,8 +37,8 @@ def check_praise_acts(steps, acts) -> dict[str, tuple[str, ...]]:
     }
 
 
-def feedback_step_constraints(step_id: str, facts: Mapping) -> dict:
-    """What a tip for a content step or for the reasoned-judgment step must meet.
+def feedback_step_constraints(step_id: str, facts: Mapping, *, any_time: bool) -> dict:
+    """Credit conditions for feedback on a selected step.
 
     Description's content steps exclude decisions even in units without Delegation.
     Keep these boundaries on the step so the card, chat and tip readers use the same
@@ -52,17 +52,27 @@ def feedback_step_constraints(step_id: str, facts: Mapping) -> dict:
                 "asking_to_repair_the_persons_own_edit_counts": False,
             }
         }
-    if step_id not in ("des_3", "des_20"):
+    if step_id not in ("des_3", "des_20") and not (any_time and step_id == "des_16"):
         return {}
-    return {
-        "credit_conditions": {
-            "requires_content_beyond_brief": step_id == "des_3",
-            "before_first_ai_revision_of_target_file": True,
-            "choosing_an_ai_option_counts": False,
+    decisions = [
+        {"name": choice["name"], "principal_part": choice["principal_part"]}
+        for choice in facts["open_choices"]
+    ]
+    if step_id == "des_16":
+        return {"credit_conditions": {
+            "names_the_thing_the_work_must_meet": True,
+            "asking_for_a_check_counts": False,
+            "asking_only_to_include_content_counts": False,
             "setting_length_form_or_style_counts": False,
-            "excluded_decisions": [
-                {"name": choice["name"], "principal_part": choice["principal_part"]}
-                for choice in facts["open_choices"]
-            ],
-        }
-    }
+            "setting_a_criterion_for_an_open_decision_counts": False,
+            "excluded_decisions": decisions,
+        }}
+    conditions = {"requires_content_beyond_brief": step_id == "des_3"}
+    if not any_time:
+        conditions["before_first_ai_revision_of_target_file"] = True
+    return {"credit_conditions": {
+        **conditions,
+        "choosing_an_ai_option_counts": False,
+        "setting_length_form_or_style_counts": False,
+        "excluded_decisions": decisions,
+    }}

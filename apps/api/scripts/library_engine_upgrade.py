@@ -11,11 +11,15 @@ PREFIX = 'src/aiw_research/'
 DIMENSION_OF = {'des': 'description', 'del': 'delegation', 'dis': 'discernment', 'dil': 'diligence'}
 
 
-def upgrade(raw, metadata, resolved):
+SNAPSHOTS = ("s3", "s4")
+
+
+def upgrade(raw, metadata, resolved, snapshot, *, omit_dil_4=False):
     package = files('aiw_scoring')
     engines = [json.loads(package.joinpath(path.removeprefix(PREFIX)).read_bytes())
                for path in ENGINE_RUBRICS]
-    engine = engines[-1]
+    target = json.loads(package.joinpath(f'schemas/library/snapshots/{snapshot}.json').read_bytes())
+    engine = engines[ENGINE_RUBRICS.index(target['engine_rubric']['file'])]
     source = metadata['rubric']
     if source in ENGINE_RUBRICS:
         # Package pins are immutable. Only the copy gets a scenario-local library choice.
@@ -58,7 +62,7 @@ def upgrade(raw, metadata, resolved):
             row['approved']['file'] = new_path
     binding['tier_source']['sha256'] = engine['tiers']['sha256']
     raw[metadata['binding']] = (json.dumps(binding, ensure_ascii=False, indent=2) + '\n').encode()
-    # Compile without a library first so its mandatory engine set selects s3.
+    # Compile without a library first so the generation pin selects the matching snapshot.
     chosen = set(library_choice_for(resolved)['items'])
     raw[metadata['rubric']] = (json.dumps(engine, ensure_ascii=False, indent=2) + '\n').encode()
     plain = compile_unit({path: data.decode() for path, data in raw.items()
@@ -67,6 +71,13 @@ def upgrade(raw, metadata, resolved):
     choice = library_choice_for(plain)
     choice['items'] = {key: value for key, value in choice['items'].items()
                        if key.startswith('dis_') or key in chosen}
+    if snapshot == 's4':
+        # An s3 source without dil_4 also lacks the two gates. Restore them before
+        # restricting the selection to declared dimensions.
+        for gate in ('dil_5', 'dil_10'):
+            choice['items'][gate] = target['items'][gate]
+        if omit_dil_4:
+            choice['items'].pop('dil_4', None)
     # L760: a unit that declares a subset carries only the items and gates of those dimensions.
     if metadata.get('dimensions') is not None:
         choice['items'] = {key: value for key, value in choice['items'].items()

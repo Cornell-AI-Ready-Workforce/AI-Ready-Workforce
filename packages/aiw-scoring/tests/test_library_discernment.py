@@ -106,7 +106,7 @@ def test_failed_only_session_calls_judge_and_keeps_all_six_unknown(world, select
     cell = score.cells[DIM]
     assert cell["item_statuses"] == dict.fromkeys(SIX_ITEMS, "cannot_assess")
     assert set(score.cells) == set(dimensions)
-    assert pick_next_step(card_steps(cell, spec.tiers)) is None
+    assert pick_next_step(card_steps(cell, spec.tiers), any_time=False) is None
     assert cell["raw_answer"] == score.runs[DIM].answer
     assert {"dis_8", "dis_9", "dis_10"} <= {
         entry["item"] for entry in cell["raw_answer"]["cannot_assess_items"]
@@ -144,7 +144,7 @@ def test_no_ai_file_gives_no_hand_edit_tip_after_a_person_resolves_an_issue(libr
     assert not errors
     cell = derive_cell(spec, DIM, fields, req.facts, req.context)
     assert cell["item_statuses"]["dis_14"] == "cannot_assess"
-    assert pick_next_step(card_steps(cell, spec.tiers)) is None
+    assert pick_next_step(card_steps(cell, spec.tiers), any_time=False) is None
     assert cell["level"] == 1 and cell["lower_bound"]
 
 
@@ -161,7 +161,7 @@ def test_chat_alone_leaves_the_hand_edit_unknown_and_level_two_a_lower_bound(lib
     assert unknown == {"dis_14"}
     # The unobservable hand edit can raise the level but gives no credit or tip (L774).
     assert cell["level"] == 2 and cell["lower_bound"] is True
-    assert pick_next_step(card_steps(cell, spec.tiers)) != "dis_14"
+    assert pick_next_step(card_steps(cell, spec.tiers), any_time=False) != "dis_14"
 
     # Exercise the level calculation at its ceiling with the same step unknown.
     items = [item if item["id"] == "dis_14" else dict(item, status="yes") for item in cell["items"]]

@@ -13,8 +13,11 @@ caller passes them in, so each text keeps one source.
 import json
 import re
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from importlib.resources import files
+
+import fastjsonschema
 
 CHECKS = (
     "steps",
@@ -60,9 +63,15 @@ def _read(name: str) -> str:
     return files(__package__).joinpath("schemas", "cards_b", name).read_text(encoding="utf-8")
 
 
-def load_card_prompts() -> CardPrompts:
+def load_card_prompts(*, any_time: bool) -> CardPrompts:
     """Read and check the writer B package data. Each call returns new objects."""
     texts = {key: _read(name).removesuffix("\n") for key, name in TEXT_FILES.items()}
+    if any_time:
+        for key in ("rules", "examples"):
+            addition = _read(f"card_{key}_any_time.txt").removesuffix("\n")
+            if not addition.strip():
+                raise CardsError("cards_prompt_text_missing")
+            texts[key] += "\n" + addition
     if any(not text.strip() for text in texts.values()):
         raise CardsError("cards_prompt_text_missing")
     fixes = json.loads(_read("rewrite_fixes.json"))
@@ -86,7 +95,7 @@ def load_card_prompts() -> CardPrompts:
 
 def step_questions() -> dict[str, str]:
     """The plain question of each step id, as the card writer names a card's steps (L504)."""
-    return load_card_prompts().questions
+    return load_card_prompts(any_time=False).questions
 
 
 def _join(items: list[str], word: str) -> str:
@@ -138,4 +147,47 @@ def render_prompt(rules: str, data, task: str) -> str:
         + json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str)
         + "\n## Task\n"
         + task
+    )
+
+
+def make_prompt(data, prompts, writing_standard: str) -> dict:
+    """System text, user text, the step-specialized schema and its validator."""
+    labels = data["feedback_labels"]
+    system = render_labels(
+        "\n".join(
+            (
+                "## Rules",
+                prompts.rules,
+                writing_standard,
+                "## Definitions",
+                prompts.definitions,
+                "## Examples",
+                prompts.examples,
+                "## Output",
+                prompts.output,
+            )
+        ),
+        labels,
+    )
+    schema = deepcopy(prompts.schema)
+    step_ids = [step["step_id"] for step in data["steps"]]
+
+    def replace(node):
+        if isinstance(node, list):
+            for item in node:
+                replace(item)
+        elif isinstance(node, dict):
+            if isinstance(node.get("description"), str):
+                node["description"] = render_labels(node["description"], labels)
+            if "step_id" in node.get("properties", {}):
+                node["properties"]["step_id"]["enum"] = list(step_ids)
+            for item in node.values():
+                replace(item)
+
+    replace(schema)
+    return dict(
+        system=system,
+        user=render_prompt("", data, prompts.request),
+        schema=schema,
+        validate=fastjsonschema.compile(deepcopy(schema), use_default=False),
     )
