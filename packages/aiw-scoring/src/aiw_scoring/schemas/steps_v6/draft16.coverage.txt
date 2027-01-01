@@ -1,0 +1,11 @@
+Draft 16 coverage changes
+
+Item | Judge input | Evidence
+dis_4 | discernment-d16.txt and discernment-d16-rows.schema.json | dis_rows[].dis_reasoned. The reason may identify a problem in the output itself. A bare request to shorten text gives no reason.
+del_10 | delegation-d16.txt and delegation-d16.schema.json | del_acts_on_findings pairs. A reasoned change to a stated value can qualify without a flag. Open choices stay with del_6.
+del_11 | Same Delegation files | del_directs_on_draft pairs. A new deliverable or section may use the whole draft. Rework of existing text does not qualify.
+dil_9 | diligence.txt | dil_named_checks with items and a qualifying basis. request_email qualifies.
+des_2, des_3, des_6, des_10, des_11, des_13, des_16, des_20 | description-d16.txt and its wire schema | All eight accept acts at any time. Without Discernment, description-no-discernment-block.txt replaces the fixes section.
+des_2 | description-d16.txt | The person may state the goal, the reader or what matters most in their own words.
+dil_4 | Optional in s4 | Only a selected, active step requests dil_unshared_removals.
+dil_5, dil_10 | Required for Diligence in s4 | Code reads protected facts, final files and person chat acts independently of the removal list.

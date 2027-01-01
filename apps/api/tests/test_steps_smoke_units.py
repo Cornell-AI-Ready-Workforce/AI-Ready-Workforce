@@ -106,7 +106,8 @@ def test_mixed_card_failures_use_the_remaining_job_attempt(monkeypatch, recover)
     job = SimpleNamespace(attempt_count=1, max_attempts=2)
 
     def write():
-        return steps_scoring._write_cards(scored, resolved, session, {}, context, job, steps_wording(None))
+        wording = steps_wording(None, library_questions=resolved.library_questions)
+        return steps_scoring._write_cards(scored, resolved, session, {}, context, job, wording)
 
     with pytest.raises(RuntimeError, match=f"^steps_cards_call_failed:{call}:transport$") as caught:
         write()

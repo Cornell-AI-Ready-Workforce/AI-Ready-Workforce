@@ -1,6 +1,6 @@
 """The wording of each step: the engine wording merged with a scenario unit's wording (L537).
 
-The engine wording is engine-wide: the plain question of each step (step_questions(), L504), its L533 phrase
+The frozen snapshot can replace the engine question (L504). The engine supplies its L533 phrase
 (AF_PHRASES) and the L534 nested pairs (NESTED_IN). A unit wording maps each new item id to
 {question, phrase, nested_in?}; nested_in names the stronger step. The caller decodes it from the session unit's
 wording file, or passes None for a session without one. A unit adds ids and never replaces an engine id. The push
@@ -27,13 +27,18 @@ class StepsWording:
     nested_in: dict[str, str]
 
 
-def steps_wording(unit: Mapping[str, Any] | None) -> StepsWording:
-    """The engine wording, with the unit wording added when there is one. None gives the engine wording alone.
+def steps_wording(
+    unit: Mapping[str, Any] | None, *, library_questions: Mapping[str, str],
+    library_phrases: Mapping[str, str] | None = None,
+) -> StepsWording:
+    """The engine wording, with the unit wording added when there is one. None adds no scenario steps.
 
     Error codes (ValueError): steps_wording_invalid, steps_wording_invalid:<id>,
     steps_wording_engine_override:<id>.
     """
     questions, phrases, nested_in = step_questions(), dict(AF_PHRASES), dict(NESTED_IN)
+    questions.update(library_questions)
+    phrases.update(library_phrases or {})
     if unit is None:
         return StepsWording(questions, phrases, nested_in)
     if not isinstance(unit, Mapping):

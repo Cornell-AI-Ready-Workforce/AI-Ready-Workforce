@@ -174,6 +174,34 @@ one measured count.
 
 ## Rubric library
 
+Snapshot `s4` uses Draft 16. Feedback reads the `dis_4` question from the frozen
+snapshot. A reason may name a problem in the output itself. A request to shorten
+text without identifying a problem gives no reason. Delegation uses separate
+Draft 16 files. A reasoned change to a stated value can count for `del_10`.
+A new section or deliverable that uses a whole draft can count for `del_11`.
+A named check on a thing that matters can use `request_email` for `dil_9`,
+even if the source binding excluded it.
+
+Draft 16 pins its own Description prompt and schema. Code never drops an
+instruction to ask first, list assumptions, flag doubt or push back (`des_13`)
+because of file timing. When the unit scores Discernment, the judge applies
+file timing to reply style within that item. Code keeps the `before_file`
+filter on the other seven timed Description items. Without Discernment,
+all eight accept acts before and after the AI writes the file.
+
+The shared report phrases for `del_10` and `del_11` cover decisions on draft
+content and use of a whole draft. They apply across snapshots.
+
+With protected facts and the removal step selected, the Description replacement
+keeps the separate protected-content rule. When the unit omits the removal step,
+`s4` Discernment treats a request to remove protected content as an ordinary cut.
+
+Every `s4` Diligence selection includes both leak gates. The optional removal
+step `dil_4` alone requests the removal list. Code checks protected markers in
+final files for `dil_5` (maximum level 3) and person chat acts before submission
+for `dil_10` (blocks level 5). Snapshot `s3` still couples both gates to `dil_4`.
+The builder and CLI default to `s3`.
+
 `del_5` is `held` (L627): rubric selection for a scenario does not offer a held entry. No code enforces this.
 
 [Judged unit items](scoring-judged-item.md).

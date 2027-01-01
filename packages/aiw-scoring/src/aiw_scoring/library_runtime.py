@@ -11,6 +11,7 @@ import fastjsonschema
 
 from aiw_scoring.rubric import RubricError
 
+CANDIDATE_DRAFTS = {"s3": 15, "s4": 16}
 LIBRARY_SNAPSHOT_PATH = "src/aiw_research/schemas/library/snapshots/{name}.json"
 
 

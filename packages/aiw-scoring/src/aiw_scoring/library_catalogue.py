@@ -56,8 +56,20 @@ def catalogue(entries, snapshot, spec) -> dict[str, bytes]:
         lines += ["", "## Locks", ""] + [f"- {lock}" for lock in entry["locks"]]
         result[f"{entry['id']}.md"] = ("\n".join(lines).rstrip() + "\n").encode("utf-8")
     result["index.md"] = ("\n".join(index) + "\n").encode("utf-8")
+    if snapshot["id"] == "s4":
+        schema = json.loads(spec.templates["description_wire"])
+        lines = ["# Description without Discernment", "",
+                 "All draft 16 units use the same Description schema.",
+                 "", "## Replacement section", "", "````text",
+                 spec.prose["description_no_discernment"].decode(), "````", "",
+                 "## Schema descriptions", ""]
+        for name, field in schema["properties"].items():
+            if "An act counts at any time" in field.get("description", ""):
+                lines.append(f"- `{name}` {field['description']}")
+        result["description-no-discernment.md"] = ("\n".join(lines) + "\n").encode()
+        result["index.md"] += (
+            b"\n[Description without Discernment](description-no-discernment.md)\n")
     return result
-
 
 
 def shared_pages(name, raw):

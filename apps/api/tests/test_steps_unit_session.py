@@ -151,8 +151,8 @@ def test_a_unit_the_live_path_cannot_serve_is_refused_before_any_call(steps, mak
 
 
 def test_a_draft13_step_without_a_phrase_is_refused_before_any_call(steps, monkeypatch):  # noqa: F811
-    def without_dil_9(unit_wording):
-        wording = steps_wording(unit_wording)
+    def without_dil_9(unit_wording, *, library_questions, library_phrases):
+        wording = steps_wording(unit_wording, library_questions=library_questions, library_phrases=library_phrases)
         return replace(wording, phrases={key: value for key, value in wording.phrases.items() if key != "dil_9"})
 
     monkeypatch.setattr(steps_scoring, "steps_wording", without_dil_9)

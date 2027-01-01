@@ -211,7 +211,10 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
     pins = unit_pins(resolved)
     if label in RECOVERY_DAY_PINS and pins != RECOVERY_DAY_PINS[label]():
         raise ValueError("steps_version_pins_mismatch")
-    wording = steps_wording(unit_wording(session.instrument_snapshot))
+    wording = steps_wording(
+        unit_wording(session.instrument_snapshot),
+        library_questions=resolved.library_questions, library_phrases=resolved.library_phrases,
+    )
     missing = [step for step in step_tiers(resolved.rubric) if step not in wording.questions or step not in wording.phrases]
     if missing:
         raise ValueError(f"steps_wording_missing:{missing[0]}")

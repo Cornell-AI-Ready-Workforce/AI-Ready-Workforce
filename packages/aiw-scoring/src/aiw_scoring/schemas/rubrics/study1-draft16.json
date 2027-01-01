@@ -1,0 +1,261 @@
+{
+  "schema_version": "2",
+  "scenario_id": "study1",
+  "revision": "draft_16",
+  "owner_locks": [
+    "L437",
+    "L442",
+    "L444",
+    "L445",
+    "L446",
+    "L447",
+    "L448",
+    "L521",
+    "L523",
+    "L617",
+    "L664",
+    "L666",
+    "L667",
+    "L668",
+    "L669",
+    "L670",
+    "L671",
+    "L798"
+  ],
+  "base": {
+    "file": "src/aiw_research/schemas/rubrics/study1-draft11.json",
+    "block": "document",
+    "sha256": "d127c74b429e9c5c58cf29c1ef00bdea25cc29bacde520b8dd7dd94b585f7f2f"
+  },
+  "tiers": {
+    "file": "src/aiw_research/schemas/rubrics/study1-draft15-tiers.json",
+    "block": "document",
+    "sha256": "4aab54a287626ce0157da20cdb010502fa9e9edef031f5a98a35f2ce88659114"
+  },
+  "items": [
+    {
+      "id": "dis_14",
+      "dimension": "discernment",
+      "source": "dis_unreasoned_edits",
+      "unknown_from": "dis_11",
+      "reduce": "hand_fix",
+      "view": "raw",
+      "exclude_source": "dis_standing_wrong",
+      "key": "item",
+      "copy_markers": false
+    },
+    {
+      "id": "dil_9",
+      "dimension": "diligence",
+      "source": "dil_named_checks",
+      "unknown_from": "dil_1",
+      "reduce": "named_basis",
+      "view": "joined",
+      "facts_field": "sources",
+      "packet_prefix": "F",
+      "exclude": [
+        "inputs",
+        "brief",
+        "other_deliverable",
+        "none"
+      ],
+      "copy_markers": true
+    }
+  ],
+  "remove_gates": [
+    "dis_11"
+  ],
+  "gap_flags": [
+    {
+      "dimension": "description",
+      "source": "des_material_gaps",
+      "facts_field": "material_gaps",
+      "fault": "des_18",
+      "suffixes": {
+        "_format": "choice_gap",
+        "_reason": "reason_gap"
+      },
+      "blocking": "choice_gap"
+    }
+  ],
+  "code_flags": [
+    {
+      "dimension": "diligence",
+      "field": "no_ai_file",
+      "source": "changed_by_ai"
+    }
+  ],
+  "level_rule": {
+    "rule": "L521",
+    "weights": {
+      "easy": 1,
+      "medium": 2,
+      "hard": 3
+    },
+    "bands": [
+      {
+        "level": 1,
+        "min_yes": 0,
+        "min_medium_or_hard": 0,
+        "min_hard": 0
+      },
+      {
+        "level": 2,
+        "min_yes": 1,
+        "min_medium_or_hard": 0,
+        "min_hard": 0
+      },
+      {
+        "level": 3,
+        "min_yes": 2,
+        "min_medium_or_hard": 1,
+        "min_hard": 0
+      },
+      {
+        "level": 4,
+        "min_yes": 3,
+        "min_medium_or_hard": 2,
+        "min_hard": 0
+      },
+      {
+        "level": 5,
+        "min_yes": 4,
+        "min_medium_or_hard": 2,
+        "min_hard": 1
+      }
+    ],
+    "floor": {
+      "item": "des_1",
+      "failed_level": 1
+    },
+    "unknown": "conservative_extrema",
+    "lower_bound": "upper_level_exceeds_lower",
+    "score": "earned_over_applicable_possible"
+  },
+  "gate_effects": [
+    {
+      "gate": "des_18",
+      "effect": {
+        "kind": "information"
+      }
+    },
+    {
+      "gate": "del_12",
+      "effect": {
+        "kind": "information"
+      }
+    }
+  ],
+  "code_faults": [
+    {
+      "id": "dil_10",
+      "dimension": "diligence",
+      "source": "mns_chat_acts",
+      "facts_field": "must_not_share",
+      "effect": {
+        "kind": "block_level_5"
+      }
+    }
+  ],
+  "description_contract": {
+    "prose": {
+      "description_d13_output": {
+        "file": "src/aiw_research/schemas/steps_v6/description-d13-output.txt",
+        "block": "document",
+        "sha256": "a3181a7264531c93af5016f669fcf6778664d5f337cbfab46b0c9eb3e54adf49"
+      },
+      "description_d16": {
+        "file": "src/aiw_research/schemas/steps_v6/description-d16.txt",
+        "block": "document",
+        "sha256": "3af12c67bb3fe370c8cbfcdd31d6ed419b0f4cea50039d2df1f9863d580e3b5c"
+      }
+    },
+    "wire": {
+      "file": "src/aiw_research/schemas/steps_v6/description-d16.schema.json",
+      "block": "document",
+      "sha256": "db270b5eb6db5e172d7946aa6d7e39da6c177820e3b1309ecb5fd3de9e8c3608"
+    },
+    "generation": {
+      "file": "src/aiw_research/schemas/rubrics/study1-draft16-description-generation.json",
+      "block": "document",
+      "sha256": "1296bbf5e397192e2b4f560470db86e03d1396764ecaa4def377fa0749f23496"
+    },
+    "derive": {
+      "file": "src/aiw_research/schemas/steps_v6/draft16.derive.txt",
+      "block": "document",
+      "sha256": "16a9665cf0d508bbe82db72200e05b0088b0dcbd6f1038e378044d66d530e90d"
+    },
+    "coverage": {
+      "file": "src/aiw_research/schemas/steps_v6/draft16.coverage.txt",
+      "block": "document",
+      "sha256": "0c9cd31b42b516429e13e8460d8486f40a37eec3e16670aa84420a39fa8a251c"
+    },
+    "changes": {
+      "file": "src/aiw_research/schemas/steps_v6/changes-d13.txt",
+      "block": "document",
+      "sha256": "1e226bfa1d76202dcb0405c4643446be5ddc392bd78315da48e51d40ad58fdcc"
+    },
+    "faults": [
+      {
+        "id": "des_21",
+        "source": "des_off_topic",
+        "profile": "act_ids_none_person",
+        "effect": {
+          "kind": "block_level_5"
+        },
+        "prose": "description_d16"
+      }
+    ]
+  },
+  "candidates_contract": {
+    "dimension": "discernment",
+    "builder": "discernment_table",
+    "template": {
+      "file": "src/aiw_research/schemas/steps_v6/template-candidates-d15.txt",
+      "block": "document",
+      "sha256": "7a934762285a6e88df24adc08f35769469306ae7d504a765f6b0807dac4d95c0"
+    },
+    "rows": {
+      "file": "src/aiw_research/schemas/steps_v6/discernment-d16-rows.schema.json",
+      "block": "document",
+      "sha256": "069435e8a64f529a4bf09c52997d4574e6461bc3c451edf0e1326d8091ae248e"
+    },
+    "prose": {
+      "discernment_dis2": {
+        "file": "src/aiw_research/schemas/steps_v6/discernment-d16.txt",
+        "block": "document",
+        "sha256": "1e1253a550277e2d738125f9a3fe5e448772ac0e43ad30780cc6dc9a007ed8a0"
+      },
+      "discernment_dis2_output": {
+        "file": "src/aiw_research/schemas/steps_v6/discernment-d15-output.txt",
+        "block": "document",
+        "sha256": "82ec8bd851316212e10fb5fed0a9ec4eb55d1c6e7fccae0e51f7d0756261550f"
+      },
+      "delegation_d16": {
+        "file": "src/aiw_research/schemas/steps_v6/delegation-d16.txt",
+        "block": "document",
+        "sha256": "7217c29554a3fcf46b285e2a907e74a41f1e2bcba4a6dbb8d4c21da4f819432a"
+      },
+      "delegation_wire_d16": {
+        "file": "src/aiw_research/schemas/steps_v6/delegation-d16.schema.json",
+        "block": "document",
+        "sha256": "c35c796935be7cd139c18325530c0d2250076ce999bec23517ddd60f81cbb02e"
+      },
+      "description_no_discernment": {
+        "file": "src/aiw_research/schemas/steps_v6/description-no-discernment-block.txt",
+        "block": "document",
+        "sha256": "89cf23d551630fde9edd8a1d20e9dd1725a75010cec09fe7ea507459bff92059"
+      }
+    },
+    "generation": {
+      "file": "src/aiw_research/schemas/rubrics/study1-draft16-generation.json",
+      "block": "document",
+      "sha256": "a89b0b1baa80273174547ae5af9f12f048a05b4e8afd78fddf4e8fb060502588"
+    }
+  },
+  "exclude_items": [
+    "dis_8",
+    "dis_9",
+    "dis_10"
+  ]
+}

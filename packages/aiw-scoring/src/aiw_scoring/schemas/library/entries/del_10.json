@@ -127,7 +127,7 @@
   "tier": "hard"
  },
  "question": "Acts on something the AI found",
- "phrase": "made a decision on something the AI found",
+ "phrase": "made a decision on something the AI found or wrote",
  "nested_in": null,
  "chain": null,
  "focus": false,

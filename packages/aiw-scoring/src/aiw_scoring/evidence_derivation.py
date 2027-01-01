@@ -5,6 +5,7 @@ import re
 from aiw_scoring.candidates_final import HAND_ITEM, uses_hand_edits
 from aiw_scoring.evidence_primitives import all_citations, graded_steps, named_check
 from aiw_scoring.library_triggers import trigger_on
+from aiw_scoring.rubric_candidates import is_draft16
 from aiw_scoring.rubric_selection import item_ids
 
 
@@ -27,7 +28,7 @@ def validate_derivation_facts(spec, facts):
         classify_gaps(rule, facts)
 
 
-def _item(rule, evidence, data, facts, context, *, hand_edits=None):
+def _item(rule, evidence, data, facts, context, *, hand_edits=None, request_email=False):
     status = evidence["item_statuses"][rule["unknown_from"]]
     value = (data if rule["view"] == "raw" else evidence["joined_answer"])[rule["source"]]
     if rule["reduce"] == "hand_fix":
@@ -61,6 +62,9 @@ def _item(rule, evidence, data, facts, context, *, hand_edits=None):
             for ref in context["packet_ids"]
             if re.fullmatch(re.escape(rule["packet_prefix"]) + r"\d+", ref)
         )
+        # request_email is a wire literal even when the facts use a different source id.
+        if request_email:
+            bases.add("request_email")
         bases -= set(rule["exclude"])
         _, selected = named_check(value)
         selected = [row for row in selected if row["basis"] in bases]
@@ -84,7 +88,8 @@ def derive_overlay(spec, dimension, evidence, data, facts, context):
             continue
         if rule["dimension"] != dimension:
             continue
-        added.append(_item(rule, evidence, data, facts, context, hand_edits=hand_edits))
+        added.append(_item(rule, evidence, data, facts, context, hand_edits=hand_edits,
+                           request_email=rule["id"] == "dil_9" and is_draft16(rules)))
         if rule["copy_markers"]:
             evidence["cannot_assess"].extend(
                 dict(marker, item=rule["id"])

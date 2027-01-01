@@ -119,10 +119,11 @@ def test_built_bundle_passes_checks_and_has_only_requested_diff(source_bundle, t
     assert folder_bytes(source_bundle) == before
 
 
-def test_engine_parity_and_requests_on_synthetic_replies_only(source_bundle, tmp_path, monkeypatch):
+@pytest.mark.parametrize("options", [[], ["--snapshot", "s4"]], ids=["default", "s4"])
+def test_engine_parity_and_requests_on_synthetic_replies_only(source_bundle, tmp_path, monkeypatch, options):
     """Proves engine parity on synthetic replies only; no model behavior is compared."""
     output = tmp_path / "output"
-    assert build.main([str(source_bundle), str(output), LABEL]) == 0
+    assert build.main([str(source_bundle), str(output), LABEL, *options]) == 0
     monkeypatch.syspath_prepend(str(FIXTURES.parent))
     library_fixture = importlib.import_module("library_fixture")
     unit_fixture = importlib.import_module("unit_fixture")
@@ -224,6 +225,7 @@ def test_parent_exclusion_removes_its_gates(source_bundle, tmp_path):
 @pytest.mark.parametrize("case,code", [
     ("library", "build_library_source_already_library"),
     ("library_s3", "build_library_source_already_library"),
+    ("library_s4", "build_library_source_already_library"),
     ("output", "build_library_output_exists"),
     ("version", "build_library_version_unchanged"),
     ("manifest", "build_library_source_not_bundle"),
@@ -238,9 +240,10 @@ def test_early_refusals_write_nothing(source_bundle, tmp_path, capsys, monkeypat
     metadata = yaml.safe_load((source / "scoring/unit.yaml").read_bytes())
     output = tmp_path / "output"
     label = LABEL
-    if case == "library_s3":
-        source = tmp_path / 's3-source'
-        assert build.main([str(source_bundle), str(source), 'acme_hr_v9']) == 0
+    if case in ("library_s3", "library_s4"):
+        snapshot = case.removeprefix("library_")
+        source = tmp_path / f"{snapshot}-source"
+        assert build.main([str(source_bundle), str(source), 'acme_hr_v9', "--snapshot", snapshot]) == 0
         capsys.readouterr()
     elif case == "library":
         path = source / "scoring" / metadata["rubric"]
