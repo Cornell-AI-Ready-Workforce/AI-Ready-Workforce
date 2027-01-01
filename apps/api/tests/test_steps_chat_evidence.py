@@ -11,8 +11,10 @@ from steps_chat_bundle import SOURCE_ID, steps_chat_bundle, steps_chat_record
 from test_feedback_assistant import CONTEXT, ObservedSmoke, call_data, tip
 
 
-def _chat(mutate):
+def _chat(mutate, *, any_time=False):
     data = steps_chat_bundle()
+    if any_time:
+        data["description_any_time"] = True
     history = [dict(id="q1", role="candidate", text="Explain this feedback.")]
     prompt = feedback_chat.build_chat_prompt("", steps_chat_record(data), history)
     provider = ObservedSmoke(mutate)
@@ -22,7 +24,8 @@ def _chat(mutate):
     return data, result.reply.suggestion, provider.calls
 
 
-def test_steps_chat_and_both_tip_stages_request_only_available_evidence():
+@pytest.mark.parametrize("any_time", [False, True])
+def test_steps_chat_and_both_tip_stages_request_only_available_evidence(any_time):
     first_check = True
 
     def suggest(purpose, payload):
@@ -33,7 +36,12 @@ def test_steps_chat_and_both_tip_stages_request_only_available_evidence():
             payload["checks"][0]["options_allowed"] = "fail"
             first_check = False
 
-    bundle, example, calls = _chat(suggest)
+    bundle, example, calls = _chat(suggest, any_time=any_time)
+    for call in calls[1:]:
+        system = call[2]["system_message"]
+        assert ("When a credit condition depends on the AI's first change" in system) != any_time
+    repair = calls[2][2]["system_message"]
+    assert ("Name a message by its place or its topic" in repair) == any_time
     assert example.model_dump() == tip().model_dump()
     assert len(calls) == 4 and calls[1] == calls[3]
     assert call_data(calls[2])["failed_tips"][0]["failures"] == ["options_allowed"]

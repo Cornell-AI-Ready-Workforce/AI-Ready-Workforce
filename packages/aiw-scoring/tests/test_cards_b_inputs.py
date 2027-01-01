@@ -156,7 +156,7 @@ def test_a_step_with_no_question_refuses_before_any_call(world):
 
 def test_the_step_questions_come_from_the_caller(world):
     spec, session = world
-    questions = load_card_prompts().questions
+    questions = load_card_prompts(any_time=False).questions
     stub = CardStub()
     write(spec, session, stub, step_questions=dict(questions, des_1="Caller question?"))
     data = {block["dimension"]: block for block in map(evidence_block, stub.bodies)}
@@ -237,7 +237,7 @@ def test_reasoned_judgment_tip_excludes_repairs_of_the_persons_own_edit(world):
 def test_bad_package_data_refuses(monkeypatch, code, name, text):
     real = cards_b_prompts._read
     monkeypatch.setattr(cards_b_prompts, "_read", lambda n: text if n == name else real(n))
-    refused(code, load_card_prompts)
+    refused(code, lambda: load_card_prompts(any_time=False))
 
 
 @pytest.mark.parametrize("dimensions", [
@@ -346,7 +346,7 @@ def test_faults_the_leak_and_focus_refs_reach_the_data_and_the_cards(world):
         "discernment": "dis_9",
         "diligence": "dil_5",
     }
-    questions = load_card_prompts().questions
+    questions = load_card_prompts(any_time=False).questions
     faults = [
         step
         for dim in sorted(data)
@@ -387,7 +387,7 @@ def test_the_engine_cell_contract_cards_b_uses():
     control, budget = RunControl(), AttemptBudget()
     cell = _CardCell(
         _Request("description", "m", "medium"),
-        load_card_prompts().schema,
+        load_card_prompts(any_time=False).schema,
         type("Stub", (), {"send": staticmethod(send)})(),
         budget,
         control,

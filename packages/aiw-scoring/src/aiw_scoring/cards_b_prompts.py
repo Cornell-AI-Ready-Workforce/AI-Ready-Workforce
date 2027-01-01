@@ -63,7 +63,7 @@ def _read(name: str) -> str:
     return files(__package__).joinpath("schemas", "cards_b", name).read_text(encoding="utf-8")
 
 
-def load_card_prompts(*, any_time: bool = False) -> CardPrompts:
+def load_card_prompts(*, any_time: bool) -> CardPrompts:
     """Read and check the writer B package data. Each call returns new objects."""
     texts = {key: _read(name).removesuffix("\n") for key, name in TEXT_FILES.items()}
     if any_time:
@@ -95,7 +95,7 @@ def load_card_prompts(*, any_time: bool = False) -> CardPrompts:
 
 def step_questions() -> dict[str, str]:
     """The plain question of each step id, as the card writer names a card's steps (L504)."""
-    return load_card_prompts().questions
+    return load_card_prompts(any_time=False).questions
 
 
 def _join(items: list[str], word: str) -> str:

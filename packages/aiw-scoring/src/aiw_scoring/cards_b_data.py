@@ -327,7 +327,7 @@ def pick_did_well(steps: list[Step]) -> list[str]:
     return sorted(picked, key=ranked.index)
 
 
-def pick_next_step(steps: list[Step], *, any_time: bool = False) -> str | None:
+def pick_next_step(steps: list[Step], *, any_time: bool) -> str | None:
     """A confirmed disclosure or level-limiting fault, then the next step on a started chain,
     then the easiest miss. Only medium any-time Description tips override rubric order."""
     faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
@@ -390,7 +390,7 @@ def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None
 
 def make_data(
     dimension, cell, *, acts, final_texts, facts_block, evidence, questions, tiers, facts,
-    any_time=False,
+    any_time,
 ):
     """The data block of one dimension, and its code picks."""
     steps = card_steps(cell, tiers)

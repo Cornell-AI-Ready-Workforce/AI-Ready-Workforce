@@ -217,11 +217,11 @@ def test_recovery_day_renders_stay_byte_identical():
     from app.services.steps_chat_prompt import chat_system_message
     from app.services.steps_scoring import CARD_REWRITE_REQUEST
 
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     bundle = {"version": STEPS_CHAT_VERSION, "feedback_labels": RD_LABELS, "moves": [{"move_id": "dil_6"}]}
 
     def tip_check(move_id):
-        rules = steps_tip_check_prompt([Tip.model_construct(move_id=move_id)])
+        rules = steps_tip_check_prompt([Tip.model_construct(move_id=move_id)], any_time=False)
         return render_feedback_labels(rules, RD_LABELS)
 
     renders = {

@@ -54,7 +54,7 @@ def read(path):
 
 
 def test_the_prompt_texts_keep_their_pinned_bytes():
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     for key, digest in SHA256.items():
         assert hashlib.sha256(getattr(prompts, key).encode()).hexdigest() == digest
 
@@ -84,11 +84,11 @@ def test_every_draft13_step_and_fault_has_one_question():
     faults |= {row["id"] for row in draft["code_faults"]}
     faults |= {row["id"] for row in draft["description_contract"]["faults"]}
     steps = set(read(RUBRICS / "study1-draft13-tiers.json"))
-    assert set(load_card_prompts().questions) - {"dis_14"} == steps | faults
+    assert set(load_card_prompts(any_time=False).questions) - {"dis_14"} == steps | faults
 
 
 def test_the_rewrite_fixes_and_schema_hold_no_confidence_words():
-    prompts = load_card_prompts()
+    prompts = load_card_prompts(any_time=False)
     text = json.dumps([prompts.schema, prompts.fixes]).lower()
     assert "confidence" not in text and "certainty" not in text
 
@@ -214,7 +214,7 @@ def test_did_well_lists_yes_steps_hardest_first_at_most_three():
     ],
 )
 def test_the_next_step_pick(rows, expected):
-    assert pick_next_step(steps(*rows)) == expected
+    assert pick_next_step(steps(*rows), any_time=False) == expected
 
 
 FACTS = dict(open_choices=[dict(id="c2"), dict(id="c1"), dict(id="c3")])

@@ -48,7 +48,7 @@ def test_d15_cards_and_checkpoint_drop_issue_focus_without_issue_steps():
     cell = derive_cell(spec, 'discernment', fields, req.facts, req.context)
     steps = card_steps(cell, spec.tiers)
     assert {step.step_id for step in steps} == SIX
-    assert pick_next_step(steps) not in {'dis_8', 'dis_9', 'dis_10'}
+    assert pick_next_step(steps, any_time=False) not in {'dis_8', 'dis_9', 'dis_10'}
     assert focus_ref('dis_9', cell, req.facts) == focus_ref('dis_10', cell, req.facts) == 'T1'
     trace = [dict(id=key) for key in req.context['act_positions']]
     prepared = SimpleNamespace(parsed=dict(trace=trace))

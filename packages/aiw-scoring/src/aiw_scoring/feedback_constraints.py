@@ -62,6 +62,8 @@ def feedback_step_constraints(step_id: str, facts: Mapping, *, any_time: bool) -
         return {"credit_conditions": {
             "names_the_thing_the_work_must_meet": True,
             "asking_for_a_check_counts": False,
+            "asking_only_to_include_content_counts": False,
+            "setting_length_form_or_style_counts": False,
             "setting_a_criterion_for_an_open_decision_counts": False,
             "excluded_decisions": decisions,
         }}

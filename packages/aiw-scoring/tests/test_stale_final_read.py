@@ -101,7 +101,7 @@ def result(unit, data):
     ]
     cell = derive_cell(spec, "diligence", answer, effective, prepared.context)
     steps = card_steps(cell, spec.tiers)
-    return prepared, cell, pick_did_well(steps), pick_next_step(steps)
+    return prepared, cell, pick_did_well(steps), pick_next_step(steps, any_time=False)
 
 
 @pytest.mark.parametrize("mode", ["history", "preview", "source", "candidate"])

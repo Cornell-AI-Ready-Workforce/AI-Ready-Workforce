@@ -53,7 +53,7 @@ STEPS_TIP_CHECK_PROMPT = _tip_check_prompt(_RULE_MET)
 STEPS_NEW_CONTENT_CHECK_PROMPT = _tip_check_prompt(_RULE_MET + _NEW_CONTENT)
 
 
-def steps_tip_check_prompt(tips, *, any_time=False) -> str:
+def steps_tip_check_prompt(tips, *, any_time: bool) -> str:
     new_content = any(tip.move_id == "des_3" for tip in tips)
     prompt = STEPS_NEW_CONTENT_CHECK_PROMPT if new_content else STEPS_TIP_CHECK_PROMPT
     return prompt.replace(CHECK_TIMING, "") if any_time else prompt

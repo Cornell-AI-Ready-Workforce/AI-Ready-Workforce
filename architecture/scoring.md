@@ -98,7 +98,11 @@ Hand edits (`dis_13`, `dis_14` and `dil_8`) retain credit, praise and chat
 explanations but cannot appear as next steps or chat suggestions.
 After privacy warnings and other level-limiting faults,
 prefer the next missed step in a started chain, then the easiest missed
-step in rubric order. If none qualifies, the card has no next step.
+step. Rubric order breaks ties, with one exception. In units that accept
+Description directions at any time, rank missed medium Description steps
+by condition or limit (`des_16`) first, then specific requirement (`des_20`),
+form or style (`des_6`) and content beyond the brief (`des_3`).
+If no selected step qualifies, the card has no next step.
 Only final reads (`dil_6` and `dil_7`) carry final review evidence.
 
 ### Card praise
@@ -182,12 +186,12 @@ A new section or deliverable that uses a whole draft can count for `del_11`.
 A named check on a thing that matters can use `request_email` for `dil_9`,
 even if the source binding excluded it.
 
-Draft 16 pins its own Description prompt and schema. Code never drops an
-instruction to ask first, list assumptions, flag doubt or push back (`des_13`)
-because of file timing. When the unit scores Discernment, the judge applies
-file timing to reply style within that item. Code keeps the `before_file`
-filter on the other seven timed Description items. Without Discernment,
-all eight accept acts before and after the AI writes the file.
+Draft 16 accepts Description directions before and after the AI writes
+a file, including directions on reply style. This applies with or without
+Discernment. Feedback uses the same timing rule. It checks the bound
+rubric before optional steps are removed. If no Description item has the
+`before_file` filter, cards, chat, tip checks and repairs use the any-time
+policy. An older unit keeps its early policy even if it omits Description.
 
 The shared report phrases for `del_10` and `del_11` cover decisions on draft
 content and use of a whole draft. They apply across snapshots.

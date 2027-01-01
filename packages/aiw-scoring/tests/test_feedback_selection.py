@@ -12,8 +12,8 @@ from aiw_scoring.cards_b_data import Step, card_steps, pick_did_well, pick_next_
 @pytest.mark.parametrize("key", ["dis_13", "dis_14", "dil_8"])
 def test_hand_edit_is_only_for_credit(key):
     missed = Step(key, "no", (), "easy")
-    assert pick_next_step([missed]) is None
-    assert pick_next_step([missed, Step("other", "no", (), "hard")]) == "other"
+    assert pick_next_step([missed], any_time=False) is None
+    assert pick_next_step([missed, Step("other", "no", (), "hard")], any_time=False) == "other"
     assert pick_did_well([replace(missed, answer="yes")]) == [key]
 
 
@@ -24,7 +24,7 @@ def test_privacy_order_and_top_tip(sharing):
                 faults={"other": True, "dil_10": sharing})
     steps = card_steps(cell, {})
     assert steps.count(Step("dil_5", "no", (), None)) == 1
-    tip = pick_next_step(steps)
+    tip = pick_next_step(steps, any_time=False)
     assert tip == ("dil_10" if sharing else "dil_5")
     assert top_tip({"description": 1, "diligence": 4}, {"description": "des_3", "diligence": tip},
                    {"description": False, "diligence": True}) == "diligence"
@@ -83,7 +83,8 @@ def test_writer_names_cited_files_without_exposing_ai_acts(refs, expected):
         primary_label="plan", email_label="email", primary_source_label="request"),
         final_files=[dict(slot_id="a", role="primary", revision_id="r2"),
                      dict(slot_id="b", role="email", revision_id="r3")])
-    data = make_data("diligence", cell, acts=[dict(id=k, kind="ai_revision") for k in refs],
+    data = make_data("diligence", cell, any_time=False,
+                     acts=[dict(id=k, kind="ai_revision") for k in refs],
                      final_texts={"a": ("", "R2"), "b": ("", "R3")}, evidence=evidence,
                      facts_block={}, questions=step_questions(), tiers={}, facts={})
     assert data["steps"][0]["acts"] == [] and not data["did_well_steps"]
@@ -139,6 +140,8 @@ def test_any_time_writer(tmp_path, removed):
     conditions = {row["step_id"]: row.get("credit_conditions") for row in data["steps"]}
     rule = conditions["des_16"]
     assert rule["names_the_thing_the_work_must_meet"]
+    assert rule["asking_only_to_include_content_counts"] is False
+    assert rule["setting_length_form_or_style_counts"] is False
     assert not rule["asking_for_a_check_counts"]
     assert not rule["setting_a_criterion_for_an_open_decision_counts"]
     assert rule["excluded_decisions"]
@@ -146,3 +149,21 @@ def test_any_time_writer(tmp_path, removed):
         for key in ("des_3", "des_20"):
             assert conditions[key]["excluded_decisions"] == rule["excluded_decisions"]
             assert conditions[key]["requires_content_beyond_brief"] == (key == "des_3")
+
+
+def test_s3_without_description_keeps_early_policy():
+    from test_library_s3 import (
+        BINDING,
+        RUBRIC,
+        compile_unit,
+        load_entries,
+        load_snapshot,
+        selected_files,
+    )
+
+    dimensions = ("discernment", "diligence")
+    entries = load_entries(snapshot=load_snapshot("s3"))
+    removed = {key for key, entry in entries.items() if entry["dimension"] not in dimensions}
+    rubric = compile_unit(selected_files(removed), RUBRIC, BINDING, dimensions).rubric
+    assert all(row["dimension"] != "description" for row in rubric.specification["items"])
+    assert rubric.description_any_time is False

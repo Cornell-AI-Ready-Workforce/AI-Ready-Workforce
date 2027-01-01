@@ -27,7 +27,7 @@ def checkpoint_digest(value: object) -> str:
                                      ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def card_assets_digest(*, any_time: bool = False) -> str:
+def card_assets_digest(*, any_time: bool) -> str:
     return checkpoint_digest(asdict(load_card_prompts(any_time=any_time)))
 
 

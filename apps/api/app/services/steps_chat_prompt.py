@@ -43,7 +43,7 @@ Final review: final_review on the step dil_6 or dil_7. For each file the AI chan
 
 EARLY_EXAMPLES = '''what to do next, right: answer "Next time, put your own example in your first message. You asked for "a quiet table for the youngest class" after the AI had drafted the plan. With that detail at the start, the first draft could already include it." evidence_refs: the person's message span.
 what to do next, near miss (explains how the step is earned): answer "To earn this step, add a detail before the AI changes your plan. Your later message did not count." The person asked how to do better. Say what the detail could change in the plan, as in the right example.'''
-ANY_TIME_EXAMPLES = '''what to do next, right: answer "Tell the AI one thing the plan must include or leave out. You wrote "set up the tables". With a rule such as a quiet table for the youngest class, the plan could fit the children who need it." evidence_refs: the person's message span.
+ANY_TIME_EXAMPLES = '''what to do next, right: answer "Tell the AI one rule that the plan must follow. You wrote "set up the tables". With a rule to match the table count to the booking sheet, the plan could stay correct when the AI changes it." evidence_refs: the person's message span.
 what to do next, near miss (explains how the step is earned): answer "To earn this step, state a condition. Your message did not count." The person asked how to do better. Say what the condition could change in the plan, as in the right example.'''
 
 CHAT_EXAMPLES = '''in_scope, right: answer "You wrote "Can you check the tables?". The move needs a named value and a source to check it against. Your message named neither. The tip under Diligence shows one way to do that." evidence_refs: the person's message span.

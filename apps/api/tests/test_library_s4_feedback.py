@@ -197,7 +197,7 @@ def test_description_prompts(any_time):
     repair = feedback_prompts.steps_tip_repair_prompt(bundle)
     assert ("put your own example in your first message" in chat) != any_time
     assert ("A direction to the AI can come at any point" in chat) == any_time
-    assert ("Tell the AI one thing the plan must include or leave out" in chat) == any_time
+    assert ("Tell the AI one rule that the plan must follow" in chat) == any_time
     check = feedback_prompts.steps_tip_check_prompt([SimpleNamespace(move_id="des_3")], any_time=any_time)
     assert (feedback_prompts.CHECK_TIMING in check) != any_time
     assert (feedback_prompts.REPAIR_TIMING in repair) != any_time
@@ -206,3 +206,53 @@ def test_description_prompts(any_time):
         assert ("Name a message by its place or its topic" in prompt) == any_time
         assert ('Say "your first message"' in prompt) != any_time
         assert "before_first_ai_revision_of_target_file" not in prompt
+
+
+def test_s4_card_and_checkpoint(source_bundle, tmp_path, monkeypatch):
+    from aiw_scoring.engine_api import card_assets_digest, checkpoint_digest
+    from app.services.feedback_prose import writing_standard
+    from app.services.steps_smoke_transport import SmokeStepsTransport
+    from test_aiw_scoring_package import records as synthetic_records
+    from test_feedback_assistant import CONTEXT
+    from test_steps_smoke_units import _card_evidence
+
+    folder = tmp_path / "s4"
+    assert builder.build.main([str(source_bundle), str(folder), builder.LABEL, "--snapshot", "s4"]) == 0
+    resolved = builder.compiled(builder.unit_at(folder))
+    session = synthetic_records()
+    session.sessions[0]["policy"]["cowork_brief"]["deliverables"][0]["key"] = "rider_notice"
+    session.events[-1]["payload"]["workspace_deliverables"][0]["deliverable_key"] = "rider_notice"
+    evidence = _card_evidence(session, SimpleNamespace(facts=resolved.facts[1]))
+    monkeypatch.setattr(steps_scoring, "cards_evidence", lambda *_: evidence)
+    monkeypatch.setattr(steps_scoring, "_record_calls", lambda *_: None)
+    monkeypatch.setattr(steps_scoring, "open_steps_transport", lambda context: SmokeStepsTransport("steps_judge"))
+    manifest = {}
+
+    def load(job, run_id, binding, protected, restore):
+        manifest.update(binding)
+        return {}
+
+    monkeypatch.setattr(steps_judging.checkpoints, "load", load)
+    monkeypatch.setattr(steps_judging.checkpoints, "save", lambda *_: None)
+    inputs = SimpleNamespace(session=SimpleNamespace(policy={}, instrument_snapshot={}), events=[], event_boundaries={})
+    job = SimpleNamespace(tenant_id=CONTEXT.tenant_id, id="job", target_id=session.session_id)
+    wording = steps_chat.steps_wording(None, library_questions=resolved.library_questions,
+                                      library_phrases=resolved.library_phrases)
+    scored, _ = steps_judging.judge_steps(
+        job=job, inputs=inputs, run_id="run", resolved=resolved, records=session, task1=None,
+        prior=None, pins={}, engine_sha="fixture", wording=wording, context=CONTEXT, order=("description",),
+    )
+    assert manifest["card_assets_sha256"] == card_assets_digest(any_time=True)
+    assert manifest["writing_sha256"] == checkpoint_digest(writing_standard(True))
+    transport = SmokeStepsTransport("steps_cards")
+    send = transport.send
+    systems = []
+
+    def capture(body):
+        systems.append(json.loads(body)["messages"][0]["content"])
+        return send(body)
+
+    monkeypatch.setattr(transport, "send", capture)
+    monkeypatch.setattr(steps_scoring, "open_steps_transport", lambda context: transport)
+    assert steps_scoring._write_cards(scored, resolved, session, {}, CONTEXT, job, wording)
+    assert systems and all("Name a message by its place or its topic" in system for system in systems)
