@@ -41,11 +41,12 @@ def record_feedback_instance_displayed(
     require_candidate_write_access(session)
 
     def guard(events: list[dict]) -> None:
-        if not any(
-            event["event_type"] == "feedback_instance_served"
+        served = next((
+            event["payload"] for event in events
+            if event["event_type"] == "feedback_instance_served"
             and event["payload"].get("instance_id") == str(instance_id)
-            for event in events
-        ):
+        ), None)
+        if served is None:
             raise HTTPException(status_code=404, detail="feedback instance not found")
         if any(
             event["event_type"] == "feedback_instance_displayed"
@@ -54,6 +55,14 @@ def record_feedback_instance_displayed(
             for event in events
         ):
             raise _AlreadyDisplayed
+        if "line_counts" in served:
+            counts = served["line_counts"] if outcome == "displayed" else {}
+            payload["line_counts"] = counts
+            payload["written_feedback_delivered"] = any(
+                row["praise"] or row["tips"] for row in counts.values()
+            )
+            if outcome == "displayed" and not payload["written_feedback_delivered"]:
+                payload["written_feedback_reason"] = served["empty_reason"]
 
     payload = {
         "instance_id": str(instance_id),
@@ -122,6 +131,16 @@ def serve_feedback_instance(
         "copy_version": FEEDBACK_COPY_VERSION,
         "feedback_condition": feedback_condition,
     }
+
+    debrief = content["debrief"]
+    counts = {
+        section["key"]: {"praise": len(section["did_well"]), "tips": len(section["improve"])}
+        for section in debrief.get("fluency_sections", [])
+    }
+    payload["line_counts"] = counts
+    if not any(row["praise"] or row["tips"] for row in counts.values()):
+        failed = (debrief.get("card_check") or {}).get("status") == "failed"
+        payload["empty_reason"] = "card_check_failed" if failed else "no_written_lines"
 
     def retain(db: Any) -> None:
         if fence is not None:

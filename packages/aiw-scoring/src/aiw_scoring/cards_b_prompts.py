@@ -4,8 +4,7 @@ The five card text files hold the 3 Nov draft 13 writer B constants of the lab b
 (cards-chat-prompts.py: B_RULES, B_DEFS, B_EXAMPLES, B_OUTPUT, B_REQUEST), with the S10
 owner picks in rules, definitions and output. Each file ends with one newline that the
 loader drops. card_schema.json, rewrite_fixes.json and
-step_questions.json are package text for the B output shape. The review rules,
-request and schema are bound to the same feedback checkpoint. render_labels and
+step_questions.json are package text for the B output shape. render_labels and
 render_prompt are copied from the lab demo (cards_demo_inputs.py) on purpose: the package
 does not import the lab. WRITING_STANDARD and CARD_REWRITE_REQUEST stay in apps/api; the
 caller passes them in, so each text keeps one source.
@@ -42,8 +41,6 @@ TEXT_FILES = dict(
     examples="card_examples.txt",
     output="card_output_description.txt",
     request="card_request.txt",
-    review_rules="review_rules.txt",
-    review_request="review_request.txt",
 )
 
 
@@ -58,9 +55,6 @@ class CardPrompts:
     examples: str
     output: str
     request: str
-    review_rules: str
-    review_request: str
-    review_schema: dict
     schema: dict
     fixes: dict
     questions: dict
@@ -97,10 +91,7 @@ def load_card_prompts(*, any_time: bool) -> CardPrompts:
             raise CardsError("cards_question_invalid")
         questions[step] = row["question"]
     schema = json.loads(_read("card_schema.json"))
-    review_schema = json.loads(_read("review_schema.json"))
-    return CardPrompts(
-        **texts, schema=schema, review_schema=review_schema, fixes=fixes, questions=questions
-    )
+    return CardPrompts(**texts, schema=schema, fixes=fixes, questions=questions)
 
 
 def step_questions() -> dict[str, str]:

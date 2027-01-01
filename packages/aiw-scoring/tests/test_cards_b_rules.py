@@ -29,21 +29,18 @@ RUBRICS = PACKAGE / "schemas" / "rubrics"
 # Rule A (owner picks, 11 Nov): rules adds the why-from-shown-acts rule; examples add 2 near misses.
 # Owner pick A (30 Dec): the disclosure reason says what the person shared and which rule limits it.
 SHA256 = dict(
-    review_request="d74efcb5747631feb2a869decb2e1b2dc692bc65174a722ef2368e4f49b3b8d5",
-    review_rules="2909c507921f655620f0947a0108605be5742515492a1f5a0e5c2f144eec10f5",
-    rules="6b30cd2b0e7d5398b6a3643b9e0bbeea86c0fd1f5d1210ce962ab96394290918",
+    rules="1b049e42333104c10871697415134a5f5605feaff3fe3e6b10fb733a6e736e47",
     definitions="50060346522f7b5921eb58b9cd370a6b8681b40c9f68dfa115873375bc0ccf36",
-    examples="43898300ae5aa7a7cefcf1585c85307d54827969b14f151386a90ea9d29319e2",
-    output="6c8179b62832856154d2b78531c47f96b50505ea8fbc299c9a9c6b47d0f4aa19",
+    examples="ec2df3e5cc147989a356446fc97ab7580be99d2c5781c63cf695b80b6eac71c5",
+    output="0802bcdb4ccab9ed5461ad265929e4260b38ac7dc4255c06e76c389455f3a8e1",
     request="d43b7e5367259d50dcd2bdee80da79d4f97b8be06408c484ee2b8e5ddc1ae6bd",
 )
 # dis_9 and dis_10 carry card writer wording (owner pick W3 B); the scorer text stays.
 # Owner-picked package text outside the five text files (S10 picks G4, W3, W6, W10, W12,
 # W15, W17 and W19), pinned by file bytes. rewrite_fixes.json adds the unfinished fix (#556).
 FILE_SHA256 = {
-    "review_schema.json": "79dab1723a3a5b4d8e9edaf65c2e8717e395effa6e410e14fda4290e9a2624c5",
-    "rewrite_fixes.json": "b7b7d2a8d396b7ba1e0afd8ef82ef3f90e23db53642035f5f8ae8dc3cb313012",
-    "card_schema.json": "7849e7c3f262f3ceef6b90e15c28c052c3fe9281aa06f50cc45e55d070a93291",
+    "rewrite_fixes.json": "26753dcbbfe7a6fd6e331368baaa9bd92287c01bd3bf22f89645ae97f000dab4",
+    "card_schema.json": "03d26c77f1f01fcd2db07eb0334f311eb24a1ca1a8ae719ad4bddfd3c9880f79",
     "step_questions.json": "2eb2991509ebee34637e3d2309d8eca21bf3b117d063c3c27788810a42100c9a",
 }
 NEW_QUESTIONS = {

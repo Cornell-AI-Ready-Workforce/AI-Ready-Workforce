@@ -1,4 +1,4 @@
-"""The steps_v1 score job computes levels, then writes and reviews feedback.
+"""The steps_v1 score job computes levels, then writes feedback.
 
 steps_records reads the session records and, for Task 2, the Task 1 context. The engine
 scores the four dimensions or the unit's subset (L760) at high effort (L320). The job
@@ -8,8 +8,7 @@ scoring unit, or of the package binding for a session without a unit), the engin
 (AIW_GIT_SHA, 12 characters) and the route, under the session's version label (L537). The
 labels recovery_day_v1 and recovery_day_v2 name their Recovery Day pins, so other pins
 under either label are refused. After merging engine and unit wording, a tiered step without
-a question or phrase is refused before any call. Card writer B and its batch review
-use medium effort. A failed review never serves the writer drafts.
+a question or phrase is refused before any call. The skill writers use medium effort.
 A failed card call before the last attempt fails the job with
 steps_cards_call_failed, which the worker retries; a card call stopped by the job deadline fails it
 with job_runtime_exceeded. Any other CardsError, or a failed or deadline-stopped call on the last
@@ -187,9 +186,8 @@ def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument
         code, _, detail = str(exc).partition(":")
         if code == "cards_call_failed" and job.attempt_count < job.max_attempts:
             raise RuntimeError(f"steps_{exc}") from exc
-        stage = " stage=review" if detail.startswith("review:") else ""
-        logger.warning("steps_cards_failed error_code=%s%s job_id=%s session_id=%s",
-                       code, stage, context.job_id, context.session_id)
+        logger.warning("steps_cards_failed error_code=%s job_id=%s session_id=%s",
+                       code, context.job_id, context.session_id)
         return None
     except JobRuntimeExceeded:
         # The job deadline ends a card call as cards_call_failed does: retried, or the levels on the last attempt.

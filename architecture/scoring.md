@@ -150,61 +150,17 @@ Scores and top tip selection stay the same.
 
 ### Reviewing the cards
 
-After all writers and any rewrites finish, one [review](../packages/aiw-scoring/src/aiw_scoring/cards_review.py)
-checks all proposed praise and ordinary tips together. With no such lines
-there is no review. Disclosure warnings stay outside the review.
-The reviewer cannot change judgments, levels, scores or skill coverage.
-This adds no deliverable grade to the report.
-The reviewer checks examples across cards for reuse of a known error or
-a correction that the submission already contains. It keeps the most
-specific praise for a repeated action and preserves distinct actions
-from the same message.
+Each writer may omit praise when the cited acts support only a wrong
+choice. It can credit a sound action in the same message. A mark alone
+cannot establish that the submitted result was correct.
 
-A mark can support a description of an action even when the result was
-wrong. Check each line separately, including its quote and reason.
-A request establishes what the person asked. An assurance establishes
-what the AI said. Neither proves that a check took place.
-
-Remove praise for an unsafe choice or an unsupported action. Keep an
-independent useful action in the same message. When only the reason
-overstates the result, the reviewer can replace it with a possible
-benefit. Only this repair uses a fixed opening, “This could”, followed
-by a benefit. Code checks the opening and the presence of text. The
-reviewer must check that no clause claims an unobserved result. The
-action, step, quoted words and attribution stay fixed.
-
-An observation needs an exact passage from a submitted file or from a
-later AI response. Use the reply or question for what the AI said.
-A draft shows its own version. A revision can show one continuous
-addition. An unavailable parent cannot establish an addition. The
-reviewer checks meaning and authorship. Order alone cannot prove cause.
-
-A claim of a correct or contradictory result and a proposed priority
-need a task requirement, an exact quote from one of its sources and
-one or more exact passages from one of its submitted files. A title,
-a restricted file or an earlier draft cannot serve as the source.
-For priority alone, a required literal absent from a nonblank submission
-can replace the file quotes. Ignore case, spacing and punctuation when
-testing absence. Code checks these references and spans. The reviewer
-judges meaning, consequence and whether an action fits the step.
-
-Every replacement passes the card checks again before omissions.
-The overview still shows only the action line. The writer names a reusable
-action, its target and timing. Task values belong in the example unless
-the action needs them for clarity. The reason gives the source mismatch
-or omission for a relevant unresolved error, otherwise a specific benefit.
-A general check covers the entire draft. The AI lists each gap with its
-supporting passage. A specific check shows both values or identifies
-missing content. A claim with no second value calls for its basis.
-The person decides what to change. If there is no example message, the
-action or reason carries the detail the person needs.
-Equivalent wording is allowed unless the task needs exact words. The
-example and the action must each satisfy the step.
-Only one material conflict can redirect the tip to another
-eligible missed step within the same skill. Fixed choices and faults
-cannot switch. A tie or uncertain evidence leaves the usual order in
-place. Omit a tip if there is no sound action for that step. An invalid
-review fails the [whole card batch](scoring-lifecycle.md#feedback-review).
+The engine checks the shape, step order, eligible acts, quotes, protected
+values and evidence spans for each line. It drops invalid lines. A skill
+with no usable lines gets one rewrite. After a second failure its card
+keeps the level and other cards keep their checked lines. If every
+requested card fails, the report records a failed check. The engine selects
+the top tip from the surviving tips. Disclosure warnings take priority.
+There is no cross-card factual or repetition check.
 
 ### Confidentiality feedback
 

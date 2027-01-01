@@ -187,7 +187,7 @@ def test_chat_final_review_example_counts_the_deliverables():
 # card_system carries rule A (owner picks, 11 Nov): one rules line and two examples lines.
 # card_system and chat_system carry the disclosure wording (owner pick A, 30 Dec).
 RD_RENDER_SHA256 = {
-    "card_system": "06fc7e1b6bbccfe4fc278176f24b7101b4d905c500b3a7fdfda15540290df9cf",
+    "card_system": "bf8174fe10201646bd55ea4ff4f6ae51099c377fc34caf3f6031c852c6458019",
     "chat_system": "3ce140be536ef20e67969802f5e03b2c895a54f2664279385e3ae03524b7eab9",
     "tip_check": "2c500c5bc123aa815345a4bec20867c824733ae0021c06b96c10bb285071ca4b",
     "new_content_check": "f7a7c91550312a5e12a65a66ffc00741a7bf1f4a41abe1bd8f7666e0b33b7e6d",

@@ -119,23 +119,6 @@ def good_answer(data):
     )
 
 
-def keep_review(data):
-    return dict(
-        praise=[
-            dict(step_id=line["step_id"], verdict="action", evidence=None,
-                 observation=None, replacement_why=None)
-            for card in data["cards"]
-            for line in card["did_well"]
-        ],
-        tips=[
-            dict(step_id=step["step_id"], verdict="keep", replacement=None)
-            for card in data["cards"]
-            if (step := card["next_step"])
-        ],
-        priority=None,
-    )
-
-
 class CardStub:
     """Reply per dimension: each reply is a function of the data block, or a Response."""
 
@@ -149,8 +132,9 @@ class CardStub:
         review = name == "feedback_assistant_review"
         with self.lock:
             (self.reviews if review else self.bodies).append(body)
-            queue = self.replies.get("review" if review else data["dimension"])
-            reply = queue.pop(0) if queue else (keep_review if review else good_answer)
+            assert not review
+            queue = self.replies.get(data["dimension"])
+            reply = queue.pop(0) if queue else good_answer
         if not callable(reply):
             return reply
         content = reply(data)

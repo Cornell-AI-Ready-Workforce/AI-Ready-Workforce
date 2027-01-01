@@ -67,7 +67,7 @@ def test_a_subset_unit_judges_and_stores_only_its_dimensions(steps):
     calls = _calls(pair["t1"])
     assert {row.dimension for row in calls if row.purpose == "steps_judge"} == {"description"}
     assert {(row.dimension, row.stage) for row in calls if row.purpose == "steps_cards"} == {
-        ("description", "initial"), ("review", "review"),
+        ("description", "initial"),
     }
 
 

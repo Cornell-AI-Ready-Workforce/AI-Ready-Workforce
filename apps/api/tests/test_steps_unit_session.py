@@ -78,9 +78,7 @@ def test_a_unit_session_scores_on_its_unit_and_its_cards_and_chat_take_the_unit_
     assert (questions[WEAK], questions[STRONG]) == (WORDING[WEAK]["question"], WORDING[STRONG]["question"])
     # The same single act earns dil_1 and dil_9. The stronger check leaves room for the next unit step.
     assert questions["dil_9"] == step_questions()["dil_9"] and data["did_well_steps"] == ["dil_9", STRONG, WEAK]
-    review, = [row for row in sent if "cards" in row]
-    draft, = [card for card in review["cards"] if card["dimension"] == "diligence"]
-    assert [line["step_id"] for line in draft["did_well"]] == data["did_well_steps"]
+    assert all("cards" not in row for row in sent)
     served = _served(pair["t1"])
     debrief = served[1]["debrief"]
     [section] = [row for row in debrief["fluency_sections"] if row["key"] == "diligence"]

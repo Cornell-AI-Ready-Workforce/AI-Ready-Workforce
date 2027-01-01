@@ -366,11 +366,8 @@ def test_card_rewrite_checks_real_edit_boundaries(tmp_path, adjacent):
     scored = replace(session, packet=session.packet._replace(text=text),
                      cells={"description": session.cells["description"]})
     card = write(spec, scored, stub).cards["description"]
-    assert card.rewritten is not adjacent
-    if not adjacent:
-        fields = {row["field"] for row in evidence_block(stub.bodies[1])["failed_checks"]}
-        assert fields == {"card.next_step.quote", "card.next_step.why",
-                          "review_conflicts[0].fact_refs[0]"}
+    assert not card.rewritten and card.did_well
+    assert bool(card.next_step) == bool(card.review_conflicts) == adjacent
 
 
 @pytest.mark.parametrize("source,quote", [("c1", "Venue\nthe venue"), ("M1", " ")])
@@ -418,14 +415,12 @@ def test_praise_quote_requires_new_words_even_on_a_heavily_rewritten_line(
         return respond
 
     fresh = CardStub({"diligence": [quoting(new), good_answer]})
-    assert not write(spec, scored, fresh).cards["diligence"].rewritten
-    stub = CardStub({"diligence": [quoting(inherited), quoting(new)]})
-    card = write(spec, scored, stub).cards["diligence"]
-    assert card.rewritten
+    card = write(spec, scored, fresh).cards["diligence"]
     assert next(line for line in card.did_well if line.step_id == "dil_8").quote == new
-    checks = evidence_block(stub.bodies[1])["failed_checks"]
-    index = next(i for i, line in enumerate(card.did_well) if line.step_id == "dil_8")
-    assert [row["field"] for row in checks] == [f"card.did_well[{index}].quote"]
+    stub = CardStub({"diligence": [quoting(inherited)]})
+    card = write(spec, scored, stub).cards["diligence"]
+    assert card.did_well and all(line.step_id != "dil_8" for line in card.did_well)
+    assert len(stub.bodies) == 1
 
 
 @pytest.mark.parametrize("before,after,new", [

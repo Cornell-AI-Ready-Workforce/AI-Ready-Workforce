@@ -82,34 +82,7 @@ def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
     cards, card_rows = _smoke_cards(resolved, scored, _card_evidence(session, scored))
     assert set(cards.cards) == set(scored.cells)
     assert all(not card.rewritten for card in cards.cards.values())
-    assert len(card_rows) == 5 and all(row["stage"] == "initial" for row in card_rows[:-1])
-    assert (card_rows[-1]["dimension"], card_rows[-1]["stage"], card_rows[-1]["result"]) == (
-        "review", "review", "accepted",
-    )
-
-
-@pytest.mark.parametrize("protected", ["dil_5", "dil_10"])
-def test_smoke_review_covers_each_action_and_ordinary_tip_once(protected):
-    cards = [
-        dict(dimension="description", did_well=[dict(step_id="des_6", act_id="M1"),
-             dict(step_id="des_10", act_id="M1")], next_step=dict(step_id="des_16")),
-        dict(dimension="diligence", did_well=[dict(step_id="dil_9", act_id="M1")],
-             next_step=dict(step_id=protected)),
-        dict(dimension="delegation", did_well=[], next_step=dict(step_id="del_6")),
-        dict(dimension="discernment", did_well=[], next_step=None),
-    ]
-    data = json.dumps(dict(cards=cards, task_prompt="Synthetic\n## Task\nmarker"))
-    request = dict(response_format={"json_schema": {"name": "feedback_assistant_review"}},
-                   messages=[{}, {"content": f"\n## Evidence\n{data}\n## Task\n"}])
-    transport = SmokeStepsTransport("steps_cards")
-    response = transport.send(json.dumps(request).encode())
-    assert json.loads(json.loads(response.body)["choices"][0]["message"]["content"]) == {
-        "praise": [dict(step_id=step, verdict="action", evidence=None,
-                        observation=None, replacement_why=None) for step in ("des_6", "des_10", "dil_9")],
-        "tips": [dict(step_id=step, verdict="keep", replacement=None) for step in ("des_16", "del_6")],
-        "priority": None,
-    }
-    assert transport.records() == ()
+    assert len(card_rows) == 4 and all(row["stage"] == "initial" for row in card_rows)
 
 
 @pytest.mark.parametrize("schema", [{}, {"name": "feedback_assistant_review_extra"}])
@@ -120,7 +93,7 @@ def test_smoke_refuses_an_unknown_card_schema_before_reading_evidence(schema):
 
 
 @pytest.mark.parametrize("attached", [True, False])
-def test_smoke_skips_review_when_the_only_tip_is_a_disclosure(attached):
+def test_smoke_writes_one_skill_with_or_without_disclosure(attached):
     from test_steps_packet_readback import protected_unit, raw_rows, records_of
 
     resolved, _, title, slot = protected_unit()
@@ -134,7 +107,7 @@ def test_smoke_skips_review_when_the_only_tip_is_a_disclosure(attached):
     payload, rows = _smoke_cards(resolved, scored, evidence)
     card = payload.cards["diligence"]
     assert not card.did_well and card.next_step.step_id == ("dil_10" if attached else "dil_1")
-    assert [row["stage"] for row in rows] == (["initial"] if attached else ["initial", "review"])
+    assert [row["stage"] for row in rows] == ["initial"]
 
 
 @pytest.mark.parametrize("recover", [False, True])

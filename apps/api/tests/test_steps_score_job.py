@@ -182,9 +182,9 @@ def test_task1_job_serves_levels_and_cards_pinned_to_its_run(steps):
     calls = _calls(pair["t1"])
     assert {row.purpose for row in calls} == {"steps_judge", "steps_cards"}
     assert {row.model_id_called for row in calls} == {"nto.gemini-4-hydrogen"}
-    assert {row.dimension for row in calls if row.stage != "review"} == set(STEPS_KEYS)
-    review, = [row for row in calls if row.stage == "review"]
-    assert (review.purpose, review.dimension, review.request_params["reasoning_effort"]) == ("steps_cards", "review", "medium")
+    writers = [row for row in calls if row.purpose == "steps_cards"]
+    assert len(writers) == 4 and {row.dimension for row in writers} == set(STEPS_KEYS)
+    assert all(row.stage == "initial" and row.request_params["reasoning_effort"] == "medium" for row in writers)
     for row in calls:
         served = SERVED if row.purpose == "steps_judge" else CARD_SERVED
         assert (row.raw_response_body, row.model_id_served, row.score_run_id) == ("", served, current["id"])

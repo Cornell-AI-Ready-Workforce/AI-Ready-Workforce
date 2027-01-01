@@ -238,3 +238,35 @@ def test_display_rejects_wrong_candidate_and_other_session(client, submitted_ass
         json={"outcome": "displayed"},
     )
     assert response.status_code == 404, response.text
+
+
+@pytest.mark.parametrize("written", [True, False])
+def test_display_receipt_counts_served_lines(client, submitted_assessment_session, monkeypatch, written):
+    import steps_served
+    from app.schemas.contracts import FeedbackLine
+
+    original = steps_served.steps_content
+
+    def with_lines(*args, **kwargs):
+        content = original(*args, **kwargs)
+        debrief = content["debrief"]
+        debrief["card_check"]["status"] = "ok"
+        line = FeedbackLine(move_id=None, line="Synthetic action.", quote=None, observation=None,
+                            why="Synthetic reason.", try_message=None, is_top_tip=False)
+        debrief["fluency_sections"][0]["did_well"].append(line.model_dump())
+        debrief["fluency_sections"][1]["improve"].append(line.model_dump())
+        return content
+
+    if written:
+        monkeypatch.setattr(steps_served, "steps_content", with_lines)
+    context = submitted_assessment_session
+    served = _serve(client, context)
+    url = f"/v1/sessions/{context['session_id']}/feedback-instance/{served['feedback_instance_id']}/displayed"
+    assert client.post(url, headers=context["headers"], json={"outcome": "displayed"}).status_code == 204
+    event, = _events(context["session_id"], "feedback_instance_displayed")
+    counts = {s["key"]: {"praise": len(s["did_well"]), "tips": len(s["improve"])} for s in served["fluency_sections"]}
+    assert event["payload"]["line_counts"] == counts
+    assert event["payload"]["written_feedback_delivered"] == any(sum(row.values()) for row in counts.values())
+    assert event["payload"]["written_feedback_delivered"] is written
+    if not written:
+        assert event["payload"]["written_feedback_reason"] == "card_check_failed"

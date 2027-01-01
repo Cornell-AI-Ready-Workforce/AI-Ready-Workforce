@@ -1,5 +1,5 @@
 {
-  "steps": "Copy did_well_steps into did_well, one entry per id, in the same order.",
+  "steps": "Copy did_well_steps into did_well in the same order, one entry per id. Leave out only an entry whose acts all rest on a choice that a source contradicts.",
   "selection": "Set next_step.step_id to the step_id of next_step in the data block. Set next_step to null when next_step in the data block is null. In next_step for dil_5 and dil_10, set try_message to null.",
   "act": "Choose act_id from the person acts the step cites; for next_step, choose a person act or null.",
   "quote_field": "Copy quote without change from the person_text of act_id: the shortest span that shows the step or that the advice answers. Set quote to null when act_id is null or the act has no person_text. In next_step for dil_5 and dil_10, set quote to null.",

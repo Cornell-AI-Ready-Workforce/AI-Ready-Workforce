@@ -14,21 +14,16 @@ What a stored `moves_v1` row returns, and the live feedback chat, are in [Steps 
 
 ## Feedback review
 
-After the skill writers finish, one batch review checks the report if it
-has praise or an ordinary tip. Disclosure tips stay outside review and
-retain priority. Task 1 self-reflection skips both writing and review.
-Review cannot change marks, levels or the set of scored skills.
-A reason can change without changing the action or its supporting quote.
-The service publishes only the [checked card text](scoring.md#reviewing-the-cards).
-Evidence references and review decisions stay out of the report.
+The skill writers run in parallel after grading. The engine [checks each
+line](scoring.md#reviewing-the-cards) locally. No model reviews the report.
+Self-reflection skips Task 1 writing. The job can restore judge checkpoints
+on retry and run the writers again.
 
-The review uses the writers' `steps_cards` purpose, model, effort and
-streaming limits. Its schema is `feedback_assistant_review`. Call records
-use `review` for both dimension and stage. The job deadline bounds retries.
-On a retry, the job can restore validated judge checkpoints. It runs the
-writers and review again. Failed validation or a final failed card call
-leaves the levels with empty cards and a failed card check. The job
-never publishes drafts after a failed review.
+A served receipt records praise and tip counts by skill. Its display receipt
+records these counts only for a successful display. A failed render counts
+as no written feedback. An empty display distinguishes a failed card check
+from no written lines. Older receipts without counts give no delivery evidence.
+A display does not prove the person read the report.
 
 ## Attempts and serving reads
 

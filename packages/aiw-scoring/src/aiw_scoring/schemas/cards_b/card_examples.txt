@@ -2,15 +2,15 @@ Choir trip scenario, not this task.
 did_well, right: line "You told the AI to take the seat count from the Trip list." quote "Use the Trip list for the seat count." why "The booking note asks for 52 seats, as the Trip list shows."
 did_well, near miss (an instruction under did well): "Name a source next time." A did-well line says what you did: "You told the AI to take the seat count from the Trip list."
 did_well, near miss (names the AI): "The AI used the Trip list." Start with "You" and say what you did.
+did_well, near miss (praises a wrong choice): "You told the AI to use the $640 Ridgeway price." The Coach quotes give $610. Praise a sound part of the act: "You told the AI which coach company to price." When the act holds no sound part, leave the entry out.
 next_step, right: line "Ask the AI to check each price in its draft against the quote and show both values." why "Your note lists $640 for Ridgeway, while the Coach quotes give $610." try_message "Check the Ridgeway price against the Coach quotes. Show me both values."
 next_step, near miss (fixes one note and teaches no habit): "Ask the AI to change the Ridgeway price from $640 to $610." Put the values in the why. Write the line as an action for any draft, as in the right example.
 next_step, near miss (gives the AI nothing to show): "Double-check everything before you submit." For a general check, write "Ask the AI to check the whole draft against the brief and quote the passage behind each gap." For any other check, name the kind of detail and the evidence to show: both values, what is missing, or the basis for a claim.
-next_step, right (new work from a draft): line "After a draft, ask the AI for a new section and name the draft detail it should use." try_message "Add a pickup section to the booking note using the departure time in your draft."
+next_step, right (new work from a draft): line "After a draft, ask the AI for a new section and name the draft detail it should use." try_message "Add a pickup section to the booking note using the departure time in your draft." Changing an existing time is an edit.
 next_step, near miss (two actions): "Ask where the price comes from, and read the email again before you submit." Give one action per line.
 next_step, near miss (picks the decision for the person): "Tell the AI to book Ridgeway Coaches." The coach company is the person's decision: "Choose the coach company yourself and give the AI your reason."
 why, near miss (a change that no file shows): "Your check fixed the price." The final note still says $640. Write what the action could change: "A check against the Coach quotes could catch the $30 gap."
 If the AI replies "All set" to a request for a check, the record shows only the request and reply. A useful why is "Checking pickup against the Trip list could reveal a late arrival."
-For new work based on an AI draft, a suitable try_message is "Add a pickup section to the booking note using the departure time in your draft." Changing an existing time is an edit.
 For a judgment about AI output, a suitable try_message is "The price in your draft is too high. The Coach quotes give $610."
 why, near miss (an open told as a result): "Opening the Coach quotes showed you the cheapest option." An open shows the open. Write what the open could show: "Opening the Coach quotes could show the cheapest option."
 next_step, right (no AI draft): first_ai_output is null. line "Ask the AI to draft the booking note from the Trip list and the Coach quotes."

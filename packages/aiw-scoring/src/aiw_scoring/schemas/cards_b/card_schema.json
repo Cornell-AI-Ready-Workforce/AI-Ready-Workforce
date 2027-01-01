@@ -7,7 +7,7 @@
       "properties": {
         "did_well": {
           "type": "array",
-          "description": "One entry for each step_id in did_well_steps, in the same order. Give an empty list when did_well_steps is empty.",
+          "description": "One entry for each step_id in did_well_steps, in the same order. Leave out an entry only when every act it cites rests on a choice that a source contradicts. Give an empty list when did_well_steps is empty.",
           "items": {
             "type": "object",
             "properties": {

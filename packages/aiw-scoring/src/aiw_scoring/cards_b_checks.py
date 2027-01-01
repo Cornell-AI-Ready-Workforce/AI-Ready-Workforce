@@ -7,6 +7,7 @@ card.did_well, card.next_step and review_conflicts. Each failure is {"field": pa
 """
 
 import json
+import logging
 import re
 
 from aiw_scoring.cards_b_data import is_person
@@ -271,9 +272,8 @@ def validate_answer(raw, data, validate, changes=None, *, protected=None):
         if not conflict["fact_refs"]:
             fail(path, "fact_ref")
         for number, ref in enumerate(conflict["fact_refs"]):
-            if (
-                not ref["exact_span"].strip()
-                or not any(ref["exact_span"] in text for text in texts.get(ref["source_id"], ()))
+            if not ref["exact_span"].strip() or not any(
+                ref["exact_span"] in text for text in texts.get(ref["source_id"], ())
             ):
                 fail(f"{path}[{number}]", "fact_ref")
     return answer, failures
@@ -281,3 +281,57 @@ def validate_answer(raw, data, validate, changes=None, *, protected=None):
 
 def check_names(failures) -> tuple[str, ...]:
     return tuple(name for name in CHECKS if any(entry["error"] == name for entry in failures))
+
+
+def checked_lines(content, block, validate, changes, protected):
+    """Apply the same schema and evidence checks to each proposed line independently."""
+    try:
+        raw = answer_json(content)
+    except ValueError, TypeError:
+        raw = None
+    card = raw.get("card") if isinstance(raw, dict) else None
+    if not isinstance(card, dict):
+        return None, [{"field": "response", "error": "invalid_json_or_shape"}]
+
+    errors = []
+    expected = block["did_well_steps"]
+    kept = []
+
+    def valid(lines, tip, steps, selection, conflicts):
+        part = dict(block, did_well_steps=steps, next_step=selection)
+        item = dict(card=dict(did_well=lines, next_step=tip), review_conflicts=conflicts)
+        _, failures = validate_answer(
+            json.dumps(item), part, validate, changes, protected=protected
+        )
+        errors.extend(failures)
+        return not failures
+
+    entries = card.get("did_well")
+    if not isinstance(entries, list):
+        errors.append(dict(field="card.did_well", error="invalid_json_or_shape"))
+        entries = []
+    remaining = expected
+    for line in entries:
+        step = line.get("step_id") if isinstance(line, dict) else None
+        if step not in remaining:
+            errors.append(dict(field="card.did_well", error="steps"))
+        elif valid([line], None, [step], None, []):
+            kept.append(line)
+            remaining = remaining[remaining.index(step) + 1 :]
+    tip = card.get("next_step")
+    if not valid([], tip, [], block["next_step"], []):
+        tip = None
+    refs = raw.get("review_conflicts")
+    checked = (
+        [ref for ref in refs if valid([], None, [], None, [ref])] if isinstance(refs, list) else []
+    )
+    for failure in errors:
+        logging.getLogger(__name__).warning(
+            "writer_drop dimension=%s field=%s reason=%s",
+            block["dimension"],
+            failure["field"],
+            failure["error"],
+        )
+    if not kept and not tip:
+        return None, errors or [dict(field="card.did_well", error="empty")]
+    return dict(card=dict(did_well=kept, next_step=tip), review_conflicts=checked), []

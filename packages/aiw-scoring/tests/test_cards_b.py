@@ -10,7 +10,6 @@ import pytest
 from cards_b_fixture import (
     EVIDENCE,
     FACTS,
-    REWRITE,
     CardStub,
     build_world,
     evidence_block,
@@ -72,7 +71,7 @@ def test_the_payload_holds_four_typed_cards_and_the_code_picks(world):
     assert isinstance(card, DimensionCard) and isinstance(card.next_step, NextStepLine)
     assert card.did_well[0].act_id == "M1" and card.did_well[0].quote == "Draft"
     assert not card.rewritten and card.first_failed_checks == ()
-    assert len(stub.bodies) == 4
+    assert len(stub.bodies) == 4 and not stub.reviews
     assert not keys(dataclasses.asdict(payload)) & HIDDEN
 
 
@@ -163,28 +162,49 @@ def bad_shape(_data):
     return "not json"
 
 
-BAD = dict(unfinished=bad_unfinished, invalid_json_or_shape=bad_shape)
+def test_invalid_praise_does_not_hide_valid_lines_or_trigger_review(world):
+    stub = CardStub({"description": [bad_quote]})
+    report = write(*world, stub)
+    card = report.cards["description"]
+    assert [line.step_id for line in card.did_well] == ["des_1"]
+    assert card.next_step.step_id == "des_3"
+    assert len(stub.bodies) == 4 and not stub.reviews
 
 
-@pytest.mark.parametrize("check", list(BAD))
-def test_a_check_failed_twice_refuses_with_its_code(world, check):
-    spec, session = world
-    stub = CardStub({"description": [BAD[check], BAD[check]]})
-    refused(
-        f"cards_check_failed:description:{check}",
-        lambda: write(spec, session, stub, max_workers=1),
+def test_unusable_answer_twice_leaves_other_skills_and_scores_intact(world):
+    stub = CardStub({"description": [bad_shape, bad_shape]})
+    before = deepcopy(world[1].cells)
+    report = write(*world, stub)
+    assert world[1].cells == before
+    assert (
+        not report.cards["description"].did_well and report.cards["description"].next_step is None
     )
-    first, second = stub.bodies[:2]
-    assert json.loads(first)["messages"][0] == json.loads(second)["messages"][0]
-    user = json.loads(second)["messages"][1]["content"]
-    assert user.endswith("\n## Task\n" + REWRITE)
-    rewrite = evidence_block(second)
-    fixes = load_card_prompts(any_time=False).fixes
-    assert {entry["fix"] for entry in rewrite["failed_checks"]} == {fixes[check]}
-    if check == "invalid_json_or_shape":
-        assert "previous_answer" not in rewrite
-    else:
-        assert rewrite["previous_answer"] == BAD[check](evidence_block(first))
+    assert all(card.did_well for dim, card in report.cards.items() if dim != "description")
+    assert len(stub.bodies) == 5 and not stub.reviews
+
+
+def test_rewrite_omits_an_unparseable_answer(world):
+    stub = CardStub({"description": [bad_shape, good_answer]})
+    report = write(*world, stub, max_workers=1)
+    assert report.cards["description"].rewritten
+    assert "previous_answer" not in evidence_block(stub.bodies[1])
+
+
+def test_protected_text_is_not_published(world):
+    secret = "case-Q73"
+
+    def risky(data):
+        answer = good_answer(data)
+        answer["card"]["did_well"][0]["why"] = f"You cited {secret}."
+        return answer
+
+    report = write(
+        *world,
+        CardStub({"description": [risky]}),
+        facts=dict(FACTS, must_not_share=[dict(markers=[secret])]),
+    )
+    assert secret not in json.dumps(dataclasses.asdict(report))
+    assert len(report.cards["description"].did_well) == 1
 
 
 def cite_r3(quote):
@@ -211,31 +231,26 @@ def test_above_the_pair_cap_an_edit_gives_no_quote(world, monkeypatch):
     assert (act["kind"], act["added"], act["person_text"]) == ("person_edit", "2. Cost", None)
     assert payload.cards["description"].next_step.act_id == "R3"
     stub = CardStub({"description": [cite_r3("Cost"), cite_r3("Cost")]})
-    refused(
-        "cards_check_failed:description:quote_field",
-        lambda: write(spec, session, stub, max_workers=1),
-    )
+    card = write(spec, session, stub, max_workers=1).cards["description"]
+    assert card.next_step is None and card.did_well
 
 
-def test_one_rewrite_fixes_a_failed_answer(world):
-    spec, session = world
-    stub = CardStub({"discernment": [bad_steps, good_answer]})
-    payload = write(spec, session, stub)
-    card = payload.cards["discernment"]
-    assert card.rewritten and card.first_failed_checks == ("steps",)
-    assert [line.step_id for line in card.did_well] == ["dis_9", "dis_10", "dis_4"]
-    assert len(stub.bodies) == 5
+def test_reversed_praise_drops_out_of_order_lines(world):
+    stub = CardStub({"discernment": [bad_steps]})
+    card = write(*world, stub).cards["discernment"]
+    assert [line.step_id for line in card.did_well] == ["dis_4"]
+    assert not card.rewritten
 
 
 def test_rows_reach_record_without_text(world):
     spec, session = world
     rows = []
-    write(spec, session, CardStub({"diligence": [bad_quote]}), record=rows.append)
-    assert len(rows) == 6
+    write(spec, session, CardStub({"diligence": [bad_shape]}), record=rows.append)
+    assert len(rows) == 5
     results = sorted((row["dimension"], row["stage"], row["result"]) for row in rows)
     assert ("diligence", "initial", "invalid") in results
     assert ("diligence", "rewrite", "accepted") in results
-    assert ("review", "review", "accepted") in results
+    assert all(stage != "review" for _, stage, _ in results)
     assert "words the person never wrote" not in json.dumps(rows)
 
 
@@ -261,10 +276,8 @@ def test_an_empty_reply_counts_as_a_shape_failure(world):
     spec, session = world
     empty = Response(200, b'{"choices": []}')
     stub = CardStub({"delegation": [empty, empty]})
-    refused(
-        "cards_check_failed:delegation:invalid_json_or_shape",
-        lambda: write(spec, session, stub),
-    )
+    card = write(spec, session, stub).cards["delegation"]
+    assert card.rewritten and not card.did_well and card.next_step is None
 
 
 @pytest.mark.parametrize("reverse", [False, True])
