@@ -2,7 +2,7 @@ from __future__ import annotations
 
 
 def retain_feedback_content(db, *, tenant_id: str, session_id: str, instance_id: str, content: dict) -> bool:
-    """Called inside the event appender's locked transaction; never retain opted-out bodies."""
+    """The caller holds the session lock during publication or private score finalization."""
     from sqlalchemy import select
     from sqlalchemy.orm import load_only
     from app.models.sessions import SessionModel

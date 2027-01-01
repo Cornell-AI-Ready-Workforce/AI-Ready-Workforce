@@ -342,27 +342,3 @@ def test_unserved_argon_result_is_rescored_and_served_on_hydrogen_after_roll(ste
     with SessionLocal() as db:
         runs = db.scalars(select(ScoreRunModel).where(ScoreRunModel.session_id == str(session_id))).all()
     assert sorted((run.job_id == job.id, run.is_current) for run in runs) == [(True, False), (True, True)]
-
-
-@pytest.mark.parametrize("arm", ["self_reflection", "ai_feedback_chat"])
-def test_transfer_study_task_two_scores_without_writing_or_serving_feedback(steps, client, arm):
-    pair = steps(arm)
-    score_job._handle_score_session(running_job(session_repository.get_session(pair["t1"])))
-    assert (_served(pair["t1"]) is not None) == (arm == "ai_feedback_chat")
-    session = session_repository.get_session(pair["t2"])
-    session.policy["study_exit"] = True
-    session_repository.save_session(session)
-    job = running_job(session)
-    score_job._handle_score_session(job)
-    assert {row.purpose for row in _calls(session.id)} == {"steps_judge"}
-    assert _served(session.id) is None
-    completed = session_repository.get_session(session.id)
-    assert completed.status == "scored"
-    assert steps_scoring.resumed_steps_report(job, completed, attempt_index=2) is not None
-    token = issue_access_token(role="candidate", user_id=PERSON, tenant_id="tenant_a").access_token
-    response = client.get(f"/v1/assessment-sessions/{session.id}/debrief", headers={"Authorization": f"Bearer {token}"})
-    assert response.status_code == 409 and response.json()["detail"] == "study_exit"
-    rows = list(csv.DictReader(io.StringIO(
-        assessment_runs.assessment_run_export_csv(run_id=UUID(pair["run"]), tenant_id="tenant_a"))))
-    assert len(rows) == 2
-    assert all(row["bonus_status"] == "not_improved" and all(row[col] for col in STEPS_LEVEL_COLUMNS) for row in rows)

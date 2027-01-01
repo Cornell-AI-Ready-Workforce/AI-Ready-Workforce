@@ -15,6 +15,7 @@ from sqlalchemy import select
 
 from app.db.router import get_session_for_tenant
 from app.models.events import EventLogModel
+from app.repositories.store import store
 from app.schemas.sessions import Session
 
 Feedback = Literal["published", "unpublished", "not_required"]
@@ -35,9 +36,14 @@ class ScorePublication:
         return self.score_available and self.feedback != "unpublished"
 
 
+def write_feedback_cards(*, feedback_condition: str, attempt_index: int | None) -> bool:
+    """Only the Task 1 control skips card generation."""
+    return not (feedback_condition == "self_reflection" and attempt_index == 1)
+
+
 def feedback_required(*, feedback_condition: str, attempt_index: int | None, study_exit: bool = False) -> bool:
-    """Control baselines and the transfer study exit receive scores without feedback cards."""
-    return not study_exit and not (feedback_condition == "self_reflection" and attempt_index == 1)
+    """Candidate publication excludes the private study exit cards."""
+    return not study_exit and write_feedback_cards(feedback_condition=feedback_condition, attempt_index=attempt_index)
 
 
 def score_publication(
@@ -82,6 +88,21 @@ def session_score_publication(
                                  study_exit=session.policy.get("study_exit", False))
     served = score_available and required and feedback_served(tenant_id=session.tenant_id, session_id=session.id)
     return score_publication(score_available=score_available, served=served, required=required, job_status=job_status)
+
+
+def _latest_score_job_for_session(*, session_id: UUID, tenant_id: str, preferred_job_id: str | None = None) -> dict[str, Any] | None:
+    if preferred_job_id:
+        try:
+            preferred = store.job_runs.get(UUID(str(preferred_job_id)))
+        except ValueError:
+            preferred = None
+        if preferred is not None and preferred.get("tenant_id") == tenant_id:
+            return preferred
+
+    candidates = store.job_runs.values_where(
+        tenant_id=tenant_id, job_type="score", target_type="session", target_id=str(session_id),
+    )
+    return max(candidates, key=lambda item: str(item.get("created_at") or "")) if candidates else None
 
 
 def job_error_fields(job_payload: dict[str, Any] | None) -> tuple[str | None, str | None]:

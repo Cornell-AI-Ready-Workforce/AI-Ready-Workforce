@@ -10626,9 +10626,13 @@ export interface components {
             attempt_index: number;
             /** Completion Redirect Url */
             completion_redirect_url?: string | null;
+            /** Overall Score Out Of 5 */
+            overall_score_out_of_5?: number | null;
             recorded: components["schemas"]["SelfAssessmentRecord"] | null;
             /** Required */
             required: boolean;
+            /** Score State */
+            score_state?: ("pending" | "ready" | "failed") | null;
             /**
              * Session Id
              * Format: uuid

@@ -20,6 +20,9 @@ from app.schemas.assessments import (
     AssessmentParticipant,
     PilotFindingsNarrative as PilotFindingsNarrative,
     PilotFindingsSection as PilotFindingsSection,
+    SelfAssessmentRecord as SelfAssessmentRecord,
+    SelfAssessmentRequest as SelfAssessmentRequest,
+    SelfAssessmentStatus,
 )
 from app.schemas.common import organization_id_field
 from app.schemas.score_protocols import ScoringProtocol, StepsSessionRecord, check_score_record
@@ -284,33 +287,6 @@ ReflectionDimensionKey = Literal[
     "discernment",
     "diligence",
 ]
-
-
-class SelfAssessmentRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    rating: int = Field(ge=1, le=5, strict=True)
-    comment: str | None = Field(default=None, max_length=2500)
-
-    @field_validator("comment", mode="before")
-    @classmethod
-    def strip_comment(cls, value: object) -> object:
-        return (value.strip() or None) if isinstance(value, str) else value
-
-
-class SelfAssessmentRecord(BaseModel):
-    rating: int
-    comment: str | None
-    recorded_at: datetime
-
-
-class SelfAssessmentStatus(BaseModel):
-    session_id: UUID
-    attempt_index: int
-    required: bool
-    recorded: SelfAssessmentRecord | None
-    study_exit: bool = Field(default=False, exclude_if=lambda value: not value)
-    completion_redirect_url: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class SelfReflectionRequest(BaseModel):

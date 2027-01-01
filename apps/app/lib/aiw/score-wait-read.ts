@@ -20,7 +20,16 @@ export function studyExitDestination(status: SelfAssessmentStatus, sessionId: st
     status.required === Boolean(status.recorded)) {
     throw new Error("invalid_study_exit")
   }
-  if (!status.recorded) return undefined
+  const { score_state: state, overall_score_out_of_5: score } = status
+  if (!status.recorded) {
+    if (state != null || score != null) throw new Error("invalid_study_exit")
+    return undefined
+  }
+  if (state === "ready") {
+    if (score == null || !Number.isInteger(score) || score < 1 || score > 5) throw new Error("invalid_study_score")
+  } else if ((state !== "pending" && state !== "failed") || score != null) {
+    throw new Error("invalid_study_score")
+  }
   const url = status.completion_redirect_url
   if (!url || !url.startsWith("https://") || !URL.canParse(url)) throw new Error("invalid_study_redirect")
   return url

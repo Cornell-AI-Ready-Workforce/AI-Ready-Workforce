@@ -31,6 +31,35 @@ class PilotFindingsNarrative(BaseModel):
     sections: list[PilotFindingsSection] = Field(min_length=5, max_length=5)
 
 
+class SelfAssessmentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rating: int = Field(ge=1, le=5, strict=True)
+    comment: str | None = Field(default=None, max_length=2500)
+
+    @field_validator("comment", mode="before")
+    @classmethod
+    def strip_comment(cls, value: object) -> object:
+        return (value.strip() or None) if isinstance(value, str) else value
+
+
+class SelfAssessmentRecord(BaseModel):
+    rating: int
+    comment: str | None
+    recorded_at: datetime
+
+
+class SelfAssessmentStatus(BaseModel):
+    session_id: UUID
+    attempt_index: int
+    required: bool
+    recorded: SelfAssessmentRecord | None
+    study_exit: bool = Field(default=False, exclude_if=lambda value: not value)
+    score_state: Literal["pending", "ready", "failed"] | None = Field(default=None, exclude_if=lambda value: value is None)
+    overall_score_out_of_5: int | None = Field(default=None, ge=1, le=5, exclude_if=lambda value: value is None)
+    completion_redirect_url: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class AssessmentParticipantCreateRequest(BaseModel):
     participant_label: str = Field(min_length=1)
     participant_email: str = Field(min_length=3, max_length=255)

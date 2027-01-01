@@ -763,6 +763,8 @@ export interface SelfAssessmentRecord {
 
 export interface SelfAssessmentStatus {
   study_exit?: boolean
+  score_state?: "pending" | "ready" | "failed" | null
+  overall_score_out_of_5?: number | null
   completion_redirect_url?: string | null
   session_id: string
   attempt_index: number

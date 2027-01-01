@@ -94,11 +94,12 @@ describe("debrief loader", () => {
     expect(await loadAssessmentDebrief(SESSION)).toEqual(RETRYABLE_DEBRIEF)
   })
 
-  it.each([false, true])("reads the study exit without waiting for a score (saved=%s)", async (saved) => {
+  it.each([false, true])("reads the study exit separately from the report (saved=%s)", async (saved) => {
     bindCookies()
     const status = {
       session_id: SESSION, attempt_index: 2, study_exit: true, required: !saved,
       recorded: saved ? { rating: 3 } : null,
+      score_state: saved ? "pending" : undefined,
       completion_redirect_url: saved ? "https://survey.example.test/return" : undefined,
     }
     client.mockReturnValue({
@@ -127,10 +128,24 @@ describe("debrief loader", () => {
       getAssessmentDebrief: vi.fn().mockRejectedValue(apiError(409, "study_exit")),
       getSelfAssessment: vi.fn().mockResolvedValue({
         session_id: SESSION, attempt_index: 2, study_exit: true, required: false,
-        recorded: { rating: 3 }, completion_redirect_url: url,
+        recorded: { rating: 3 }, completion_redirect_url: url, score_state: "pending",
       }),
     })
     expect((await loadAssessmentDebrief(SESSION)).state).toBe("error")
+  })
+
+  it.each([
+    ["ready", null], ["ready", 6], ["pending", 3], ["failed", 2],
+  ])("refuses an inconsistent study score %s / %s", async (state, score) => {
+    bindCookies()
+    client.mockReturnValue({
+      getAssessmentDebrief: vi.fn().mockRejectedValue(apiError(409, "study_exit")),
+      getSelfAssessment: vi.fn().mockResolvedValue({
+        session_id: SESSION, attempt_index: 2, study_exit: true, required: false, recorded: { rating: 3 },
+        completion_redirect_url: "https://survey.example.test/return", score_state: state, overall_score_out_of_5: score,
+      }),
+    })
+    expect(await loadAssessmentDebrief(SESSION)).toMatchObject({ state: "error", studyExitReadFailed: true })
   })
 
   // The rating read beside the scoring-job read during the wait.

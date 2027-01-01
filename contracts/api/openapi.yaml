@@ -21930,6 +21930,22 @@ components:
           type: boolean
           title: Study Exit
           default: false
+        score_state:
+          anyOf:
+          - type: string
+            enum:
+            - pending
+            - ready
+            - failed
+          - type: 'null'
+          title: Score State
+        overall_score_out_of_5:
+          anyOf:
+          - type: integer
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          title: Overall Score Out Of 5
         completion_redirect_url:
           anyOf:
           - type: string

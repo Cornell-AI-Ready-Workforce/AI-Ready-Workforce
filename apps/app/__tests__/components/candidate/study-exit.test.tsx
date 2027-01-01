@@ -1,8 +1,4 @@
-/**
- * The study exit on /feedback: a run that ends without a report asks for the
- * Task 2 self-assessment with no promise of feedback, then refreshes once so
- * the server page can redirect to the survey. It never polls for a score.
- */
+/** Task 2 waits for an overall score only after the study participant has saved a rating. */
 
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -78,6 +74,39 @@ describe("study exit", () => {
     expect(mockSubmitSelfAssessment).toHaveBeenCalledExactlyOnceWith("session-2", { rating: 4, comment: null })
     expect(mockRefresh).toHaveBeenCalledOnce()
     expect(vi.mocked(fetch).mock.calls.every(([url]) => url === "/wait-films/recovery-day-study-exit.svg")).toBe(true)
+  })
+
+  function saved(state: "pending" | "ready" | "failed"): AssessmentDebriefSnapshot {
+    return {
+      ...RATE,
+      studyExitUrl: "https://survey.example.test/return",
+      selfAssessment: {
+        session_id: "session-2", attempt_index: 2, study_exit: true, required: false,
+        recorded: { rating: 5, comment: null, recorded_at: "2026-12-31T00:00:00Z" },
+        score_state: state, overall_score_out_of_5: state === "ready" ? 3 : undefined,
+      },
+    }
+  }
+
+  it("waits after saving, then shows only the grade until the participant follows the link", async () => {
+    const view = render(<SessionFeedbackView sessionId="session-2" snapshot={saved("pending")} />)
+    expect(screen.getByText("Preparing your overall score")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+    expect(screen.queryByRole("radiogroup")).toBeNull()
+    await act(() => vi.advanceTimersByTimeAsync(3100))
+    expect(mockRefresh).toHaveBeenCalledOnce()
+    view.rerender(<SessionFeedbackView sessionId="session-2" snapshot={saved("ready")} />)
+    expect(screen.getByRole("main")).toHaveTextContent(/^Overall score3\/5Continue to survey$/)
+    expect(screen.getByRole("link", { name: "Continue to survey" })).toHaveAttribute("href", "https://survey.example.test/return")
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    expect(mockRefresh).toHaveBeenCalledOnce()
+  })
+
+  it("allows survey completion without inventing a grade on permanent failure", () => {
+    render(<SessionFeedbackView sessionId="session-2" snapshot={saved("failed")} />)
+    expect(screen.getByRole("alert")).toHaveTextContent("Scoring failed.")
+    expect(screen.getByRole("main")).not.toHaveTextContent("/5")
+    expect(screen.getByRole("link", { name: "Continue to survey" })).toHaveAttribute("href", "https://survey.example.test/return")
   })
 
   it("shows the rating read error with Refresh, then the form once a read succeeds", async () => {

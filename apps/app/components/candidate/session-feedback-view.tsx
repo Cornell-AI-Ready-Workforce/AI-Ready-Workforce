@@ -335,7 +335,9 @@ export function SessionFeedbackView({
     filmName,
     error: ["error", "retired"].includes(loadedSnapshot.state),
     retryable: loadedSnapshot.retryable === true,
-    waiting: (shown) => shown.state === "pending",
+    waiting: (shown) => shown.state === "pending" ||
+      (shown.state === "self_assessment" && shown.selfAssessment?.study_exit === true &&
+        shown.selfAssessment.score_state === "pending"),
     jobPath: `/api/candidate/${sessionId}/scoring-job`,
   })
   const shown = wait.shown.snapshot
@@ -358,7 +360,17 @@ export function SessionFeedbackView({
 
   const rating = snapshot.selfAssessment
   if (snapshot.state === "self_assessment" && rating?.study_exit) {
-    return <StudyExitSelfAssessment sessionId={sessionId} />
+    return (
+      <StudyExitSelfAssessment
+        sessionId={sessionId}
+        result={snapshot.studyExitUrl ? {
+          url: snapshot.studyExitUrl,
+          score: rating.overall_score_out_of_5,
+          pending: rating.score_state === "pending",
+          timedOut: wait.timedOut,
+        } : undefined}
+      />
+    )
   }
 
   if (snapshot.state === "pending" || snapshot.state === "self_assessment") {

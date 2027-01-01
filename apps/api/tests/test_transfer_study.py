@@ -1,4 +1,6 @@
-"""Two-arm panel study with a scored but unreported second task."""
+"""Two-arm panel study with a private report and a score-only exit."""
+import csv
+import io
 from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
@@ -6,12 +8,19 @@ import pytest
 
 from app.core.config import get_settings
 from app.core.security import issue_access_token
-from app.repositories.runtime import session_repository
+from app.db.session import SessionLocal
+from app.models.sessions import SessionModel
+from app.repositories.runtime import scoring_repository, session_repository
+from app.services import assessment_runs, score_job, steps_scoring
+from app.services.assessment_bonus import STEPS_LEVEL_COLUMNS
 from app.repositories.store import store
 from app.services import assessment_runs_assignment as assignment
 from app.services.assessment_runs_attempts import _ensure_next_assessment_attempt
 from app.services.org_directory import ensure_organization
 from submission_fixtures import persist_assessment_submission
+from test_score_results_columns import running_job
+from test_steps_score_job import PERSON, _calls, _served
+from test_steps_score_job import steps as steps
 from test_study_entry import CONNECT_IDS, _complete_task_one_feedback, _create_two_attempt_family
 
 
@@ -103,6 +112,12 @@ def test_transfer_study_round_trip(client, admin_headers, monkeypatch, arm):
     assert client.get(rating, headers=headers).json() == before
     result = client.post(rating, headers=headers, json={"rating": 3})
     assert result.status_code == 201, result.text
+    assert result.json()["score_state"] == "pending" and "overall_score_out_of_5" not in result.json()
+    with monkeypatch.context() as failed:
+        failed.setattr("app.services.assessment_runs._latest_score_job_for_session",
+                       lambda **_: {"status": "failed_permanent"})
+        unavailable = client.get(rating, headers=headers).json()
+        assert unavailable == {**result.json(), "score_state": "failed"}
     returned = urlsplit(result.json()["completion_redirect_url"])
     assert returned.netloc == "survey.example.test"
     assert parse_qs(returned.query) == {
@@ -119,3 +134,68 @@ def test_transfer_study_round_trip(client, admin_headers, monkeypatch, arm):
     assert client.get(f"{base}/debrief", headers=headers).json()["detail"] == "study_exit"
     assert client.post(f"{base}/feedback-reaction", headers=headers, json={"usefulness": "very"}).status_code == 409
     assert client.post(launch, json={"token": token}).json()["session_id"] == second_id
+
+
+@pytest.mark.parametrize("arm", ["self_reflection", "ai_feedback_chat"])
+def test_transfer_study_task_two_keeps_cards_private_and_releases_only_overall(steps, client, arm, monkeypatch):
+    from app.services.raw_content_retention import read_feedback_content
+
+    monkeypatch.setattr(assessment_runs, "transfer_study_redirect", lambda *_: "https://survey.example.test/return")
+    pair = steps(arm)
+    score_job._handle_score_session(running_job(session_repository.get_session(pair["t1"])))
+    assert (_served(pair["t1"]) is not None) == (arm == "ai_feedback_chat")
+    session = session_repository.get_session(pair["t2"])
+    session.policy["study_exit"] = True
+    session_repository.save_session(session)
+    job = running_job(session)
+    score_job._handle_score_session(job)
+    assert {row.purpose for row in _calls(session.id)} == {"steps_judge", "steps_cards"}
+    score = scoring_repository.get_report(session.id).score_result
+    content = read_feedback_content(tenant_id="tenant_a", session_id=str(session.id), instance_id=str(score.score_run_id))
+    assert content["debrief"]["card_check"] == {"status": "ok"}
+    assert len(content["debrief"]["fluency_sections"]) == 4
+    assert _served(session.id) is None
+    completed = session_repository.get_session(session.id)
+    assert completed.status == "scored"
+    assert steps_scoring.resumed_steps_report(job, completed, attempt_index=2) is not None
+    token = issue_access_token(role="candidate", user_id=PERSON, tenant_id="tenant_a").access_token
+    response = client.get(f"/v1/assessment-sessions/{session.id}/debrief", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 409 and response.json()["detail"] == "study_exit"
+    headers = {"Authorization": f"Bearer {token}"}
+    rating = f"/v1/assessment-sessions/{session.id}/self-assessment"
+    before = client.get(rating, headers=headers).json()
+    assert before["required"] and "overall_score_out_of_5" not in before and "score_state" not in before
+    saved = client.post(rating, headers=headers, json={"rating": 5}).json()
+    assert set(saved) == set(before) | {"score_state", "overall_score_out_of_5", "completion_redirect_url"}
+    assert saved["score_state"] == "ready"
+    assert saved["overall_score_out_of_5"] == content["debrief"]["overall_score_out_of_5"]
+    assert client.get(rating, headers=headers).json() == saved
+    assert client.get(f"/v1/assessment-sessions/{session.id}/debrief", headers=headers).status_code == 409
+    rows = list(csv.DictReader(io.StringIO(
+        assessment_runs.assessment_run_export_csv(run_id=UUID(pair["run"]), tenant_id="tenant_a"))))
+    assert len(rows) == 2
+    assert all(row["bonus_status"] == "not_improved" and all(row[col] for col in STEPS_LEVEL_COLUMNS) for row in rows)
+
+
+def test_private_study_cards_and_score_roll_back_together(steps, monkeypatch):
+    from app.repositories import feedback_content
+
+    pair = steps("self_reflection")
+    score_job._handle_score_session(running_job(session_repository.get_session(pair["t1"])))
+    session = session_repository.get_session(pair["t2"])
+    session.policy["study_exit"] = True
+    session_repository.save_session(session)
+    retain = feedback_content.retain_feedback_content
+
+    def interrupt(db, **kwargs):
+        assert retain(db, **kwargs)
+        db.flush()
+        raise RuntimeError("private_feedback_interrupted")
+
+    monkeypatch.setattr(feedback_content, "retain_feedback_content", interrupt)
+    with pytest.raises(RuntimeError, match="private_feedback_interrupted"):
+        score_job._handle_score_session(running_job(session))
+    assert scoring_repository.get_report(session.id) is None
+    assert _served(session.id) is None
+    with SessionLocal() as db:
+        assert not db.get(SessionModel, str(session.id)).feedback_instance_content

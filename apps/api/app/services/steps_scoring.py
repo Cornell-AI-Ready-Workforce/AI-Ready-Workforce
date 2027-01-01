@@ -16,7 +16,7 @@ A failed card call before the last attempt fails the job with
 steps_cards_call_failed, which the worker retries; a card call stopped by the job deadline fails it
 with job_runtime_exceeded. Any other CardsError, or a failed or deadline-stopped call on the last
 attempt, serves the levels with empty cards and card_check "failed". A self_reflection
-Task 1 and a transfer study exit get no cards and no served feedback. Each gateway reply that names its model leaves one
+Task 1 skips cards. A transfer study exit keeps its cards private. Each gateway reply that names its model leaves one
 llm_calls row without prompt or answer text, so no certainty or confidence value reaches
 llm_calls. The row is priced from its token counts with the LIVE provider's catalog.
 """
@@ -66,7 +66,7 @@ from app.schemas.score_protocols import (
 )
 from app.schemas.sessions import Session
 from app.services.feedback_assistant import CARD_REWRITE_REQUEST
-from app.services.score_publication import feedback_required
+from app.services.score_publication import feedback_required, write_feedback_cards
 from app.services.feedback_instances import first_served_feedback, serve_feedback_instance
 from app.services.feedback_labels import feedback_labels_from_snapshot
 from app.services.feedback_prose import WRITING_STANDARD
@@ -201,7 +201,7 @@ def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument
 
 
 def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[ScoreResult, Interpretation, dict[str, Any] | None]:
-    """The steps_v1 result of one live score attempt and the content to serve (None: serve nothing)."""
+    """The steps_v1 result and any feedback content. Study exits keep the content private."""
     from app.services.assessment_runs import _steps_prior_record, _session_feedback_condition
     from app.services.score_job_lifecycle import _persist_score_job_stage
 
@@ -264,8 +264,7 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
     kind = "four dimension levels" if len(order) == 4 else "levels of " + ", ".join(order)
     interpretation = Interpretation(summary=f"steps_v1 {label}: {kind} from binary steps.")
     condition = _session_feedback_condition(session)
-    if not feedback_required(feedback_condition=condition, attempt_index=records.task,
-                             study_exit=session.policy.get("study_exit", False)):
+    if not write_feedback_cards(feedback_condition=condition, attempt_index=records.task):
         return result, interpretation, None
     _persist_score_job_stage(job, "summarizing")
     cards = _write_cards(scored, resolved, records, session.instrument_snapshot, context, job, wording)
@@ -317,7 +316,7 @@ def resumed_steps_report(job: JobRunModel, session: Session, *, attempt_index: i
     """The persisted report of this job's current run, when an earlier attempt of the job wrote it.
 
     None means score afresh: no earlier attempt of this job finished a run, or it stopped before
-    it served the feedback, whose cards only the served content holds. A run whose feedback is
+    it served required feedback. Private cards commit with the score. A run whose required feedback is
     still unserved after the session left "submitted" fails with steps_feedback_not_served.
     """
     from app.services.assessment_runs import _session_feedback_condition

@@ -10,7 +10,7 @@ from aiw_scoring.engine_api import (
     check_facts, facts_overlay, prepare_session, project_dimension, restore_dimension, score_session,
 )
 
-from app.services.score_publication import feedback_required
+from app.services.score_publication import write_feedback_cards
 from app.services import steps_checkpoint_store as checkpoints
 from app.services.steps_checkpoint_binding import binding_manifest, evidence_digest
 
@@ -25,9 +25,8 @@ def judge_steps(*, job: Any, inputs: Any, run_id: str, resolved: Any, records: A
     transport = steps.open_steps_transport(context=context)
     effective = check_facts(resolved.rubric, records.task, resolved.facts[records.task], facts_overlay(resolved.rubric.binding))
     prepared = prepare_session(records, rubric=resolved.rubric, effective=effective, dimension_order=order, task1=task1)
-    no_cards = not feedback_required(
+    no_cards = not write_feedback_cards(
         feedback_condition=_session_feedback_condition(inputs.session), attempt_index=records.task,
-        study_exit=inputs.session.policy.get("study_exit", False),
     )
     evidence = ({"cards": "not_served"} if no_cards else
                 steps.cards_evidence(inputs.session.instrument_snapshot, records, resolved.facts[records.task]))

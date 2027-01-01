@@ -1,6 +1,6 @@
 # Live steps scoring
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2026-12-31
 
 ## Task 2 launch
 
@@ -9,6 +9,12 @@ For `ai_feedback` and `ai_feedback_chat`, it also requires the `feedback_instanc
 event. A direct launch returns HTTP 409 with `task1_feedback_pending` while the
 cards are pending. The `self_reflection` group has no Task 1 cards. Its bonus
 check still requires the Task 1 score when the improvement bonus is enabled.
+
+## Transfer study exit
+
+Both Task 2 arms run the card writer. The [score transaction](../apps/api/app/services/score_job_reports.py) stores private feedback in the session’s retained feedback content under the score run ID. The same opt-in and purge rules apply as for served feedback. A retry can reuse the committed score without a served instance. The worker emits no `feedback_instance_served` event, so the cards cannot open feedback chat.
+
+The debrief stays closed. Only a recorded self-assessment releases the score state and survey URL. A ready score adds the rounded four-dimension mean, using the Task 1 rule. The self-assessment response contains no report details.
 
 ## Score history in the evidence packet
 

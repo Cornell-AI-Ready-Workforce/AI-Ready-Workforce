@@ -226,14 +226,16 @@ describe("candidate feedback page", () => {
     expect(screen.getByText(`feedback state: ${snapshot.state}`)).toBeInTheDocument()
   })
 
-  it("returns a saved study exit to the survey", async () => {
+  it("keeps a saved study exit on the page for the overall score", async () => {
     mockLoadAssessmentDebrief.mockResolvedValue({
       state: "self_assessment",
       studyExitUrl: "https://survey.example.test/return",
     })
-    await expect(SessionFeedbackPage({
+    render(await SessionFeedbackPage({
       params: Promise.resolve({ id: "session-1" }), searchParams: Promise.resolve({}),
-    })).rejects.toThrow("NEXT_REDIRECT:https://survey.example.test/return")
+    }))
+    expect(screen.getByText("feedback state: self_assessment")).toBeInTheDocument()
+    expect(mockRedirect).not.toHaveBeenCalled()
   })
 
   it("forwards Task 1 feedback to the launched Task 2 session", async () => {

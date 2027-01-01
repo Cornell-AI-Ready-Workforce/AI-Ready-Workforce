@@ -22,14 +22,15 @@ def evaluate_and_persist(
     score_run_id = attempt.id
     resumed_report = attempt.resumed_report
     score_persisted = resumed_report is not None
-    served_content: dict[str, Any] | None = None
+    content: dict[str, Any] | None = None
     try:
         if resumed_report is not None:
             score_result, interpretation = resumed_report.score_result, resumed_report.interpretation
         else:
             from app.services.steps_scoring import score_steps
 
-            score_result, interpretation, served_content = score_steps(job, inputs, score_run_id)
+            score_result, interpretation, content = score_steps(job, inputs, score_run_id)
+        private = session.policy.get("study_exit", False)
         score_result.score_run_id = UUID(score_run_id)
         score_result, materialization = persist_score_report(
             job,
@@ -38,13 +39,14 @@ def evaluate_and_persist(
             score_result,
             interpretation,
             score_persisted=score_persisted,
+            private_feedback=content if private else None,
         )
         score_persisted = True
-        if served_content is not None:
+        if content is not None and not private:
             # The served instance pins the cards to this run before the session reads "scored".
             from app.services.steps_scoring import serve_steps_feedback
 
-            serve_steps_feedback(job, session, score_result, served_content)
+            serve_steps_feedback(job, session, score_result, content)
     except Exception:
         if not score_persisted:
             complete_score_run(

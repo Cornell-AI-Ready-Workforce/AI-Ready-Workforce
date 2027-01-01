@@ -54,11 +54,16 @@ from app.services.fluency_framework import (
     FLUENCY_DIMENSIONS,
 )
 from app.services.feedback_instances import first_served_feedback
-from app.services.score_publication import job_error_fields, score_publication, session_score_publication
+from app.services.score_publication import (
+    _latest_score_job_for_session,
+    job_error_fields,
+    score_publication,
+    session_score_publication,
+)
 from app.services.retired_score_guard import refuse_retired_session
 from app.services.run_export_inputs import export_inputs
 from app.services.assessment_bonus import STEPS_LEVEL_COLUMNS, export_cells
-from app.services.steps_feedback import steps_reflection_fields
+from app.services.steps_feedback import overall_out_of_5, steps_reflection_fields
 from app.services.assessment_reflection_values import _event_timestamp, _reflection_answers
 from app.services import cohort_report, reviewer_agreement
 from app.repositories.runtime import (
@@ -364,21 +369,6 @@ def assessment_event_coverage(events: list[dict[str, Any]]) -> tuple[float, list
 
 def assessment_expected_event_groups() -> list[str]:
     return list(ASSESSMENT_EVENT_GROUPS)
-
-
-def _latest_score_job_for_session(*, session_id: UUID, tenant_id: str, preferred_job_id: str | None = None) -> dict[str, Any] | None:
-    if preferred_job_id:
-        try:
-            preferred = store.job_runs.get(UUID(str(preferred_job_id)))
-        except ValueError:
-            preferred = None
-        if preferred is not None and preferred.get("tenant_id") == tenant_id:
-            return preferred
-
-    candidates = store.job_runs.values_where(
-        tenant_id=tenant_id, job_type="score", target_type="session", target_id=str(session_id),
-    )
-    return max(candidates, key=lambda item: str(item.get("created_at") or "")) if candidates else None
 
 
 def _participant_from_payload(
@@ -1730,9 +1720,20 @@ def _self_assessment_status(
         and any(event.get("event_type") == "self_reflection_submitted" for event in events)
     )
     study_exit = bool(session.policy.get("study_exit"))
+    score_state, overall = None, None
+    if study_exit and recorded_event:
+        report = scoring_repository.get_report(session.id)
+        if report is not None:
+            overall = overall_out_of_5(report.score_result)
+            score_state = "ready" if overall is not None else "failed"
+        else:
+            job = _latest_score_job_for_session(session_id=session.id, tenant_id=session.tenant_id)
+            score_state = "failed" if job and job.get("status") == "failed_permanent" else "pending"
     return SelfAssessmentStatus(
         session_id=session.id,
         study_exit=study_exit,
+        score_state=score_state,
+        overall_score_out_of_5=overall,
         completion_redirect_url=(
             (survey_url or transfer_study_redirect(session, participant_payload)) if study_exit and recorded_event else None
         ),
