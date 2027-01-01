@@ -48,10 +48,12 @@ type Pairing = {
 
 // The element is the start tag written at index: its name and attribute names.
 // The scan lowercases every letter; the parsers lowercase only ASCII ones.
+// The names compare in any order: Firefox 115 puts attributes that map to
+// style, such as lang, after the others.
 function writtenAt(element: Element, tags: SourceTags, index: number | undefined): boolean {
   const written = index === undefined ? undefined : tags.starts[index]
   return written !== undefined && written.name === element.localName.toLowerCase() &&
-    written.names.join() === Array.from(element.attributes, (attribute) => attribute.name.toLowerCase()).join()
+    [...written.names].sort().join() === Array.from(element.attributes, (attribute) => attribute.name.toLowerCase()).sort().join()
 }
 
 function pairs(element: Element, tags: SourceTags, next: Pairing): boolean {
@@ -68,8 +70,15 @@ function pairs(element: Element, tags: SourceTags, next: Pairing): boolean {
  * as a reopened link, keeping their content in place.
  */
 function convertElement(element: Element, tags: SourceTags, next: Pairing): OutputElement {
-  const converted = createElement(asciiLower(element.localName), Array.from(element.attributes, (attribute): [string, string] => [asciiLower(attribute.name), attribute.value]))
-  if (pairs(element, tags, next)) {
+  const attributes = Array.from(element.attributes, (attribute): [string, string] => [asciiLower(attribute.name), attribute.value])
+  const paired = pairs(element, tags, next)
+  if (paired) {
+    // The canonical file keeps the written order.
+    const { names } = tags.starts[next.index]
+    attributes.sort(([a], [b]) => names.indexOf(a.toLowerCase()) - names.indexOf(b.toLowerCase()))
+  }
+  const converted = createElement(asciiLower(element.localName), attributes)
+  if (paired) {
     converted.bare = tags.starts[next.index].bare
     next.indexes.set(converted, next.index)
     next.index += 1
