@@ -1,10 +1,10 @@
 # AWS synthetic staging deployment
 
-Last verified: 2026-12-28
+Last verified: 2027-01-01
 
 Staging runs synthetic data only on ECS/Fargate without high availability.
 Two Terraform roots define the AWS foundation. JSON templates define ECS
-workloads, schedules and rollouts.
+workloads, schedules and rollouts. The API and worker run without email delivery.
 
 Both `staging_smoke.py` modes require a valid audit chain, SLO status `ok`
 and an empty stale lease list.
@@ -74,7 +74,6 @@ Environment secrets
 
 Environment variables
 
-- `AIW_SES_IDENTITY_DOMAIN` holds the verified SES identity domain.
 - `AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN` holds the domain of the configured platform operators.
 - `AIW_OPEN_ENTRY_ORG_SLUG` selects the public tryout organization.
 - `AIW_LEGACY_DOCUMENT_ACCENT` holds the retired accent name stored in older document looks.
@@ -84,7 +83,7 @@ Environment variables
 `deploy/aws/.env` keys for local releases
 
 - `AIW_AWS_ACCOUNT_ID` holds the 12-digit AWS account ID. The script stops before checking AWS login if it is missing.
-- Set `AIW_SES_IDENTITY_DOMAIN` and `AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN` to the same values as the staging environment variables.
+- Set `AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN` to the value in the staging environment.
 - Set `AIW_OPEN_ENTRY_ORG_SLUG`, `AIW_STUDY_ENTRY_TENANT_ID`, and `AIW_STUDY_ENTRY_RUN_ID` to the same values as in the staging environment.
 - Local `verify` requires `AIW_API_BASE_URL` for the API version and `AIW_APP_BASE_URL` for the app front door.
 - `AIW_STUDY_COMPLETION_REDIRECT_URL` holds the study completion survey URL. The local render stage fails if it is missing.

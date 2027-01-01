@@ -148,11 +148,6 @@ def test_service_task_definition_render_selects_only_api_worker_and_app(tmp_path
         "\n".join(
             (
                 "AIW_AWS_ACCOUNT_ID=210987654321",
-                (
-                    "AIW_SES_IDENTITY_ARN=arn:aws:ses:us-east-1:"
-                    "210987654321:identity/mail.aiw.test"
-                ),
-                "AIW_EMAIL_PROVIDER=ses",
                 "AIW_MODEL_PROVIDER=litellm",
             )
         ),
@@ -202,11 +197,6 @@ def test_service_task_definition_render_selects_requested_components(
         "\n".join(
             (
                 "AIW_AWS_ACCOUNT_ID=210987654321",
-                (
-                    "AIW_SES_IDENTITY_ARN=arn:aws:ses:us-east-1:"
-                    "210987654321:identity/mail.aiw.test"
-                ),
-                "AIW_EMAIL_PROVIDER=ses",
                 "AIW_MODEL_PROVIDER=litellm",
             )
         ),

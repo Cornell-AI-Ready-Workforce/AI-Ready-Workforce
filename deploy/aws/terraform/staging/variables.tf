@@ -100,19 +100,6 @@ variable "acm_certificate_arn" {
   type        = string
 }
 
-variable "ses_identity_arn" {
-  description = "Exact verified SES identity allowed to send staging transactional email."
-  type        = string
-
-  validation {
-    condition = can(regex(
-      "^arn:aws:ses:${var.aws_region}:${var.aws_account_id}:identity/[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$",
-      var.ses_identity_arn,
-    ))
-    error_message = "ses_identity_arn must be an exact SES domain identity ARN in aws_account_id and aws_region."
-  }
-}
-
 variable "cost_anomaly_threshold_usd" {
   description = "Immediate SNS alert threshold for absolute anomaly impact."
   type        = number

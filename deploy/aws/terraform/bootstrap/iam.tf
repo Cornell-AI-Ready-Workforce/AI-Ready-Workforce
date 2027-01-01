@@ -162,12 +162,6 @@ data "aws_iam_policy_document" "staging_task_boundary" {
     actions   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
     resources = ["*"]
   }
-
-  statement {
-    sid       = "SendTransactionalEmailWithSes"
-    actions   = ["ses:SendEmail"]
-    resources = [var.ses_identity_arn]
-  }
 }
 
 resource "aws_iam_policy" "staging_task_boundary" {

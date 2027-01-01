@@ -39,9 +39,6 @@ RUNTIME_TASK_ROLE = (
     f"arn:aws:iam::{ACCOUNT_ID}:role/aiw-staging-runtime-task"
 )
 APP_TASK_ROLE = f"arn:aws:iam::{ACCOUNT_ID}:role/aiw-staging-app-task"
-SES_IDENTITY_ARN = (
-    f"arn:aws:ses:{REGION}:{ACCOUNT_ID}:identity/mail.aiw.test"
-)
 
 
 def _write_task_definition(
@@ -199,7 +196,6 @@ def _derive(
         ),
         git_sha=GIT_SHA,
         build_id=BUILD_ID,
-        ses_identity_arn=SES_IDENTITY_ARN,
         release_tag=release_tag,
         env_deviations=env_deviations,
     )
@@ -269,53 +265,6 @@ def test_inherited_display_name_cannot_replace_service_commands(tmp_path):
         assert environment["AIW_DEDICATED_TENANT_DISPLAY_NAME"] == display_name
 
 
-def test_service_release_rejects_sender_outside_preserved_ses_identity(
-    tmp_path,
-):
-    paths = _task_definition_files(tmp_path)
-    for service in ("api", "worker"):
-        document = _task_document(paths[service])
-        environment = _primary_container(document, service)["environment"]
-        next(
-            item
-            for item in environment
-            if item["name"] == "AIW_EMAIL_FROM"
-        )["value"] = "invites@other.aiw.test"
-        _write_task_document(paths[service], document)
-    values = derive_service_release_env(
-        api_task_definition=paths["api"],
-        worker_task_definition=paths["worker"],
-        app_task_definition=paths["app"],
-        aws_account_id=ACCOUNT_ID,
-        aws_region=REGION,
-        api_image=(
-            f"{ACCOUNT_ID}.dkr.ecr.{REGION}.amazonaws.com/"
-            f"aiw-api:{GIT_SHA}"
-        ),
-        app_image=(
-            f"{ACCOUNT_ID}.dkr.ecr.{REGION}.amazonaws.com/"
-            f"aiw-app:{GIT_SHA}"
-        ),
-        git_sha=GIT_SHA,
-        build_id=BUILD_ID,
-        ses_identity_arn=SES_IDENTITY_ARN,
-    )
-    output = tmp_path / "release.env"
-    write_env_file(output, values)
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match=(
-            "AIW_EMAIL_FROM domain must match "
-            "AIW_SES_IDENTITY_ARN domain"
-        ),
-    ):
-        render_templates(
-            env_file=output,
-            service_task_definitions_only=True,
-        )
-
-
 @pytest.mark.parametrize("release_tag", [None, "v0.8.1"])
 def test_release_env_derives_live_nonsecret_config_and_overrides_release(
     tmp_path,
@@ -351,8 +300,6 @@ def test_release_env_derives_live_nonsecret_config_and_overrides_release(
             GIT_SHA,
             "--build-id",
             BUILD_ID,
-            "--ses-identity-arn",
-            SES_IDENTITY_ARN,
             "--output",
             str(output),
             *(["--release-tag", release_tag] if release_tag else []),
@@ -367,7 +314,6 @@ def test_release_env_derives_live_nonsecret_config_and_overrides_release(
     assert values["AIW_GIT_SHA"] == GIT_SHA
     assert values["AIW_BUILD_ID"] == BUILD_ID
     assert values["AIW_RELEASE_TAG"] == (release_tag or "")
-    assert values["AIW_SES_IDENTITY_ARN"] == SES_IDENTITY_ARN
     assert values["AIW_ECS_EXECUTION_ROLE_ARN"] == EXECUTION_ROLE
     assert values["AIW_DATABASE_URL_SECRET_ARN"] == _secret(
         "database-url"
@@ -763,3 +709,18 @@ def test_release_env_rejects_a_different_secret_with_shared_name_prefix(
         ),
     ):
         _derive(paths)
+
+
+def test_service_release_drops_prior_email_settings(tmp_path):
+    paths = _task_definition_files(tmp_path)
+    retired = {"AIW_EMAIL_PROVIDER", "AIW_EMAIL_FROM", "AIW_SES_REGION"}
+    for service in ("api", "worker"):
+        doc = _task_document(paths[service])
+        container = _primary_container(doc, service)
+        container["environment"].extend([
+            {"name": "AIW_EMAIL_PROVIDER", "value": "ses"},
+            {"name": "AIW_EMAIL_FROM", "value": "invites@mail.aiw.test"},
+            {"name": "AIW_SES_REGION", "value": REGION},
+        ])
+        _write_task_document(paths[service], doc)
+    assert retired.isdisjoint(_derive(paths))

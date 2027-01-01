@@ -36,7 +36,6 @@ def use_empty_fast_lane_env(monkeypatch, tmp_path):
 def fake_fast_lane_account(monkeypatch, tmp_path):
     use_empty_fast_lane_env(monkeypatch, tmp_path)
     monkeypatch.setenv("AIW_AWS_ACCOUNT_ID", "123456789012")
-    monkeypatch.setenv("AIW_SES_IDENTITY_DOMAIN", "mail.aiw.test")
 
 
 @pytest.fixture
@@ -76,9 +75,6 @@ def _runtime_environment(application_name: str) -> dict[str, str]:
         "AIW_OBJECT_STORAGE_BUCKET": "aiw-staging-operations-210987654321",
         "AIW_OBJECT_STORAGE_REGION": REGION,
         "AIW_ANALYTICS_DELIVERY_MODE": "disabled",
-        "AIW_EMAIL_PROVIDER": "ses",
-        "AIW_SES_REGION": REGION,
-        "AIW_EMAIL_FROM": "invites@mail.aiw.test",
         "AIW_APP_BASE_URL": "https://app.aiw.test",
     }
     return values

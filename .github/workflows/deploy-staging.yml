@@ -171,7 +171,6 @@ jobs:
       RELEASE_SHA: ${{ needs.validate.outputs.release_sha }}
       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
       AWS_REGION: us-east-1
-      SES_IDENTITY_ARN: arn:aws:ses:us-east-1:${{ secrets.AWS_ACCOUNT_ID }}:identity/${{ vars.AIW_SES_IDENTITY_DOMAIN }}
       BUILD_ID: git-${{ needs.validate.outputs.release_sha }}
       API_LOCAL_IMAGE: aiw-api:${{ needs.validate.outputs.release_sha }}-preauth
       APP_LOCAL_IMAGE: aiw-app:${{ needs.validate.outputs.release_sha }}-preauth
@@ -223,7 +222,6 @@ jobs:
           persist-credentials: false
       - name: Require staging settings
         env:
-          AIW_SES_IDENTITY_DOMAIN: ${{ vars.AIW_SES_IDENTITY_DOMAIN }}
           AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN: ${{ vars.AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN }}
           AIW_OPEN_ENTRY_ORG_SLUG: ${{ vars.AIW_OPEN_ENTRY_ORG_SLUG }}
           AIW_LEGACY_DOCUMENT_ACCENT: ${{ vars.AIW_LEGACY_DOCUMENT_ACCENT }}
@@ -656,7 +654,6 @@ jobs:
             --app-task-definition "$RUNNER_TEMP/prior-app-task-definition.json" \
             --aws-account-id "$AWS_ACCOUNT_ID" \
             --aws-region "$AWS_REGION" \
-            --ses-identity-arn "$SES_IDENTITY_ARN" \
             --api-image "$registry/aiw-api:${RELEASE_SHA}" \
             --app-image "$registry/aiw-app:${RELEASE_SHA}" \
             --git-sha "$RELEASE_SHA" \

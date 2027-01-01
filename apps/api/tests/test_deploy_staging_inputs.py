@@ -6,25 +6,8 @@ import pytest
 from test_deploy_staging_workflow import ROOT, SCHEMA_ACK_SCRIPT, _workflow
 
 
-def test_release_derivation_uses_the_verified_staging_ses_identity() -> None:
-    workflow = _workflow()
-    deploy = workflow["jobs"]["deploy"]
-
-    assert deploy["env"]["SES_IDENTITY_ARN"] == (
-        "arn:aws:ses:us-east-1:${{ secrets.AWS_ACCOUNT_ID }}:"
-        "identity/${{ vars.AIW_SES_IDENTITY_DOMAIN }}"
-    )
-    render = next(
-        step
-        for step in deploy["steps"]
-        if step.get("name") == "Derive and render selected service task definitions"
-    )["run"]
-    assert '--ses-identity-arn "$SES_IDENTITY_ARN"' in render
-
-
 REQUIRED_SETTINGS = {
     "AWS_ACCOUNT_ID": "123456789012",
-    "AIW_SES_IDENTITY_DOMAIN": "mail.example.com",
     "AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN": "example.com",
     "AIW_OPEN_ENTRY_ORG_SLUG": "example-org",
     "AIW_STUDY_ENTRY_RUN_ID": "example-run",

@@ -284,12 +284,6 @@ data "aws_iam_policy_document" "runtime_task" {
     actions   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
     resources = ["*"]
   }
-
-  statement {
-    sid       = "SendTransactionalEmailWithSes"
-    actions   = ["ses:SendEmail"]
-    resources = [var.ses_identity_arn]
-  }
 }
 
 resource "aws_iam_role_policy" "runtime_task" {

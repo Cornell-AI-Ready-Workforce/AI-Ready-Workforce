@@ -31,12 +31,6 @@
       "Resource": "*"
     },
     {
-      "Sid": "SendTransactionalEmailWithSes",
-      "Effect": "Allow",
-      "Action": "ses:SendEmail",
-      "Resource": "${AIW_SES_IDENTITY_ARN}"
-    },
-    {
       "Sid": "UseTenantExportKmsKey",
       "Effect": "Allow",
       "Action": [

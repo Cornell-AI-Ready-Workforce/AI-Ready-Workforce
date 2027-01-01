@@ -7,7 +7,6 @@ if [[ ! "${AWS_ACCOUNT_ID:-}" =~ ^[0-9]{12}$ ]]; then
 fi
 
 for setting in \
-  AIW_SES_IDENTITY_DOMAIN \
   AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN \
   AIW_OPEN_ENTRY_ORG_SLUG \
   AIW_LEGACY_DOCUMENT_ACCENT \

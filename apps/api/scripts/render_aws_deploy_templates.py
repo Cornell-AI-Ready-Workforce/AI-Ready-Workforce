@@ -50,15 +50,6 @@ AWS_SUBNET_ID_PATTERN = re.compile(r"^subnet-[0-9a-fA-F]{8,}$")
 AWS_SECURITY_GROUP_ID_PATTERN = re.compile(r"^sg-[0-9a-fA-F]{8,}$")
 AWS_S3_BUCKET_PATTERN = re.compile(r"^(?!\d+\.\d+\.\d+\.\d+$)[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
 AWS_ROUTE53_HOSTED_ZONE_ID_PATTERN = re.compile(r"^(?:/hostedzone/)?Z[A-Z0-9]{4,}$")
-SES_IDENTITY_DOMAIN_PATTERN = re.compile(
-    r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
-    r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$",
-    re.IGNORECASE,
-)
-SES_FROM_EMAIL_PATTERN = re.compile(
-    rf"^[^@\s]+@(?P<domain>{SES_IDENTITY_DOMAIN_PATTERN.pattern[1:-1]})$",
-    re.IGNORECASE,
-)
 TASK_DEFINITION_FAMILY_BY_KEY: dict[str, str] = {
     "AIW_MIGRATIONS_TASK_DEFINITION_ARN": "aiw-dedicated-migrations",
     "AIW_RUNTIME_ROLE_PROVISION_TASK_DEFINITION_ARN": "aiw-dedicated-runtime-role-provision",
@@ -85,7 +76,6 @@ FIRST_BOOT_TASK_DEFINITION_KEYS = frozenset(
 
 ARN_SERVICE_BY_KEY: dict[str, str] = {
     "AIW_ACM_CERTIFICATE_ARN": "acm",
-    "AIW_SES_IDENTITY_ARN": "ses",
     "AIW_ECR_KMS_KEY_ARN": "kms",
     "AIW_ECS_CLUSTER_ARN": "ecs",
     "AIW_ECS_EXECUTION_ROLE_ARN": "iam",
@@ -133,7 +123,6 @@ ARN_SERVICE_BY_KEY: dict[str, str] = {
 }
 ARN_RESOURCE_PREFIX_BY_KEY: dict[str, tuple[str, ...]] = {
     "AIW_ACM_CERTIFICATE_ARN": ("certificate/",),
-    "AIW_SES_IDENTITY_ARN": ("identity/",),
     "AIW_PUBLIC_ALB_ARN": ("loadbalancer/app/",),
     "AIW_HTTPS_LISTENER_ARN": ("listener/app/",),
     "AIW_RDS_INSTANCE_ARN": ("db:", "cluster:"),
@@ -187,10 +176,7 @@ def render_templates(
     deviations = read_render_env_deviations(file_values.get("AIW_SERVICE_ENV_DEVIATIONS", "[]"))
     if deviations and not service_task_definitions_only:
         raise AwsTemplateRenderError("env deviations require --service-task-definitions-only")
-    email_provider = str(env_values.get("AIW_EMAIL_PROVIDER", "")).strip().lower()
     validate_sign_on(env_values)
-    if email_provider != "ses":
-        raise AwsTemplateRenderError("AIW_EMAIL_PROVIDER=ses is required for AWS staging")
     rendered: list[RenderedTemplate] = []
     failures: list[str] = []
     provider = str(env_values.get("AIW_MODEL_PROVIDER", "")).strip().lower()
@@ -216,17 +202,7 @@ def render_templates(
     ):
         raise AwsTemplateRenderError(owner_error)
     if service_task_definitions_only:
-        required_env_names.update(
-            {"AIW_AWS_ACCOUNT_ID", "AIW_SES_IDENTITY_ARN"}
-        )
-    else:
-        required_env_names.add("AIW_SES_IDENTITY_ARN")
-        if (
-            task_definitions_only
-            and not allow_placeholder_values
-            and not str(env_values.get("AIW_SES_IDENTITY_ARN", "")).strip()
-        ):
-            failures.append("deploy preflight: missing AIW_SES_IDENTITY_ARN")
+        required_env_names.add("AIW_AWS_ACCOUNT_ID")
     if not task_definitions_only and not service_task_definitions_only:
         required_env_names.update(FIRST_BOOT_TASK_DEFINITION_KEYS)
         for name in sorted(FIRST_BOOT_TASK_DEFINITION_KEYS):
@@ -437,34 +413,7 @@ def _validate_private_deploy_env(env_values: dict[str, str], required_env_names:
             failures.append("AIW_BUILD_ID must be a real release/build identifier")
         elif key == "AIW_GIT_SHA" and placeholder_value(value):
             failures.append("AIW_GIT_SHA must be a real immutable git sha")
-    if {
-        "AIW_SES_IDENTITY_ARN",
-        "AIW_EMAIL_FROM",
-    }.issubset(required_env_names):
-        failures.extend(_validate_ses_sender_identity(env_values))
     return failures
-
-
-def _validate_ses_sender_identity(env_values: dict[str, str]) -> list[str]:
-    identity_arn = str(env_values.get("AIW_SES_IDENTITY_ARN", "")).strip()
-    sender = str(env_values.get("AIW_EMAIL_FROM", "")).strip()
-    arn_match = AWS_ARN_PATTERN.fullmatch(identity_arn)
-    identity_domain = ""
-    if arn_match is not None:
-        resource = arn_match.group("resource")
-        if resource.startswith("identity/"):
-            identity_domain = resource.removeprefix("identity/")
-    if not SES_IDENTITY_DOMAIN_PATTERN.fullmatch(identity_domain):
-        return ["AIW_SES_IDENTITY_ARN must name an exact domain identity"]
-    sender_match = SES_FROM_EMAIL_PATTERN.fullmatch(sender)
-    if sender_match is None:
-        return ["AIW_EMAIL_FROM must be a plain sender email address"]
-    if sender_match.group("domain").casefold() != identity_domain.casefold():
-        return [
-            "AIW_EMAIL_FROM domain must match "
-            "AIW_SES_IDENTITY_ARN domain"
-        ]
-    return []
 
 
 def _validate_arn(

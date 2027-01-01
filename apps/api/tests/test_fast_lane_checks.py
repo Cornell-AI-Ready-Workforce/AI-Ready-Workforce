@@ -226,13 +226,6 @@ def test_missing_one_shot_names_the_overlay_file_before_authentication(tmp_path)
     assert "unexpected authmux" not in result.stderr
 
 
-def test_render_requires_the_ses_identity_domain_before_authentication(tmp_path):
-    result = _run_lane(tmp_path, "render", "", {"AIW_SES_IDENTITY_DOMAIN": ""})
-    assert result.returncode == 1
-    assert "AIW_SES_IDENTITY_DOMAIN" in result.stderr
-    assert "unexpected authmux" not in result.stderr
-
-
 @pytest.mark.parametrize("stage", [
     "push", "scan", "render", "register", "roll", "roll-api-worker", "roll-app",
     "reissue", "schema-one-shot-library-org-read", "scale-worker-1", "scale-api-2",

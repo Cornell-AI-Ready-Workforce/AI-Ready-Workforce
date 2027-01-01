@@ -164,10 +164,6 @@ not in `.tfvars`. The single documented staging exception is the Valkey AUTH
 token: Terraform needs it to configure ElastiCache and assemble the `rediss://`
 URL, so the token is present in KMS-encrypted Terraform state.
 
-SES uses the ECS task role rather than a provider secret. Both Terraform roots
-receive the exact verified SES identity ARN; the task boundary and runtime role
-grant only `ses:SendEmail` on that identity.
-
 ## Promotion checklist
 
 This root is not approved for real participants. Before promotion:

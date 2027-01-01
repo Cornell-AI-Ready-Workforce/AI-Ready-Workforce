@@ -20,7 +20,6 @@ variables {
   app_domain_name          = "staging.example.com"
   api_domain_name          = "api.staging.example.com"
   acm_certificate_arn      = "arn:aws:acm:us-east-1:123456789012:certificate/test"
-  ses_identity_arn         = "arn:aws:ses:us-east-1:123456789012:identity/mail.example.com"
   alert_notification_email = "test@example.com"
   alb_ingress_cidrs        = ["203.0.113.10/32"]
 }

@@ -324,44 +324,20 @@ def test_aws_template_render_rejects_missing_required_variable(tmp_path):
         )
 
 
-@pytest.mark.parametrize("provider", ["", "resend"])
-def test_aws_template_render_requires_ses(
-    tmp_path,
-    provider,
-):
-    env_file = _strict_env_file(tmp_path)
-    _replace_env_value(env_file, "AIW_EMAIL_PROVIDER", provider)
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match="AIW_EMAIL_PROVIDER=ses is required for AWS staging",
-    ):
-        render_templates(
-            deploy_dir=AWS_DEPLOY,
-            env_file=env_file,
-            allow_placeholder_values=False,
-        )
-
-def test_ses_template_render_grants_only_exact_identity(tmp_path):
-    env_file = _strict_env_file(tmp_path)
-
+def test_staging_has_no_email_provider_or_sending_permission(tmp_path):
     rendered = render_templates(
         deploy_dir=AWS_DEPLOY,
-        env_file=env_file,
+        env_file=_strict_env_file(tmp_path),
         allow_placeholder_values=False,
     )
-
-    policy = _rendered_json(
-        rendered,
-        "iam/ecs-task-role-permissions.json",
-    )
-    statements = {item["Sid"]: item for item in policy["Statement"]}
-    send_email = statements["SendTransactionalEmailWithSes"]
-    assert send_email["Action"] == "ses:SendEmail"
-    assert send_email["Resource"] == (
-        "arn:aws:ses:us-east-1:210987654321:"
-        "identity/mail.aiw-demo.ai-ready-workforce.test"
-    )
+    for name in ("api", "worker"):
+        task = _rendered_json(rendered, f"ecs/task-definitions/{name}.json")
+        for container in task["containerDefinitions"]:
+            for field in ("environment", "secrets"):
+                assert not any(item["name"].startswith(("AIW_EMAIL_", "AIW_SES_", "AIW_RESEND_"))
+                               for item in container.get(field, []))
+    policy = _rendered_json(rendered, "iam/ecs-task-role-permissions.json")
+    assert "ses:" not in json.dumps(policy)
 
 
 def test_aws_template_render_rejects_latest_image_tags(tmp_path):
@@ -432,37 +408,12 @@ def test_api_and_worker_inject_shared_redis_url_secret():
         assert sources.get("AIW_REDIS_URL") == "${AIW_REDIS_URL_SECRET_ARN}"
 
 
-def test_terraform_ses_permissions_are_identity_scoped_without_resend_secrets():
-    bootstrap = TERRAFORM_ROOT / "bootstrap"
-    staging = TERRAFORM_ROOT / "staging"
-    bootstrap_variables = (bootstrap / "variables.tf").read_text()
-    bootstrap_iam = (bootstrap / "iam.tf").read_text()
-    bootstrap_example = (bootstrap / "terraform.tfvars.example").read_text()
-    staging_variables = (staging / "variables.tf").read_text()
-    staging_iam = (staging / "iam.tf").read_text()
-    staging_secrets = (staging / "secrets.tf").read_text()
-    staging_example = (staging / "terraform.tfvars.example").read_text()
-
-    for variables, example in (
-        (bootstrap_variables, bootstrap_example),
-        (staging_variables, staging_example),
-    ):
-        assert 'variable "ses_identity_arn"' in variables
-        assert "identity/" in variables
-        assert "ses_identity_arn" in example
-
-    for policy in (bootstrap_iam, staging_iam):
-        statement = policy.split(
-            'sid       = "SendTransactionalEmailWithSes"',
-            maxsplit=1,
-        )[1].split("\n  }", maxsplit=1)[0]
-        assert 'actions   = ["ses:SendEmail"]' in statement
-        assert "resources = [var.ses_identity_arn]" in statement
-        assert "ses:SendRawEmail" not in statement
-        assert 'resources = ["*"]' not in statement
-
-    assert '"resend-api-key"' not in staging_secrets
-    assert '"resend-webhook-secret"' not in staging_secrets
+def test_terraform_runtime_roles_do_not_grant_email_delivery():
+    for root in ("bootstrap", "staging"):
+        assert "ses:" not in (TERRAFORM_ROOT / root / "iam.tf").read_text()
+    secrets = (TERRAFORM_ROOT / "staging" / "secrets.tf").read_text()
+    assert '"resend-api-key"' not in secrets
+    assert '"resend-webhook-secret"' not in secrets
 
 
 def test_api_injects_platform_operator_consent_and_retention_configuration():
@@ -487,114 +438,6 @@ def test_api_injects_platform_operator_consent_and_retention_configuration():
         "role-context-consent-text",
     ):
         assert f'"{secret_name}"' in secret_contract
-
-
-def test_aws_template_render_rejects_malformed_ses_identity_arn(
-    tmp_path,
-):
-    env_file = _strict_env_file(tmp_path)
-    _replace_env_value(
-        env_file,
-        "AIW_SES_IDENTITY_ARN",
-        (
-            "arn:aws:ses:us-east-1:210987654321:"
-            "configuration-set/aiw-staging"
-        ),
-    )
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match=(
-            "AIW_SES_IDENTITY_ARN resource must start with identity/"
-        ),
-    ):
-        render_templates(
-            deploy_dir=AWS_DEPLOY,
-            env_file=env_file,
-            allow_placeholder_values=False,
-        )
-
-
-def test_aws_template_render_rejects_wildcard_ses_identity_arn(tmp_path):
-    env_file = _strict_env_file(tmp_path)
-    _replace_env_value(
-        env_file,
-        "AIW_SES_IDENTITY_ARN",
-        "arn:aws:ses:us-east-1:210987654321:identity/*",
-    )
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match="AIW_SES_IDENTITY_ARN must name an exact domain identity",
-    ):
-        render_templates(
-            deploy_dir=AWS_DEPLOY,
-            env_file=env_file,
-            allow_placeholder_values=False,
-        )
-
-
-def test_aws_template_render_rejects_sender_outside_ses_identity(tmp_path):
-    env_file = _strict_env_file(tmp_path)
-    _replace_env_value(
-        env_file,
-        "AIW_EMAIL_FROM",
-        "invites@other.ai-ready-workforce.test",
-    )
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match=(
-            "AIW_EMAIL_FROM domain must match "
-            "AIW_SES_IDENTITY_ARN domain"
-        ),
-    ):
-        render_templates(
-            deploy_dir=AWS_DEPLOY,
-            env_file=env_file,
-            allow_placeholder_values=False,
-        )
-
-
-def test_aws_task_definition_preflight_requires_ses_identity(tmp_path):
-    env_file = _strict_env_file(tmp_path)
-    _remove_env_value(env_file, "AIW_SES_IDENTITY_ARN")
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match="deploy preflight: missing AIW_SES_IDENTITY_ARN",
-    ):
-        render_templates(
-            deploy_dir=AWS_DEPLOY,
-            env_file=env_file,
-            allow_placeholder_values=False,
-            task_definitions_only=True,
-        )
-
-
-def test_aws_task_definition_preflight_rejects_sender_identity_mismatch(
-    tmp_path,
-):
-    env_file = _strict_env_file(tmp_path)
-    _replace_env_value(
-        env_file,
-        "AIW_EMAIL_FROM",
-        "invites@other.ai-ready-workforce.test",
-    )
-
-    with pytest.raises(
-        AwsTemplateRenderError,
-        match=(
-            "AIW_EMAIL_FROM domain must match "
-            "AIW_SES_IDENTITY_ARN domain"
-        ),
-    ):
-        render_templates(
-            deploy_dir=AWS_DEPLOY,
-            env_file=env_file,
-            allow_placeholder_values=False,
-            task_definitions_only=True,
-        )
 
 
 def test_api_and_worker_have_a_writable_artifact_root():

@@ -34,10 +34,6 @@ if [[ "$STAGE" == schema-one-shot-* ]]; then
   one_shot="deploy/aws/one-shots/${STAGE#schema-one-shot-}.sql"
   [[ -f "$one_shot" ]] || { echo "Missing $one_shot. Restore the reviewed file before running this stage." >&2; exit 1; }
 fi
-if [[ "$STAGE" == render || "$STAGE" == ship ]]; then
-  ses_identity_domain="${AIW_SES_IDENTITY_DOMAIN:-}"
-  [[ -n "${ses_identity_domain//[[:space:]]/}" ]] || { echo "Set AIW_SES_IDENTITY_DOMAIN in $fast_lane_env_file" >&2; exit 1; }
-fi
 if [[ "$STAGE" != gate ]]; then
   source deploy/aws/release_checks.sh
   require_aws_login "$STAGE"
@@ -249,7 +245,6 @@ scan)
     require_settled_scan "$AWS_REGION" "$AWS_ACCOUNT_ID" "$repo" "$digest" "$WORK"
   done; echo "scan OK";;
 render)
-  SES_IDENTITY_ARN="arn:aws:ses:${AWS_REGION}:${AWS_ACCOUNT_ID}:identity/$ses_identity_domain"
   rm -f "$WORK/plan.tsv" "$WORK/plan.json" "$WORK/env-deviations.tsv" "$WORK/new-task-definitions.tsv"
   rm -rf "$WORK/rendered"
   RELEASE_TAG="$(
@@ -265,7 +260,7 @@ render)
   jq -e '(.failures|length)==0 and (.services|length)==3' "$WORK/prior-services.json" >/dev/null
   jq -r '.services | sort_by(.serviceName)[] | [.serviceName, .taskDefinition] | @tsv' "$WORK/prior-services.json" >"$WORK/prior-task-definitions.tsv"; cat "$WORK/prior-task-definitions.tsv"
   for c in api worker app; do arn="$(awk -F'\t' -v s="aiw-dedicated-$c" '$1==s{print $2}' "$WORK/prior-task-definitions.tsv")"; aws ecs describe-task-definition --region "$AWS_REGION" --task-definition "$arn" --output json >"$WORK/prior-$c-task-definition.json"; done
-  uv run --extra dev python apps/api/scripts/derive_aws_service_release_env.py --api-task-definition "$WORK/prior-api-task-definition.json" --worker-task-definition "$WORK/prior-worker-task-definition.json" --app-task-definition "$WORK/prior-app-task-definition.json" --aws-account-id "$AWS_ACCOUNT_ID" --aws-region "$AWS_REGION" --ses-identity-arn "$SES_IDENTITY_ARN" --api-image "$REGISTRY/aiw-api:$SHA" --app-image "$REGISTRY/aiw-app:$SHA" --git-sha "$SHA" --build-id "$BUILD_ID" --release-tag "$RELEASE_TAG" --output "$WORK/aws-service-release.env" ${AIW_FAST_LANE_ENV_DEVIATIONS:+--env-deviations "$AIW_FAST_LANE_ENV_DEVIATIONS"} --env-deviations-report "$WORK/env-deviations.tsv"
+  uv run --extra dev python apps/api/scripts/derive_aws_service_release_env.py --api-task-definition "$WORK/prior-api-task-definition.json" --worker-task-definition "$WORK/prior-worker-task-definition.json" --app-task-definition "$WORK/prior-app-task-definition.json" --aws-account-id "$AWS_ACCOUNT_ID" --aws-region "$AWS_REGION" --api-image "$REGISTRY/aiw-api:$SHA" --app-image "$REGISTRY/aiw-app:$SHA" --git-sha "$SHA" --build-id "$BUILD_ID" --release-tag "$RELEASE_TAG" --output "$WORK/aws-service-release.env" ${AIW_FAST_LANE_ENV_DEVIATIONS:+--env-deviations "$AIW_FAST_LANE_ENV_DEVIATIONS"} --env-deviations-report "$WORK/env-deviations.tsv"
   uv run --extra dev python apps/api/scripts/render_aws_deploy_templates.py --env-file "$WORK/aws-service-release.env" --output-dir "$WORK/rendered" --service-task-definitions-only --service-component api --service-component worker --service-component app
   for c in api worker app; do test -s "$WORK/rendered/ecs/task-definitions/$c.json"; echo "$c image: $(jq -r '.containerDefinitions[0].image' "$WORK/rendered/ecs/task-definitions/$c.json")"; done
   touch "$WORK/rendered/.complete"; echo "render OK";;

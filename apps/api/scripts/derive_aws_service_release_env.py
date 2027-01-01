@@ -50,8 +50,6 @@ RUNTIME_ENV_TO_RENDER_ENV = {
     "AIW_MODEL_PROVIDER": "AIW_MODEL_PROVIDER",
     "AIW_LITELLM_BASE_URL": "AIW_LITELLM_BASE_URL",
     "AIW_OBJECT_STORAGE_BUCKET": "AIW_OBJECT_STORAGE_BUCKET",
-    "AIW_EMAIL_PROVIDER": "AIW_EMAIL_PROVIDER",
-    "AIW_EMAIL_FROM": "AIW_EMAIL_FROM",
     "AIW_APP_BASE_URL": "AIW_APP_BASE_URL",
 }
 API_ENV_TO_RENDER_ENV = {
@@ -81,7 +79,9 @@ APP_SECRET_TO_RENDER_ENV = {
 }
 # Retired names a deployed task may still hold; never carried into the release env.
 RETIRED_API_SECRET_NAMES = frozenset({"AIW_ROLE_CONTEXT_CONSENT_TEXT"})
-RETIRED_ENVIRONMENT_NAMES = frozenset({"AIW_SESSION_EXECUTOR_BACKEND"})
+RETIRED_ENVIRONMENT_NAMES = frozenset({
+    "AIW_SESSION_EXECUTOR_BACKEND", "AIW_EMAIL_PROVIDER", "AIW_EMAIL_FROM", "AIW_SES_REGION",
+})
 SECRET_RESOURCE_BY_NAME = {
     "AIW_JWT_SIGNING_KEYS_SECRET_ID": "jwt-signing-keys",
     "AIW_DATABASE_URL": "database-url",
@@ -144,7 +144,6 @@ def derive_service_release_env(
     app_image: str,
     git_sha: str,
     build_id: str,
-    ses_identity_arn: str,
     release_tag: str = "",
     env_deviations: Path | None = None,
 ) -> dict[str, str]:
@@ -199,7 +198,6 @@ def derive_service_release_env(
         "AIW_GIT_SHA": git_sha,
         "AIW_BUILD_ID": build_id,
         "AIW_RELEASE_TAG": release_tag,
-        "AIW_SES_IDENTITY_ARN": ses_identity_arn,
         "AIW_ECS_EXECUTION_ROLE_ARN": api.execution_role_arn,
         "AIW_ECS_TASK_ROLE_ARN": worker.task_role_arn,
         **api_sign_on_values(api.task_role_arn, aws_account_id),
@@ -517,10 +515,6 @@ def _validate_current_tasks(
         raise AwsServiceReleaseEnvError(
             "AIW_MODEL_PROVIDER must be exactly litellm or smoke"
         )
-    if api.environment.get("AIW_EMAIL_PROVIDER") != "ses":
-        raise AwsServiceReleaseEnvError(
-            "AIW_EMAIL_PROVIDER must be exactly ses"
-        )
     _validate_environment_contracts(tasks, provider=provider, region=region, deviations=deviations)
     _validate_secret_contracts(tasks, provider=provider)
     if app.environment.get("AIW_APP_BASE_URL") != api.environment.get(
@@ -583,7 +577,6 @@ def _validate_environment_contracts(
         **RUNTIME_FIXED_ENVIRONMENT,
         "AIW_MANAGED_SECRETS_REGION": region,
         "AIW_OBJECT_STORAGE_REGION": region,
-        "AIW_SES_REGION": region,
     }
     runtime_dynamic = set(RUNTIME_ENV_TO_RENDER_ENV)
     if provider == "smoke":
@@ -723,7 +716,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--git-sha", required=True)
     parser.add_argument("--build-id", required=True)
     parser.add_argument("--release-tag", default="")
-    parser.add_argument("--ses-identity-arn", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--env-deviations", type=Path, help="JSON list of approved service/name/action deviations")
     parser.add_argument("--env-deviations-report", type=Path, help="Write service/action/name audit rows as TSV")
@@ -744,7 +736,6 @@ def main(argv: list[str] | None = None) -> int:
             git_sha=args.git_sha,
             build_id=args.build_id,
             release_tag=args.release_tag,
-            ses_identity_arn=args.ses_identity_arn,
             env_deviations=args.env_deviations,
         )
         write_env_file(args.output, values)

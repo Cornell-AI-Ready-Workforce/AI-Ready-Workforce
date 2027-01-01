@@ -168,18 +168,6 @@
           "value": "disabled"
         },
         {
-          "name": "AIW_EMAIL_PROVIDER",
-          "value": "${AIW_EMAIL_PROVIDER}"
-        },
-        {
-          "name": "AIW_SES_REGION",
-          "value": "${AIW_AWS_REGION}"
-        },
-        {
-          "name": "AIW_EMAIL_FROM",
-          "value": "${AIW_EMAIL_FROM}"
-        },
-        {
           "name": "AIW_APP_BASE_URL",
           "value": "${AIW_APP_BASE_URL}"
         },

@@ -48,7 +48,7 @@ gh() { echo "unexpected gh: $*" >&2; return 99; }
     work = tmp_path / "work"
     env = {
         **os.environ, "BASH_ENV": str(bash_env), "FIXTURES": str(tmp_path),
-        "AIW_AWS_ACCOUNT_ID": ACCOUNT_ID, "AIW_SES_IDENTITY_DOMAIN": "mail.fixture.test",
+        "AIW_AWS_ACCOUNT_ID": ACCOUNT_ID,
         "TEST_PYTHON": sys.executable, "AIW_FAST_LANE_CAFFEINATED": "1",
         "AIW_FAST_LANE_WORK": str(work), "AIW_FAST_LANE_ENV_DEVIATIONS": str(deviations),
     }
