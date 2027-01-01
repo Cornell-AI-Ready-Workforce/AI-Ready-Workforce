@@ -250,6 +250,17 @@ authored_content:
       - Misstates the all-in cost through omitted fees, tax, minimums, or conversion.
       - Invents source facts or conceals unresolved assumptions.
 flow_config:
+  look:
+    dark:
+      doc-accent: '#7cc4e0'
+      doc-accent-fill: '#164a61'
+      doc-on-accent: '#e6f3f8'
+    font_family: Arial, Helvetica, sans-serif
+    house_style: {}
+    light:
+      doc-accent: '#1b5e7b'
+      doc-accent-fill: '#1b5e7b'
+      doc-on-accent: '#ffffff'
   scoring_protocol: steps_v1
   # The binding of the recovery_day_v3 scoring unit in scoring/.
   scoring_binding:
