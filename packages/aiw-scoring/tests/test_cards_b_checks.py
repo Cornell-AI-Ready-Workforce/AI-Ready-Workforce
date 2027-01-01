@@ -67,6 +67,12 @@ def moved_and_edited(quote):
     return person("\n".join(body), quote, changed_words(body))
 
 
+def edited(before, after, quote):
+    """M1 holds a person edit that replaced the line ``before`` with ``after``."""
+    body = ["-" + before, "+" + after]
+    return person("\n".join(body), quote, changed_words(body))
+
+
 def source_adds(text, line):
     def edit(answer, data):
         data["sources"][0]["text"] += text
@@ -114,6 +120,12 @@ CASES = {
     "next act person": (nxt(act_id="M2", quote="The hall"), ()),
     "quote blank": (well(quote="   "), ("quote_field",)),
     "quote short": (well(quote="Dr"), ("quote_field",)),
+    "quote short whole text": (person("$3", "$3"), ()),
+    "quote short whole edit": (edited("Fee $8", "Fee $3", "$3"), ()),
+    "quote short one of two edits": (person("$3\n12", "12"), ()),
+    "quote short part of a line": (person("Set the fee to $3", "$3"), ("quote_field",)),
+    "quote short absent": (person("$3", "$4"), ("quote_field",)),
+    "quote blank line": (person("$3\n\n12", "\n"), ("quote_field",)),
     "quote absent": (well(quote="Drafts"), ("quote_field",)),
     "quote no person text": (nxt(act_id="P1", quote="Start"), ("quote_field",)),
     "quote email": (person("Mail a@b.co now", "a@b.co"), ("quote_field",)),

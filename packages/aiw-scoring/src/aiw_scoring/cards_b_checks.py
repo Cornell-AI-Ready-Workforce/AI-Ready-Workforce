@@ -57,7 +57,9 @@ SINGLE_SPAN = re.compile(
 # follows a word character, or comes before s at a word end (U.S.'s) or before a 2-digit
 # year after Q1-Q4, H1, H2 or FY (Q3 '26, Q3 \u201926); \u201912 seats\u2019 is stray.
 STRAY_MARK = re.compile("\u2018|(?<!\\w)['\u2019](?!s\\b|(?<=(?:Q[1-4]|H[12]|FY) ['\u2019])\\d\\d)")
-MIN_QUOTE = 3  # quote field: at least 3 characters after strip
+# quote field: at least 3 characters after strip, unless the quote is a whole line of the
+# person text. An edit that adds only "$3" has no longer span to copy.
+MIN_QUOTE = 3
 LETTER = re.compile(r"[^\W\d_]")
 # A finished field ends in . ! or ?, then any closing quotation marks and brackets
 # (...the summary." or ...the summary.)) and white space (issue #556).
@@ -154,6 +156,13 @@ def outside(text, spans) -> str:
     return "".join([*pieces, text[cursor:]])
 
 
+def long_enough(quote, person_text) -> bool:
+    """A quote holds MIN_QUOTE characters or is one whole, non-blank line of the person text."""
+    span = quote.strip()
+    whole_lines = {line.strip() for line in (person_text or "").splitlines()}
+    return len(span) >= MIN_QUOTE or bool(span) and span in whole_lines
+
+
 def admissible_quote(span) -> bool:
     """A quote is admissible with no email address and no URL once hidden marks go."""
     checked = HIDDEN.sub("", span)
@@ -219,9 +228,9 @@ def validate_answer(raw, data, validate):
             fail(path + ".act_id", "act")
         quote = line["quote"]
         if quote is not None and (
-            len(quote.strip()) < MIN_QUOTE
+            not act
+            or not long_enough(quote, act["person_text"])
             or not admissible_quote(quote)
-            or not act
             or not act["person_text"]
             or quote not in act["person_text"]
         ):

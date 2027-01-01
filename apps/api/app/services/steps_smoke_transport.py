@@ -31,7 +31,7 @@ from typing import Any
 from aiw_scoring.engine_api import Response
 
 SMOKE_ROUTE = "smoke-evaluator-v1"
-# card writer B refuses a quote under 3 characters (cards_b_checks MIN_QUOTE) or with an email or URL;
+# card writer B refuses a short part of a line (cards_b_checks MIN_QUOTE) and a quote with an email or URL;
 # a span of word characters holds neither.
 QUOTE = re.compile(r"\w{3,5}")
 SCHEMA_UNSUPPORTED = "steps_smoke_schema_unsupported"
