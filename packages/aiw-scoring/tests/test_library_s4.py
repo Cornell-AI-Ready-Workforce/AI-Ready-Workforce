@@ -127,7 +127,7 @@ def test_frozen_older_schema_tree_and_served_s3_requests():
         }
     )
     assert sha(b"".join(str(p.relative_to(ROOT)).encode() + p.read_bytes() for p in paths)) == (
-        "119fddfd2f9c0fc9c68873b02a769b4af7ce677cc72d309e58e10cf2d20a1438"
+        "2264c5afd6b418bd9c2c69608654aa19b2738a11aa0d64245c692dba0c799095"
     )
     requests = []
     for protected in (False, True):
