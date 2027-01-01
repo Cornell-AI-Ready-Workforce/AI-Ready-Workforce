@@ -6,8 +6,7 @@ scores a subset of the 4 (L760) shows its cards with no overall and no top tip. 
 keeps the LIVE bonus reminder variant (L507); Task 2 shows no bonus line (L506) and an
 Adaptive Flexibility card with the L505 change line, up to 2 steps that went from no to
 yes, and the L533 sentence that names them. A Task-1-only binding has no Adaptive
-Flexibility and no bonus (L500). A card writer failure serves the levels with
-card_check "failed".
+Flexibility and no bonus (L500). The report lists failed writers and keeps their levels.
 """
 
 from __future__ import annotations
@@ -187,6 +186,14 @@ def steps_content(
         adaptive = dict(status="ready", af_line=af_line(prior_levels, steps_levels(score)), level_status="not_applicable",
                         definition=adaptive_flexibility_definition(feedback_condition), subtitle=dim.subtitle,
                         steps=steps, steps_line=af_steps_line(steps, wording))
+    status = "ok"
+    if cards is None or cards.failure_code:
+        status = "failed"
+    elif any(card.rewritten for card in cards.cards.values()):
+        status = "rewritten"
+    check: dict[str, Any] = {"status": status}
+    if cards and cards.failed_dimensions:
+        check["failed_dimensions"] = list(cards.failed_dimensions)
     debrief = dict(
         scoring_protocol="steps_v1",
         bonus_reminder_variant=reminder_variant(score, improvement_bonus=improvement_bonus, task1_only=task1_only)
@@ -195,8 +202,7 @@ def steps_content(
         overall_score_out_of_5=overall_out_of_5(score),
         fluency_sections=_sections(score, cards, prior_levels, task),
         summary_strip=None,
-        card_check={"status": "failed" if cards is None else
-                    "rewritten" if any(card.rewritten for card in cards.cards.values()) else "ok"},
+        card_check=check,
         top_tip={"line": top.line} if top is not None else None,
         adaptive_flexibility_v3=adaptive,
     )

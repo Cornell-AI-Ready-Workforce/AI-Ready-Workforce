@@ -366,8 +366,9 @@ def test_card_rewrite_checks_real_edit_boundaries(tmp_path, adjacent):
     scored = replace(session, packet=session.packet._replace(text=text),
                      cells={"description": session.cells["description"]})
     card = write(spec, scored, stub).cards["description"]
-    assert not card.rewritten and card.did_well
-    assert bool(card.next_step) == bool(card.review_conflicts) == adjacent
+    assert card.rewritten == (not adjacent) and card.did_well
+    assert card.next_step and bool(card.review_conflicts) == adjacent
+    assert card.next_step.quote == ("Amber\nRiver" if adjacent else None)
 
 
 @pytest.mark.parametrize("source,quote", [("c1", "Venue\nthe venue"), ("M1", " ")])

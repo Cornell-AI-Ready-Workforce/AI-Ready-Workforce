@@ -116,7 +116,8 @@ def test_a_failed_card_call_is_retried_until_the_last_attempt(steps):
     assert _session(pair["t1"]).status == "submitted" and _served(pair["t1"]) is None
     score_job._handle_score_session(_set_attempt(job.id, job.max_attempts))
     debrief = _served(pair["t1"])[1]["debrief"]
-    assert debrief["card_check"] == {"status": "failed"} and debrief["top_tip"] is None
+    assert debrief["card_check"]["status"] == "failed" and debrief["top_tip"] is None
+    assert set(debrief["card_check"]["failed_dimensions"]) == {s["key"] for s in debrief["fluency_sections"]}
     assert all(not section["did_well"] and not section["improve"] for section in debrief["fluency_sections"])
     # A call whose reply names no model is not recorded.
     assert {row.purpose for row in _calls(pair["t1"])} == {"steps_judge"}
@@ -141,7 +142,7 @@ def test_a_card_call_deadline_is_retried_and_serves_the_levels_on_the_last_attem
     current = get_current_score_run(tenant_id="tenant_a", session_id=str(pair["t1"]))["id"]
     assert str(scoring_repository.get_report(pair["t1"]).score_result.score_run_id) == current
     payload, content = _served(pair["t1"])
-    assert payload["score_run_id"] == current and content["debrief"]["card_check"] == {"status": "failed"}
+    assert payload["score_run_id"] == current and content["debrief"]["card_check"]["status"] == "failed"
     assert all(not section["did_well"] and not section["improve"] for section in content["debrief"]["fluency_sections"])
 
 

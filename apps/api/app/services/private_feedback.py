@@ -145,7 +145,9 @@ def write(job: JobRunModel) -> dict:
                              score_run_id=job.target_id, scorer_version=score.scorer_version, rubric_version=score.rubric_version)
     scored = SimpleNamespace(packet=prepared.packet, cells=cells, facts=facts)
     cards = steps._write_cards(scored, resolved, records, instrument, context, job, wording)
-    if cards is None:
+    # Checks alone never spend a second job attempt. An exhausted call with no
+    # finished writer still fails the private job without storing a report.
+    if cards is None or cards.failure_code in {"cards_call_failed", "job_runtime_exceeded"}:
         raise RuntimeError("steps_cards_call_failed")
     content = steps.steps_content(
         score, cards, task=2, prior=prior, rubric=rubric, feedback_condition=_session_feedback_condition(session),

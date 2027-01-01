@@ -9,10 +9,9 @@ scoring unit, or of the package binding for a session without a unit), the engin
 labels recovery_day_v1 and recovery_day_v2 name their Recovery Day pins, so other pins
 under either label are refused. After merging engine and unit wording, a tiered step without
 a question or phrase is refused before any call. The skill writers use medium effort.
-A failed card call before the last attempt fails the job with
-steps_cards_call_failed, which the worker retries; a card call stopped by the job deadline fails it
-with job_runtime_exceeded. Any other CardsError, or a failed or deadline-stopped call on the last
-attempt, serves the levels with empty cards and card_check "failed". A self_reflection
+A failed writer call uses the remaining attempts. On the last attempt or at the deadline,
+finished writers survive. With no finished writer, the score job retains its levels on the
+last attempt and the private job fails. Failed checks alone never retry the job. A self_reflection
 Task 1 skips cards. A transfer study exit keeps its cards private. Each gateway reply that names its model leaves one
 llm_calls row without prompt or answer text, so no certainty or confidence value reaches
 llm_calls. The row is priced from its token counts with the LIVE provider's catalog.
@@ -154,8 +153,7 @@ def _record_calls(context: LLMCallContext, transport: StepsTransport | SmokeStep
             context=replace(context, dimension=dimensions.get(call.nonce, call.dimension)), request_fingerprint=call.nonce,
             request_params={"route": call.route, "reasoning_effort": effort, "timeout_seconds": call.timeout_seconds,
                             "http_status": call.status, "reasoning_tokens": call.cost_reasoning_tokens},
-            # A deadline can interrupt send before the engine records the review verdict.
-            stage=stages.get(call.nonce, "review" if call.dimension == "review" else None),
+            stage=stages.get(call.nonce),
             raw_response_body="", latency_ms=int((call.ended_at - call.started_at).total_seconds() * 1000),
             prompt_tokens=call.prompt_tokens, completion_tokens=call.completion_tokens,
             first_chunk_ms=call.first_chunk_ms, first_output_ms=call.first_output_ms,
@@ -174,16 +172,21 @@ def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument
     transport = open_steps_transport(context=context)
     rows: list[dict] = []
     try:
-        return write_cards(
+        cards = write_cards(
             scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence,
             step_questions=wording.questions, transport=transport,
             model=transport.route, reasoning_effort=CARDS_EFFORT,
             writing_standard=writing_standard(resolved.rubric.description_any_time),
             card_rewrite_request=CARD_REWRITE_REQUEST, sleep=transport.sleep, record=rows.append,
             observe_call=partial(_observe_call, context),
+            last_attempt=job.attempt_count >= job.max_attempts, deadline_errors=(JobRuntimeExceeded,),
         )
+        if cards.failure_code:
+            logger.warning("steps_cards_failed error_code=%s job_id=%s session_id=%s",
+                           cards.failure_code, context.job_id, context.session_id)
+        return cards
     except CardsError as exc:
-        code, _, detail = str(exc).partition(":")
+        code = str(exc).partition(":")[0]
         if code == "cards_call_failed" and job.attempt_count < job.max_attempts:
             raise RuntimeError(f"steps_{exc}") from exc
         logger.warning("steps_cards_failed error_code=%s job_id=%s session_id=%s",

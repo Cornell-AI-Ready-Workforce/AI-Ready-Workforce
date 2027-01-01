@@ -139,7 +139,8 @@ def serve_feedback_instance(
     }
     payload["line_counts"] = counts
     if not any(row["praise"] or row["tips"] for row in counts.values()):
-        failed = (debrief.get("card_check") or {}).get("status") == "failed"
+        check = debrief.get("card_check") or {}
+        failed = check.get("status") == "failed" or bool(check.get("failed_dimensions"))
         payload["empty_reason"] = "card_check_failed" if failed else "no_written_lines"
 
     def retain(db: Any) -> None:

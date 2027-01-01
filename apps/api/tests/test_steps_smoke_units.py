@@ -85,7 +85,7 @@ def test_smoke_judges_accept_both_recovery_day_units(label, monkeypatch):
     assert len(card_rows) == 4 and all(row["stage"] == "initial" for row in card_rows)
 
 
-@pytest.mark.parametrize("schema", [{}, {"name": "feedback_assistant_review_extra"}])
+@pytest.mark.parametrize("schema", [{}, {"name": "feedback_assistant_review"}])
 def test_smoke_refuses_an_unknown_card_schema_before_reading_evidence(schema):
     request = {"response_format": {"json_schema": schema}}
     with pytest.raises(RuntimeError, match="^steps_smoke_schema_unsupported$"):
@@ -149,7 +149,9 @@ def test_mixed_card_failures_use_the_remaining_job_attempt(monkeypatch, recover)
         monkeypatch.setattr(transport, "send", valid)
         assert set(write().cards) == set(scored.cells)
     else:
-        assert write() is None
+        payload = write()
+        assert set(payload.failed_dimensions) == {check, call}
+        assert {dim for dim, card in payload.cards.items() if card.next_step} == set(scored.cells) - {check, call}
 
 
 def test_smoke_refuses_a_schema_type_it_cannot_answer():

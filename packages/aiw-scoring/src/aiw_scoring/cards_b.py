@@ -1,7 +1,7 @@
 """Write each scored skill independently, then select the top tip in code.
 
 The engine owns transport retries. Keep checked lines when another line fails.
-A skill with no usable answer gets one rewrite. Transport errors still reach the job.
+A missing required tip or malformed answer gets one rewrite.
 """
 
 import logging
@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Literal
 
-from aiw_scoring.cards_b_checks import answer_json, check_names, checked_lines
+from aiw_scoring.cards_b_checks import answer_json, check_names, checked_lines, merge_lines
 from aiw_scoring.cards_b_data import (
     DATA_VERSION,
     card_steps,
@@ -93,6 +93,10 @@ class CardsPayload:
     version: str
     cards: dict[str, DimensionCard]
     top_tip: str | None
+    failed_dimensions: tuple[str, ...] = ()
+    failure_code: Literal[
+        "cards_check_failed", "cards_call_failed", "job_runtime_exceeded"
+    ] | None = None
 
 
 @dataclass(frozen=True)
@@ -116,25 +120,6 @@ class _CardCell(_Cell):
             "reasoning_effort": self.request.reasoning_effort,
             "metadata": {"nonce": nonce},
         }
-
-    def finish(self, row, accepted):
-        dim = self.request.dimension
-        control = self.control
-        row["result"] = "accepted" if accepted is not None else "failed"
-        if accepted is None and control.cancelled.is_set():
-            # As engine_runner _Cell.run: a stop of the run (a fatal 401, 403 or TLS failure
-            # in any dimension, or the circuit breaker) outranks a failed check.
-            row["errors"] = [*row["errors"], {"field": "$run", "error": control.reason}]
-            self.keep(row)
-            raise CardsError(f"cards_call_failed:{dim}:{control.reason}")
-        self.keep(row)
-        if accepted is not None:
-            return accepted
-        if row["validation"] == "failed":
-            failures = _failed_checks(row)
-            names = ",".join(check_names(failures))
-            raise CardsError(f"cards_check_failed:{dim}:{names}")
-        raise CardsError(f"cards_call_failed:{dim}:{_failure(row, self.budget, control)}")
 
 
 def _failed_checks(row):
@@ -210,6 +195,8 @@ def write_cards(
     jitter: Callable[[float, float], float] | Literal["low"] | None = None,
     jitter_seed: int | str | None = None,
     max_workers: int = 4,
+    last_attempt: bool = False,
+    deadline_errors: tuple[type[Exception], ...] = (),
     record: Callable[[dict], object] | None = None,
     observe_call: Callable[[str, str, str], None] | None = None,
 ) -> CardsPayload:
@@ -227,13 +214,17 @@ def write_cards(
     thread-safe. ``record`` receives each call row (no prompt or answer text).
     ``observe_call`` receives dimension, stage and nonce before each send.
 
+    On the last job attempt or a caller-specified deadline, keep completed work.
+    With no finished writer, a call failure still raises until the last attempt.
+    Fatal transport failures always stop the run.
+
     Error codes: cards_binding_required, cards_argument_invalid, cards_cell_missing:<dim>,
     cards_level_invalid:<dim>, cards_evidence_invalid, cards_evidence_duplicate,
     cards_feedback_labels_invalid, cards_feedback_labels_invalid:<key>,
     cards_feedback_label_invalid:<key>, cards_final_files_mismatch, cards_final_file_missing,
     cards_packet_invalid, cards_packet_duplicate_act, cards_packet_body_kind, cards_facts_invalid,
     cards_id_collision, cards_cell_invalid, cards_step_act_unknown, cards_question_missing,
-    cards_check_failed:<dim>:<checks>, cards_call_failed:<dim>:<failure>.
+    cards_call_failed:<dim>:<failure>.
     """
     if rubric.binding is None:
         raise CardsError("cards_binding_required")
@@ -281,20 +272,18 @@ def write_cards(
 
     protected = partial(protected_match, **feedback_protection(facts, rubric=rubric))
 
+    requested = [dim for dim in order if data[dim]["did_well_steps"] or data[dim]["next_step"]]
+
     def run(dim):
         block = data[dim]
-        if not block["did_well_steps"] and block["next_step"] is None:
-            return _card(
-                dim,
-                block["level"],
-                {"card": {"did_well": [], "next_step": None}, "review_conflicts": []},
-                False,
-                [],
-            )
         prompt = make_prompt(block, prompts, writing_standard)
 
+        reported_omissions = set()
+
         def validate(content):
-            return checked_lines(content, block, prompt["validate"], changes, protected)
+            return checked_lines(
+                content, block, prompt["validate"], changes, protected, reported_omissions
+            )
 
         cell = _CardCell(
             _Request(dim, model, reasoning_effort),
@@ -309,12 +298,29 @@ def write_cards(
             observe_call,
         )
         system = {"role": "system", "content": prompt["system"]}
-        row, content, accepted = cell.call(
-            "initial", [system, {"role": "user", "content": prompt["user"]}]
-        )
-        first, rewritten = [], False
-        if accepted is None and row["validation"] == "failed" and not control.cancelled.is_set():
-            first, rewritten = list(_failed_checks(row)), True
+        first = []
+        accepted = None
+        error = None
+        messages = [system, {"role": "user", "content": prompt["user"]}]
+        for stage in ("initial", "rewrite"):
+            try:
+                row, content, answer = cell.call(stage, messages)
+            except deadline_errors as exc:
+                error = exc
+                break
+            if row["validation"] == "not_run" or (answer is None and control.cancelled.is_set()):
+                if control.cancelled.is_set():
+                    row["errors"].append({"field": "$run", "error": control.reason})
+                row["result"] = "failed"
+                cell.keep(row)
+                error = CardsError(f"cards_call_failed:{dim}:{_failure(row, cell.budget, control)}")
+                break
+            accepted = merge_lines(accepted, answer, block["did_well_steps"])
+            if row["validation"] == "passed" or stage == "rewrite":
+                row["result"] = "accepted" if answer is not None else "failed"
+                cell.keep(row)
+                break
+            first = list(_failed_checks(row))
             row["result"] = "invalid"
             cell.keep(row)
             inputs = dict(block)
@@ -326,43 +332,33 @@ def write_cards(
             except ValueError, TypeError:
                 pass  # The demo rule: a previous answer that is not JSON is left out.
             user = render_prompt("", inputs, card_rewrite_request)
-            row, content, accepted = cell.call(
-                "rewrite", [system, {"role": "user", "content": user}]
-            )
-        if accepted is None and row["validation"] == "failed" and not control.cancelled.is_set():
-            row["result"] = "failed"
-            cell.keep(row)
-            LOG.warning(
-                "writer_unusable dimension=%s reason=%s", dim, _failed_checks(row)[0]["error"]
-            )
-            accepted = {"card": {"did_well": [], "next_step": None}, "review_conflicts": []}
-        else:
-            accepted = cell.finish(row, accepted)
-        return _card(dim, block["level"], accepted, rewritten, first)
+            messages = [system, {"role": "user", "content": user}]
+        if error and max_workers == 1 and not last_attempt and not deadline_errors:
+            raise error
+        if accepted is None:
+            reason = "call" if error else _failed_checks(row)[0]["error"]
+            LOG.warning("writer_unusable dimension=%s reason=%s", dim, reason)
+        return accepted, first, error
 
-    futures = None if max_workers == 1 else run_parallel(run, order, max_workers)
-    if futures is not None:
-        errors = [exc for dim in order if (exc := futures[dim].exception()) is not None]
+    futures = None if max_workers == 1 else run_parallel(run, requested, max_workers)
+    results = {dim: run(dim) if futures is None else futures[dim].result() for dim in requested}
+    errors = [error for _, _, error in results.values() if error is not None]
+    failed = tuple(dim for dim, (answer, _, _) in results.items() if answer is None)
+    all_failed = bool(requested) and len(failed) == len(requested)
+    failure_code = "cards_check_failed" if all_failed else None
+    if errors:
         if control.cancelled.is_set():
-            for error in errors:
-                if isinstance(error, CardsError) and str(error).endswith(f":{control.reason}"):
-                    raise error
-        # The job can retry a failed call. A failed check must not hide that opportunity,
-        # and a retry must not hide an exception from the caller or writer.
-        first_call = None
-        for error in errors:
-            code = str(error).partition(":")[0] if isinstance(error, CardsError) else None
-            if code == "cards_call_failed":
-                first_call = first_call or error
-            elif code != "cards_check_failed":
-                raise error
-        if first_call is not None:
-            raise first_call
-    cards = {dim: run(dim) if futures is None else futures[dim].result() for dim in order}
-    if any(b["did_well_steps"] or b["next_step"] for b in data.values()) and not any(
-        card.did_well or card.next_step for card in cards.values()
-    ):
-        raise CardsError("cards_check_failed:report:empty")
+            raise next(error for error in errors if str(error).endswith(f":{control.reason}"))
+        deadline = next((error for error in errors if isinstance(error, deadline_errors)), None)
+        if not last_attempt and (deadline is None or all_failed):
+            raise deadline or errors[0]
+        if all_failed:
+            failure_code = "job_runtime_exceeded" if deadline else "cards_call_failed"
+    cards = {}
+    for dim in order:
+        answer, first, _ = results.get(dim, (None, [], None))
+        empty = {"card": {"did_well": [], "next_step": None}, "review_conflicts": []}
+        cards[dim] = _card(dim, data[dim]["level"], answer or empty, bool(first), first)
     # The LIVE log line (apps/api feedback_prose.log_plain_language): one line per session,
     # with the counts of the 4 cards summed.
     counts = [plain_language(cards[dim]) for dim in order]
@@ -383,4 +379,5 @@ def write_cards(
         for dim in order
     }
     tip = top_tip({dim: data[dim]["level"] for dim in order}, next_steps, faults)
-    return CardsPayload(version=DATA_VERSION, cards=cards, top_tip=tip)
+    return CardsPayload(version=DATA_VERSION, cards=cards, top_tip=tip,
+                        failed_dimensions=failed, failure_code=failure_code)

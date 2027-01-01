@@ -110,13 +110,6 @@ def test_floors_sum_all_stages_within_each_dimension():
     assert structural_floors(rows) == {"barrier_ms": 20000, "per_dimension_ms": 12000}
 
 
-def test_review_and_its_retry_follow_the_slowest_writer_in_both_schedules():
-    rows = calls()
-    rows.extend(dict(dimension="review", kind="card", stage="review", delay_seconds=seconds)
-                for seconds in (2, 5))
-    assert structural_floors(rows) == {"barrier_ms": 25000, "per_dimension_ms": 17000}
-
-
 def test_report_aggregates_phases_and_keeps_draws_and_overheads():
     data = report()
     assert data["job_count"] == data["attempt_count"] == 1

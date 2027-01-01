@@ -71,14 +71,14 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
     monkeypatch.setattr(steps_scoring, "steps_engine_sha", lambda: "fixture")
     monkeypatch.setattr(steps_scoring, "open_steps_transport", lambda **kw: SimpleNamespace(route="stub", sleep=None))
     monkeypatch.setattr(steps_scoring, "_record_calls", lambda *_: None)
-    monkeypatch.setattr(steps_scoring, "write_cards", lambda *args, **kw: kw["step_questions"])
+    monkeypatch.setattr(steps_scoring, "write_cards", lambda *args, **kw: SimpleNamespace(questions=kw["step_questions"], failure_code=None))
 
     class Checked(Exception):
         pass
 
     def check_inputs(*, resolved, wording, context, job, **kwargs):
         scored = SimpleNamespace(facts=resolved.facts[1])
-        assert steps_scoring._write_cards(scored, resolved, trace, instrument, context, job, wording) == expected
+        assert steps_scoring._write_cards(scored, resolved, trace, instrument, context, job, wording).questions == expected
         prior, current = records(resolved.rubric, ["dis_4"])
         assert af_steps(prior, current, resolved.rubric, wording) == [{"step_id": "dis_4", "name": expected["dis_4"]}]
         prior, current = records(resolved.rubric, ["des_2"])
@@ -91,7 +91,7 @@ def test_session_feedback_questions(snapshot, source_bundle, tmp_path, monkeypat
     monkeypatch.setattr(steps_judging, "judge_steps", check_inputs)
     inputs = SimpleNamespace(session=SimpleNamespace(id="s", instrument_snapshot=instrument), event_boundaries={})
     with pytest.raises(Checked):
-        steps_scoring.score_steps(SimpleNamespace(tenant_id="tenant_a", id="job"), inputs, "run")
+        steps_scoring.score_steps(SimpleNamespace(tenant_id="tenant_a", id="job", attempt_count=1, max_attempts=3), inputs, "run")
 
 
 def admit(folder, unit):
@@ -241,7 +241,7 @@ def test_s4_card_and_checkpoint(source_bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(steps_judging.checkpoints, "load", load)
     monkeypatch.setattr(steps_judging.checkpoints, "save", lambda *_: None)
     inputs = SimpleNamespace(session=SimpleNamespace(policy={}, instrument_snapshot={}), events=[], event_boundaries={})
-    job = SimpleNamespace(tenant_id=CONTEXT.tenant_id, id="job", target_id=session.session_id)
+    job = SimpleNamespace(tenant_id=CONTEXT.tenant_id, id="job", target_id=session.session_id, attempt_count=1, max_attempts=3)
     wording = steps_chat.steps_wording(None, library_questions=resolved.library_questions,
                                       library_phrases=resolved.library_phrases)
     scored, _ = steps_judging.judge_steps(

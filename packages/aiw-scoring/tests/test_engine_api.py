@@ -11,7 +11,7 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "scripts"))
 
 FIELDS = dict(
-    CardsPayload=("version", "cards", "top_tip"),
+    CardsPayload=("version", "cards", "top_tip", "failed_dimensions", "failure_code"),
     ResolvedBinding=(
         "binding_id",
         "scenario_id",
@@ -128,6 +128,7 @@ SIGNATURES = dict(
     "sleep: collections.abc.Callable[[float], object], "
     "jitter: collections.abc.Callable[[float, float], float] | Literal['low'] | None = None, "
     "jitter_seed: int | str | None = None, max_workers: int = 4, "
+    "last_attempt: bool = False, deadline_errors: tuple[type[Exception], ...] = (), "
     "record: collections.abc.Callable[[dict], object] | None = None, "
     "observe_call: collections.abc.Callable[[str, str, str], None] | None = None) "
     "-> aiw_scoring.cards_b.CardsPayload",

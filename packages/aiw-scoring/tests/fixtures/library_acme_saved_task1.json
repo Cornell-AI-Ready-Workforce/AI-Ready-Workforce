@@ -182,6 +182,8 @@
     "first_failed_checks": []
    }
   },
-  "top_tip": "delegation"
+  "top_tip": "delegation",
+  "failed_dimensions": [],
+  "failure_code": null
  }
 }

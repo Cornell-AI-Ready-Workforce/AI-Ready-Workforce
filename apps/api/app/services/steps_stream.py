@@ -1,7 +1,7 @@
 """The streamed attempt of the steps transport: the stall limits, the attempt state and one HTTP attempt.
 
 call_kind takes the kind of a send from its response_format json_schema name: a "<dimension>_steps"
-name is a judge send. The card writer and the report reviewer share the card limits. Any other
+name is a judge send. The card writer uses the card limits. Any other
 name is refused before a request. stream_body adds the stream controls and changes no other byte.
 
 Card attempts 0 and 1 use CARD_HEADER_LIMIT_SECONDS (30 s) and CARD_RESEND_HEADER_LIMIT_SECONDS
@@ -42,7 +42,6 @@ if TYPE_CHECKING:
     from app.services.steps_transport import StepsTransport
 
 CARD_SCHEMA = "feedback_assistant_cards"
-REVIEW_SCHEMA = "feedback_assistant_review"
 CARD_STALL_RESENDS = 2
 JUDGE_STALL_RESENDS = 1
 CARD_HEADER_LIMIT_SECONDS = 30.0
@@ -65,7 +64,7 @@ def stream_body(body: bytes, payload: dict[str, Any]) -> bytes:
 def call_kind(schema: Any, dimensions: tuple[str, ...]) -> str:
     if isinstance(schema, str) and schema in {f"{dim}_steps" for dim in dimensions}:
         return "judge"
-    if schema in (CARD_SCHEMA, REVIEW_SCHEMA):
+    if schema == CARD_SCHEMA:
         return "card"
     raise StreamProtocolError(STREAM_UNKNOWN_KIND)
 

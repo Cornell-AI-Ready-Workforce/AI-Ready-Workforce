@@ -124,15 +124,13 @@ class CardStub:
 
     def __init__(self, replies=None):
         self.replies, self.bodies, self.lock = replies or {}, [], threading.Lock()
-        self.reviews = []
 
     def send(self, body):
         data = evidence_block(body)
         name = json.loads(body)["response_format"]["json_schema"]["name"]
-        review = name == "feedback_assistant_review"
+        assert name == "feedback_assistant_cards"
         with self.lock:
-            (self.reviews if review else self.bodies).append(body)
-            assert not review
+            self.bodies.append(body)
             queue = self.replies.get(data["dimension"])
             reply = queue.pop(0) if queue else good_answer
         if not callable(reply):

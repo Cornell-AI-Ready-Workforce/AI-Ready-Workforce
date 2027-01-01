@@ -231,8 +231,6 @@ def job_log_error(
                        r"read_timeout|transport|http_error)")
             pair = f"{dimension}:{failure}"
             details = f"{pair}(?:,{pair})*"
-            if code == "steps_cards_call_failed":
-                details += f"|review:{failure}"
             match = re.fullmatch(re.escape(code) + f":({details})", message)
             if match:
                 detail = f"{code}:{match[1]}"[:200]

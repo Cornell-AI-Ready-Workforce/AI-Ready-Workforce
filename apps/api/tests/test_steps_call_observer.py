@@ -70,7 +70,7 @@ def test_phase_logs_join_replies_and_failures_even_when_the_phase_raises(
     monkeypatch.setattr(steps_scoring, "open_steps_transport", open_transport)
     caplog.set_level("INFO", logger="aiw.llm")
     caplog.set_level("INFO", logger=steps_scoring.__name__)
-    if outcome == "deadline":
+    if outcome == "deadline" and phase == "steps_judge":
         with pytest.raises(JobRuntimeExceeded):
             score_job._handle_score_session(job)
     elif outcome == "failed":

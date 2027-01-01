@@ -14877,6 +14877,16 @@ components:
           - rewritten
           - failed
           title: Status
+        failed_dimensions:
+          items:
+            type: string
+            enum:
+            - description
+            - delegation
+            - discernment
+            - diligence
+          type: array
+          title: Failed Dimensions
       type: object
       required:
       - status

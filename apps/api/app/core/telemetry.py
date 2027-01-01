@@ -166,6 +166,10 @@ def current_trace_parent() -> str | None:
     return f"00-{context.trace_id:032x}-{context.span_id:016x}-{int(context.trace_flags):02x}"
 
 
+def current_job_type() -> str | None:
+    return _job_type.get()
+
+
 @contextmanager
 def operation(name: str, *, trace_parent: str | None = None, job_type: str | None = None):
     runtime = _runtime

@@ -155,10 +155,21 @@ choice. It can credit a sound action in the same message. A mark alone
 cannot establish that the submitted result was correct.
 
 The engine checks the shape, step order, eligible acts, quotes, protected
-values and evidence spans for each line. It drops invalid lines. A skill
-with no usable lines gets one rewrite. After a second failure its card
-keeps the level and other cards keep their checked lines. If every
-requested card fails, the report records a failed check. The engine selects
+values and evidence spans for each line. A malformed answer or a missing
+or invalid required tip gets one rewrite. When no tip is required, the
+writer retries once if every submitted praise line fails. One valid
+praise line is enough to skip that rewrite. The first valid line for
+each step wins. The engine fills gaps
+from the rewrite in the original step order. It logs omitted praise by
+dimension and step ID only. A well-formed empty answer with no required
+tip is valid. When the report has no written lines, the receipt records
+`card_check_failed` if any skill failed and `no_written_lines` otherwise.
+
+Each skill keeps its level. The optional `card_check.failed_dimensions`
+lists requested skills whose calls or checks left no usable answer.
+It defaults to an empty list. If every requested skill fails, the report
+records `failed`. Otherwise it records `rewritten` if a writer used its
+rewrite and `ok` if none did. The engine selects
 the top tip from the surviving tips. Disclosure warnings take priority.
 There is no cross-card factual or repetition check.
 

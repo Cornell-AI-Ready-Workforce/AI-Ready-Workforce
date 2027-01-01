@@ -39,7 +39,7 @@ BEGIN
             ), duplicates AS (
                 SELECT d.*, j.attempt_count, a.*, r.*,
                     CASE WHEN j.job_type IN (
-                        'feedback_chat_reply', 'generate', 'score', 'annotate_segments', 'redteam', 'export',
+                        'feedback_chat_reply', 'generate', 'score', 'private_feedback', 'annotate_segments', 'redteam', 'export',
                         'research_export', 'evidence_packet', 'quality_evaluate', 'interpretation_generate',
                         'candidate_debrief_summary', 'fairness_smoke_run', 'memory_reindex', 'session_digest_refresh',
                         'send_email', 'assessment_autorevoke', 'session_timebox_sweep'

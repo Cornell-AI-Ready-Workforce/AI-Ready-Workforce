@@ -10,7 +10,7 @@ from opentelemetry.sdk.metrics.export import InMemoryMetricReader
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from app.core.config import get_settings
-from app.core.telemetry import TelemetryRuntime
+from app.core.telemetry import TelemetryRuntime, operation
 from app.providers.llm_call_context import JobRuntimeExceeded
 from app.services import steps_scoring
 from test_steps_stream_support import CONTEXT, HEAD, Route, body, event, stream
@@ -99,7 +99,7 @@ def test_steps_call_log_keeps_existing_first_content_timing_without_duplicate(ca
     assert isinstance(logged["first_content_ms"], float)
 
 
-@pytest.mark.parametrize("outcome", ["ok", "http_error", "timeout", "card_resends", "review_resends"])
+@pytest.mark.parametrize("outcome", ["ok", "http_error", "timeout", "card_resends"])
 def test_steps_provider_span_and_metric_cover_all_results(monkeypatch, outcome):
     reader, exporter = InMemoryMetricReader(), InMemorySpanExporter()
     monkeypatch.setattr("app.core.telemetry.OTLPSpanExporter", lambda **_: exporter)
@@ -116,7 +116,7 @@ def test_steps_provider_span_and_metric_cover_all_results(monkeypatch, outcome):
             (0, b"data: [DONE]\n\n"),
         ]
     )
-    resend = outcome in {"card_resends", "review_resends"}
+    resend = outcome == "card_resends"
     route = Route([(31, HEAD)], [(121, HEAD)], pieces) if resend else Route(pieces)
     transport = route.transport()
     if outcome == "timeout":
@@ -124,7 +124,7 @@ def test_steps_provider_span_and_metric_cover_all_results(monkeypatch, outcome):
             transport, "_post", lambda *args: (SimpleNamespace(), TransportError("TimeoutError", timeout=True))
         )
     with TelemetryRuntime(settings, service_name="aiw-worker") as runtime:
-        schema = "feedback_assistant_review" if outcome == "review_resends" else "feedback_assistant_cards"
+        schema = "feedback_assistant_cards"
         transport.send(body(schema, "medium") if resend else body())
         runtime.tracer_provider.force_flush()
         points = [
@@ -150,11 +150,8 @@ def test_steps_provider_span_and_metric_cover_all_results(monkeypatch, outcome):
                                           "outcome": point.attributes["outcome"]}
 
 
-@pytest.mark.parametrize("schema,dimension,stage", [
-    ("feedback_assistant_cards", "delegation", "rewrite"),
-    ("feedback_assistant_review", "review", "review"),
-])
-def test_card_resend_records_keep_all_model_named_attempts_and_stage(monkeypatch, schema, dimension, stage):
+def test_card_resend_records_keep_all_model_named_attempts_and_stage(monkeypatch):
+    schema, dimension, stage = "feedback_assistant_cards", "delegation", "rewrite"
     stalled = [(0, HEAD), (0, event({'reasoning_content': 'synthetic-private-reasoning'})), (61, b'')]
     transport = Route(stalled, stalled, [(0, HEAD), (1, stream())]).transport()
     assert isinstance(transport.send(body(schema, 'medium')), Response)
@@ -173,19 +170,35 @@ def test_card_resend_records_keep_all_model_named_attempts_and_stage(monkeypatch
     assert [row['cost_source'] for row in stored[:2]] == ['unpriced'] * 2
 
 
-def test_review_deadline_keeps_partial_usage_unpriced_and_identifiable_without_engine_verdict(monkeypatch, caplog):
+def test_card_deadline_keeps_partial_usage_unpriced_without_engine_verdict(monkeypatch, caplog):
     route = Route([(0, HEAD), (1, event({'reasoning_content': 'private-fragment'})), (10, stream())])
     transport = route.transport(deadline=8)
     with pytest.raises(JobRuntimeExceeded):
-        transport.send(body('feedback_assistant_review', 'medium'))
+        transport.send(body('feedback_assistant_cards', 'medium'))
     (attempt,) = transport.records()
-    assert (attempt.dimension, attempt.first_chunk_ms, attempt.first_output_ms) == ('review', 1000, None)
+    assert (attempt.dimension, attempt.first_chunk_ms, attempt.first_output_ms) == (None, 1000, None)
     assert attempt.transport_error == 'job_runtime_exceeded' and route.sockets[0].closed
     stored = []
     monkeypatch.setattr(steps_scoring, 'record_llm_call', lambda **kwargs: stored.append(kwargs))
     # The deadline interrupts send before the engine can record a row for this nonce.
     steps_scoring._record_calls(replace(CONTEXT, purpose='steps_cards'), transport, 'medium', [])
     (row,) = stored
-    assert (row['context'].purpose, row['context'].dimension, row['stage']) == ('steps_cards', 'review', 'review')
+    assert (row['context'].purpose, row['context'].dimension, row['stage']) == ('steps_cards', None, None)
     assert row['cost_source'] == 'unpriced' and row['total_tokens'] is None
     assert 'private-fragment' not in caplog.text + repr(stored)
+
+
+def test_private_writer_captures_job_type_before_sending_on_engine_thread(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    reader, exporter = InMemoryMetricReader(), InMemorySpanExporter()
+    monkeypatch.setattr("app.core.telemetry.OTLPSpanExporter", lambda **_: exporter)
+    monkeypatch.setattr("app.core.telemetry.PeriodicExportingMetricReader", lambda *_, **__: reader)
+    settings = get_settings().model_copy(update={"telemetry_enabled": True, "telemetry_sample_ratio": 1.0})
+    with TelemetryRuntime(settings, service_name="aiw-worker") as runtime:
+        with operation("job.execute", job_type="private_feedback"), ThreadPoolExecutor(1) as pool:
+            transport = Route([(0, HEAD), (1, stream())]).transport()
+            pool.submit(transport.send, body("feedback_assistant_cards", "medium")).result()
+        runtime.tracer_provider.force_flush()
+    provider, = [span for span in exporter.get_finished_spans() if span.name == "provider.call"]
+    assert provider.attributes["job.type"] == "private_feedback"

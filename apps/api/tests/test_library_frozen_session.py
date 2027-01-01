@@ -74,8 +74,8 @@ def test_frozen_unit_debrief_chat_and_retry_keep_score_rows(steps, monkeypatch, 
     assert _debrief(sid).scoring_protocol == "steps_v1"
     served = _served(sid)
     calls = _calls(sid)
-    assert len(calls) == 9  # Four judges, four writers and one review.
-    assert sum(row.stage == "review" for row in calls) == 1
+    assert len(calls) == 8
+    assert all(row.stage != "review" for row in calls)
     monkeypatch.setattr(steps_binding, "_UNITS", {})
     record = feedback_chat._session_record(sid, tenant_id="tenant_a", served=served)
     assert record["feedback_bundle"]["moves"]

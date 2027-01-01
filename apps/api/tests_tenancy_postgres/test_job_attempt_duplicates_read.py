@@ -45,7 +45,7 @@ def test_duplicate_counts_under_forced_rls_and_as_superuser(postgres_admin_url, 
             shared = seed.session(a, seed.family(a, rubric), rubric)
             family = seed.family(b, rubric)
             other = seed.session(b, family, rubric)
-            # A case target can share a value with an unrelated session.
+            # A score run target can share a value with an unrelated session.
             unrelated = seed.session(b, family, rubric)
             conn.execute(text("UPDATE sessions SET status = 'private' WHERE id = :id"), {"id": other})
             score = seed_job(conn, a, "completed", START)
@@ -54,7 +54,7 @@ def test_duplicate_counts_under_forced_rls_and_as_superuser(postgres_admin_url, 
             unknown = seed_job(conn, b, "private", START)
             for job, kind, target, session, counter in (
                 (score, "score", "session", shared, 3), (export, "export", "session", shared, 0),
-                (generate, "generate", "case", unrelated, 5), (unknown, "private", "session", other, 1),
+                (generate, "private_feedback", "score_run", unrelated, 5), (unknown, "private", "session", other, 1),
             ):
                 conn.execute(text("""
                     UPDATE job_runs SET job_type = :kind, target_type = :target, target_id = :session,
@@ -81,7 +81,7 @@ def test_duplicate_counts_under_forced_rls_and_as_superuser(postgres_admin_url, 
         expected = [
             "duplicate_groups 5", "rows_in_groups 13", "jobs_affected 4", "tenants_affected 2",
             "sessions_affected 2", "exact_copies 1",
-            "job_type score 2", "job_type export 1", "job_type generate 1", "job_type [unrecognized] 1",
+            "job_type score 2", "job_type export 1", "job_type private_feedback 1", "job_type [unrecognized] 1",
             "job_status completed 3", "job_status running 1", "job_status [unrecognized] 1",
             "group_size 2 3", "group_size 3 1", "group_size 4+ 1",
             "attempt_no 1 1", "attempt_no 2 1", "attempt_no 3+ 2", "attempt_no [unrecognized] 1",

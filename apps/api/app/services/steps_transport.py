@@ -3,11 +3,11 @@
 score_session (aiw_scoring.engine_api) calls StepsTransport.send from up to 4 threads at
 once, one per dimension, so send is thread-safe. send posts the engine's body bytes, with
 the stream controls of steps_stream added and no other byte changed, to the gateway and key
-the platform provider uses, at the exact route for the judge or cards (writer and review). The body keeps the reasoning
+the platform provider uses, at the exact route for the judge or card writers. The body keeps the reasoning
 effort that the engine request sets (L320). One card send makes at most 3 HTTP attempts;
 a judge send makes at most 2. Each resend runs only after a stall (steps_stream), at once
 and with the same bytes. Only the last attempt has no header or gap limit (L632, L692).
-The engine runner owns every other retry (MAX_CALLS 6 per dimension or batch review), and the
+The engine runner owns every other retry (MAX_CALLS 6 per dimension), and the
 x-litellm-num-retries header turns gateway retries off. Below, a call is one HTTP attempt.
 
 A call ends at the lab's 600 s or at the job deadline, whichever comes first. The limit
@@ -42,7 +42,7 @@ from aiw_scoring.engine_api import Response, TransportError
 
 from app.core.config import get_settings
 from app.core.runtime_mode import is_production
-from app.core.telemetry import operation
+from app.core.telemetry import current_job_type, operation
 from app.providers.litellm_provider import gateway_integer, gateway_text
 from app.providers.llm_call_context import (
     JobOwnershipLost,
@@ -118,6 +118,8 @@ class StepsTransport:
         self._deadline = deadline
         self._ownership_lost = ownership_lost
         self._context = context
+        # The engine sends on threads outside the worker's job.execute context.
+        self._job_type = current_job_type() or "score"
         self._progress = progress
         self._connect = connect or self._open
         self._monotonic = monotonic
@@ -156,8 +158,6 @@ class StepsTransport:
         except steps_stream.StreamProtocolError as exc:
             return TransportError(self._refusal(str(exc), nonce=nonce))
         dimension = schema_name.removesuffix("_steps") if kind == "judge" else None
-        if schema_name == steps_stream.REVIEW_SCHEMA:
-            dimension = "review"
         attempt = None
         if dimension is not None:
             with self._lock:
@@ -194,7 +194,7 @@ class StepsTransport:
         started_at = datetime.now(UTC)
         timing = state.timing
         try:
-            with operation("provider.call", job_type="score"):
+            with operation("provider.call", job_type=self._job_type):
                 reply, failure = self._post(body, headers, start + timeout, start, state)
                 if failure is not None or isinstance(reply, Response) and not 200 <= reply.status < 300:
                     raise _FailedCall

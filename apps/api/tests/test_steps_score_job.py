@@ -253,7 +253,7 @@ def test_a_failed_card_check_serves_the_levels_with_card_check_failed(steps, cap
     pair = steps()
     score_job._handle_score_session(running_job(session_repository.get_session(pair["t1"])))
     debrief = _served(pair["t1"])[1]["debrief"]
-    assert debrief["card_check"] == {"status": "failed"} and debrief["top_tip"] is None
+    assert debrief["card_check"]["status"] == "failed" and debrief["top_tip"] is None
     assert all(not section["did_well"] and not section["improve"] for section in debrief["fluency_sections"])
     assert "error_code=cards_check_failed" in caplog.text
 

@@ -283,7 +283,7 @@ def check_names(failures) -> tuple[str, ...]:
     return tuple(name for name in CHECKS if any(entry["error"] == name for entry in failures))
 
 
-def checked_lines(content, block, validate, changes, protected):
+def checked_lines(content, block, validate, changes, protected, reported_omissions):
     """Apply the same schema and evidence checks to each proposed line independently."""
     try:
         raw = answer_json(content)
@@ -297,13 +297,21 @@ def checked_lines(content, block, validate, changes, protected):
     expected = block["did_well_steps"]
     kept = []
 
-    def valid(lines, tip, steps, selection, conflicts):
+    def valid(lines, tip, steps, selection, conflicts, praise_index=None):
         part = dict(block, did_well_steps=steps, next_step=selection)
         item = dict(card=dict(did_well=lines, next_step=tip), review_conflicts=conflicts)
         _, failures = validate_answer(
             json.dumps(item), part, validate, changes, protected=protected
         )
-        errors.extend(failures)
+        for failure in failures:
+            if praise_index is not None:
+                # The isolated check sees a one-line list. The rewrite sees the original.
+                path = f"card.did_well[{praise_index}]"
+                field = failure["field"]
+                failure["field"] = path if field == "response" else field.replace(
+                    "card.did_well[0]", path, 1
+                )
+            errors.append(failure)
         return not failures
 
     entries = card.get("did_well")
@@ -311,13 +319,22 @@ def checked_lines(content, block, validate, changes, protected):
         errors.append(dict(field="card.did_well", error="invalid_json_or_shape"))
         entries = []
     remaining = expected
-    for line in entries:
+    supplied = set()
+    for index, line in enumerate(entries):
         step = line.get("step_id") if isinstance(line, dict) else None
+        if isinstance(step, str):
+            supplied.add(step)
         if step not in remaining:
-            errors.append(dict(field="card.did_well", error="steps"))
-        elif valid([line], None, [step], None, []):
+            errors.append(dict(field=f"card.did_well[{index}]", error="steps"))
+        elif valid([line], None, [step], None, [], praise_index=index):
             kept.append(line)
             remaining = remaining[remaining.index(step) + 1 :]
+    for step in expected:
+        if step not in supplied and step not in reported_omissions:
+            reported_omissions.add(step)
+            logging.getLogger(__name__).warning(
+                "writer_omission dimension=%s step_id=%s", block["dimension"], step
+            )
     tip = card.get("next_step")
     if not valid([], tip, [], block["next_step"], []):
         tip = None
@@ -332,6 +349,30 @@ def checked_lines(content, block, validate, changes, protected):
             failure["field"],
             failure["error"],
         )
-    if not kept and not tip:
-        return None, errors or [dict(field="card.did_well", error="empty")]
-    return dict(card=dict(did_well=kept, next_step=tip), review_conflicts=checked), []
+    answer = dict(card=dict(did_well=kept, next_step=tip), review_conflicts=checked)
+    if not kept and tip is None:
+        if errors:
+            return None, errors
+        # Empty praise is allowed only for a complete, well-formed answer.
+        try:
+            validate(raw)
+        except ValueError:
+            return None, [dict(field="response", error="invalid_json_or_shape")]
+    return answer, errors if block["next_step"] and tip is None else []
+
+
+def merge_lines(first, rewrite, expected):
+    """Fill gaps by step id, preserving the rubric order across both answers."""
+    if first is None or rewrite is None:
+        return first or rewrite
+    lines = {line["step_id"]: line for answer in (rewrite, first)
+             for line in answer["card"]["did_well"]}
+    return dict(
+        card=dict(
+            did_well=[lines[step] for step in expected if step in lines],
+            next_step=first["card"]["next_step"] or rewrite["card"]["next_step"],
+        ),
+        review_conflicts=first["review_conflicts"] + [
+            ref for ref in rewrite["review_conflicts"] if ref not in first["review_conflicts"]
+        ],
+    )

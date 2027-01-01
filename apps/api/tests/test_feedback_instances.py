@@ -240,8 +240,10 @@ def test_display_rejects_wrong_candidate_and_other_session(client, submitted_ass
     assert response.status_code == 404, response.text
 
 
-@pytest.mark.parametrize("written", [True, False])
-def test_display_receipt_counts_served_lines(client, submitted_assessment_session, monkeypatch, written):
+@pytest.mark.parametrize("written, partial_failure", [(True, False), (False, False), (False, True)])
+def test_display_receipt_counts_served_lines(
+    client, submitted_assessment_session, monkeypatch, written, partial_failure,
+):
     import steps_served
     from app.schemas.contracts import FeedbackLine
 
@@ -251,13 +253,16 @@ def test_display_receipt_counts_served_lines(client, submitted_assessment_sessio
         content = original(*args, **kwargs)
         debrief = content["debrief"]
         debrief["card_check"]["status"] = "ok"
+        if partial_failure:
+            debrief["card_check"]["failed_dimensions"] = ["description"]
+            return content
         line = FeedbackLine(move_id=None, line="Synthetic action.", quote=None, observation=None,
                             why="Synthetic reason.", try_message=None, is_top_tip=False)
         debrief["fluency_sections"][0]["did_well"].append(line.model_dump())
         debrief["fluency_sections"][1]["improve"].append(line.model_dump())
         return content
 
-    if written:
+    if written or partial_failure:
         monkeypatch.setattr(steps_served, "steps_content", with_lines)
     context = submitted_assessment_session
     served = _serve(client, context)

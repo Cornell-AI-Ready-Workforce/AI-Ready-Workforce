@@ -25,7 +25,7 @@ from app.schemas.assessments import (
     SelfAssessmentStatus,
 )
 from app.schemas.common import organization_id_field
-from app.schemas.score_protocols import ScoringProtocol, StepsSessionRecord, check_score_record
+from app.schemas.score_protocols import ScoringProtocol, StepsDimension, StepsSessionRecord, check_score_record
 from app.schemas.sessions import Session
 from app.schemas.task_families import ModelInvocationTrace
 from app.schemas.workspace import Deliverable
@@ -216,6 +216,7 @@ class AdaptiveFeedbackPair(BaseModel):
 
 class DebriefCardCheck(BaseModel):
     status: Literal["ok", "rewritten", "failed"]
+    failed_dimensions: list[StepsDimension] = Field(default_factory=list)
 
 
 class DebriefTopTip(BaseModel):

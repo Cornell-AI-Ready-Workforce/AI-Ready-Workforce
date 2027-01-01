@@ -71,7 +71,7 @@ def test_the_payload_holds_four_typed_cards_and_the_code_picks(world):
     assert isinstance(card, DimensionCard) and isinstance(card.next_step, NextStepLine)
     assert card.did_well[0].act_id == "M1" and card.did_well[0].quote == "Draft"
     assert not card.rewritten and card.first_failed_checks == ()
-    assert len(stub.bodies) == 4 and not stub.reviews
+    assert len(stub.bodies) == 4
     assert not keys(dataclasses.asdict(payload)) & HIDDEN
 
 
@@ -168,7 +168,7 @@ def test_invalid_praise_does_not_hide_valid_lines_or_trigger_review(world):
     card = report.cards["description"]
     assert [line.step_id for line in card.did_well] == ["des_1"]
     assert card.next_step.step_id == "des_3"
-    assert len(stub.bodies) == 4 and not stub.reviews
+    assert len(stub.bodies) == 4
 
 
 def test_unusable_answer_twice_leaves_other_skills_and_scores_intact(world):
@@ -180,7 +180,7 @@ def test_unusable_answer_twice_leaves_other_skills_and_scores_intact(world):
         not report.cards["description"].did_well and report.cards["description"].next_step is None
     )
     assert all(card.did_well for dim, card in report.cards.items() if dim != "description")
-    assert len(stub.bodies) == 5 and not stub.reviews
+    assert len(stub.bodies) == 5
 
 
 def test_rewrite_omits_an_unparseable_answer(world):
@@ -336,7 +336,7 @@ def test_a_session_with_no_line_logs_a_full_share(world, caplog):
     stub = CardStub()
     with caplog.at_level("INFO", logger="aiw_scoring.cards_b"):
         payload = write(spec, dataclasses.replace(session, cells=cells), stub)
-    assert (len(stub.bodies), len(stub.reviews), payload.top_tip) == (0, 0, None)
+    assert (len(stub.bodies), payload.top_tip) == (0, None)
     assert [record.getMessage() for record in caplog.records] == [
         "feedback_plain_language purpose=feedback_assistant_cards within=0 total=0 share=1.000 "
         "target=0.80"

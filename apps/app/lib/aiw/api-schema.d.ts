@@ -6666,6 +6666,8 @@ export interface components {
         };
         /** DebriefCardCheck */
         DebriefCardCheck: {
+            /** Failed Dimensions */
+            failed_dimensions?: ("description" | "delegation" | "discernment" | "diligence")[];
             /**
              * Status
              * @enum {string}
