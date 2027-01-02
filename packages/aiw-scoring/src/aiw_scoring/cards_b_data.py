@@ -398,17 +398,13 @@ def top_tip(
         return "diligence"
     named = [dim for dim in PAGE_ORDER if next_steps.get(dim) is not None]
     if prefer_practice:
-        # Reassigning a failed step requires an AI failure on the next task.
-        named = (
-            [dim for dim in named if faults[dim]]
-            or [dim for dim in named if next_steps[dim] != "del_5"]
-            or named
-        )
+        named = [dim for dim in named if faults[dim]] or named
     return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
 
 
 def make_data(
     dimension, cell, *, acts, final_texts, facts_block, evidence, questions, rubric, facts,
+    practice=False,
 ):
     """One skill and its selected steps."""
     steps = card_steps(cell, rubric.tiers)
@@ -418,7 +414,9 @@ def make_data(
         raise CardsError("cards_step_act_unknown")
     if any(step.step_id not in questions for step in steps):
         raise CardsError("cards_question_missing")
-    next_id = pick_next_step(steps, any_time=rubric.description_any_time)
+    # Reassignment needs an AI failure. Keep its grade and praise.
+    eligible = [s for s in steps if s.step_id != "del_5"] if practice else steps
+    next_id = pick_next_step(eligible, any_time=rubric.description_any_time)
     next_step = None
     if next_id:
         next_step = dict(step_id=next_id, focus_ref=focus_ref(next_id, cell, facts))

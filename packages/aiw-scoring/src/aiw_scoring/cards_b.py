@@ -257,6 +257,14 @@ def write_cards(
     acts, final_texts, changes = parse_acts(session.packet.text, evidence)
     facts_block = display_facts(facts, evidence, calculation_fields(rubric))
     check_ids(acts, evidence, facts_block)
+    binding = rubric.binding.specification
+    practice = (
+        panel_study
+        and session.task == 1
+        and len(order) == len(DIMENSIONS)
+        and binding["scenario_id"] == "recovery_day"
+        and binding["rubric_revision"] == "draft_16"
+    )
     data = {
         dim: make_data(
             dim,
@@ -268,17 +276,10 @@ def write_cards(
             questions=step_questions,
             rubric=rubric,
             facts=facts,
+            practice=practice,
         )
         for dim in order
     }
-    binding = rubric.binding.specification
-    practice = (
-        panel_study
-        and session.task == 1
-        and len(order) == len(DIMENSIONS)
-        and binding["scenario_id"] == "recovery_day"
-        and binding["rubric_revision"] == "draft_16"
-    )
     levels = {dim: data[dim]["level"] for dim in order}
     planned = {
         dim: block["next_step"]["step_id"] if block["next_step"] else None
@@ -289,8 +290,8 @@ def write_cards(
                  for row in card_steps(session.cells[dim], rubric.tiers))
         for dim in order
     }
-    # Only the intended highlight changes the writer's target. A failed writer can
-    # still move the highlight to a different finished card without another call.
+    # Prefer a claim check only when Discernment leads. A failed writer can still
+    # move the highlight to a different finished card without another call.
     if practice and top_tip(levels, planned, faults, prefer_practice=True) == "discernment":
         block = data["discernment"]
         if planned["discernment"] == "dis_2" and any(

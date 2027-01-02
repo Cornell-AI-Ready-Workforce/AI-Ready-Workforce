@@ -10,58 +10,59 @@ from aiw_scoring.cards_b_checks import validate_answer
 from aiw_scoring.cards_b_data import Step, card_steps, pick_did_well, pick_next_step, top_tip
 
 
-@pytest.mark.parametrize(("levels", "tips", "expected"), [
-    ((2, 5, 3, 3), ("del_5", "des_16", "dis_1", "dil_7"), "discernment"),
-    ((5, 2, 1, 2), ("del_11", "des_16", "dis_2", "dil_1"), "discernment"),
-    ((2, 5, 3, 3), ("del_5", None, None, "dil_7"), "diligence"),
-    ((2, 5, 3, 3), ("del_5", None, None, None), "delegation"),
-])
-def test_practice_tip_uses_only_surviving_cards(levels, tips, expected):
-    order = ("delegation", "description", "discernment", "diligence")
-    assert top_tip(dict(zip(order, levels, strict=True)), dict(zip(order, tips, strict=True)),
-                   dict.fromkeys(order, False), prefer_practice=True) == expected
-
-
 def test_practice_tip_keeps_disclosure_and_faults_first():
     levels = dict(delegation=1, description=3, diligence=4)
     tips = dict(delegation="del_6", description="des_15", diligence="dil_1")
     faults = dict(delegation=False, description=True, diligence=False)
     assert top_tip(levels, tips, faults, prefer_practice=True) == "description"
+    remaining = tips | {"description": None}
+    assert top_tip(levels, remaining, faults, prefer_practice=True) == "delegation"
     assert top_tip(levels, tips | {"diligence": "dil_10"}, faults | {"diligence": True},
                    prefer_practice=True) == "diligence"
 
 
-def test_recovery_day_highlights_a_practice_tip_only_on_draft_16_task_one(tmp_path):
+@pytest.fixture
+def panel_world(tmp_path):
     spec, session = build_world(tmp_path)
     binding = replace(spec.binding, specification={
         **spec.binding.specification, "scenario_id": "recovery_day", "rubric_revision": "draft_16",
     })
-    recovery = replace(spec, binding=binding)
+    return spec, replace(spec, binding=binding), session
+
+
+def test_recovery_day_highlights_a_practice_tip_only_on_draft_16_task_one(panel_world):
+    spec, recovery, session = panel_world
     report = write(recovery, session, CardStub(), panel_study=True)
-    assert report.top_tip == "description"
+    assert report.top_tip == "delegation"
+    assert report.cards["delegation"].next_step.step_id == "del_9"
     ordinary = write(recovery, session, CardStub())
-    assert ordinary.top_tip == "delegation"
-    assert report.cards == ordinary.cards
-    assert write(spec, session, CardStub(), panel_study=True).top_tip == "delegation"
+    assert ordinary.cards["delegation"].next_step.step_id == "del_5"
+    assert write(spec, session, CardStub(), panel_study=True).cards == ordinary.cards
     second = write(recovery, replace(session, task=2), CardStub(), panel_study=True)
-    assert second.top_tip == "delegation"
+    assert second.cards == ordinary.cards
+
+
+def test_no_delegation_tip_if_only_recovery_from_failure_is_missing(panel_world):
+    _, recovery, session = panel_world
+    cell = session.cells["delegation"]
+    cell["items"] = [dict(id="del_5", status="no", tier="medium", acts=[])]
+    report = write(recovery, session, CardStub(), panel_study=True)
+    assert report.cards["delegation"].next_step is None
+    assert report.top_tip == "description"
 
 
 @pytest.mark.parametrize(("status", "expected"), [
     ("no", "dis_1"), ("yes", "dis_2"), ("cannot_assess", "dis_2"), ("not_applicable", "dis_2"),
 ])
-def test_practice_tip_questions_a_claim_only_for_a_missed_check(tmp_path, status, expected):
-    spec, session = build_world(tmp_path)
-    binding = replace(spec.binding, specification={
-        **spec.binding.specification, "scenario_id": "recovery_day", "rubric_revision": "draft_16",
-    })
+def test_practice_tip_questions_a_claim_only_for_a_missed_check(panel_world, status, expected):
+    _, recovery, session = panel_world
     cell = session.cells["discernment"]
     cell.update(level=1, items=[
         dict(id="dis_1", status=status, tier="hard", acts=[]),
         dict(id="dis_2", status="no", tier="medium", acts=[]),
     ])
     stub = CardStub()
-    report = write(replace(spec, binding=binding), session, stub, panel_study=True)
+    report = write(recovery, session, stub, panel_study=True)
     assert report.top_tip == "discernment"
     assert report.cards["discernment"].next_step.step_id == expected
     assert len(stub.bodies) == 4

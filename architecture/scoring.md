@@ -196,8 +196,9 @@ next step. Break ties by fault, then page order. Subset and second-task
 reports have no top tip.
 
 For Recovery Day Draft 16 panel studies, a full Task 1 report ranks disclosure
-warnings first, then other level-limiting faults. Use reassignment after an
-AI failure only when no other tip survives. Within a group, use the lowest
+warnings first, then other level-limiting faults. Exclude reassignment after
+an AI failure from tips. Keep its grade and praise. Select another missed
+step within Delegation when one exists. Within a group, use the lowest
 skill level and then page order. If Discernment leads before writing and
 the selected tip is judging a draft (`dis_2`), prefer questioning a claim
 (`dis_1`) when that step scored `no`. Apply the same ranking to the finished
