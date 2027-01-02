@@ -1,6 +1,6 @@
 # Scoring and report integrity
 
-Status: canonical | Last verified: 2027-01-01
+Status: canonical | Last verified: 2027-01-02
 
 [Input and serving reads](scoring-lifecycle.md) · [Live steps_v1 scoring](steps-scoring.md)
 
@@ -106,9 +106,19 @@ They supply no quotable text or score evidence.
 
 Hand edits (`dis_13`, `dis_14` and `dil_8`) retain credit, praise and chat
 explanations but cannot appear as next steps or chat suggestions.
+Reassignment after an AI failure (`del_5`) retains credit and praise but
+cannot appear as a next step, because the person cannot start it.
 After privacy warnings and other level-limiting faults,
-prefer the next missed step in a started chain, then the easiest missed
-step. Rubric order breaks ties, with one exception. In units that accept
+prefer the next missed step in a started chain. Next, Delegation and
+Discernment take the first missed step in a fixed order. A tier sets the
+score, not how readily a person takes a step up. The order follows the
+steps that people with feedback took up most often on the second task of
+Study 1. Delegation: decides an open choice (`del_6`), hands an open
+choice to the AI with a basis (`del_9`), directs new work on a draft
+(`del_11`), acts on an AI finding (`del_10`). Discernment: questions a
+claim (`dis_1`), directs a content change (`dis_12`), reasoned judgment
+(`dis_4`), form or style fix (`dis_3`), judges a named part (`dis_2`).
+Otherwise take the easiest missed step. Rubric order breaks ties, with one exception. In units that accept
 Description directions at any time, rank missed medium Description steps
 by condition or limit (`des_16`) first, then specific requirement (`des_20`),
 form or style (`des_6`) and content beyond the brief (`des_3`).
