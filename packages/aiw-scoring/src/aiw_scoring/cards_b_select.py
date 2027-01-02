@@ -20,12 +20,13 @@ PAGE_ORDER = ("delegation", "description", "discernment", "diligence")
 HAND_EDIT_STEPS = frozenset({"dis_13", "dis_14", "dil_8"})
 # A tier sets the score, not how readily a person takes a step up. In Study 1 (233 people,
 # Draft 16 grades) people who got feedback after missing a step on Task 1 showed it on Task 2
-# most often in this order. del_10 and del_5 wait for the AI to report a finding or to fail at
-# a step, so the person cannot start them and they come last.
+# most often in this order. del_10 waits for the AI to report a finding, so it comes last.
 LEARNABLE_ORDER = (
-    "del_6", "del_9", "del_11", "del_10", "del_5",
+    "del_6", "del_9", "del_11", "del_10",
     "dis_1", "dis_12", "dis_4", "dis_3", "dis_2",
 )
+# The person can take this step only after the AI fails at a step, so no tip names it.
+NEEDS_AI_FAILURE = frozenset({"del_5"})
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ def pick_did_well(steps: list[Step]) -> list[str]:
 def pick_next_step(steps: list[Step], *, any_time: bool) -> str | None:
     """A confirmed disclosure or level-limiting fault, then the next step on a started chain,
     then the first miss in LEARNABLE_ORDER, then the easiest miss. Only medium any-time
-    Description tips override rubric order."""
+    Description tips override rubric order. A step in NEEDS_AI_FAILURE is never the tip."""
     faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
     for priority in ("dil_10", "dil_5"):
         if priority in faults:
@@ -74,7 +75,8 @@ def pick_next_step(steps: list[Step], *, any_time: bool) -> str | None:
                 return later
     missed = [
         step for step in steps
-        if step.answer == "no" and step.tier is not None and step.step_id not in HAND_EDIT_STEPS
+        if step.answer == "no" and step.tier is not None
+        and step.step_id not in HAND_EDIT_STEPS | NEEDS_AI_FAILURE
     ]
     if not missed:
         return None

@@ -115,7 +115,7 @@ def test_description_priority(missed, early, anytime):
     (["del_5", "del_6", "del_10"], "del_6"),
     (["del_5", "del_9", "del_11"], "del_9"),
     (["del_5", "del_10"], "del_10"),
-    (["del_5"], "del_5"),
+    (["del_5"], None),
     (["dis_2", "dis_3", "dis_12", "dis_1"], "dis_1"),
     (["dis_2", "dis_3", "dis_4", "dis_12"], "dis_12"),
     (["dis_2", "dis_3"], "dis_3"),
