@@ -5,8 +5,9 @@ import json
 from dataclasses import asdict
 
 from aiw_scoring.candidates_final import uses_hand_edits
-from aiw_scoring.cards_b_data import STATUSES, TIER_RANK, card_steps, focus_ref
+from aiw_scoring.cards_b_data import STATUSES, card_steps, focus_ref
 from aiw_scoring.cards_b_prompts import load_card_prompts
+from aiw_scoring.cards_b_select import TIER_RANK
 from aiw_scoring.library_selection import library_choice
 from aiw_scoring.score_versions_chunks import dimension_record, item_names
 

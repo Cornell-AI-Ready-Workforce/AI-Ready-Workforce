@@ -43,9 +43,10 @@ from aiw_scoring.binding_resolution import (
     resolve_binding,
 )
 from aiw_scoring.cards_b import CardsPayload, write_cards
-from aiw_scoring.cards_b_data import HAND_EDIT_STEPS, affected_files
+from aiw_scoring.cards_b_data import affected_files
 from aiw_scoring.cards_b_diff import feedback_edit_evidence, feedback_edit_words
 from aiw_scoring.cards_b_prompts import CardsError, label_lists, render_prompt, step_questions
+from aiw_scoring.cards_b_select import HAND_EDIT_STEPS
 from aiw_scoring.engine_facts import effective_sha256
 from aiw_scoring.engine_final_reads import final_reads
 from aiw_scoring.engine_packet import SessionRecords, Task1Context

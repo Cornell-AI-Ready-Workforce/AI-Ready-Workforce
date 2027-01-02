@@ -62,8 +62,8 @@ def test_the_payload_holds_four_typed_cards_and_the_code_picks(world):
     }
     assert picks == {
         "description": (["des_2", "des_1"], "des_3", 3),
-        "delegation": (["del_6"], "del_5", 2),
-        "discernment": (["dis_9", "dis_10", "dis_4"], "dis_2", 5),
+        "delegation": (["del_6"], "del_9", 2),
+        "discernment": (["dis_9", "dis_10", "dis_4"], "dis_1", 5),
         "diligence": (["dil_2", "dil_8", "dil_6"], "dil_1", 4),
     }
     assert payload.top_tip == "delegation"

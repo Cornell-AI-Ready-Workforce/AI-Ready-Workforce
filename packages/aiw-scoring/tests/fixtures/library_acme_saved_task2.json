@@ -108,7 +108,7 @@
      }
     ],
     "next_step": {
-     "step_id": "del_5",
+     "step_id": "del_9",
      "act_id": null,
      "line": "Do this next.",
      "quote": null,
@@ -146,7 +146,7 @@
      }
     ],
     "next_step": {
-     "step_id": "dis_2",
+     "step_id": "dis_1",
      "act_id": null,
      "line": "Do this next.",
      "quote": null,

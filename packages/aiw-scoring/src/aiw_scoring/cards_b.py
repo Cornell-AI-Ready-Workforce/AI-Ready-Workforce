@@ -20,9 +20,9 @@ from aiw_scoring.cards_b_data import (
     display_facts,
     make_data,
     parse_acts,
-    top_tip,
 )
 from aiw_scoring.cards_b_prompts import CardsError, load_card_prompts, make_prompt, render_prompt
+from aiw_scoring.cards_b_select import top_tip
 from aiw_scoring.engine_runner import Transport, _Cell, _failure
 from aiw_scoring.engine_score import SessionScore, jitter_sources, run_parallel
 from aiw_scoring.prompts import calculation_fields

@@ -13,7 +13,8 @@ from test_unit_dimension_rules import only
 from unit_fixture import BINDING, RUBRIC
 
 from aiw_scoring.candidates_final import SIX_ITEMS
-from aiw_scoring.cards_b_data import card_steps, pick_next_step
+from aiw_scoring.cards_b_data import card_steps
+from aiw_scoring.cards_b_select import pick_next_step
 from aiw_scoring.engine_context import build_context
 from aiw_scoring.engine_packet import Packet
 from aiw_scoring.engine_score import PreparedSession, check_facts, derive_cell, facts_overlay

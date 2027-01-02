@@ -1,17 +1,18 @@
-"""Build the writer's evidence and select steps for one skill.
+"""Build the writer's evidence for one skill.
 
 The package uses rating_packet and adapts cards_demo_data.py to avoid a
 dependency on the lab. Each cell supplies items, graded steps, disclosures
-and faults that limited the level (L521). S10 decisions P1 to P7 set the
-selection rules. Omit tiers, raw answers, certainty and confidence.
+and faults that limited the level (L521). cards_b_select chooses the steps.
+Omit tiers, raw answers, certainty and confidence.
 """
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
 from aiw_scoring.cards_b_diff import changed_words, diff_spans, retained_phrases
 from aiw_scoring.cards_b_prompts import CardsError, render_labels
+from aiw_scoring.cards_b_select import TIER_RANK, Step, pick_did_well, pick_next_step
 from aiw_scoring.feedback_constraints import (
     check_praise_acts,
     feedback_step_constraints,
@@ -26,27 +27,7 @@ SOURCE_KEYS = frozenset({"source_id", "title", "plain_title", "text"})
 # A final file text comes from the packet body of its revision, never from the caller.
 FINAL_KEYS = frozenset({"slot_id", "revision_id", "role"})
 STATUSES = ("yes", "no", "cannot_assess", "not_applicable")
-TIER_RANK = {"hard": 0, "medium": 1, "easy": 2}
-# PICK_RULES chains: raises an issue -> follows through -> closes every issue; opens a final
-# file -> opens every final file; asks for a named check -> checks it against a source.
-# Owner pick P1 B: the file-opening chain (the easier next step) comes before the source chain.
-CHAINS = (("dis_8", "dis_9", "dis_10"), ("dil_6", "dil_7"), ("dil_1", "dil_9"))
-# Mirror steps_af_phrases.NESTED_IN because the package cannot import apps/api.
-# Starting an issue (dis_8) is a separate achievement, outside the nested pair.
-PRAISE_PAIRS = {"dis_9": "dis_10", "dil_6": "dil_7", "dil_1": "dil_9"}
-# The LIVE page order (apps/api fluency_framework.FRAMEWORK_SCORED_KEYS), copied on purpose:
-# the package does not import apps/api. The top-tip tie-break (owner pick P2 B) reads it.
-PAGE_ORDER = ("delegation", "description", "discernment", "diligence")
-HAND_EDIT_STEPS = frozenset({"dis_13", "dis_14", "dil_8"})
 UUID = re.compile(r"`[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}`")
-
-
-@dataclass(frozen=True)
-class Step:
-    step_id: str
-    answer: str
-    acts: tuple[str, ...]
-    tier: str | None  # None for a fault step
 
 
 def check_evidence(evidence) -> None:
@@ -318,55 +299,6 @@ def card_steps(cell, tiers) -> list[Step]:
     return [row for row in rows if row.answer != "not_applicable"]
 
 
-def _tier_rank(step: Step) -> int:
-    assert step.tier is not None
-    return TIER_RANK[step.tier]
-
-
-def pick_did_well(steps: list[Step]) -> list[str]:
-    """Pick up to three credited steps, hardest first, in rubric order within each tier."""
-    yes = [step for step in steps if step.answer == "yes" and step.tier is not None]
-    ranked = [step.step_id for step in sorted(yes, key=_tier_rank)]
-    acts = {step.step_id: set(step.acts) for step in yes}
-    # With more than one act the writer can cite a different example for each line.
-    nested = {
-        weak: strong
-        for weak, strong in PRAISE_PAIRS.items()
-        if weak in acts and len(acts[weak]) == 1 and acts[weak] == acts.get(strong)
-    }
-    # Reserve each pair's first slot for its stronger step, then display in rubric rank.
-    picked = list(dict.fromkeys(nested.get(key, key) for key in ranked))[:3]
-    return sorted(picked, key=ranked.index)
-
-
-def pick_next_step(steps: list[Step], *, any_time: bool) -> str | None:
-    """A confirmed disclosure or level-limiting fault, then the next step on a started chain,
-    then the easiest miss. Only medium any-time Description tips override rubric order."""
-    faults = [step.step_id for step in steps if step.tier is None and step.answer == "no"]
-    for priority in ("dil_10", "dil_5"):
-        if priority in faults:
-            return priority
-    if faults:
-        return faults[0]
-    answers = {step.step_id: step.answer for step in steps}
-    for chain in CHAINS:
-        for earlier, later in zip(chain, chain[1:], strict=False):
-            if answers.get(earlier) == "yes" and answers.get(later) == "no":
-                return later
-    missed = [
-        step for step in steps
-        if step.answer == "no" and step.tier is not None and step.step_id not in HAND_EDIT_STEPS
-    ]
-    if not missed:
-        return None
-    first = max(missed, key=_tier_rank)
-    priority = ("des_16", "des_20", "des_6", "des_3")
-    if any_time and first.tier == "medium" and first.step_id in priority:
-        medium = {step.step_id for step in missed if step.tier == "medium"}
-        return next(key for key in priority if key in medium)
-    return first.step_id
-
-
 def focus_ref(step_id, cell, facts) -> str | None:
     """Owner pick P6 A: the item or decision a next step is about: an open choice with no
     decision and no handoff for del_6 and del_9; the first open issue for dis_9 and dis_10;
@@ -388,16 +320,6 @@ def focus_ref(step_id, cell, facts) -> str | None:
     except KeyError, TypeError:
         raise CardsError("cards_cell_invalid") from None
     return None
-
-
-def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None:
-    """Privacy first, then the dimension with the lowest level that has a next step.
-    Owner pick P2 B: on a tie, a fault wins. Page order breaks the rest. ``faults`` maps each
-    dimension to True when its next step is a fault."""
-    if next_steps.get("diligence") in ("dil_10", "dil_5"):
-        return "diligence"
-    named = [dim for dim in PAGE_ORDER if next_steps.get(dim) is not None]
-    return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
 
 
 def make_data(

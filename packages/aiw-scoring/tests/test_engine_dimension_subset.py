@@ -15,7 +15,7 @@ from test_engine_packet import A1, LABEL
 from test_engine_score import LEVELS, Stub, answers, score, world
 from test_score_versions_chunks import cell, entry, refused
 
-from aiw_scoring.cards_b_data import top_tip
+from aiw_scoring.cards_b_select import top_tip
 from aiw_scoring.engine_packet import render_packet
 
 __all__ = ["world"]

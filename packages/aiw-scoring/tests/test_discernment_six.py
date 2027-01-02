@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pytest
 from candidates_final_fixture import answer, request, row, rubric, validate
 
-from aiw_scoring.cards_b_data import card_steps, focus_ref, pick_next_step
+from aiw_scoring.cards_b_data import card_steps, focus_ref
+from aiw_scoring.cards_b_select import pick_next_step
 from aiw_scoring.engine_score import derive_cell
 from aiw_scoring.judge_checkpoint import project_dimension, restore_dimension
 from aiw_scoring.rubric import SCHEMAS, load_rubric

@@ -10,7 +10,8 @@ from draft7_fixture import empty
 from test_engine_packet import A1, event, records
 from test_engine_score import snapshot_rows
 
-from aiw_scoring.cards_b_data import PAGE_ORDER, card_steps, pick_did_well, pick_next_step
+from aiw_scoring.cards_b_data import card_steps
+from aiw_scoring.cards_b_select import PAGE_ORDER, pick_did_well, pick_next_step
 from aiw_scoring.engine_final_reads import final_reads
 from aiw_scoring.engine_score import check_facts, derive_cell, facts_overlay, prepare_session
 from aiw_scoring.score_versions_pins import SHEETS, package_draft15

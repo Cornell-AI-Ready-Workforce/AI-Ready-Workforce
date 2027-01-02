@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from unit_fixture import BINDING, RUBRIC, recovery_day_files
 
-from aiw_scoring.cards_b_data import CHAINS
+from aiw_scoring.cards_b_select import CHAINS
 from aiw_scoring.engine_api import compile_unit
 from aiw_scoring.engine_score import check_facts, facts_overlay
 from aiw_scoring.judge_checkpoint import FOCUS

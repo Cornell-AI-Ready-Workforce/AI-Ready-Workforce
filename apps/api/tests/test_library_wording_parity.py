@@ -1,6 +1,6 @@
 """The package library copies the API feedback wording without importing the API."""
 
-from aiw_scoring.cards_b_data import PRAISE_PAIRS
+from aiw_scoring.cards_b_select import PRAISE_PAIRS
 from aiw_scoring.library import load_entries, load_snapshot
 from app.services.steps_af_phrases import AF_PHRASES, NESTED_IN
 

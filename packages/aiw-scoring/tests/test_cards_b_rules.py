@@ -10,15 +10,12 @@ import pytest
 
 from aiw_scoring import cards_b_diff
 from aiw_scoring.cards_b_data import (
-    Step,
     card_steps,
     focus_ref,
-    pick_did_well,
-    pick_next_step,
-    top_tip,
 )
 from aiw_scoring.cards_b_diff import changed_words
 from aiw_scoring.cards_b_prompts import CardsError, load_card_prompts
+from aiw_scoring.cards_b_select import Step, pick_did_well, pick_next_step, top_tip
 
 PACKAGE = files("aiw_scoring")
 RUBRICS = PACKAGE / "schemas" / "rubrics"

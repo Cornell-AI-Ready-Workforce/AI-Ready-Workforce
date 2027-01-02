@@ -7,7 +7,8 @@ import pytest
 from cards_b_fixture import FACTS, CardStub, build_world, evidence_block, good_answer, write
 
 from aiw_scoring.cards_b_checks import validate_answer
-from aiw_scoring.cards_b_data import Step, card_steps, pick_did_well, pick_next_step, top_tip
+from aiw_scoring.cards_b_data import card_steps
+from aiw_scoring.cards_b_select import Step, pick_did_well, pick_next_step, top_tip
 
 
 @pytest.mark.parametrize("key", ["dis_13", "dis_14", "dil_8"])
@@ -108,6 +109,28 @@ def test_description_priority(missed, early, anytime):
     steps.append(Step("des_2", "not_applicable", (), "hard"))
     for policy, expected in ((False, early), (True, anytime)):
         assert pick_next_step(steps, any_time=policy) == (f"des_{expected}" if expected else None)
+
+
+@pytest.mark.parametrize("missed, expected", [
+    (["del_5", "del_6", "del_10"], "del_6"),
+    (["del_5", "del_9", "del_11"], "del_9"),
+    (["del_5", "del_10"], "del_10"),
+    (["del_5"], "del_5"),
+    (["dis_2", "dis_3", "dis_12", "dis_1"], "dis_1"),
+    (["dis_2", "dis_3", "dis_4", "dis_12"], "dis_12"),
+    (["dis_2", "dis_3"], "dis_3"),
+])
+def test_next_step_is_one_the_person_can_start(missed, expected):
+    tiers = {"del_10": "hard", "del_11": "hard", "dis_1": "hard"}
+    steps = [Step(key, "no", (), tiers.get(key, "medium")) for key in missed]
+    assert pick_next_step(steps, any_time=False) == expected
+
+
+def test_started_chain_comes_before_the_learnable_order():
+    steps = [Step("dis_1", "no", (), "hard"), Step("dis_8", "yes", (), "medium"),
+             Step("dis_9", "no", (), "hard")]
+    assert pick_next_step(steps, any_time=False) == "dis_9"
+
 
 
 def test_any_time_respects_tiers_and_faults():
