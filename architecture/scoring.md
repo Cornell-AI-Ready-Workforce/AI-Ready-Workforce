@@ -200,9 +200,8 @@ line, quote, reason and example, including replacements. The checks
 report only the error code and affected field.
 
 On a full first task, either warning makes Diligence the top tip at any
-level. Next prefer a supported correction that would change a decision
-or prevent use of the work. Otherwise choose the lowest level with a
-next step. Break ties by fault, then page order. Subset and second-task
+level. Otherwise choose the lowest level with a next step. Break ties by
+fault, then page order. Subset and second-task
 reports have no top tip.
 
 When a task scores Diligence and its sharing gate (`dil_10`) confirms
