@@ -390,13 +390,20 @@ def focus_ref(step_id, cell, facts) -> str | None:
     return None
 
 
-def top_tip(levels: Mapping, next_steps: Mapping, faults: Mapping) -> str | None:
-    """Privacy first, then the dimension with the lowest level that has a next step.
-    Owner pick P2 B: on a tie, a fault wins. Page order breaks the rest. ``faults`` maps each
-    dimension to True when its next step is a fault."""
+def top_tip(
+    levels: Mapping, next_steps: Mapping, faults: Mapping, *, prefer_practice: bool = False,
+) -> str | None:
+    """Privacy first. Within a priority group, use level, fault and page order."""
     if next_steps.get("diligence") in ("dil_10", "dil_5"):
         return "diligence"
     named = [dim for dim in PAGE_ORDER if next_steps.get(dim) is not None]
+    if prefer_practice:
+        # Reassigning a failed step requires an AI failure on the next task.
+        named = (
+            [dim for dim in named if faults[dim]]
+            or [dim for dim in named if next_steps[dim] != "del_5"]
+            or named
+        )
     return min(named, key=lambda dim: (levels[dim], not faults[dim])) if named else None
 
 

@@ -195,6 +195,7 @@ def write_cards(
     jitter: Callable[[float, float], float] | Literal["low"] | None = None,
     jitter_seed: int | str | None = None,
     max_workers: int = 4,
+    panel_study: bool = False,
     last_attempt: bool = False,
     deadline_errors: tuple[type[Exception], ...] = (),
     record: Callable[[dict], object] | None = None,
@@ -208,6 +209,8 @@ def write_cards(
     gives each step its package question with replacements from the frozen library
     snapshot and additions from the scenario unit wording (L537).
     ``writing_standard`` and ``card_rewrite_request`` are the LIVE apps/api texts.
+    ``panel_study`` comes from the session policy. Only a full first task on the
+    Recovery Day Draft 16 binding uses the panel's practice priorities.
     ``reasoning_effort`` is the card call effort the caller chooses. ``jitter`` and
     ``jitter_seed`` follow score_session (engine_score.jitter_sources). With max_workers > 1
     the dimensions run at the same time, so ``transport``, ``sleep`` and ``record`` must be
@@ -268,6 +271,32 @@ def write_cards(
         )
         for dim in order
     }
+    binding = rubric.binding.specification
+    practice = (
+        panel_study
+        and session.task == 1
+        and len(order) == len(DIMENSIONS)
+        and binding["scenario_id"] == "recovery_day"
+        and binding["rubric_revision"] == "draft_16"
+    )
+    levels = {dim: data[dim]["level"] for dim in order}
+    planned = {
+        dim: block["next_step"]["step_id"] if block["next_step"] else None
+        for dim, block in data.items()
+    }
+    faults = {
+        dim: any(row.step_id == planned[dim] and row.tier is None
+                 for row in card_steps(session.cells[dim], rubric.tiers))
+        for dim in order
+    }
+    # Only the intended highlight changes the writer's target. A failed writer can
+    # still move the highlight to a different finished card without another call.
+    if practice and top_tip(levels, planned, faults, prefer_practice=True) == "discernment":
+        block = data["discernment"]
+        if planned["discernment"] == "dis_2" and any(
+            step["step_id"] == "dis_1" and step["answer"] == "no" for step in block["steps"]
+        ):
+            block["next_step"] = dict(step_id="dis_1", focus_ref=None)
     control = RunControl()
 
     protected = partial(protected_match, **feedback_protection(facts, rubric=rubric))
@@ -373,11 +402,6 @@ def write_cards(
     next_steps = {
         dim: card.next_step.step_id if card.next_step else None for dim, card in cards.items()
     }
-    faults = {
-        dim: next_steps[dim]
-        in {row.step_id for row in card_steps(session.cells[dim], rubric.tiers) if row.tier is None}
-        for dim in order
-    }
-    tip = top_tip({dim: data[dim]["level"] for dim in order}, next_steps, faults)
+    tip = top_tip(levels, next_steps, faults, prefer_practice=practice)
     return CardsPayload(version=DATA_VERSION, cards=cards, top_tip=tip,
                         failed_dimensions=failed, failure_code=failure_code)

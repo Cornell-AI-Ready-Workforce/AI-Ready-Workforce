@@ -165,7 +165,8 @@ def _record_calls(context: LLMCallContext, transport: StepsTransport | SmokeStep
 
 
 def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument: Mapping[str, Any],
-                 context: LLMCallContext, job: JobRunModel, wording: StepsWording) -> CardsPayload | None:
+                 context: LLMCallContext, job: JobRunModel, wording: StepsWording, *,
+                 panel_study: bool = False) -> CardsPayload | None:
     facts = resolved.facts[records.task]
     evidence = cards_evidence(instrument, records, facts)
     context = replace(context, purpose="steps_cards")
@@ -173,7 +174,7 @@ def _write_cards(scored: Any, resolved: Any, records: SessionRecords, instrument
     rows: list[dict] = []
     try:
         cards = write_cards(
-            scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence,
+            scored, rubric=resolved.rubric, facts=scored.facts, evidence=evidence, panel_study=panel_study,
             step_questions=wording.questions, transport=transport,
             model=transport.route, reasoning_effort=CARDS_EFFORT,
             writing_standard=writing_standard(resolved.rubric.description_any_time),
@@ -273,7 +274,10 @@ def score_steps(job: JobRunModel, inputs: Any, score_run_id: str) -> tuple[Score
     if session.policy.get("study_exit") or not write_feedback_cards(feedback_condition=condition, attempt_index=records.task):
         return result, interpretation, None
     _persist_score_job_stage(job, "summarizing")
-    cards = _write_cards(scored, resolved, records, session.instrument_snapshot, context, job, wording)
+    cards = _write_cards(
+        scored, resolved, records, session.instrument_snapshot, context, job, wording,
+        panel_study=session.policy.get("panel_study") is True,
+    )
     content = steps_content(
         result, cards, task=records.task, prior=prior if isinstance(prior, StepsSessionRecord) else None,
         rubric=resolved.rubric, feedback_condition=condition, improvement_bonus=bool(session.policy.get("improvement_bonus", False)),

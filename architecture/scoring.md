@@ -195,6 +195,14 @@ or prevent use of the work. Otherwise choose the lowest level with a
 next step. Break ties by fault, then page order. Subset and second-task
 reports have no top tip.
 
+For Recovery Day Draft 16 panel studies, a full Task 1 report ranks disclosure
+warnings first, then other level-limiting faults. Use reassignment after an
+AI failure only when no other tip survives. Within a group, use the lowest
+skill level and then page order. If Discernment leads before writing and
+the selected tip is judging a draft (`dis_2`), prefer questioning a claim
+(`dis_1`) when that step scored `no`. Apply the same ranking to the finished
+cards. A failed writer cannot trigger another skill's rewrite.
+
 When a task scores Diligence and its sharing gate (`dil_10`) confirms
 that the person sent protected content to the AI, the Diligence card
 selects that disclosure as its next step. This also applies when the

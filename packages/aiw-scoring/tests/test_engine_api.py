@@ -128,6 +128,7 @@ SIGNATURES = dict(
     "sleep: collections.abc.Callable[[float], object], "
     "jitter: collections.abc.Callable[[float, float], float] | Literal['low'] | None = None, "
     "jitter_seed: int | str | None = None, max_workers: int = 4, "
+    "panel_study: bool = False, "
     "last_attempt: bool = False, deadline_errors: tuple[type[Exception], ...] = (), "
     "record: collections.abc.Callable[[dict], object] | None = None, "
     "observe_call: collections.abc.Callable[[str, str, str], None] | None = None) "
