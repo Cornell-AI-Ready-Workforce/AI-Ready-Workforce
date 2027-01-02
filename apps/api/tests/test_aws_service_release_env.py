@@ -379,8 +379,8 @@ def test_release_env_tolerates_study_entry_environment_on_api_only(tmp_path):
 
     values = _derive(paths)
 
-    assert "AIW_STUDY_ENTRY_TENANT_ID" not in values
-    assert "AIW_STUDY_ENTRY_RUN_ID" not in values
+    assert values["AIW_STUDY_ENTRY_TENANT_ID"] == "org_synthetic-study"
+    assert values["AIW_STUDY_ENTRY_RUN_ID"] == "11111111-2222-4333-8444-555555555555"
     assert "AIW_OPEN_ENTRY_ORG_SLUG" not in values
 
 

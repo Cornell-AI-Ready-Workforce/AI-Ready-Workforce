@@ -74,6 +74,7 @@ IGNORED_ENV = {
     "AIW_STUDY_COMPLETION_CODE",  # No agent path reads it; study debrief routing.
     "AIW_STUDY_COMPLETION_REDIRECT_URL",  # No agent path reads it; study debrief routing.
     "AIW_STUDY_ENTRY_RUN_ID",  # No agent path reads it; study entry/debrief routing.
+    "AIW_STUDY_SCORING_UNIT_SHA256",  # API startup check only.
     "AIW_STUDY_ENTRY_TENANT_ID",  # No agent path reads it; study-entry routing.
     "AIW_SYNTHETIC_STAGING",  # No agent path reads it; deployment guards and staff bootstrap.
     "AIW_TRUSTED_PROXY_HOPS",  # No agent path reads it; endpoint client-IP rate limiting.

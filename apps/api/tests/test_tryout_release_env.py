@@ -1,8 +1,11 @@
 """A release drops the retired settings that a live task definition still holds."""
 import json
 import pytest
+from deploy_test_env import fake_deploy_values as fake_deploy_values
 from scripts.derive_aws_service_release_env import AwsServiceReleaseEnvError
 from test_aws_service_release_env import _task_definition_files, _task_document, _primary_container, _write_task_document, _derive
+
+pytestmark = pytest.mark.usefixtures("fake_deploy_values")
 
 
 def test_prior_tryout_environment_requires_both_declared_drops(tmp_path):

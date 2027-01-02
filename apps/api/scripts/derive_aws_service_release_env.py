@@ -19,6 +19,7 @@ from scripts.aws_deploy_env_file import (
     AwsServiceReleaseEnvError as AwsServiceReleaseEnvError,
     api_sign_on_values,
     load_env_deviations,
+    study_release_values,
     write_env_file as write_env_file,
 )
 
@@ -201,6 +202,7 @@ def derive_service_release_env(
         "AIW_ECS_EXECUTION_ROLE_ARN": api.execution_role_arn,
         "AIW_ECS_TASK_ROLE_ARN": worker.task_role_arn,
         **api_sign_on_values(api.task_role_arn, aws_account_id),
+        **study_release_values(api.environment),
         "AIW_APP_TASK_ROLE_ARN": app.task_role_arn,
         "AIW_API_AWSLOGS_GROUP": api.log_group,
         "AIW_WORKER_AWSLOGS_GROUP": worker.log_group,

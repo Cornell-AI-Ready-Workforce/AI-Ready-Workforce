@@ -120,6 +120,7 @@ ship_confirm() {
       manifest="$(ship_manifest "$stage")" || return 1
       [[ "$manifest" == "$(<"$WORK/done/$stage")" ]] || return 1
       if [[ "$stage" == render ]]; then
+        study_render_matches || return 1
         for component in api worker app; do
           jq -e --arg c "$component" --arg suffix ":$SHA" '
             [.containerDefinitions[] | select(.name == $c)]

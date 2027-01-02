@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import pytest
+from deploy_test_env import DEPLOY_VALUES, rendered_api
 
 from test_plan_aws_release_components import (
     _commit,
@@ -36,9 +37,7 @@ def _fast_lane_plan(tmp_path: Path, repo: Path, deployed: str, release: str) -> 
     work = tmp_path / "work"
     tasks = work / "rendered/ecs/task-definitions"
     tasks.mkdir(parents=True)
-    (tasks / "api.json").write_text(json.dumps({"containerDefinitions": [
-        {"name": "api", "environment": [{"name": "AIW_SSO_ENABLED", "value": "false"}]},
-    ]}))
+    (tasks / "api.json").write_text(rendered_api())
     (work / "rendered/.complete").touch()
     for component in ("api", "worker", "app"):
         _task_definition(work / f"prior-{component}-task-definition.json", component, deployed, deployed)
@@ -58,7 +57,7 @@ python() { "$TEST_PYTHON" "$@"; }
         ["bash", str(repo / "deploy/aws/release_fast_lane.sh"), "plan", release],
         cwd=repo,
         env={
-            **os.environ, "BASH_ENV": str(bash_env), "TEST_PYTHON": sys.executable,
+            **os.environ, **DEPLOY_VALUES, "BASH_ENV": str(bash_env), "TEST_PYTHON": sys.executable,
             "UNEXPECTED_CALLS": str(unexpected), "AIW_FAST_LANE_CAFFEINATED": "1", "AIW_FAST_LANE_ENV_FILE": "",
             "AIW_FAST_LANE_PLAN_ONLY": "1", "AIW_FAST_LANE_WORK": str(work),
         },

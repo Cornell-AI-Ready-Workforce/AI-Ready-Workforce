@@ -57,6 +57,28 @@ from app.services.assessment_runs_tokens import (
 )
 
 
+def verify_study_scoring_unit() -> None:
+    """Check the configured study before this API revision accepts traffic."""
+    from aiw_scoring.engine_api import unit_sha256
+
+    settings = get_settings()
+    tenant = settings.study_entry_tenant_id
+    run_id = settings.study_entry_run_id
+    expected = settings.study_scoring_unit_sha256
+    if not any((tenant, run_id, expected)):
+        return
+    if not tenant or not run_id or not expected:
+        raise RuntimeError("study_entry_configuration_incomplete")
+    principal = PrincipalContext(tenant_id=tenant, user_id="study_release_check", actor_type="candidate_launch")
+    with with_principal(principal):
+        run = _get_run_payload(UUID(run_id), tenant_id=tenant)
+        family = _task_family_for_run(run, tenant_id=tenant)
+        require_launchable_family(family)
+        unit = family.scoring_unit
+        if unit is None or unit_sha256(unit.model_dump(mode="json")) != expected:
+            raise RuntimeError("study_scoring_unit_mismatch")
+
+
 def enter_study_participant(
     *,
     connect_participant_id: str,

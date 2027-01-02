@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SHA = "a" * 40
 DEPLOYED_API_SHA = "b" * 40
 
-from deploy_test_env import fake_fast_lane_account as fake_fast_lane_account
+from deploy_test_env import fake_fast_lane_account as fake_fast_lane_account, rendered_api
 
 pytestmark = pytest.mark.usefixtures("fake_fast_lane_account")
 
@@ -325,13 +325,13 @@ uv() {
   [[ "$*" == *render_aws_deploy_templates.py* ]] || return 0
   mkdir -p "$AIW_FAST_LANE_WORK/rendered/ecs/task-definitions"
   for c in api worker app; do
-    printf '{"containerDefinitions":[{"image":"fresh"}]}\n' >"$AIW_FAST_LANE_WORK/rendered/ecs/task-definitions/$c.json"
+    printf '%s\n' "$TEST_RENDERED_API" >"$AIW_FAST_LANE_WORK/rendered/ecs/task-definitions/$c.json"
     [[ "$TEST_RENDER_FAIL" != 1 ]] || return 73
   done
 }
 ''')
     env = {**os.environ, "BASH_ENV": str(bash_env), "AIW_FAST_LANE_WORK": str(tmp_path),
-           "AIW_FAST_LANE_CAFFEINATED": "1", "TEST_RENDER_FAIL": "1"}
+           "AIW_FAST_LANE_CAFFEINATED": "1", "TEST_RENDER_FAIL": "1", "TEST_RENDERED_API": rendered_api()}
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
     def run(stage):

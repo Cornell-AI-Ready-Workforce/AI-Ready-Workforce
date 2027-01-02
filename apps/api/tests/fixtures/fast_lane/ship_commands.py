@@ -171,6 +171,8 @@ elif name in {"uv", "python"}:
             del rendered["taskDefinitionArn"], rendered["status"]
             rendered["tags"] = [{"key": "project", "value": "aiw"}]
             if component == "api":
+                for key in ("AIW_STUDY_ENTRY_RUN_ID", "AIW_STUDY_ENTRY_TENANT_ID", "AIW_STUDY_SCORING_UNIT_SHA256"):
+                    rendered["containerDefinitions"][0]["environment"].append({"name": key, "value": os.environ[key]})
                 rendered["containerDefinitions"][0]["environment"].append(
                     {"name": "AIW_SSO_ENABLED", "value": os.environ.get("AIW_SSO_ENABLED") or "false"})
             (output / f"{component}.json").write_text(json.dumps(rendered))

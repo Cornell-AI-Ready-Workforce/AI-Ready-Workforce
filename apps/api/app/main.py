@@ -136,6 +136,9 @@ telemetry = TelemetryRuntime(settings, service_name="aiw-api")
 
 @asynccontextmanager
 async def api_lifespan(app: FastAPI) -> AsyncIterator[None]:
+    from app.services.assessment_runs_entry import verify_study_scoring_unit
+
+    await run_in_threadpool(verify_study_scoring_unit)
     async with telemetry.lifespan(app):
         try:
             yield

@@ -292,6 +292,18 @@ def test_render_resume_requires_current_deviation_input(lane, tmp_path, initial_
     assert "ship: skipping plan" not in result.stdout
 
 
+def test_stale_study_render_cannot_roll_or_resume(lane):
+    lane.update(gate_pending=True)
+    assert lane.run().returncode == 124
+    lane.environment["AIW_STUDY_ENTRY_RUN_ID"] = "22222222-2222-4333-8444-555555555555"
+    result = lane.run("register")
+    assert result.returncode == 1 and "study settings differ" in result.stderr
+    assert lane.environment["AIW_STUDY_ENTRY_RUN_ID"] not in result.stderr
+    result = lane.run()
+    assert result.returncode == 124
+    assert "ship: skipping render" not in result.stdout
+
+
 def test_render_resume_requires_the_current_sign_on_setting(lane):
     lane.update(gate_pending=True)
     lane.environment["AIW_SSO_ENABLED"] = "true"

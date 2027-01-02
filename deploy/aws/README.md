@@ -69,6 +69,7 @@ Environment secrets
 - `AWS_ACCOUNT_ID` holds the 12-digit AWS account ID.
 - `RELEASE_TAGGER_ALLOWLIST` holds the comma-separated list of tagger email addresses.
 - `AIW_STUDY_ENTRY_TENANT_ID` and `AIW_STUDY_ENTRY_RUN_ID` select the panel study tenant and run.
+- `AIW_STUDY_SCORING_UNIT_SHA256` is the digest of the approved scoring unit from `unit_sha256`. The API checks the selected run's stored unit before accepting traffic.
 - `AIW_STUDY_COMPLETION_REDIRECT_URL` holds the study completion survey URL.
 - `AIW_STUDY_COMPLETION_CODE` holds the study completion code.
 
@@ -83,13 +84,10 @@ Environment variables
 `deploy/aws/.env` keys for local releases
 
 - `AIW_AWS_ACCOUNT_ID` holds the 12-digit AWS account ID. The script stops before checking AWS login if it is missing.
-- Set `AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN` to the value in the staging environment.
-- Set `AIW_OPEN_ENTRY_ORG_SLUG`, `AIW_STUDY_ENTRY_TENANT_ID`, and `AIW_STUDY_ENTRY_RUN_ID` to the same values as in the staging environment.
+- Match the staging settings above for the operator domain, tryout organization, study tenant, run, scoring digest, completion URL, completion code and legacy accent. Render requires all of them.
+- Change study routing separately. Update the live API task and both deployment configurations together, then render and plan again. A mismatch with an active study blocks the release.
 - Local `verify` requires `AIW_API_BASE_URL` for the API version and `AIW_APP_BASE_URL` for the app front door.
-- `AIW_STUDY_COMPLETION_REDIRECT_URL` holds the study completion survey URL. The local render stage fails if it is missing.
-- `AIW_STUDY_COMPLETION_CODE` holds the study completion code. The local render stage fails if it is missing.
-- `AIW_LEGACY_DOCUMENT_ACCENT` holds the retired accent name. The local render stage fails if it is missing.
-- `AIW_WAIT_FILM_ALIASES` holds the optional alias map. Each target must name an SVG in `apps/app/public/wait-films/` without the `.svg` extension. Wrap the JSON in single quotes in the env file.
+- Wrap the optional `AIW_WAIT_FILM_ALIASES` JSON in single quotes.
 
 ### Cutting a release
 

@@ -16,6 +16,7 @@ API_TEMPLATE_ENVIRONMENT_NAMES = frozenset(
         "AIW_ASSESSMENT_PUBLIC_RATE_LIMIT",
         "AIW_STUDY_ENTRY_TENANT_ID",
         "AIW_STUDY_ENTRY_RUN_ID",
+        "AIW_STUDY_SCORING_UNIT_SHA256",
         "AIW_OPEN_ENTRY_ORG_SLUG",
         "AIW_PLATFORM_OPERATOR_EMAIL_DOMAIN",
         "AIW_SSO_ENABLED",
@@ -30,6 +31,22 @@ class AwsServiceReleaseEnvError(RuntimeError):
 
 class AwsTemplateRenderError(RuntimeError):
     pass
+
+
+def study_release_values(live: Mapping[str, str]) -> dict[str, str]:
+    """A code release must preserve an active study. Route changes happen separately."""
+    keys = ("AIW_STUDY_ENTRY_RUN_ID", "AIW_STUDY_ENTRY_TENANT_ID", "AIW_STUDY_SCORING_UNIT_SHA256")
+    values = {key: os.environ.get(key, "") for key in keys}
+    if live.get("AIW_STUDY_ENTRY_RUN_ID"):
+        for key in keys:
+            # The first release with a scoring pin checks it against the database at startup.
+            if key == "AIW_STUDY_SCORING_UNIT_SHA256" and key not in live:
+                continue
+            if not values[key] or values[key] != live.get(key):
+                raise AwsServiceReleaseEnvError(f"live study differs: {key}. Check the study route before releasing.")
+    if not re.fullmatch("[0-9a-f]{64}", values["AIW_STUDY_SCORING_UNIT_SHA256"]):
+        raise AwsServiceReleaseEnvError("Set AIW_STUDY_SCORING_UNIT_SHA256 to the approved scoring unit digest")
+    return values
 
 
 def requested_sign_on() -> str:

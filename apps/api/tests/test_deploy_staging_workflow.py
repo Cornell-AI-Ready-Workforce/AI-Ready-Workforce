@@ -13,7 +13,7 @@ WORKFLOW_PATH = ROOT / ".github" / "workflows" / "deploy-staging.yml"
 SCHEMA_ACK_SCRIPT = "deploy/aws/check_workflow_schema_ack.sh"
 ARM_CANARY_PATH = ROOT / ".github" / "workflows" / "arm-canary.yml"
 
-from deploy_test_env import fake_fast_lane_account as fake_fast_lane_account
+from deploy_test_env import fake_fast_lane_account as fake_fast_lane_account, rendered_api
 
 pytestmark = pytest.mark.usefixtures("fake_fast_lane_account")
 
@@ -502,7 +502,7 @@ def test_retries_reuse_only_images_with_commit_stable_build_identity() -> None:
 def _completed_render(work):
     tasks = work / "rendered/ecs/task-definitions"
     tasks.mkdir(parents=True)
-    (tasks / "api.json").write_text("{}")
+    (tasks / "api.json").write_text(rendered_api())
     (work / "rendered/.complete").touch()
 
 

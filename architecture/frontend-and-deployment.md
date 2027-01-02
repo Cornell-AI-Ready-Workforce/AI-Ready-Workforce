@@ -1,6 +1,6 @@
 # Frontend, validation, and deployment
 
-Status: canonical | Last verified: 2026-12-28
+Status: canonical | Last verified: 2027-01-01
 
 ## Frontend boundaries
 
@@ -33,6 +33,8 @@ Release triggers:
 - A pilot release deploys from a full commit sha on main (L325); a signed annotated `vX.Y.Z` tag marks a milestone and may deploy too.
 
 Deploy workflow:
+
+- A code release preserves the active study tenant, run and scoring unit. Before accepting traffic, the API resolves the configured run in its tenant and checks the stored scoring unit against the approved digest. This check creates no participant or session.
 
 - Migrations and runtime-role provisioning run as separately reviewed one-shot owner tasks, not inside API/worker startup. They take a password-free owner URL; ECS injects the owner password from the RDS-managed master secret at task start, so weekly master rotation needs no manual sync. Deployment attempts and rollback use durable state to avoid overwriting a concurrent release.
 

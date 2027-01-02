@@ -119,6 +119,10 @@
           "value": "${AIW_STUDY_ENTRY_RUN_ID}"
         },
         {
+          "name": "AIW_STUDY_SCORING_UNIT_SHA256",
+          "value": "${AIW_STUDY_SCORING_UNIT_SHA256}"
+        },
+        {
           "name": "AIW_STUDY_COMPLETION_REDIRECT_URL",
           "value": "${AIW_STUDY_COMPLETION_REDIRECT_URL}"
         },

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,15 @@ DEPLOY_VALUES = {
     "AIW_STUDY_COMPLETION_REDIRECT_URL": "https://survey.example.test/jfe/form/SV_TEST_FIXTURE",
     "AIW_STUDY_ENTRY_RUN_ID": "11111111-2222-4333-8444-555555555555",
     "AIW_STUDY_ENTRY_TENANT_ID": "org_synthetic-study",
+    "AIW_STUDY_SCORING_UNIT_SHA256": "a" * 64,
 }
+
+
+def rendered_api() -> str:
+    return json.dumps({"containerDefinitions": [{
+        "name": "api", "image": "fresh",
+        "environment": [{"name": k, "value": v} for k, v in DEPLOY_VALUES.items()],
+    }]})
 
 
 def replace_env_value(env_file: Path, key: str, value: str) -> None:
@@ -36,6 +45,8 @@ def use_empty_fast_lane_env(monkeypatch, tmp_path):
 def fake_fast_lane_account(monkeypatch, tmp_path):
     use_empty_fast_lane_env(monkeypatch, tmp_path)
     monkeypatch.setenv("AIW_AWS_ACCOUNT_ID", "123456789012")
+    for name, value in DEPLOY_VALUES.items():
+        monkeypatch.setenv(name, value)
 
 
 @pytest.fixture

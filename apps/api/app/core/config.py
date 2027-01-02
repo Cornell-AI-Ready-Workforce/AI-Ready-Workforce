@@ -117,6 +117,7 @@ class Settings(BaseSettings):
     # fallback that overrides the platform-minted code when set.
     study_entry_tenant_id: str | None = None
     study_entry_run_id: str | None = None
+    study_scoring_unit_sha256: str | None = None
     study_completion_redirect_url: str | None = None
     study_completion_code: str | None = None
     open_entry_org_slug: str | None = None

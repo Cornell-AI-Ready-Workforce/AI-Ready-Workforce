@@ -34,6 +34,9 @@ def test_study_entry_mints_into_configured_tenant_only(
         from tests_tenancy_postgres.staff_identity import provisioned_access_token
         from app.main import app
         from app.services.org_directory import ensure_organization
+        from app.services.assessment_runs_entry import verify_study_scoring_unit
+        from aiw_scoring.engine_api import unit_sha256
+        from fastapi import HTTPException
         from helpers import create_candidate_workspace_family
 
         client = TestClient(app)
@@ -60,6 +63,7 @@ def test_study_entry_mints_into_configured_tenant_only(
                 )
             ):
                 family = create_candidate_workspace_family(tenant_id=tenant_id)
+                settings.study_scoring_unit_sha256 = unit_sha256(family.scoring_unit.model_dump(mode="json"))
             run = client.post(
                 "/v1/assessment-runs",
                 headers=staff_headers(tenant_id),
@@ -81,6 +85,15 @@ def test_study_entry_mints_into_configured_tenant_only(
 
         settings.study_entry_tenant_id = {tenant_study_id!r}
         settings.study_entry_run_id = study_run_id
+        verify_study_scoring_unit()
+        settings.study_entry_tenant_id = {tenant_other_id!r}
+        try:
+            verify_study_scoring_unit()
+        except HTTPException as exc:
+            assert exc.status_code == 404
+        else:
+            raise AssertionError("study check read another tenant's run")
+        settings.study_entry_tenant_id = {tenant_study_id!r}
 
         connect_ids = {{
             "participant_id": "cnctrls7f3b9921",

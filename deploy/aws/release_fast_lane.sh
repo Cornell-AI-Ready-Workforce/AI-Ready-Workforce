@@ -68,9 +68,18 @@ AWS_ACCOUNT_ID="$AIW_AWS_ACCOUNT_ID"; AWS_REGION=us-east-1; CLUSTER=aiw-staging
 BUILD_ID="git-$SHA"; REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 API_LOCAL="aiw-api:$SHA-preauth"; APP_LOCAL="aiw-app:$SHA-preauth"
 source deploy/aws/wait_for_rollout.sh
+study_render_matches() {
+  jq -e '
+    [.containerDefinitions[] | select(.name == "api") | .environment[]] as $entries
+    | all("AIW_STUDY_ENTRY_TENANT_ID", "AIW_STUDY_ENTRY_RUN_ID", "AIW_STUDY_SCORING_UNIT_SHA256";
+        . as $key | (env[$key] | length) > 0
+        and ([$entries[] | select(.name == $key) | .value] == [env[$key]]))
+  ' "$WORK/rendered/ecs/task-definitions/api.json" >/dev/null
+}
 require_render() {
   local rendered requested="${AIW_SSO_ENABLED:-false}"
   [[ -f "$WORK/rendered/.complete" ]] || { echo "run render successfully before plan or register" >&2; exit 1; }
+  study_render_matches || { echo "study settings differ from render; check the live route and render again" >&2; exit 1; }
   rendered="$(jq -r '[.containerDefinitions[]? | select(.name=="api") | .environment[]? | select(.name=="AIW_SSO_ENABLED") | .value][0] // "false"' "$WORK/rendered/ecs/task-definitions/api.json")" || exit 1
   [[ "$rendered" == "$requested" ]] || { echo "the render has AIW_SSO_ENABLED=$rendered but the setting is $requested; run render and plan again" >&2; exit 1; }
 }
